@@ -18,6 +18,7 @@ import { americaBuildings, buildNostromo, buildRipoll, nostromoBuildings, ripoll
 import { planFacades } from './frontage.js';
 import { createExplorer } from './explore.js';
 import { createWelcome } from './welcome.js';
+import { createVisits } from './visits.js';
 import { createVisual, facadeDistricts } from './visual.js';
 import { applyBuildingEdits, applyRoadEdits, buildEditorObjects } from './editor-runtime.js';
 import { normalizeMapEdits } from './map-edits.js';
@@ -75,6 +76,9 @@ import { createNavigation } from './navigation.js';
 import { createPlan } from './plan.js';
 import { sportsBuildings, solidSports, buildSports } from './sports.js';
 import { createAmbient } from './ambient.js';
+import { createHarbourLife } from './harbour-life.js';
+import { createStreetLife } from './streetlife.js';
+import { heritageLights } from './heritage-light.js';
 import { createTraffic } from './traffic.js';
 import { createPedestrians } from './pedestrians.js';
 import { buildMarkings } from './markings.js';
@@ -341,7 +345,8 @@ async function start() {
   });
   scene.add(furniture, buildSports(world, sports));
   scene.add(buildMarkings(world, marks), buildHarbour(world), buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
-  scene.add(buildStreetPaving(world, streets), buildStreetObjects(world, streets, urbanObjects ?? []), buildRailStation(world), reyCourt);
+  const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), reyCourt);
   const modelStreaming = createModelStreaming(world, monuments, manifest, { onLoaded: creditModel });
   const marine = createMarine(world, sea);
   scene.add(marine.group);
@@ -365,6 +370,11 @@ async function start() {
   });
   const traffic = createTraffic(world, { marks });
   const people = createPedestrians(world);
+  const streetlife = createStreetLife(world, { marks, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
+  const walkers = [...people.walkers, ...streetlife.walkers];
+  const harbour = createHarbourLife(world,sea);
+  const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
+  scene.add(streetlife.group, harbour.group);
   const streetVehicles = [...traffic.cars, ...traffic.buses];
   const visual = createVisual({ renderer, scene, camera, daylight, city, furniture, traffic, people, districts });
   scene.add(traffic.group, people.group);
@@ -440,7 +450,7 @@ async function start() {
       // El dron despega de donde esté el coche; al dejarlo, el coche se posa donde quepa.
       if (!car.air) takeOff(world, car);
       // Los modelos propios (torres, cúpulas) suben la azotea que debe respetar el dron: se miden por trozos.
-      roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
+      roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
     } else if (car.air) land(world, car);
     document.body.dataset.mode = modelId;
     if (id === 'tuktuk') startTour();
@@ -510,6 +520,7 @@ async function start() {
   }
   showMute();
   const welcome = createWelcome({ current: () => vehicle, choose, daylight, sound, toggleSound, explorer });
+  const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer });
   document.getElementById('home').onclick = () => {
     document.getElementById('options').close();
     keys.clear();
@@ -520,11 +531,11 @@ async function start() {
   const ring = () => { if (vehicle === 'bici') sound.bell(); };
   // El navegador exige una pulsación antes de dejar sonar nada.
   for (const type of ['keydown', 'pointerdown']) addEventListener(type, () => {
-    if (!welcome.visible) sound.unlock();
+    if (!welcome.visible && !visits.paused) sound.unlock();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) sound.context?.suspend();
-    else if (!welcome.visible) sound.context?.resume();
+    else if (!welcome.visible && !visits.paused) sound.context?.resume();
   });
   // Interfaz oculta: solo la calle (y los créditos, que han de verse). Se recuerda entre visitas.
   const setClean = (on) => {
@@ -686,6 +697,7 @@ async function start() {
     mg.restore();
     guide.minimap(mg,SCALE);
     nav.drawMinimap(mg, car, SCALE);
+    visits.minimap(mg,SCALE);
   }
 
   function drawHud() {
@@ -719,6 +731,7 @@ async function start() {
     reyCourt.userData.setNight(level);
     seamarks.userData.setNight(level, beaconTime);
     traffic.setNight(level);
+    heritage.update(camera.position, level);
     lightVehicle(model, headlights, level);
   }
 
@@ -746,10 +759,14 @@ async function start() {
     else stepCar(world, car, drive, dt);
     if (roofScan && !roofScan.done) roofScan.step(4);
     const seen = car.air || car.spec.water ? Object.assign(ghost, car, { level: 1e4 }) : car;
-    traffic.update(dt, auto.active ? {...seen} : seen, people.walkers);
+    traffic.setHour(daylight.hour);
+    traffic.update(dt, auto.active ? {...seen} : seen, walkers);
+    streetlife.update(dt, seen);
+    harbour.update(dt);
     people.update(dt, seen, streetVehicles);
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
-    guide.update(dt,explorer.walking,explorer.photo);
+    guide.update(dt,explorer.walking,explorer.photo,visits.target);
+    visits.update();
     nav.update(dt, car, car.spec.top);
     ambient.update(dt, car);
     explorer.check(dt);
@@ -804,7 +821,12 @@ async function start() {
   function frame(now) {
     const elapsed = Math.max(0, (now - last) / 1000);
     last = now;
-    guide.pause(welcome.visible || nav.open || explorer.paused || explorer.photo || museumView || document.hidden);
+    guide.pause(welcome.visible || visits.paused || nav.open || explorer.paused || explorer.photo || museumView || document.hidden);
+    if (visits.paused) {
+      if (!document.hidden) visits.render(Math.min(elapsed,0.08));
+      requestAnimationFrame(frame);
+      return;
+    }
     if (welcome.visible || document.hidden) {
       if (!document.hidden) welcome.poll();
       requestAnimationFrame(frame);
@@ -827,6 +849,7 @@ async function start() {
       visual.update(visualDt, car);
     }
     if (frames++ % 6 === 0) drawHud();
+    city.userData.blocks.update(camera.position, camera.far);
     drawMinimap();
     renderer.render(scene, camera);
     modelStreaming.update(camera);
@@ -846,6 +869,7 @@ async function start() {
 
   // Para pruebas desde la consola.
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); renderer.render(scene, camera); }, frames: () => frames };
+  Object.assign(window.__debug,{streetlife, harbour, heritage, city, visits});
 }
 
 start().catch((error) => {

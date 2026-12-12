@@ -418,13 +418,21 @@ function chimneys(world) {
   });
 }
 
-function buildingMeshes(world) {
-  const tiles = byTile(() => ({ shops: collector(), walls: collector(), roofs: collector(), balconies: [] }));
+function buildingMeshes(world, group) {
+  const size = 240;
+  const tiles = byTile(() => ({ ids: [] }), size);
   const roofTable = new Map((world.roofs?.roofs ?? []).map((e) => [e[0], e]));
   world.data.buildings.forEach((building, n) => {
     // Las naves del Arsenal las dibuja arsenal.js, sin tiendas ni balcones.
     if (world.industrial?.has(n) || building.gone || isChimney(building)) return;
-    const { shops, walls, roofs, balconies } = tiles.at(...building.p[0]);
+    const [x,z] = building.p[0];
+    const tile = tiles.at(x,z);
+    tile.x = (Math.floor(x/size)+0.5)*size;
+    tile.z = (Math.floor(z/size)+0.5)*size;
+    tile.ids.push(n);
+  });
+  function append(n, shops, walls, roofs, balconies) {
+    const building = world.data.buildings[n];
     const { low, top } = buildingSpan(world, building);
     const base = low - 0.5;
     const split = Math.min(low + GROUND_FLOOR, top);
@@ -513,7 +521,7 @@ function buildingMeshes(world) {
       if (shell) shellRoof(roofs, shell, face.map((i) => [all[i].x, all[i].y]), roof, wall);
       else for (const i of face) roofs.vertex(all[i].x, top, all[i].y, roof);
     }
-  });
+  }
 
   const rail = balconyGeometry();
   const iron = new THREE.MeshLambertMaterial({ color: '#2c3033' });
@@ -531,7 +539,9 @@ function buildingMeshes(world) {
   upper.userData.windows = true;
   const flat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const dummy = new THREE.Object3D();
-  return tiles.values().flatMap(({ shops, walls, roofs, balconies }) => {
+  function build(ids) {
+    const shops = collector(), walls = collector(), roofs = collector(), balconies = [];
+    for (const n of ids) append(n, shops, walls, roofs, balconies);
     const meshes = [shops.mesh(ground), walls.mesh(upper), roofs.mesh(flat)];
     if (!balconies.length) return meshes;
     const rails = new THREE.InstancedMesh(rail, iron, balconies.length);
@@ -542,7 +552,45 @@ function buildingMeshes(world) {
       rails.setMatrixAt(i, dummy.matrix);
     });
     return [...meshes, rails];
-  });
+  }
+  group.userData.windows = upper;
+  const stream = streamBlocks(tiles.values(), build, group);
+  stream.update(world.data.start, 320, Infinity);
+  group.userData.blocks = stream;
+}
+
+// Las colisiones se consultan en world, incluso antes de dibujar cada barrio.
+// Conservamos los materiales y la barandilla compartida al liberar las mallas.
+export function streamBlocks(blocks, build, group) {
+  let queue = [], lastX = Infinity, lastZ = Infinity, lastRadius;
+  function update(pos, radius, budget = 1) {
+    if (lastRadius !== radius || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
+      lastRadius = radius;
+      lastX = pos.x;
+      lastZ = pos.z;
+      queue = [];
+      for (const block of blocks) {
+        block.distance = (block.x-pos.x)**2 + (block.z-pos.z)**2;
+        if (block.meshes && block.distance > (radius+460)**2) {
+          for (const mesh of block.meshes) {
+            group.remove(mesh);
+            if (mesh.isInstancedMesh) mesh.dispose();
+            else mesh.geometry.dispose();
+          }
+          block.meshes = null;
+        }
+        if (!block.meshes && block.distance < (radius+200)**2) queue.push(block);
+      }
+      queue.sort((a,b) => b.distance-a.distance);
+    }
+    while (queue.length && budget-- > 0) {
+      const block = queue.pop();
+      block.meshes = build(block.ids);
+      for (const mesh of block.meshes) mesh.castShadow = mesh.receiveShadow = true;
+      group.add(...block.meshes);
+    }
+  }
+  return { update, get pending() { return queue.length; }, get resident() { return blocks.filter(b=>b.meshes).length; } };
 }
 
 function label(text) {
@@ -568,11 +616,9 @@ function label(text) {
 export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2) {
   const group = new THREE.Group();
   const roads = roadMeshes(world, replacesRoad, halfLane);
-  const buildings = buildingMeshes(world);
+  buildingMeshes(world, group);
   group.userData.roads = roads[0].material;
-  group.userData.windows = buildings.find(mesh => mesh.material.userData.windows).material;
-  for (const mesh of buildings) mesh.castShadow = true;
-  group.add(...terrainMesh(world), ...roads, ...buildings, ...chimneys(world));
+  group.add(...terrainMesh(world), ...roads, ...chimneys(world));
   for (const mesh of group.children) mesh.receiveShadow = true;
   for (const mark of world.data.landmarks) {
     if (mark.label === false) continue;

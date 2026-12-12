@@ -15,6 +15,10 @@ export const FORT_STOPS = [
 ];
 
 export const EXTRA_GUIDE_STOPS = [
+  { id: 'zulo', name: 'El Zulo', x: -106.2, z: 265 },
+  { id: 'estacion', name: 'Estación de ferrocarril', x: 847, z: -557 },
+  { id: 'farocurra', name: 'Faro de la Curra', x: 144, z: 1212 },
+  { id: 'faronavidad', name: 'Faro de Navidad', x: 67, z: 1718 },
   { id: 'decumano', name: 'Decumano de la plaza de los Tres Reyes', x: -104, z: -188 },
   { id: 'decumanoMerced', name: 'Decumano Máximo de la plaza de la Merced', x: 317, z: -325 },
   { id: 'moreno', name: 'Casa Moreno', x: 194.5, z: -269.8 },
@@ -31,6 +35,25 @@ export const GUIDE_APPROACHES = {
 const languages = (es, en, fr) => ({ es, en, fr });
 
 export const NARRATIONS = {
+  // https://turismo.cartagena.es/esculturas.asp
+  zulo: languages(
+    'En el extremo de la explanada, una figura de bronce recoge las piernas contra el pecho. Es El Zulo, obra de Víctor Ochoa en homenaje a las víctimas del terrorismo. Rodea la escultura. Frente al espacio abierto del puerto, el cuerpo parece encerrado entre cuatro paredes que solo podemos imaginar.',
+    'At the edge of the square, a bronze figure draws his knees up to his chest. This is El Zulo, a sculpture by Víctor Ochoa honouring victims of terrorism. Walk around it. Against the open expanse of the harbour, the body seems confined by four walls that we can only imagine.',
+    'Au bord de la grande esplanade du port, un homme de bronze serre les genoux contre sa poitrine. Voici El Zulo, une œuvre de Víctor Ochoa en hommage aux victimes du terrorisme. Faites le tour de la sculpture. Face au vaste espace du port, ce corps semble enfermé entre quatre murs invisibles.'),
+  // https://turismo.cartagena.es/itinerario_modernista.asp
+  estacion: languages(
+    'La estación de Cartagena abre nuestro recorrido modernista. Mira la parte central de la fachada y busca el reloj que marca la entrada. Detrás del edificio terminan las vías. Imagina la primera vista de la ciudad para quienes llegaban en tren y salían hacia el centro por la avenida de América.',
+    'Cartagena railway station opens our Art Nouveau walk. Look at the centre of the façade and find the clock above the entrance. The railway tracks end behind this building. Imagine the first view of the city for travellers arriving by train and setting out towards the centre along Avenida de América.',
+    'La gare de chemin de fer de Carthagène ouvre notre promenade Art nouveau. Regardez le centre de la façade et cherchez l’horloge qui domine l’entrée. Les voies se terminent derrière ce bâtiment. Imaginez la première impression des voyageurs qui débarquaient du train et rejoignaient le centre par l’avenue d’Amérique.'),
+  // Señales portuarias 23450 y 23470, también representadas en seamarks.js.
+  farocurra: languages(
+    'En el extremo del dique de la Curra, la torre blanca y verde marca uno de los lados de la entrada al puerto. Al caer la noche, cuenta sus destellos. Verás grupos de tres. Al otro lado de la bocana, la luz roja del faro de Navidad sigue un ritmo diferente.',
+    'At the very tip of the long Curra breakwater, the green and white tower marks one side of the harbour entrance. As night falls, count the flashes. You will see them in groups of three. Across the water, the red light of the Navidad lighthouse follows a different rhythm.',
+    'Au bout de la longue digue de la Curra, la tour verte et blanche marque un côté de l’entrée du port. À la tombée de la nuit, comptez ses éclats. Ils arrivent par groupes de trois. En face, la lumière rouge du phare de Navidad suit un rythme différent.'),
+  faronavidad: languages(
+    'La franja roja del faro de Navidad destaca sobre el blanco de la torre. Desde aquí se entiende la forma de la bahía, protegida por las montañas y los diques. Por la noche, busca sus dos destellos rojos y espera la pausa antes de que vuelva a empezar la secuencia.',
+    'The red band of the Navidad lighthouse stands out against the white stone of the tower. From here you can see the shape of the bay, sheltered by hills and breakwaters. At night, watch for the pair of red flashes and wait through the pause before the sequence starts again.',
+    'La bande rouge du phare de Navidad se détache sur le fond blanc de la tour. D’ici, on distingue la forme de la baie, protégée par les collines et les digues. La nuit, cherchez les deux éclats rouges et attendez la fin de la pause avant que le cycle recommence.'),
   teatro: languages(
     'Ante ti está el Teatro Romano. Se levantó en tiempos de Augusto, entre los años cinco y uno antes de nuestra era. Los constructores aprovecharon la ladera del cerro de la Concepción para sostener parte del graderío. Desde abajo, fíjate en cómo los asientos dibujan un semicírculo alrededor del espacio reservado a la escena.',
     'You are looking at the Roman Theatre. It was built under Augustus, between five and one before the Common Era. The builders used the hillside of La Concepción to support part of the seating. From below, you can see how the rows of seats form a semicircle around the space set aside for the stage.',

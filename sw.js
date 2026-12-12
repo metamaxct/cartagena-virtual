@@ -1,7 +1,7 @@
 // Bump this value whenever the shell or its install-time assets change.
-const CACHE = 'cartagena-virtual-v4';
+const CACHE = 'cartagena-virtual-v5';
 const SCOPE_URL = new URL(self.registration.scope);
-const SHELL = ['index.html', 'src/explore.css', 'src/welcome.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
+const SHELL = ['index.html', 'src/explore.css', 'src/welcome.css', 'src/visits.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

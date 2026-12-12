@@ -5,7 +5,7 @@ Cala Cortina, el escudo del final de la Alameda de San Antón y el Hospital de l
 
 ## Jugar
 
-En la versión 2.0 en desarrollo, el menú inicial permite elegir vehículo, idioma
+En la versión 2.1, el menú inicial permite elegir vehículo, idioma
 del menú y de la audioguía, hora, clima, calidad gráfica y sonido. Usa las flechas
 izquierda y derecha o la cruceta del mando para cambiar de vehículo. Pulsa Intro
 con el botón de inicio seleccionado o A en el mando para empezar.
@@ -303,7 +303,28 @@ semáforos ni adelantamientos; un coche atascado mucho rato desaparece. A los pe
 Selecciona el tuk-tuk con 2 o pulsa T. La ruta automática hace seis paradas panorámicas
 en unos cinco minutos. Pulsa T para pasar a conducción manual o retomar el circuito.
 Puedes cambiar de idioma en Explorar o con el selector de la baliza. La guía incluye
-31 lugares. Para San Julián se usa un mirador de la carretera de acceso.
+35 lugares. Para San Julián se usa un mirador de la carretera de acceso.
+
+### Rutas y patrimonio
+
+En **Explorar → Rutas y patrimonio** puedes empezar una ruta romana,
+modernista, militar o marítima desde cualquiera de sus paradas. Son visitas
+por libre. El GPS calcula el recorrido terrestre y una flecha dorada en el
+minimapa señala la baliza incluso en dron o lancha. Detente para escuchar.
+Al acabar la narración se señala el siguiente destino. También puedes
+adelantar la parada. Para la bocana del puerto usa la lancha o el dron.
+
+**Interiores** permite recorrer tres recreaciones interpretativas en 3D del
+Augusteum, la Casa de la Fortuna y el Museo-Refugio de la Guerra Civil.
+Puedes entrar desde la baliza. Usa las flechas, WASD o los botones táctiles.
+**Mis lugares** guarda la colección en el navegador.
+
+**Antes y ahora** compara el [antiguo Ayuntamiento hacia 1893](https://commons.wikimedia.org/wiki/File:Cartagena_Old_City_Hall.jpg)
+con el Consistorial y la [entrada al puerto del fondo Trutat](https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_du_port,_Carthag%C3%A8ne,_Espagne_(11336449183).jpg)
+con una vista de la simulación. Los encuadres son aproximados.
+
+El tráfico cambia con el reloj. Consulta las [líneas urbanas y fuentes](docs/transit.md)
+para los recorridos y las franjas de servicio representados.
 
 Las voces se generaron localmente con Piper a partir de [SHARVARD](https://datashare.ed.ac.uk/handle/10283/574)
 (español, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)),

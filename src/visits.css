@@ -1,0 +1,53 @@
+#visits, #room {
+  color: #eef9ff; background: #0c2333; padding: 20px; box-sizing: border-box;
+  width: min(740px,96vw); max-width: none; max-height: 92dvh;
+  border: 1px solid #486775; border-radius: 20px; overscroll-behavior: contain;
+}
+#visits::backdrop {background:#061523d9}
+#visits header, #room header {display:flex; align-items:center; justify-content:space-between;gap:12px}
+#visits h2, #visits h3 {margin:0; letter-spacing:-.03em}
+#visits h3 {font-size:19px}
+#visits button, #room button {
+  background:#173949; border:1px solid #426273; color:#f8feff;
+  padding:10px 12px; min-height:42px; border-radius:10px; font:600 14px system-ui;cursor:pointer;
+}
+#visits button:hover, #room button:active {border-color:#72f3d9}
+#visits nav {display:flex; gap:6px; flex-wrap:wrap; margin:16px 0}
+#visits nav button {flex:1; white-space:nowrap}
+#visits [aria-pressed=true], #visit-page article > button:first-of-type, #options #visit-open {background:#80edd6;color:#082330}
+#visit-page {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#visit-page > :not(article) {grid-column:1/-1}
+#visit-page p {color:#bcd3de; line-height:1.55; margin:0 0 6px}
+#visit-page article {padding:16px; border-radius:14px; border:1px solid #355361; background:#102d3e}
+#visit-page article p {margin:6px 0}
+#visit-page article > button {margin:8px 5px 0 0}
+#visit-page ol {padding-left:22px}
+#visit-page li {color:#89b5c3}
+#visit-page li button {background:none;border:none;padding:5px;text-align:left;min-height:34px}
+#visit-page li button:hover {text-decoration:underline}
+#visit-page .album, #visit-page .compare {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#visit-page .album button {text-align:left;font-weight:500}
+#visit-page .found {color:#73f8d7;border-color:#73f8d7}
+#visit-page figure {margin:0}
+#visit-page figure img {width:100%;height:clamp(150px,33vw,305px); object-fit:contain;background:#06131d;border-radius:10px}
+#visit-page a {color:#93e5da; margin-bottom:16px}
+#room {background:transparent; width:100%;height:100%;max-height:none; border:none;touch-action:none}
+#room::backdrop {background:transparent}
+body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
+#room header, #room footer {background:#082133e8;border-radius:14px;padding:8px 12px}
+#room footer {position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#room footer button {width:56px;height:54px;font-size:23px;touch-action:none;user-select:none}
+#visit-message {color:#ffdc63}
+#audioguide div:last-child {flex-wrap:wrap}
+@media(pointer:coarse) and (orientation:portrait){
+  body #nav {width:calc(100vw - 225px); bottom:128px; padding:7px;min-width:110px}
+  body #nav b {font-size:13px}
+  body #nav span {font-size:14px}
+  body #nav small {display:none}
+}
+@media(max-width:580px){
+  #visits {padding:12px}
+  #visits h2 {font-size:19px}
+  #visit-page, #visit-page .album {grid-template-columns:1fr}
+  #visits nav button {flex:1 0 40%}
+}

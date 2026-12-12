@@ -5,6 +5,8 @@ import * as THREE from '../vendor/three.module.js';
 import { carBlocked, SEA_LIMIT, segmentDistance } from './world.js';
 import { driveOffset, laneLayout, travelLanes } from './markings.js';
 import { BUS_ROUTES, OSM_SIGNALS } from './transport-data.js';
+import { ICUE_ROUTES } from './transit-data.js';
+import { busInService, DEFAULT_TRAFFIC_HOUR, trafficDensity } from './transit.js';
 
 // Medio ancho y medio largo de los coches de la IA.
 export const AI_HALF = [0.85, 1.9];
@@ -110,8 +112,14 @@ export function pickNear(graph, random, x, z, near, far, out) {
 export function lanePoint(edge, dir, s, off, out) {
   const { pts, cum, normals, len } = edge;
   const d = Math.max(0, Math.min(len, dir > 0 ? s : len - s));
-  let i = 1;
-  while (i < pts.length - 1 && cum[i] < d) i++;
+  let low = 1;
+  let high = pts.length - 1;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (cum[mid] < d) low = mid + 1;
+    else high = mid;
+  }
+  const i = low;
   const t = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
   const a = pts[i - 1];
   const b = pts[i];
@@ -356,39 +364,96 @@ function parkedCars(world, graph, group) {
   };
 }
 
-function urbanBuses(world, group) {
-  const vehicles = [];
-  const onMap = (x, z) => world.data.limits?.some(([west, east, north, south]) => x >= west && x <= east && z >= north && z <= south);
-  const runs = BUS_ROUTES.flatMap((route) => route.runs.map((pts) => {
-    const edge = makeEdge(0, { o: 1 }, pts, 0, 0);
-    const stops = [];
-    for (const stop of route.stops) {
-      let best = 30;
-      let progress;
-      for (let i = 1; i < edge.pts.length; i++) {
-        const [a, b] = [edge.pts[i - 1], edge.pts[i]];
-        const { d } = segmentDistance(...stop.p, a, b);
-        if (d >= best) continue;
-        best = d;
-        const len = edge.cum[i] - edge.cum[i - 1];
-        const along = ((stop.p[0] - a[0]) * (b[0] - a[0]) + (stop.p[1] - a[1]) * (b[1] - a[1])) / len;
-        progress = edge.cum[i - 1] + Math.max(0, Math.min(len, along));
-      }
-      if (progress !== undefined) stops.push(progress);
+// Busca calzada y sentido en la rejilla que usan los coches. Se hace al preparar
+// el recorrido, pues algunos ejes de OSM difieren levemente de las calles dibujadas.
+function transitLane(grids, x, z, fx, fz) {
+  let score = Infinity;
+  let best = null;
+  for (const grid of grids) for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) {
+    const list = grid.get(cellKey(x + ix * CELL, z + iz * CELL)) ?? [];
+    for (let k = 0; k < list.length; k += 2) {
+      const edge = list[k];
+      const i = list[k + 1];
+      const a = edge.pts[i - 1];
+      const b = edge.pts[i];
+      const length = edge.cum[i] - edge.cum[i - 1];
+      const dot = ((b[0] - a[0]) * fx + (b[1] - a[1]) * fz) / length;
+      if (Math.abs(dot) < 0.72 || (edge.oneway && dot < 0)) continue;
+      const hit = segmentDistance(x, z, a, b);
+      if (hit.d > 5) continue;
+      const rank = hit.d + 4 * (1 - Math.abs(dot));
+      if (rank >= score) continue;
+      score = rank;
+      const dir = dot > 0 ? 1 : -1;
+      const off = travelLanes(edge.road, dir)[0];
+      best = { road: edge.road, off: off + (hit.z - z) * fx - (hit.x - x) * fz };
     }
-    return { route, edge, stops: stops.sort((a, b) => a - b) };
-  }));
+  }
+  return best;
+}
+
+function transitRun(grids, route, pts) {
+  const edge = makeEdge(0, { o: 1 }, pts, 0, 0);
+  const loop = pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1];
+  const stops = [];
+  for (const stop of route.stops) {
+    let best = 30;
+    let progress;
+    for (let i = 1; i < edge.pts.length; i++) {
+      const [a, b] = [edge.pts[i - 1], edge.pts[i]];
+      const { d, x, z } = segmentDistance(...stop.p, a, b);
+      if (d >= best) continue;
+      best = d;
+      progress = edge.cum[i - 1] + Math.hypot(x - a[0], z - a[1]);
+    }
+    if (progress !== undefined) stops.push(progress);
+  }
+  const count = Math.ceil(edge.len / 6);
+  const spacing = edge.len / count;
+  const at = {};
+  const to = {};
+  const from = {};
+  const samples = Array.from({ length: count + 1 }, (_, i) => {
+    const s = i * spacing;
+    lanePoint(edge, 1, s, 0, at);
+    lanePoint(edge, 1, s + 1, 0, to);
+    lanePoint(edge, 1, s - 1, 0, from);
+    const len = Math.hypot(to.x - from.x, to.z - from.z);
+    return transitLane(grids, at.x, at.z, (to.x - from.x) / len, (to.z - from.z) / len);
+  });
+  if (loop) samples[count] = samples[0];
+  return { route, edge, stops: stops.sort((a, b) => a - b), spacing, samples, loop };
+}
+
+function urbanBuses(world, graph, group) {
+  const vehicles = [];
+  const routes = [...BUS_ROUTES, ...ICUE_ROUTES];
+  const onMap = (x, z) => !world.data.limits || world.data.limits.some(([west, east, north, south]) => (
+    x >= west && x <= east && z >= north && z <= south
+  ));
+  const tunnelGraph = buildGraph(world.data.roads, (road) => road.t && road.y);
+  const grids = [graph.grid, tunnelGraph.grid];
+  const tunnels = new Map(world.tunnels.map((tunnel) => [tunnel.a, tunnel]));
+  const runs = routes.flatMap((route) => route.runs.map((pts) => transitRun(grids, route, pts)));
+  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
   const body = mergeParts([
-    [new THREE.BoxGeometry(2.42, 2.45, 10.1).translate(0, 1.65, 0), '#fff4e2'],
-    [new THREE.BoxGeometry(2.46, 0.64, 10.14).translate(0, 0.98, 0), '#a62839'],
-    [new THREE.BoxGeometry(2.48, 0.96, 9.4).translate(0, 2.26, 0), '#263e51'],
-    [new THREE.BoxGeometry(2.28, 1.04, 0.08).translate(0, 2.25, 5.08), '#293743'],
-    [new THREE.BoxGeometry(2.12, 0.34, 0.09).translate(0, 2.92, 5.09), '#191e23'],
+    [box(2.42, 2.45, 10.1, 0, 1.65, 0), '#fff4e2'],
+    [box(2.46, 0.64, 10.14, 0, 0.98, 0), '#a62839'],
+    [box(2.48, 0.96, 9.4, 0, 2.26, 0), '#263e51'],
+    [box(2.28, 1.04, 0.08, 0, 2.25, 5.08), '#293743'],
+    [box(2.12, 0.34, 0.09, 0, 2.92, 5.09), '#191e23'],
+    [box(0.055, 1.94, 1.31, -1.24, 1.63, 3.8), '#253747'],
+    [box(0.065, 1.94, 0.035, -1.27, 1.63, 3.8), '#48575b'],
+    ...[-1, 1].flatMap((side) => [
+      [box(0.36, 0.14, 0.06, 0.9 * side, 0.84, 5.08), '#fff2c9'],
+      [box(0.18, 0.30, 0.06, 0.96 * side, 0.93, -5.08), '#e62932'],
+      ...[-3.1, -1.4, 0.4, 2.1].map((z) => [box(0.035, 0.95, 0.04, 1.244 * side, 2.26, z), '#c3c4bd']),
+    ]),
     ...[-3.14, 3.14].map((z) => [new THREE.CylinderGeometry(0.52, 0.52, 2.5, 10).rotateZ(Math.PI / 2).translate(0, 0.55, z), '#212426']),
   ]);
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   const labels = new Map();
-  for (const line of ['L1', 'L12']) {
+  for (const line of new Set(routes.map((route) => route.line))) {
     const canvas = globalThis.document?.createElement('canvas');
     if (!canvas) continue;
     canvas.width = 160;
@@ -400,17 +465,24 @@ function urbanBuses(world, group) {
     ctx.fillStyle = '#f9ba48';
     ctx.font = 'bold 29px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(line, 80, 28);
+    ctx.fillText(line.slice(1), 80, 28);
     labels.set(line, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) }));
   }
   const labelGeometry = new THREE.PlaneGeometry(1.95, 0.31).translate(0, 2.92, 5.145);
   for (const run of runs) {
-    for (const f of [0.18, 0.64]) {
+    const icue = run.loop;
+    const fractions = icue ? [0.09, 0.42, 0.75] : run.route.line === 'L12' ? [0.29] : [0.14, 0.62];
+    for (const f of fractions) {
       const mesh = new THREE.Mesh(body, material);
       if (labels.has(run.route.line)) mesh.add(new THREE.Mesh(labelGeometry, labels.get(run.route.line)));
+      mesh.name = run.route.name;
+      if (icue) mesh.scale.set(0.94, 0.93, 0.75);
       mesh.visible = false;
       group.add(mesh);
-      vehicles.push({ ...run, mesh, s: run.edge.len * f, wait: 0, v: 7, stop: -1, active: false, transit: true, hw: 1.21, hl: 5.05 });
+      const s = run.edge.len * f;
+      const nextStop = run.stops.findIndex((at) => at >= s);
+      vehicles.push({ ...run, mesh, s, wait: 0, v: 7, stop: nextStop < 0 ? run.stops.length : nextStop,
+        active: false, transit: true, hw: 1.21 * mesh.scale.x, hl: 5.05 * mesh.scale.z });
     }
   }
   const stands = new Set();
@@ -419,7 +491,7 @@ function urbanBuses(world, group) {
   const inset = new THREE.BoxGeometry(0.27, 0.17, 0.12).translate(0, 2.17, 0);
   const sign = mergeParts([[post, '#6d7575'], [panel, '#215d9f'], [inset, '#f2f4ef']]);
   const signMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
-  for (const route of BUS_ROUTES) for (const stop of route.stops) {
+  for (const route of routes) for (const stop of route.stops) {
     if (stands.has(stop.id)) continue;
     stands.add(stop.id);
     const [x, z] = stop.p;
@@ -431,67 +503,107 @@ function urbanBuses(world, group) {
   }
   const p = {};
   const q = {};
-  function update(dt, player, cars, signals) {
+  const tail = {};
+  function atLane(bus, s, out) {
+    const { edge, loop, samples, spacing } = bus;
+    const distance = loop ? ((s % edge.len) + edge.len) % edge.len : Math.max(0, Math.min(edge.len, s));
+    const t = distance / spacing;
+    const i = Math.min(samples.length - 2, Math.floor(t));
+    const a = samples[i];
+    const b = samples[i + 1];
+    const off = a && b ? a.off + (b.off - a.off) * (t - i) : (a ?? b)?.off ?? 1.5;
+    lanePoint(edge, 1, distance, off, out);
+    return (t - i < 0.5 ? a : b)?.road;
+  }
+
+  function position(bus) {
+    const road = atLane(bus, bus.s, p);
+    atLane(bus, bus.s + 2.5, q);
+    atLane(bus, bus.s - 2.5, tail);
+    const length = Math.hypot(q.x - tail.x, q.z - tail.z) || 1;
+    bus.x = p.x;
+    bus.z = p.z;
+    bus.fx = (q.x - tail.x) / length;
+    bus.fz = (q.z - tail.z) / length;
+    return road;
+  }
+
+  function busGround(bus, road) {
+    return world.groundAt(bus.x, bus.z, tunnels.get(road.p[0]), world.decks.own(road, bus.x, bus.z));
+  }
+
+  function update(dt, player, cars, signals, walkers, parked, hour) {
     for (const bus of vehicles) {
-      const { edge } = bus;
-      const previous = bus.s;
-      lanePoint(edge, 1, bus.s, 0, p);
-      const near = Math.hypot(p.x - player.x, p.z - player.z) < 480;
-      const hit = near ? world.nearestRoad(p.x, p.z, 3) : null;
-      const offset = hit && hit.d < 3 && carRoad(hit.road)
-        ? travelLanes(hit.road, Math.sin(hit.angle) * (bus.fx ?? 0) + Math.cos(hit.angle) * (bus.fz ?? 0) < 0 ? -1 : 1)[0] : 1.6;
-      const lane = bus.offset = bus.offset === undefined ? offset : bus.offset + (offset - bus.offset) * Math.min(1, dt * 2);
-      lanePoint(edge, 1, bus.s, lane, p);
-      if (bus.wait > 0) bus.wait -= dt;
+      if (!busInService(bus.route, hour)) {
+        bus.active = bus.mesh.visible = false;
+        continue;
+      }
+      const road = position(bus);
+      const near = Math.hypot(bus.x - player.x, bus.z - player.z) < 480;
+      if (near && road) bus.y = busGround(bus, road);
+      const stopAt = bus.stops[bus.stop];
+      if (bus.wait > 0) bus.wait = Math.max(0, bus.wait - dt);
       else {
         const obstructs = (other) => {
-          const dx = (other.x ?? 0) - p.x;
-          const dz = (other.z ?? 0) - p.z;
+          const dx = other.x - bus.x;
+          const dz = other.z - bus.z;
           const height = other.level ?? other.y ?? 0;
-          if (Math.abs(height - bus.y) >= 2.5 || Math.abs(dx) > 13 || Math.abs(dz) > 13) return false;
+          if (Math.abs(height - bus.y) >= 2.5 || Math.abs(dx) > 23 || Math.abs(dz) > 23) return false;
           const front = dx * bus.fx + dz * bus.fz;
-          return front > 0 && front < 10 + (other.hl ?? 2) && Math.abs(dx * bus.fz - dz * bus.fx) < 2.1;
+          const otherHalf = other.hl ?? 0.5;
+          if (front < 0 || Math.abs(dx * bus.fz - dz * bus.fx) >= bus.hw + (other.hw ?? 0.5)) return false;
+          target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl - otherHalf - 1.4)));
+          return target < 0.05;
         };
-        const gap = near && (obstructs(player) || cars.some((other) => other.active && obstructs(other))
-          || vehicles.some((other) => other !== bus && other.active && obstructs(other)));
-        let target = gap ? 0 : 9;
-        for (const signal of signals) {
-          if (signal.state !== 0 || !Number.isFinite(bus.fx) || signal.dx * bus.fx + signal.dz * bus.fz < 0.7) continue;
-          const dx = signal.x - p.x;
-          const dz = signal.z - p.z;
-          const front = dx * bus.fx + dz * bus.fz;
-          if (front < 4.7 || front > 29 || Math.abs(dx * bus.fz - dz * bus.fx) > signal.edge.road.w / 2) continue;
-          target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl)));
+        let target = 9;
+        if (near && road) {
+          obstructs(player);
+          cars.some((other) => other.active && obstructs(other));
+          parked.some(obstructs);
+          walkers?.some((other) => other.active && obstructs(other));
+          vehicles.some((other) => other !== bus && other.active && obstructs(other));
         }
-        const nextStop = bus.stops.find((s, i) => i !== bus.stop && s >= bus.s);
-        if (nextStop !== undefined) target = Math.min(target, Math.sqrt(5 * Math.max(0, nextStop - bus.s)) + 0.2);
+        for (const signal of signals) {
+          if (!near || signal.state !== 0 || signal.dx * bus.fx + signal.dz * bus.fz < 0.7) continue;
+          const dx = signal.x - bus.x;
+          const dz = signal.z - bus.z;
+          const front = dx * bus.fx + dz * bus.fz;
+          if (front < 1 || front > 29 || Math.abs(dx * bus.fz - dz * bus.fx) > signal.edge.road.w / 2) continue;
+          target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl - 0.3)));
+        }
+        if (stopAt !== undefined) target = Math.min(target, Math.sqrt(5 * Math.max(0, stopAt - bus.s)) + 0.2);
+        atLane(bus, bus.s + 10, q);
+        const dx = q.x - bus.x;
+        const dz = q.z - bus.z;
+        if (dx * bus.fx + dz * bus.fz < 0.88 * Math.hypot(dx, dz)) target = Math.min(target, 4);
         bus.v = bus.v > target ? Math.max(target, bus.v - 7 * dt) : Math.min(target, bus.v + 1.4 * dt);
         bus.s += bus.v * dt;
-        const stop = bus.stops.findIndex((s, i) => i !== bus.stop && previous <= s && s <= bus.s);
-        if (stop >= 0) {
-          bus.stop = stop;
+        if (stopAt !== undefined && stopAt <= bus.s) {
+          bus.s = stopAt;
+          bus.stop++;
           bus.wait = 7;
           bus.v = 0;
         }
       }
-      if (bus.s > edge.len) {
-        bus.s = 0;
-        bus.stop = -1;
+      if (bus.s > bus.edge.len) {
+        bus.s -= bus.edge.len;
+        bus.stop = 0;
+        if (!bus.loop) {
+          bus.active = bus.mesh.visible = false;
+          continue;
+        }
+      }
+      const surface = position(bus);
+      if (!near || !surface || !onMap(bus.x, bus.z)) {
         bus.active = bus.mesh.visible = false;
         continue;
       }
-      lanePoint(edge, 1, bus.s, lane, p);
-      lanePoint(edge, 1, Math.min(edge.len, bus.s + 4), lane, q);
-      const length = Math.hypot(q.x - p.x, q.z - p.z) || 1;
-      bus.x = p.x;
-      bus.z = p.z;
-      bus.fx = (q.x - p.x) / length;
-      bus.fz = (q.z - p.z) / length;
-      bus.active = bus.mesh.visible = near && onMap(bus.x, bus.z) && world.heightAt(bus.x, bus.z) >= SEA_LIMIT;
-      if (!bus.active) continue;
-      const road = hit?.road;
-      const own = road && world.decks.own(road, bus.x, bus.z);
-      bus.y = world.groundAt(bus.x, bus.z, null, own);
+      bus.y = busGround(bus, surface);
+      if (bus.y < SEA_LIMIT || (!bus.active && Math.abs(bus.y - player.y) < 2.5 && overlap(bus, player))) {
+        bus.active = bus.mesh.visible = false;
+        continue;
+      }
+      bus.active = bus.mesh.visible = true;
       bus.mesh.position.set(bus.x, bus.y + LIFT, bus.z);
       bus.mesh.rotation.y = Math.atan2(bus.fx, bus.fz);
     }
@@ -522,11 +634,14 @@ export function createTraffic(world, options = {}) {
   group.name = 'trafico';
   const signals = signalControls(world, graph, marks, group);
   const parking = spawn ? parkedCars(world, graph, group) : null;
-  const buses = spawn ? urbanBuses(world, group) : null;
+  const buses = spawn ? urbanBuses(world, graph, group) : null;
   const parked = parking?.visible ?? [];
   let roadside = [...(buses?.vehicles ?? [])];
   let bodies = [...cars, ...roadside];
   let density = 1;
+  let hour = DEFAULT_TRAFFIC_HOUR;
+  let hourlyDensity = 1;
+  let nextRetirement = 0;
   let clock = 0;
   const mesh = instances(carGeometry(), max);
   const lamps = { value: 0 };
@@ -743,7 +858,7 @@ export function createTraffic(world, options = {}) {
     if (d < (first ? 20 : near) || d > far) return false;
     // Fuera de la vista inmediata: no delante y cerca.
     if (!first && d < 150 && dx * Math.sin(player.heading) + dz * Math.cos(player.heading) > d * 0.55) return false;
-    for (const other of cars) {
+    for (const other of bodies) {
       if (other.active && Math.abs(other.x - where.x) < 10 && Math.abs(other.z - where.z) < 10) return false;
     }
     place(edge, dir, s, free);
@@ -1037,9 +1152,10 @@ export function createTraffic(world, options = {}) {
     people = walkers ?? null;
     collide(player);
     readPlayer(player);
-    buses?.update(dt, player, cars, signals.all);
-    const targetCount = Math.round(max * density);
+    buses?.update(dt, me, cars, signals.all, walkers, parked, hour);
+    const targetCount = Math.round(max * density * hourlyDensity);
     if (spawn) {
+      const activeCount = cars.reduce((total, car) => total + Number(car.active), 0);
       if (first) {
         let n = 0;
         for (let i = 0; i < max * 60 && n < targetCount; i++) {
@@ -1047,11 +1163,17 @@ export function createTraffic(world, options = {}) {
           if (!free) break;
           if (trySpawn(player, free, true)) n++;
         }
-      } else if (cars.filter((car) => car.active).length < targetCount) {
+      } else if (activeCount < targetCount) {
         for (let i = 0; i < max; i++) {
           if (cars[i].active) continue;
           for (let k = 0; k < 4; k++) if (trySpawn(player, cars[i], false)) break;
           break;
+        }
+      } else if (activeCount > targetCount && clock >= nextRetirement) {
+        const car = cars.find((car) => car.active && Math.hypot(car.x - player.x, car.z - player.z) > 100 && !seen(car, player));
+        if (car) {
+          remove(car);
+          nextRetirement = clock + 1;
         }
       }
     }
@@ -1099,6 +1221,10 @@ export function createTraffic(world, options = {}) {
     group, update, collide, cars, graph, usable, place, remove, parked, buses: buses?.vehicles ?? [],
     signals: signals.all, redViolation,
     setDensity(fraction) { density = Math.max(0, Math.min(1, fraction)); },
+    setHour(value) {
+      hour = value;
+      hourlyDensity = trafficDensity(hour);
+    },
     setNight(level) { lamps.value = level * 1.25; },
   };
 }

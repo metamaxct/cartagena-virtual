@@ -85,6 +85,14 @@ test('las plazas y calles comerciales tienen ambientes propios y discretos', () 
   assert.deepEqual(ambientMix({ plazaDistance: 0, commerceDistance: 0, inTunnel: true }).plaza, 0);
 });
 
+test('el muelle tiene una campana distante y limitada a su zona', () => {
+  const dock = ambientMix({ harbourDistance: 0 });
+  const far = ambientMix({ harbourDistance: 500 });
+  assert.ok(dock.harbour > 0 && dock.harbour <= LIMITS.harbour);
+  assert.equal(far.harbour, 0);
+  assert.equal(ambientMix({ harbourDistance: 0, inTunnel: true }).harbour, 0);
+});
+
 test('el ambiente queda muy por debajo de los motores', () => {
   const idle = Math.min(...['coche', 'tuktuk', 'moto'].map((id) => engineSound(id, 0, 0, VEHICLES[id].top).level));
   for (const seaDistance of [0, 20, 100, 500, Infinity]) {

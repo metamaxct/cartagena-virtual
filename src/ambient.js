@@ -10,21 +10,22 @@ const clamp = (v) => Math.max(0, Math.min(1, v));
 const fade = (distance, near, far) => clamp((far - distance) / (far - near));
 
 // Volúmenes máximos: muy por debajo de un motor al ralentí (0,07 a 0,1 en sound.js).
-export const LIMITS = { city: 0.022, water: 0.03, gull: 0.016, plaza: 0.011, commerce: 0.008 };
+export const LIMITS = { city: 0.022, water: 0.03, gull: 0.016, plaza: 0.011, commerce: 0.008, harbour: 0.004 };
 
 const TRAFFIC = { motorway: 1, trunk: 1, primary: 1, secondary: 0.95, tertiary: 0.85, residential: 0.7, unclassified: 0.65, living_street: 0.6, pedestrian: 0.6 };
 
 // Qué debe oírse. Distancias en metros, speed en m/s.
 // city y water: volumen; gull: volumen de cada graznido; gulls: lo a menudo que graznan, de 0 a 1.
-export function ambientMix({ seaDistance = Infinity, roadDistance = Infinity, roadKind, plazaDistance = Infinity, commerceDistance = Infinity, inTunnel = false, speed = 0 } = {}) {
+export function ambientMix({ seaDistance = Infinity, roadDistance = Infinity, roadKind, plazaDistance = Infinity, commerceDistance = Infinity, harbourDistance = Infinity, inTunnel = false, speed = 0 } = {}) {
   // Al correr, el viento y el motor tapan parte del ambiente.
   const duck = 1 - 0.35 * clamp(Math.abs(speed) / 20);
-  if (inTunnel) return { city: LIMITS.city * 0.5 * duck, water: 0, gull: 0, gulls: 0, plaza: 0, commerce: 0 };
+  if (inTunnel) return { city: LIMITS.city * 0.5 * duck, water: 0, gull: 0, gulls: 0, plaza: 0, commerce: 0, harbour: 0 };
   const street = fade(roadDistance, 6, 80) * (TRAFFIC[roadKind?.replace(/_link$/, '')] ?? 0.5);
   const shore = fade(seaDistance, 10, 140);
   const birds = fade(seaDistance, 40, 320);
   const square = fade(plazaDistance, 10, 90);
   const shop = fade(commerceDistance, 8, 58);
+  const dock = fade(harbourDistance, 12, 180);
   return {
     // Lejos de toda calle queda un fondo muy leve.
     city: LIMITS.city * (0.2 + 0.8 * street) * duck,
@@ -33,6 +34,7 @@ export function ambientMix({ seaDistance = Infinity, roadDistance = Infinity, ro
     gulls: birds,
     plaza: LIMITS.plaza * square * duck,
     commerce: LIMITS.commerce * shop * duck,
+    harbour: LIMITS.harbour * dock * duck,
   };
 }
 
@@ -140,6 +142,7 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
   let measure = 0;
   let gullIn = 2;
   let shopIn = 8;
+  let harbourIn = 19;
 
   function build() {
     const { context } = sound;
@@ -191,9 +194,11 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
     const commerce = gain(0, out);
     loop(noiseBuffer(context, 4, 0.95, random), filter('bandpass', 1150, commerce));
 
+    const harbour = gain(0, out);
+
     const sky = filter('bandpass', 2000, out);
     sky.Q.value = 1.2;
-    nodes = { out, city, water, plaza, commerce, sky };
+    nodes = { out, city, water, plaza, commerce, harbour, sky };
   }
 
   // Una gaviota: dos a cuatro chillidos que suben deprisa y caen.
@@ -232,12 +237,13 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
         measure = 0.2;
         const road = world.nearestRoad(car.x, car.z, 4);
         mix = ambientMix({ seaDistance: shore.distance(car.x, car.z), roadDistance: road?.d, roadKind: road?.road.k,
-          plazaDistance: roads.plaza(car.x, car.z), commerceDistance: roads.commerce(car.x, car.z), inTunnel: Boolean(car.tunnel), speed: car.speed });
+          plazaDistance: roads.plaza(car.x, car.z), commerceDistance: roads.commerce(car.x, car.z), harbourDistance: Math.min(Math.hypot(car.x - 315, car.z - 420), Math.hypot(car.x - 530, car.z - 1115)), inTunnel: Boolean(car.tunnel), speed: car.speed });
         const { currentTime } = sound.context;
         nodes.city.gain.setTargetAtTime(mix.city, currentTime, 0.5);
         nodes.water.gain.setTargetAtTime(mix.water, currentTime, 0.5);
         nodes.plaza.gain.setTargetAtTime(mix.plaza, currentTime, 0.7);
         nodes.commerce.gain.setTargetAtTime(mix.commerce, currentTime, 0.7);
+        nodes.harbour.gain.setTargetAtTime(mix.harbour, currentTime, 0.7);
       }
       // Sin sonido o con la pestaña en pausa no se encolan graznidos.
       if (sound.muted || sound.context.state === 'suspended') return;
@@ -267,6 +273,27 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
           bell.onended = () => envelope.disconnect?.();
           bell.start(at);
           bell.stop(at + 0.3);
+        }
+      }
+      // Campanada de boya distante: solo cerca del puerto, espaciada y muy discreta.
+      if (mix.harbour > 0) {
+        harbourIn -= dt * (mix.harbour / LIMITS.harbour);
+        if (harbourIn <= 0) {
+          harbourIn = 24 + random() * 24;
+          const at = sound.context.currentTime;
+          const bell = sound.context.createOscillator();
+          const envelope = sound.context.createGain();
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(660 + random() * 120, at);
+          bell.frequency.exponentialRampToValueAtTime(480, at + 0.65);
+          envelope.gain.setValueAtTime(0.001, at);
+          envelope.gain.linearRampToValueAtTime(Math.min(0.0025, mix.harbour * 0.6), at + 0.04);
+          envelope.gain.exponentialRampToValueAtTime(0.001, at + 0.8);
+          bell.connect(envelope);
+          envelope.connect(nodes.sky);
+          bell.onended = () => envelope.disconnect?.();
+          bell.start(at);
+          bell.stop(at + 0.85);
         }
       }
     },

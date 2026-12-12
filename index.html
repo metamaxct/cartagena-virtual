@@ -7,6 +7,7 @@
   <link rel="preload" href="./assets/puerto-cartagena.webp" as="image">
   <link rel="stylesheet" href="./src/explore.css">
   <link rel="stylesheet" href="./src/welcome.css">
+  <link rel="stylesheet" href="./src/visits.css">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#102331">
   <link rel="icon" href="data:,">
@@ -154,7 +155,7 @@
   <dialog id="welcome" aria-labelledby="welcome-title">
     <form id="departure">
       <section>
-        <h1 id="welcome-title">Cartagena <em>Virtual</em> <small>2.0</small></h1>
+        <h1 id="welcome-title">Cartagena <em>Virtual</em> <small>2.1</small></h1>
         <div id="showcase">
           <button type="button" id="previous">‹</button>
           <img id="preview" alt="">
@@ -178,6 +179,7 @@
   </dialog>
   <dialog id="options" aria-labelledby="options-title">
     <header><h2 id="options-title">Cartagena Virtual</h2><button id="return-game">Volver</button></header>
+    <div class="pair"><button id="visit-open">Rutas y patrimonio</button><button id="collection-open">Mis lugares</button></div>
     <label for="destination">Viaje rápido</label>
     <div class="pair"><select id="destination"></select><button id="travel">Ir allí</button></div>
     <div class="pair"><button id="walk">Bajar del vehículo</button><button id="cockpit">Cámara interior</button></div>
@@ -201,12 +203,23 @@
     <button id="capture">Guardar foto</button><button id="exit-photo">Volver</button>
   </div>
   <div id="drive-info" hidden></div>
+  <dialog id="visits" aria-labelledby="visit-title">
+    <header><h2 id="visit-title">Descubre Cartagena</h2><button id="visit-close">Volver</button></header>
+    <nav><button data-tab="routes">Rutas</button><button data-tab="rooms">Interiores</button><button data-tab="archive">Antes y ahora</button><button data-tab="album">Mis lugares</button></nav>
+    <section id="visit-page"></section>
+    <output id="visit-message" aria-live="polite"></output>
+  </dialog>
+  <dialog id="room" aria-labelledby="room-name">
+    <header><b id="room-name"></b><button id="room-exit">Salir</button></header>
+    <footer><button data-step="ArrowLeft" aria-label="Girar a la izquierda">↶</button><button data-step="ArrowUp" aria-label="Avanzar">▲</button><button data-step="ArrowDown" aria-label="Retroceder">▼</button><button data-step="ArrowRight" aria-label="Girar a la derecha">↷</button></footer>
+  </dialog>
   <aside id="audioguide" hidden>
     <div><b id="guide-place"></b><span id="guide-time"></span></div>
     <p id="guide-caption"></p>
     <div><button id="guide-lang" aria-label="Cambiar idioma de la audioguía">ES</button>
       <button id="guide-replay">Repetir</button><button id="guide-skip">Siguiente</button>
-      <button id="guide-tour">Pausar ruta</button></div>
+      <button id="guide-tour">Pausar ruta</button><button id="visit-next" hidden>Siguiente parada</button>
+      <button id="visit-enter" hidden>Entrar</button></div>
   </aside>
   <div id="camera-buttons"><button id="switch-view" title="Primera o tercera persona (V)">Vista · V</button><button id="snap" hidden>Foto · F</button></div>
   <div id="dashboard" hidden><canvas id="mirror" width="360" height="90"></canvas><div id="instruments"></div></div>

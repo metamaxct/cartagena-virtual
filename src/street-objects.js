@@ -289,6 +289,7 @@ export function buildStreetObjects(world, plan, mapped = []) {
     }
   }
   const occupied = [];
+  const benches = [];
   const records = [
     ...mapped,
     ...CENTRAL_STREET_OBJECTS,
@@ -308,6 +309,7 @@ export function buildStreetObjects(world, plan, mapped = []) {
     const m = tiles.at(x, z);
     const y = byGround(world, x, z);
     if (kind === 'bench') {
+      benches.push([kind,x,z,null,{ ...style, direction:angle*180/Math.PI-180 }]);
       const half = style.seats ? Math.min(6, Math.max(0.7, style.seats * 0.24)) : 1.04;
       bench(m, f, y, { half, backrest: style.backrest !== false, concrete: style.material === 'concrete' });
       world.addObstacle(x, z, 0.46);
@@ -331,5 +333,6 @@ export function buildStreetObjects(world, plan, mapped = []) {
     world.addObstacle(x, z, kind === 'planter' || kind === 'stonePlanter' ? 0.56 : 0.24);
   }
   for (const tile of tiles.values()) add('Bancos, jardineras y mobiliario cartografiado', tile);
+  group.userData.benches = benches;
   return group;
 }
