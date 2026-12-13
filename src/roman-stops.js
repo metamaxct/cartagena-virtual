@@ -1,8 +1,11 @@
 import * as THREE from '../vendor/three.module.js';
+import { carve } from './roman-craft.js';
+import { finishRomanScene } from './roman-finish.js';
+import { cavea } from './roman-seating.js';
 
 // Escenas interpretativas. Las piezas de igual geometría se dibujan en una sola llamada.
 export function createRomanStop(id) {
-  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(54,1,.05,190);
+  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(54,1,.32,175);
   scene.name=id;
   const clay='#a94f34', wine='#842b25', cream='#f7e4bf', ochre='#d29c5b', gold='#dcab52';
   const slate='#535660', wood='#76432b', dark='#34272a', olive='#486137', teal='#286666';
@@ -29,11 +32,29 @@ export function createRomanStop(id) {
     for(const s of [-1,1])oval(x+s*w*.56,h*.94,z+w*.56,w*.43,w*.46,.2,gold);
   }
   function person(x,z,c,y=0,k=1){
-    const skin='#bb7954';
+    const skin=['#bb7954','#b87549','#cc9068','#985837'][Math.abs(Math.floor(x*27+z*13))%4];
     cyl(x,y+.84*k,z,.57*k,1.14*k,c);
     cyl(x,y+1.01*k,z,.59*k,.08*k,wood);
     oval(x,y+1.61*k,z,.36*k,.44*k,.37*k,skin);
     oval(x,y+1.73*k,z,.4*k,.25*k,.42*k,dark);
+    if(id!=='anfiteatro'||k===1){
+      oval(x,y+1.39*k,z,.61*k,.19*k,.45*k,c);
+      oval(x,y+1.60*k,z+.18*k,.05*k,.083*k,.069*k,skin);
+      oval(x,y+1.53*k,z+.154*k,.082*k,.014*k,.028*k,wood);
+      for(const s of [-1,1]){
+        oval(x+s*.07*k,y+1.63*k,z+.162*k,.046*k,.025*k,.029*k,dark);
+        oval(x+s*.18*k,y+1.6*k,z,.062*k,.117*k,.07*k,skin);
+        oval(x+s*.291*k,y+1.317*k,z,.2*k,.27*k,.29*k,c);
+        oval(x+s*.34*k,y+.836*k,z,.102*k,.181*k,.125*k,skin);
+        oval(x+s*.121*k,y+.041*k,z+.045*k,.163*k,.089*k,.308*k,wood);
+        box(x+s*.14*k,y+1.22*k,z+.231*k,.044*k,.362*k,.025*k,c===cream?wine:cream);
+      }
+      cyl(x,y+.326*k,z,.57*k,.037*k,c===cream?wine:cream);
+      for(let j=0;j<7;j++){
+        const a=(j-3)*.338;
+        oval(x+Math.sin(a)*.257*k,y+.659*k,z+Math.cos(a)*.26*k,.055*k,.634*k,.05*k,c);
+      }
+    }
     for(const s of [-1,1]){
       cyl(x+s*.12*k,y+.16*k,z,.14*k,.32*k,skin);
       box(x+s*.3*k,y+1.13*k,z,.125*k,.58*k,.14*k,skin,0,s*.14);
@@ -68,7 +89,7 @@ export function createRomanStop(id) {
     for(let i=0;i<30;i++){
       const a=i*2.4;
       oval(63*Math.sin(a),-4,63*Math.cos(a),41,22+rand()*20,38,'#70846b');
-      const x=rand()*60-30,z=(id==='anfiteatro'?-49:-22)-rand()*13,h=3+rand()*5;
+      const x=rand()*60-30,z=(id==='anfiteatro'?-49:id.startsWith('decumano')?-34:-22)-rand()*13,h=3+rand()*5;
       box(x,h/2,z,6,h,5,cream);
       for(const s of [-1,1])box(x+s*1.5,h+.5,z,3.55,.18,5.6,clay,0,-s*.33);
     }
@@ -79,9 +100,10 @@ export function createRomanStop(id) {
       oval(x,3.5,z,1.75,6+rand()*4,1.7,olive);
     }
   }
+  let seating;
   const indoor=id==='fortuna'||id==='augusteum';
   scene.background=new THREE.Color(indoor?'#e7c796':'#94cae4');
-  scene.fog=new THREE.FogExp2('#efd9b7',indoor?.008:.015);
+  scene.fog=new THREE.FogExp2('#efd9b7',indoor?.008:id==='anfiteatro'?.007:.012);
   scene.add(new THREE.HemisphereLight(0xfff6e5,0xe5b68f,indoor?1.12:1.55));
   const sun=new THREE.DirectionalLight(0xffecd2,indoor?1.36:1.95);
   sun.position.set(-6,10,5);scene.add(sun);
@@ -91,7 +113,7 @@ export function createRomanStop(id) {
     tileFloor(9,11);radius=9;max=10;focus=2.65;height=2.45;limit=.53;
     box(0,4,-8,19,8,.35,ochre);
     for(const s of [-1,1]){
-      box(s*8.6,4,0,.4,8,18,wine);
+      box(s*8.6,4,0,.4,8,22,wine);
       for(let z=-6;z<10;z+=3)column(s*5.5,z,6.6,teal);
       box(s*5.5,6.94,1,1.7,.55,17,cream);
       for(let i=1;i<=3;i++){
@@ -127,7 +149,7 @@ export function createRomanStop(id) {
     for(const s of [-1,1]){
       box(s*5.9,2.6,0,.24,5.2,12,clay);
       for(let z=-4;z<7;z+=1.55)box(s*5.74,2.4,z,.14,4.8,.14,gold);
-      for(let z=-4;z<7;z+=1.55)box(0,5.06,z,12,.21,.23,dark);
+      if(s===1)for(let z=-4;z<7;z+=1.55)box(0,5.06,z,12,.21,.23,dark);
       pot(s*4.2,-2.8,0,1.52);
     }
     for(const y of [.74,4.45])box(0,y,-4.96,12,.13,.18,gold);
@@ -137,7 +159,8 @@ export function createRomanStop(id) {
       oval(x,2.9,-4.79,1.17,1.34,.1,gold);
       oval(x,2.9,-4.72,1.06,1.23,.1,dark);
       oval(x,3,-4.64,.52,.65,.16,'#d79e6b');
-      oval(x,3.2,-4.58,.64,.34,.15,wood);
+      oval(x,3.24,-4.58,.63,.3,.15,x<0?dark:wood);
+      if(x%4===0)for(let j=-4;j<=4;j++)oval(x+j*.065,3.18-j*j*.012,-4.54,.094,.1,.11,dark);
       oval(x,2.57,-4.63,.8,.33,.13,cream);
       for(let j=-6;j<=6;j++)oval(x+j*.139,1.68+j*j*.012,-4.72,.22,.21,.1,j%2?olive:gold);
     }
@@ -159,7 +182,14 @@ export function createRomanStop(id) {
     pot(0,-.6,.9,.82);
     for(const x of [-3.35,3.35]){
       cyl(x,.83,-1.9,.13,1.66,gold);cyl(x,1.69,-1.9,.52,.12,gold);
-      oval(x,1.91,-1.9,.12,.34,.12,'#fff2a1');
+      oval(x,1.92,-1.9,.105,.36,.101,'#ffe279');
+      oval(x,1.871,-1.842,.071,.207,.082,'#fffed0');
+      for(let j=0;j<16;j++){
+        const a=j*Math.PI/8;
+        oval(x+.228*Math.sin(a),1.746,-1.9+.228*Math.cos(a),.089,.116,.089,ochre);
+      }
+      for(const y of [.36,.49,1.36,1.52])cyl(x,y,-1.9,.246,.076,ochre);
+      cyl(x,.057,-1.9,.62,.096,gold);
       const lamp=new THREE.PointLight(0xffad48,9,7);lamp.position.set(x,2,-1.9);scene.add(lamp);
     }
   }else if(id==='molinete'){
@@ -183,7 +213,6 @@ export function createRomanStop(id) {
       person(x,-5,cream);person(x+1,-5.4,wine);
       pot(x,-7,0,1.34);box(x,.35,-7.7,3,.7,.62,cream);
     }
-    for(let i=-6;i<=6;i++)box(i,.01,0,.7,.03,.7,ochre,Math.PI/4);
   }else if(id==='ciega'){
     focus=4.05;height=3.15;radius=13.7;limit=1.38;max=16;min=7;angle=-.52;
     box(0,-.042,5,80,.11,4.3,'#e1bf8a');
@@ -195,7 +224,12 @@ export function createRomanStop(id) {
       box(2*s,y,x,.235,.235,.1,c,Math.PI/2,Math.PI/4);
     }
     box(0,4.17,2.09,2,.87,.16,cream);
-    for(let j=0;j<3;j++)box(0,4.34-j*.17,2.18,1.28-j*.12,.036,.03,slate);
+    const letters={T:[7,2,2,2,2],D:[6,5,5,5,6],I:[7,2,2,2,7],P:[7,5,7,4,4],F:[7,4,6,4,4],C:[7,4,4,4,7],O:[7,5,5,5,7],R:[6,5,6,5,5],'.':[0,0,2,0,0]};
+    for(const [text,y] of [['T.DI.DI',4.38],['P.F.COR',4.05]])[...text].forEach((ch,i)=>{
+      letters[ch].forEach((row,j)=>{for(let k=0;k<3;k++)if(row&(4>>k))
+        box((i-3)*.243+(k-1)*.049,y-j*.047,2.18,.049,.048,.025,slate);
+      });
+    });
     box(0,5.55,0,4.43,.31,4.43,cream);
     cyl(0,6.12,0,3.5,.91,'#b09981');
     shape(cone,0,7.44,0,3.79,1.74,3.79,ochre);
@@ -207,6 +241,7 @@ export function createRomanStop(id) {
   }else if(id==='anfiteatro'){
     radius=25;min=10;max=31;height=3.3;focus=4;angle=-.3;limit=Math.PI;
     cyl(0,-.07,0,90,.16,'#e3bf86');
+    const tiers=cavea(scene);
     for(let i=0;i<128;i++){
       const a=i*Math.PI/64;
       const gate=Math.min(i,128-i,Math.abs(64-i))<3;
@@ -217,12 +252,14 @@ export function createRomanStop(id) {
           if(j===5)box(x,4.87,z,rz*.051,.44,1.17,cream,a);
           continue;
         }
-        box(x,y/2,z,rz*.051,y,1.17,j===0?clay:j%2?cream:'#d2b18c',a);
-        if(!gate && i%16>1 && j%2 && rand()>.46)
-          person(x,z,[teal,clay,cream,ochre][i%4],y,.78);
+        tiers.block(rx,rz,.89,a,Math.PI/64,y,j===0||gate||i===3||i===125||i===61||i===67?0:y-.51,
+          j===0?clay:j%2?cream:'#d2b18c',j<6&&(i===3||i===125||i===61||i===67));
+        if(!gate && i%16>1 && j%2 && rand()>.24)
+          person(x,z,[teal,clay,cream,ochre,wine][Math.floor(rand()*5)],y,.78);
         if(j===17)box(x,y+.43,z,2,.86,1,clay,a);
       }
     }
+    seating=tiers.build();
     for(const s of [-1,1]){
       box(0,2.2,22*s,5.8,4.4,1.2,ochre);
       for(let i=-5;i<=5;i++)box(i*.41,1.87,s*21.25,.392,3.74,.22,wood);
@@ -245,7 +282,7 @@ export function createRomanStop(id) {
     for(let j=-27;j<18;j++)for(let i=-3;i<=3;i++)
       box(i*1.14+(j%2)*.38,-.045,j,1.12,.1,.98,['#ac9d8b','#a59889','#988c7c'][Math.floor(rand()*3)]);
     for(const s of [-1,1]){
-      box(s*5.25,.04,-4,3.6,.31,44,cream);
+      box(s*5.12,.04,-4,3.94,.31,44,cream);
       for(let j=-4;j<=2;j++){
         const z=j*6,h=5.8+rand()*2.9;
         box(s*8.6,h/2,z,5,h,5.97,j%2?ochre:cream);
@@ -269,18 +306,20 @@ export function createRomanStop(id) {
         archway(x,-6.65,3,4);
         for(let i=0;i<9;i++)box(x,4.9+i*.21,-6.61,4.1,.16,.12,clay);
       }
-      for(let j=0;j<12;j++)box(3.21,.26+j*.14,-5,.21,.23,2,wood,0,j*.06);
+      for(let j=0;j<12;j++)box(3.9,.31+j*.105,-5,.19,.16,1.74,wood,0,j*.06);
       pot(-2.8,-5,0,1.6);
       person(-1.91,-4.41,cream);
     }else{
       for(let i=0;i<16;i++)person((i%2?1:-1)*(1.55+rand()),rand()*18-15,i%3?teal:cream);
     }
   }else throw new RangeError('Parada histórica desconocida');
+  carve(id,box,cyl,oval);
   for(const [geo,list] of batches){
     const mesh=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial(),list.length);
     list.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});
     scene.add(mesh);
   }
+  const cleanup=finishRomanScene(scene,id);
   const startAngle=angle,startRadius=radius;
   let manual=false;
   function move(forward,turn,dt){
@@ -298,9 +337,26 @@ export function createRomanStop(id) {
     angle=startAngle*(1-2*t);
     radius=startRadius-(startRadius-min)*.42*Math.sin(t*Math.PI);
     move(0,0,0);
+    // Miradas de detalle. Al tocar los controles se recupera el recorrido libre.
+    const smooth=THREE.MathUtils.smoothstep;
+    if(id==='fortuna'){
+      const down=smooth(t,.72,1);
+      camera.position.y+=2.65*down;
+      camera.lookAt(0,focus*(1-down),2.27*down);
+    }else if(id==='augusteum'){
+      const floor=smooth(t,.53,.76)*(1-smooth(t,.78,1));
+      camera.position.y+=1.46*floor;
+      camera.lookAt(0,focus*(1-floor),-4.6+5.9*floor);
+    }else if(id==='ciega'){
+      const zoom=smooth(t,.21,.42)*(1-smooth(t,.59,.79));
+      camera.position.multiplyScalar(1-.38*zoom);
+      camera.position.y+=1.77*zoom;
+      camera.lookAt(0,focus,2*zoom);
+    }
   }
   move(0,0,0);
   return {scene,camera,move,perform,dispose(){
+    cleanup();seating?.dispose();
     scene.traverse(m=>{if(m.isInstancedMesh){m.dispose();m.material.dispose();}});
     for(const geo of [cube,shaft,ball,cone,arch])geo.dispose();
   }};

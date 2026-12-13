@@ -214,10 +214,15 @@
     <output id="visit-message" aria-live="polite"></output>
   </dialog>
   <dialog id="room" aria-labelledby="room-name">
+    <div id="roman-art" hidden>
+      <figure><figcaption id="roman-before"></figcaption><div id="roman-plates"></div></figure>
+      <figure id="roman-present" hidden><figcaption><a id="roman-credit" target="_blank" rel="noopener noreferrer"></a></figcaption><img id="roman-photo" alt=""></figure>
+    </div>
     <header><b id="room-name"></b><button id="room-exit">Salir</button></header>
     <div id="time-panel" hidden>
       <p id="time-caption"></p>
-      <button id="time-toggle"></button> <button id="time-replay"></button>
+      <div id="time-progress"><span id="time-clock"></span><input id="time-seek" type="range" min="0" max="96" step=".1"><span id="time-duration"></span></div>
+      <div id="time-controls"><button id="time-toggle"></button><button id="time-replay"></button><button id="time-view"></button><button id="time-compare"></button></div>
     </div>
     <footer><button data-step="ArrowLeft" aria-label="Girar a la izquierda">↶</button><button data-step="ArrowUp" aria-label="Avanzar">▲</button><button data-step="ArrowDown" aria-label="Retroceder">▼</button><button data-step="ArrowRight" aria-label="Girar a la derecha">↷</button></footer>
   </dialog>

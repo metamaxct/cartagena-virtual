@@ -108,6 +108,37 @@ def valid_map_edits(edits):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Chrome necesita peticiones parciales para mover el cursor de la audioguía.
+        path = Path(self.translate_path(self.path))
+        request = re.fullmatch(r'bytes=(\d{0,16})-(\d{0,16})', self.headers.get('Range', ''))
+        if not request or not any(request.groups()) or path.suffix.lower() != '.mp3' or not path.is_file():
+            return super().do_GET()
+        size = path.stat().st_size
+        first, last = request.groups()
+        start = int(first) if first else max(0, size-int(last))
+        end = min(size-1, int(last)) if first and last else size-1
+        if start > end:
+            self.send_response(416)
+            self.send_header('Content-Range', f'bytes */{size}')
+            self.end_headers()
+            return
+        self.send_response(206)
+        self.send_header('Content-Type', 'audio/mpeg')
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        self.send_header('Content-Length', str(end-start+1))
+        self.end_headers()
+        with path.open('rb') as audio:
+            audio.seek(start)
+            left = end-start+1
+            while left:
+                data = audio.read(min(65536, left))
+                if not data:
+                    break
+                self.wfile.write(data)
+                left -= len(data)
+
     def do_POST(self):
         if self.path == '/save/map-edits':
             self.save_map_edits()

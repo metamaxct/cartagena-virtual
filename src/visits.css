@@ -45,10 +45,42 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
 #time-panel {position:absolute;bottom:98px;left:50%;transform:translateX(-50%);width:min(600px,90vw);text-align:center}
 #time-caption {margin:0 auto 8px;padding:10px 16px;background:#071e2ee8;border-radius:12px;line-height:1.4;font-weight:600;text-wrap:balance}
 #time-caption:empty {display:none}
-#room:has(#time-panel:not([hidden])) {animation:time-arrival .85s ease-out}
-@keyframes time-arrival {from{background:#ffdfae}to{background:transparent}}
-@media(prefers-reduced-motion:reduce){#room:has(#time-panel:not([hidden])){animation:none}}
+#room[open]:has(#roman-art:not([hidden])) {display:flex;flex-direction:column;align-items:stretch}
+#room #roman-art:not([hidden]) {order:1;display:flex;flex:1;min-height:0;gap:8px;padding:0 10px 8px}
+#roman-art figure {margin:0;min-width:0;min-height:0;flex:1}
+#roman-art figure:not([hidden]) {display:flex;flex-direction:column}
+#roman-art figcaption {text-align:center;font:600 clamp(11px,1vw,15px)/1.4 system-ui;color:#efcd95;padding:4px 0}
+#roman-credit {color:#b4e4e6;text-decoration:underline;text-underline-offset:3px}
+#roman-plates,#roman-photo {flex:1;min-height:0;width:100%;object-fit:contain}
+#roman-plates img {width:100%;height:100%;object-fit:contain}
+#room[open]:has(#roman-art:not([hidden])) #time-panel {order:2;position:static;transform:none;margin:0 auto 8px}
+#room:has(#roman-art:not([hidden])) header {position:relative;background:linear-gradient(180deg,#100d0ae8,transparent);border-radius:0}
+#room:has(#roman-art:not([hidden])) {padding:0;background:#100f0d;overflow:hidden}
+#room:has(#roman-art:not([hidden])) footer {display:none}
+#room:has(#roman-art:not([hidden])) #time-panel {bottom:16px;left:50%;transform:translateX(-50%);width:min(740px,96vw)}
+#time-panel:not([hidden]) {background:#0d171fec;border:1px solid #fff3;border-radius:16px;padding:10px;box-sizing:border-box}
+#room #time-caption {padding:0 4px;background:none;font-size:clamp(14px,1.22vw,19px)}
+#room:has(#roman-art:not([hidden])) #time-caption {display:grid;align-items:center;min-height:3lh}
+@media(orientation:portrait) and (max-width:520px){
+  #room:has(#roman-art:not([hidden])) #time-caption {min-height:4lh}
+}
+#time-progress,#time-controls {display:flex;align-items:center;justify-content:center;gap:7px}
+#time-controls {flex-wrap:wrap}
+#time-progress {margin:3px 4px 8px;font:13px system-ui;font-variant-numeric:tabular-nums;color:#fce7bf}
+#time-seek {flex:1;min-width:0;accent-color:#e4b770;cursor:pointer;touch-action:none}
+#room #time-view {background:#e8c182;color:#201905;border-color:#efcf98}
+#room #time-controls button {padding:7px 10px;min-height:36px}
+@media(max-width:600px){
+  #room #time-controls {gap:4px}
+  #room #time-controls button {font-size:12px;padding:6px}
+  #room:has(#roman-art:not([hidden])) header {font-size:13px}
+}
+@media(orientation:portrait){#room #roman-art:not([hidden]) {flex-direction:column}}
 @media(max-height:500px){
+  #room:has(#roman-art:not([hidden])) #time-panel {bottom:4px;width:min(760px,98vw);padding:5px}
+  #room #time-caption {font-size:13px;line-height:1.2;margin-bottom:3px}
+  #room #time-progress {margin:0 4px 2px}
+  #room #time-controls button {min-height:29px;font-size:12px;padding:4px 8px}
   #room:has(#time-panel:not([hidden])) {padding:5px}
   #time-panel {bottom:6px;left:8px;transform:none;width:calc(100% - 304px);font-size:13px}
   #room:has(#time-panel:not([hidden])) footer {bottom:6px;right:6px;left:auto;transform:none}

@@ -185,12 +185,13 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   };
   room.onkeydown = e => {
     e.stopPropagation();
+    if(e.target.id==='time-seek')return;
     if (/^(Arrow|Key[WASD])/.test(e.code)) { e.preventDefault(); held.add(e.code); }
   };
   room.onkeyup = e => held.delete(e.code);
   addEventListener('blur',()=>{held.clear();pointer=null;});
   room.onpointerdown = e => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button,input,#roman-art,#time-panel')) return;
     pointer = {id:e.pointerId,x:e.clientX};
     room.setPointerCapture(e.pointerId);
   };
@@ -208,6 +209,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     if (!room.open || !interior) return;
     const pressed = (arrow,key) => Number(held.has('Arrow'+arrow) || held.has('Key'+key));
     interior.move(pressed('Up','W')-pressed('Down','S'),pressed('Left','A')-pressed('Right','D'),dt);
+    if(interior.illustrated)return;
     const cam = interior.camera;
     if (cam.aspect !== innerWidth/innerHeight) {
       cam.aspect = innerWidth/innerHeight;

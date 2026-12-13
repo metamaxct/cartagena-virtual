@@ -7,6 +7,66 @@ import { cues as romanCues } from '../src/roman-cues.js';
 import { createRomanStop } from '../src/roman-stops.js';
 import { timeStops, trails } from '../src/visits.js';
 import { NARRATIONS } from '../src/guide-text.js';
+import { createTimeTour } from '../src/time-tour.js';
+import { createHash } from 'node:crypto';
+
+test('las ocho paradas tienen música distinta y restauran las sombras de la ciudad',()=>{
+  const hashes=new Set();
+  for(const id of Object.keys(timeStops)){
+    const data=readFileSync(new URL('../assets/time-tour/music/'+id+'.mp3',import.meta.url));
+    assert.ok(Math.abs(data.length/16000-120)<.25);
+    const art=readFileSync(new URL('../assets/time-tour/plates/'+id+'.webp',import.meta.url));
+    for(const file of ['photos/'+id,'plates/'+id+'-1','plates/'+id+'-2']){
+      const image=readFileSync(new URL('../assets/time-tour/'+file+'.webp',import.meta.url));
+      assert.equal(image.toString('ascii',8,12),'WEBP');
+    }
+    assert.equal(art.toString('ascii',8,12),'WEBP');
+    hashes.add(createHash('sha256').update(data.subarray(4096)).digest('hex'));
+    const view=id==='teatro'?createTheatre():createRomanStop(id);
+    const renderer={shadowMap:{enabled:false,autoUpdate:true,needsUpdate:true},domElement:{width:720}};
+    const old={...renderer.shadowMap};
+    view.scene.onBeforeRender(renderer,view.scene,view.camera);
+    view.scene.onAfterRender(renderer);
+    assert.deepEqual(renderer.shadowMap,old);
+    view.dispose();
+  }
+  assert.equal(hashes.size,8);
+});
+
+test('la música sigue a la voz al pausar, repetir y cerrar, y respeta el silencio',()=>{
+  const elements=new Map(),tracks=[];
+  const prior=[globalThis.Audio,globalThis.document];
+  globalThis.Audio=class{
+    constructor(){tracks.push(this);this.paused=true;this.currentTime=0;}
+    play(){this.paused=false;return Promise.resolve();}
+    pause(){this.paused=true;}
+    removeAttribute(){this.src='';}
+    load(){}
+  };
+  globalThis.document={
+    createElement(){return {removeAttribute(){}};},
+    getElementById(id){if(!elements.has(id))elements.set(id,{append(){},replaceChildren(){},removeAttribute(){}});return elements.get(id);},
+    addEventListener(){},removeEventListener(){}
+  };
+  try{
+    const tour=createTimeTour('es','cercana',true,'fortuna');
+    assert.ok(tracks.every(t=>t.paused));
+    elements.get('time-toggle').onclick();
+    assert.ok(tracks.every(t=>!t.paused));
+    assert.equal(tracks[0].playbackRate,1.25);
+    assert.equal(tracks[0].preservesPitch,true);
+    const seek=elements.get('time-seek');
+    assert.equal(seek.max,96);
+    seek.value=60;seek.oninput();
+    assert.deepEqual(tracks.map(t=>t.currentTime),[75,60]);
+    elements.get('time-toggle').onclick();
+    assert.ok(tracks.every(t=>t.paused));
+    elements.get('time-replay').onclick();
+    assert.ok(tracks.every(t=>!t.paused&&t.currentTime===0));
+    tour.dispose();
+    assert.ok(tracks.every(t=>t.paused&&!t.src));
+  }finally{[globalThis.Audio,globalThis.document]=prior;}
+});
 
 test('toda la ruta romana tiene viaje y las escenas adicionales liberan sus recursos',()=>{
   assert.ok(trails[0][2].every(id=>Object.hasOwn(timeStops,id)));
@@ -58,7 +118,8 @@ test(id+' tiene cuatro pistas con subtítulos temporizados',()=>{
     assert.ok(lines.slice(1).every(([start],i)=>start>lines[i][0]));
     const [end,text]=lines.at(-1);
     assert.equal(text,'');
-    assert.ok(end>=20 && end<=30 && Math.abs(audio.length/12000-end)<.25);
+    assert.equal(end,120);
+    assert.ok(lines.length>=14 && Math.abs(audio.length/12000-end)<.25);
   }
 });
 }

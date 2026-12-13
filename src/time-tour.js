@@ -1,3 +1,4 @@
+import { gallery } from './roman-gallery.js';
 import { cues } from './time-cues.js';
 import { createTheatre } from './roman-theatre.js';
 import { cues as stopCues } from './roman-cues.js';
@@ -9,6 +10,17 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   const lines = (theatre ? cues : stopCues[id])[key];
   const view = theatre ? createTheatre() : createRomanStop(id);
   const audio = new Audio(new URL('../assets/time-tour/'+(theatre?'':id+'/')+key+'.mp3',import.meta.url).href);
+  // Las marcas del guion siguen en segundos del audio original.
+  const rate=1.25;
+  audio.defaultPlaybackRate=audio.playbackRate=rate;
+  audio.preservesPitch=true;
+  // La música es independiente de las cuatro locuciones. Un error de la
+  // pista instrumental no interrumpe los subtítulos ni la visita.
+  const music=new Audio();
+  music.preload='none';
+  music.src=new URL('../assets/time-tour/music/'+id+'.mp3',import.meta.url).href;
+  music.volume=.29;
+  const pauseBoth=()=>{audio.pause();music.pause();};
   const el = id=>document.getElementById(id);
   const panel=el('time-panel'), caption=el('time-caption'), replay=el('time-replay'), toggle=el('time-toggle');
   const words = {
@@ -16,13 +28,68 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
     en:['Roman reconstruction','Back to the present','Pause','Resume','Replay','Listen','Subtitles only'],
     fr:['Reconstitution romaine','Retour au présent','Pause','Continuer','Réécouter','Écouter','Sous-titres seuls'],
   }[lang];
+  const labels={
+    es:['Explorar en 3D','Ver lámina','Solo lámina','Comparar','Posición de la visita','Antes · Recreación','Foto'],
+    en:['Explore in 3D','Illustration','Art only','Compare','Tour position','Then · Reconstruction','Photo'],
+    fr:['Explorer en 3D','Illustration','Dessin seul','Comparer','Position de la visite','Autrefois · Reconstitution','Photo']
+  }[lang];
+  const art=el('roman-art'),plates=el('roman-plates'),mode=el('time-view'),compare=el('time-compare');
+  const present=el('roman-present'),photo=el('roman-photo'),credit=el('roman-credit');
+  const seek=el('time-seek'),clock=el('time-clock'),duration=lines.at(-1)[0];
+  const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const {cuts:[a,b,c,d],year,author,license,url}=gallery[id];
+  let wantsArt=true,paired=true,hasPhoto=false,active=0;
+  const images=[];
+  function showArt(value){
+    wantsArt=value;
+    art.hidden=!images[0]?.ready||!value;
+    mode.hidden=!images[0]?.ready;
+    mode.textContent=labels[art.hidden?1:0];
+    compare.hidden=art.hidden||!hasPhoto;
+    compare.textContent=labels[paired?2:3];
+    present.hidden=!hasPhoto||!paired;
+    const visible=images[active]?.ready?active:0;
+    images.forEach((img,i)=>{img.hidden=i!==visible;});
+  }
+  el('roman-before').textContent=labels[5];
+  credit.href=url;
+  credit.textContent=labels[6]+' '+year+' · '+author+' · '+license+' ↗';
+  photo.alt=title+' · '+year;
+  photo.onload=()=>{hasPhoto=true;showArt(wantsArt);};
+  photo.src=new URL('../assets/time-tour/photos/'+id+'.webp',import.meta.url).href;
+  for(let i=0;i<3;i++){
+    const img=document.createElement('img');
+    images.push(img);
+    img.alt=title+' · '+words[0]+' '+(i+1);
+    img.hidden=true;
+    img.onload=()=>{img.ready=true;showArt(wantsArt);};
+    img.src=new URL('../assets/time-tour/plates/'+id+(i?'-'+i:'')+'.webp',import.meta.url).href;
+    plates.append(img);
+  }
+  showArt(true);
+  mode.onclick=()=>showArt(art.hidden);
+  compare.onclick=()=>{paired=!paired;showArt(true);};
+  seek.max=duration/rate;
+  seek.ariaLabel=labels[4];
+  el('time-duration').textContent=time(duration/rate);
   panel.hidden=false;
   el('room-name').textContent=title+' · '+words[0];
   el('room-exit').textContent=words[1];
   replay.textContent=words[4];
   let silent=muted, paused=false, elapsed=0, failed=false, disposed=false;
   function refresh(){
-    const text=lines.findLast(([start])=>start<=elapsed)[1];
+    const seconds=elapsed/rate;
+    if(Math.abs(Number(seek.value)-seconds)>.19 || !clock.textContent || elapsed>=duration){
+      seek.value=seconds;
+      clock.textContent=time(seconds);
+    }
+    const index=lines.findLastIndex(([start])=>start<=elapsed);
+    const text=lines[index][1];
+    const next=index>=a&&index<b?1:index>=c&&index<d?2:0;
+    if(next!==active){active=next;showArt(wantsArt);}
+    const volume=.29*Math.max(0,Math.min(1,(duration-elapsed)/(rate*3)));
+    if(music.volume!==volume)music.volume=volume;
+    if(elapsed>=duration&&!music.paused)music.pause();
     if(caption.textContent!==text)caption.textContent=text;
     const label=failed?words[6]:silent?words[5]:paused?words[3]:words[2];
     if(toggle.textContent!==label)toggle.textContent=label;
@@ -30,41 +97,63 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   }
   function play(){
     if(silent||paused||disposed||document.hidden)return;
-    audio.play().catch(error=>{
+    if(!audio.ended)audio.play().catch(error=>{
       if(disposed||error.name==='AbortError')return;
+      music.pause();
       silent=true;
       failed=error.name!=='NotAllowedError';
       refresh();
     });
+    if(elapsed<duration&&!music.ended)music.play().catch(()=>{});
   }
   function restart(){
     elapsed=0; paused=false;
-    audio.currentTime=0;
+    audio.currentTime=music.currentTime=0;
     play(); refresh();
   }
   replay.onclick=restart;
+  seek.oninput=()=>{
+    elapsed=Number(seek.value)*rate;
+    clock.textContent=time(elapsed/rate);
+    if(!silent){
+      audio.currentTime=elapsed;
+      music.currentTime=elapsed/rate;
+      if((audio.paused||music.paused)&&!paused&&elapsed<duration)play();
+    }
+    view.perform?.(elapsed/duration);
+    refresh();
+  };
   toggle.onclick=()=>{
     if(silent){silent=false;restart();return;}
     paused=!paused;
-    if(paused)audio.pause();else play();
+    if(paused)pauseBoth();else play();
     refresh();
   };
-  const visibility=()=>{if(document.hidden)audio.pause();else play();};
+  const visibility=()=>{if(document.hidden)pauseBoth();else play();};
   document.addEventListener('visibilitychange',visibility);
   play(); refresh();
   return {...view,
+    get illustrated(){return !art.hidden;},
     move(forward,turn,dt){
-      view.move(forward,turn,dt);
-      if(!paused)elapsed=silent ? elapsed+dt : audio.currentTime;
-      view.perform?.(elapsed/lines.at(-1)[0]);
+      if((forward||turn)&&wantsArt)showArt(false);
+      if(!paused)elapsed=Math.min(duration,silent ? elapsed+dt*rate : audio.ended?duration:audio.currentTime);
+      if(art.hidden){
+        view.move(forward,turn,paused&&!turn&&!forward?0:dt);
+        view.perform?.(elapsed/duration);
+      }
       refresh();
-      toggle.hidden=!silent && audio.ended;
+      toggle.hidden=!silent && elapsed>=duration;
     },
     dispose(){
       disposed=true;
       document.removeEventListener('visibilitychange',visibility);
-      audio.pause();audio.removeAttribute('src');audio.load();
+      pauseBoth();
+      for(const track of [audio,music]){track.removeAttribute('src');track.load();}
       panel.hidden=true; toggle.hidden=false;
+      photo.onload=mode.onclick=compare.onclick=seek.oninput=null;
+      for(const img of [...images,photo]){img.onload=null;img.removeAttribute('src');}
+      plates.replaceChildren();
+      art.hidden=true;seek.value=0;clock.textContent='';
       replay.onclick=toggle.onclick=null;
       view.dispose();
     }

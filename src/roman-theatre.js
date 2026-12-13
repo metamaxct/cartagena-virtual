@@ -1,4 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
+import { carve } from './roman-craft.js';
+import { finishRomanScene } from './roman-finish.js';
+import { cavea } from './roman-seating.js';
 
 // Recreación interpretativa. Eje de escena hacia +Z, graderío en semicírculo.
 export function createTheatre() {
@@ -44,17 +47,23 @@ export function createTheatre() {
     box(10.65*Math.sin(a),.067,10.65*Math.cos(a),1.21,.025,.42,grey,a);
   }
   // Gradas con escaleras radiales y dos corredores transversales.
+  const tiers=cavea(scene);
   for(let row=0;row<30;row++){
     const r=12.2+row*.86+(row>=10?1.4:0)+(row>=21?1.4:0);
     const y=.44+row*.48;
     for(let i=0;i<112;i++){
       const a=(i+.5)*Math.PI/112-Math.PI/2;
-      const x=r*Math.sin(a),z=r*Math.cos(a),w=(r+.6)*Math.PI/112;
-      const stair=i%14===0||i%14===13;
+      const x=r*Math.sin(a),z=r*Math.cos(a);
+      const lanes=row<10?6:8;
+      const gap=Math.round((i+.5)*lanes/112);
+      const stair=gap>0&&gap<lanes&&Math.abs(i+.5-gap*112/lanes)<1;
       const stone=stair?'#c2a282':['#e2c29f','#e9cea6','#dfbb91'][(row+i)%3];
-      box(x,y/2,z,w,y,.9,stone,a);
-      if(stair)box(x-.22*Math.sin(a),y-.09,z-.22*Math.cos(a),w,.28,.44,stone,a);
-      if(row===9||row===20)box(x+1.12*Math.sin(a),y/2,z+1.12*Math.cos(a),w+.05,y,1.44,'#c7ab8a',a);
+      const arc=Math.PI/112;
+      if(stair){
+        tiers.block(r-.215,r-.215,.43,a,arc,y-.24,y-.48,stone,true);
+        tiers.block(r+.215,r+.215,.43,a,arc,y,y-.24,stone,true);
+      }else tiers.block(r,r,.86,a,arc,y,i===0||i===111?0:y-.48,stone,true);
+      if(row===9||row===20)tiers.block(r+1.13,r+1.13,1.4,a,arc,y,0,'#c7ab8a');
       if(stair||row%2||rand()>.42)continue;
       const tunic=['#9c382b','#e2c795','#4a777b','#c7843c','#ede1c5'][Math.floor(rand()*5)];
       cylinder(x,y+.36,z,.48,.7,tunic);
@@ -62,6 +71,7 @@ export function createTheatre() {
       part(ball,x,y+.95,z,.34,.21,.34,'#48332c');
     }
   }
+  const seating=tiers.build();
   for(let i=-26;i<=26;i++){
     const a=i*Math.PI/52,x=42*Math.sin(a),z=42*Math.cos(a);
     box(x,7,z,2.63,14,4,sand,a);
@@ -95,8 +105,8 @@ export function createTheatre() {
           box(px,base+h-.05,z,1.52,.2,1.51,ivory);
         }
         for(const [dy,c] of [[0,grey],[.32,ivory],[.53,grey]]){
-          box(x+s*6.6,base+h+dy,-9,5.1,.32,6.7,c);
-          box(x+s*2.05,base+h+dy,-11.25,4.3,.32,3.9,c);
+          box(x+s*6.6,base+h+dy,-9,5.1,.32,6.7+dy*.18,c);
+          box(x+s*2.05,base+h+dy,-11.25,4.3,.32,3.9+dy*.18,c);
         }
       }
       for(const s of [-1,1])box(x+s*1.72,base+5.73,-9.08,3.83,.24,.68,ivory,0,-s*.36);
@@ -113,15 +123,17 @@ export function createTheatre() {
     box(s*30,15.75,-7,6.6,.6,12.7,grey);
     box(s*30,5,-.94,3.9,8,.2,'#633c31');
   }
+  carve('teatro',box,cylinder,(...args)=>part(ball,...args));
   for(const [geometry,items] of batches){
     const mesh=new THREE.InstancedMesh(geometry,new THREE.MeshLambertMaterial(),items.length);
     items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});
     scene.add(mesh);
   }
-  const camera = new THREE.PerspectiveCamera(54,1,.1,310);
+  const cleanup=finishRomanScene(scene,'teatro');
+  const camera = new THREE.PerspectiveCamera(54,1,.45,235);
   const actor = new THREE.Group();
   const body = new THREE.InstancedMesh(round,new THREE.MeshLambertMaterial(),7);
-  const head = new THREE.InstancedMesh(ball,new THREE.MeshLambertMaterial(),3);
+  const head = new THREE.InstancedMesh(ball,new THREE.MeshLambertMaterial(),22);
   actor.add(body,head);
   scene.add(actor);
   function pose(mesh,index,x,y,z,w,h,d,color,angle=0) {
@@ -142,6 +154,18 @@ export function createTheatre() {
   pose(head,0,0,1.77,0,.44,.53,.42,'#422a21');
   pose(head,1,0,1.73,.14,.36,.45,.26,'#edbb75');
   pose(head,2,.34,.018,-.22,1.43,.035,.68,'#965e3b');
+  pose(head,3,0,1.73,.27,.078,.147,.081,'#cc904c');
+  pose(head,4,0,1.625,.242,.135,.086,.038,'#421e17');
+  pose(head,5,-.88,1.79,0,.146,.245,.173,'#bb7954');
+  pose(head,6,.68,.78,0,.142,.25,.17,'#bb7954');
+  for(let i=0;i<2;i++){
+    const s=i*2-1;
+    pose(head,7+i,s*.086,1.774,.251,.084,.057,.044,'#3b1715');
+    pose(head,9+i,s*.093,1.831,.238,.163,.052,.043,'#663221',-s*.24);
+    pose(head,11+i,s*.154,.076,.067,.2,.125,.32,'#563427');
+    pose(head,13+i,s*.213,1.674,.06,.105,.32,.18,'#603520');
+  }
+  for(let i=0;i<7;i++)pose(head,15+i,(i-3)*.058,1.963-.012*(i-3)**2,.155,.091,.132,.105,'#673520');
   actor.position.set(0,1.51,-10);
   actor.visible=false;
   function perform(progress){
@@ -150,6 +174,13 @@ export function createTheatre() {
     actor.position.z=-10+8.3*t;
     actor.position.y=1.51+.055*Math.abs(Math.sin(t*12*Math.PI));
     actor.rotation.y=.27*Math.sin(t*Math.PI);
+    if(!manual){
+      const u=THREE.MathUtils.smoothstep(progress,.22,.96);
+      radius=37-26*u;
+      angle=-.39+.72*THREE.MathUtils.smoothstep(progress,0,1);
+      move(0,0,0);
+      camera.lookAt(0,6.8-2.66*u,-6);
+    }
   }
   let angle=-.39,radius=37,manual=false;
   function move(forward,turn,dt){
@@ -162,6 +193,7 @@ export function createTheatre() {
   }
   move(0,0,0);
   return {scene,camera,move,perform,dispose(){
+    cleanup();seating.dispose();
     scene.traverse(mesh=>{if(mesh.isInstancedMesh){mesh.dispose();mesh.material.dispose();}});
     for(const geometry of batches.keys())geometry.dispose();
   }};
