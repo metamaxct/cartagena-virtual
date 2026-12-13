@@ -1,6 +1,8 @@
 import { gallery } from './roman-gallery.js';
 import { modernGallery } from './modern-gallery.js';
 import { cues as modernCues } from './modern-cues.js';
+import { militaryGallery } from './military-gallery.js';
+import { cues as militaryCues } from './military-cues.js';
 import { cues } from './time-cues.js';
 import { createTheatre } from './roman-theatre.js';
 import { cues as stopCues } from './roman-cues.js';
@@ -9,9 +11,9 @@ import { createRomanStop } from './roman-stops.js';
 export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano') {
   const key = lang==='es' && voice==='cercana' ? 'es-cercana' : lang;
   const theatre = id==='teatro';
-  const modern=Object.hasOwn(modernGallery,id);
-  const lines = (modern ? modernCues[id] : theatre ? cues : stopCues[id])[key];
-  const view = modern ? null : theatre ? createTheatre() : createRomanStop(id);
+  const illustratedOnly=modernGallery[id]??militaryGallery[id];
+  const lines = (modernCues[id]??militaryCues[id]??(theatre?cues:stopCues[id]))[key];
+  const view = illustratedOnly ? null : theatre ? createTheatre() : createRomanStop(id);
   const audio = new Audio(new URL('../assets/time-tour/'+(theatre?'':id+'/')+key+'.mp3',import.meta.url).href);
   // Las marcas del guion siguen en segundos del audio original.
   const rate=1.25;
@@ -40,23 +42,25 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   const present=el('roman-present'),photos=el('roman-photos'),credit=el('roman-credit'),subject=el('roman-subject');
   const seek=el('time-seek'),clock=el('time-clock'),duration=lines.at(-1)[0];
   const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-  const {cuts:[a,b,c,d],shots}=modern ? modernGallery[id] : gallery[id];
+  const {cuts:[a,b,c,d],shots}=illustratedOnly??gallery[id];
   let wantsArt=true,paired=true,active=0,photoOnly=false;
-  if(modern){
-    words[0]={es:'Cartagena modernista',en:'Art Nouveau Cartagena',fr:'Carthagène Art nouveau'}[lang];
+  if(illustratedOnly){
+    words[0]=militaryGallery[id]
+      ? {es:'Ruta militar',en:'Military heritage',fr:'Patrimoine militaire'}[lang]
+      : {es:'Cartagena modernista',en:'Art Nouveau Cartagena',fr:'Carthagène Art nouveau'}[lang];
     labels[0]={es:'Solo foto',en:'Photo only',fr:'Photo seule'}[lang];
   }
   const images=[],pictures=[];
   function showArt(value){
     wantsArt=value;
-    art.hidden=!modern&&(!images[0]?.ready||!value);
-    const visible=images[active]?.ready||modern&&pictures[active]?.ready?active:0;
+    art.hidden=!illustratedOnly&&(!images[0]?.ready||!value);
+    const visible=images[active]?.ready||illustratedOnly&&pictures[active]?.ready?active:0;
     const hasPhoto=pictures[visible]?.ready;
-    mode.hidden=modern?!hasPhoto:!images[0]?.ready;
-    mode.textContent=labels[modern?(photoOnly?3:0):(art.hidden?1:0)];
+    mode.hidden=illustratedOnly?!hasPhoto:!images[0]?.ready;
+    mode.textContent=labels[illustratedOnly?(photoOnly?3:0):(art.hidden?1:0)];
     compare.hidden=art.hidden||(!hasPhoto&&paired);
     compare.textContent=labels[paired||photoOnly?2:3];
-    el('tour-drawing').hidden=modern&&hasPhoto&&(photoOnly||!images[visible]?.ready);
+    el('tour-drawing').hidden=!!illustratedOnly&&hasPhoto&&(photoOnly||!images[visible]?.ready);
     present.hidden=!hasPhoto||(!paired&&!photoOnly&&images[visible]?.ready);
     images.forEach((img,i)=>{img.hidden=i!==visible;});
     pictures.forEach((img,i)=>{img.hidden=i!==visible;});
@@ -82,7 +86,7 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   }
   showArt(true);
   mode.onclick=()=>{
-    if(!modern)return showArt(art.hidden);
+    if(!illustratedOnly)return showArt(art.hidden);
     photoOnly=!photoOnly;paired=!photoOnly;showArt(true);
   };
   compare.onclick=()=>{paired=!paired&&!photoOnly;photoOnly=false;showArt(true);};
@@ -152,7 +156,7 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   return {...view,
     get illustrated(){return !art.hidden;},
     move(forward,turn,dt){
-      if(!modern&&(forward||turn)&&wantsArt)showArt(false);
+      if(!illustratedOnly&&(forward||turn)&&wantsArt)showArt(false);
       if(!paused)elapsed=Math.min(duration,silent ? elapsed+dt*rate : audio.ended?duration:audio.currentTime);
       if(art.hidden){
         view.move(forward,turn,paused&&!turn&&!forward?0:dt);

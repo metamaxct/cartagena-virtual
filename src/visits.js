@@ -11,6 +11,8 @@ export const timeStops = {
   decumano:'Decumano · Tres Reyes', ciega:'Torre Ciega', anfiteatro:'Anfiteatro Romano',
   estacion:'Estación de ferrocarril', aguirre:'Palacio de Aguirre',
   granhotel:'Gran Hotel', palacio:'Palacio Consistorial',
+  sanjose:'Puertas de San José', despenaperros:'Fuerte de Despeñaperros',
+  refugio:'Refugio de la Guerra Civil', castillo:'Castillo de la Concepción', museonaval:'Museo Naval',
 };
 const photos = [
   ['palacio','El Ayuntamiento','Antiguas casas consistoriales, hacia 1893 · Autor desconocido · Dominio público','Cartagena_Old_City_Hall.jpg'],
@@ -109,12 +111,15 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       const select=node(bar,'select');
       select.id='time-stop';
       select.setAttribute('aria-label',travelLabel());
-      const groups=trails.slice(0,2).map(([name])=>{
+      const groups=trails.slice(0,3).map(([name])=>{
         const group=node(select,'optgroup');
         group.label=name;
         return group;
       });
-      for (const [id,name] of Object.entries(timeStops)) node(groups[trails[1][2].includes(id)?1:0],'option',name).value=id;
+      for (const [id,name] of Object.entries(timeStops)) {
+        const group=groups[trails.findIndex(([, ,ids])=>ids.includes(id))]??groups[0];
+        node(group,'option',name).value=id;
+      }
       const current=guide.active?.id ?? target()?.id;
       if(Object.hasOwn(timeStops,current))select.value=current;
       button(bar,travelLabel(),()=>openRoom(select.value,true)).id='time-open';

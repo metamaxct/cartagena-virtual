@@ -327,11 +327,11 @@ minimapa señala la baliza incluso en dron o lancha. Detente para escuchar.
 Al acabar la narración se señala el siguiente destino. También puedes
 adelantar la parada. Para la bocana del puerto usa la lancha o el dron.
 
-**Viajar en el tiempo** aparece al detenerte en las ocho balizas romanas o las cuatro de la [ruta modernista](docs/modernismo.md).
+**Viajar en el tiempo** aparece al detenerte en las ocho balizas romanas, las cuatro de la [ruta modernista](docs/modernismo.md) o las cinco de la [ruta militar](docs/ruta-militar.md).
 También puedes elegir un lugar desde **Explorar → Rutas y patrimonio → Rutas**.
 Cada viaje incluye tres ilustraciones con sus tres fotografías fechadas, música y 96 segundos
 de relato con subtítulos en el idioma y la voz de tu guía. La barra permite adelantar o retroceder.
-En la ruta modernista, **Solo foto** y **Solo lámina** permiten examinar cada imagen por separado. Pulsa **Comparar** para reunirlas.
+En las rutas modernista y militar, **Solo foto** y **Solo lámina** permiten examinar cada imagen por separado. Pulsa **Comparar** para reunirlas.
 En la [ruta romana](docs/detalles-romanos.md), pulsa **Explorar en 3D** para entrar en el diorama y **Ver lámina** para recuperar la ilustración.
 Usa las flechas o WASD para tomar el control de la cámara. **Volver al presente** o Escape
 te devuelve al punto de partida. En el Augusteum y la Casa de la Fortuna, **Entrar**

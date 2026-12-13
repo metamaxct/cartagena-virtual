@@ -5,7 +5,7 @@ import onnxruntime as ort
 from piper import PiperVoice, SynthesisConfig
 from piper.config import PiperConfig
 
-period='modern' if '--modern' in sys.argv else 'roman'
+period='military' if '--military' in sys.argv else 'modern' if '--modern' in sys.argv else 'roman'
 
 def build(key):
     lang=key[:2]
@@ -50,11 +50,11 @@ def build(key):
 def combine():
     tracks={k:json.loads(Path('raw',k+'-'+period+'.json').read_text(encoding='utf8')) for k in ['es','es-cercana','en','fr']}
     data={name:{k:v[name] for k,v in tracks.items()} for name in tracks['es']}
-    assert len(data)==(4 if period=='modern' else 8)
-    groups=[('modern',data)] if period=='modern' else [('time',data.pop('teatro')),('roman',data)]
+    assert len(data)=={'modern':4,'military':5,'roman':8}[period]
+    groups=[(period,data)] if period!='roman' else [('time',data.pop('teatro')),('roman',data)]
     for name,obj in groups:
         Path('src',name+'-cues.js').write_text('export const cues = '+json.dumps(obj,ensure_ascii=False,indent=2)+';\n',encoding='utf8')
 
 if __name__=='__main__':
-    for key in [k for k in sys.argv[1:] if k!='--modern'] or ['es','es-cercana','en','fr','combine']:
+    for key in [k for k in sys.argv[1:] if k not in ('--modern','--military')] or ['es','es-cercana','en','fr','combine']:
         combine() if key=='combine' else build(key)
