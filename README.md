@@ -329,7 +329,7 @@ adelantar la parada. Para la bocana del puerto usa la lancha o el dron.
 
 **Viajar en el tiempo** aparece al detenerte en las ocho balizas con recreación romana.
 También puedes elegir un lugar desde **Explorar → Rutas y patrimonio → Rutas**.
-Cada viaje incluye [tres ilustraciones y una fotografía fechada](docs/detalles-romanos.md), música y 96 segundos
+Cada viaje incluye [tres ilustraciones con sus tres fotografías fechadas](docs/detalles-romanos.md), música y 96 segundos
 de relato con subtítulos en el idioma y la voz de tu guía. La barra permite adelantar o retroceder.
 Pulsa **Explorar en 3D** para entrar en el diorama y **Ver lámina** para recuperar la ilustración.
 Usa las flechas o WASD para tomar el control de la cámara. **Volver al presente** o Escape

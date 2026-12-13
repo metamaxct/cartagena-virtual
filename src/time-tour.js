@@ -34,37 +34,43 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
     fr:['Explorer en 3D','Illustration','Dessin seul','Comparer','Position de la visite','Autrefois · Reconstitution','Photo']
   }[lang];
   const art=el('roman-art'),plates=el('roman-plates'),mode=el('time-view'),compare=el('time-compare');
-  const present=el('roman-present'),photo=el('roman-photo'),credit=el('roman-credit');
+  const present=el('roman-present'),photos=el('roman-photos'),credit=el('roman-credit'),subject=el('roman-subject');
   const seek=el('time-seek'),clock=el('time-clock'),duration=lines.at(-1)[0];
   const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-  const {cuts:[a,b,c,d],year,author,license,url}=gallery[id];
-  let wantsArt=true,paired=true,hasPhoto=false,active=0;
-  const images=[];
+  const {cuts:[a,b,c,d],shots}=gallery[id];
+  let wantsArt=true,paired=true,active=0;
+  const images=[],pictures=[];
   function showArt(value){
     wantsArt=value;
     art.hidden=!images[0]?.ready||!value;
     mode.hidden=!images[0]?.ready;
     mode.textContent=labels[art.hidden?1:0];
-    compare.hidden=art.hidden||!hasPhoto;
+    const visible=images[active]?.ready?active:0;
+    const hasPhoto=pictures[visible]?.ready;
+    compare.hidden=art.hidden||(!hasPhoto&&paired);
     compare.textContent=labels[paired?2:3];
     present.hidden=!hasPhoto||!paired;
-    const visible=images[active]?.ready?active:0;
     images.forEach((img,i)=>{img.hidden=i!==visible;});
+    pictures.forEach((img,i)=>{img.hidden=i!==visible;});
+    const {year,author,license,url,caption}=shots[visible];
+    subject.textContent=caption[lang];
+    credit.href=url;
+    credit.textContent=labels[6]+' '+year+' · '+author+' · '+license+' ↗';
   }
   el('roman-before').textContent=labels[5];
-  credit.href=url;
-  credit.textContent=labels[6]+' '+year+' · '+author+' · '+license+' ↗';
-  photo.alt=title+' · '+year;
-  photo.onload=()=>{hasPhoto=true;showArt(wantsArt);};
-  photo.src=new URL('../assets/time-tour/photos/'+id+'.webp',import.meta.url).href;
-  for(let i=0;i<3;i++){
-    const img=document.createElement('img');
-    images.push(img);
-    img.alt=title+' · '+words[0]+' '+(i+1);
-    img.hidden=true;
-    img.onload=()=>{img.ready=true;showArt(wantsArt);};
-    img.src=new URL('../assets/time-tour/plates/'+id+(i?'-'+i:'')+'.webp',import.meta.url).href;
-    plates.append(img);
+  for(const [i,shot] of shots.entries()){
+    for(const [folder,container,list,alt] of [
+      ['plates',plates,images,title+' · '+words[0]+' '+(i+1)],
+      ['photos',photos,pictures,shot.caption[lang]+' · '+shot.year]
+    ]){
+      const img=document.createElement('img');
+      list.push(img);
+      img.alt=alt;
+      img.hidden=true;
+      img.onload=()=>{img.ready=true;showArt(wantsArt);};
+      img.src=new URL('../assets/time-tour/'+folder+'/'+id+(i?'-'+i:'')+'.webp',import.meta.url).href;
+      container.append(img);
+    }
   }
   showArt(true);
   mode.onclick=()=>showArt(art.hidden);
@@ -150,9 +156,10 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
       pauseBoth();
       for(const track of [audio,music]){track.removeAttribute('src');track.load();}
       panel.hidden=true; toggle.hidden=false;
-      photo.onload=mode.onclick=compare.onclick=seek.oninput=null;
-      for(const img of [...images,photo]){img.onload=null;img.removeAttribute('src');}
+      mode.onclick=compare.onclick=seek.oninput=null;
+      for(const img of [...images,...pictures]){img.onload=null;img.removeAttribute('src');}
       plates.replaceChildren();
+      photos.replaceChildren();
       art.hidden=true;seek.value=0;clock.textContent='';
       replay.onclick=toggle.onclick=null;
       view.dispose();

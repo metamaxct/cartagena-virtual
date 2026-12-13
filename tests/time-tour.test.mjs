@@ -9,6 +9,30 @@ import { timeStops, trails } from '../src/visits.js';
 import { NARRATIONS } from '../src/guide-text.js';
 import { createTimeTour } from '../src/time-tour.js';
 import { createHash } from 'node:crypto';
+import { gallery } from '../src/roman-gallery.js';
+
+test('cada lámina cuenta con una foto distinta, localizada y acreditada',()=>{
+  const hashes=new Set(),urls=new Set();
+  for(const id of Object.keys(timeStops)){
+    const {shots,cuts}=gallery[id];
+    assert.equal(shots.length,3);
+    for(const lines of Object.values(id==='teatro'?cues:romanCues[id])){
+      const [a,b,c,d]=cuts;
+      assert.ok(0<a && a<b && b<=c && c<d && d<lines.length-1);
+    }
+    shots.forEach(({caption,url,year,author,license},i)=>{
+      const file=id+(i?'-'+i:'')+'.webp';
+      const photo=readFileSync(new URL('../assets/time-tour/photos/'+file,import.meta.url));
+      assert.equal(photo.toString('ascii',8,12),'WEBP');
+      hashes.add(createHash('sha256').update(photo).digest('hex'));
+      assert.ok(author && license && Number.isInteger(year));
+      assert.ok(['es','en','fr'].every(lang=>caption[lang]?.trim()));
+      urls.add(url);
+    });
+  }
+  assert.equal(hashes.size,24);
+  assert.equal(urls.size,24);
+});
 
 test('las ocho paradas tienen música distinta y restauran las sombras de la ciudad',()=>{
   const hashes=new Set();

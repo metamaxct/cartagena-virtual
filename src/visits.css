@@ -51,8 +51,10 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
 #roman-art figure:not([hidden]) {display:flex;flex-direction:column}
 #roman-art figcaption {text-align:center;font:600 clamp(11px,1vw,15px)/1.4 system-ui;color:#efcd95;padding:4px 0}
 #roman-credit {color:#b4e4e6;text-decoration:underline;text-underline-offset:3px}
-#roman-plates,#roman-photo {flex:1;min-height:0;width:100%;object-fit:contain}
-#roman-plates img {width:100%;height:100%;object-fit:contain}
+#roman-plates,#roman-photos {flex:1;min-height:0;width:100%}
+#roman-art img {width:100%;height:100%;object-fit:contain}
+#roman-subject {display:block}
+#roman-credit {font-weight:400;font-size:.95em}
 #room[open]:has(#roman-art:not([hidden])) #time-panel {order:2;position:static;transform:none;margin:0 auto 8px}
 #room:has(#roman-art:not([hidden])) header {position:relative;background:linear-gradient(180deg,#100d0ae8,transparent);border-radius:0}
 #room:has(#roman-art:not([hidden])) {padding:0;background:#100f0d;overflow:hidden}
