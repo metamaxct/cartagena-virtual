@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>Cartagena Virtual</title>
   <link rel="preload" href="./assets/puerto-cartagena.webp" as="image">
+  <link rel="preload" href="./data/cartagena.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="./vendor/three.module.js">
   <link rel="stylesheet" href="./src/explore.css">
   <link rel="stylesheet" href="./src/welcome.css">
   <link rel="stylesheet" href="./src/visits.css">
@@ -170,6 +172,7 @@
         <label><span data-copy="quality"></span><select id="start-quality"></select></label>
         <label><span data-copy="weather"></span><select id="start-weather"></select></label>
         <label><span data-copy="time"></span><input id="start-time" type="time" required></label>
+        <label>Voz de la guía<select id="start-voice"></select></label>
         <label id="volume"><span data-copy="sound"></span><input id="start-sound" type="checkbox"></label>
         <button id="play" autofocus></button>
         <button type="button" id="resume" data-copy="load" hidden></button>
@@ -190,6 +193,7 @@
     <label>Tiempo<select id="weather"><option value="clear">Despejado</option><option value="cloud">Nublado</option><option value="rain">Lluvia</option><option value="fog">Niebla</option></select></label>
     <label><input id="realism" type="checkbox"> Avisar de infracciones</label>
     <label>Idioma de la guía<select id="language"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>
+    <label>Voz de la guía<select id="voice"><option value="original">Original</option><option value="cercana">A · Cercana</option></select></label>
     <label><input id="guide" type="checkbox" checked> Balizas y audioguía al detenerme</label>
     <output id="feedback" aria-live="polite"></output>
   </dialog>
@@ -211,6 +215,10 @@
   </dialog>
   <dialog id="room" aria-labelledby="room-name">
     <header><b id="room-name"></b><button id="room-exit">Salir</button></header>
+    <div id="time-panel" hidden>
+      <p id="time-caption"></p>
+      <button id="time-toggle"></button> <button id="time-replay"></button>
+    </div>
     <footer><button data-step="ArrowLeft" aria-label="Girar a la izquierda">↶</button><button data-step="ArrowUp" aria-label="Avanzar">▲</button><button data-step="ArrowDown" aria-label="Retroceder">▼</button><button data-step="ArrowRight" aria-label="Girar a la derecha">↷</button></footer>
   </dialog>
   <aside id="audioguide" hidden>
@@ -219,7 +227,8 @@
     <div><button id="guide-lang" aria-label="Cambiar idioma de la audioguía">ES</button>
       <button id="guide-replay">Repetir</button><button id="guide-skip">Siguiente</button>
       <button id="guide-tour">Pausar ruta</button><button id="visit-next" hidden>Siguiente parada</button>
-      <button id="visit-enter" hidden>Entrar</button></div>
+      <button id="visit-enter" hidden>Entrar</button>
+      <button id="time-enter" hidden>Viajar en el tiempo</button></div>
   </aside>
   <div id="camera-buttons"><button id="switch-view" title="Primera o tercera persona (V)">Vista · V</button><button id="snap" hidden>Foto · F</button></div>
   <div id="dashboard" hidden><canvas id="mirror" width="360" height="90"></canvas><div id="instruments"></div></div>

@@ -10,6 +10,10 @@ del menú y de la audioguía, hora, clima, calidad gráfica y sonido. Usa las fl
 izquierda y derecha o la cruceta del mando para cambiar de vehículo. Pulsa Intro
 con el botón de inicio seleccionado o A en el mando para empezar.
 
+En español, **Voz de la guía** permite elegir entre **Original** y **A · Cercana**.
+Puedes cambiarla también en **Explorar** durante la visita. El navegador recuerda
+tu elección y solo descarga la interpretación que escuchas en cada parada.
+
 Durante el juego, abre **Explorar → Menú principal** para cambiar los ajustes.
 Si eliges **Recuperar partida**, prevalecen el vehículo, la posición, la hora y
 el clima guardados en ese navegador. La interfaz de conducción sigue en español.
@@ -168,8 +172,13 @@ o un monumento, y la rueda o los botones para acercarte.
 - Selecciona un tramo para editar carriles y sentido. Revisa las flechas antes de aplicar
   un cambio a toda la calle, especialmente si tiene calzadas separadas.
 - Puedes resaltar edificios genéricos, cambiar colores y colocar bancos, jardineras, farolas
-  y árboles. Comprueba el entorno en la vista 3D simplificada o con la ortofoto PNOA.
-  Usa **Deshacer** y **Rehacer** para revisar los cambios.
+  y árboles. Con **Editar en 3D**, arrastra el mobiliario para moverlo, o selecciona **Girar**.
+  Arrastra los monumentos orientables en horizontal. La flecha apunta hacia su frente.
+  Para edificios genéricos elige **Ajustar altura**, arrastra en vertical o escribe los metros.
+  La vista simplifica fachadas y representa con marcadores los monumentos sin modelo cargado.
+  Gira la cámara arrastrando el fondo, desplázala con el botón derecho y usa la rueda para acercarte.
+  **Cancelar** descarta la sesión 3D. **Aplicar al mapa** la incorpora como un solo cambio
+  que puedes deshacer o rehacer. Termina con **Guardar cambios** y recarga el juego.
 - Con el servidor local, **Guardar cambios** escribe `data/map-edits.json`. Ahí quedan los giros y los encargos agrupados
   con sus identificadores y coordenadas. En Codex, pide que procese los encargos del editor.
   **Copiar para Codex** también permite pegarlos directamente en el chat.
@@ -313,6 +322,22 @@ por libre. El GPS calcula el recorrido terrestre y una flecha dorada en el
 minimapa señala la baliza incluso en dron o lancha. Detente para escuchar.
 Al acabar la narración se señala el siguiente destino. También puedes
 adelantar la parada. Para la bocana del puerto usa la lancha o el dron.
+
+**Viajar en el tiempo** aparece al detenerte en las ocho balizas con recreación romana.
+También puedes elegir un lugar desde **Explorar → Rutas y patrimonio → Rutas**.
+Cada viaje incluye una locución con subtítulos en el idioma y la voz de tu guía.
+Usa las flechas o WASD para tomar el control de la cámara. **Volver al presente** o Escape
+te devuelve al punto de partida. En el Augusteum y la Casa de la Fortuna, **Entrar**
+mantiene la visita a pie por el interior.
+
+Las recreaciones interpretan el aspecto de cada lugar en su época. La distribución
+de los puestos, los personajes, la decoración y las partes perdidas son aproximaciones.
+Las referencias de cada escena se pueden consultar en estas fichas.
+
+- [Teatro Romano](https://puertodeculturas.cartagena.es/ficha_teatro_romano.asp) y [Anfiteatro](https://puertodeculturas.cartagena.es/ficha_anfiteatro_romano.asp).
+- [Augusteum](https://puertodeculturas.cartagena.es/ficha_augusteum.asp) y [Casa de la Fortuna](https://puertodeculturas.cartagena.es/ficha_casa_fortuna.asp).
+- [Termas del Molinete y Decumano de los Tres Reyes](https://puertodeculturas.cartagena.es/gestion/documentos/actividades/25492.pdf#page=37).
+- [Decumano Máximo de la Merced](https://turismo.cartagena.es/gestion/documentos/70579.pdf#page=6) y [Torre Ciega](https://www.regmurcia.com/servlet/s.Sl?r=CeAP-9441-R_732_DETALLE_REPORTAJES&sit=a%2C75%2Cc%2C522%2Cm%2C1075).
 
 **Interiores** permite recorrer tres recreaciones interpretativas en 3D del
 Augusteum, la Casa de la Fortuna y el Museo-Refugio de la Guerra Civil.

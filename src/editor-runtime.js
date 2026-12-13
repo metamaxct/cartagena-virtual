@@ -40,6 +40,7 @@ export function applyBuildingEdits(map, edits) {
   for (const building of map.buildings) {
     const change = Object.hasOwn(edits.buildings, building.id) ? edits.buildings[building.id] : null;
     if (/^#[0-9a-f]{6}$/i.test(change?.color ?? '')) building.editorColor = change.color;
+    if (Number.isFinite(change?.height) && change.height >= 2.5 && change.height <= 200) building.h = change.height;
   }
   return map;
 }

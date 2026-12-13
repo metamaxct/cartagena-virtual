@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
-import { createSpatialThrottle, disposeTileResources, facadeDistricts } from '../src/visual.js';
+import { createSpatialThrottle, disposeTileResources, facadeDistricts, updateRainfall } from '../src/visual.js';
 
 function point(x, z) {
   return {
@@ -18,6 +18,15 @@ test('district updates are throttled until time passes or the camera moves', () 
   assert.equal(due(0.12, point(0, 0)), true, 'periodic refresh still runs');
   assert.equal(due(0.01, point(40, 0)), true, 'large movement refreshes immediately');
   assert.equal(due(0.01, point(50, 0)), false, 'small movement is coalesced');
+});
+
+test('rainfall updates only the particles included in the active draw range', () => {
+  const points = new Float32Array(900 * 6);
+  for (let i = 1; i < points.length; i += 6) points[i] = 10;
+  updateRainfall(points, 500, 0.1);
+  assert.ok(Math.abs(points[1] - 8.1) < 1e-5, '500 visible vertices update 250 drops');
+  assert.ok(Math.abs(points[1495] - 8.1) < 1e-5, 'the last active drop updates');
+  assert.equal(points[1501], 10, 'hidden drops remain untouched');
 });
 
 test('tile disposal leaves resources referenced by resident tiles alive', () => {

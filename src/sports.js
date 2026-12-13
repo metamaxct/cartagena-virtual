@@ -7,7 +7,7 @@
 // sports es data/sports.json (scripts/sports.mjs). El pabellón, las pistas y las piscinas son de OpenStreetMap; los
 // detalles (líneas, redes, gradas, aparcamientos, el mirador) son inventados a partir de esas formas.
 import * as THREE from '../vendor/three.module.js';
-import { pointInRing } from './world.js';
+import { pointInRing, segmentIndex } from './world.js';
 import { byTile } from './tiles.js';
 
 export const SPORTS = {
@@ -184,38 +184,37 @@ export function treeSpots(world, sports) {
   const reservoir = sports.reservoir && { ring: sports.reservoir.p, box: boxOf(sports.reservoir.p) };
   // Senderos y carriles de la zona (los pinos no los pisan): solo los que tocan el parque o la senda.
   const near = [-4700, -3600, -800, 300];
-  const lanes = [];
+  const lanes = segmentIndex();
+  const excluded = [...blockers, hall, reservoir].filter(Boolean);
   for (const road of world.data.roads) {
     if (!['footway', 'path', 'cycleway', 'steps'].includes(road.k)) continue;
     if (!road.bike && !road.p.some(([x, z]) => inside(near, x, z))) continue;
-    for (let j = 1; j < road.p.length; j++) lanes.push({ a: road.p[j - 1], b: road.p[j], reach: road.w / 2 + 1.6 });
+    for (let j = 1; j < road.p.length; j++) lanes.add(road.p[j - 1], road.p[j], road.w / 2 + 1.6);
   }
   const free = (x, z) => {
     if (world.heightAt(x, z) < 3 || world.buildingAt(x, z) || world.onRoad(x, z) || world.onBikeway(x, z)) return false;
-    for (const { a, b, reach } of lanes) {
-      if (x < Math.min(a[0], b[0]) - reach || x > Math.max(a[0], b[0]) + reach || z < Math.min(a[1], b[1]) - reach || z > Math.max(a[1], b[1]) + reach) continue;
-      const dx = b[0] - a[0];
-      const dz = b[1] - a[1];
-      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
-      if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < reach) return false;
-    }
-    for (const b of [...blockers, hall, reservoir]) if (b && inside(b.box, x, z) && pointInRing(x, z, b.ring)) return false;
+    if (lanes.near(x,z)) return false;
+    for (const b of excluded) if (inside(b.box, x, z) && pointInRing(x, z, b.ring)) return false;
     return true;
   };
   const spots = [];
   const fill = (ring, spacing, keep) => {
+    if (spots.length >= SPORTS.maxTrees) return;
     const box = boxOf(ring);
     for (let z = box[2]; z < box[3]; z += spacing) {
       for (let x = box[0]; x < box[1]; x += spacing) {
         const [px, pz] = [x + (random() - 0.5) * spacing * 0.9, z + (random() - 0.5) * spacing * 0.9];
-        if (random() < keep && pointInRing(px, pz, ring) && free(px, pz)) spots.push({ x: px, z: pz, scale: 0.8 + random() * 0.7 });
+        if (random() < keep && pointInRing(px, pz, ring) && free(px, pz)) {
+          spots.push({ x: px, z: pz, scale: 0.8 + random() * 0.7 });
+          if (spots.length >= SPORTS.maxTrees) return;
+        }
       }
     }
   };
   for (const f of sports.forests) fill(f.p, 6, 0.8);
   for (const p of sports.parks) fill(p.p, p.k === 'garden' ? 6 : 9, p.k === 'garden' ? 0.7 : 0.45);
   // A los lados de la senda, de vez en cuando, hasta la cima: pinos sueltos.
-  if (senda) {
+  if (senda && spots.length < SPORTS.maxTrees) {
     let carry = 0;
     for (let i = 1; i < senda.p.length; i++) {
       const [a, b] = [senda.p[i - 1], senda.p[i]];

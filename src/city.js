@@ -1,7 +1,8 @@
 // Construye las mallas de la ciudad, agrupadas por cuadros (tiles.js).
 import * as THREE from '../vendor/three.module.js';
+import { vertexData } from './vertex-data.js';
 import { pointInRing, SEA_LIMIT, TUNNEL_HEIGHT, tunnelFrame, tunnelFloor } from './world.js';
-import { TILE, byTile } from './tiles.js';
+import { byTile } from './tiles.js';
 import { roofGeometry, FLAT } from './roofs.js';
 import { shellEdge, shellRoof } from './axis-shells.js';
 
@@ -9,6 +10,9 @@ const WALLS = ['#d9b98c', '#e8d9bd', '#c98f6b', '#e0c27a', '#cfd3cf', '#b9735a',
 // Color propio de algunos edificios: el de su fachada de verdad, para los lados que no llevan foto.
 const TINTS = { 14: '#e6e3da', 401: '#efe7d2' };
 const ROOFS = ['#a5573c', '#8f4a35', '#9c9a93', '#b4b0a6'];
+const WHITE = new THREE.Color('#ffffff');
+const EAVE_SAMPLES = [0.15, 0.5, 0.85];
+const EAVE_OFFSETS = [0.2, 0.7];
 
 // Color de tejado desde la ortofoto (data/roofs.json). La foto sale lavada bajo la luz de la escena (hemisferio 1,7 más sol 1,7):
 // se le da algo más de color y se oscurece un poco, y cada edificio varía unos puntos para que no sea una mancha plana.
@@ -32,8 +36,8 @@ function freeEdges(world, building) {
       ox = -ox;
       oz = -oz;
     }
-    for (const t of [0.15, 0.5, 0.85]) {
-      for (const d of [0.2, 0.7]) {
+    for (const t of EAVE_SAMPLES) {
+      for (const d of EAVE_OFFSETS) {
         const other = world.buildingAt(ax + (bx - ax) * t + ox * d, az + (bz - az) * t + oz * d);
         if (other && other !== building) return false;
       }
@@ -49,24 +53,49 @@ const ROAD_STYLE = {
   cycleway: ['#9a6a58', 0.12],
 };
 
-function collector() {
-  const position = [];
-  const color = [];
-  const uv = [];
+function collector(textured = true) {
+  const position = vertexData(3);
+  const color = vertexData(3);
+  const uv = textured ? vertexData(2) : null;
   return {
     vertex(x, y, z, c, u = 0, v = 0) {
       position.push(x, y, z);
       color.push(c.r, c.g, c.b);
-      uv.push(u, v);
+      uv?.push(u, v);
     },
     mesh(material) {
       const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-      geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
-      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geometry.setAttribute('position', position.attribute());
+      geometry.setAttribute('color', color.attribute());
+      if (uv) geometry.setAttribute('uv', uv.attribute());
       geometry.computeVertexNormals();
       return new THREE.Mesh(geometry, material);
     },
+  };
+}
+
+function terrainShading(areas) {
+  const patches = (kind) => areas.filter((a) => a.k === kind).map((a) => {
+    const xs = a.p.map((p) => p[0]);
+    const zs = a.p.map((p) => p[1]);
+    return { ring: a.p, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] };
+  });
+  const parks = patches('park');
+  const beaches = patches('beach');
+  const tones = ['#1d3b45', '#e6d29c', '#6f8f4e', '#9a8e63', '#bfae8e'].map((hex) => new THREE.Color(hex));
+  const c = new THREE.Color();
+  return (z, iz) => {
+    // Los límites en z son los mismos para todos los vértices de esta fila.
+    const intersectsRow = ({ box }) => z >= box[2] && z <= box[3];
+    const rowBeaches = beaches.filter(intersectsRow);
+    const rowParks = parks.filter(intersectsRow);
+    const covers = (list, x) => list.some(({ box, ring }) => x >= box[0] && x <= box[1] && pointInRing(x, z, ring));
+    return (x, y, ix) => {
+      c.copy(tones[y < SEA_LIMIT ? 0 : covers(rowBeaches, x) ? 1 : covers(rowParks, x) ? 2 : y > 28 ? 3 : 4]);
+      // Motas suaves: las explanadas de un solo color parecen plástico.
+      if (y >= SEA_LIMIT) c.multiplyScalar(0.94 + (((ix * 73 + iz * 151 + ((ix * iz) % 17) * 29) % 23) / 22) * 0.1);
+      return c;
+    };
   };
 }
 
@@ -75,56 +104,64 @@ function terrainMesh(world) {
   const { x0, z0, step, nx, nz, h } = data.terrain;
   const position = new Float32Array(nx * nz * 3);
   const color = new Float32Array(nx * nz * 3);
-  const patches = (kind) => data.areas.filter((a) => a.k === kind).map((a) => {
-    const xs = a.p.map((p) => p[0]);
-    const zs = a.p.map((p) => p[1]);
-    return { ring: a.p, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] };
-  });
-  const parks = patches('park');
-  const beaches = patches('beach');
-  const covers = (list, x, z) => list.some((p) => x >= p.box[0] && x <= p.box[1] && z >= p.box[2] && z <= p.box[3] && pointInRing(x, z, p.ring));
-  const c = new THREE.Color();
-  const shade = (x, z, y, ix, iz) => {
-    c.set(y < SEA_LIMIT ? '#1d3b45' : covers(beaches, x, z) ? '#e6d29c' : covers(parks, x, z) ? '#6f8f4e' : y > 28 ? '#9a8e63' : '#bfae8e');
-    // Motas suaves: las explanadas de un solo color parecen plástico.
-    if (y >= SEA_LIMIT) c.multiplyScalar(0.94 + (((ix * 73 + iz * 151 + ((ix * iz) % 17) * 29) % 23) / 22) * 0.1);
-    return c;
-  };
+  const shadeRow = terrainShading(data.areas);
   for (let iz = 0; iz < nz; iz++) {
+    const z = z0 + iz * step;
+    const shade = shadeRow(z, iz);
     for (let ix = 0; ix < nx; ix++) {
       const i = iz * nx + ix;
       const x = x0 + ix * step;
-      const z = z0 + iz * step;
       const y = h[i] / 10;
-      position.set([x, y, z], i * 3);
-      shade(x, z, y, ix, iz);
-      color.set([c.r, c.g, c.b], i * 3);
+      const offset = i * 3;
+      position[offset] = x;
+      position[offset + 1] = y;
+      position[offset + 2] = z;
+      const c = shade(x, y, ix);
+      color[offset] = c.r;
+      color[offset + 1] = c.g;
+      color[offset + 2] = c.b;
     }
   }
   const whole = new THREE.BufferGeometry();
   whole.setAttribute('position', new THREE.BufferAttribute(position, 3));
   whole.setAttribute('color', new THREE.BufferAttribute(color, 3));
-  const all = [];
   // Fuera los triángulos que se meterían dentro de un túnel.
   // Con pocas muestras se cuelan cuñas: se recorre el triángulo cada sexto de lado.
   const WEIGHTS = [];
   for (let i = 0; i <= 6; i++) for (let j = 0; i + j <= 6; j++) WEIGHTS.push([i / 6, j / 6, (6 - i - j) / 6]);
   const near = world.tunnels.map((tunnel) => ({ tunnel, x: tunnel.a[0] + (tunnel.u[0] * tunnel.length) / 2, z: tunnel.a[1] + (tunnel.u[1] * tunnel.length) / 2, r: tunnel.length / 2 + tunnel.half + 2 * step }));
-  const intrudes = (corners) => {
-    const [p, q, r] = corners.map((i) => position.subarray(i * 3, i * 3 + 3));
-    const close = near.filter((n) => Math.hypot(p[0] - n.x, p[2] - n.z) < n.r);
-    if (!close.length) return false;
-    const samples = WEIGHTS.map(([i, j, k]) => [0, 1, 2].map((c) => p[c] * i + q[c] * j + r[c] * k));
-    return close.some(({ tunnel }) => samples.some(([x, y, z]) => {
-      const { s, side } = tunnelFrame(tunnel, x, z);
-      const floor = tunnelFloor(tunnel, s);
-      return s > 0.3 && s < tunnel.length - 0.3 && Math.abs(side) < tunnel.half + 0.2 && y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4;
-    }));
+  const intrudes = (a, b, d) => {
+    const p = a * 3, q = b * 3, r = d * 3;
+    for (const n of near) {
+      const dx = position[p] - n.x, dz = position[p + 2] - n.z;
+      if (Math.abs(dx) >= n.r || Math.abs(dz) >= n.r || !(Math.hypot(dx, dz) < n.r)) continue;
+      const { tunnel } = n;
+      for (const [i, j, k] of WEIGHTS) {
+        const x = position[p] * i + position[q] * j + position[r] * k;
+        const z = position[p + 2] * i + position[q + 2] * j + position[r + 2] * k;
+        const { s, side } = tunnelFrame(tunnel, x, z);
+        if (!(s > 0.3 && s < tunnel.length - 0.3 && Math.abs(side) < tunnel.half + 0.2)) continue;
+        const y = position[p + 1] * i + position[q + 1] * j + position[r + 1] * k;
+        const floor = tunnelFloor(tunnel, s);
+        if (y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4) return true;
+      }
+    }
+    return false;
   };
   const tiles = byTile(() => ({ index: [], box: new THREE.Box3() }));
   const corner = new THREE.Vector3();
   // Con relieve lejano (data.far), la primera fila y columna las dibuja él: la zona fina empieza en la segunda.
   const first = data.far ? 1 : 0;
+  const IndexArray = nx * nz <= 65535 ? Uint16Array : Uint32Array;
+  const all = new IndexArray(Math.max(0, nx - 1 - first) * Math.max(0, nz - 1 - first) * 6);
+  let count = 0;
+  function triangle(tile, a, b, d) {
+    if (intrudes(a, b, d)) return;
+    tile.index.push(a, b, d);
+    all[count++] = a;
+    all[count++] = b;
+    all[count++] = d;
+  }
   const terrainCuts = [world.terrainPatch, world.forumTerrainPatch].filter(Boolean);
   for (let iz = first; iz < nz - 1; iz++) {
     const cuts = terrainCuts.filter(p => iz >= p.iz0 && iz < p.iz1);
@@ -135,16 +172,16 @@ function terrainMesh(world) {
       const d = a + nx;
       const e = d + 1;
       const tile = tiles.at(x0 + ix * step, z0 + iz * step);
-      for (const triangle of [[a, d, b], [b, d, e]]) {
-        if (intrudes(triangle)) continue;
-        tile.index.push(...triangle);
-        all.push(...triangle);
-      }
-      for (const i of [a, b, d, e]) tile.box.expandByPoint(corner.fromArray(position, i * 3));
+      triangle(tile, a, d, b);
+      triangle(tile, b, d, e);
+      tile.box.expandByPoint(corner.fromArray(position, a * 3));
+      tile.box.expandByPoint(corner.fromArray(position, b * 3));
+      tile.box.expandByPoint(corner.fromArray(position, d * 3));
+      tile.box.expandByPoint(corner.fromArray(position, e * 3));
     }
   }
   // Las normales se calculan sobre la malla entera para que no se noten las juntas.
-  whole.setIndex(all);
+  whole.setIndex(new THREE.BufferAttribute(all.subarray(0, count), 1));
   whole.computeVertexNormals();
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   const meshesOf = (shared, list) => list.map(({ index, box }) => {
@@ -156,12 +193,12 @@ function terrainMesh(world) {
     geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     return new THREE.Mesh(geometry, material);
   });
-  return [...meshesOf(whole, tiles.values()), ...(data.far ? farTerrain(world, shade, meshesOf) : [])];
+  return [...meshesOf(whole, tiles.values()), ...(data.far ? farTerrain(world, shadeRow, meshesOf) : [])];
 }
 
 // El relieve de 10 m de fuera del centro (la ampliación): solo las celdas de los recuadros nuevos, con sus vértices
 // compactados (la mayor parte de la rejilla guarda 0 porque no se usa).
-function farTerrain(world, shade, meshesOf) {
+function farTerrain(world, shadeRow, meshesOf) {
   const { far, limits } = world.data;
   const { x0, z0, step, nx, nz, h, fine } = far;
   const remap = new Int32Array(nx * nz).fill(-1);
@@ -169,6 +206,7 @@ function farTerrain(world, shade, meshesOf) {
   const tiles = byTile(() => ({ index: [], box: new THREE.Box3() }));
   const positions = [];
   const colors = [];
+  const shades = new Array(nz);
   const vertex = (ix, iz) => {
     const i = iz * nx + ix;
     if (remap[i] < 0) {
@@ -177,7 +215,8 @@ function farTerrain(world, shade, meshesOf) {
       const y = h[i] / 10;
       remap[i] = positions.length / 3;
       positions.push(x, y, z);
-      const c = shade(x, z, y, ix, iz);
+      const shade = shades[iz] ??= shadeRow(z, iz);
+      const c = shade(x, y, ix);
       colors.push(c.r, c.g, c.b);
     }
     return remap[i];
@@ -236,7 +275,8 @@ function hangsInTunnel(world, [p, q, r]) {
 }
 
 function roadMeshes(world, replacesRoad, halfLane) {
-  const tiles = byTile(collector);
+  // El asfalto usa color de vértice, sin mapas de textura.
+  const tiles = byTile(() => collector(false));
   const theatre = world.data.extras?.theatre;
   for (const road of world.data.roads) {
     if (road.t) continue;
@@ -393,9 +433,25 @@ function balconyGeometry() {
 export function buildingSpan(world, building) {
   const ground = building.p.map(([x, z]) => Math.max(world.heightAt(x, z), SEA_LIMIT));
   const low = Math.min(...ground);
-  const high = Math.max(...ground);
-  const top = building.cave ? low + building.h : Math.max(ground.reduce((a, b) => a + b, 0) / ground.length + building.h, high + 2.5);
-  return { low, top };
+  if (building.cave) return { low, base: low - 0.5, top: low + building.h };
+  let base = low - 0.5;
+  let high = Math.max(...ground);
+  // El relieve triangular puede cambiar de pendiente entre dos vértices de la huella.
+  // Se comprueban también los patios, pero se conserva la referencia de la planta baja.
+  for (const ring of [building.p, ...(building.holes ?? [])]) {
+    for (const [i, [ax, az]] of ring.entries()) {
+      const [bx, bz] = ring[(i + 1) % ring.length];
+      const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5);
+      for (let j = 0; j < steps; j++) {
+        const s = j / steps;
+        const y = world.heightAt(ax + (bx - ax) * s, az + (bz - az) * s);
+        base = Math.min(base, y - 0.5);
+        high = Math.max(high, y);
+      }
+    }
+  }
+  const top = Math.max(ground.reduce((a, b) => a + b, 0) / ground.length + building.h, high + 2.5);
+  return { low, base, top };
 }
 
 // Las chimeneas vienen en el mapa como edificios: sin esto salen como un bloque de pisos altísimo.
@@ -405,13 +461,13 @@ function chimneys(world) {
   const brick = new THREE.MeshLambertMaterial({ color: '#9c5a41' });
   const band = new THREE.MeshLambertMaterial({ color: '#6f3d2c' });
   return world.data.buildings.filter(isChimney).flatMap((building) => {
-    const { low, top } = buildingSpan(world, building);
+    const { base, top } = buildingSpan(world, building);
     const x = building.p.reduce((sum, p) => sum + p[0], 0) / building.p.length;
     const z = building.p.reduce((sum, p) => sum + p[1], 0) / building.p.length;
     const radius = Math.max(...building.p.map((p) => Math.hypot(p[0] - x, p[1] - z))) * 0.9;
-    const high = top - low + 0.5;
+    const high = top - base;
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius, high, 16), brick);
-    shaft.position.set(x, low - 0.5 + high / 2, z);
+    shaft.position.set(x, base + high / 2, z);
     const crown = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.68, radius * 0.62, 1.6, 16), band);
     crown.position.set(x, top - 0.8, z);
     return [shaft, crown];
@@ -433,14 +489,13 @@ function buildingMeshes(world, group) {
   });
   function append(n, shops, walls, roofs, balconies) {
     const building = world.data.buildings[n];
-    const { low, top } = buildingSpan(world, building);
-    const base = low - 0.5;
+    const { low, base, top } = buildingSpan(world, building);
     const split = Math.min(low + GROUND_FLOOR, top);
     const shell = world.axisShells?.get(n);
     const wall = new THREE.Color(building.editorColor ?? TINTS[n] ?? WALLS[(n * 7 + building.p.length) % WALLS.length]);
     // Un poco más claro o más oscuro de uno a otro, para que no se repitan tanto.
     if (!building.editorColor && !TINTS[n]) wall.multiplyScalar(0.9 + (((n * 37) % 11) / 10) * 0.17);
-    const trim = wall.clone().lerp(new THREE.Color('#ffffff'), 0.55);
+    const trim = wall.clone().lerp(WHITE, 0.55);
     const real = roofTable.get(n);
     const roof = real ? roofColor(real[2], n) : new THREE.Color(ROOFS[(n * 3) % ROOFS.length]);
     const central = Math.hypot(building.p[0][0], building.p[0][1]) < 550;
@@ -454,13 +509,6 @@ function buildingMeshes(world, group) {
         if (len < 0.05) continue;
         const ux = (bx - ax) / len;
         const uz = (bz - az) / len;
-        // Normal hacia fuera del edificio.
-        let ox = uz;
-        let oz = -ux;
-        if (pointInRing((ax + bx) / 2 + ox * 0.15, (az + bz) / 2 + oz * 0.15, building.p) === outer) {
-          ox = -ox;
-          oz = -oz;
-        }
         const next = u + len / (BAY * 4);
         const quad = (out, y0, y1, color, v0, v1, lo, hi) => {
           const x0 = ax + (bx - ax) * lo, z0 = az + (bz - az) * lo, u0 = u + (next - u) * lo;
@@ -478,8 +526,16 @@ function buildingMeshes(world, group) {
           quad(shops, base, sill, wall, (base - low) / GROUND_FLOOR, (sill - low) / GROUND_FLOOR, lo, hi);
           if (height > sill) quad(walls, sill, height, wall, 0, (height - sill) / FLOOR, lo, hi);
         }
-        const edgeKey = `${n}:${i}`;
-        if (outer && central && !world.photoEdges?.has(edgeKey) && !world.modelledEdges?.has(edgeKey)) {
+        const edgeKey = outer && central ? `${n}:${i}` : null;
+        if (edgeKey !== null && !world.photoEdges?.has(edgeKey) && !world.modelledEdges?.has(edgeKey)) {
+          // La cornisa y los balcones se orientan hacia fuera de la fachada.
+          let ox = uz;
+          let oz = -ux;
+          if (pointInRing((ax + bx) / 2 + ox * 0.15, (az + bz) / 2 + oz * 0.15, building.p)) {
+            ox = -ox;
+            oz = -oz;
+          }
+          const angle = Math.atan2(ox, oz);
           for (const { lo, hi, top: height } of lengths) {
             if (height - base < 2.0) continue;
             const x0 = ax + ux * len * lo, z0 = az + uz * len * lo;
@@ -489,12 +545,15 @@ function buildingMeshes(world, group) {
             const a = height - 0.35, b = height + 0.25;
             for (const [k, y] of [[2, a], [3, a], [2, b], [2, b], [3, a], [3, b]]) roofs.vertex(c[k][0], y, c[k][1], trim);
             for (const y of [a, b]) for (const k of [0, 1, 2, 2, 1, 3]) roofs.vertex(c[k][0], y, c[k][1], trim);
+            const span = len * (hi - lo);
+            if (!(BAY / 2 < span - 1 && split + FLOOR <= height)) continue;
             const street = world.nearestRoad((x0 + x1) / 2 + ox * 4, (z0 + z1) / 2 + oz * 4, 1);
             if (street && street.d < 7) {
               // Un balcón centrado en cada vano alterno, a la altura de cada forjado.
-              for (let along = BAY / 2; along < len * (hi - lo) - 1; along += BAY * 2) {
+              for (let along = BAY / 2; along < span - 1; along += BAY * 2) {
+                const x = x0 + ux * along, z = z0 + uz * along;
                 for (let floor = 0; floor < 5 && split + (floor + 1) * FLOOR <= height; floor++) {
-                  balconies.push({ x: x0 + ux * along, y: split + floor * FLOOR + 0.1, z: z0 + uz * along, angle: Math.atan2(ox, oz) });
+                  balconies.push({ x, y: split + floor * FLOOR + 0.1, z, angle });
                 }
               }
             }
@@ -562,16 +621,19 @@ function buildingMeshes(world, group) {
 // Las colisiones se consultan en world, incluso antes de dibujar cada barrio.
 // Conservamos los materiales y la barandilla compartida al liberar las mallas.
 export function streamBlocks(blocks, build, group) {
-  let queue = [], lastX = Infinity, lastZ = Infinity, lastRadius;
+  const queue = [];
+  let lastX = Infinity, lastZ = Infinity, lastRadius;
   function update(pos, radius, budget = 1) {
     if (lastRadius !== radius || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
       lastRadius = radius;
       lastX = pos.x;
       lastZ = pos.z;
-      queue = [];
+      queue.length = 0;
+      const unloadDistance = (radius + 460) ** 2;
+      const loadDistance = (radius + 200) ** 2;
       for (const block of blocks) {
         block.distance = (block.x-pos.x)**2 + (block.z-pos.z)**2;
-        if (block.meshes && block.distance > (radius+460)**2) {
+        if (block.meshes && block.distance > unloadDistance) {
           for (const mesh of block.meshes) {
             group.remove(mesh);
             if (mesh.isInstancedMesh) mesh.dispose();
@@ -579,7 +641,7 @@ export function streamBlocks(blocks, build, group) {
           }
           block.meshes = null;
         }
-        if (!block.meshes && block.distance < (radius+200)**2) queue.push(block);
+        if (!block.meshes && block.distance < loadDistance) queue.push(block);
       }
       queue.sort((a,b) => b.distance-a.distance);
     }
@@ -590,7 +652,7 @@ export function streamBlocks(blocks, build, group) {
       group.add(...block.meshes);
     }
   }
-  return { update, get pending() { return queue.length; }, get resident() { return blocks.filter(b=>b.meshes).length; } };
+  return { update, get pending() { return queue.length; }, get resident() { return blocks.reduce((count, block) => count + Number(Boolean(block.meshes)), 0); } };
 }
 
 function label(text) {

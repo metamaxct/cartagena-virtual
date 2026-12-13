@@ -213,6 +213,14 @@ export function addEditorFurniture(mesh, frame, kind, x, y, z) {
   if (kind === 'planter') planter(mesh, frame, x, y, z, 'planter');
 }
 
+export function furnitureAngle(plan,x,z,style = {}) {
+  if (Number.isFinite(style.direction)) return Math.PI + style.direction * Math.PI / 180;
+  if (x >= 221 && x < 226 && z > 314 && z < 385) return Math.PI / 2 - 0.046;
+  if (inPort(x,z)) return -0.046;
+  const hit = plan.at(x,z,12);
+  return hit ? Math.atan2(hit.run.uz,hit.run.ux) : 0;
+}
+
 function inCarriageway(world, plan, x, z, margin) {
   const hit = world.nearestRoad(x, z, 0);
   return hit && isTrafficStreet(hit.road) && hit.d < plan.halfLane(hit.road) + margin;
@@ -300,10 +308,7 @@ export function buildStreetObjects(world, plan, mapped = []) {
         inCarriageway(world, plan, x, z, 0.18) ||
         occupied.some(([a, b]) => Math.hypot(a - x, b - z) < 0.73)) continue;
     occupied.push([x, z]);
-    const hit = plan.at(x, z, 12);
-    const onClubPier = x >= 221 && x < 226 && z > 314 && z < 385;
-    const angle = Number.isFinite(style.direction) ? Math.PI + style.direction * Math.PI / 180
-      : onClubPier ? Math.PI / 2 - 0.046 : inPort(x, z) ? -0.046 : hit ? Math.atan2(hit.run.uz, hit.run.ux) : 0;
+    const angle = furnitureAngle(plan,x,z,style);
     const forward = [Math.cos(angle), Math.sin(angle)];
     const f = frame([x, z], forward, [-forward[1], forward[0]]);
     const m = tiles.at(x, z);

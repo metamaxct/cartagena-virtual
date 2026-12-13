@@ -142,6 +142,21 @@ test('el número de carriles señalizado tiene prioridad sobre la anchura', () =
   assert.equal(shared.dividers.length, 0);
 });
 
+test('el tráfico respeta la cuenta de carriles por sentido etiquetada en OSM', () => {
+  const layout = laneLayout({ w: 10, k: 'secondary', lanes: 3, lanesForward: 2, lanesBackward: 1 });
+  assert.ok(layout.forward.length === 2 && layout.forward.every((off) => off >= 0), JSON.stringify(layout.forward));
+  assert.ok(layout.backward.length === 1 && layout.backward.every((off) => off >= 0), JSON.stringify(layout.backward));
+  const surveyed = data.roads.filter((road) => road.lanesForward && road.lanesBackward);
+  assert.equal(surveyed.length, 16, 'cambió el número de vías con reparto direccional de carriles');
+  for (const road of surveyed) {
+    const lanes = laneLayout(road);
+    assert.equal(lanes.forward.length, road.lanesForward, road.n);
+    assert.equal(lanes.backward.length, road.lanesBackward, road.n);
+    assert.ok(lanes.forward.every((off) => off >= 0), `${road.n}: offset forward negativo`);
+    assert.ok(lanes.backward.every((off) => off >= 0), `${road.n}: offset backward negativo`);
+  }
+});
+
 test('doble sentido con anchura para dos carriles lleva línea central; el sentido único, ninguna', () => {
   const twoWay = plan.paths.filter((p) => plan.info.has(p.road) && !p.road.o && p.road.w >= 5.5 && p.len > 30 && !p.attr?.m && !p.ring);
   assert.ok(twoWay.length > 60);

@@ -2,9 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Editor del mapa · Cartagena Virtual</title>
   <link rel="stylesheet" href="./map-editor.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
 </head>
 <body>
   <header class="top">
@@ -41,7 +43,7 @@
         <button id="streets" type="button" aria-pressed="false">Calles</button>
         <button id="objects" type="button" aria-pressed="false">Colocar</button>
         <button id="ortho" type="button" aria-pressed="false">Ortofoto</button>
-        <button id="preview" type="button" disabled>Vista 3D</button>
+        <button id="preview" type="button" disabled>Editar en 3D</button>
         <label class="grid-setting" for="grid">Cuadrícula</label>
         <select id="grid"><option value="auto">Auto</option><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option><option value="250">250 m</option><option value="0">Oculta</option></select>
       </div>
@@ -131,9 +133,28 @@
     </aside>
   </main>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
-    <div class="section-line"><h2 id="preview-title">Vista previa 3D</h2><button id="close-preview" type="button">Cerrar</button></div>
+    <div class="section-line"><h2 id="preview-title">Editar en 3D</h2>
+      <button id="close-preview" type="button">Cancelar</button></div>
+    <div class="edit-bar">
+      <select id="tool3" aria-label="Herramienta 3D">
+        <option value="move">Seleccionar y mover</option><option value="rotate">Girar</option>
+        <option value="height">Ajustar altura</option><option value="orbit">Orbitar</option>
+        <option value="tree">+ Árbol</option><option value="bench">+ Banco</option>
+        <option value="lamp">+ Farola</option><option value="planter">+ Jardinera</option>
+      </select>
+      <button id="back3">Deshacer</button><button id="forward3">Rehacer</button>
+      <button id="center3">Centrar</button><button id="apply3">Aplicar al mapa</button>
+    </div>
     <p class="preview-message hint" role="status"></p>
     <div class="preview-stage"></div>
+    <div class="edit-bar" id="inspector3">
+      <strong id="name3">Sin selección</strong>
+      <label hidden>Giro ° <input id="angle3" type="number" min="0" max="359" step="1"></label>
+      <label hidden>Altura m <input id="height3" type="number" min="2.5" max="200" step="0.1"></label>
+      <label hidden>Color <input type="color" id="color3"></label>
+      <button id="reset3" hidden>Restaurar</button><button id="remove3" hidden>Eliminar</button>
+    </div>
+    <p class="hint">Arrastra el fondo para girar la cámara, botón derecho para desplazar y rueda para acercar. Tras aplicar, pulsa Guardar cambios en el mapa.</p>
   </dialog>
   <script>
     {

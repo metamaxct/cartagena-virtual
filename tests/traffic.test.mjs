@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyHeights, createWorld, createCar, stepCar, SEA_LIMIT } from '../src/world.js';
 import { createTraffic, lanePoint, overlap, AI_HALF } from '../src/traffic.js';
+import { travelLanes } from '../src/markings.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/cartagena.json', import.meta.url), 'utf8'));
 applyHeights(data.buildings);
@@ -204,4 +205,20 @@ test('las mallas son pocas y el paso es rápido', () => {
   console.log(`tráfico: ${triangles} triángulos, ${each.toFixed(3)} ms por paso, llenado inicial ${fill.toFixed(0)} ms`);
   assert.ok(each < 2, `${each} ms`);
   assert.ok(world.heightAt(player.x, player.z) >= SEA_LIMIT);
+});
+
+test('el tráfico usa los carriles direccionales etiquetados en las calles reales', () => {
+  const { graph } = createTraffic(world, { spawn: false });
+  const roads = new Set(data.roads.filter((road) => road.lanesForward && road.lanesBackward));
+  const edges = graph.edges.filter((edge) => roads.has(edge.road));
+  assert.ok(edges.length > 10);
+  for (const edge of edges) for (const dir of [1, -1]) {
+    const s = edge.len / 2;
+    const p = lanePoint(edge, dir, s, travelLanes(edge.road, dir)[0], {});
+    const axis = lanePoint(edge, dir, s, 0, {});
+    const a = lanePoint(edge, dir, s - 0.5, 0, {});
+    const b = lanePoint(edge, dir, s + 0.5, 0, {});
+    const side = (p.x - axis.x) * -(b.z - a.z) + (p.z - axis.z) * (b.x - a.x);
+    assert.ok(side > 0, `${edge.road.n} sentido ${dir}: carril por la izquierda`);
+  }
 });

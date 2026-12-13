@@ -25,7 +25,7 @@ const copy = {
 };
 
 const ids = Object.keys(VEHICLES);
-const fields = ['language','weather','quality'];
+const fields = ['language','voice','weather','quality'];
 const key = 'cartagena-inicio-v2';
 
 export function createWelcome({ current, choose, daylight, sound, toggleSound, explorer }) {
@@ -58,6 +58,7 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
   }
   function translate() {
     dialog.lang = field('language').value;
+    field('voice').parentElement.hidden = dialog.lang !== 'es';
     words = copy[dialog.lang];
     for (const node of dialog.querySelectorAll('[data-copy]')) node.textContent = words[node.dataset.copy];
     for (const name of ['weather','quality']) {

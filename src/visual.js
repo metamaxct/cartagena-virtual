@@ -89,6 +89,15 @@ export function createSpatialThrottle(interval = 0.22, minDistance = 36) {
   };
 }
 
+export function updateRainfall(points, drawCount, dt) {
+  const activeFloats = Math.min(points.length, drawCount * 3);
+  for (let i = 1; i < activeFloats; i += 6) {
+    points[i] -= dt * 19;
+    if (points[i] < -8) points[i] += 24;
+    points[i+3] = points[i] - 0.6;
+  }
+}
+
 function rainfall() {
   const points = new Float32Array(900 * 6);
   for (let i = 0; i < points.length; i += 6) {
@@ -105,11 +114,9 @@ function rainfall() {
   mesh.frustumCulled = false;
   function fall(dt, position) {
     mesh.position.copy(position);
-    for (let i = 1; i < points.length; i += 6) {
-      points[i] -= dt * 19;
-      if (points[i] < -8) points[i] += 24;
-      points[i+3] = points[i] - 0.6;
-    }
+    // drawRange cuenta vértices (dos por gota); no actualices las gotas ocultas
+    // por el nivel de calidad actual.
+    updateRainfall(points, geometry.drawRange.count, dt);
     attribute.needsUpdate = true;
   }
   return { mesh, fall };

@@ -14,9 +14,10 @@ export const isBikeway = (road) => Boolean(road.bike) && !road.t;
 export function pointInRing(x, z, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, zi] = ring[i];
-    const [xj, zj] = ring[j];
-    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    const zi = ring[i][1], zj = ring[j][1];
+    if ((zi > z) === (zj > z)) continue;
+    const xi = ring[i][0], xj = ring[j][0];
+    if (x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
 }
@@ -44,6 +45,26 @@ function addToGrid(grid, minX, minZ, maxX, maxZ, item) {
 }
 
 const cellOf = (grid, x, z) => grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? [];
+
+// Índice local para las pruebas de proximidad durante la construcción de la ciudad.
+// Cada tramo cubre todas las celdas que alcanza su margen, incluso en los bordes.
+export function segmentIndex() {
+  const grid = new Map();
+  return {
+    add(a, b, margin) {
+      addToGrid(grid, Math.min(a[0], b[0])-margin, Math.min(a[1], b[1])-margin,
+        Math.max(a[0], b[0])+margin, Math.max(a[1], b[1])+margin, {a,b,margin});
+    },
+    near(x,z) {
+      for (const {a,b,margin} of cellOf(grid,x,z)) {
+        const dx = b[0]-a[0], dz = b[1]-a[1];
+        const t = Math.max(0, Math.min(1, ((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz || 1)));
+        if (Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t) < margin) return true;
+      }
+      return false;
+    },
+  };
+}
 
 // Plantas del Catastro, con un mínimo para naves únicas (iglesias, mercados, teatros)
 // que cuentan como una o dos plantas pero son mucho más altas.
@@ -98,41 +119,54 @@ function decksOf(roads) {
   for (const pieces of surfaced.values()) {
     for (const piece of pieces) {
       const { a, b, half } = piece;
-      addToGrid(grid, Math.min(a[0], b[0]) - half, Math.min(a[1], b[1]) - half, Math.max(a[0], b[0]) + half, Math.max(a[1], b[1]) + half, piece);
+      piece.minX = Math.min(a[0], b[0]) - half;
+      piece.maxX = Math.max(a[0], b[0]) + half;
+      piece.minZ = Math.min(a[1], b[1]) - half;
+      piece.maxZ = Math.max(a[1], b[1]) + half;
+      addToGrid(grid, piece.minX, piece.minZ, piece.maxX, piece.maxZ, piece);
     }
   }
-  const project = (x, z, { a, b, y }) => {
-    const dx = b[0] - a[0];
-    const dz = b[1] - a[1];
-    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
-    return { d: Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), y: y[0] + (y[1] - y[0]) * t };
-  };
-
+  // El muestreo de la superficie es síncrono. Solo el resultado sale de at(),
+  // así que se reutilizan los candidatos entre millones de puntos del viario.
+  const heights = [], ranks = [];
   // La calzada que haya en (x, z), o null. Con level (la altura de quien pregunta) no se salta a una
   // que quede más de 1,5 m por encima, y entre dos a distinta altura manda la de su nivel.
   function at(x, z, level, except) {
-    let hits = [];
+    let count = 0, bestRank = Infinity, bestHeight, road, sameLevel = false;
     for (const piece of cellOf(grid, x, z)) {
-      if (piece.road === except) continue;
-      const { d, y } = project(x, z, piece);
-      if (d <= piece.half && (level === undefined || y <= level + 1.5)) hits.push({ rank: d - piece.half, y, road: piece.road });
+      if (piece.road === except || x < piece.minX || x > piece.maxX || z < piece.minZ || z > piece.maxZ) continue;
+      const {a,b,y,half} = piece;
+      const dx = b[0]-a[0], dz = b[1]-a[1];
+      const t = Math.max(0, Math.min(1, ((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz || 1)));
+      const height = y[0]+(y[1]-y[0])*t;
+      if (level !== undefined && (height > level+1.5 || (sameLevel && height < level-1.5))) continue;
+      const d = Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
+      if (d > half) continue;
+      if (!sameLevel && level !== undefined && height >= level-1.5) {
+        sameLevel = true;
+        count = 0;
+        bestRank = Infinity;
+      }
+      const rank = d-half;
+      if (rank < bestRank) {
+        road = piece.road;
+        bestHeight = height;
+        bestRank = rank;
+      }
+      heights[count] = height;
+      ranks[count++] = rank;
     }
-    if (!hits.length) return null;
-    if (level !== undefined) {
-      const near = hits.filter((h) => h.y >= level - 1.5);
-      if (near.length) hits = near;
-    }
-    const best = hits.reduce((a, b) => (b.rank < a.rank ? b : a));
+    if (!count) return null;
     // En los cruces se promedian las que van a la par, para que no haya escalón al pasar de una a otra.
     let sum = 0;
     let weight = 0;
-    for (const hit of hits) {
-      if (Math.abs(hit.y - best.y) >= 1.5) continue;
-      const w = (0.05 - hit.rank) ** 2;
-      sum += hit.y * w;
+    for (let i=0; i<count; i++) {
+      if (Math.abs(heights[i] - bestHeight) >= 1.5) continue;
+      const w = (0.05 - ranks[i]) ** 2;
+      sum += heights[i] * w;
       weight += w;
     }
-    return { y: sum / weight, road: best.road, bridge: Boolean(best.road.span) };
+    return { y: sum / weight, road, bridge: Boolean(road.span) };
   }
 
   // La altura del perfil de una calzada concreta junto a (x, z); undefined si no lleva.
@@ -155,18 +189,11 @@ function decksOf(roads) {
         bestY = y[0] + (y[1] - y[0]) * t;
       }
     };
-    // Las calzadas largas (rondas, autovías) tienen cientos de trozos: se miran solo los de las celdas
-    // vecinas, y solo si el más cercano está a menos de una celda es seguro que es el mejor.
+    // La celda incluye todos los tramos a menos de medio ancho. Si encontramos
+    // uno en ese radio, ningún tramo exterior puede estar más cerca.
     if (pieces.length > 12) {
-      const ix = Math.floor(x / CELL);
-      const iz = Math.floor(z / CELL);
-      for (let cx = -1; cx <= 1; cx++) {
-        for (let cz = -1; cz <= 1; cz++) {
-          const cell = grid.get(key(ix + cx, iz + cz));
-          if (cell) for (const piece of cell) if (piece.road === road) test(piece);
-        }
-      }
-      if (bestD <= CELL * CELL) return bestY;
+      for (const piece of cellOf(grid,x,z)) if (piece.road === road) test(piece);
+      if (bestD <= pieces[0].half ** 2) return bestY;
       bestD = Infinity;
       bestY = undefined;
     }

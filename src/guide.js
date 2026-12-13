@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { cercanaText } from './guide-cercana.js';
 import { FORT_STOPS, EXTRA_GUIDE_STOPS, GUIDE_APPROACHES, NARRATIONS } from './guide-text.js';
 
 const byId = id => document.getElementById(id);
@@ -45,6 +46,8 @@ function markers(scene, world, places) {
 
 export function createGuide({scene, world, car, sound, auto, tours, current}) {
   const panel = byId('audioguide'), select = byId('language'), enable = byId('guide');
+  const voice = byId('voice');
+  const useCercana = () => select.value === 'es' && voice.value === 'cercana';
   const label = byId('guide-place'), time = byId('guide-time'), caption = byId('guide-caption');
   const language = byId('guide-lang'), replay = byId('guide-replay'), skip = byId('guide-skip'), tour = byId('guide-tour');
   const places = [...tours.sights,...FORT_STOPS,...EXTRA_GUIDE_STOPS].filter(p => NARRATIONS[p.id])
@@ -53,13 +56,16 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   let clip, track, elapsed = 0, settled = 0, anchor, completed = false, suspended = false, loading = false;
   let generation = 0, delay = 0, startedAt = 0;
   let words = [];
+  let captionKey = null;
   const cache = new Map();
   const cacheLimit = matchMedia('(pointer:coarse)').matches || navigator.deviceMemory <= 4 ? 1 : 3;
   try {
     const lang = localStorage.getItem('guia-idioma');
     if (locales.includes(lang)) select.value = lang;
+    if (localStorage.getItem('guia-voz') === 'cercana') voice.value = 'cercana';
     enable.checked = localStorage.getItem('guia-balizas') !== 'no';
   } catch { /* Sin almacenamiento local. */ }
+  voice.parentElement.hidden = select.value !== 'es';
 
   function cancel() {
     delay=0;
@@ -68,23 +74,26 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     clip = track = null;
     elapsed = settled = 0;
     completed = loading = false;
+    captionKey = null;
     caption.textContent = '';
   }
   function change() {
+    voice.parentElement.hidden = select.value !== 'es';
     cancel();
     auto.restartCommentary();
     try {
       localStorage.setItem('guia-idioma',select.value);
+      localStorage.setItem('guia-voz',voice.value);
       localStorage.setItem('guia-balizas',enable.checked ? 'si':'no');
     } catch { /* Preferencias de esta sesión. */ }
   }
-  select.onchange = enable.onchange = change;
+  select.onchange = voice.onchange = enable.onchange = change;
   language.onclick = () => { select.value = locales[(locales.indexOf(select.value)+1)%3]; change(); };
   replay.onclick = () => { cancel(); auto.restartCommentary(); sound.unlock(); };
   skip.onclick = () => { cancel(); auto.skip(); };
 
   async function buffer(id) {
-    const key = select.value + '/' + id;
+    const key = (useCercana() ? 'es-cercana' : select.value) + '/' + id;
     if (!cache.has(key)) {
       if (cache.size >= cacheLimit) cache.delete(cache.keys().next().value);
       const data = fetch(new URL('../assets/guide/'+key+'.mp3',import.meta.url),{signal:AbortSignal.timeout?.(12000)})
@@ -131,13 +140,15 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     if (guided || !enable.checked) destination = null;
     const hidden = photo || document.body.classList.contains('clean');
     group.visible = enable.checked && !hidden && !guided;
-    const pos = [car.x,car.air?.y ?? 0,car.z];
-    const moved = anchor && Math.hypot(...pos.map((v,i)=>v-anchor[i])) > 0.12;
+    const x = car.x, y = car.air?.y ?? 0, z = car.z;
+    const moved = anchor && Math.hypot(x-anchor.x,y-anchor.y,z-anchor.z) > 0.12;
     if (!guided && (moved || Math.abs(car.speed)>0.09)) {
       if (track) cancel();
-      anchor = pos; settled = 0;
+      anchor ??= {};
+      anchor.x = x; anchor.y = y; anchor.z = z;
+      settled = 0;
     } else {
-      anchor ??= pos;
+      anchor ??= {x,y,z};
       settled += dt;
     }
     let near, distance = Infinity;
@@ -155,7 +166,8 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     if (point && !track) {
       track=point;
       elapsed=0;
-      words=NARRATIONS[point.id][select.value].split(/\s+/);
+      const text = NARRATIONS[point.id][select.value];
+      words=(useCercana() ? cercanaText(point.id,text) : text).split(/\s+/);
     }
     if (clip && sound.muted) { generation++; clip.stop(); clip.disconnect(); clip=null; }
     if (track && !suspended && !completed) {
@@ -177,8 +189,13 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     if (track) {
       const size=11;
       const offset=Math.min(Math.floor((words.length-1)/size), Math.floor(elapsed/(clip?.buffer.duration||24)*words.length/size))*size;
-      put(caption,(sound.muted ? msg[6]+' · ' : '') + words.slice(offset,offset+size).join(' '));
+      const key = `${track.id}:${offset}:${sound.muted}`;
+      if (key !== captionKey) {
+        captionKey = key;
+        put(caption,(sound.muted ? msg[6]+' · ' : '') + words.slice(offset,offset+size).join(' '));
+      }
     } else if (guided || inZone || !destination) {
+      captionKey = null;
       put(caption,guided ? 'Tuk-tuk · '+(auto.index+1)+' / '+auto.stops.length : inZone ? msg[0] : '');
     }
   }

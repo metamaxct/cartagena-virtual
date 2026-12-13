@@ -45,6 +45,16 @@ test('reintenta una respuesta temporal y luego devuelve el JSON', async (t) => {
   assert.equal(calls, 2);
 });
 
+test('sin progreso ni worker, parsea directamente el cuerpo de la respuesta', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    headers: new Headers(),
+    json: async () => ({ ok: true }),
+    text: async () => { throw new Error('No debe crear una copia de texto'); },
+  }));
+  assert.deepEqual(await loadJson('pequeno'), { ok: true });
+});
+
 test('un recurso bloqueado por la red vence el tiempo límite y admite modo opcional', async (t) => {
   t.mock.method(console, 'warn', () => {});
   t.mock.method(globalThis, 'fetch', (_url, { signal }) => new Promise((resolve, reject) => {

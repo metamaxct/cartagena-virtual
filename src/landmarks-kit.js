@@ -1,61 +1,51 @@
 // Piezas de geometría para los edificios singulares. Todo acaba fusionado en pocas mallas
 // con color por vértice; las texturas de lienzo solo se crean si hay navegador.
 import * as THREE from '../vendor/three.module.js';
+import { vertexData } from './vertex-data.js';
 
 const tone = new THREE.Color();
 
 function faceNormal(a, b, c) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
   const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-  const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
-  const len = Math.hypot(...n) || 1;
-  return n.map((v) => v / len);
-}
-
-// Coordenadas de textura en metros ancladas al mundo: las paredes usan su dirección
-// horizontal y la altura; los suelos y tejados, x y z.
-function planar(p, n) {
-  if (Math.abs(n[1]) > 0.7) return [p[0], p[2]];
-  const len = Math.hypot(n[0], n[2]) || 1;
-  return [(p[0] * -n[2] + p[2] * n[0]) / len, p[1]];
+  const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+  const len = Math.hypot(x,y,z) || 1;
+  return [x/len,y/len,z/len];
 }
 
 // Acumula triángulos. scale: metros que cubre una repetición de la textura.
 export function mesher(scale = 1) {
-  const position = [];
-  const normal = [];
-  const color = [];
-  const uv = [];
+  const position = vertexData(3);
+  const normal = vertexData(3);
+  const color = vertexData(3);
+  const uv = vertexData(2);
   return {
     // Puntos [x, y, z]; uvs en metros y normales por vértice son opcionales.
     tri(a, b, c, col, uvs, normals) {
-      let n = faceNormal(a, b, c);
-      let pts = [a, b, c];
-      if (normals) {
-        // Con normales suaves, el orden debe mirar hacia ellas para que DoubleSide no las invierta.
-        if (n[0] * normals[0][0] + n[1] * normals[0][1] + n[2] * normals[0][2] < 0) {
-          pts = [a, c, b];
-          normals = [normals[0], normals[2], normals[1]];
-          if (uvs) uvs = [uvs[0], uvs[2], uvs[1]];
-        }
-      }
+      const n = faceNormal(a, b, c);
+      const flip = normals && n[0]*normals[0][0] + n[1]*normals[0][1] + n[2]*normals[0][2] < 0;
+      const horizontal = Math.abs(n[1]) > 0.7;
+      const len = uvs || horizontal ? 1 : Math.hypot(n[0],n[2]) || 1;
       tone.set(col);
-      pts.forEach((p, k) => {
+      for (let i=0; i<3; i++) {
+        const k = flip && i ? 3-i : i;
+        const p = k===0 ? a : k===1 ? b : c;
         const nk = normals ? normals[k] : n;
-        const [u, v] = uvs ? uvs[k] : planar(p, n);
+        const u = uvs ? uvs[k][0] : horizontal ? p[0] : (p[0] * -n[2] + p[2] * n[0]) / len;
+        const v = uvs ? uvs[k][1] : horizontal ? p[2] : p[1];
         position.push(p[0], p[1], p[2]);
         normal.push(nk[0], nk[1], nk[2]);
         color.push(tone.r, tone.g, tone.b);
         uv.push(u / scale, v / scale);
-      });
+      }
     },
     triangles: () => position.length / 9,
     geometry() {
       const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-      geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
-      geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
-      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geometry.setAttribute('position', position.attribute());
+      geometry.setAttribute('normal', normal.attribute());
+      geometry.setAttribute('color', color.attribute());
+      geometry.setAttribute('uv', uv.attribute());
       return geometry;
     },
   };

@@ -18,6 +18,7 @@ import { americaBuildings, buildNostromo, buildRipoll, nostromoBuildings, ripoll
 import { planFacades } from './frontage.js';
 import { createExplorer } from './explore.js';
 import { createWelcome } from './welcome.js';
+import { applyPlacements } from './map-edits.js';
 import { createVisits } from './visits.js';
 import { createVisual, facadeDistricts } from './visual.js';
 import { applyBuildingEdits, applyRoadEdits, buildEditorObjects } from './editor-runtime.js';
@@ -37,6 +38,7 @@ import { REINA_FRONTS, SALIDA_FRONTS } from './ensanche-plan.js';
 import { GATE } from './arsenal-plan.js';
 import { createModelStreaming } from './models.js';
 import { loadJson } from './resources.js';
+import { clipStaticMeshes } from './visible-ranges.js';
 import { extendMap } from './map-extension.js';
 import { buildDetailedCoast, coastGround, coastTrees, prepareCoast } from './costa.js';
 import { buildDistricts, districtBuildings, SALA_PERAL } from './distritos.js';
@@ -203,6 +205,7 @@ async function start() {
   prepareCoast(map);
   applyRoadEdits(map, edits);
   applyBuildingEdits(map, edits);
+  applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {
     groundOverlay: (x, z, y) => coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))),
   });
@@ -347,6 +350,7 @@ async function start() {
   scene.add(buildMarkings(world, marks), buildHarbour(world), buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
   scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), reyCourt);
+  clipStaticMeshes(scene);
   const modelStreaming = createModelStreaming(world, monuments, manifest, { onLoaded: creditModel });
   const marine = createMarine(world, sea);
   scene.add(marine.group);

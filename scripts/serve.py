@@ -72,7 +72,8 @@ def valid_road_edit(edit):
 
 
 def valid_building_edit(edit):
-    return (isinstance(edit, dict) and edit.keys() - {'color'} == {'reconstruct'}
+    return (isinstance(edit, dict) and edit.keys() - {'color', 'height'} == {'reconstruct'}
+            and ('height' not in edit or type(edit['height']) in (int, float) and 2.5 <= edit['height'] <= 200)
             and type(edit['reconstruct']) is bool
             and ('color' not in edit or isinstance(edit['color'], str) and re.fullmatch(r'#[A-Fa-f0-9]{6}', edit['color'])))
 
@@ -95,7 +96,9 @@ def valid_edit_list(value, validate):
 
 
 def valid_map_edits(edits):
-    return (isinstance(edits, dict) and edits.keys() - {'roads', 'buildings', 'objects'} == {'revision', 'headings', 'requests'}
+    return (isinstance(edits, dict) and edits.keys() - {'roads', 'buildings', 'objects', 'placements'} == {'revision', 'headings', 'requests'}
+            and valid_edit_dict(edits.get('placements', {}), valid_object_edit)
+            and all(key == value['id'] for key, value in edits.get('placements', {}).items())
             and type(edits['revision']) is int and edits['revision'] >= 0
             and valid_edit_dict(edits['headings'], lambda heading: type(heading) is int and 0 <= heading < 360)
             and valid_edit_list(edits['requests'], valid_request)

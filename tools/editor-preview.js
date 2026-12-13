@@ -1,5 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
-import { buildEditorObjects, editedRoad } from '../src/editor-runtime.js';
+import { buildingSpan } from '../src/city.js';
+import { editedRoad } from '../src/editor-runtime.js';
+import { editScene, disposeScene } from './manipulate.js';
 import { editorRoadKey } from '../src/map-edits.js';
 import { laneLayout, ROAD_LIFT } from '../src/markings.js';
 import { mesher, quad } from '../src/landmarks-kit.js';
@@ -8,13 +10,13 @@ import { roadLaneSymbols } from './editor-roads.js';
 function buildingMesh(building, world, color) {
   const shape = new THREE.Shape(building.p.map(([x, z]) => new THREE.Vector2(x, -z)));
   shape.holes = (building.holes ?? []).map((ring) => new THREE.Path(ring.map(([x, z]) => new THREE.Vector2(x, -z))));
-  const ground = Math.min(...building.p.map(([x, z]) => world.heightAt(x, z)));
+  const {base,top} = buildingSpan(world, {...building,h:building.h ?? 8});
   const mesh = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(shape, { depth: building.h ?? 8, bevelEnabled: false }),
+    new THREE.ExtrudeGeometry(shape, { depth: top-base, bevelEnabled: false }),
     new THREE.MeshLambertMaterial({ color }),
   );
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = ground;
+  mesh.position.y = base;
   return mesh;
 }
 
@@ -75,13 +77,14 @@ function drawRoads(scene, world, edits, nearby) {
   }
 }
 
-export function previewEdits(dialog, world, edits, view) {
+export function previewEdits(dialog, world, edits, view, options) {
   const stage = dialog.querySelector('.preview-stage');
   const message = dialog.querySelector('.preview-message');
   const radius = Math.max(50, Math.min(160, 200 / view.k));
   const nearby = (x, z) => Math.abs(x - view.x) <= radius && Math.abs(z - view.z) <= radius;
   let renderer;
   dialog.showModal();
+  dialog.querySelector('#apply3').disabled = true;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true });
   } catch {
@@ -110,73 +113,38 @@ export function previewEdits(dialog, world, edits, view) {
   terrain.computeVertexNormals();
   scene.add(new THREE.Mesh(terrain, new THREE.MeshLambertMaterial({ vertexColors: true })));
   drawRoads(scene, world, edits, nearby);
-  for (const building of world.data.buildings) {
-    if (building.gone || !building.p.some(([x, z]) => nearby(x, z))) continue;
-    const change = edits.buildings[building.id];
-    scene.add(buildingMesh(building, world, change?.color ?? (change?.reconstruct ? '#f0b467' : '#c9bbaa')));
-  }
-  scene.add(buildEditorObjects(world, { objects: edits.objects.filter(({ x, z }) => nearby(x, z)) }, { collision: false }));
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 1200);
-  const target = new THREE.Vector3(view.x, world.heightAt(view.x, view.z) + 2, view.z);
-  let azimuth = 0.62, elevation = 0.61, distance = radius * 1.42;
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.18, 1200);
+  const target = new THREE.Vector3(view.x,world.heightAt(view.x,view.z)+2,view.z);
+  const orbit = { azimuth:0.62, elevation:0.78, distance:radius*1.35 };
   function draw() {
-    const { clientWidth: width, clientHeight: height } = stage;
-    if (!width || !height) return;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    const { clientWidth:width,clientHeight:height } = stage;
+    if (!width || !height || !dialog.open) return;
+    if (camera.aspect !== width/height) {
+      camera.aspect = width/height;
+      camera.updateProjectionMatrix();
+    }
+    const {azimuth,elevation,distance} = orbit;
     camera.position.set(
-      target.x + distance * Math.sin(azimuth) * Math.cos(elevation),
-      target.y + distance * Math.sin(elevation),
-      target.z + distance * Math.cos(azimuth) * Math.cos(elevation),
-    );
+      target.x + distance*Math.sin(azimuth)*Math.cos(elevation),
+      target.y + distance*Math.sin(elevation),
+      target.z + distance*Math.cos(azimuth)*Math.cos(elevation));
     camera.lookAt(target);
-    renderer.setSize(width, height, false);
-    renderer.render(scene, camera);
+    renderer.render(scene,camera);
   }
-  let pointer;
-  const canvas = renderer.domElement;
-  canvas.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary) return;
-    pointer = [event.clientX, event.clientY];
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener('lostpointercapture', () => { pointer = undefined; });
-  canvas.addEventListener('pointermove', (event) => {
-    if (!pointer) return;
-    azimuth -= (event.clientX - pointer[0]) * 0.008;
-    elevation = Math.max(0.13, Math.min(1.48, elevation + (event.clientY - pointer[1]) * 0.008));
-    pointer = [event.clientX, event.clientY];
+  const resize = () => {
+    renderer.setSize(stage.clientWidth,stage.clientHeight,false);
     draw();
-  });
-  canvas.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    distance = Math.max(12, Math.min(radius * 3, distance * Math.exp(event.deltaY * 0.002)));
-    draw();
-  }, { passive: false });
-  canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', 'Vista previa 3D del entorno');
-  canvas.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') azimuth += 0.15;
-    else if (event.key === 'ArrowRight') azimuth -= 0.15;
-    else if (event.key === 'ArrowUp') elevation = Math.min(1.48, elevation + 0.1);
-    else if (event.key === 'ArrowDown') elevation = Math.max(0.13, elevation - 0.1);
-    else if (event.key === '+') distance = Math.max(12, distance * 0.8);
-    else if (event.key === '-') distance = Math.min(radius * 3, distance * 1.25);
-    else return;
-    event.preventDefault();
-    draw();
-  });
-  const observer = new ResizeObserver(draw);
+  };
+  const observer = new ResizeObserver(resize);
   observer.observe(stage);
   dialog.addEventListener('close', () => {
     observer.disconnect();
-    scene.traverse((object) => {
-      object.geometry?.dispose();
-      object.material?.dispose();
-    });
+    disposeScene(scene);
     renderer.dispose();
     renderer.forceContextLoss();
     stage.replaceChildren();
-  }, { once: true });
-  draw();
+  }, { once:true });
+  resize();
+  editScene({dialog,canvas:renderer.domElement,world,edits,view,scene,camera,orbit,target,draw,
+    buildingMesh,nearby,radius,message,...options});
 }

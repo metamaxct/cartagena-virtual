@@ -137,7 +137,8 @@ export function createPedestrians(world, options = {}) {
     head.setMatrixAt(w.id, HIDDEN);
     legs.setMatrixAt(w.id * 2, HIDDEN);
     legs.setMatrixAt(w.id * 2 + 1, HIDDEN);
-    for (const mesh of [torso, head, legs]) mesh.instanceMatrix.needsUpdate = true;
+    matrixDirty = true;
+    w.drawn = false;
   }
 
   function remove(w) {
@@ -358,6 +359,7 @@ export function createPedestrians(world, options = {}) {
 
   const dummy = new THREE.Object3D();
   const leg = new THREE.Matrix4();
+  let matrixDirty = false;
 
   function draw(w, moving) {
     const a = moving ? Math.sin(w.swing) * 0.55 : 0;
@@ -371,6 +373,7 @@ export function createPedestrians(world, options = {}) {
       leg.makeRotationX(i ? -a : a).setPosition(i ? 0.1 : -0.1, HIP, 0).premultiply(dummy.matrix);
       legs.setMatrixAt(w.id * 2 + i, leg);
     }
+    matrixDirty = true;
   }
 
   let first = true;
@@ -415,9 +418,20 @@ export function createPedestrians(world, options = {}) {
         w.level = w.y = world.groundAt(w.x, w.z, null, w.level);
         if (!Object.hasOwn(FOOT, w.edge.road.k)) w.lift = world.onRoad(w.x, w.z) ? 0.22 : 0.05;
       }
-      draw(w, moved > 1e-4);
+      const moving = moved > 1e-4;
+      if (moving || w.wasMoving || !w.drawn || w.lastHeading !== w.heading) {
+        draw(w, moving);
+        w.drawn = true;
+        w.wasMoving = moving;
+        w.lastHeading = w.heading;
+      }
     }
-    for (const mesh of [torso, head, legs]) mesh.instanceMatrix.needsUpdate = true;
+    if (matrixDirty) {
+      torso.instanceMatrix.needsUpdate = true;
+      head.instanceMatrix.needsUpdate = true;
+      legs.instanceMatrix.needsUpdate = true;
+      matrixDirty = false;
+    }
   }
 
   return {

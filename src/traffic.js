@@ -830,6 +830,7 @@ export function createTraffic(world, options = {}) {
 
   function remove(car) {
     car.active = false;
+    clearIndicator(car.id);
     // Quien esperaba detrás vuelve a tener paciencia: si no, la cola entera se esfumaría con él.
     for (const other of cars) {
       if (other.blocker !== car) continue;
@@ -1131,6 +1132,15 @@ export function createTraffic(world, options = {}) {
     group.add(light);
     return light;
   });
+  const indicatorState = new Int8Array(max);
+  const indicatorDirty = [false, false];
+  function clearIndicator(id) {
+    if (!indicatorState[id]) return;
+    const side = indicatorState[id] > 0 ? 1 : 0;
+    indicators[side].setMatrixAt(id, HIDDEN);
+    indicatorDirty[side] = true;
+    indicatorState[id] = 0;
+  }
   let lastSignalPosition = null;
   function redViolation(player) {
     const prev = lastSignalPosition;
@@ -1155,7 +1165,8 @@ export function createTraffic(world, options = {}) {
     buses?.update(dt, me, cars, signals.all, walkers, parked, hour);
     const targetCount = Math.round(max * density * hourlyDensity);
     if (spawn) {
-      const activeCount = cars.reduce((total, car) => total + Number(car.active), 0);
+      let activeCount = 0;
+      for (const car of cars) if (car.active) activeCount++;
       if (first) {
         let n = 0;
         for (let i = 0; i < max * 60 && n < targetCount; i++) {
@@ -1179,7 +1190,6 @@ export function createTraffic(world, options = {}) {
     }
     first = false;
     for (const car of cars) {
-      for (const lamp of indicators) lamp.setMatrixAt(car.id, HIDDEN);
       if (!car.active) continue;
       const away = Math.hypot(car.x - player.x, car.z - player.z);
       if (away > drop) { remove(car); continue; }
@@ -1211,10 +1221,21 @@ export function createTraffic(world, options = {}) {
         && car.changeTo !== car.changeFrom;
       const direction = changing ? Math.sign(car.changeTo - car.changeFrom)
         : car.edge.len - car.s < 23 ? car.turnSide : 0;
-      if (direction && Math.floor(clock * 2.8) % 2 === 0) indicators[direction > 0 ? 1 : 0].setMatrixAt(car.id, dummy.matrix);
+      const visible = direction && Math.floor(clock * 2.8) % 2 === 0 ? direction : 0;
+      if (indicatorState[car.id] !== visible) clearIndicator(car.id);
+      // Aunque la luz siga encendida, su posición avanza con el vehículo.
+      if (visible) {
+        const side = visible > 0 ? 1 : 0;
+        indicators[side].setMatrixAt(car.id, dummy.matrix);
+        indicatorDirty[side] = true;
+        indicatorState[car.id] = visible;
+      }
     }
     mesh.instanceMatrix.needsUpdate = true;
-    for (const lamp of indicators) lamp.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < indicators.length; i++) {
+      if (indicatorDirty[i]) indicators[i].instanceMatrix.needsUpdate = true;
+      indicatorDirty[i] = false;
+    }
   }
 
   return {

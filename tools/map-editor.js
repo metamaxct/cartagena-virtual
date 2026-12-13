@@ -3,9 +3,14 @@ import { applyHeights, createWorld } from '../src/world.js';
 import { centroid } from '../src/landmarks-kit.js';
 import { loadJson } from '../src/resources.js';
 import { extendMap } from '../src/map-extension.js';
-import { headingFromTurn, normalizeMapEdits, OBJECT_LABELS, validRoadEdit } from '../src/map-edits.js';
+import { headingFromTurn, normalizeMapEdits, OBJECT_LABELS, validRoadEdit, mappedItems } from '../src/map-edits.js';
 import { indexEditorRoads, nearestEditorRoad, roadCounts, roadLaneSymbols, streetDirections } from './editor-roads.js';
 import { createOrthophoto } from './editor-ortho.js';
+import { coastGround, prepareCoast } from '../src/costa.js';
+import { portPlazaGround, preparePortPlaza } from '../src/port-plaza.js';
+import { prepareWaterfront, waterfrontGround } from '../src/waterfront.js';
+import { planStreets } from '../src/street-plan.js';
+import { furnitureAngle } from '../src/street-objects.js';
 import { statueSites, STATUE_IDS } from '../src/statues.js';
 import { memorialSites, MEMORIAL_IDS } from '../src/memorials.js';
 import { monumentSites } from '../src/details.js';
@@ -52,7 +57,7 @@ function monumentsOf(world, detail) {
   }));
 }
 
-function setup(data, detail, fileEdits, facades, heights, modelled, localServer) {
+function setup(data, detail, fileEdits, facades, heights, modelled, localServer, extras, furniture) {
   let edits = normalizeMapEdits(fileEdits);
   const draftKey = 'cartagena-ediciones:' + location.pathname;
   let draftProblem = false;
@@ -71,12 +76,22 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer)
     const stored = JSON.parse(localStorage.getItem('cartagena-modelados') ?? '[]');
     if (Array.isArray(stored)) for (const id of stored) detailed.add(id);
   } catch { /* El mapa ya incluye las fachadas fotografiadas. */ }
-  applyHeights(data.buildings, heights?.heights);
-  prepareStationMap(data);
-  prepareAlamedaMap(data);
   preparePlazaDestinations(data);
   prepareLagoDestinations(data);
-  const world = createWorld(data);
+  applyHeights(data.buildings, heights?.heights);
+  prepareAlamedaMap(data);
+  prepareStationMap(data);
+  preparePortPlaza(data);
+  prepareWaterfront(data);
+  prepareCoast(data);
+  const world = createWorld({...data,extras}, {
+    groundOverlay: (x,z,y) => coastGround(x,z,waterfrontGround(x,z,portPlazaGround(x,z,y))),
+  });
+  const streets = planStreets(world.data);
+  const mapped = mappedItems(extras?.trees,furniture ?? []);
+  for (const p of mapped) {
+    if (p.kind !== 'tree') p.heading = wholeHeading(540 + furnitureAngle(streets,p.x,p.z,p.row[4]) * 180/Math.PI);
+  }
   const buildings = data.buildings.filter((b) => !b.gone).map((building) => {
     const [x, z] = centroid(building.p);
     return { type: 'building', id: building.id, name: building.n || `Edificio ${building.id}`, x, z, building, generic: !detailed.has(building.id) };
@@ -294,7 +309,7 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer)
   }
 
   function paintObjects() {
-    for (const object of edits.objects) {
+    for (const object of [...edits.objects, ...Object.values(edits.placements ?? {})]) {
       const [x, y] = screen(object.x, object.z);
       if (x < -20 || x > size.w + 20 || y < -20 || y > size.h + 20) continue;
       const active = single()?.type === 'object' && single().id === object.id;
@@ -849,7 +864,17 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer)
     $('preview').disabled = true;
     try {
       const { previewEdits } = await import('./editor-preview.js');
-      previewEdits($('preview-dialog'), world, edits, view);
+      const focus = single();
+      const center = focus && Number.isFinite(focus.x) ? { ...view, x:focus.x, z:focus.z, k:Math.max(view.k,3) } : view;
+      previewEdits($('preview-dialog'), world, edits, center, {
+        focus, buildings, monuments, mapped, limits, streets,
+        apply(next, item) {
+          edits = normalizeMapEdits(next);
+          movingObject = undefined;
+          showSelection(item && !item.mapped ? [item.type === 'object' ? objectItem(item) : item] : []);
+          changed();
+        },
+      });
     } catch (error) {
       if ($('preview-dialog').open) $('preview-dialog').close();
       status(`No se pudo abrir la vista 3D. ${error.message}`, true);
@@ -1043,7 +1068,7 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer)
 }
 
 try {
-  const [data, detail, edits, extension, facades, heights, modelled, localServer] = await Promise.all([
+  const [data, detail, edits, extension, facades, heights, modelled, localServer, extras, furniture] = await Promise.all([
     loadJson('../data/cartagena.json'), loadJson('../data/detail.json', { optional: true }), loadJson('../data/map-edits.json'),
     loadJson('../data/avance-costa.json'),
     loadJson('../data/facades.json', { optional: true }),
@@ -1052,8 +1077,10 @@ try {
     /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ?
       fetch('../data/map-edits.json', { method: 'HEAD' }).then((response) => response.headers.has('X-Cartagena-Workspace')).catch(() => false) :
       false,
+    loadJson('../data/extras.json', { optional:true }),
+    loadJson('../data/street-objects.json', { optional:true }),
   ]);
-  setup(extendMap(data, extension), detail, edits, facades, heights, modelled, localServer);
+  setup(extendMap(data, extension), detail, edits, facades, heights, modelled, localServer, extras, furniture);
 } catch (error) {
   status(`No se pudo abrir el editor. ${error.message}`, true);
   console.error(error);

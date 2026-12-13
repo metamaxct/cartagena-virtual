@@ -91,7 +91,15 @@ form button { justify-self: start; }
 #preview-dialog { width: min(94vw, 1080px); max-width: none; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: var(--text); }
 #preview-dialog::backdrop { background: #05131bd9; }
 .preview-message { margin: 6px 0 10px; }
-.preview-stage { height: min(70dvh, 650px); background: #20394c; border-radius: 7px; overflow: hidden; }
+.preview-stage { height: clamp(245px, 57dvh, 650px); background: #20394c; border-radius: 7px; overflow: hidden; }
+.preview-stage canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.preview-stage canvas:active {cursor:grabbing}
+.edit-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.edit-bar input[type=number] {width:80px}
+.edit-bar input[type=color] {width:48px;vertical-align:middle}
+#apply3 {margin-left:auto;background:var(--teal);color:#082330;font-weight:700}
+#name3 {flex:1;min-width:140px}
+#remove3 {color:#ffb49a}
 @media (max-width: 750px) {
   body { min-height: 100dvh; height: auto; }
   .top { align-items: flex-start; flex-wrap: wrap; padding: 9px 12px; }

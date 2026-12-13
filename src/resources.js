@@ -138,6 +138,12 @@ export async function loadJson(url, {
               await reader.cancel().catch(() => {});
               throw error;
             }
+          } else if (!onProgress && !useWorker) {
+            // Let the browser decode and parse small resources directly from
+            // the response body. This avoids retaining both a JSON string and
+            // its parsed object during the initial parallel download.
+            const result = await response.json();
+            return result;
           } else {
             text = await response.text();
             if (onProgress) onProgress((attempt + 0.99) / attempts);

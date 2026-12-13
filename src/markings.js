@@ -56,6 +56,7 @@ function surveyedTwoWay(edge, asphalt, [forward, backward, shared]) {
     .filter((i) => i < backward || i > backward + shared).map(at);
   return {
     n, oneWay: false, edge, width, centres: [], dividers, separators,
+    // Distancias desde el eje, positivas hacia la derecha del sentido que circula por esos carriles.
     forward: Array.from({ length: forward }, (_, i) => at(n - i - 0.5)),
     backward: Array.from({ length: backward }, (_, i) => -at(i + 0.5)),
     centre: asphalt >= 5.5, double: !shared && forward > 1 && backward > 1,

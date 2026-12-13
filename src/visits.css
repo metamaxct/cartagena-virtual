@@ -38,6 +38,21 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
 #room footer {position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 #room footer button {width:56px;height:54px;font-size:23px;touch-action:none;user-select:none}
 #visit-message {color:#ffdc63}
+#time-destinations {display:flex;flex-wrap:wrap;gap:8px}
+#time-stop {flex:2 1 235px;min-width:0;background:#163949;color:#fff;border:1px solid #618093;border-radius:10px;padding:10px;font:600 15px system-ui}
+#time-open {flex:1 1 160px}
+#visit-page #time-open, #audioguide #time-enter {background:#ffe0a2;color:#332312;border-color:#ffc463;font-weight:700}
+#time-panel {position:absolute;bottom:98px;left:50%;transform:translateX(-50%);width:min(600px,90vw);text-align:center}
+#time-caption {margin:0 auto 8px;padding:10px 16px;background:#071e2ee8;border-radius:12px;line-height:1.4;font-weight:600;text-wrap:balance}
+#time-caption:empty {display:none}
+#room:has(#time-panel:not([hidden])) {animation:time-arrival .85s ease-out}
+@keyframes time-arrival {from{background:#ffdfae}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){#room:has(#time-panel:not([hidden])){animation:none}}
+@media(max-height:500px){
+  #room:has(#time-panel:not([hidden])) {padding:5px}
+  #time-panel {bottom:6px;left:8px;transform:none;width:calc(100% - 304px);font-size:13px}
+  #room:has(#time-panel:not([hidden])) footer {bottom:6px;right:6px;left:auto;transform:none}
+}
 #audioguide div:last-child {flex-wrap:wrap}
 @media(pointer:coarse) and (orientation:portrait){
   body #nav {width:calc(100vw - 225px); bottom:128px; padding:7px;min-width:110px}

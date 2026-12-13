@@ -5,7 +5,7 @@
 // La Muralla del Deán y la de Carlos III ya las levanta details.js.
 import * as THREE from '../vendor/three.module.js';
 import { mesher, quad, edgesOf, inset, centroid, wall, box, slab, opening, cap, lathe, noise, textures, beam, arch } from './landmarks-kit.js';
-import { pointInRing, isDrivable } from './world.js';
+import { pointInRing, isDrivable, segmentIndex } from './world.js';
 
 export const ANCIENT_IDS = {
   castle: 'w992924060', // recinto del Castillo de la Concepción
@@ -91,22 +91,14 @@ function along(a, b, every) {
 const AROUND = Array.from({ length: 8 }, (_, k) => [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]);
 const roadNear = (world, [x, z], r) => world.onRoad(x, z) || AROUND.some(([dx, dz]) => world.onRoad(x + dx * r, z + dz * r) || world.onRoad(x + (dx * r) / 2, z + (dz * r) / 2));
 
-// Distancia a la senda o escalera más cercana (no están en onRoad).
-function pathsOf(world) {
-  const paths = world.data.roads.filter((r) => !r.t && !isDrivable(r));
-  return ([x, z]) => {
-    let best = Infinity;
-    for (const road of paths) {
-      for (let i = 1; i < road.p.length; i++) {
-        const [ax, az] = road.p[i - 1];
-        const dx = road.p[i][0] - ax;
-        const dz = road.p[i][1] - az;
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-        best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
-      }
-    }
-    return best;
-  };
+// Sendas y escaleras no incluidas en onRoad.
+function pathsOf(world, margin) {
+  const paths = segmentIndex();
+  for (const r of world.data.roads) {
+    if (r.t || isDrivable(r)) continue;
+    for (let i=1; i<r.p.length; i++) paths.add(r.p[i-1],r.p[i],margin);
+  }
+  return ([x,z]) => paths.near(x,z);
 }
 
 // Puntos del contorno y de su interior, para saber hasta dónde sube y baja el terreno.
@@ -139,7 +131,7 @@ const KINDS = {
 // Trozos rectos de los lienzos: los que no se acercan a una calzada, no pisan un edificio ni cortan
 // una senda.
 function linePieces(world) {
-  const path = pathsOf(world);
+  const path = pathsOf(world, 0.7);
   const out = [];
   for (const [kind, k] of Object.entries(KINDS)) {
     k.lines.forEach((line, l) => {
@@ -150,7 +142,7 @@ function linePieces(world) {
           const len = dist(a, b);
           if (len < 0.2) continue;
           const mid = mix(a, b, 0.5);
-          if (along(a, b, 0.8).some((p) => roadNear(world, p, k.half + 0.6)) || world.buildingAt(...mid) || path(mid) < 0.7) continue;
+          if (along(a, b, 0.8).some((p) => roadNear(world, p, k.half + 0.6)) || world.buildingAt(...mid) || path(mid)) continue;
           const n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
           const sides = [a, b].map((p) => [-k.reach, 0, k.reach].map((s) => world.heightAt(p[0] + n[0] * s, p[1] + n[1] * s)));
           const tops = sides.map((h, e) => Math.max(...h) + k.above + (k.ragged ?? 0) * noise(l * 7.1 + i, j + e));
@@ -164,7 +156,7 @@ function linePieces(world) {
 
 // Cipreses de las laderas del Molinete, repartidos por el parque.
 function cypresses(world) {
-  const path = pathsOf(world);
+  const path = pathsOf(world, 1.8);
   const walls = [...TERRACES, ...RUINS, ...FENCES].flatMap((line) => line.slice(1).flatMap((b, i) => along(line[i], b, 1)));
   const planted = world.data.extras?.trees ?? [];
   const out = [];
@@ -175,7 +167,7 @@ function cypresses(world) {
       for (let z = Math.min(...zs) + 2; z < Math.max(...zs); z += 4.5) {
         const p = [x + (noise(x, z) - 0.5) * 3, z + (noise(z, x) - 0.5) * 3];
         if (noise(p[0] * 0.11, p[1] * 0.17 + n) > 0.45 || !pointInRing(...p, ring)) continue;
-        if (roadNear(world, p, 2.5) || path(p) < 1.8 || world.buildingAt(...p)) continue;
+        if (roadNear(world, p, 2.5) || path(p) || world.buildingAt(...p)) continue;
         if (walls.some((q) => dist(p, q) < 1.4) || planted.some(([tx, tz]) => dist(p, [tx, tz]) < 2.5)) continue;
         if (['mill', 'hermitage'].some((key) => buildingOf(world, key) && dist(p, centroid(buildingOf(world, key).p)) < 7)) continue;
         out.push({ p, high: 4 + noise(p[1], p[0]) * 3.5 });
