@@ -58,6 +58,7 @@ function collector(textured = true) {
   const color = vertexData(3);
   const uv = textured ? vertexData(2) : null;
   return {
+    get count() { return position.length / 3; },
     vertex(x, y, z, c, u = 0, v = 0) {
       position.push(x, y, z);
       color.push(c.r, c.g, c.b);
@@ -487,7 +488,7 @@ function buildingMeshes(world, group) {
     tile.z = (Math.floor(z/size)+0.5)*size;
     tile.ids.push(n);
   });
-  function append(n, shops, walls, roofs, balconies) {
+  function append(n, shops, walls, roofs, balconies, screens) {
     const building = world.data.buildings[n];
     const { low, base, top } = buildingSpan(world, building);
     const split = Math.min(low + GROUND_FLOOR, top);
@@ -523,6 +524,11 @@ function buildingMeshes(world, group) {
         const lengths = shell ? shellEdge(shell, ring[i], ring[(i + 1) % ring.length]) : [{ lo: 0, hi: 1, top }];
         for (const { lo, hi, top: height } of lengths) {
           const sill = Math.min(split, height);
+          // Solo usamos como pantallas tramos que realmente se construyen, sin
+          // prolongar la fachada sobre huecos, patios o cambios de altura.
+          if (outer && len*(hi-lo)>5 && height-base>3) {
+            screens.push([ax+(bx-ax)*lo,az+(bz-az)*lo,ax+(bx-ax)*hi,az+(bz-az)*hi,base,height]);
+          }
           quad(shops, base, sill, wall, (base - low) / GROUND_FLOOR, (sill - low) / GROUND_FLOOR, lo, hi);
           if (height > sill) quad(walls, sill, height, wall, 0, (height - sill) / FLOOR, lo, hi);
         }
@@ -600,8 +606,16 @@ function buildingMeshes(world, group) {
   const dummy = new THREE.Object3D();
   function build(ids) {
     const shops = collector(), walls = collector(), roofs = collector(), balconies = [];
-    for (const n of ids) append(n, shops, walls, roofs, balconies);
+    const screens=[], ends=[[],[],[]];
+    for (const n of ids) {
+      append(n, shops, walls, roofs, balconies, screens);
+      ends[0].push(shops.count);
+      ends[1].push(walls.count);
+      ends[2].push(roofs.count);
+    }
     const meshes = [shops.mesh(ground), walls.mesh(upper), roofs.mesh(flat)];
+    const sector={screens,ends,meshes:meshes.slice()};
+    meshes.forEach((mesh,i)=>{mesh.citySector=sector; mesh.cityLayer=i;});
     if (!balconies.length) return meshes;
     const rails = new THREE.InstancedMesh(rail, iron, balconies.length);
     balconies.forEach((b, i) => {
@@ -648,7 +662,14 @@ export function streamBlocks(blocks, build, group) {
     while (queue.length && budget-- > 0) {
       const block = queue.pop();
       block.meshes = build(block.ids);
-      for (const mesh of block.meshes) mesh.castShadow = mesh.receiveShadow = true;
+      for (const mesh of block.meshes) {
+        mesh.castShadow = mesh.receiveShadow = true;
+        if(mesh.citySector || mesh.isInstancedMesh){
+          mesh.updateMatrix();
+          mesh.matrixAutoUpdate=false;
+        }
+      }
+      group.userData.prepareBlock?.(block.meshes);
       group.add(...block.meshes);
     }
   }

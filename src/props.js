@@ -29,12 +29,38 @@ function tileMesh(geometry, material, list, ground, lift) {
 function merge(parts) {
   const position = [];
   const normal = [];
+  const index = [];
   for (const part of parts) {
-    const flat = part.index ? part.toNonIndexed() : part;
-    position.push(...flat.attributes.position.array);
-    normal.push(...flat.attributes.normal.array);
+    const points = part.attributes.position.array;
+    const normals = part.attributes.normal.array;
+    if (part.index) {
+      const base = position.length / 3;
+      position.push(...points);
+      normal.push(...normals);
+      for (const i of part.index.array) index.push(base + i);
+      continue;
+    }
+
+    // Los icosaedros vienen sin índices. Comparar los bits conserva también el signo del cero.
+    const pointBits = new Uint32Array(points.buffer, points.byteOffset, points.length);
+    const normalBits = new Uint32Array(normals.buffer, normals.byteOffset, normals.length);
+    const corners = new Map();
+    for (let i = 0; i < points.length; i += 3) {
+      const j = i + 1;
+      const k = i + 2;
+      const key = `${pointBits[i]},${pointBits[j]},${pointBits[k]},${normalBits[i]},${normalBits[j]},${normalBits[k]}`;
+      let vertex = corners.get(key);
+      if (vertex === undefined) {
+        vertex = position.length / 3;
+        corners.set(key, vertex);
+        position.push(points[i], points[j], points[k]);
+        normal.push(normals[i], normals[j], normals[k]);
+      }
+      index.push(vertex);
+    }
   }
   const geometry = new THREE.BufferGeometry();
+  geometry.setIndex(index);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
   return geometry;

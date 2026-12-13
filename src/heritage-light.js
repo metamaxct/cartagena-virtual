@@ -26,18 +26,22 @@ export function heritageLights(scene, world, count = 3) {
     scene.add(lamp,lamp.target);
     return lamp;
   });
-  const targets = sites.map(([name,x,z,tx,tz,h,range,color]) => ({
-    name, range, color, at:new THREE.Vector3(x,world.heightAt(x,z)+1.2,z),
-    aim:new THREE.Vector3(tx,world.heightAt(tx,tz)+h,tz),
-  }));
-  let lastX = Infinity, lastZ = Infinity;
+  const targets = sites.map(([name,x,z,tx,tz,h,range,color]) => {
+    const at = new THREE.Vector3(x, world.heightAt(x,z)+1.2, z);
+    const aim = new THREE.Vector3(tx, world.heightAt(tx,tz)+h, tz);
+    return { name, range, color, at, aim, falloff: at.distanceTo(aim)**1.4 };
+  });
+  let lastX = Infinity, lastZ = Infinity, lastLevel;
   function update(pos, level) {
-    if ((pos.x-lastX)**2+(pos.z-lastZ)**2 > 6**2) {
+    const moved = (pos.x-lastX)**2+(pos.z-lastZ)**2 > 6**2;
+    if (moved) {
       lastX = pos.x; lastZ = pos.z;
-      for (const t of targets) t.d = Math.hypot(pos.x-t.aim.x,pos.z-t.aim.z);
-      targets.sort((a,b)=>a.d-b.d);
+      for (const t of targets) t.distanceSq = (pos.x-t.aim.x)**2 + (pos.z-t.aim.z)**2;
+      targets.sort((a,b)=>a.distanceSq-b.distanceSq);
       lamps.forEach((lamp,i) => {
         const t = targets[i];
+        t.fade = 1 - THREE.MathUtils.smoothstep(Math.sqrt(t.distanceSq), 135, 280);
+        if (lamp.name === t.name) return;
         lamp.name = t.name;
         lamp.position.copy(t.at);
         lamp.target.position.copy(t.aim);
@@ -45,9 +49,11 @@ export function heritageLights(scene, world, count = 3) {
         lamp.color.setHex(t.color);
       });
     }
+    if (!moved && level === lastLevel) return;
+    lastLevel = level;
     lamps.forEach((lamp,i) => {
       const t = targets[i];
-      lamp.intensity = level * (1-THREE.MathUtils.smoothstep(t.d,135,280)) * 1.65 * t.at.distanceTo(t.aim)**1.4;
+      lamp.intensity = level * t.fade * 1.65 * t.falloff;
     });
   }
   return {lamps, update};

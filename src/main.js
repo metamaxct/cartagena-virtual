@@ -39,6 +39,8 @@ import { GATE } from './arsenal-plan.js';
 import { createModelStreaming } from './models.js';
 import { loadJson } from './resources.js';
 import { clipStaticMeshes } from './visible-ranges.js';
+import { citySectors } from './sectors.js';
+import { createPerformancePanel } from './performance-panel.js';
 import { extendMap } from './map-extension.js';
 import { buildDetailedCoast, coastGround, coastTrees, prepareCoast } from './costa.js';
 import { buildDistricts, districtBuildings, SALA_PERAL } from './distritos.js';
@@ -350,7 +352,21 @@ async function start() {
   scene.add(buildMarkings(world, marks), buildHarbour(world), buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
   scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), reyCourt);
-  clipStaticMeshes(scene);
+  const staticMeshes=clipStaticMeshes(scene);
+  // El mundo mantiene el origen. Los vehículos y demás hijos animados
+  // siguen recalculando sus transformaciones independientemente.
+  for(const root of [scene,city,furniture]){
+    root.updateMatrix();
+    root.matrixAutoUpdate=false;
+  }
+  for(const child of [...city.children,...furniture.children]){
+    if(!child.isMesh)continue;
+    child.updateMatrix();
+    child.matrixAutoUpdate=false;
+  }
+  const visibility=citySectors(scene,city);
+  const performancePanel=createPerformancePanel(renderer,visibility.stats);
+  visibility.start(staticMeshes);
   const modelStreaming = createModelStreaming(world, monuments, manifest, { onLoaded: creditModel });
   const marine = createMarine(world, sea);
   scene.add(marine.group);
@@ -763,11 +779,13 @@ async function start() {
     else stepCar(world, car, drive, dt);
     if (roofScan && !roofScan.done) roofScan.step(4);
     const seen = car.air || car.spec.water ? Object.assign(ghost, car, { level: 1e4 }) : car;
+    performancePanel.trafficStart();
     traffic.setHour(daylight.hour);
     traffic.update(dt, auto.active ? {...seen} : seen, walkers);
     streetlife.update(dt, seen);
     harbour.update(dt);
     people.update(dt, seen, streetVehicles);
+    performancePanel.trafficEnd();
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
     visits.update();
@@ -842,6 +860,7 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
+    performancePanel.begin();
     const visualDt = Math.min(0.25, elapsed);
     if (explorer.photo) {
       explorer.flyCamera(visualDt);
@@ -855,8 +874,11 @@ async function start() {
     if (frames++ % 6 === 0) drawHud();
     city.userData.blocks.update(camera.position, camera.far);
     drawMinimap();
+    visual.updateShadows(visualDt, explorer.photo);
+    performancePanel.beforeDraw();
     renderer.render(scene, camera);
     modelStreaming.update(camera);
+    performancePanel.end();
     requestAnimationFrame(frame);
   }
   await paintStage(96, 'Dibujando el primer fotograma…');
@@ -864,6 +886,7 @@ async function start() {
   updateNight(0);
   drawHud();
   drawMinimap();
+  visual.updateShadows(0);
   renderer.render(scene, camera);
   await paintStage(100, 'Listo');
   status.remove();
@@ -872,8 +895,8 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Para pruebas desde la consola.
-  window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); renderer.render(scene, camera); }, frames: () => frames };
-  Object.assign(window.__debug,{streetlife, harbour, heritage, city, visits});
+  window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
+  Object.assign(window.__debug,{streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

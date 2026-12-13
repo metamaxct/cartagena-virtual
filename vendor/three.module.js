@@ -29725,7 +29725,13 @@ class WebGLRenderer {
 
 			}
 
-			if ( object.isBatchedMesh ) {
+			// Cartagena Virtual: intervalos opacos en orden original, sin alterar el shader.
+			if ( object.cityRanges && object.cityRanges.length > 1 && extensions.get( 'WEBGL_multi_draw' ) ) {
+
+				const ranges = object.cityRanges;
+				renderer.renderMultiDraw( ranges.starts, ranges.counts, ranges.length );
+
+			} else if ( object.isBatchedMesh ) {
 
 				if ( object._multiDrawInstances !== null ) {
 

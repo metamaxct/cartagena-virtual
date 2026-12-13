@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
-import { createSpatialThrottle, disposeTileResources, facadeDistricts, updateRainfall } from '../src/visual.js';
+import { createDaylight } from '../src/daylight.js';
+import { createSpatialThrottle, createVisual, disposeTileResources, facadeDistricts, updateRainfall } from '../src/visual.js';
 
 function point(x, z) {
   return {
@@ -27,6 +28,68 @@ test('rainfall updates only the particles included in the active draw range', ()
   assert.ok(Math.abs(points[1] - 8.1) < 1e-5, '500 visible vertices update 250 drops');
   assert.ok(Math.abs(points[1495] - 8.1) < 1e-5, 'the last active drop updates');
   assert.equal(points[1501], 10, 'hidden drops remain untouched');
+});
+
+test('high quality reuses the shadow map at night and refreshes it at sunrise', (t) => {
+  globalThis.matchMedia = () => ({ matches: true });
+  globalThis.devicePixelRatio = 1;
+  t.after(() => {
+    delete globalThis.matchMedia;
+    delete globalThis.devicePixelRatio;
+  });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const daylight = createDaylight(scene);
+  const sun = scene.children.find((child) => child.isDirectionalLight);
+  const renderer = {
+    shadowMap: {},
+    domElement: new EventTarget(),
+    getPixelRatio: () => 1,
+    setPixelRatio() {},
+  };
+  const density = { setDensity() {} };
+  const city = new THREE.Group();
+  const visual = createVisual({
+    renderer, scene, camera, daylight, city, furniture: new THREE.Group(),
+    traffic: density, people: density, districts: {},
+  });
+  visual.setQuality('high');
+  const shadowMap = renderer.shadowMap;
+  assert.deepEqual(sun.shadow.mapSize.toArray(), [1024, 1024]);
+  const { left, right, bottom, top, near, far } = sun.shadow.camera;
+  assert.deepEqual([left, right, bottom, top, near, far, sun.shadow.normalBias], [-85, 85, -85, 85, 1, 650, 0.22]);
+  visual.updateShadows(0);
+  assert.equal(shadowMap.needsUpdate, true);
+  sun.shadow.map = new THREE.WebGLRenderTarget(1024, 1024);
+  shadowMap.needsUpdate = false;
+  visual.updateShadows(0.08);
+  assert.equal(shadowMap.needsUpdate, false);
+  visual.updateShadows(0.08);
+  assert.equal(shadowMap.needsUpdate, true);
+  daylight.setHour(23);
+  visual.updateShadows(0.16);
+  assert.equal(shadowMap.needsUpdate, false);
+  assert.equal(shadowMap.enabled, true);
+  assert.equal(sun.castShadow, true);
+  daylight.setHour(6.25);
+  visual.updateShadows(0);
+  assert.equal(shadowMap.needsUpdate, true);
+  shadowMap.needsUpdate = false;
+  camera.position.set(200, 15, 250);
+  visual.updateShadows(0);
+  assert.equal(shadowMap.needsUpdate, true);
+  assert.deepEqual(sun.target.position.toArray(), camera.position.toArray());
+  shadowMap.needsUpdate = false;
+  visual.updateShadows(1, true);
+  assert.equal(shadowMap.needsUpdate, false, 'a stationary photo session reuses the map');
+  const building = new THREE.Mesh();
+  building.castShadow = true;
+  city.add(building);
+  visual.updateShadows(0, true);
+  assert.equal(shadowMap.needsUpdate, true, 'streamed-in casters invalidate the map');
+  visual.setQuality('medium');
+  assert.equal(shadowMap.enabled, false);
+  assert.equal(sun.castShadow, false);
 });
 
 test('tile disposal leaves resources referenced by resident tiles alive', () => {

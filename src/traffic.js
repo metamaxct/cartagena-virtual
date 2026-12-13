@@ -163,15 +163,23 @@ export function mergeParts(parts) {
   const position = [];
   const normal = [];
   const color = [];
+  const index = [];
   const c = new THREE.Color();
   for (const [part, tone] of parts) {
-    const flat = part.index ? part.toNonIndexed() : part;
-    position.push(...flat.attributes.position.array);
-    normal.push(...flat.attributes.normal.array);
+    const base = position.length / 3;
+    const vertices = part.attributes.position.count;
+    position.push(...part.attributes.position.array);
+    normal.push(...part.attributes.normal.array);
     c.set(tone);
-    for (let i = 0; i < flat.attributes.position.count; i++) color.push(c.r, c.g, c.b);
+    for (let i = 0; i < vertices; i++) color.push(c.r, c.g, c.b);
+    if (part.index) {
+      for (const i of part.index.array) index.push(base + i);
+    } else {
+      for (let i = 0; i < vertices; i++) index.push(base + i);
+    }
   }
   const geometry = new THREE.BufferGeometry();
+  geometry.setIndex(index);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
@@ -208,7 +216,7 @@ function carGeometry() {
     [box(1.3, 0.14, 0.04, 0, 0.74, -1.91), '#ff2a20'],
   ];
   const geometry = mergeParts([...body, ...lights]);
-  const lightStart = body.reduce((n, [part]) => n + (part.index?.count ?? part.attributes.position.count), 0);
+  const lightStart = body.reduce((n, [part]) => n + part.attributes.position.count, 0);
   const emissive = new Float32Array(geometry.attributes.color.array.length);
   emissive.set(geometry.attributes.color.array.subarray(lightStart * 3), lightStart * 3);
   geometry.setAttribute('lampEmission', new THREE.BufferAttribute(emissive, 3));
@@ -538,6 +546,7 @@ function urbanBuses(world, graph, group) {
         bus.active = bus.mesh.visible = false;
         continue;
       }
+      const progress = bus.s;
       const road = position(bus);
       const near = Math.hypot(bus.x - player.x, bus.z - player.z) < 480;
       if (near && road) bus.y = busGround(bus, road);
@@ -563,13 +572,15 @@ function urbanBuses(world, graph, group) {
           walkers?.some((other) => other.active && obstructs(other));
           vehicles.some((other) => other !== bus && other.active && obstructs(other));
         }
-        for (const signal of signals) {
-          if (!near || signal.state !== 0 || signal.dx * bus.fx + signal.dz * bus.fz < 0.7) continue;
-          const dx = signal.x - bus.x;
-          const dz = signal.z - bus.z;
-          const front = dx * bus.fx + dz * bus.fz;
-          if (front < 1 || front > 29 || Math.abs(dx * bus.fz - dz * bus.fx) > signal.edge.road.w / 2) continue;
-          target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl - 0.3)));
+        if (near) {
+          for (const signal of signals) {
+            if (signal.state !== 0 || signal.dx * bus.fx + signal.dz * bus.fz < 0.7) continue;
+            const dx = signal.x - bus.x;
+            const dz = signal.z - bus.z;
+            const front = dx * bus.fx + dz * bus.fz;
+            if (front < 1 || front > 29 || Math.abs(dx * bus.fz - dz * bus.fx) > signal.edge.road.w / 2) continue;
+            target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl - 0.3)));
+          }
         }
         if (stopAt !== undefined) target = Math.min(target, Math.sqrt(5 * Math.max(0, stopAt - bus.s)) + 0.2);
         atLane(bus, bus.s + 10, q);
@@ -593,12 +604,13 @@ function urbanBuses(world, graph, group) {
           continue;
         }
       }
-      const surface = position(bus);
+      const moved = bus.s !== progress;
+      const surface = moved ? position(bus) : road;
       if (!near || !surface || !onMap(bus.x, bus.z)) {
         bus.active = bus.mesh.visible = false;
         continue;
       }
-      bus.y = busGround(bus, surface);
+      if (moved) bus.y = busGround(bus, surface);
       if (bus.y < SEA_LIMIT || (!bus.active && Math.abs(bus.y - player.y) < 2.5 && overlap(bus, player))) {
         bus.active = bus.mesh.visible = false;
         continue;
@@ -655,6 +667,7 @@ export function createTraffic(world, options = {}) {
   group.add(mesh);
   const dummy = new THREE.Object3D();
   dummy.rotation.order = 'YXZ';
+  const drawn = cars.map(() => ({ x: NaN, y: 0, z: 0, pitch: 0, heading: 0 }));
 
   // Por el centro de su carril, el mismo que pinta markings.js: a la derecha del eje en doble sentido y, en sentido
   // único, el carril del medio o el de la derecha (así no se rozan los ramales que se abren en horquilla).
@@ -839,6 +852,7 @@ export function createTraffic(world, options = {}) {
     }
     mesh.setMatrixAt(car.id, HIDDEN);
     mesh.instanceMatrix.needsUpdate = true;
+    drawn[car.id].x = NaN;
   }
 
   const spot = { edge: null, s: 0 };
@@ -1134,6 +1148,7 @@ export function createTraffic(world, options = {}) {
   });
   const indicatorState = new Int8Array(max);
   const indicatorDirty = [false, false];
+  const indicatorMatrix = new THREE.Matrix4();
   function clearIndicator(id) {
     if (!indicatorState[id]) return;
     const side = indicatorState[id] > 0 ? 1 : 0;
@@ -1189,6 +1204,8 @@ export function createTraffic(world, options = {}) {
       }
     }
     first = false;
+    let matrixDirty = false;
+    const blink = Math.floor(clock * 2.8) % 2 === 0;
     for (const car of cars) {
       if (!car.active) continue;
       const away = Math.hypot(car.x - player.x, car.z - player.z);
@@ -1213,25 +1230,38 @@ export function createTraffic(world, options = {}) {
       const knot = car.stuck > 45 && !queued && !ended;
       const tail = queued > 6 && car.stuck > 20 && away > 50;
       if (spent && (!seen(car, player) || knot || tail)) { remove(car); continue; }
-      dummy.position.set(car.x, Math.max(car.y, SEA_LIMIT) + LIFT, car.z);
-      dummy.rotation.set(-car.pitch, car.heading, 0);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(car.id, dummy.matrix);
+      const y = Math.max(car.y, SEA_LIMIT) + LIFT;
+      const lastDraw = drawn[car.id];
+      const moved = lastDraw.x !== car.x || lastDraw.y !== y || lastDraw.z !== car.z
+        || lastDraw.pitch !== car.pitch || lastDraw.heading !== car.heading;
+      if (moved) {
+        dummy.position.set(car.x, y, car.z);
+        dummy.rotation.set(-car.pitch, car.heading, 0);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(car.id, dummy.matrix);
+        lastDraw.x = car.x;
+        lastDraw.y = y;
+        lastDraw.z = car.z;
+        lastDraw.pitch = car.pitch;
+        lastDraw.heading = car.heading;
+        matrixDirty = true;
+      }
       const changing = car.s >= car.changeStart - 7 && car.s < car.changeStart + car.changeLength
         && car.changeTo !== car.changeFrom;
       const direction = changing ? Math.sign(car.changeTo - car.changeFrom)
         : car.edge.len - car.s < 23 ? car.turnSide : 0;
-      const visible = direction && Math.floor(clock * 2.8) % 2 === 0 ? direction : 0;
-      if (indicatorState[car.id] !== visible) clearIndicator(car.id);
-      // Aunque la luz siga encendida, su posición avanza con el vehículo.
-      if (visible) {
+      const visible = direction && blink ? direction : 0;
+      const changed = indicatorState[car.id] !== visible;
+      if (changed) clearIndicator(car.id);
+      if (visible && (changed || moved)) {
         const side = visible > 0 ? 1 : 0;
-        indicators[side].setMatrixAt(car.id, dummy.matrix);
+        if (!moved) mesh.getMatrixAt(car.id, indicatorMatrix);
+        indicators[side].setMatrixAt(car.id, moved ? dummy.matrix : indicatorMatrix);
         indicatorDirty[side] = true;
         indicatorState[car.id] = visible;
       }
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    if (matrixDirty) mesh.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < indicators.length; i++) {
       if (indicatorDirty[i]) indicators[i].instanceMatrix.needsUpdate = true;
       indicatorDirty[i] = false;

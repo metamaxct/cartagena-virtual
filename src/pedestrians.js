@@ -175,6 +175,8 @@ export function createPedestrians(world, options = {}) {
   // ---------- coches ----------
 
   const me = { x: 0, z: 0, fx: 0, fz: 1, hw: 0.9, hl: 2.1, y: 0, ux: 0, uz: 1, v: 0 };
+  const activeVehicles = [];
+  const dodgeByWalker = new Map();
 
   function readPlayer(car) {
     me.x = car.x;
@@ -196,14 +198,14 @@ export function createPedestrians(world, options = {}) {
     return Math.abs(dx * v.fx + dz * v.fz) < v.hl + pad && Math.abs(dx * v.fz - dz * v.fx) < v.hw + pad;
   };
 
-  function inTheWay(w, x, z, vehicles) {
-    // Solo estorba el paso que acerca: quien ya está al lado puede alejarse.
-    const closer = (v) => within(v, x, z, 0.6) && (x - v.x) ** 2 + (z - v.z) ** 2 < (w.x - v.x) ** 2 + (w.z - v.z) ** 2;
-    if (Math.abs(me.y - w.y) < 2.5 && closer(me)) return true;
-    if (vehicles) {
-      for (const v of vehicles) {
-        if (v.active && Math.abs(v.x - x) < 5 && Math.abs(v.z - z) < 5 && Math.abs(v.y - w.y) < 2.5 && closer(v)) return true;
-      }
+  // Solo estorba el paso que acerca: quien ya está al lado puede alejarse.
+  const closer = (v, w, x, z) => within(v, x, z, 0.6)
+    && (x - v.x) ** 2 + (z - v.z) ** 2 < (w.x - v.x) ** 2 + (w.z - v.z) ** 2;
+
+  function inTheWay(w, x, z) {
+    if (Math.abs(me.y - w.y) < 2.5 && closer(me, w, x, z)) return true;
+    for (const v of activeVehicles) {
+      if (Math.abs(v.x - x) < 5 && Math.abs(v.z - z) < 5 && Math.abs(v.y - w.y) < 2.5 && closer(v, w, x, z)) return true;
     }
     return false;
   }
@@ -227,7 +229,7 @@ export function createPedestrians(world, options = {}) {
   }
 
   // El jugador viene hacia él, o un coche está parado esperándole: apartarse.
-  function dodge(w, dt, vehicles) {
+  function dodge(w, dt) {
     if (me.v > 0.7 && Math.abs(w.y - me.y) <= 2.5) {
       const dx = w.x - me.x;
       const dz = w.z - me.z;
@@ -238,14 +240,10 @@ export function createPedestrians(world, options = {}) {
         return true;
       }
     }
-    if (vehicles) {
-      for (const v of vehicles) {
-        if (!v.active || (v.blocker !== w && v.yieldTo !== w)) continue;
-        aside(w, v.fx, v.fz, (w.x - v.x) * v.fz - (w.z - v.z) * v.fx, 1.8 * dt);
-        return true;
-      }
-    }
-    return false;
+    const v = dodgeByWalker.get(w);
+    if (!v) return false;
+    aside(w, v.fx, v.fz, (w.x - v.x) * v.fz - (w.z - v.z) * v.fx, 1.8 * dt);
+    return true;
   }
 
   // Saltos visibles (más de medio metro, o desaparecer) del último recurso: jugador o tráfico.
@@ -284,11 +282,11 @@ export function createPedestrians(world, options = {}) {
     w.z = bz;
   }
 
-  function walk(w, dt, vehicles) {
+  function walk(w, dt) {
     w.flips = Math.max(0, w.flips - dt * 0.4);
     const oldX = w.x;
     const oldZ = w.z;
-    w.dodging = dodge(w, dt, vehicles);
+    w.dodging = dodge(w, dt);
     if (!w.dodging) {
       aim(w);
       let dx = target.x - w.x;
@@ -304,11 +302,13 @@ export function createPedestrians(world, options = {}) {
       }
       if (d > 1e-3) {
         const step = Math.min(d, w.speed * 1.25 * dt);
-        const x = w.x + (dx / d) * step;
-        const z = w.z + (dz / d) * step;
+        const ux = dx / d;
+        const uz = dz / d;
+        const x = w.x + ux * step;
+        const z = w.z + uz * step;
         if (!free(x, z)) {
           if (w.flips < 4) turnBack(w);
-        } else if (inTheWay(w, x + (dx / d) * 0.4, z + (dz / d) * 0.4, vehicles)) {
+        } else if (inTheWay(w, x + ux * 0.4, z + uz * 0.4)) {
           w.wait += dt;
           if (w.wait > 2.5) turnBack(w);
         } else {
@@ -321,10 +321,9 @@ export function createPedestrians(world, options = {}) {
       }
     }
     if (Math.abs(me.y - w.y) < 2.5) eject(w, me);
-    if (w.active && vehicles) {
-      for (const v of vehicles) {
-        if (w.active && v.active && Math.abs(v.x - w.x) < 4 && Math.abs(v.z - w.z) < 4 && Math.abs(v.y - w.y) < 2.5) eject(w, v);
-      }
+    for (const v of activeVehicles) {
+      if (!w.active) break;
+      if (Math.abs(v.x - w.x) < 4 && Math.abs(v.z - w.z) < 4 && Math.abs(v.y - w.y) < 2.5) eject(w, v);
     }
     return Math.hypot(w.x - oldX, w.z - oldZ);
   }
@@ -382,6 +381,15 @@ export function createPedestrians(world, options = {}) {
   // vehicles (opcional): traffic.cars, para no meterse delante de ellos.
   function update(dt, car, vehicles) {
     readPlayer(car);
+    activeVehicles.length = 0;
+    dodgeByWalker.clear();
+    if (vehicles) for (const v of vehicles) {
+      if (!v.active) continue;
+      activeVehicles.push(v);
+      // Si dos coches esperan al mismo peatón, conserva el primero en el orden de circulación.
+      if (v.blocker && !dodgeByWalker.has(v.blocker)) dodgeByWalker.set(v.blocker, v);
+      if (v.yieldTo && !dodgeByWalker.has(v.yieldTo)) dodgeByWalker.set(v.yieldTo, v);
+    }
     if (spawn) {
       const target = Math.round(max * density);
       if (first) {
@@ -394,7 +402,10 @@ export function createPedestrians(world, options = {}) {
             else n++;
           }
         }
-      } else if (walkers.filter((walker) => walker.active).length < target) {
+      }
+      let activeCount = 0;
+      if (!first) for (const w of walkers) if (w.active) activeCount++;
+      if (!first && activeCount < target) {
         for (let i = 0; i < max; i++) {
           const w = walkers[(cursor + i) % max];
           if (w.active) continue;
@@ -412,7 +423,7 @@ export function createPedestrians(world, options = {}) {
         remove(w);
         continue;
       }
-      const moved = walk(w, dt, vehicles);
+      const moved = walk(w, dt);
       if (!w.active) continue;
       if (moved > 1e-4) {
         w.level = w.y = world.groundAt(w.x, w.z, null, w.level);

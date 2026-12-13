@@ -20,6 +20,10 @@ el clima guardados en ese navegador. La interfaz de conducción sigue en españo
 
 [Jugar a Cartagena Virtual en el navegador](https://metamaxct.github.io/cartagena-virtual/).
 
+Pulsa **F3** durante la partida para ver u ocultar el monitor de rendimiento.
+En móvil puedes [abrir el juego con el monitor activado](https://metamaxct.github.io/cartagena-virtual/?fps=1).
+Consulta las [mediciones y el recorrido automático de prueba](docs/rendimiento-motor.md).
+
 En Windows, doble clic en `jugar.cmd`: arranca el servidor y abre el juego. A mano, desde esta carpeta:
 
 ```

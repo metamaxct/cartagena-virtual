@@ -24,10 +24,10 @@ uniform float twilight;
 uniform float moonlight;
 varying vec3 vWater;
 
-void main() {
+vec3 waterColor(vec3 ray, float distanceToEye) {
+  // A esta distancia el aire ya cubre por completo el agua.
+  if (distanceToEye >= 1490.0) return horizon;
   vec2 p = vWater.xz;
-  vec3 ray = cameraPosition - vWater;
-  float distanceToEye = length(ray);
   vec3 view = ray / max(distanceToEye, 0.001);
   vec2 uv = (p - shoreOrigin) / shoreSize;
   float shore = 1.0;
@@ -44,15 +44,17 @@ void main() {
   float swell = smoothstep(-0.25, 0.68, slow * 0.74 + crossWave * 0.26);
   float crest = smoothstep(0.77, 0.96, slow * 0.84 + ripple * 0.16);
   crest *= (0.27 + detail * 0.73) * smoothstep(0.05, 0.74, crossWave + 0.32);
-  float beachFoam = (1.0 - smoothstep(0.08, 0.32, shore));
+  float beachFoam = 1.0 - smoothstep(0.08, 0.32, shore);
   // Dentro de la dársena hay cantiles, sin una lengua de arena ni rompiente continua.
   float harbour = smoothstep(-420.0, -320.0, p.x) * (1.0 - smoothstep(1040.0, 1200.0, p.x))
     * smoothstep(240.0, 292.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
   float fishingBasin = smoothstep(700.0, 788.0, p.x) * (1.0 - smoothstep(1056.0, 1140.0, p.x))
     * smoothstep(96.0, 119.0, p.y) * (1.0 - smoothstep(434.0, 499.0, p.y));
   harbour = max(harbour, fishingBasin);
-  float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + slow);
-  beachFoam *= smoothstep(0.40, 0.94, wash + 0.22 * ripple) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
+  if (beachFoam > 0.0) {
+    float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + slow);
+    beachFoam *= smoothstep(0.40, 0.94, wash + 0.22 * ripple) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
+  }
 
   vec3 deep = mix(vec3(0.009, 0.027, 0.052), vec3(0.021, 0.192, 0.286), day);
   vec3 shallow = mix(vec3(0.017, 0.064, 0.083), vec3(0.051, 0.360, 0.401), day);
@@ -71,7 +73,12 @@ void main() {
 
   float air = smoothstep(330.0, 1490.0, distanceToEye);
   float grazing = pow(1.0 - clamp(abs(view.y), 0.0, 1.0), 5.0) * 0.16;
-  gl_FragColor = vec4(mix(water, horizon, air + grazing * (1.0 - air)), 1.0);
+  return mix(water, horizon, air + grazing * (1.0 - air));
+}
+
+void main() {
+  vec3 ray = cameraPosition - vWater;
+  gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0);
   #include <colorspace_fragment>
 }`;
 

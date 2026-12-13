@@ -141,8 +141,20 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
   const roads = city.userData.roads;
   const windows = city.userData.windows;
   let quality = 'auto', weather = 'clear', time = 0, count = 0, level, distance, slow = 0;
+  let shadowTime = 0, shadowCastersChanged = true;
+  const shadowCenter = new THREE.Vector3();
+  const shadowDirection = new THREE.Vector3();
   const districtTick = createSpatialThrottle();
   const mobile = matchMedia('(pointer:coarse)').matches;
+  const invalidateShadowCasters = ({ child }) => {
+    if (child.castShadow) shadowCastersChanged = true;
+  };
+  city.addEventListener('childadded', invalidateShadowCasters);
+  city.addEventListener('childremoved', invalidateShadowCasters);
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    shadowTime = 0;
+    shadowCastersChanged = true;
+  });
   function apply(value) {
     level = value;
     distance = [700, 1100, 1500][level];
@@ -154,9 +166,14 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
     people.setDensity([0.55, 0.82, 1][level]);
     renderer.shadowMap.enabled = level === 2;
     sun.castShadow = level === 2;
-    if (!sun.castShadow) sun.target.position.set(0,0,0);
+    if (!sun.castShadow) {
+      sun.position.sub(sun.target.position);
+      sun.target.position.set(0,0,0);
+    }
     renderer.shadowMap.autoUpdate = false;
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = false;
+    shadowTime = 0;
+    shadowCastersChanged = true;
     rain.mesh.geometry.setDrawRange(0, [500, 1100, 1800][level]);
   }
   const initial = mobile || navigator.deviceMemory <= 4 ? 0 : 1;
@@ -192,14 +209,9 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
         const reach = sphere.radius + distance * 0.6;
         mesh.visible = pos.distanceToSquared(sphere.center) < reach * reach;
       }
-      if (level === 2) renderer.shadowMap.needsUpdate = true;
     }
     const spatialDue = districtTick(dt, pos);
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620][level]);
-    if (level === 2) {
-      sun.target.position.copy(pos);
-      sun.position.copy(daylight.state.sunDirection).multiplyScalar(400).add(pos);
-    }
     windows.emissiveIntensity = 0.8 * (1 - daylight.state.day);
     const cloudy = weather !== 'clear';
     scene.fog.near = weather === 'fog' ? 12 : cloudy ? 90 : distance * 0.23;
@@ -215,5 +227,31 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
     rain.mesh.visible = weather === 'rain' && !car.tunnel;
     if (rain.mesh.visible) rain.fall(dt, pos);
   }
-  return { update, setQuality, setWeather, get quality() { return quality; } };
+  function updateShadows(dt, paused = false) {
+    if (level !== 2) return;
+    const direction = daylight.state.sunDirection;
+    const center = camera.position;
+    // Keep the shader variant while the sun is off. Its depth map contributes
+    // nothing until direct sunlight returns.
+    if (sun.intensity === 0) {
+      renderer.shadowMap.needsUpdate = false;
+      shadowTime = 0;
+      shadowCastersChanged = true;
+      return;
+    }
+    sun.target.position.copy(center);
+    sun.position.copy(direction).multiplyScalar(400).add(center);
+    shadowTime = Math.max(0, shadowTime - dt);
+    const cameraDelta = shadowCenter.distanceToSquared(center);
+    const sunDelta = shadowDirection.distanceToSquared(direction);
+    const due = shadowTime === 0 && (!paused || shadowCastersChanged || cameraDelta > 0 || sunDelta > 0);
+    if (due || !sun.shadow.map || cameraDelta > 36 ** 2 || sunDelta > 0.01 ** 2) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowCenter.copy(center);
+      shadowDirection.copy(direction);
+      shadowTime = 0.16;
+      shadowCastersChanged = false;
+    }
+  }
+  return { update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
 }

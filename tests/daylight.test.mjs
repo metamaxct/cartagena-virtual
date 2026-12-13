@@ -7,8 +7,11 @@ import { createSea, shoreDistances } from '../src/sea.js';
 test('el sol pasa de este a oeste y la luna ilumina la noche', () => {
   const scene = new THREE.Scene();
   const { state, setHour } = createDaylight(scene);
+  const sun = scene.children.find((child) => child.isDirectionalLight);
+  sun.target.position.set(40, 100, -30);
   setHour(6.25);
   assert.ok(state.sunDirection.x > 0.95 && state.sunDirection.y > 0);
+  assert.ok(sun.position.clone().sub(sun.target.position).normalize().distanceTo(state.sunDirection) < 1e-12);
   setHour(12);
   assert.ok(state.sunDirection.y > 0.8 && state.sunDirection.z > 0);
   const noon = state.horizon.getHex();

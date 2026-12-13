@@ -1,0 +1,153 @@
+"""Vuelo reproducible en Chrome. Requiere Playwright para Python y Chrome instalado."""
+import argparse
+import base64
+import functools
+import json
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+import serve
+
+# El recorrido usa la cámara de dron sin depender del refresco de la pantalla.
+FLIGHT = """async ([mobile, frames, photos])=>{
+ const d=window.__debug, {camera:c, renderer:r, scene:s, car, city, visual:v}=d;
+ const gl=r.getContext(), sync=new Uint8Array(4), results=[];
+ const route=[
+ ['Puerto',-65,240,9,0,-1],['Centro',-170,-20,15,0,-1],
+ ['Plaza de España',-570,-640,24,1,0],['Alameda',-640,-950,40,0,-1],
+ ['Peral',-420,-1790,90,1,0],['Ensanche',100,-1080,45,1,0],
+ ['Estación',820,-500,52,-1,0],['Cabezo Beaza',2000,-1250,120,-1,0],
+ ['Santa Lucía',900,270,55,-1,0],['Cala Cortina',920,1970,95,-1,0],
+ ['Dársenas',-180,1100,140,0,-1],['Arsenal',-840,180,90,1,0],
+ ['Panorámica',0,400,260,0,-1]
+ ];
+ const tick=()=>new Promise(res=>requestAnimationFrame(res));
+ v.setQuality(mobile?'low':'medium');
+ const wait=performance.now();
+ while(d.visibility?.pending && performance.now()-wait<12000) await tick();
+ for(const [name,x,z,y,dx,dz] of route){
+   let triangles=0, calls=0, times=[], hash='';
+   Object.assign(car,{x,z,speed:0});
+   for(let i=-16;i<frames;i++){
+     if(i===0)await tick();
+     const t=performance.now(),dt=1/60;
+     d.update(dt); d.updateNight(dt); v.update(dt,car);
+     const f=(i/frames)*24;
+     c.position.set(x+dx*f,y,z+dz*f);
+     c.lookAt(x+dx*(f+110)+dz*f,y*.3,z+dz*(f+110)-dx*f);
+     city.userData.blocks.update(c.position,c.far,i===-16?Infinity:1);
+     v.updateShadows?.(dt);
+     r.render(s,c);
+     gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,sync);
+     if(i<0)continue;
+     times.push(performance.now()-t);
+     triangles+=r.info.render.triangles; calls+=r.info.render.calls;
+     if(i===0&&photos){
+       const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,p=new Uint8Array(w*h*4);
+       gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);
+       hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',p))).slice(0,10).join('-');
+       if(window.savePhoto)await window.savePhoto(results.length,r.domElement.toDataURL());
+       if(d.visibility){
+         const hooks=[];
+         s.traverse(o=>{if(o.cityState){hooks.push([o,o.onBeforeRender]);o.onBeforeRender=()=>{};}});
+         r.render(s,c);
+         const q=new Uint8Array(p.length);
+         gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,q);
+         for(const [o,fn] of hooks)o.onBeforeRender=fn;
+         for(let j=0;j<p.length;j++)if(p[j]!==q[j])throw Error('Diferencia de recorte en '+name+' canal '+j);
+       }
+     }
+   }
+   results.push({name,triangles:Math.round(triangles/frames),calls:Math.round(calls/frames),hash,times});
+   await tick();
+ }
+ return results;
+}"""
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root',type=Path,default=serve.ROOT)
+    parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--frames',type=int,default=48)
+    parser.add_argument('--photos',action='store_true')
+    parser.add_argument('--live',action='store_true',help='Medir también la partida con refresco del navegador')
+    parser.add_argument('--images',type=Path)
+    args=parser.parse_args()
+    class Handler(serve.Handler):
+        def log_message(self,*a):
+            pass
+        def translate_path(self,path):
+            p=Path(super().translate_path(path))
+            if p==serve.ROOT:
+                p=p/'index.html'
+            if p.parent==serve.ROOT/'src' or p.parent==serve.ROOT/'vendor' or p==serve.ROOT/'index.html':
+                alt=args.root/p.relative_to(serve.ROOT)
+                if alt.is_file():
+                    return str(alt)
+            return str(p)
+    class Server(serve.LocalServer):
+        request_queue_size=128
+    with Server(('127.0.0.1',0),functools.partial(Handler,directory=str(serve.ROOT))) as server,sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        b=pw.chromium.launch(channel='chrome',headless=True,args=['--mute-audio'])
+        data={}
+        for mob in [False, True]:
+            p=b.new_page(viewport={'width':390,'height':780} if mob else {'width':1200,'height':720},has_touch=mob,is_mobile=mob)
+            errors=[]
+            p.on('pageerror',lambda e: errors.append(str(e)))
+            # Los UUID de mallas temporales no deben cambiar las rutas de los peatones.
+            def isolate_ids(route):
+                response=route.fetch()
+                source=response.text().replace('Math.random() * 0xffffffff','window.idRandom() * 0xffffffff')
+                route.fulfill(response=response,body=source)
+            p.route('**/vendor/three.module.js',isolate_ids)
+            p.add_init_script("let idSeed=173;window.idRandom=()=> (idSeed=idSeed*16807%2147483647)/2147483647")
+            p.add_init_script("localStorage.setItem('silencio','si');let seed=47;Math.random=()=> (seed=seed*16807%2147483647)/2147483647")
+            p.goto(f'http://127.0.0.1:{server.server_port}/',wait_until='commit')
+            p.wait_for_function('!!window.__debug',timeout=120000)
+            profile='mobile' if mob else 'desktop'
+            if args.images:
+                args.images.mkdir(parents=True,exist_ok=True)
+                def save_photo(i,url):
+                    (args.images/f'{profile}-{i}.png').write_bytes(base64.b64decode(url.split(',',1)[1]))
+                p.expose_function('savePhoto',save_photo)
+            rows=p.evaluate(FLIGHT,[mob,args.frames,args.photos or bool(args.images)])
+            if errors:
+                raise RuntimeError(errors)
+            times=sorted(t for row in rows for t in row['times'])
+            data[profile]=rows
+            print(profile,'FPS',round(1000*len(times)/sum(times),2),'p95 ms',round(times[int(.95*len(times))],2),
+                  'triangles',sum(r['triangles'] for r in rows)//len(rows),flush=True)
+            if args.live:
+                p.reload(wait_until='commit')
+                p.wait_for_function('!!window.__debug',timeout=120000)
+                p.evaluate("""mobile=>{
+                  document.querySelector('#start-quality').value=mobile?'low':'medium';
+                  document.querySelector('#play').click();
+                }""",mob)
+                p.keyboard.down('ArrowUp')
+                p.wait_for_function('__debug.frames()>80',timeout=30000)
+                live=p.evaluate("""async()=>{
+                  const ts=[],{renderer,car}=__debug,start=[car.x,car.z];
+                  for(let i=0;i<241;i++)ts.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
+                  const dt=ts.slice(1).map((t,i)=>t-ts[i]).sort((a,b)=>a-b);
+                  return {fps:240000/(ts[240]-ts[0]), p95:dt[228], distance:Math.hypot(car.x-start[0],car.z-start[1])};
+                }""")
+                p.keyboard.up('ArrowUp')
+                print('live',profile,live,flush=True)
+                data[profile+'Live']=live
+                if p.locator('#performance-panel').count():
+                    p.keyboard.press('F3')
+                    p.wait_for_function("document.querySelector('#performance-panel').textContent.includes('FPS ')",timeout=6000)
+                    print(p.locator('#performance-panel').inner_text(),flush=True)
+                    p.keyboard.press('F3')
+                    assert not p.locator('#performance-panel').is_visible()
+                if errors:
+                    raise RuntimeError(errors)
+            args.out.write_text(json.dumps(data),encoding='utf8')
+            p.close()
+        b.close()
+        server.shutdown()
+
+if __name__=='__main__':
+    main()

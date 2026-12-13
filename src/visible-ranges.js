@@ -23,6 +23,7 @@ function boundsOf(geometry) {
 }
 
 export function clipStaticMeshes(root) {
+  const meshes=[];
   const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4();
   const bounds = new WeakMap();
   function before(renderer,scene,camera,geometry) {
@@ -72,5 +73,7 @@ export function clipStaticMeshes(root) {
     // completa para las demás cámaras, las capturas y las pruebas de colisión.
     mesh.onBeforeRender = before;
     mesh.onAfterRender = after;
+    meshes.push(mesh);
   });
+  return meshes;
 }

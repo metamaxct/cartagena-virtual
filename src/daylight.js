@@ -47,14 +47,16 @@ void main() {
   vec3 color = mix(horizon, zenith, smoothstep(-0.02, 0.78, ray.y));
   float aboveHorizon = smoothstep(-0.018, 0.016, ray.y);
 
-  float facingSun = max(0.0, dot(ray, sunDirection));
-  float haze = pow(facingSun, 12.0) * (1.0 - smoothstep(0.0, 0.55, ray.y));
-  color = mix(color, vec3(1.0, 0.36, 0.13), haze * sunGlow * 0.42);
-  float sun = smoothstep(0.99971, 0.99983, facingSun) * aboveHorizon;
-  color += vec3(1.0, 0.63, 0.24) * pow(facingSun, 160.0) * sunGlow * 0.24;
-  color = mix(color, vec3(1.0, 0.87, 0.56), sun * sunGlow);
+  if (sunGlow > 0.0) {
+    float facingSun = max(0.0, dot(ray, sunDirection));
+    float haze = pow(facingSun, 12.0) * (1.0 - smoothstep(0.0, 0.55, ray.y));
+    color = mix(color, vec3(1.0, 0.36, 0.13), haze * sunGlow * 0.42);
+    float sun = smoothstep(0.99971, 0.99983, facingSun) * aboveHorizon;
+    color += vec3(1.0, 0.63, 0.24) * pow(facingSun, 160.0) * sunGlow * 0.24;
+    color = mix(color, vec3(1.0, 0.87, 0.56), sun * sunGlow);
+  }
 
-  if (night > 0.01) {
+  if (night > 0.01 && ray.y > 0.02) {
     color += vec3(0.57, 0.75, 1.0) * starField(ray) * night * 0.62;
   }
   if (moonDirection.y > -0.035) {
@@ -139,7 +141,7 @@ export function createDaylight(scene) {
     skyLight.color.copy(colors.nightSky).lerp(colors.daySky, state.day);
     skyLight.groundColor.copy(colors.nightGround).lerp(colors.dayGround, state.day);
     skyLight.intensity = 0.71 + state.day * 0.99;
-    sun.position.copy(sunDirection).multiplyScalar(400);
+    sun.position.copy(sunDirection).multiplyScalar(400).add(sun.target.position);
     sun.color.copy(colors.noon).lerp(colors.dusk, dusk);
     sun.intensity = 1.72 * smooth(height, -0.025, 0.47);
     moon.position.copy(moonDirection).multiplyScalar(400);

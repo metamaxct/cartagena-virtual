@@ -1,0 +1,182 @@
+import * as THREE from '../vendor/three.module.js';
+import { sectorBounds } from './sector-bounds.js';
+import { nearbyWalls, behind } from './occlusion.js';
+import { indexFaces } from './index-faces.js';
+
+function inView(planes,a,j) {
+  for(let k=0;k<6;k++){
+    const {normal:n,constant}=planes[k];
+    if(n.x*a[n.x>0?j+3:j]+n.y*a[n.y>0?j+4:j+1]+n.z*a[n.z>0?j+5:j+2]+constant<0)return false;
+  }
+  return true;
+}
+
+export function rangesFor(ends,bytes){
+  return {starts:new Int32Array(ends.length),counts:new Int32Array(ends.length),bytes,ends,length:0};
+}
+
+export function collectRanges(ranges,mask,join){
+  const {ends,starts,counts,bytes}=ranges;
+  let n=0,last=0;
+  for(let i=0;i<mask.length;i++){
+    if(!mask[i])continue;
+    const start=i?ends[i-1]:0, end=ends[i];
+    if(end===start)continue;
+    if(n && start-last<=join) counts[n-1]+=end-last;
+    else {starts[n]=start*bytes;counts[n++]=end-start;}
+    last=end;
+  }
+  ranges.length=n;
+  return n ? last-starts[0]/bytes : 0;
+}
+
+const identity=new THREE.Matrix4();
+const corners=Array.from({length:8},(_,i)=>new THREE.Vector3(i&1?1:-1,i&2?1:-1,i&4?1:-1));
+const point=new THREE.Vector3();
+// Un volumen convexo que contiene las ocho esquinas también contiene el
+// frustum completo, incluso en los giros y al cambiar la relación de aspecto.
+export function containsView(bounds,inverse){
+  for(const p of corners)if(!bounds.containsPoint(point.copy(p).applyMatrix4(inverse)))return false;
+  return true;
+}
+export function citySectors(scene,city){
+  const stats={visible:0,hidden:0,buildings:0,occluded:0};
+  const frustum=new THREE.Frustum(), vp=new THREE.Matrix4(), local=new THREE.Matrix4();
+  const localFrustum=new THREE.Frustum(),eye=new THREE.Vector3();
+  const envelope=new THREE.Frustum(),inverse=new THREE.Matrix4();
+  let stamp=0,frame=0,wall=null,multi=false,enabled=false;
+  const previous=scene.onBeforeRender;
+  scene.onBeforeRender=function(renderer,s,camera,...args){
+    previous.call(this,renderer,s,camera,...args);
+    frame++;
+    multi=renderer.extensions.has('WEBGL_multi_draw');
+    enabled=camera.isPerspectiveCamera && !camera.isArrayCamera;
+    stats.visible=stats.hidden=stats.buildings=stats.occluded=0;
+    vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(vp);
+    eye.setFromMatrixPosition(camera.matrixWorld);
+    const oldWall=wall;
+    wall=enabled && city.visible && camera.layers.test(city.layers) && city.matrixWorld.equals(identity) && !scene.overrideMaterial
+      ? nearbyWalls(city,eye,frustum) : null;
+    // Una pantalla opaca depende del ojo exacto. Los demás intervalos se
+    // reutilizan solo mientras el nuevo campo visual quepa en la envolvente.
+    if(!stamp || oldWall || wall || !containsView(envelope,inverse.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse))){
+      envelope.copy(frustum);
+      if(!wall)for(const p of envelope.planes)p.constant+=22;
+      stamp++;
+    }
+  };
+
+  function before(renderer,s,camera,g){
+    const state=this.cityState;
+    if(!enabled || g.drawRange.count!==Infinity || g.drawRange.start || !state ||
+      g.attributes.position!==state.pos || g.index!==state.index ||
+      state.pos.version!==state.pv || g.index?.version!==state.iv)return;
+    const {chunk,ranges}=state;
+    const {boxes,mask}=chunk;
+    const fixed=this.matrixWorld.equals(identity);
+    if(!fixed && chunk.buildings)return;
+    if(chunk.stamp!==stamp || !fixed){
+      chunk.stamp=fixed?stamp:0;
+      const planes=fixed ? envelope.planes : localFrustum.setFromProjectionMatrix(local.multiplyMatrices(vp,this.matrixWorld)).planes;
+      let shown=0,occluded=0;
+      for(let i=0,j=0;i<mask.length;i++,j+=7){
+        if(!inView(planes,boxes,j))mask[i]=0;
+        else if(fixed && wall && behind(wall,boxes,j)){mask[i]=0;occluded++;}
+        else {mask[i]=1;shown++;}
+      }
+      chunk.shown=shown;
+      chunk.occluded=occluded;
+    }
+    if(chunk.frame!==frame){
+      chunk.frame=frame;
+      stats.visible+=chunk.shown;
+      stats.hidden+=mask.length-chunk.shown;
+      if(chunk.buildings){stats.buildings+=chunk.shown;stats.occluded+=chunk.occluded;}
+    }
+    if(chunk.shown===mask.length)return;
+    if(state.stamp!==stamp || !fixed){
+      state.stamp=fixed?stamp:0;
+      state.span=collectRanges(ranges,mask,chunk.buildings?0:768);
+    }
+    const span=state.span;
+    if(multi && ranges.length>1)this.cityRanges=ranges;
+    g.setDrawRange(span?ranges.starts[0]/ranges.bytes:0,span);
+    state.active=true;
+  }
+  function after(renderer,s,camera,g){
+    if(this.cityState?.active){
+      this.cityRanges=null;
+      g.setDrawRange(0,Infinity);
+      this.cityState.active=false;
+    }
+  }
+  function attach(mesh,chunk,ends){
+    const g=mesh.geometry,pos=g.attributes.position,index=g.index;
+    const ranges=rangesFor(ends,index?.array.BYTES_PER_ELEMENT??1);
+    mesh.cityState={pos,index,pv:pos.version,iv:index?.version,ranges,chunk};
+    mesh.onBeforeRender=before;
+    mesh.onAfterRender=after;
+  }
+  function block(meshes){
+    const sector=meshes[0]?.citySector;
+    if(!sector || sector.center)return;
+    let boxes=null;
+    for(const mesh of sector.meshes){
+      const g=mesh.geometry;
+      indexFaces(g);
+      boxes=sectorBounds(g.attributes.position.array,g.index?.array,sector.ends[mesh.cityLayer],boxes);
+    }
+    const chunk={boxes,mask:new Uint8Array(sector.ends[0].length),buildings:true};
+    sector.cells=new Map();
+    for(const wall of sector.screens){
+      const id=Math.floor((wall[0]+wall[2])/80)*65536+Math.floor((wall[1]+wall[3])/80);
+      if(!sector.cells.has(id))sector.cells.set(id,[]);
+      sector.cells.get(id).push(wall);
+    }
+    sector.screens=null;
+    sector.center={x:(boxes[0]+boxes[3])*.5,z:(boxes[2]+boxes[5])*.5};
+    for(const mesh of sector.meshes)attach(mesh,chunk,sector.ends[mesh.cityLayer]);
+  }
+  city.userData.prepareBlock=block;
+  for(const mesh of city.children)if(mesh.cityLayer===0)block(mesh.citySector.meshes);
+
+  // Una copia transferible cada vez. Nunca se separan los atributos que usa WebGL.
+  // Durante la preparación, o si falla el worker, sigue activo el recorte original.
+  const queue=[];
+  let worker=null,request=null;
+  function stop(){worker?.terminate();worker=null;queue.length=0;}
+  function send(){
+    if(!queue.length){stop();return;}
+    const g=queue.at(-1).geometry;
+    request={g,pos:g.attributes.position,index:g.index,pv:g.attributes.position.version,iv:g.index?.version};
+    const position=g.attributes.position.array.slice(),index=g.index?.array.slice();
+    worker.postMessage({position,index},index?[position.buffer,index.buffer]:[position.buffer]);
+  }
+  function start(meshes){
+    if(typeof Worker==='undefined')return;
+    for(const mesh of meshes){
+      const g=mesh.geometry;
+      if(!mesh.citySector && !g.groups.length && (g.index?.count??g.attributes.position.count)>=12288 &&
+        g.attributes.position.itemSize===3 && !g.attributes.position.isInterleavedBufferAttribute &&
+        !g.attributes.position.normalized && !mesh.material.transparent)queue.push(mesh);
+    }
+    if(!queue.length)return;
+    try{
+      worker=new Worker(new URL('./sector-worker.js',import.meta.url),{type:'module'});
+      worker.onerror=stop;
+      worker.onmessage=({data:boxes})=>{
+        const mesh=queue.pop(),n=boxes.length/7;
+        const ends=new Uint32Array(n);
+        for(let i=0;i<n;i++)ends[i]=boxes[i*7+6];
+        const {g,pos,index,pv,iv}=request;
+        if(mesh.geometry===g && pos===g.attributes.position && index===g.index &&
+            pos.version===pv && index?.version===iv)attach(mesh,{boxes,mask:new Uint8Array(n)},ends);
+        request=null;
+        try{send();}catch{stop();}
+      };
+      send();
+    }catch{stop();}
+  }
+  return {start,stats,get pending(){return queue.length;}};
+}
