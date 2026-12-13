@@ -5,6 +5,8 @@ import onnxruntime as ort
 from piper import PiperVoice, SynthesisConfig
 from piper.config import PiperConfig
 
+period='modern' if '--modern' in sys.argv else 'roman'
+
 def build(key):
     lang=key[:2]
     model=next(Path('raw/voices').glob(lang+'*.onnx'))
@@ -15,7 +17,7 @@ def build(key):
                      config=PiperConfig.from_dict(json.loads(Path(str(model)+'.json').read_text(encoding='utf8'))))
     rate=voice.config.sample_rate
     target=Path('assets/time-tour')
-    script=Path('scripts/roman-stories',lang+'.txt').read_text(encoding='utf8')
+    script=Path('scripts',period+'-stories',lang+'.txt').read_text(encoding='utf8')
     data={}
     for section in script.strip().split('# ')[1:]:
         name,*lines=section.strip().splitlines()
@@ -43,15 +45,16 @@ def build(key):
             '-ar','24000','-b:a','96k',str(dest/(key+'.mp3'))],input=buf.getvalue(),check=True)
         data[name]=[[round(t/speed,3),s] for t,s in marks]+[[120,'']]
         print(key,name,round(duration,2),round(speed,3),flush=True)
-    Path('raw',key+'-roman.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
+    Path('raw',key+'-'+period+'.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
 
 def combine():
-    tracks={k:json.loads(Path('raw',k+'-roman.json').read_text(encoding='utf8')) for k in ['es','es-cercana','en','fr']}
+    tracks={k:json.loads(Path('raw',k+'-'+period+'.json').read_text(encoding='utf8')) for k in ['es','es-cercana','en','fr']}
     data={name:{k:v[name] for k,v in tracks.items()} for name in tracks['es']}
-    assert len(data)==8
-    for name,obj in [('time',data.pop('teatro')),('roman',data)]:
+    assert len(data)==(4 if period=='modern' else 8)
+    groups=[('modern',data)] if period=='modern' else [('time',data.pop('teatro')),('roman',data)]
+    for name,obj in groups:
         Path('src',name+'-cues.js').write_text('export const cues = '+json.dumps(obj,ensure_ascii=False,indent=2)+';\n',encoding='utf8')
 
 if __name__=='__main__':
-    for key in sys.argv[1:] or ['es','es-cercana','en','fr','combine']:
+    for key in [k for k in sys.argv[1:] if k!='--modern'] or ['es','es-cercana','en','fr','combine']:
         combine() if key=='combine' else build(key)

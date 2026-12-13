@@ -9,6 +9,8 @@ export const timeStops = {
   teatro:'Teatro Romano', augusteum:'Augusteum', fortuna:'Casa de la Fortuna',
   decumanoMerced:'Decumano Máximo · La Merced', molinete:'Termas del Molinete',
   decumano:'Decumano · Tres Reyes', ciega:'Torre Ciega', anfiteatro:'Anfiteatro Romano',
+  estacion:'Estación de ferrocarril', aguirre:'Palacio de Aguirre',
+  granhotel:'Gran Hotel', palacio:'Palacio Consistorial',
 };
 const photos = [
   ['palacio','El Ayuntamiento','Antiguas casas consistoriales, hacia 1893 · Autor desconocido · Dominio público','Cartagena_Old_City_Hall.jpg'],
@@ -107,7 +109,12 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       const select=node(bar,'select');
       select.id='time-stop';
       select.setAttribute('aria-label',travelLabel());
-      for (const [id,name] of Object.entries(timeStops)) node(select,'option',name).value=id;
+      const groups=trails.slice(0,2).map(([name])=>{
+        const group=node(select,'optgroup');
+        group.label=name;
+        return group;
+      });
+      for (const [id,name] of Object.entries(timeStops)) node(groups[trails[1][2].includes(id)?1:0],'option',name).value=id;
       const current=guide.active?.id ?? target()?.id;
       if(Object.hasOwn(timeStops,current))select.value=current;
       button(bar,travelLabel(),()=>openRoom(select.value,true)).id='time-open';

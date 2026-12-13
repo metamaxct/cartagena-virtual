@@ -10,13 +10,15 @@ import { NARRATIONS } from '../src/guide-text.js';
 import { createTimeTour } from '../src/time-tour.js';
 import { createHash } from 'node:crypto';
 import { gallery } from '../src/roman-gallery.js';
+import { modernGallery } from '../src/modern-gallery.js';
+import { cues as modernCues } from '../src/modern-cues.js';
 
 test('cada lámina cuenta con una foto distinta, localizada y acreditada',()=>{
   const hashes=new Set(),urls=new Set();
   for(const id of Object.keys(timeStops)){
-    const {shots,cuts}=gallery[id];
+    const {shots,cuts}=gallery[id]??modernGallery[id];
     assert.equal(shots.length,3);
-    for(const lines of Object.values(id==='teatro'?cues:romanCues[id])){
+    for(const lines of Object.values(id==='teatro'?cues:romanCues[id]??modernCues[id])){
       const [a,b,c,d]=cuts;
       assert.ok(0<a && a<b && b<=c && c<d && d<lines.length-1);
     }
@@ -30,13 +32,31 @@ test('cada lámina cuenta con una foto distinta, localizada y acreditada',()=>{
       urls.add(url);
     });
   }
-  assert.equal(hashes.size,24);
-  assert.equal(urls.size,24);
+  assert.equal(hashes.size,36);
+  assert.equal(urls.size,36);
+});
+
+test('la ruta modernista tiene cuatro visitas, doce láminas diferentes y música propia',()=>{
+  assert.deepEqual(Object.keys(modernGallery),trails[1][2]);
+  assert.deepEqual(Object.keys(modernCues),trails[1][2]);
+  const hashes=new Set();
+  for(const id of trails[1][2]){
+    assert.ok(timeStops[id]);
+    for(const suffix of ['','-1','-2']){
+      const data=readFileSync(new URL('../assets/time-tour/plates/'+id+suffix+'.webp',import.meta.url));
+      assert.equal(data.toString('ascii',8,12),'WEBP');
+      hashes.add(createHash('sha256').update(data).digest('hex'));
+    }
+    const music=readFileSync(new URL('../assets/time-tour/music/'+id+'.mp3',import.meta.url));
+    assert.ok(Math.abs(music.length/16000-120)<.25);
+    hashes.add(createHash('sha256').update(music).digest('hex'));
+  }
+  assert.equal(hashes.size,16);
 });
 
 test('las ocho paradas tienen música distinta y restauran las sombras de la ciudad',()=>{
   const hashes=new Set();
-  for(const id of Object.keys(timeStops)){
+  for(const id of Object.keys(gallery)){
     const data=readFileSync(new URL('../assets/time-tour/music/'+id+'.mp3',import.meta.url));
     assert.ok(Math.abs(data.length/16000-120)<.25);
     const art=readFileSync(new URL('../assets/time-tour/plates/'+id+'.webp',import.meta.url));
@@ -94,7 +114,7 @@ test('la música sigue a la voz al pausar, repetir y cerrar, y respeta el silenc
 
 test('toda la ruta romana tiene viaje y las escenas adicionales liberan sus recursos',()=>{
   assert.ok(trails[0][2].every(id=>Object.hasOwn(timeStops,id)));
-  assert.deepEqual(Object.keys(romanCues).sort(),Object.keys(timeStops).filter(id=>id!=='teatro').sort());
+  assert.deepEqual(Object.keys(romanCues).sort(),Object.keys(gallery).filter(id=>id!=='teatro').sort());
   for(const id of Object.keys(romanCues)){
     assert.ok(NARRATIONS[id]);
     const view=createRomanStop(id);
@@ -131,7 +151,7 @@ test('el teatro mantiene la cámara dentro del graderío y libera los lotes de g
   assert.equal(disposed,meshes.length);
 });
 
-for(const [id,tracks] of Object.entries({teatro:cues,...romanCues})){
+for(const [id,tracks] of Object.entries({teatro:cues,...romanCues,...modernCues})){
 test(id+' tiene cuatro pistas con subtítulos temporizados',()=>{
   assert.deepEqual(Object.keys(tracks).sort(),['en','es','es-cercana','fr']);
   for(const [key,lines] of Object.entries(tracks)){
@@ -143,7 +163,7 @@ test(id+' tiene cuatro pistas con subtítulos temporizados',()=>{
     const [end,text]=lines.at(-1);
     assert.equal(text,'');
     assert.equal(end,120);
-    assert.ok(lines.length>=14 && Math.abs(audio.length/12000-end)<.25);
+    assert.ok(lines.length>=(modernGallery[id]?13:14) && Math.abs(audio.length/12000-end)<.25);
   }
 });
 }
