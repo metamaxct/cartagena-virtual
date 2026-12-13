@@ -3,6 +3,8 @@ import { modernGallery } from './modern-gallery.js';
 import { cues as modernCues } from './modern-cues.js';
 import { militaryGallery } from './military-gallery.js';
 import { cues as militaryCues } from './military-cues.js';
+import { maritimeGallery } from './maritime-gallery.js';
+import { cues as maritimeCues } from './maritime-cues.js';
 import { cues } from './time-cues.js';
 import { createTheatre } from './roman-theatre.js';
 import { cues as stopCues } from './roman-cues.js';
@@ -11,8 +13,8 @@ import { createRomanStop } from './roman-stops.js';
 export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano') {
   const key = lang==='es' && voice==='cercana' ? 'es-cercana' : lang;
   const theatre = id==='teatro';
-  const illustratedOnly=modernGallery[id]??militaryGallery[id];
-  const lines = (modernCues[id]??militaryCues[id]??(theatre?cues:stopCues[id]))[key];
+  const illustratedOnly=modernGallery[id]??militaryGallery[id]??maritimeGallery[id];
+  const lines = (modernCues[id]??militaryCues[id]??maritimeCues[id]??(theatre?cues:stopCues[id]))[key];
   const view = illustratedOnly ? null : theatre ? createTheatre() : createRomanStop(id);
   const audio = new Audio(new URL('../assets/time-tour/'+(theatre?'':id+'/')+key+'.mp3',import.meta.url).href);
   // Las marcas del guion siguen en segundos del audio original.
@@ -45,9 +47,12 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   const {cuts:[a,b,c,d],shots}=illustratedOnly??gallery[id];
   let wantsArt=true,paired=true,active=0,photoOnly=false;
   if(illustratedOnly){
-    words[0]=militaryGallery[id]
-      ? {es:'Ruta militar',en:'Military heritage',fr:'Patrimoine militaire'}[lang]
-      : {es:'Cartagena modernista',en:'Art Nouveau Cartagena',fr:'Carthagène Art nouveau'}[lang];
+    const routeTitle=maritimeGallery[id]
+      ? {es:'Ruta marítima',en:'Maritime heritage',fr:'Patrimoine maritime'}
+      : militaryGallery[id]
+        ? {es:'Ruta militar',en:'Military heritage',fr:'Patrimoine militaire'}
+        : {es:'Cartagena modernista',en:'Art Nouveau Cartagena',fr:'Carthagène Art nouveau'};
+    words[0]=routeTitle[lang];
     labels[0]={es:'Solo foto',en:'Photo only',fr:'Photo seule'}[lang];
   }
   const images=[],pictures=[];

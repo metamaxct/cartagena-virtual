@@ -14,13 +14,15 @@ import { modernGallery } from '../src/modern-gallery.js';
 import { cues as modernCues } from '../src/modern-cues.js';
 import { militaryGallery } from '../src/military-gallery.js';
 import { cues as militaryCues } from '../src/military-cues.js';
+import { maritimeGallery } from '../src/maritime-gallery.js';
+import { cues as maritimeCues } from '../src/maritime-cues.js';
 
 test('cada lámina cuenta con una foto distinta, localizada y acreditada',()=>{
   const hashes=new Set(),urls=new Set();
   for(const id of Object.keys(timeStops)){
-    const {shots,cuts}=gallery[id]??modernGallery[id]??militaryGallery[id];
+    const {shots,cuts}=gallery[id]??modernGallery[id]??militaryGallery[id]??maritimeGallery[id];
     assert.equal(shots.length,3);
-    for(const lines of Object.values(id==='teatro'?cues:romanCues[id]??modernCues[id]??militaryCues[id])){
+    for(const lines of Object.values(id==='teatro'?cues:romanCues[id]??modernCues[id]??militaryCues[id]??maritimeCues[id])){
       const [a,b,c,d]=cuts;
       assert.ok(0<a && a<b && b<=c && c<d && d<lines.length-1);
     }
@@ -34,11 +36,11 @@ test('cada lámina cuenta con una foto distinta, localizada y acreditada',()=>{
       urls.add(url);
     });
   }
-  assert.equal(hashes.size,51);
-  assert.equal(urls.size,51);
+  assert.equal(hashes.size,66);
+  assert.equal(urls.size,66);
 });
 
-for(const [trail,shots,tracks] of [[trails[1],modernGallery,modernCues],[trails[2],militaryGallery,militaryCues]]){
+for(const [trail,shots,tracks] of [[trails[1],modernGallery,modernCues],[trails[2],militaryGallery,militaryCues],[trails[3],maritimeGallery,maritimeCues]]){
 test(trail[0]+' tiene láminas diferentes y música propia en cada parada',()=>{
   assert.deepEqual(Object.keys(shots),trail[2]);
   assert.deepEqual(Object.keys(tracks),trail[2]);
@@ -155,7 +157,7 @@ test('el teatro mantiene la cámara dentro del graderío y libera los lotes de g
   assert.equal(disposed,meshes.length);
 });
 
-for(const [id,tracks] of Object.entries({teatro:cues,...romanCues,...modernCues,...militaryCues})){
+for(const [id,tracks] of Object.entries({teatro:cues,...romanCues,...modernCues,...militaryCues,...maritimeCues})){
 test(id+' tiene cuatro pistas con subtítulos temporizados',()=>{
   assert.deepEqual(Object.keys(tracks).sort(),['en','es','es-cercana','fr']);
   for(const [key,lines] of Object.entries(tracks)){

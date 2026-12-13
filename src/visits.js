@@ -13,6 +13,8 @@ export const timeStops = {
   granhotel:'Gran Hotel', palacio:'Palacio Consistorial',
   sanjose:'Puertas de San José', despenaperros:'Fuerte de Despeñaperros',
   refugio:'Refugio de la Guerra Civil', castillo:'Castillo de la Concepción', museonaval:'Museo Naval',
+  zulo:'El Zulo', cavite:'Héroes de Cavite y Santiago de Cuba', arqua:'Museo ARQVA',
+  farocurra:'Faro de la Curra', faronavidad:'Faro de Navidad',
 };
 const photos = [
   ['palacio','El Ayuntamiento','Antiguas casas consistoriales, hacia 1893 · Autor desconocido · Dominio público','Cartagena_Old_City_Hall.jpg'],
@@ -111,7 +113,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       const select=node(bar,'select');
       select.id='time-stop';
       select.setAttribute('aria-label',travelLabel());
-      const groups=trails.slice(0,3).map(([name])=>{
+      const groups=trails.map(([name])=>{
         const group=node(select,'optgroup');
         group.label=name;
         return group;
