@@ -208,7 +208,7 @@ export function createNavGraph(world, { mode = 'motor' } = {}) {
     const footway = WALK_PATHS.has(road.k);
     edges.push({ id: edges.length, a, b, len, road, oneway: !walking && Boolean(road.o),
       cost: len * (walking ? (footway ? 1 : 1.65) : weight),
-      speed: walking ? 1.4 : mode === 'bike' ? Math.min(speed, 25 / 3.6) : speed, link: false });
+      speed: walking ? 1.4 : mode === 'bike' ? Math.min(speed, 45 / 3.6) : speed, link: false });
     return edges.at(-1);
   };
   for (const s of segs) {

@@ -57,7 +57,7 @@ descargado pueden faltar. El navegador puede liberar la caché si se queda sin e
 
 ### Vehículos
 Con 1–7 (o los botones de abajo) se elige vehículo: coche, tuk-tuk turístico, moto de reparto
-(97 km/h), Tesla (180 km/h), bici eléctrica (25 km/h), dron y lancha (65 km/h). La furgoneta
+(97 km/h), Tesla (180 km/h), bici eléctrica (45 km/h), dron y lancha (65 km/h). La furgoneta
 de reparto se ha retirado. El tuk-tuk empieza un circuito turístico automático al seleccionarlo.
 Puedes mirar en tercera persona o cambiar a primera persona con V, Y en el mando o el botón de vista.
 Durante las paradas se ofrece una locución de unos 20–30 segundos. Elige español, inglés o francés
@@ -326,6 +326,14 @@ por libre. El GPS calcula el recorrido terrestre y una flecha dorada en el
 minimapa señala la baliza incluso en dron o lancha. Detente para escuchar.
 Al acabar la narración se señala el siguiente destino. También puedes
 adelantar la parada. Para la bocana del puerto usa la lancha o el dron.
+
+Con **Ver documental** puedes ver una ruta o las 22 visitas seguidas, con vuelos
+automáticos entre monumentos, sin cambiar la posición de tu vehículo. El documental
+romano incluye también Tres Reyes, el Anfiteatro y Torre Ciega. Usa las flechas de
+pantalla para cambiar de parada, **Ver visita** para saltar el vuelo y **Salir**
+para volver al juego. Si inicias en silencio, pulsa **Escuchar** para activar la voz.
+La bicicleta mueve pedales, piernas y ruedas según la velocidad. En la lancha,
+el patrón acompaña los giros del volante y el movimiento del casco.
 
 **Viajar en el tiempo** aparece al detenerte en las ocho balizas romanas, las cuatro de la [ruta modernista](docs/modernismo.md), las cinco de la [ruta militar](docs/ruta-militar.md) o las cinco de la [ruta marítima](docs/ruta-maritima.md).
 También puedes elegir un lugar desde **Explorar → Rutas y patrimonio → Rutas**.

@@ -1,9 +1,12 @@
+import { createDocumentary } from './documentary.js';
 export const trails = [
   ['Romana','Del teatro a las termas del foro',['teatro','augusteum','fortuna','decumanoMerced','molinete']],
   ['Modernista','De la estación al Ayuntamiento',['estacion','aguirre','granhotel','palacio']],
   ['Militar','De las fortificaciones al refugio',['sanjose','despenaperros','refugio','castillo','museonaval']],
   ['Marítima','Del muelle a los faros · Termina en lancha o dron',['zulo','cavite','arqua','farocurra','faronavidad']],
 ];
+// El itinerario por carretera conserva sus cinco paradas céntricas.
+export const films = trails.map(([, ,ids],i)=>i ? ids : [...ids,'decumano','anfiteatro','ciega']);
 const rooms = ['fortuna','augusteum','refugio'];
 export const timeStops = {
   teatro:'Teatro Romano', augusteum:'Augusteum', fortuna:'Casa de la Fortuna',
@@ -36,7 +39,7 @@ export function createAlbum(ids, storage) {
   };
 }
 
-export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer }) {
+export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly }) {
   const el = id => document.getElementById(id);
   const dialog = el('visits'), room = el('room'), page = el('visit-page'), options = el('options');
   const next = el('visit-next'), enter = el('visit-enter'), message = el('visit-message');
@@ -125,15 +128,20 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       const current=guide.active?.id ?? target()?.id;
       if(Object.hasOwn(timeStops,current))select.value=current;
       button(bar,travelLabel(),()=>openRoom(select.value,true)).id='time-open';
+      const filmLabel={es:'Ver documental',en:'Watch documentary',fr:'Voir le documentaire'}[el('language').value];
+      const all=films.flat();
+      button(page,filmLabel+' · Cartagena Virtual · 22 '+({es:'visitas',en:'stops',fr:'visites'}[el('language').value]),()=>openRoom(all[0],true,all)).id='film-all';
       node(page,'p','Conduce o camina hasta la baliza y detente para escuchar. Puedes pasar de parada cuando quieras. Al iniciar una ruta libre se detiene el piloto del tuk-tuk.');
       if (route) button(page,'Terminar ruta · '+target().name,()=>{stop();show(tab);});
-      for (const [name,text,ids] of trails) {
+      for (const [i,[name,text,ids]] of trails.entries()) {
         const card = node(page,'article');
         node(card,'h3',name);
         node(card,'p',text);
         const list = node(card,'ol');
         ids.forEach((id,i)=>button(node(list,'li'),places.get(id).name,()=>follow(ids,i)));
         button(card,'Empezar ruta →',()=>follow(ids,0));
+        const film=films[i];
+        button(card,filmLabel+' · '+film.length,()=>openRoom(film[0],true,film)).className='film-route';
       }
     }
     if (tab === 'rooms') {
@@ -173,14 +181,17 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   travel.onclick = () => {
     if (Object.hasOwn(timeStops,guide.active?.id)) openRoom(guide.active.id,true);
   };
-  async function openRoom(id,historical=false) {
+  async function openRoom(id,historical=false,ids=null) {
     const token = ++request;
     try {
       const module = historical ? await import('./time-tour.js') : await import('./interiors.js');
       if (token !== request || (!dialog.open && guide.active?.id !== id)) return;
       el('room-name').textContent = places.get(id).name;
       el('room-exit').textContent = 'Salir';
-      interior = historical ? module.createTimeTour(el('language').value,el('voice').value,sound.muted,id,timeStops[id]) : module.createInterior(id);
+      const lang=el('language').value, voice=el('voice').value;
+      if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
+        createTimeTour:module.createTimeTour,fly,album,room});
+      else interior=historical ? module.createTimeTour(lang,voice,sound.muted,id,timeStops[id]) : module.createInterior(id);
     } catch {
       if (!dialog.open) show('rooms');
       message.textContent = 'No se pudo cargar la visita. Comprueba la conexión y vuelve a intentarlo.';
@@ -188,7 +199,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     }
     closeMenus();
     sound.context?.suspend();
-    album.add(id);
+    if(!ids) album.add(id);
     room.showModal();
   }
   el('room-exit').onclick = () => room.close();

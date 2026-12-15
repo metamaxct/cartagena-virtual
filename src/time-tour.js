@@ -159,6 +159,10 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   document.addEventListener('visibilitychange',visibility);
   play(); refresh();
   return {...view,
+    get finished(){return !paused && elapsed>=duration;},
+    get silent(){return silent;},
+    get paused(){return paused;},
+    pauseSilent(){if(silent)paused=!paused;},
     get illustrated(){return !art.hidden;},
     move(forward,turn,dt){
       if(!illustratedOnly&&(forward||turn)&&wantsArt)showArt(false);

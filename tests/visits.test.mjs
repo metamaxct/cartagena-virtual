@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
-import { createAlbum, trails } from '../src/visits.js';
+import { flightPose } from '../src/documentary.js';
+import { createAlbum, trails, films, timeStops } from '../src/visits.js';
 import { NARRATIONS } from '../src/guide-text.js';
 import { streamBlocks } from '../src/city.js';
 import { heritageLights } from '../src/heritage-light.js';
@@ -68,4 +69,17 @@ test('los proyectores se reutilizan y se apagan de día o lejos del centro', () 
   light.update({x:4000,z:1000},1);
   assert.ok(light.lamps.every(l=>l.intensity===0));
   assert.equal(scene.children.length,4);
+});
+
+test('los cuatro documentales cubren cada viaje histórico exactamente una vez',()=>{
+  assert.deepEqual(films.map(ids=>ids.length),[8,4,5,5]);
+  assert.deepEqual(films.flat().sort(),Object.keys(timeStops).sort());
+  const a={x:300,z:-100}, b={x:-400,z:1000};
+  for(const dest of [a,b]){
+    for(const t of [0,.5,1]){
+      const pose=flightPose(a,dest,t,()=>10);
+      assert.ok(pose.y>60 && Number.isFinite(pose.x+pose.z));
+      if(t===1)assert.deepEqual(pose.look,[dest.x,15,dest.z]);
+    }
+  }
 });

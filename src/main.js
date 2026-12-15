@@ -1,3 +1,4 @@
+import { flightPose } from './documentary.js';
 import * as THREE from '../vendor/three.module.js';
 import { applyHeights, createWorld, createCar, stepCar, resetCar, carBlocked, pointInRing, SEA_LIMIT, TUNNEL_HEIGHT, tunnelFrame, tunnelFloor } from './world.js';
 import { buildTunnels } from './tunnels.js';
@@ -540,7 +541,33 @@ async function start() {
   }
   showMute();
   const welcome = createWelcome({ current: () => vehicle, choose, daylight, sound, toggleSound, explorer });
-  const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer });
+  // Mantén intacta la vista del jugador, incluso en primera persona.
+  const savedEye=camera.position.clone(), savedRotation=camera.quaternion.clone();
+  function fly(from,to,t,dt) {
+    const pose=flightPose(from,to,t,world.heightAt);
+    savedEye.copy(camera.position);
+    savedRotation.copy(camera.quaternion);
+    camera.position.set(pose.x,pose.y,pose.z);
+    camera.lookAt(...pose.look);
+    const markers=guide.group.visible, path=nav.group.visible;
+    guide.group.visible=nav.group.visible=false;
+    try {
+      sea.update(dt);
+      daylight.update(0);
+      updateNight(dt);
+      visual.update(dt,{});
+      city.userData.blocks.update(camera.position,camera.far);
+      visual.updateShadows(dt);
+      renderer.render(scene,camera);
+      modelStreaming.update(camera);
+    } finally {
+      guide.group.visible=markers;
+      nav.group.visible=path;
+      camera.position.copy(savedEye);
+      camera.quaternion.copy(savedRotation);
+    }
+  }
+  const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly });
   document.getElementById('home').onclick = () => {
     document.getElementById('options').close();
     keys.clear();
@@ -815,6 +842,7 @@ async function start() {
       return;
     }
     shadow.visible = false;
+    model.animate?.(dt,car.speed,car.turning);
     if (car.spec.water) {
       const y = sea.heightAt(car.x, car.z);
       const front = sea.heightAt(car.x + fx * 1.8, car.z + fz * 1.8);

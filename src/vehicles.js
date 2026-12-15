@@ -10,8 +10,8 @@ export const VEHICLES = {
   // Moto de reparto: ágil y rápida (unos 100 km/h), con la caja trasera en la cola.
   moto: { name: 'Moto de reparto', top: 27, reverse: 2, accel: 12, back: 2.5, brake: 24, turn: 2.6, grip: 12, half: [0.42, 1.08], camera: [5.8, 2.9], lean: 0.05 },
   tesla: { name: 'Tesla', top: 50, reverse: 9, accel: 17, back: 7, brake: 28, turn: 1.9, grip: 11, half: [1, 2.35], camera: [9.5, 4], lean: 0 },
-  // Bicicleta eléctrica: la asistencia corta a 25 km/h, como manda la norma europea.
-  bici: { name: 'Bici eléctrica', bike: true, top: 25 / 3.6, reverse: 1.2, accel: 2.8, back: 1.2, brake: 9, turn: 2.6, grip: 12, half: [0.32, 0.9], camera: [4.8, 2.6], lean: 0.07 },
+  // Bicicleta eléctrica: velocidad de juego igual a la del tuk-tuk.
+  bici: { name: 'Bici eléctrica', bike: true, top: 12.5, reverse: 1.2, accel: 2.8, back: 1.2, brake: 9, turn: 2.6, grip: 12, half: [0.32, 0.9], camera: [4.8, 2.6], lean: 0.07 },
   // Dron: no usa la calzada. Velocidad horizontal máxima 18 m/s, sube a 6 m/s y baja a 5 m/s, entre
   // 1,5 m sobre lo que tenga debajo y 150 m. Lo mueve stepDrone (drone.js).
   dron: { name: 'Dron', fly: true, top: 18, reverse: 9, accel: 9, back: 9, brake: 9, turn: 2, grip: 3, half: [0.65, 0.65], climb: 6, sink: 5, ceiling: 150, floor: 1.5, camera: [10, 3.8], lean: 0 },
@@ -259,12 +259,25 @@ function tesla() {
   return group;
 }
 
+// Cilindro articulado. Reutiliza geometría y vectores durante toda la marcha.
+function link(add, radius, color) {
+  const mesh = add(new THREE.CylinderGeometry(radius, radius, 1, 9), color);
+  const axis = new THREE.Vector3(0,1,0), delta = new THREE.Vector3();
+  return (a,b) => {
+    mesh.position.copy(a).lerp(b,.5);
+    mesh.scale.y = delta.subVectors(b,a).length();
+    mesh.quaternion.setFromUnitVectors(axis,delta.normalize());
+  };
+}
+
 // Bicicleta de paseo con motor en el pedalier, batería en el cuadro, transportín y ciclista.
 function bici() {
   const { group, box, ball, rod, add } = kit();
   const frame = '#e0a31c';
   const dark = '#2c3033';
+  const wheels = [];
   for (const z of [-0.56, 0.56]) {
+    const start = group.children.length;
     add(new THREE.TorusGeometry(0.305, 0.035, 8, 28).rotateY(Math.PI / 2), '#17181a', 0, 0.34, z);
     add(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 10).rotateZ(Math.PI / 2), '#b8bec4', 0, 0.34, z);
     for (let i = 0; i < 4; i++) {
@@ -273,6 +286,12 @@ function bici() {
       const dz = Math.sin(a) * 0.29;
       rod([0, 0.34 - dy, z - dz], [0, 0.34 + dy, z + dz], 0.006, '#b8bec4');
     }
+    box(.036,.024,.065,'#f6a836',0,.34,z+.23);
+    const wheel = new THREE.Group();
+    wheel.position.set(0,.34,z);
+    group.add(wheel);
+    for (const piece of group.children.slice(start,-1)) wheel.attach(piece);
+    wheels.push(wheel);
   }
   // Cuadro: pedalier, sillín y dirección.
   const crank = [0, 0.33, -0.06];
@@ -291,13 +310,32 @@ function bici() {
   lens(box(0.08, 0.07, 0.06, '#fff4c2', 0, 0.9, 0.4), true);
   box(0.24, 0.025, 0.34, dark, 0, 0.72, -0.6);
   lens(box(0.07, 0.05, 0.03, '#ff3b30', 0, 0.68, -0.78), false);
-  for (const s of [-1, 1]) box(0.09, 0.025, 0.07, dark, s * 0.13, 0.33 - s * 0.12, -0.06);
-  // Ciclista.
-  for (const s of [-1, 1]) {
-    const knee = [s * 0.13, 0.68 - s * 0.07, 0.08];
-    rod([s * 0.09, 0.96, -0.24], knee, 0.07, '#34405a');
-    rod(knee, [s * 0.13, 0.36 - s * 0.12, -0.05], 0.055, '#34405a');
-  }
+  const legs = [-1,1].map(side => {
+    const hip = new THREE.Vector3(side*.1,.96,-.24);
+    const hub = new THREE.Vector3(side*.103,.33,-.06);
+    const knee = ball(.067,'#34405a',0,0,0).position;
+    const foot = box(.105,.075,.22,'#f5f0d7',0,0,0).position;
+    const pedal = box(.11,.025,.09,dark,0,0,0).position;
+    const thigh = link(add,.073,'#34405a'), shin = link(add,.052,'#34405a');
+    const arm = link(add,.018,'#b8bec4');
+    return angle => {
+      pedal.set(side*.14,.33-side*.155*Math.cos(angle),-.06+side*.155*Math.sin(angle));
+      foot.copy(pedal); foot.y+=.05; foot.z-=.036;
+      // Intersección de dos segmentos de 40 cm, con la rodilla hacia delante.
+      const dy = hip.y-foot.y, dz = foot.z-hip.z, d2 = dy*dy+dz*dz;
+      const bend = Math.sqrt(Math.max(0,.16/d2-.25));
+      knee.copy(hip).lerp(foot,.5);
+      knee.y+=dz*bend; knee.z+=dy*bend;
+      arm(hub,pedal); thigh(hip,knee); shin(knee,foot);
+    };
+  });
+  let distance = 0;
+  group.animate = (dt,speed) => {
+    distance += speed*dt;
+    for (const wheel of wheels) wheel.rotation.x = distance/.34;
+    for (const leg of legs) leg(distance/1.26);
+  };
+  group.animate(0,0);
   rod([0, 0.96, -0.24], [0, 1.46, -0.02], 0.14, '#2f8f5b');
   for (const s of [-0.17, 0.17]) rod([s, 1.39, -0.03], [s * 1.35, 1.08, 0.28], 0.045, '#2f8f5b');
   ball(0.13, '#d9a77c', 0, 1.65, 0.05);
@@ -306,7 +344,7 @@ function bici() {
 }
 
 function lancha() {
-  const { group, box, rod } = kit();
+  const { group, box, rod, add, ball } = kit();
   const hull = mesher();
   const white = '#ebeee8', teal = '#176879', trim = '#204050';
   const stations = [
@@ -348,6 +386,49 @@ function lancha() {
   rod([0, 0.42, -3.09], [0, -0.4, -3.17], 0.10, '#29393f');
   rod([-0.76, 0.78, -2.36], [-0.76, 1.89, -2.36], 0.025, '#adbfc4');
   lens(box(0.10, 0.09, 0.10, '#fff3d4', -0.76, 1.92, -2.36), false);
+  // Patrón sentado a estribor, con chaleco, gorra y ambas manos en el volante.
+  const navy='#143149', skin='#c48b63', vest='#f27130', x=.44;
+  const helm=add(new THREE.TorusGeometry(.164,.019,7,24),navy,x,1.14,-.17);
+  rod([x,1.14,-.17],[.38,1.09,.04],.038,trim);
+  for (const sign of [-1,1]) {
+    const px=x+sign*.09;
+    rod([px,.9,-.76],[px,.91,-.36],.085,navy);
+    rod([px,.91,-.36],[px,.58,-.26],.064,navy);
+    box(.14,.08,.23,white,px,.56,-.21);
+  }
+  const start=group.children.length;
+  ball(.24,vest,x,1.19,-.7,.89,1.32,.68);
+  box(.08,.47,.035,navy,x,1.19,-.853);
+  box(.385,.046,.032,white,x,1.26,-.817);
+  ball(.137,skin,x,1.59,-.64,1,1.13,1);
+  ball(.148,navy,x,1.68,-.645,1,.62,1);
+  box(.25,.027,.175,navy,x,1.677,-.512);
+  const body=new THREE.Group();
+  body.position.set(x,.9,-.76);
+  group.add(body);
+  for (const piece of group.children.slice(start,-1)) body.attach(piece);
+  const arms=[-1,1].map(sign=>{
+    const shoulder=new THREE.Vector3(), elbow=new THREE.Vector3();
+    const hand=ball(.057,skin,0,0,0).position;
+    const sleeve=link(add,.069,white), forearm=link(add,.049,skin);
+    const spoke=link(add,.013,trim);
+    return angle=>{
+      shoulder.set(sign*.185,.45,.08).applyQuaternion(body.quaternion).add(body.position);
+      hand.copy(helm.position);
+      hand.x+=sign*.164*Math.cos(angle); hand.y+=sign*.164*Math.sin(angle);
+      elbow.copy(shoulder).lerp(hand,.48); elbow.y-=.16; elbow.x+=sign*.065;
+      sleeve(shoulder,elbow); forearm(elbow,hand); spoke(helm.position,hand);
+    };
+  });
+  let phase=0, steer=0;
+  group.animate=(dt,speed,turning=0)=>{
+    phase+=dt*(2+Math.abs(speed)*.23);
+    steer+=(turning-steer)*(1-Math.exp(-7*dt));
+    body.rotation.set(.035+Math.sin(phase)*.029+Math.max(0,speed)*.004,
+      .26*steer+.06*Math.sin(phase*.52),-.19*steer);
+    for(const arm of arms) arm(steer*.78);
+  };
+  group.animate(0,0);
   group.name = 'Lancha';
   return group;
 }

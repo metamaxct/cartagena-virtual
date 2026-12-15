@@ -177,3 +177,30 @@ test('el tuk-tuk atraviesa los dos túneles y respeta sus paredes', () => {
     assert.ok(Math.hypot(car.x - tunnel.a[0], car.z - tunnel.a[1]) > tunnel.length, `${tunnel.n}: se ha quedado dentro`);
   }
 });
+
+test('la bici comparte velocidad con el tuk-tuk y rueda en ambos sentidos sin pedalear en parado',()=>{
+  assert.equal(VEHICLES.bici.top, VEHICLES.tuktuk.top);
+  const model=vehicleModel('bici');
+  const wheels=model.children.filter(m=>m.isGroup);
+  assert.equal(wheels.length,2);
+  const pose=()=>model.children.map(m=>[...m.position.toArray(),...m.quaternion.toArray()]);
+  const initial=pose();
+  model.animate(.1,3.4);
+  for(const wheel of wheels) assert.ok(Math.abs(wheel.rotation.x-1)<1e-6);
+  const moving=pose();
+  assert.ok(moving.filter((v,i)=>v[1]!==initial[i][1]).length>=8);
+  model.animate(.5,0);
+  assert.deepEqual(pose(),moving);
+  model.animate(.1,-3.4);
+  assert.deepEqual(pose(),initial);
+});
+
+test('el piloto acompaña las viradas y mantiene las manos en el volante',()=>{
+  const boat=vehicleModel('lancha');
+  const hands=boat.children.filter(m=>m.geometry?.parameters?.radius===.057);
+  assert.equal(hands.length,2);
+  const y=hands[0].position.y;
+  boat.animate(.15,10,1);
+  assert.notEqual(hands[0].position.y,y);
+  for(const hand of hands) assert.ok(Math.abs(Math.hypot(hand.position.x-.44,hand.position.y-1.14)-.164)<1e-6);
+});

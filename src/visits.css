@@ -100,3 +100,18 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
   #visit-page, #visit-page .album {grid-template-columns:1fr}
   #visits nav button {flex:1 0 40%}
 }
+
+#visits #film-all, #room #film-skip {background:#f3cb88;color:#13283a;border-color:#ffd79a}
+#visits .film-route {color:#ffd799;border-color:#d5a666}
+#room #film-controls:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+  align-self:center;background:#091d2ee8;border-radius:16px;padding:4px 8px;font-variant-numeric:tabular-nums}
+#room #film-controls button {padding:5px 12px;min-height:34px}
+#room #film-controls button:disabled {opacity:.4}
+#room.in-flight footer {display:none}
+#room.in-flight #film-controls {position:absolute;bottom:8%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%}
+@media(min-width:740px) {
+  #room:not(.in-flight) #film-controls {position:absolute;top:8px;right:24%;z-index:2}
+  #room:has(#film-controls:not([hidden])) #room-name {max-width:45%;font-size:clamp(12px,1.3vw,18px)}
+}
+#room #film-controls button {font-size:14px}
+#room:not(.in-flight) #film-controls button {padding:4px 8px}
