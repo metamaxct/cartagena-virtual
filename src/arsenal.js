@@ -2,7 +2,7 @@
 // Todo va en tres mallas con colores por vértice: fachadas con textura, sólidos y rótulos.
 import * as THREE from '../vendor/three.module.js';
 import { SEA_LIMIT, pointInRing } from './world.js';
-import { arsenalBuildings, planArsenal, shedStyle, gateParts, orientedBox, centroid, WALL, CITY_WALL, GATE, GATE_FILL } from './arsenal-plan.js';
+import { arsenalBuildings, planArsenal, shedStyle, gateParts, WALL, CITY_WALL, GATE, GATE_FILL } from './arsenal-plan.js';
 
 export { arsenalBuildings } from './arsenal-plan.js';
 
@@ -811,31 +811,41 @@ function gate(world, plan, set, decals, solid) {
   const spring = 4.3 + LIFT * 0.8;
   const s0 = 0.6;
   const s1 = gp.len - 0.4;
-  // Paño amarillo de fondo y vanos oscuros bajo cada arco: el coche puede asomarse a ellos
-  // porque las calles del mapa llegan hasta la fachada.
-  // Por delante de la cornisa que city.js pone al edificio de la puerta.
-  // El cuerpo central (entre las pilastras extremas) es el único que sube: a los lados el muro es bajo,
-  // blanco y con orla ocre, como en las fotos.
+  // La Puerta es un cuerpo de unos 4 m de fondo (la planta de OSM) con tres pasos abovedados abiertos:
+  // por los arcos se ve el interior del Arsenal y las hojas de madera abiertas contra las jambas.
+  // A los lados el muro es bajo, blanco y con orla ocre, como en las fotos.
   const sA = Math.max(s0, a0 - span / 2 - 0.3);
   const sB = Math.min(s1, a2 + span / 2 + 0.3);
-  solid.quad(f(sA, -0.5, 0.4), f(sB, -0.5, 0.4), f(sB, 7 + LIFT, 0.4), f(sA, 7 + LIFT, 0.4), YELLOW);
+  const D0 = 0.45;
+  const D1 = -3.4;
+  const DM = (D0 + D1) / 2;
+  const TOP = Math.max(7 + LIFT, spring + w / 2 + 0.7);
   for (const [x0, x1] of [[s0, sA], [sB, s1]]) {
     if (x1 - x0 < 0.5) continue;
     solid.quad(f(x0, -0.5, 0.4), f(x1, -0.5, 0.4), f(x1, 6, 0.4), f(x0, 6, 0.4), YELLOW);
     solid.quad(f(x0 + 0.35, 1.3, 0.43), f(x1 - 0.35, 1.3, 0.43), f(x1 - 0.35, 5.6, 0.43), f(x0 + 0.35, 5.6, 0.43), '#f3f0e8');
     box(solid, f, (x0 + x1) / 2, 5.9, 0.4, x1 - x0, 0.3, 0.9, WHITE);
   }
-  solid.quad(f(s0, -0.5, 0.45), f(s1, -0.5, 0.45), f(s1, 0.9, 0.45), f(s0, 0.9, 0.45), STONE);
+  for (const [x0, x1] of [[s0, sA], [sB, s1]]) {
+    if (x1 - x0 >= 0.5) solid.quad(f(x0, -0.5, 0.45), f(x1, -0.5, 0.45), f(x1, 0.9, 0.45), f(x0, 0.9, 0.45), STONE);
+  }
   const arcPt = (c, r, k, y = spring) => [c + Math.cos((k / 8) * Math.PI) * r, y + Math.sin((k / 8) * Math.PI) * r];
   for (const c of gp.arches) {
-    solid.quad(f(c - w / 2, -0.4, 0.44), f(c + w / 2, -0.4, 0.44), f(c + w / 2, spring, 0.44), f(c - w / 2, spring, 0.44), '#3a2619');
     for (let k = 0; k < 8; k++) {
       const [x0, y0] = arcPt(c, w / 2, k);
       const [x1, y1] = arcPt(c, w / 2, k + 1);
       const [X0, Y0] = arcPt(c, w / 2 + 0.38, k);
       const [X1, Y1] = arcPt(c, w / 2 + 0.38, k + 1);
-      solid.tri(f(c, spring, 0.44), f(x0, y0, 0.44), f(x1, y1, 0.44), '#3a2619');
-      solid.quad(f(x0, y0, 0.47), f(x1, y1, 0.47), f(X1, Y1, 0.47), f(X0, Y0, 0.47), WHITE);
+      // Enjutas amarillas por delante y por detrás, intradós de la bóveda y rosca blanca.
+      for (const t of [D0, D1]) solid.quad(f(x0, y0, t), f(x1, y1, t), f(x1, TOP, t), f(x0, TOP, t), YELLOW);
+      solid.quad(f(x0, y0, D0), f(x1, y1, D0), f(x1, y1, D1), f(x0, y0, D1), '#ece5d6');
+      solid.quad(f(x0, y0, D0 + 0.03), f(x1, y1, D0 + 0.03), f(X1, Y1, D0 + 0.03), f(X0, Y0, D0 + 0.03), WHITE);
+    }
+    // Hojas de madera abiertas hacia dentro, pegadas a cada jamba.
+    for (const side of [-1, 1]) {
+      const leaf = w / 2 - 0.05;
+      box(solid, f, c + side * (w / 2 - 0.09), -0.4, D0 - 0.25 - leaf / 2, 0.12, spring + 0.4, leaf, '#4a2c1c');
+      box(solid, f, c + side * (w / 2 - 0.17), 1.2, D0 - 0.25 - leaf / 2, 0.04, spring - 2.2, leaf - 0.5, '#5d3a26');
     }
   }
   // Tramo de muro entre la Puerta y el muro de la calle Real: la acera de OSM lo roza y el plan
@@ -855,47 +865,35 @@ function gate(world, plan, set, decals, solid) {
     }
     solid.quad([ax + nx * 1.3, ga + 6.3, az + nz * 1.3], [bx + nx * 1.3, gb + 6.3, bz + nz * 1.3], [bx - nx * 1.3, gb + 6.3, bz - nz * 1.3], [ax - nx * 1.3, ga + 6.3, az - nz * 1.3], WHITE);
   }
-  // Pilastras blancas con columnas adosadas entre los arcos y en los extremos.
+  // Machones blancos con columnas adosadas, del fondo entero de la Puerta.
   const piers = [a0 - span / 2, ...gp.arches.slice(1).map((c, i) => (c + gp.arches[i]) / 2), a2 + span / 2];
   for (const s of piers) {
-    box(solid, f, s, -0.5, 0.45, span - w, 7.5 + LIFT, 0.5, WHITE);
+    box(solid, f, s, -0.5, DM, span - w, 7.5 + LIFT, D0 - D1, WHITE);
+    box(solid, f, s, -0.5, DM, span - w + 0.12, 0.9, D0 - D1 + 0.12, STONE);
     tube(solid, f, [s, 0.9, 0.85], [s, 6.6 + LIFT, 0.85], 0.3, 0.26, 10, '#fbf9f4');
     box(solid, f, s, -0.5, 0.75, 0.9, 1.4, 0.9, '#e2ddd2');
     box(solid, f, s, 6.6 + LIFT, 0.85, 0.8, 0.4, 0.8, '#e2ddd2');
   }
-  
-  // Entablamento, cornisa y balaustrada.
-  box(solid, f, (sA + sB) / 2, 7 + LIFT, 0.45, sB - sA, 0.9, 0.9, WHITE);
-  box(solid, f, (sA + sB) / 2, 7.9 + LIFT, 0.5, sB - sA + 0.3, 0.3, 1.2, '#e8e3d8');
-  for (const y of [8.2 + LIFT, 9.05 + LIFT]) box(solid, f, (sA + sB) / 2, y, 0.45, sB - sA, 0.18, 0.5, WHITE);
-  for (let s = sA + 0.3; s < sB - 0.2; s += 0.45) {
-    if (Math.abs(s - a1) < 3.4) continue;
-    box(solid, f, s, 8.38 + LIFT, 0.45, 0.16, 0.67, 0.16, WHITE);
-  }
-  for (const s of [sA + 0.3, ...piers, sB - 0.3]) if (Math.abs(s - a1) > 3.6) box(solid, f, s, 8.2 + LIFT, 0.45, 0.5, 1.1, 0.55, WHITE);
-  // Ático con el letrero ARSENAL bajo la torre del reloj.
-  box(solid, f, a1, 8.2 + LIFT, 0.4, 6.8, 2.5, 0.9, YELLOW);
-  box(solid, f, a1, 10.7 + LIFT, 0.4, 7.1, 0.3, 1.05, WHITE);
-  const facing = gp.out[0] * gp.u[1] - gp.out[1] * gp.u[0] > 0 ? 1 : -1;
-  decal(decals, (x, y, z) => f(z, y, x), 0.87, 9.45 + LIFT, a1, 5.2, 1.2, facing, cellUV(CELL.sign, 2, 1));
-
-  // Cuerpo de la puerta y torre del reloj (piezas del mapa dentro de la Puerta).
-  for (const n of gateParts(world).filter((i) => set.has(i))) {
-    const b = world.data.buildings[n];
-    const obb = orientedBox(b.p);
-    const [cx, cz] = centroid(b.p);
-    const low = Math.min(...b.p.map(([x, z]) => Math.max(world.heightAt(x, z), SEA_LIMIT)));
-    if (obb.length < 8) tower(solid, decals, cx, low, cz, Math.min(obb.width, 5), Math.atan2(obb.u[0], obb.u[1]), LIFT);
-    else {
-      for (let i = 0; i < b.p.length; i++) {
-        const [ax, az] = b.p[i];
-        const [bx, bz] = b.p[(i + 1) % b.p.length];
-        solid.quad([ax, low - 0.5, az], [bx, low - 0.5, bz], [bx, low + 7 + LIFT, bz], [ax, low + 7 + LIFT, az], YELLOW);
-      }
-      fillPoly(solid, b.p, [], () => low + 7 + LIFT, '#e8e3d8');
+  // Entablamento, cornisa y balaustrada corrida por delante y por detrás.
+  box(solid, f, (sA + sB) / 2, TOP, DM + 0.2, sB - sA, 0.9, D0 - D1 + 0.4, WHITE);
+  box(solid, f, (sA + sB) / 2, TOP + 0.9, DM + 0.25, sB - sA + 0.3, 0.3, D0 - D1 + 0.8, '#e8e3d8');
+  for (const t of [0.45, D1 + 0.1]) {
+    for (const y of [TOP + 1.2, TOP + 2.05]) box(solid, f, (sA + sB) / 2, y, t, sB - sA, 0.18, 0.5, WHITE);
+    for (let s = sA + 0.3; s < sB - 0.2; s += 0.45) {
+      if (Math.abs(s - a1) < 3.4) continue;
+      box(solid, f, s, TOP + 1.38, t, 0.16, 0.67, 0.16, WHITE);
     }
+    for (const s of [sA + 0.3, ...piers, sB - 0.3]) if (Math.abs(s - a1) > 3.6) box(solid, f, s, TOP + 1.2, t, 0.5, 1.1, 0.55, WHITE);
   }
-
+  // Ático con el letrero ARSENAL, del fondo de la Puerta, y la torre del reloj encima.
+  const AT = -1.3;
+  box(solid, f, a1, TOP + 1.2, AT, 6.8, 2.5, D0 - D1 + 0.2, YELLOW);
+  box(solid, f, a1, TOP + 3.7, AT, 7.2, 0.35, D0 - D1 + 0.6, WHITE);
+  const facing = gp.out[0] * gp.u[1] - gp.out[1] * gp.u[0] > 0 ? 1 : -1;
+  const atticFront = AT + (D0 - D1 + 0.2) / 2;
+  box(solid, f, a1, TOP + 1.8, atticFront + 0.02, 5.6, 1.45, 0.06, '#e9e3d5');
+  decal(decals, (x, y, z) => f(z, y, x), atticFront + 0.07, TOP + 2.52, a1, 5.2, 1.2, facing, cellUV(CELL.sign, 2, 1));
+  gateTower(solid, decals, f, a1, TOP + 4.05, AT, facing);
   // Anclas delante del muro (los cañones del mapa los pone details.js), bandera dentro y garitas.
   for (const [x, z] of gp.anchors) anchor(solid, frame(x, Math.max(world.heightAt(x, z), SEA_LIMIT), z, Math.atan2(gp.u[0], gp.u[1])));
   if (gp.flag) {
@@ -923,28 +921,43 @@ function gate(world, plan, set, decals, solid) {
   }
 }
 
-// Torre del reloj: fuste amarillo con esquinas blancas, balaustrada, relojes y templete.
-function tower(solid, decals, x, y, z, size, angle, lift = 0) {
-  const f = frame(x, y + lift, z, angle);
-  box(solid, f, 0, -0.5 - lift, 0, size, 12.7 + lift, size, YELLOW);
-  box(solid, f, 0, 12.2, 0, size + 0.5, 0.35, size + 0.5, WHITE);
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(solid, f, sx * (size / 2 + 0.05), 12.55, sz * (size / 2 + 0.05), 0.35, 0.9, 0.35, WHITE);
-  const s = size * 0.72;
-  box(solid, f, 0, 12.55, 0, s, 5.6, s, YELLOW);
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(solid, f, sx * (s / 2 - 0.15), 12.55, sz * (s / 2 - 0.15), 0.4, 5.6, 0.4, WHITE);
-  box(solid, f, 0, 18.15, 0, s + 0.6, 0.45, s + 0.6, WHITE);
+// Torre del reloj sobre el ático (fotos de Commons y Street View): balaustrada a su pie, fuste amarillo
+// con esquinas blancas, escudo, reloj en tres caras, cornisa, balaustrada, templete con campana,
+// cúpula de teja roja y veleta.
+function gateTower(solid, decals, f, s, y, t, facing) {
+  const S = 3.3;
+  const ring = (y0, half, h, tone) => {
+    for (const [ds, dt, ws, wt] of [[0, half, 2 * half, 0.18], [0, -half, 2 * half, 0.18], [half, 0, 0.18, 2 * half], [-half, 0, 0.18, 2 * half]]) {
+      box(solid, f, s + ds, y0, t + dt, ws, h, wt, tone);
+    }
+  };
+  const balusters = (y0, half) => {
+    ring(y0, half, 0.16, WHITE);
+    ring(y0 + 0.72, half, 0.16, WHITE);
+    for (let k = -half + 0.25; k <= half - 0.2; k += 0.42) {
+      for (const [ds, dt] of [[k, half], [k, -half], [half, k], [-half, k]]) box(solid, f, s + ds, y0 + 0.16, t + dt, 0.13, 0.56, 0.13, WHITE);
+    }
+  };
+  balusters(y, 3.3);
+  const H = 7.4;
+  box(solid, f, s, y, t, S, H, S, YELLOW);
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(solid, f, s + a * (S / 2 - 0.12), y, t + b * (S / 2 - 0.12), 0.32, H, 0.32, WHITE);
+  // Escudo en relieve bajo el reloj.
+  box(solid, f, s, y + 2.2, t + S / 2 + 0.03, 1.1, 1.5, 0.08, '#efe8d8');
   const clock = cellUV(CELL.clock, 0.5, 1);
-  for (let k = 0; k < 4; k++) {
-    const a = (k * Math.PI) / 2;
-    const fk = frame(...f(0, 0, 0), angle + a);
-    decal(decals, (lx, ly, lz) => fk(lz, ly, lx), s / 2 + 0.04, 16.4, 0, 1.9, 1.9, -1, clock);
-  }
-  // Templete de cuatro columnas con cúpula y veleta.
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) tube(solid, f, [sx * s * 0.32, 18.6, sz * s * 0.32], [sx * s * 0.32, 20.4, sz * s * 0.32], 0.16, 0.16, 6, WHITE);
-  box(solid, f, 0, 20.4, 0, s * 0.85, 0.4, s * 0.85, WHITE);
-  lathe(solid, f, 0, 20.8, 0, [[s * 0.42, 0], [s * 0.36, 0.5], [s * 0.2, 0.95], [0, 1.1]], 10, YELLOW);
-  beam(solid, f, [0, 21.9, 0], [0, 23.6, 0], 0.08, '#2a2a2a');
-  beam(solid, f, [0, 23.2, -0.5], [0, 23.2, 0.6], 0.06, '#2a2a2a');
+  decal(decals, (x, yy, z) => f(z, yy, x), t + S / 2 + 0.04, y + 5.2, s, 1.9, 1.9, facing, clock);
+  for (const side of [-1, 1]) decal(decals, f, s + side * (S / 2 + 0.04), y + 5.2, t, 1.9, 1.9, side, clock);
+  box(solid, f, s, y + H, t, S + 0.5, 0.35, S + 0.5, WHITE);
+  box(solid, f, s, y + H + 0.35, t, S + 0.2, 0.15, S + 0.2, '#e8e3d8');
+  balusters(y + H + 0.5, S / 2 + 0.05);
+  // Templete: cuatro columnas, campana, entablamento, cúpula roja y veleta.
+  const ty = y + H + 0.5;
+  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) tube(solid, f, [s + a * 0.85, ty, t + b * 0.85], [s + a * 0.85, ty + 2.2, t + b * 0.85], 0.15, 0.15, 6, WHITE);
+  lathe(solid, f, s, ty + 1.0, t, [[0, 1.0], [0.25, 0.95], [0.4, 0.5], [0.55, 0], [0, 0]], 10, '#3e4a3b');
+  lathe(solid, f, s, ty + 2.2, t, [[1.35, 0], [1.35, 0.45], [0, 0.45]], 14, WHITE);
+  lathe(solid, f, s, ty + 2.65, t, [[1.25, 0], [1.1, 0.5], [0.7, 0.95], [0.2, 1.15], [0, 1.2]], 14, '#b5573a');
+  beam(solid, f, [s, ty + 3.8, t], [s, ty + 5.3, t], 0.08, '#2a2a2a');
+  beam(solid, f, [s, ty + 4.9, t - 0.5], [s, ty + 4.9, t + 0.6], 0.06, '#2a2a2a');
 }
 
 function anchor(out, f) {
