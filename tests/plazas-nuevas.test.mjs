@@ -35,3 +35,22 @@ test('las piezas apoyadas en el muro de la calle Real no asoman por encima', asy
     assert.ok(style.eave + 0.9 < 6);
   }
 });
+
+test('quioscos y puestos de Juan XXIII quedan fuera de la calzada', async () => {
+  const { KIOSKS, FLOWER_STALLS } = await import('../src/plazas-nuevas.js');
+  const roads = data.roads.filter((r) => r.k !== 'pedestrian' && r.k !== 'footway');
+  const seg = (x, z, a, b) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+  };
+  for (const [x, z] of [...KIOSKS, ...FLOWER_STALLS]) {
+    const edge = Math.min(...roads.map((r) => Math.min(...r.p.slice(1).map((b, i) => seg(x, z, r.p[i], b))) - r.w / 2));
+    assert.ok(edge > 4, `${x},${z} a ${edge.toFixed(1)} m de la calzada`);
+  }
+});
+
+test('la Puerta del Arsenal no recibe el bloque genérico de city.js', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /world\.industrial\.add\(GATE\)/);
+});

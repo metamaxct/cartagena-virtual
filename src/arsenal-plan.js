@@ -13,6 +13,8 @@ export const AREA = [
   [-285, 94.5], [-279.1, 118.5], [-294.5, 287.8], [-335.2, 295.3], [-428.9, 286.7], [-760, 430], [-1160, 430],
 ];
 export const GATE = 120;
+// Tramo de muro entre la Puerta y el muro w397785294.
+export const GATE_FILL = [[-313.7, -21.4], [-312.2, -15.5]];
 export const PERIMETER_WALLS = ['w276625632', 'w397785294', 'w374918511', 'w1452410738', 'w274537913'];
 export const CITY_WALLS = ['w1130160666', 'w1408293859', 'w369922235'];
 const CIVIC = /Museo|Pañol|Portada|Puerta|Iglesia|Parroquia|Casa /i;

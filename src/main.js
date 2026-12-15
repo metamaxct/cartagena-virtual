@@ -308,6 +308,8 @@ async function start() {
   // world.industrial son los edificios que city.js no levanta. El Arsenal dibuja los suyos
   // antes de que se sumen las iglesias y el Consistorial.
   world.industrial = detail ? arsenalBuildings(world) : new Set();
+  // La Puerta la dibuja arsenal.js entera: city.js no le pone el bloque genérico con balcones.
+  if (detail) world.industrial.add(GATE);
   if (detail) scene.add(buildArsenal(world, detail));
   world.industrial = new Set([...world.industrial, ...customBuildings, ...sites]);
   // El torreón del Gran Hotel sigue apoyado en la altura de su fachada modelada.

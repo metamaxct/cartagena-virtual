@@ -36,7 +36,8 @@ export const plazasNuevasManageTrees = (x, z) => inUniversity(x, z) || inJuan(x,
 // Visto en Street View (2014): en Juan XXIII hay quioscos rojos en hilera y puestos de flores con
 // toldo rojo; en la Universidad, palmeras dentro de los parterres. Posiciones aproximadas.
 export const KIOSKS = [[-246, -510], [-240.8, -506.2], [-235.6, -502.4]];
-export const FLOWER_STALLS = [[-240, -518], [-232.5, -512.5]];
+// En la misma hilera que los quioscos, en la mediana peatonal entre las dos calles de la plaza.
+export const FLOWER_STALLS = [[-251.2, -513.8], [-230.4, -498.6]];
 const AXIS = Math.atan2(-0.59, 0.806);
 const PLANTER_PALMS = [[326, -633], [326, -645], [342, -633], [342, -645]];
 

@@ -2,7 +2,7 @@
 // Todo va en tres mallas con colores por vértice: fachadas con textura, sólidos y rótulos.
 import * as THREE from '../vendor/three.module.js';
 import { SEA_LIMIT, pointInRing } from './world.js';
-import { arsenalBuildings, planArsenal, shedStyle, gateParts, orientedBox, centroid, WALL, CITY_WALL } from './arsenal-plan.js';
+import { arsenalBuildings, planArsenal, shedStyle, gateParts, orientedBox, centroid, WALL, CITY_WALL, GATE, GATE_FILL } from './arsenal-plan.js';
 
 export { arsenalBuildings } from './arsenal-plan.js';
 
@@ -838,6 +838,23 @@ function gate(world, plan, set, decals, solid) {
       solid.quad(f(x0, y0, 0.47), f(x1, y1, 0.47), f(X1, Y1, 0.47), f(X0, Y0, 0.47), WHITE);
     }
   }
+  // Tramo de muro entre la Puerta y el muro de la calle Real: la acera de OSM lo roza y el plan
+  // del muro lo salta, pero en la calle es continuo. Solo se dibuja (no corta la acera).
+  {
+    const [[ax, az], [bx, bz]] = GATE_FILL;
+    const len = Math.hypot(bx - ax, bz - az);
+    const nx = (bz - az) / len * (WALL.thick / 2), nz = -(bx - ax) / len * (WALL.thick / 2);
+    const ga = Math.max(world.heightAt(ax, az), SEA_LIMIT), gb = Math.max(world.heightAt(bx, bz), SEA_LIMIT);
+    for (const k of [1, -1]) {
+      const A = [ax + nx * k, az + nz * k], B = [bx + nx * k, bz + nz * k];
+      solid.quad([A[0], ga - 0.6, A[1]], [B[0], gb - 0.6, B[1]], [B[0], gb + 6, B[1]], [A[0], ga + 6, A[1]], YELLOW);
+      solid.quad([A[0] + nx * k * 0.05, ga + 1.3, A[1] + nz * k * 0.05], [B[0] + nx * k * 0.05, gb + 1.3, B[1] + nz * k * 0.05],
+        [B[0] + nx * k * 0.05, gb + 5.6, B[1] + nz * k * 0.05], [A[0] + nx * k * 0.05, ga + 5.6, A[1] + nz * k * 0.05], '#f3f0e8');
+      solid.quad([A[0] + nx * k * 0.06, ga - 0.6, A[1] + nz * k * 0.06], [B[0] + nx * k * 0.06, gb - 0.6, B[1] + nz * k * 0.06],
+        [B[0] + nx * k * 0.06, gb + 0.9, B[1] + nz * k * 0.06], [A[0] + nx * k * 0.06, ga + 0.9, A[1] + nz * k * 0.06], STONE);
+    }
+    solid.quad([ax + nx * 1.3, ga + 6.3, az + nz * 1.3], [bx + nx * 1.3, gb + 6.3, bz + nz * 1.3], [bx - nx * 1.3, gb + 6.3, bz - nz * 1.3], [ax - nx * 1.3, ga + 6.3, az - nz * 1.3], WHITE);
+  }
   // Pilastras blancas con columnas adosadas entre los arcos y en los extremos.
   const piers = [a0 - span / 2, ...gp.arches.slice(1).map((c, i) => (c + gp.arches[i]) / 2), a2 + span / 2];
   for (const s of piers) {
@@ -980,7 +997,7 @@ export function buildArsenal(world, detail) {
   const parts = new Set(gateParts(world));
   const set = world.industrial ?? arsenalBuildings(world);
   for (const n of set) {
-    if (!parts.has(n)) shed(world, world.data.buildings[n], n, facades, solid);
+    if (!parts.has(n) && n !== GATE) shed(world, world.data.buildings[n], n, facades, solid);
   }
   perimeter(world, plan, facades, solid);
   cityWall(world, plan, facades, solid);
