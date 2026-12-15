@@ -35,6 +35,7 @@
 | Ritmos de los faros de la bocana | Instituto Hidrográfico de la Marina, [Libro de Faros y Señales de Niebla](https://publicaciones.defensa.gob.es/media/downloadable/files/links/P/D/PDF432.pdf#page=67), señales 23450 y 23470 | Características empleadas en la simulación |
 | Plaza de San Francisco, ficus y fachadas | Ortofotografía PNOA del IGN, [memoria de remodelación](https://www.cartagena.es/gestion/documentos/13271.pdf), [catálogo de árboles monumentales](https://www.cartagena.es/gestion/documentos/19356.pdf#page=34), [Casa Maestre](https://commons.wikimedia.org/wiki/Category:Casa_Maestre), [Almacenes Latorre](https://commons.wikimedia.org/wiki/File:Edificio_de_Almacenes_Latorre_(20210719_115505).jpg) y [Casa Gorguera](https://repositorio.upct.es/bitstreams/063db51b-6f71-4079-b066-51dd42f7024e/download#page=154) | Trazado y modelado propios |
 | Motor gráfico (`vendor/three.module.js`, r170) | [Three.js](https://threejs.org) | MIT (`vendor/three-LICENSE.txt`) |
+| Ideas del oleaje del mar (`src/sea.js`: dispersión en aguas profundas, Fresnel de Schlick, espuma por compresión de crestas), reescritas para WebGL | [ocean-waves-cpp](https://github.com/nanameru-dev/ocean-waves-cpp) | MIT; no se ha copiado código |
 
 El código del juego, el coche, las fachadas dibujadas y los modelos dibujados por código (Teatro
 Romano, fuentes, estanque del Peral y las versiones de reserva de los monumentos) son propios y

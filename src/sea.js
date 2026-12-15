@@ -1,14 +1,83 @@
 import * as THREE from '../vendor/three.module.js';
 
+// Oleaje trocoidal (Gerstner) con reflejo de Fresnel, adaptado en versión ligera de las ideas de
+// ocean-waves-cpp (MIT, github.com/nanameru-dev/ocean-waves-cpp): velocidad de cada ola por la
+// relación de dispersión en aguas profundas, normales sacadas de las propias olas, Fresnel de Schlick
+// con el cielo como reflejo y espuma donde las crestas se comprimen. Dentro de la dársena el mar
+// queda casi en calma; fuera de la bocana las olas crecen.
+
+// Olas largas: mueven los vértices (la malla tiene 18-20 m de paso) y dan la altura a los barcos.
+// [dirección x, dirección z, longitud de onda m, amplitud m en mar abierto, desfase]
+export const SWELL = [
+  [0.33, 0.944, 78, 0.30, 0.0],
+  [0.80, 0.60, 54, 0.16, 1.7],
+  [-0.45, 0.893, 46, 0.11, 4.1],
+];
+// Olas cortas: solo en las normales del píxel, con menos peso al alejarse.
+const CHOP = [
+  [0.62, 0.785, 17, 0.11, 2.3],
+  [-0.2, 0.98, 11.5, 0.07, 5.2],
+  [0.93, 0.37, 7.3, 0.045, 0.9],
+  [0.1, 0.995, 4.4, 0.026, 3.6],
+  [0.71, -0.35, 2.7, 0.015, 1.2],
+  [-0.6, 0.8, 1.7, 0.009, 4.4],
+];
+const CALM = 0.22; // fracción del oleaje que llega dentro del puerto
+const STEEP = 0.55; // apuntamiento de las crestas (0 = senos, 1 = cúspide)
+const G = 9.81;
+
+const glslWaves = (name, list) => `const int ${name}_N = ${list.length};
+vec4 ${name}_W[${list.length}];
+void ${name}_init() {
+${list.map(([dx, dz, L, A, ph], i) => {
+    const n = Math.hypot(dx, dz);
+    return `  ${name}_W[${i}] = vec4(${(dx / n).toFixed(4)}, ${(dz / n).toFixed(4)}, ${(2 * Math.PI / L).toFixed(5)}, ${A.toFixed(4)});`;
+  }).join('\n')}
+}
+float ${name}_phase(int i) {
+${list.map(([, , , , ph], i) => `  if (i == ${i}) return ${ph.toFixed(3)};`).join('\n')}
+  return 0.0;
+}`;
+
+const HARBOUR = `
+// Dentro de la dársena hay cantiles, sin una lengua de arena ni rompiente continua.
+float harbourMask(vec2 p) {
+  float harbour = smoothstep(-420.0, -320.0, p.x) * (1.0 - smoothstep(1040.0, 1200.0, p.x))
+    * smoothstep(240.0, 292.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
+  float fishingBasin = smoothstep(700.0, 788.0, p.x) * (1.0 - smoothstep(1056.0, 1140.0, p.x))
+    * smoothstep(96.0, 119.0, p.y) * (1.0 - smoothstep(434.0, 499.0, p.y));
+  return max(harbour, fishingBasin);
+}
+// Junto a tierra el oleaje se amortigua para no pasar por encima de playas y escolleras.
+float shoreCalm(float shore) { return mix(0.3, 1.0, smoothstep(0.03, 0.35, shore)); }
+float seaState(vec2 p) { return mix(1.0, ${CALM.toFixed(3)}, harbourMask(p)); }
+`;
+
 const VERTEX = `
 uniform float elapsed;
+uniform sampler2D shoreTexture;
+uniform vec2 shoreOrigin;
+uniform vec2 shoreSize;
 varying vec3 vWater;
+varying vec2 vRest;
+${HARBOUR}
+${glslWaves('SW', SWELL)}
 void main() {
-  vWater = position;
-  float swell = sin(dot(position.xz, vec2(0.067, 0.192)) - elapsed * 1.48);
-  float crossSwell = sin(dot(position.xz, vec2(0.138, -0.07)) + elapsed * 1.12);
-  vWater.y += 0.079 * swell + 0.047 * crossSwell;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(vWater, 1.0);
+  SW_init();
+  vec2 p = position.xz;
+  vec2 uv = clamp((p - shoreOrigin) / shoreSize, 0.0, 1.0);
+  float state = seaState(p) * shoreCalm(texture2D(shoreTexture, uv).r);
+  vec3 moved = position;
+  for (int i = 0; i < SW_N; i++) {
+    vec4 w = SW_W[i];
+    float a = w.w * state;
+    float f = w.z * dot(w.xy, p) - sqrt(${G} * w.z) * elapsed + SW_phase(i);
+    moved.y += a * sin(f);
+    moved.xz -= w.xy * (${STEEP} * a * cos(f));
+  }
+  vWater = moved;
+  vRest = p;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(moved, 1.0);
 }`;
 
 const FRAGMENT = `
@@ -17,63 +86,94 @@ uniform sampler2D shoreTexture;
 uniform vec2 shoreOrigin;
 uniform vec2 shoreSize;
 uniform vec3 horizon;
+uniform vec3 zenith;
 uniform vec3 sunDirection;
 uniform vec3 moonDirection;
 uniform float day;
 uniform float twilight;
 uniform float moonlight;
 varying vec3 vWater;
+varying vec2 vRest;
+${HARBOUR}
+${glslWaves('SW', SWELL)}
+${glslWaves('CH', CHOP)}
+
+// Suma las olas en el punto de reposo: pendiente (x, z) y compresión de la cresta.
+void addWave(vec4 w, float ph, float a, vec2 p, inout vec3 slope) {
+  float f = w.z * dot(w.xy, p) - sqrt(${G} * w.z) * elapsed + ph;
+  float c = cos(f), s = sin(f);
+  slope.xy += w.xy * (w.z * a * c);
+  slope.z += ${STEEP} * w.z * a * s;
+}
+
+vec3 skyColor(vec3 dir) {
+  return mix(horizon, zenith, smoothstep(-0.02, 0.78, dir.y));
+}
 
 vec3 waterColor(vec3 ray, float distanceToEye) {
   // A esta distancia el aire ya cubre por completo el agua.
   if (distanceToEye >= 1490.0) return horizon;
-  vec2 p = vWater.xz;
+  SW_init();
+  CH_init();
+  vec2 p = vRest;
   vec3 view = ray / max(distanceToEye, 0.001);
   vec2 uv = (p - shoreOrigin) / shoreSize;
   float shore = 1.0;
   if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
     shore = texture2D(shoreTexture, uv).r;
   }
+  float harbour = harbourMask(p);
+  float state = mix(1.0, ${CALM.toFixed(3)}, harbour) * shoreCalm(shore);
+  // Las olas cortas se apagan antes de quedar por debajo del píxel.
+  float detail = 1.0 - smoothstep(60.0, 420.0, distanceToEye);
+  float fine = 1.0 - smoothstep(20.0, 140.0, distanceToEye);
 
-  // Crestas curvas y discontinuas, con frecuencias distintas para que no parezcan una rejilla.
-  float drift = sin(p.x * 0.081 - p.y * 0.043 + elapsed * 0.73);
-  float slow = sin(dot(p, vec2(0.061, 0.172)) - elapsed * 1.58 + 1.27 * drift);
-  float crossWave = sin(dot(p, vec2(0.21, -0.12)) + elapsed * 1.17);
-  float ripple = sin(dot(p, vec2(0.173, 0.48)) - elapsed * 2.71 + 1.32 * crossWave);
-  float detail = 1.0 - smoothstep(90.0, 390.0, distanceToEye);
-  float swell = smoothstep(-0.25, 0.68, slow * 0.74 + crossWave * 0.26);
-  float crest = smoothstep(0.77, 0.96, slow * 0.84 + ripple * 0.16);
-  crest *= (0.27 + detail * 0.73) * smoothstep(0.05, 0.74, crossWave + 0.32);
-  float beachFoam = 1.0 - smoothstep(0.08, 0.32, shore);
-  // Dentro de la dársena hay cantiles, sin una lengua de arena ni rompiente continua.
-  float harbour = smoothstep(-420.0, -320.0, p.x) * (1.0 - smoothstep(1040.0, 1200.0, p.x))
-    * smoothstep(240.0, 292.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
-  float fishingBasin = smoothstep(700.0, 788.0, p.x) * (1.0 - smoothstep(1056.0, 1140.0, p.x))
-    * smoothstep(96.0, 119.0, p.y) * (1.0 - smoothstep(434.0, 499.0, p.y));
-  harbour = max(harbour, fishingBasin);
-  if (beachFoam > 0.0) {
-    float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + slow);
-    beachFoam *= smoothstep(0.40, 0.94, wash + 0.22 * ripple) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
+  vec3 slope = vec3(0.0);
+  for (int i = 0; i < SW_N; i++) addWave(SW_W[i], SW_phase(i), SW_W[i].w * state, p, slope);
+  for (int i = 0; i < CH_N; i++) {
+    float fade = i < 2 ? detail : fine;
+    // El viento riza también el agua del puerto, aunque no llegue el mar de fondo.
+    addWave(CH_W[i], CH_phase(i), CH_W[i].w * mix(1.0, 0.8, harbour) * fade, p, slope);
   }
+  vec3 normal = normalize(vec3(-slope.x, 1.0 - slope.z, -slope.y));
+  float compression = slope.z;
 
-  vec3 deep = mix(vec3(0.009, 0.027, 0.052), vec3(0.021, 0.192, 0.286), day);
-  vec3 shallow = mix(vec3(0.017, 0.064, 0.083), vec3(0.051, 0.360, 0.401), day);
-  vec3 water = mix(shallow, deep, max(harbour * 0.88, smoothstep(0.08, 0.66, shore)));
-  water *= 0.88 + 0.27 * swell + 0.051 * ripple * detail;
+  // Cuerpo del agua: más claro y verdoso en poca profundidad, azul oscuro mar adentro.
+  vec3 deep = mix(vec3(0.006, 0.020, 0.040), vec3(0.012, 0.115, 0.190), day);
+  vec3 shallow = mix(vec3(0.014, 0.052, 0.068), vec3(0.040, 0.300, 0.330), day);
+  vec3 body = mix(shallow, deep, max(harbour * 0.88, smoothstep(0.08, 0.66, shore)));
+  // Las caras de las olas que miran al sol dejan pasar algo de luz verdosa.
+  body += vec3(0.01, 0.07, 0.06) * day * clamp(compression * 2.5 + 0.2, 0.0, 1.0);
 
-  vec3 normal = normalize(vec3(0.11 * crossWave + 0.058 * ripple, 1.0, 0.12 * slow + 0.076 * ripple));
+  // Fresnel de Schlick (agua, n = 1,33): de frente se ve el fondo; de canto, el cielo.
+  float nv = clamp(dot(normal, view), 0.0, 1.0);
+  float fresnel = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
   vec3 reflected = reflect(-view, normal);
-  float glint = pow(max(0.0, dot(reflected, sunDirection)), 35.0) * smoothstep(0.005, 0.13, sunDirection.y);
-  float moonGlint = pow(max(0.0, dot(reflected, moonDirection)), 40.0) * moonlight;
-  vec3 sunTint = mix(vec3(1.0, 0.88, 0.62), vec3(1.0, 0.42, 0.16), twilight);
-  water += sunTint * glint * (0.26 + 0.41 * swell);
-  water += vec3(0.34, 0.50, 0.84) * moonGlint * (0.18 + 0.30 * swell);
-  vec3 foam = mix(vec3(0.13, 0.25, 0.37), vec3(0.65, 0.91, 0.94), day);
-  water = mix(water, foam, min(0.75, crest * mix(0.25, 0.07, harbour) + beachFoam * 0.48));
+  reflected.y = abs(reflected.y);
+  vec3 water = mix(body, skyColor(reflected) * 0.92, fresnel);
+
+  float sunUp = smoothstep(0.005, 0.13, sunDirection.y);
+  float glint = pow(max(0.0, dot(reflected, sunDirection)), 220.0) * 6.0
+    + pow(max(0.0, dot(reflected, sunDirection)), 28.0) * 0.32;
+  float moonGlint = pow(max(0.0, dot(reflected, moonDirection)), 60.0) * moonlight;
+  vec3 sunTint = mix(vec3(1.0, 0.9, 0.7), vec3(1.0, 0.45, 0.18), twilight);
+  water += sunTint * glint * sunUp * (0.35 + 0.65 * fresnel);
+  water += vec3(0.34, 0.50, 0.84) * moonGlint * 0.45;
+
+  // Espuma: donde la cresta se comprime (solo mar abierto) y en la orilla de las playas.
+  float crestFoam = smoothstep(0.34, 0.52, compression) * (1.0 - harbour) * (0.4 + 0.6 * detail);
+  float drift = sin(p.x * 0.081 - p.y * 0.043 + elapsed * 0.73);
+  float beachFoam = 1.0 - smoothstep(0.08, 0.32, shore);
+  if (beachFoam > 0.0) {
+    float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + compression * 3.0);
+    beachFoam *= smoothstep(0.40, 0.94, wash) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
+  }
+  float speckle = 0.6 + 0.4 * sin(p.x * 1.7 + sin(p.y * 1.3 + elapsed) * 2.0) * sin(p.y * 1.9 - elapsed * 0.6);
+  vec3 foam = mix(vec3(0.13, 0.25, 0.37), vec3(0.78, 0.88, 0.90), day);
+  water = mix(water, foam, min(0.8, crestFoam * speckle * 0.7 + beachFoam * 0.48));
 
   float air = smoothstep(330.0, 1490.0, distanceToEye);
-  float grazing = pow(1.0 - clamp(abs(view.y), 0.0, 1.0), 5.0) * 0.16;
-  return mix(water, horizon, air + grazing * (1.0 - air));
+  return mix(water, horizon, air);
 }
 
 void main() {
@@ -81,6 +181,36 @@ void main() {
   gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0);
   #include <colorspace_fragment>
 }`;
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function harbourMask(x, z) {
+  const harbour = smooth(-420, -320, x) * (1 - smooth(1040, 1200, x)) * smooth(240, 292, z) * (1 - smooth(1190, 1260, z));
+  const fishing = smooth(700, 788, x) * (1 - smooth(1056, 1140, x)) * smooth(96, 119, z) * (1 - smooth(434, 499, z));
+  return Math.max(harbour, fishing);
+}
+const SWELL_W = SWELL.map(([dx, dz, L, A, ph]) => {
+  const n = Math.hypot(dx, dz);
+  const k = Number((2 * Math.PI / L).toFixed(5));
+  return { dx: Number((dx / n).toFixed(4)), dz: Number((dz / n).toFixed(4)), k, w: Math.sqrt(G * k), A, ph };
+});
+
+// Altura del agua en (x, z) a la vez t; la misma suma que mueve los vértices. El corrimiento
+// horizontal de Gerstner se corrige con dos pasos de punto fijo para encontrar el punto de reposo.
+export function swellHeight(x, z, t, shore = 1) {
+  const state = (1 + (CALM - 1) * harbourMask(x, z)) * (0.3 + 0.7 * smooth(0.03, 0.35, shore));
+  let px = x, pz = z;
+  for (let pass = 0; pass < 2; pass++) {
+    let ox = 0, oz = 0;
+    for (const { dx, dz, k, w, A, ph } of SWELL_W) {
+      const c = Math.cos(k * (dx * px + dz * pz) - w * t + ph) * STEEP * A * state;
+      ox -= dx * c; oz -= dz * c;
+    }
+    px = x - ox; pz = z - oz;
+  }
+  let y = 0;
+  for (const { dx, dz, k, w, A, ph } of SWELL_W) y += A * state * Math.sin(k * (dx * px + dz * pz) - w * t + ph);
+  return y;
+}
 
 // Distancia aproximada a tierra en la rejilla del relieve, con dos pasadas lineales.
 export function shoreDistances(terrain) {
@@ -119,7 +249,8 @@ function waterGeometry() {
 
 export function createSea(world, daylight) {
   const terrain = world.data.terrain;
-  const depth = new THREE.DataTexture(shoreDistances(terrain), terrain.nx, terrain.nz, THREE.RedFormat);
+  const cells = shoreDistances(terrain);
+  const depth = new THREE.DataTexture(cells, terrain.nx, terrain.nz, THREE.RedFormat);
   depth.magFilter = THREE.LinearFilter;
   depth.minFilter = THREE.LinearFilter;
   depth.needsUpdate = true;
@@ -127,7 +258,7 @@ export function createSea(world, daylight) {
     shoreTexture: { value: depth },
     shoreOrigin: { value: new THREE.Vector2(terrain.x0 - terrain.step * 0.5, terrain.z0 - terrain.step * 0.5) },
     shoreSize: { value: new THREE.Vector2(terrain.step * terrain.nx, terrain.step * terrain.nz) },
-    horizon: { value: daylight.horizon },
+    horizon: { value: daylight.horizon }, zenith: { value: daylight.zenith },
     sunDirection: { value: daylight.sunDirection },
     moonDirection: { value: daylight.moonDirection },
     elapsed: { value: 0 }, day: { value: daylight.day },
@@ -139,9 +270,13 @@ export function createSea(world, daylight) {
   return {
     mesh,
     heightAt(x, z) {
-      const t = uniforms.elapsed.value;
-      return 0.079 * Math.sin(x * 0.067 + z * 0.192 - t * 1.48) +
-        0.047 * Math.sin(x * 0.138 - z * 0.07 + t * 1.12);
+      // Distancia a tierra con interpolación bilineal, como la textura del sombreador.
+      const fx = (x - terrain.x0) / terrain.step, fz = (z - terrain.z0) / terrain.step;
+      const ix = Math.min(terrain.nx - 2, Math.max(0, Math.floor(fx))), iz = Math.min(terrain.nz - 2, Math.max(0, Math.floor(fz)));
+      const u = Math.min(1, Math.max(0, fx - ix)), v = Math.min(1, Math.max(0, fz - iz));
+      const at = (i, j) => cells[(iz + j) * terrain.nx + ix + i] / 255;
+      const shore = (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v;
+      return swellHeight(x, z, uniforms.elapsed.value, shore);
     },
     update(dt) {
       uniforms.elapsed.value += dt;
