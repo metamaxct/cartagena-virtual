@@ -94,6 +94,20 @@ export function arsenalBuildings(world) {
 
 const hash = (n) => ((n * 2654435761) >>> 0) / 4294967296;
 
+// Frente a la calle Real (tramos de w276625632 y w397785294): en Street View solo se ve el muro de
+// unos 6 m, así que las piezas apoyadas en él se quedan por debajo y sin tejado a la vista.
+const STREET_FRONT = [
+  [[-337.8, -119.1], [-337.2, -116], [-324.1, -63.8], [-321.1, -51.2], [-320.1, -47]],
+  [[-313.7, -21.4], [-312.9, -18.4], [-302.4, 24.2], [-301.2, 29.2], [-298.5, 40.1], [-298.2, 41.2], [-285.7, 91.9], [-285, 94.5], [-279.1, 118.5]],
+];
+export const onStreetFront = (ring) => ring.some(([x, z]) => STREET_FRONT.some((line) => line.some((b, i) => {
+  if (!i) return false;
+  const a = line[i - 1];
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < 1.5;
+})));
+
 // Aspecto de cada nave: fila de la textura de fachada, colores, alero y tipo de cubierta.
 export function shedStyle(building, n) {
   const ring = building.p;
@@ -118,6 +132,7 @@ export function shedStyle(building, n) {
     style = { row: 1, bay: 6, roof: r < 0.5 ? '#7f878c' : '#8b5a44', eave: Math.min(15, 6 + Math.sqrt(area) / 9), kind: box.width > 40 ? 'saw' : 'gable' };
   }
   if (!regular) style.kind = 'flat';
+  if (onStreetFront(ring)) style = { ...style, row: 1, eave: 4.4, kind: 'flat' };
   style.rise = style.kind === 'saw' ? 3.2 : Math.min(box.width * (style.row === 2 ? 0.14 : 0.26), 8);
   return { ...style, box };
 }

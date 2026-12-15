@@ -25,3 +25,13 @@ test('la Puerta del Arsenal tiene cornisa alta y alas bajas', () => {
   assert.match(src, /const LIFT = /);
   assert.match(src, /const sA = /);
 });
+
+test('las piezas apoyadas en el muro de la calle Real no asoman por encima', async () => {
+  const { onStreetFront, shedStyle } = await import('../src/arsenal-plan.js');
+  for (const i of [72, 74, 76, 77]) {
+    assert.ok(onStreetFront(data.buildings[i].p), `edificio ${i}`);
+    const style = shedStyle(data.buildings[i], i);
+    assert.equal(style.kind, 'flat');
+    assert.ok(style.eave + 0.9 < 6);
+  }
+});
