@@ -77,8 +77,10 @@ Lancha (tecla 7). Sale junto al Puerto Deportivo. W o ↑ acelera, S o ↓ frena
 A/D o ←/→ giran, y R o «Volver al puerto» recolocan la lancha. Con mando se usan los mismos
 controles de conducción. Al cambiar de vehículo vuelves al punto de tierra donde estabas.
 
-O (o el botón del ojo, arriba) oculta la ayuda, el minimapa, el velocímetro y los botones de vehículo y deja solo la calle y
-los créditos; se recuerda entre visitas.
+La interfaz arranca simplificada: el nombre de la calle arriba a la izquierda, el minimapa arriba a la
+derecha (tócalo para abrir el mapa con destinos), la velocidad abajo a la izquierda y las balizas con su
+audioguía. O (o el botón del ojo, arriba) abre la ayuda con el resto: teclas, vehículos, Explorar, vista,
+reloj y sonido. Vuelve a pulsarlo para simplificarla de nuevo. El modo de fotografía libre oculta todo.
 
 N abre el mapa (arrastrar, zoom con rueda o pellizco): se busca un monumento, museo, parque o calle, o se
 toca un punto de una calle, y «Ir» calcula la ruta. Se pinta con flechas cian sobre la calzada, con una

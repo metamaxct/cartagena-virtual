@@ -44,3 +44,13 @@ test('el dron zumba agudo, más cuanto más rápido y más alto', () => {
   const low = (id) => engineSound(id, 0, 0, VEHICLES[id].top).freq;
   assert.ok(low('moto') > low('coche') * 1.5);
 });
+
+test('el motor del coche y el de la moto suenan a la mitad que antes', () => {
+  // Antes: coche 0.09 + 0.08 de gas y moto 0.07 + 0.06; el ruido de rodadura, 0.1 y 0.08 en el límite.
+  for (const [id, level, hiss] of [['coche', 0.085, 0.05], ['moto', 0.065, 0.04]]) {
+    const top = VEHICLES[id].top;
+    const s = engineSound(id, top, 1, top);
+    assert.ok(s.level <= level + 1e-9, `${id} level ${s.level}`);
+    assert.ok(s.hiss <= hiss + 1e-9, `${id} hiss ${s.hiss}`);
+  }
+});

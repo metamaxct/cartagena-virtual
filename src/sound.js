@@ -24,7 +24,7 @@ export function engineSound(id, speed, throttle, top, alt = 0) {
     case 'moto': {
       // Motor pequeño de moto: más agudo y revolucionado que el del coche, con cinco marchas.
       const r = revs(v, 5);
-      return { wave: 'sawtooth', freq: 78 + 165 * r, sub: 2, level: 0.07 + 0.06 * gas, cutoff: 1000 + 2400 * r, pulse: 26 + 38 * r, depth: 0.45, hiss: 0.08 * hiss, hissCutoff: 1500 };
+      return { wave: 'sawtooth', freq: 78 + 165 * r, sub: 2, level: 0.035 + 0.03 * gas, cutoff: 1000 + 2400 * r, pulse: 26 + 38 * r, depth: 0.45, hiss: 0.04 * hiss, hissCutoff: 1500 };
     }
     case 'dron': {
       // Hélices: zumbido agudo que sube con la velocidad y con la altura (alt de 0 a 1). Hay un
@@ -42,7 +42,7 @@ export function engineSound(id, speed, throttle, top, alt = 0) {
       return { wave: 'triangle', freq: 260 + 340 * v, sub: 3, level: throttle > 0 && v > 0.01 ? 0.022 : 0, cutoff: 2600, pulse: 1, depth: 0, hiss: 0.06 * hiss, hissCutoff: 2600 };
     default: {
       const r = revs(v, 5);
-      return { wave: 'sawtooth', freq: 42 + 95 * r, sub: 0.5, level: 0.09 + 0.08 * gas, cutoff: 350 + 1300 * r + 300 * gas, pulse: 1, depth: 0, hiss: 0.1 * hiss, hissCutoff: 800 };
+      return { wave: 'sawtooth', freq: 42 + 95 * r, sub: 0.5, level: 0.045 + 0.04 * gas, cutoff: 350 + 1300 * r + 300 * gas, pulse: 1, depth: 0, hiss: 0.05 * hiss, hissCutoff: 800 };
     }
   }
 }

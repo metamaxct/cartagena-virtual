@@ -146,13 +146,14 @@
       #map-open { top: auto; right: auto; left: 176px; bottom: 44px; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: rgba(12, 22, 32, .6); font-size: 13px; }
       #nav { top: auto; right: auto; left: 12px; bottom: 120px; width: 230px; }
     }
-    /* Interfaz oculta (tecla O o el botón del ojo): solo se ve la calle y los créditos. */
+    /* Interfaz oculta del todo (modo fotografía): solo se ve la calle. La interfaz simplificada y la ayuda están en src/hud.css. */
     #ui-toggle { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 5; width: 34px; height: 34px; border: 0; border-radius: 17px; background: rgba(12, 22, 32, .55); color: #fff; font-size: 17px; cursor: pointer; }
     body.clean #ui-toggle { opacity: .35; }
     body.clean #title, body.clean #minimap, body.clean #dash, body.clean #vehicles, body.clean #map-open, body.clean #air-hint { display: none !important; }
   </style>
+  <link rel="stylesheet" href="./src/hud.css">
 </head>
-<body>
+<body class="simple">
   <button id="explore" aria-haspopup="dialog">Explorar</button>
   <dialog id="welcome" aria-labelledby="welcome-title">
     <form id="departure">
@@ -241,10 +242,10 @@
   </aside>
   <div id="camera-buttons"><button id="switch-view" title="Primera o tercera persona (V)">Vista · V</button><button id="snap" hidden>Foto · F</button></div>
   <div id="dashboard" hidden><canvas id="mirror" width="360" height="90"></canvas><div id="instruments"></div></div>
-  <button type="button" id="ui-toggle" aria-label="Ocultar o mostrar la interfaz (O)" title="Ocultar o mostrar la interfaz (O)">👁</button>
+  <button type="button" id="ui-toggle" aria-label="Ayuda: mostrar u ocultar los controles (O)" aria-pressed="false" title="Ayuda: mostrar u ocultar los controles (O)">👁</button>
   <div class="panel" id="title">
     <h1>Cartagena Virtual</h1>
-    <p>WASD o flechas · Espacio freno · C distancia · V vista · F foto · R recolocar · 1–7 vehículo · M sonido · T ruta automática · N mapa · X cancelar ruta · O ocultar</p>
+    <p>WASD o flechas · Espacio freno · C distancia · V vista · F foto · R recolocar · 1–7 vehículo · M sonido · T ruta automática · N mapa · X cancelar ruta · O ayuda</p>
     <div id="street"></div>
     <p id="place"></p>
     <p id="pad"></p>

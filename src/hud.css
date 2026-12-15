@@ -1,0 +1,48 @@
+/* Interfaz simplificada, la de por defecto (body.simple): la calle arriba a la izquierda, el mapa
+   arriba a la derecha, la velocidad abajo a la izquierda y las balizas con su audioguía.
+   El botón de ayuda (el ojo, o la tecla O) quita la clase y vuelve a mostrar todo lo demás.
+   Va después de las otras hojas: pisa sus reglas por especificidad y, donde ellas usan
+   :has(#dashboard), con !important. El modo fotografía usa body.clean y lo oculta todo. */
+
+:root { --mini: 104px; }
+@media (max-width: 640px), (pointer: coarse) { :root { --mini: min(26vw, 96px); } }
+
+body.simple #explore, body.simple #vehicles, body.simple #camera-buttons, body.simple #map-open,
+body.simple #title h1, body.simple #title p:not(#place),
+body.simple #dash #day-clock, body.simple #dash #mute { display: none !important; }
+
+/* Calle y lugar: una línea cada uno, pequeños. */
+body.simple #title { top: 8px; left: 8px; display: block; max-width: min(340px, calc(50vw - 56px)); padding: 5px 10px; background: rgba(12, 22, 32, .55); border-radius: 9px; }
+body.simple #title:has(#street:empty):has(#place:empty) { display: none; }
+body.simple #street { margin: 0; min-height: 0; font-size: 14px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.simple #title #place { margin: 2px 0 0; max-height: none; font-size: 11px; line-height: 1.25; color: #b8c7d3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Minimapa arriba a la derecha; al tocarlo se abre el mapa con destinos. */
+body.simple #minimap { top: 8px; right: 8px; width: var(--mini); height: var(--mini); border-width: 2px; }
+
+/* Velocidad abajo a la izquierda (si hay salpicadero en primera persona, su propio contador manda). */
+body.simple:not(:has(#dashboard:not([hidden]))) #dash { left: 8px; right: auto; top: auto; bottom: 30px; padding: 3px 10px 5px; font-size: 11px; line-height: 1.2; text-align: left; background: rgba(12, 22, 32, .55); }
+body.simple:not(:has(#dashboard:not([hidden]))) #dash #speed { display: inline; font-size: 28px; line-height: 1; }
+
+/* Ruta calculada: debajo del minimapa, estrecha. */
+body.simple #nav { top: calc(var(--mini) + 16px); right: 8px; left: auto; bottom: auto; width: min(44vw, 190px); }
+
+/* El ojo: arriba y centrado en ordenador; en pantallas pequeñas, a la izquierda del minimapa. */
+body.simple #ui-toggle { opacity: .8; }
+@media (max-width: 950px), (pointer: coarse) {
+  body #ui-toggle { top: 8px; right: calc(var(--mini) + 16px); left: auto; transform: none; }
+  body.simple #title { max-width: calc(100vw - var(--mini) - 76px); }
+}
+
+/* Táctil: los mandos ocupan la parte baja, así que la velocidad sube sobre las flechas
+   (y sobre ⇧ ⇩ con el dron) y la audioguía va encima de todo. */
+@media (pointer: coarse) {
+  body.simple:not(:has(#dashboard:not([hidden]))) #dash { bottom: 118px; }
+  body.simple[data-mode="dron"]:not(:has(#dashboard:not([hidden]))) #dash { bottom: 192px; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  body.simple #audioguide { top: auto !important; bottom: 196px !important; left: 12px !important; right: 12px !important; max-width: 440px; margin: 0 auto; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body.simple #audioguide { top: auto !important; right: auto !important; left: 50% !important; bottom: 26px !important; transform: translateX(-50%) !important; width: min(40vw, 330px) !important; max-width: none; }
+}

@@ -584,14 +584,18 @@ async function start() {
     if (document.hidden) sound.context?.suspend();
     else if (!welcome.visible && !visits.paused) sound.context?.resume();
   });
-  // Interfaz oculta: solo la calle (y los créditos, que han de verse). Se recuerda entre visitas.
-  const setClean = (on) => {
-    document.body.classList.toggle('clean', on);
-    try { localStorage.setItem('interfaz', on ? 'oculta' : 'visible'); } catch { /* sin almacenamiento */ }
+  // Interfaz simplificada por defecto: calle, mapa, velocidad y balizas. El ojo (o la tecla O)
+  // abre la ayuda con el resto de controles. El modo fotografía usa `clean` para ocultarlo todo.
+  const helpButton = document.getElementById('ui-toggle');
+  const toggleHelp = () => {
+    const simple = document.body.classList.toggle('simple');
+    helpButton.setAttribute('aria-pressed', String(!simple));
   };
-  const toggleClean = () => setClean(!document.body.classList.contains('clean'));
-  try { if (localStorage.getItem('interfaz') === 'oculta') document.body.classList.add('clean'); } catch { /* sin almacenamiento */ }
-  document.getElementById('ui-toggle').addEventListener('click', (e) => { toggleClean(); e.currentTarget.blur(); });
+  helpButton.addEventListener('click', (e) => { toggleHelp(); e.currentTarget.blur(); });
+  // El minimapa abre el mapa con destinos: en el móvil no hay tecla N.
+  mini.title = 'Abrir el mapa con destinos (N)';
+  mini.style.cursor = 'pointer';
+  mini.addEventListener('click', () => document.getElementById('map-open').click());
   addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.target?.closest?.('input, textarea, select, [contenteditable], dialog')) return;
     if (explorer.paused) return;
@@ -611,7 +615,7 @@ async function start() {
     if (event.code === 'KeyC') farCamera = !farCamera;
     if (event.code === 'KeyM' && !event.repeat) toggleSound();
     if (event.code === 'KeyH' && !event.repeat) ring();
-    if (event.code === 'KeyO' && !event.repeat) toggleClean();
+    if (event.code === 'KeyO' && !event.repeat) toggleHelp();
     vehicleShortcuts.keydown(event);
   });
   addEventListener('keyup', (event) => keys.delete(event.code));
