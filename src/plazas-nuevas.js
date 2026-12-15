@@ -33,6 +33,13 @@ const inUniversity = (x, z) => pointInRing(x, z, UNIVERSITY_SQUARE);
 const inJuan = (x, z) => pointInRing(x, z, JUAN_SQUARE);
 export const plazasNuevasManageTrees = (x, z) => inUniversity(x, z) || inJuan(x, z);
 
+// Visto en Street View (2014): en Juan XXIII hay quioscos rojos en hilera y puestos de flores con
+// toldo rojo; en la Universidad, palmeras dentro de los parterres. Posiciones aproximadas.
+export const KIOSKS = [[-246, -510], [-240.8, -506.2], [-235.6, -502.4]];
+export const FLOWER_STALLS = [[-240, -518], [-232.5, -512.5]];
+const AXIS = Math.atan2(-0.59, 0.806);
+const PLANTER_PALMS = [[326, -633], [326, -645], [342, -633], [342, -645]];
+
 // Árboles de cada plaza: se calculan una vez, con rejilla y sin pisar calzadas.
 let cache;
 function layout(world) {
@@ -53,8 +60,10 @@ function layout(world) {
   };
   const trees = [
     ...grid(UNIVERSITY_SQUARE, 11, 3.5, 0).filter((p, i) => i % 2 === 0 || Math.abs(p[0] - 334) > 6),
-    ...grid(JUAN_SQUARE, 13, 4.5, 7, [3, 2]),
-  ].map(([x, z]) => ({ x, z, height: 7 + 2 * noise(x, z), radius: 3.2 + 0.9 * noise(z, x) }));
+    ...grid(JUAN_SQUARE, 9.5, 3, 5.5, [3, 2]),
+  ].filter(([x, z]) => ![...KIOSKS, ...FLOWER_STALLS].some(([a, b]) => Math.hypot(x - a, z - b) < 6)
+    && !PLANTER_PALMS.some(([a, b]) => Math.hypot(x - a, z - b) < 6))
+    .map(([x, z]) => ({ x, z }));
   const treeAt = (x, z, r) => trees.some((t) => Math.hypot(t.x - x, t.z - z) < r);
   // Bancos y farolas por los bordes, a medio camino entre árboles.
   const edge = (ring, step, inset) => {
@@ -83,9 +92,9 @@ function layout(world) {
 
 // Arbolado para el motor de mobiliario: plátanos (árbol corriente) y alguna palmera datilera.
 export function plazasNuevasTrees(world) {
-  return layout(world).trees.map(({ x, z }, i) => (i % 5 === 3
+  return [...PLANTER_PALMS.map(([x, z]) => ({ x, z, kind: 'date', palm: true, scale: 0.75 })), ...layout(world).trees.map(({ x, z }, i) => (i % 5 === 3
     ? { x, z, kind: 'date', palm: true, scale: 0.8 + 0.25 * noise(z, x) }
-    : { x, z, scale: 1.05 + 0.4 * noise(x, z) }));
+    : { x, z, scale: 1.05 + 0.4 * noise(x, z) }))];
 }
 
 function bench(m, world, x, z, turn) {
@@ -113,18 +122,46 @@ function planter(m, world, cx, cz, w, d, turn = 0) {
   world.addObstacle(cx, cz, Math.min(w, d) / 2 + 0.2);
 }
 
+function kiosk(m, world, x, z) {
+  const f = frame([x, z], [Math.cos(AXIS), -Math.sin(AXIS)], [Math.sin(AXIS), Math.cos(AXIS)]);
+  const y = world.heightAt(x, z) + 0.1;
+  box(m, f, -1.8, 1.8, y, y + 2.6, -1.2, 1.2, '#8e2f27');
+  box(m, f, -2.05, 2.05, y + 2.6, y + 2.85, -1.5, 1.5, '#b23a2e');
+  for (const t of [-1.22, 1.22]) box(m, f, -1.2, 1.2, y + 1.05, y + 2.15, t - 0.02, t + 0.02, '#2f3a40');
+  for (const s of [-1.1, 0, 1.1]) world.addObstacle(...[f.at(s, 0, 0)[0], f.at(s, 0, 0)[2]], 1.2);
+}
+
+// Puesto de flores: mostrador, cubos con flores y toldo rojo sobre dos postes.
+function stall(m, world, x, z) {
+  const f = frame([x, z], [Math.cos(AXIS), -Math.sin(AXIS)], [Math.sin(AXIS), Math.cos(AXIS)]);
+  const y = world.heightAt(x, z) + 0.1;
+  box(m, f, -1.9, 1.9, y, y + 0.75, -0.6, 0.6, '#d9d3c4');
+  const blooms = ['#c9384a', '#e6b32e', '#8a4aa0', '#f0eee6', '#d66a2b'];
+  for (let i = 0; i < 9; i++) {
+    const s = -1.6 + i * 0.4;
+    box(m, f, s - 0.14, s + 0.14, y + 0.75, y + 1.0, -0.2, 0.2, '#4f6b3a');
+    box(m, f, s - 0.17, s + 0.17, y + 1.0, y + 1.22, -0.23, 0.23, blooms[i % blooms.length]);
+  }
+  for (const s of [-2, 2]) box(m, f, s - 0.04, s + 0.04, y, y + 2.45, -0.75, -0.67, IRON);
+  box(m, f, -2.2, 2.2, y + 2.4, y + 2.55, -1.0, 1.0, '#a5261f');
+  for (const s of [-1.2, 0, 1.2]) world.addObstacle(f.at(s, 0, 0)[0], f.at(s, 0, 0)[2], 0.9);
+}
+
 export function buildNewPlazas(world) {
   const group = new THREE.Group();
   group.name = 'Plaza de la Universidad y Plaza Juan XXIII';
   const m = mesher();
   const walk = mesher(1.43);
   const noStreet = () => false;
-  // Solo la de la Universidad se solada entera: la de Juan XXIII tiene calles de servicio dentro.
+  // La de Juan XXIII va casi a ras de suelo (3 cm) para que sus calles de servicio queden por encima.
+  pavedForecourt(walk, world, JUAN_SQUARE, [-232, -515], 110, (i, j) => (noise(j, i) > 0.6 ? STONE_DARK : '#bfa79a'), noStreet, 0.03);
   pavedForecourt(walk, world, UNIVERSITY_SQUARE, [334, -639], 40, (i, j) => (noise(i, j) > 0.55 ? STONE_DARK : STONE), noStreet, 0.1);
   const { trees, benches, lamps } = layout(world);
   for (const { x, z } of trees) world.addObstacle(x, z, 0.6);
   for (const { x, z, turn } of benches) bench(m, world, x, z, turn);
   for (const { x, z } of lamps) lamp(m, world, x, z);
+  for (const [x, z] of KIOSKS) kiosk(m, world, x, z);
+  for (const [x, z] of FLOWER_STALLS) stall(m, world, x, z);
   // Plaza de la Universidad: dos parterres largos a los lados del paseo central y una fuente baja.
   planter(m, world, 326, -639, 3.2, 20);
   planter(m, world, 342, -639, 3.2, 20);

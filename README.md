@@ -214,8 +214,8 @@ La Puerta del Arsenal se ajustó con fotos libres de Wikimedia Commons (*Arsenal
 Spain 2016*): arcos altos, cornisa a unos 9 m, torre del reloj más alta y alas laterales bajas y blancas.
 
 `src/plazas-nuevas.js` dibuja la Plaza de la Universidad (solado, parterres, fuente baja, plátanos,
-bancos y farolas) y pone árboles, bancos y farolas en la Plaza Juan XXIII. No hay fotos buenas de
-ninguna de las dos: el mobiliario es plausible, no copiado.
+bancos y farolas) y la Plaza Juan XXIII (solado, quioscos rojos, puestos de flores y arbolado). La
+disposición es aproximada, orientada por lo que se ve en la calle; no se han copiado imágenes.
 
 `src/harbour.js` coloca veleros, lanchas y yates amarrados a los pantalanes del puerto deportivo y
 un transatlántico en el muelle de cruceros Juan Sebastián Elcano. En la cara interior del muelle de
