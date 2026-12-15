@@ -210,6 +210,13 @@ la Muralla de Carlos III fuera de él y los monumentos pequeños. Del Arsenal so
 aproximados los barcos y sus numerales, la posición de grúas, contenedores y garitas, y la altura y el
 tejado de cada nave: es zona militar y apenas hay fotos del interior.
 
+La Puerta del Arsenal se ajustó con fotos libres de Wikimedia Commons (*Arsenal Gate of Cartagena in
+Spain 2016*): arcos altos, cornisa a unos 9 m, torre del reloj más alta y alas laterales bajas y blancas.
+
+`src/plazas-nuevas.js` dibuja la Plaza de la Universidad (solado, parterres, fuente baja, plátanos,
+bancos y farolas) y pone árboles, bancos y farolas en la Plaza Juan XXIII. No hay fotos buenas de
+ninguna de las dos: el mobiliario es plausible, no copiado.
+
 `src/harbour.js` coloca veleros, lanchas y yates amarrados a los pantalanes del puerto deportivo y
 un transatlántico en el muelle de cruceros Juan Sebastián Elcano. En la cara interior del muelle de
 La Curra están amarrados el **Ysabel (A-06)** y **El Camino Español (A-07)**.

@@ -805,50 +805,62 @@ function gate(world, plan, set, decals, solid) {
   const f = basis(gp.from[0], g, gp.from[1], gp.u, gp.out);
   const [a0, a1, a2] = [gp.arches[0], gp.arches[Math.floor(gp.arches.length / 2)], gp.arches.at(-1)];
   const span = gp.arches.length > 1 ? (a2 - a0) / (gp.arches.length - 1) : 4.4;
-  const w = span * 0.72;
-  const spring = 4.3;
+  // Fotos de Commons (Arsenal Gate of Cartagena in Spain 2016): arcos altos y esbeltos, cornisa a unos 9 m.
+  const LIFT = 2.2;
+  const w = span * 0.76;
+  const spring = 4.3 + LIFT * 0.8;
   const s0 = 0.6;
   const s1 = gp.len - 0.4;
   // Paño amarillo de fondo y vanos oscuros bajo cada arco: el coche puede asomarse a ellos
   // porque las calles del mapa llegan hasta la fachada.
   // Por delante de la cornisa que city.js pone al edificio de la puerta.
-  solid.quad(f(s0, -0.5, 0.4), f(s1, -0.5, 0.4), f(s1, 7, 0.4), f(s0, 7, 0.4), YELLOW);
-  solid.quad(f(s0, -0.5, 0.41), f(s1, -0.5, 0.41), f(s1, 0.9, 0.41), f(s0, 0.9, 0.41), STONE);
+  // El cuerpo central (entre las pilastras extremas) es el único que sube: a los lados el muro es bajo,
+  // blanco y con orla ocre, como en las fotos.
+  const sA = Math.max(s0, a0 - span / 2 - 0.3);
+  const sB = Math.min(s1, a2 + span / 2 + 0.3);
+  solid.quad(f(sA, -0.5, 0.4), f(sB, -0.5, 0.4), f(sB, 7 + LIFT, 0.4), f(sA, 7 + LIFT, 0.4), YELLOW);
+  for (const [x0, x1] of [[s0, sA], [sB, s1]]) {
+    if (x1 - x0 < 0.5) continue;
+    solid.quad(f(x0, -0.5, 0.4), f(x1, -0.5, 0.4), f(x1, 6, 0.4), f(x0, 6, 0.4), YELLOW);
+    solid.quad(f(x0 + 0.35, 1.3, 0.43), f(x1 - 0.35, 1.3, 0.43), f(x1 - 0.35, 5.6, 0.43), f(x0 + 0.35, 5.6, 0.43), '#f3f0e8');
+    box(solid, f, (x0 + x1) / 2, 5.9, 0.4, x1 - x0, 0.3, 0.9, WHITE);
+  }
+  solid.quad(f(s0, -0.5, 0.45), f(s1, -0.5, 0.45), f(s1, 0.9, 0.45), f(s0, 0.9, 0.45), STONE);
   const arcPt = (c, r, k, y = spring) => [c + Math.cos((k / 8) * Math.PI) * r, y + Math.sin((k / 8) * Math.PI) * r];
   for (const c of gp.arches) {
-    solid.quad(f(c - w / 2, -0.4, 0.44), f(c + w / 2, -0.4, 0.44), f(c + w / 2, spring, 0.44), f(c - w / 2, spring, 0.44), '#211a15');
+    solid.quad(f(c - w / 2, -0.4, 0.44), f(c + w / 2, -0.4, 0.44), f(c + w / 2, spring, 0.44), f(c - w / 2, spring, 0.44), '#3a2619');
     for (let k = 0; k < 8; k++) {
       const [x0, y0] = arcPt(c, w / 2, k);
       const [x1, y1] = arcPt(c, w / 2, k + 1);
       const [X0, Y0] = arcPt(c, w / 2 + 0.38, k);
       const [X1, Y1] = arcPt(c, w / 2 + 0.38, k + 1);
-      solid.tri(f(c, spring, 0.44), f(x0, y0, 0.44), f(x1, y1, 0.44), '#211a15');
+      solid.tri(f(c, spring, 0.44), f(x0, y0, 0.44), f(x1, y1, 0.44), '#3a2619');
       solid.quad(f(x0, y0, 0.47), f(x1, y1, 0.47), f(X1, Y1, 0.47), f(X0, Y0, 0.47), WHITE);
     }
   }
   // Pilastras blancas con columnas adosadas entre los arcos y en los extremos.
   const piers = [a0 - span / 2, ...gp.arches.slice(1).map((c, i) => (c + gp.arches[i]) / 2), a2 + span / 2];
   for (const s of piers) {
-    box(solid, f, s, -0.5, 0.45, span - w, 7.5, 0.5, WHITE);
-    tube(solid, f, [s, 0.9, 0.85], [s, 6.6, 0.85], 0.3, 0.26, 10, '#fbf9f4');
+    box(solid, f, s, -0.5, 0.45, span - w, 7.5 + LIFT, 0.5, WHITE);
+    tube(solid, f, [s, 0.9, 0.85], [s, 6.6 + LIFT, 0.85], 0.3, 0.26, 10, '#fbf9f4');
     box(solid, f, s, -0.5, 0.75, 0.9, 1.4, 0.9, '#e2ddd2');
-    box(solid, f, s, 6.6, 0.85, 0.8, 0.4, 0.8, '#e2ddd2');
+    box(solid, f, s, 6.6 + LIFT, 0.85, 0.8, 0.4, 0.8, '#e2ddd2');
   }
-  for (const s of [s0 + 0.5, s1 - 0.5]) box(solid, f, s, -0.5, 0.4, 1, 7.5, 0.4, WHITE);
+  
   // Entablamento, cornisa y balaustrada.
-  box(solid, f, (s0 + s1) / 2, 7, 0.45, s1 - s0, 0.9, 0.9, WHITE);
-  box(solid, f, (s0 + s1) / 2, 7.9, 0.5, s1 - s0 + 0.3, 0.3, 1.2, '#e8e3d8');
-  for (const y of [8.2, 9.05]) box(solid, f, (s0 + s1) / 2, y, 0.45, s1 - s0, 0.18, 0.5, WHITE);
-  for (let s = s0 + 0.3; s < s1 - 0.2; s += 0.45) {
+  box(solid, f, (sA + sB) / 2, 7 + LIFT, 0.45, sB - sA, 0.9, 0.9, WHITE);
+  box(solid, f, (sA + sB) / 2, 7.9 + LIFT, 0.5, sB - sA + 0.3, 0.3, 1.2, '#e8e3d8');
+  for (const y of [8.2 + LIFT, 9.05 + LIFT]) box(solid, f, (sA + sB) / 2, y, 0.45, sB - sA, 0.18, 0.5, WHITE);
+  for (let s = sA + 0.3; s < sB - 0.2; s += 0.45) {
     if (Math.abs(s - a1) < 3.4) continue;
-    box(solid, f, s, 8.38, 0.45, 0.16, 0.67, 0.16, WHITE);
+    box(solid, f, s, 8.38 + LIFT, 0.45, 0.16, 0.67, 0.16, WHITE);
   }
-  for (const s of [s0 + 0.3, ...piers, s1 - 0.3]) if (Math.abs(s - a1) > 3.6) box(solid, f, s, 8.2, 0.45, 0.5, 1.1, 0.55, WHITE);
+  for (const s of [sA + 0.3, ...piers, sB - 0.3]) if (Math.abs(s - a1) > 3.6) box(solid, f, s, 8.2 + LIFT, 0.45, 0.5, 1.1, 0.55, WHITE);
   // Ático con el letrero ARSENAL bajo la torre del reloj.
-  box(solid, f, a1, 8.2, 0.4, 6.8, 2.5, 0.9, YELLOW);
-  box(solid, f, a1, 10.7, 0.4, 7.1, 0.3, 1.05, WHITE);
+  box(solid, f, a1, 8.2 + LIFT, 0.4, 6.8, 2.5, 0.9, YELLOW);
+  box(solid, f, a1, 10.7 + LIFT, 0.4, 7.1, 0.3, 1.05, WHITE);
   const facing = gp.out[0] * gp.u[1] - gp.out[1] * gp.u[0] > 0 ? 1 : -1;
-  decal(decals, (x, y, z) => f(z, y, x), 0.87, 9.45, a1, 5.2, 1.2, facing, cellUV(CELL.sign, 2, 1));
+  decal(decals, (x, y, z) => f(z, y, x), 0.87, 9.45 + LIFT, a1, 5.2, 1.2, facing, cellUV(CELL.sign, 2, 1));
 
   // Cuerpo de la puerta y torre del reloj (piezas del mapa dentro de la Puerta).
   for (const n of gateParts(world).filter((i) => set.has(i))) {
@@ -856,14 +868,14 @@ function gate(world, plan, set, decals, solid) {
     const obb = orientedBox(b.p);
     const [cx, cz] = centroid(b.p);
     const low = Math.min(...b.p.map(([x, z]) => Math.max(world.heightAt(x, z), SEA_LIMIT)));
-    if (obb.length < 8) tower(solid, decals, cx, low, cz, Math.min(obb.width, 5), Math.atan2(obb.u[0], obb.u[1]));
+    if (obb.length < 8) tower(solid, decals, cx, low, cz, Math.min(obb.width, 5), Math.atan2(obb.u[0], obb.u[1]), LIFT);
     else {
       for (let i = 0; i < b.p.length; i++) {
         const [ax, az] = b.p[i];
         const [bx, bz] = b.p[(i + 1) % b.p.length];
-        solid.quad([ax, low - 0.5, az], [bx, low - 0.5, bz], [bx, low + 7, bz], [ax, low + 7, az], YELLOW);
+        solid.quad([ax, low - 0.5, az], [bx, low - 0.5, bz], [bx, low + 7 + LIFT, bz], [ax, low + 7 + LIFT, az], YELLOW);
       }
-      fillPoly(solid, b.p, [], () => low + 7, '#e8e3d8');
+      fillPoly(solid, b.p, [], () => low + 7 + LIFT, '#e8e3d8');
     }
   }
 
@@ -895,9 +907,9 @@ function gate(world, plan, set, decals, solid) {
 }
 
 // Torre del reloj: fuste amarillo con esquinas blancas, balaustrada, relojes y templete.
-function tower(solid, decals, x, y, z, size, angle) {
-  const f = frame(x, y, z, angle);
-  box(solid, f, 0, -0.5, 0, size, 12.7, size, YELLOW);
+function tower(solid, decals, x, y, z, size, angle, lift = 0) {
+  const f = frame(x, y + lift, z, angle);
+  box(solid, f, 0, -0.5 - lift, 0, size, 12.7 + lift, size, YELLOW);
   box(solid, f, 0, 12.2, 0, size + 0.5, 0.35, size + 0.5, WHITE);
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(solid, f, sx * (size / 2 + 0.05), 12.55, sz * (size / 2 + 0.05), 0.35, 0.9, 0.35, WHITE);
   const s = size * 0.72;

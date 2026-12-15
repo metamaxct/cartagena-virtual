@@ -58,6 +58,7 @@ import { buildPlazaBuildings, plazaBuildingIndices } from './plaza-buildings.js'
 import { PLAZA_APPEARANCES, PLAZA_FRONTS, preparePlazaDestinations, RISUENO } from './plazas-plan.js';
 import { LAGO_APPEARANCES, LAGO_FRONTS, prepareLagoDestinations } from './lago-plan.js';
 import { buildLago, lagoTrees, managesLagoTrees, replacesLagoPath } from './lago.js';
+import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './plazas-nuevas.js';
 import { buildRectorado, rectoradoBuildingIndices, rectoradoManagesTrees, rectoradoPalms, replacesRectoradoPath } from './rectorado.js';
 import { buildRailStation, railwayBuildings } from './rail-station.js';
 import { prepareStationMap, SAN_JOSE_TREES, stationIslandsManageTrees } from './station-plan.js';
@@ -332,7 +333,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),
@@ -341,9 +342,9 @@ async function start() {
   );
   await paintStage(84, 'Colocando arbolado y mobiliario…');
   const portTrees = waterfrontTrees(world);
-  const managesSquares = (x,z) => managesPlazaTrees(x,z) || managesLagoTrees(x,z) || rectoradoManagesTrees(x,z);
+  const managesSquares = (x,z) => managesPlazaTrees(x,z) || managesLagoTrees(x,z) || rectoradoManagesTrees(x,z) || plazasNuevasManageTrees(x,z);
   const furniture = buildProps(world, {
-    trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(),
+    trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
       ...streetVegetation(world, streets).filter(({ x, z }) => !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
       ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()],
     manages: (x, z) => portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
