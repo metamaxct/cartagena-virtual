@@ -1,0 +1,228 @@
+// Dos sitios donde el relieve (MDT de 5 m) no casaba con la ciudad, revisados con la vista aérea y
+// Street View:
+// - Frente al Museo Naval: el terreno bajaba en rampa hasta el agua y parecía una playa. En realidad
+//   hay una explanada llana que acaba en un muelle vertical con pretil de mampostería, y las doce
+//   piezas de artillería están sobre ese pretil.
+// - Plaza Juan XXIII: el recinto redondo junto a la calle del Parque salía como un hoyo con mar. Es un
+//   estanque bajo en la mitad sur y, al norte, un patio cerrado por un muro de piedra con arcos.
+import * as THREE from '../vendor/three.module.js';
+import { box, frame, mesher, quad, noise } from './landmarks-kit.js';
+import { pointInRing } from './world.js';
+
+// ---------- Museo Naval ----------
+// Mismo eje que la batería de distritos.js: s a lo largo de la fachada, t hacia la dársena.
+export const NAVAL = { origin: [-171.3, 247.4], along: [-0.972, 0.235], out: [0.235, 0.972], s0: -21, s1: 60, back: -10, edge: 10.5, top: 2.05 };
+const navalLocal = (x, z) => {
+  const dx = x - NAVAL.origin[0], dz = z - NAVAL.origin[1];
+  return [dx * NAVAL.along[0] + dz * NAVAL.along[1], dx * NAVAL.out[0] + dz * NAVAL.out[1]];
+};
+const inNavalStrip = (s, t, pad = 0) => s >= NAVAL.s0 - pad && s <= NAVAL.s1 + pad;
+export const navalEsplanade = (x, z) => {
+  const [s, t] = navalLocal(x, z);
+  return inNavalStrip(s, t) && t >= NAVAL.back && t < NAVAL.edge;
+};
+// Árboles: la explanada solo lleva palmeras, en hilera junto a la fachada.
+export const navalManagesTrees = (x, z) => {
+  const [s, t] = navalLocal(x, z);
+  return inNavalStrip(s, t, 3) && t >= -11 && t < NAVAL.edge + 2;
+};
+export function navalPalms() {
+  const f = frame(NAVAL.origin, NAVAL.along, NAVAL.out);
+  const out = [];
+  for (let s = NAVAL.s0 + 4; s <= NAVAL.s1 - 2; s += 8.6) {
+    const [x, , z] = f.at(s, 0, -6.5);
+    out.push({ x, z, kind: 'date', palm: true, scale: 0.95 + 0.15 * noise(x, z) });
+  }
+  return out;
+}
+
+// ---------- Plaza Juan XXIII ----------
+// Contorno del agua de OSM (recinto redondo) y su partición, medida sobre la vista aérea.
+export const JUAN_ROUND = [[-184, -516], [-186, -519], [-187, -520], [-190, -521], [-192, -522], [-194, -522], [-196, -523],
+  [-199, -522], [-201, -522], [-204, -521], [-206, -520], [-208, -518], [-209, -516], [-210, -514], [-211, -512], [-212, -508],
+  [-212, -506], [-212, -502], [-211, -500], [-210, -498], [-208, -496], [-206, -494], [-205, -493], [-203, -492], [-200, -491],
+  [-198, -491], [-195, -491], [-193, -491], [-191, -492], [-189, -493], [-187, -494], [-185, -495], [-184, -496]];
+const POND = [[-211.6, -503], ...JUAN_ROUND.slice(17), [-184, -500.5]];
+const COURT = [...JUAN_ROUND.slice(0, 17), [-211.6, -503], [-196, -501.5], [-194, -513], [-185, -511]];
+// Cota de la plaza: unos 4,1 m junto a la calle del Parque y 5 m al norte.
+const plazaLevel = (z) => THREE.MathUtils.lerp(4.15, 4.95, THREE.MathUtils.clamp((-490 - z) / 34, 0, 1));
+const inRound = (x, z) => x > -214 && x < -182 && z > -525 && z < -489 && pointInRing(x, z, JUAN_ROUND);
+
+// Ajusta las muestras del relieve antes de crear el mundo (el MDT se pinta con ellas).
+export function prepareTerrainFixes(map, extras) {
+  const { x0, z0, step, nx, nz, h } = map.terrain;
+  for (let iz = 0; iz < nz; iz++) {
+    const z = z0 + iz * step;
+    if (z < -540 || z > 290) continue;
+    for (let ix = 0; ix < nx; ix++) {
+      const x = x0 + ix * step;
+      if (x < -240 || x > -140) continue;
+      const k = iz * nx + ix;
+      const [s, t] = navalLocal(x, z);
+      if (inNavalStrip(s, t)) {
+        if (t >= NAVAL.back && t < NAVAL.edge) h[k] = Math.max(h[k], NAVAL.top - 0.05);
+        else if (t >= NAVAL.edge && t < NAVAL.edge + 9) h[k] = Math.min(h[k], -6);
+      }
+      // El recinto redondo y una franja de 3 m: a la cota de la plaza.
+      if (x > -217 && x < -179 && z > -528 && z < -486) {
+        let near = inRound(x, z);
+        for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) near ||= inRound(x + dx, z + dz);
+        if (near) h[k] = Math.max(h[k], plazaLevel(z));
+      }
+    }
+  }
+  // Y deja de ser una fuente de OSM (monuments.js la dibujaba como una pileta que lo llenaba entero).
+  if (extras?.fountains) extras.fountains = extras.fountains.filter(({ p }) => !(p.length > 20 && p.every(([x, z]) => inRound(x, z) || Math.hypot(x + 198, z + 507) < 20)));
+  // El recinto deja de ser «agua» para el minimapa y el resto del juego.
+  for (const area of map.areas) {
+    if (area.k === 'water' && area.p.length === 36 && Math.hypot(area.p[0][0] + 184, area.p[0][1] + 516) < 2) area.k = 'plaza';
+  }
+}
+
+// Cota fina para vehículos y peatones (el relieve tiene celdas de 5 m).
+export function fixesGround(x, z, ground) {
+  if (x > -240 && x < -140 && z > 225 && z < 290) {
+    const [s, t] = navalLocal(x, z);
+    if (inNavalStrip(s, t) && t >= NAVAL.back && t < NAVAL.edge) return Math.max(ground, NAVAL.top);
+  }
+  if (inRound(x, z)) return Math.max(ground, plazaLevel(z));
+  return ground;
+}
+
+// ---------- dibujo ----------
+const RUBBLE = ['#b59c7e', '#a88f72', '#bba586', '#9f876b'];
+const PINK = '#d6a798';
+const CURB = '#cfc6b4';
+
+// Muro de mampostería entre dos puntos, con tono por tramos para que no parezca liso.
+function rubbleWall(m, a, b, y0, y1, thick, seed) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const f = frame(a, [(b[0] - a[0]) / len, (b[1] - a[1]) / len], [(b[1] - a[1]) / len, -(b[0] - a[0]) / len]);
+  const parts = Math.max(1, Math.round(len / 2.5));
+  for (let i = 0; i < parts; i++) {
+    const tone = RUBBLE[(i + seed) % RUBBLE.length];
+    box(m, f, (len * i) / parts, (len * (i + 1)) / parts, y0, y1, -thick / 2, thick / 2, tone);
+  }
+  return f;
+}
+
+function navalQuay(m, world) {
+  const { s0, s1, edge, back, top } = NAVAL;
+  const f = frame(NAVAL.origin, NAVAL.along, NAVAL.out);
+  // Explanada de losas grises, algo por encima del relieve.
+  const cell = 2;
+  for (let s = s0; s < s1; s += cell) {
+    for (let t = back; t < edge - 0.9; t += cell) {
+      const t1 = Math.min(t + cell, edge - 0.9);
+      const tone = noise(s * 0.7, t * 0.7) > 0.6 ? '#a7a39a' : noise(t, s) > 0.5 ? '#b5b1a7' : '#bdb9ae';
+      quad(m, f.at(s, top + 0.04, t), f.at(s + cell, top + 0.04, t), f.at(s + cell, top + 0.04, t1), f.at(s, top + 0.04, t1), tone);
+    }
+  }
+  // Cantil vertical hacia la dársena y pretil de mampostería con albardilla.
+  for (let s = s0; s < s1; s += 3) {
+    const s2 = Math.min(s1, s + 3);
+    const tone = RUBBLE[Math.floor(s / 3 + 40) % RUBBLE.length];
+    quad(m, f.at(s, -2.5, edge), f.at(s2, -2.5, edge), f.at(s2, top, edge), f.at(s, top, edge), '#8d7b66');
+    box(m, f, s, s2, top, top + 0.95, edge - 0.95, edge, tone);
+    box(m, f, s, s2, top + 0.95, top + 1.08, edge - 1.0, edge + 0.05, '#c8bba5');
+  }
+  // Testeros de los extremos.
+  for (const s of [s0, s1]) quad(m, f.at(s, -2.5, edge), f.at(s, -2.5, back), f.at(s, top, back), f.at(s, top, edge), '#8d7b66');
+  for (let s = s0; s < s1; s += 2) {
+    const [x, , z] = f.at(s + 1, 0, edge - 0.5);
+    world.addObstacle(x, z, 0.6);
+  }
+}
+
+// Muro de piedra con arcos (soportales) que cierra el patio del recinto por el oeste y el norte.
+function arcadeWall(m, world) {
+  // El contorno de OSM tiene tramos de 1-3 m: se reparte de nuevo en vanos iguales de unos 4,5 m.
+  const src = JUAN_ROUND.slice(2, 18);
+  const cum = [0];
+  for (let i = 1; i < src.length; i++) cum.push(cum[i - 1] + Math.hypot(src[i][0] - src[i - 1][0], src[i][1] - src[i - 1][1]));
+  const total = cum[cum.length - 1];
+  const bays = Math.round(total / 4.5);
+  const ring = Array.from({ length: bays + 1 }, (_, k) => {
+    const d = (total * k) / bays;
+    let i = 1;
+    while (i < src.length - 1 && cum[i] < d) i++;
+    const u = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+    return [src[i - 1][0] + (src[i][0] - src[i - 1][0]) * u, src[i - 1][1] + (src[i][1] - src[i - 1][1]) * u];
+  });
+  const H = 5.2;
+  const T = 0.9;
+  for (let i = 1; i < ring.length; i++) {
+    const a = ring[i - 1], b = ring[i];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.3) continue;
+    const y0 = plazaLevel(Math.max(a[1], b[1])) - 0.4;
+    if (len < 3.2) {
+      rubbleWall(m, a, b, y0, y0 + 0.4 + H, T, i);
+      continue;
+    }
+    // Un arco de medio punto centrado en el tramo, con jambas y rosca de sillería rosada.
+    const f = frame(a, [(b[0] - a[0]) / len, (b[1] - a[1]) / len], [(b[1] - a[1]) / len, -(b[0] - a[0]) / len]);
+    const w = Math.min(2.6, len - 1.2);
+    const c = len / 2;
+    const spring = y0 + 0.4 + 2.5;
+    const r = w / 2;
+    for (const [p0, p1] of [[0, c - r], [c + r, len]]) box(m, f, p0, p1, y0, y0 + 0.4 + H, -T / 2, T / 2, RUBBLE[(i + (p0 > 0 ? 1 : 0)) % 4]);
+    const top = y0 + 0.4 + H;
+    for (let k = 0; k < 8; k++) {
+      const a0 = (k / 8) * Math.PI, a1 = ((k + 1) / 8) * Math.PI;
+      const P = (ang, rad) => [c + Math.cos(ang) * rad, spring + Math.sin(ang) * rad];
+      const [x0, yy0] = P(a0, r), [x1, yy1] = P(a1, r);
+      for (const t of [-T / 2, T / 2]) quad(m, f.at(x0, yy0, t), f.at(x1, yy1, t), f.at(x1, top, t), f.at(x0, top, t), RUBBLE[(i + k) % 4]);
+      quad(m, f.at(x0, yy0, -T / 2), f.at(x1, yy1, -T / 2), f.at(x1, yy1, T / 2), f.at(x0, yy0, T / 2), PINK);
+      const [X0, Y0] = P(a0, r + 0.35), [X1, Y1] = P(a1, r + 0.35);
+      quad(m, f.at(x0, yy0, T / 2 + 0.02), f.at(x1, yy1, T / 2 + 0.02), f.at(X1, Y1, T / 2 + 0.02), f.at(X0, Y0, T / 2 + 0.02), '#e0c9b4');
+    }
+    // Jambas de sillería.
+    for (const side of [-1, 1]) box(m, f, c + side * r - 0.18, c + side * r + 0.18, y0, spring, -T / 2 - 0.04, T / 2 + 0.04, '#e0c9b4');
+    box(m, f, 0, len, top, top + 0.18, -T / 2 - 0.06, T / 2 + 0.06, '#c4b297');
+    for (const p of [0.6, len - 0.6]) {
+      const [x, , z] = f.at(p, 0, 0);
+      world.addObstacle(x, z, 0.6);
+    }
+  }
+}
+
+function fill(m, ring, y, tone) {
+  const shape = ring.map(([x, z]) => new THREE.Vector2(x, z));
+  for (const tri of THREE.ShapeUtils.triangulateShape(shape, [])) {
+    const [a, b, c] = tri.map((i) => [ring[i][0], typeof y === 'function' ? y(ring[i][1]) : y, ring[i][1]]);
+    m.tri(a, b, c, tone);
+  }
+}
+
+function juanRound(m, water, world) {
+  // Patio norte: suelo terrizo con algo de césped.
+  fill(m, COURT, (z) => plazaLevel(z) + 0.06, '#7d7552');
+  // Estanque bajo con bordillo de piedra.
+  const lip = 0.45;
+  fill(water, POND, (z) => plazaLevel(z) + lip - 0.12, '#5f9fb0');
+  for (let i = 0; i < POND.length; i++) {
+    const a = POND[i], b = POND[(i + 1) % POND.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.2) continue;
+    const f = frame(a, [(b[0] - a[0]) / len, (b[1] - a[1]) / len], [(b[1] - a[1]) / len, -(b[0] - a[0]) / len]);
+    const y = plazaLevel(Math.max(a[1], b[1]));
+    box(m, f, 0, len, y - 0.3, y + lip, -0.25, 0.25, CURB);
+  }
+  for (let i = 0; i < POND.length; i += 3) world.addObstacle(POND[i][0], POND[i][1], 0.8);
+  arcadeWall(m, world);
+}
+
+export function buildTerrainFixes(world) {
+  const group = new THREE.Group();
+  group.name = 'Muelle del Museo Naval y recinto de Juan XXIII';
+  const m = mesher();
+  const water = mesher();
+  navalQuay(m, world);
+  juanRound(m, water, world);
+  group.add(
+    new THREE.Mesh(m.geometry().deleteAttribute('uv'), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })),
+    new THREE.Mesh(water.geometry().deleteAttribute('uv'), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })),
+  );
+  return group;
+}

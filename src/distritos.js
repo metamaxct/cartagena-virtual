@@ -3,6 +3,7 @@ import { buildingSpan } from './city.js';
 import { drawSign } from './elevations.js';
 import { buildPeralExhibit } from './peral.js';
 import { moulding, windowFrame } from './facade-kit.js';
+import { NAVAL } from './ajustes-terreno.js';
 import { beam, box, cap, disc, edgesOf, frame, lathe, mesher, pitched, slab, wall } from './landmarks-kit.js';
 
 const WALL = '#d1b988', STONE = '#dfd1b7', IRON = '#3a3b3a';
@@ -64,13 +65,15 @@ function salaPeral(m, g, building, y) {
 }
 
 function cannonCollection(m, world) {
-  const line=frame([-171.3,247.4],[-0.972,0.235],[0.235,0.972]);
+  // Sobre la explanada, pegadas al pretil del muelle y apuntando a la dársena (ajustes-terreno.js).
+  const back=NAVAL.edge-2.0;
+  const line=frame([NAVAL.origin[0]+NAVAL.out[0]*back,NAVAL.origin[1]+NAVAL.out[1]*back],NAVAL.along,NAVAL.out);
   // Doce piezas de museo sobre sus pedestales, orientadas hacia la dársena.
   for(let i=0;i<12;i++){
     const s=i*5.35;
     const [x,,z]=line.at(s,0);
-    const y=world.heightAt(x,z);
-    box(m,line,s-0.54,s+0.54,y-0.20,y+0.62,-0.87,0.85,'#a69e8c');
+    const y=NAVAL.top+0.3;
+    box(m,line,s-0.54,s+0.54,NAVAL.top,y+0.62,-0.87,0.85,'#a69e8c');
     box(m,line,s-0.43,s+0.43,y+0.60,y+0.76,-0.79,0.77,'#bbb2a1');
     const a=0.034*(i%3)+0.23;
     const profile=[[0,0],[0.19,0.04],[0.26,0.26],[0.215,0.58],[0.165,1.5],[0.153,2.52],[0.175,2.6],[0,2.6]];

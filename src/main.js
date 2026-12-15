@@ -58,6 +58,7 @@ import { buildPlazaBuildings, plazaBuildingIndices } from './plaza-buildings.js'
 import { PLAZA_APPEARANCES, PLAZA_FRONTS, preparePlazaDestinations, RISUENO } from './plazas-plan.js';
 import { LAGO_APPEARANCES, LAGO_FRONTS, prepareLagoDestinations } from './lago-plan.js';
 import { buildLago, lagoTrees, managesLagoTrees, replacesLagoPath } from './lago.js';
+import { buildTerrainFixes, fixesGround, navalManagesTrees, navalPalms, prepareTerrainFixes } from './ajustes-terreno.js';
 import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './plazas-nuevas.js';
 import { buildRectorado, rectoradoBuildingIndices, rectoradoManagesTrees, rectoradoPalms, replacesRectoradoPath } from './rectorado.js';
 import { buildRailStation, railwayBuildings } from './rail-station.js';
@@ -205,13 +206,14 @@ async function start() {
   prepareAlamedaMap(map);
   prepareStationMap(map);
   preparePortPlaza(map);
+  prepareTerrainFixes(map, extras);
   prepareWaterfront(map);
   prepareCoast(map);
   applyRoadEdits(map, edits);
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {
-    groundOverlay: (x, z, y) => coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))),
+    groundOverlay: (x, z, y) => fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y)))),
   });
   const sea = createSea(world, daylight.state);
   const wake = createBoatWake(sea.heightAt);
@@ -335,7 +337,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),
@@ -348,8 +350,8 @@ async function start() {
   const furniture = buildProps(world, {
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
       ...streetVegetation(world, streets).filter(({ x, z }) => !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
-      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()],
-    manages: (x, z) => portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
+      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()].filter(({ x, z }) => !navalManagesTrees(x, z)).concat(navalPalms()),
+    manages: (x, z) => navalManagesTrees(x, z) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
   });
   scene.add(furniture, buildSports(world, sports));
