@@ -1,9 +1,9 @@
-// Palacio de Capitanía General, Gobierno Militar, baterías de costa (San Fulgencio, General Fajardo y
-// San Leandro) y, fuera del mapa, las siluetas de los castillos de la Atalaya y de San Julián.
+// Palacio de Capitanía General, Gobierno Militar y baterías de costa (San Fulgencio, General Fajardo y
+// San Leandro). Los castillos de la Atalaya y de San Julián están en castillos.js, sobre el relieve real.
 // Huellas de OpenStreetMap; formas aproximadas a partir de fotos de Wikimedia Commons (ninguna imagen
 // va en el juego). Catastro da la planta y número de pisos de las alas de Capitanía. Son aproximados
 // la trasera y el ala este del Gobierno Militar, los interiores de las baterías, el emplazamiento
-// Fajardo nº 3 y el perfil del monte de la Atalaya.
+// Fajardo nº 3.
 import * as THREE from '../vendor/three.module.js';
 import { mesher, quad, frame, edgesOf, inset, ringDistance, wall, box, slab, arch, opening, cap, lathe, noise, textures } from './landmarks-kit.js';
 import { pointInRing } from './world.js';
@@ -18,6 +18,7 @@ export const OUTER_IDS = {
   muralla: 'w223129528', // barrier=wall sin nombre pegada a la nº 2: city.js la alzaba como un bloque de pisos
   cuartel: 'r955151',
   leandro: 'w223133917',
+  ruina: 'w223133384', // ruina junto a la Podadera: city.js la alzaba como un bloque de 10 m
 };
 
 // Ninguna calzada pisa estas huellas, así que pueden ser macizas. En las demás no se marca nada: una
@@ -28,6 +29,26 @@ const SOLID = ['fulgencio', 'fajardo1', 'cuartel', 'leandro'];
 // para dejar libre la carretera que pasa pegada.
 export const FAJARDO3 = [-345.5, 1681.2];
 
+// Los dos torreones semicirculares de las cabeceras del cuartel (w61494083 al este y w61494401 al oeste en OSM);
+// cada uno va de una esquina de la fachada corta a la otra.
+export const CUARTEL_TOWERS = [
+  [[-433.1, 1728.2], [-429.2, 1726.8], [-425, 1727.2], [-421.6, 1728.7], [-418.7, 1731.2], [-417.8, 1735.9], [-417.6, 1740.3], [-420.1, 1743.4], [-423.2, 1746.3], [-427.5, 1747.7], [-430.6, 1747.1], [-433.5, 1745.7], [-437, 1742.5], [-428.3, 1738.2]],
+  [[-461.1, 1702.1], [-464.2, 1698.6], [-467.7, 1696.1], [-472.8, 1695.9], [-476.7, 1697.8], [-480.2, 1701.3], [-481.4, 1705.2], [-481.6, 1710.2], [-478.8, 1713.7], [-475.3, 1716.7], [-471.4, 1717.3], [-466.2, 1716.2], [-470.7, 1707.1]],
+];
+
+// Los pozos de cañón de la batería nº 2: los lóbulos redondos de su traza (w223129526), centro y radio.
+export const FAJARDO2_PITS = [[[-425.4, 1784.3], 3.6], [[-439.6, 1799], 3.2], [[-451.2, 1817], 3.6], [[-474, 1814], 3.8], [[-505.3, 1804], 3.8]];
+
+// Batería de la Punta de la Podadera (w223133388, en ruinas), su muro (w223133387), el cuerpo de guardia
+// (w223133385) y la ruina vecina (w223133384). Sin foto de detalle: parapetos rotos de altura irregular.
+export const PODADERA = {
+  battery: [[-369.1, 1981.9], [-398.9, 1986.6], [-409.8, 1999.3], [-418.8, 2011.6], [-425.2, 2014.8], [-418.6, 2034.1], [-389.7, 2037.4], [-358, 2030.1], [-343.3, 2014.9], [-350.2, 2008.7], [-359, 1997.5]],
+  wall: [[-354.7, 1974.7], [-361.8, 1979.4], [-361.1, 1991.3], [-347.8, 2008], [-343.6, 2008.1], [-340, 2012]],
+  guard: [[-394.4, 2013.9], [-382.6, 2017.2], [-382.4, 2011.3], [-384.3, 2006.2], [-389, 2001.9], [-396.8, 1999.3], [-399.9, 2004.8]],
+  ruin: [[-402.1, 1956.2], [-398.7, 1966.8], [-386, 1962.8], [-389.4, 1952.2]],
+  pits: [[[-405, 2018], 3.4], [[-385, 2026], 3.4], [[-362, 2018], 3.4]],
+};
+
 // Contornos levantados donde la huella la muerde una calle (como CIM_OUTLINE en civic.js). El primer
 // lado del de Capitanía es la fachada principal; el último del Gobierno Militar, la de la plaza.
 export const RETRACTED = {
@@ -37,8 +58,6 @@ export const RETRACTED = {
   ala: [[-3, 156], [-0.1, 156], [0, 156.7], [9.1, 157], [9.1, 159.4], [13.8, 157], [20.6, 171], [14.9, 173.6], [9.1, 162.3], [-0.3, 162.3]],
 };
 
-// Posiciones verdaderas (Wikidata Q23987623 y Q5757565), con la proyección del mapa.
-export const SILHOUETTES = { atalaya: [-2095, -285], sanJulian: [1683, 2039] };
 
 const indexOf = (world, id) => world.data.buildings.findIndex((b) => b.id === id);
 const buildingOf = (world, key) => world.data.buildings[indexOf(world, OUTER_IDS[key])];
@@ -417,8 +436,10 @@ function fajardo2Pieces(world, ring) {
   }).filter(({ a, b }) => along(a, b, 0.5).every((p) => !roadNear(world, p, 1.2) && (pointInRing(...p, ring) || ringDistance(...p, ring) < 0.1)));
 }
 
-function fajardo2(world, { rubble }, ring) {
+function fajardo2(world, { rubble }, ring, pits = []) {
+  const inPit = (p) => pits.some(([c, r]) => dist(p, c) < r + 0.4);
   for (const [i, { a, b }] of fajardo2Pieces(world, ring).entries()) {
+    if (inPit(mix(a, b, 0.5))) continue;
     const length = dist(a, b);
     if (length < 0.05) continue;
     const u = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
@@ -462,12 +483,76 @@ function cuartel(world, { ashlar, plain }, { p: ring, holes = [] }) {
   };
   faces(ring, false);
   for (const hole of holes) faces(hole, true);
+  // Torreones semicirculares de las cabeceras, a la altura del cuartel, con aspilleras y azotea.
+  for (const trace of CUARTEL_TOWERS) {
+    const tower = clearOfRoads(world, trace);
+    const face = tower.length - 1;
+    edgesOf(tower).forEach((e, i) => {
+      if (i === face) return;
+      wall(ashlar, e.f, 0, e.len, base, top, stone);
+      for (const sill of [top - 2.6, top - 6]) {
+        const p = e.f.at(e.len / 2, 0, 0.5);
+        if (e.len > 2.6 && sill > world.heightAt(p[0], p[2]) + 0.5) opening(plain, e.f, e.len / 2 - 0.35, e.len / 2 + 0.35, sill, sill + 1.3, 0.05, HOLE, true);
+      }
+      box(plain, e.f, 0, e.len, top, top + 0.7, -0.45, 0, '#c8b48f');
+      for (const p of along(e.a, e.b, 1.5)) world.addObstacle(...p, 0.9);
+    });
+    cap(plain, tower, top, '#a8977a');
+  }
   for (const e of edgesOf(ring)) box(plain, e.f, 0, e.len, top, top + 0.7, -0.45, 0, '#c8b48f');
   const flat = (r) => r.map(([x, z]) => new THREE.Vector2(x, z));
   const all = [...ring, ...holes.flat()];
   for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(flat(ring), holes.map(flat))) plain.tri(at(all[i], top), at(all[j], top), at(all[k], top), '#a8977a');
   const [x, z] = inset(ring, 3)[0];
   lathe(ashlar, x, z, [[1.5, top], [1.5, top + 3], [1.75, top + 3.2], [0.9, top + 4.2], [0.01, top + 4.5]], 8, '#c6b08a');
+}
+
+// Encoge el semicírculo hacia su fachada hasta que deja libre la calzada que lo roza (la del este).
+function clearOfRoads(world, ring) {
+  const [a, b] = [ring[0], ring[ring.length - 1]];
+  const centre = mix(a, b, 0.5);
+  for (let k = 1; k >= 0.5; k -= 0.02) {
+    const r = ring.map((p) => mix(centre, p, k));
+    if (edgesOf(r).every((e) => along(e.a, e.b, 0.5).every((p) => !roadNear(world, p, 1.4)))) return r;
+  }
+  return ring.map((p) => mix(centre, p, 0.5));
+}
+
+// Pozo de cañón que además frena al coche.
+function pit(world, m, p, r) {
+  gunPit(world, m, p, r);
+  world.addObstacle(...p, r);
+}
+
+// Muro roto: tramos de altura irregular sobre el terreno y algún hueco.
+function ruinedWall(world, { rubble }, line, high, thick, seed) {
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    const length = dist(a, b);
+    const u = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    const f = frame(a, u, [-u[1], u[0]]);
+    const n = Math.max(1, Math.ceil(length / 2.2));
+    for (let k = 0; k < n; k++) {
+      const r = noise(seed + i * 13 + k, 7);
+      if (r < 0.12) continue;
+      const [s0, s1] = [(length * k) / n, (length * (k + 1)) / n];
+      const middle = mix(a, b, (s0 + s1) / 2 / length);
+      if (roadNear(world, middle, thick / 2 + 1)) continue;
+      world.addObstacle(...middle, Math.max(0.8, (s1 - s0) / 2));
+      const ground = [mix(a, b, s0 / length), mix(a, b, s1 / length)].map((p) => world.heightAt(...p));
+      box(rubble, f, s0, s1, Math.min(...ground) - 1, Math.max(...ground) + high * (0.45 + r * 0.75), -thick / 2, thick / 2, pick(MASONRY, seed + k, i));
+    }
+  }
+}
+
+function podadera(world, m) {
+  const P = PODADERA;
+  const close = (r) => [...r, r[0]];
+  ruinedWall(world, m, close(P.battery), 1.4, 1.1, 3);
+  ruinedWall(world, m, P.wall, 1.8, 0.7, 11);
+  ruinedWall(world, m, close(P.guard), 2.8, 0.6, 19);
+  ruinedWall(world, m, close(P.ruin), 2.4, 0.6, 29);
+  for (const [p, r] of P.pits) if (!roadNear(world, p, r + 0.5)) pit(world, m, p, r);
 }
 
 // San Leandro: casamatas enlucidas con la cubierta de tierra, puertas en arco (varias tapiadas) y la
@@ -510,181 +595,6 @@ function leandro(world, { rubble, plain }, ring) {
 // sombreador acerca cada vértice a lo largo de su visual cuando queda más allá del plano lejano de la
 // cámara: en pantalla no se mueve nada y no hace falta ampliar camera.far.
 
-const SKY = '#a9d3ee'; // Color de reserva para vistas sin ciclo de luz.
-
-const VERTEX = `
-uniform float cerca;
-uniform float lejos;
-varying vec3 vTone;
-varying float vHaze;
-void main() {
-  vec4 p = modelMatrix * vec4(position, 1.0);
-  vec3 ray = p.xyz - cameraPosition;
-  float d = length(ray);
-  vHaze = 0.7 * smoothstep(350.0, 3500.0, d);
-  vTone = color;
-  if (d > cerca) p.xyz = cameraPosition + ray * ((cerca + (lejos - cerca) * (d - cerca) / (d - cerca + 1500.0)) / d);
-  gl_Position = projectionMatrix * viewMatrix * p;
-}`;
-
-const FRAGMENT = `
-uniform vec3 sky;
-uniform float day;
-varying vec3 vTone;
-varying float vHaze;
-void main() {
-  vec3 light = mix(vec3(0.23, 0.32, 0.50), vec3(1.0), day);
-  gl_FragColor = vec4(mix(vTone * light, sky, vHaze), 1.0);
-  #include <colorspace_fragment>
-}`;
-
-// DEM del proyecto (raw/dem.asc) al este del borde del mapa, que llega hasta x = 1675.
-const DEM_X = [1610, 1645, 1675];
-const DEM_Z = [1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800, 1850, 1900, 1950, 2000, 2050];
-const DEM = [[91, 97, 103], [104, 107, 113], [122, 125, 122], [140, 137, 135], [132, 141, 142], [137, 147, 157], [142, 155, 168], [168, 172, 180], [183, 197, 204], [204, 221, 234], [230, 251, 268], [262, 276, 287], [279, 284, 288]];
-
-const lerp = (a, b, t) => a + (b - a) * t;
-function interpolate(stops, v) {
-  if (v <= stops[0]) return [0, 0, 0];
-  for (let i = 1; i < stops.length; i++) if (v <= stops[i]) return [i - 1, i, (v - stops[i - 1]) / (stops[i] - stops[i - 1])];
-  return [stops.length - 1, stops.length - 1, 0];
-}
-
-// Relieve del monte de San Julián a levante del mapa: casa con el terreno en el borde.
-export function sanJulianHeight(world, x, z) {
-  const { maxX, maxZ } = world.data.bounds;
-  const edge = world.heightAt(maxX, Math.min(z, maxZ));
-  const [i0, i1, tz] = interpolate(DEM_Z, z);
-  const row = DEM_X.map((_, k) => lerp(DEM[i0][k], DEM[i1][k], tz));
-  const xs = [maxX, ...DEM_X];
-  const ys = [edge, ...(z < DEM_Z[0] ? DEM_X.map((px) => Math.max(-3, edge - (px - maxX) * 0.45)) : row)];
-  const [a, b, t] = interpolate(xs, x);
-  let y = lerp(ys[a], ys[b], t);
-  // Más allá del DEM: la cumbre aguanta hasta el castillo y cae hacia el mar.
-  if (x > 1725) y -= (x - 1725) * 0.95;
-  // En el propio borde manda el terreno del mapa; pasada su esquina sureste, todo baja al agua.
-  const k = Math.min(1, (x - maxX) / 22);
-  y -= (Math.max(0, z - 2075) * k + Math.max(0, z - maxZ) * (1 - k)) * 1.1;
-  return Math.max(-3, y);
-}
-
-function sanJulianHill(world, m) {
-  const { maxX } = world.data.bounds;
-  const xs = [maxX + 0.3, 1610, 1645, 1683, 1725, 1770, 1830, 1900, 1980, 2060];
-  const zs = [];
-  for (let z = 1200; z <= 2400; z += 10) zs.push(z);
-  const point = (x, z) => [x, sanJulianHeight(world, x, z), z];
-  for (let i = 1; i < xs.length; i++) {
-    for (let k = 1; k < zs.length; k++) {
-      const [a, b, c, d] = [point(xs[i - 1], zs[k - 1]), point(xs[i], zs[k - 1]), point(xs[i], zs[k]), point(xs[i - 1], zs[k])];
-      if (Math.max(a[1], b[1], c[1], d[1]) < 0) continue;
-      quad(m, a, b, c, d, pick(['#9a8e63', '#9a8e63', '#8a8559', '#a49370'], Math.floor(i * 1.7), Math.floor(k / 3)));
-    }
-  }
-  // El corte del borde, para que desde lejos (con el mapa tapado por la niebla) no se vea hueco.
-  for (let k = 1; k < zs.length; k++) {
-    const [a, b] = [point(xs[0], zs[k - 1]), point(xs[0], zs[k])];
-    quad(m, [a[0], -3, a[2]], [b[0], -3, b[2]], b, a, '#928862');
-  }
-}
-
-// Fuerte de San Julián: recinto bajo y alargado, la torre Martello redonda y las antenas.
-function sanJulianFort(m) {
-  const ring = [[1650, 2018], [1692, 2008], [1722, 2026], [1716, 2056], [1672, 2062], [1648, 2044]];
-  const top = 295;
-  for (const e of edgesOf(ring)) {
-    wall(m, e.f, 0, e.len, 262, top, '#c0ac86');
-    box(m, e.f, 0, e.len, top, top + 0.9, -1.6, 0.4, '#d2c19c');
-    for (let s = 4; s < e.len - 3; s += 6) wall(m, e.f, s, s + 2, top - 4.5, top - 2, '#4a4034', 0.2);
-  }
-  cap(m, ring, top - 0.2, '#a9987a');
-  const [x, z] = SILHOUETTES.sanJulian;
-  lathe(m, x, z, [[13, top - 3], [12, top + 9], [13, top + 9.6], [13, top + 11], [0.01, top + 11]], 16, '#b7a581');
-  for (const [dx, high] of [[-4, 22], [4, 28]]) {
-    box(m, frame([x + dx, z], [1, 0], [0, 1]), -0.5, 0.5, top + 11, top + 11 + high, -0.5, 0.5, '#6b6a66');
-  }
-}
-
-// Monte de la Atalaya: cono abrupto con el fuerte de baluartes en la cima.
-function atalaya(m) {
-  const [cx, cz] = SILHOUETTES.atalaya;
-  const profile = [[620, -3], [470, 26], [340, 66], [230, 122], [135, 186], [66, 226], [0.01, 230]];
-  const sides = 26;
-  const point = (j, k) => {
-    const a = ((k % sides) / sides) * Math.PI * 2;
-    const [r, y] = profile[j];
-    const wobble = j < 5 ? 0.9 + noise(j, k % sides) * 0.2 : 1;
-    return [cx + Math.cos(a) * r * wobble, y + (j && j < 5 ? (noise(k % sides, j) - 0.5) * 12 : 0), cz + Math.sin(a) * r * wobble];
-  };
-  for (let j = 1; j < profile.length; j++) {
-    for (let k = 0; k < sides; k++) quad(m, point(j - 1, k), point(j - 1, k + 1), point(j, k + 1), point(j, k), pick(['#938a62', '#857e55', '#a08f6a', '#8c8a60'], j, k));
-  }
-  // Cuadrado con un baluarte en punta en cada esquina.
-  const star = [];
-  for (let q = 0; q < 4; q++) {
-    for (const [r, deg] of [[40, -22], [58, -9], [66, 0], [58, 9], [40, 22]]) {
-      const a = ((q * 90 + 30 + deg) * Math.PI) / 180;
-      star.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
-    }
-  }
-  const top = 243;
-  const lip = inset(star, 2.5);
-  star.forEach((a, i) => {
-    const j = (i + 1) % star.length;
-    quad(m, at(a, 214), at(star[j], 214), at(lip[j], top), at(lip[i], top), '#bfa57a');
-    quad(m, at(lip[i], top), at(lip[j], top), at(lip[j], top + 3), at(lip[i], top + 3), '#cdb78f');
-  });
-  cap(m, lip, top + 1, '#a69574');
-  box(m, frame([cx, cz], [1, 0], [0, 1]), -0.6, 0.6, top, top + 30, -0.6, 0.6, '#66645f');
-}
-
-// Luz horneada: la misma del sol y del cielo de main.js, porque estas siluetas no usan luces.
-// El corte del borde (x = seam) se alumbra como una ladera, para que no se vea como un paredón.
-function bakeLight(geometry, seam) {
-  const p = geometry.attributes.position.array;
-  const normal = geometry.attributes.normal.array;
-  const color = geometry.attributes.color.array;
-  const sun = new THREE.Vector3(200, 400, 260).normalize();
-  const [warm, sky, earth] = ['#fff2d6', '#eaf6ff', '#8a7a5c'].map((c) => new THREE.Color(c));
-  for (let i = 0; i < p.length; i += 9) {
-    const n = new THREE.Vector3(normal[i], normal[i + 1], normal[i + 2]);
-    // Hacia fuera de su monte, sea cual sea el orden de los vértices.
-    const [cx, cz] = p[i] < 0 ? SILHOUETTES.atalaya : SILHOUETTES.sanJulian;
-    const out = new THREE.Vector3((p[i] + p[i + 3] + p[i + 6]) / 3 - cx, (p[i + 1] + p[i + 4] + p[i + 7]) / 3 + 40, (p[i + 2] + p[i + 5] + p[i + 8]) / 3 - cz);
-    if (n.dot(out) < 0) n.negate();
-    if ([0, 3, 6].every((v) => Math.abs(p[i + v] - seam) < 0.01)) n.set(-0.4, 0.9, 0);
-    const direct = Math.max(0, n.dot(sun));
-    const up = n.y * 0.5 + 0.5;
-    const light = ['r', 'g', 'b'].map((c) => (1.7 * direct * warm[c] + 1.7 * lerp(earth[c], sky[c], up)) / Math.PI);
-    for (let v = 0; v < 9; v += 3) for (let k = 0; k < 3; k++) color[i + v + k] *= light[k];
-  }
-}
-
-function silhouettes(world) {
-  const m = mesher(1);
-  atalaya(m);
-  sanJulianHill(world, m);
-  sanJulianFort(m);
-  const geometry = m.geometry();
-  bakeLight(geometry, world.data.bounds.maxX + 0.3);
-  const material = new THREE.ShaderMaterial({
-    uniforms: { sky: { value: new THREE.Color(SKY) }, day: { value: 1 }, cerca: { value: 1400 }, lejos: { value: 1595 } },
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
-    vertexColors: true,
-    side: THREE.DoubleSide,
-    fog: false,
-  });
-  const mesh = Object.assign(new THREE.Mesh(geometry, material), { name: 'siluetas', frustumCulled: false });
-  mesh.onBeforeRender = (renderer, scene, camera) => {
-    material.uniforms.sky.value.set(scene?.fog?.color ?? SKY);
-    material.uniforms.day.value = scene?.userData?.daylight?.day ?? 1;
-    material.uniforms.lejos.value = camera.far * 0.997;
-    material.uniforms.cerca.value = Math.min(1400, camera.far * 0.875);
-  };
-  return mesh;
-}
-
 export function buildOuter(world) {
   const maps = textures();
   const m = { plain: mesher(1), ashlar: mesher(1.8), rubble: mesher(3) };
@@ -697,8 +607,10 @@ export function buildOuter(world) {
   if (rings.fajardo1) fajardo1(world, m, rings.fajardo1);
   for (const key of ['fajardo2', 'muralla']) {
     const trace = buildingOf(world, key);
-    if (trace) fajardo2(world, m, trace.p);
+    if (trace) fajardo2(world, m, trace.p, key === 'fajardo2' ? FAJARDO2_PITS : []);
   }
+  if (buildingOf(world, 'fajardo2')) for (const [p, r] of FAJARDO2_PITS) if (!roadNear(world, p, r + 0.5)) pit(world, m, p, r);
+  if (buildingOf(world, 'ruina')) podadera(world, m);
   fajardo3(world, m);
   if (rings.cuartel) cuartel(world, m, buildingOf(world, 'cuartel'));
   if (rings.leandro) leandro(world, m, rings.leandro);
@@ -707,6 +619,5 @@ export function buildOuter(world) {
     const material = new THREE.MeshLambertMaterial({ vertexColors: true, map: maps[key] ?? null, side: THREE.DoubleSide });
     group.add(Object.assign(new THREE.Mesh(out.geometry(), material), { name: key }));
   }
-  group.add(silhouettes(world));
   return group;
 }

@@ -10,15 +10,14 @@ import { fortBuildings } from '../src/forts.js';
 import { civicBuildings } from '../src/civic.js';
 import { ancientBuildings } from '../src/ancient.js';
 import { arsenalBuildings } from '../src/arsenal-plan.js';
-import { OUTER_IDS, FAJARDO3, SILHOUETTES, outerRings, outerBuildings, solidOuter, buildOuter, sanJulianHeight } from '../src/outer.js';
+import { OUTER_IDS, FAJARDO3, outerRings, outerBuildings, solidOuter, buildOuter } from '../src/outer.js';
 
 const load = () => JSON.parse(readFileSync(new URL('../data/cartagena.json', import.meta.url), 'utf8'));
 
 const world = createWorld(load());
 solidOuter(world);
 const group = buildOuter(world);
-const solid = group.children.filter((mesh) => mesh.name !== 'siluetas');
-const far = group.children.find((mesh) => mesh.name === 'siluetas');
+const solid = group.children;
 
 // Dónde está cada sitio y hasta qué distancia puede llegar su geometría.
 const SITES = {
@@ -29,8 +28,9 @@ const SITES = {
   fajardo2: [-465, 1798, 50],
   muralla: [-473, 1775, 64],
   fajardo3: [...FAJARDO3, 8],
-  cuartel: [-450, 1722, 34],
+  cuartel: [-450, 1722, 40],
   leandro: [860, 1365, 56],
+  podadera: [-383, 1995, 56],
 };
 const siteOf = (x, z) => Object.keys(SITES).find((k) => Math.hypot(x - SITES[k][0], z - SITES[k][1]) <= SITES[k][2]);
 
@@ -175,26 +175,15 @@ test('las baterías frenan', () => {
   assert.equal(world.blockedAt(...FAJARDO3), 'objeto');
 });
 
-test('las siluetas quedan fuera del mapa, sin niebla y en su rumbo', () => {
-  const { minX, maxX } = world.data.bounds;
-  assert.equal(far.material.fog, false);
-  assert.equal(far.frustumCulled, false);
-  const points = verticesOf(far);
-  for (const [x] of points) assert.ok(x < minX - 100 || x > maxX, `dentro del mapa: ${x}`);
-  for (const [name, [cx, cz], low, high] of [['atalaya', SILHOUETTES.atalaya, 240, 285], ['sanJulian', SILHOUETTES.sanJulian, 300, 340]]) {
-    const near = points.filter(([x, , z]) => Math.hypot(x - cx, z - cz) < 90);
-    const top = Math.max(...near.map((p) => p[1]));
-    assert.ok(top > low && top < high, `${name}: ${top.toFixed(0)}`);
-  }
-});
 
-test('el monte de San Julián casa con el terreno en el borde del mapa', () => {
-  const { maxX, maxZ } = world.data.bounds;
-  for (let z = 1200; z <= maxZ; z += 5) assert.ok(Math.abs(sanJulianHeight(world, maxX, z) - Math.max(-3, world.heightAt(maxX, z))) < 0.01, `z ${z}`);
-});
-
-test('el sombreador acerca las siluetas sin cambiar el plano lejano', () => {
-  far.onBeforeRender(null, null, { far: 1600 });
-  const { cerca, lejos } = far.material.uniforms;
-  assert.ok(cerca.value === 1400 && lejos.value > cerca.value && lejos.value < 1600);
+test('la Atalaya se dibuja sobre el monte real y su cuartel no lo levanta city.js', async () => {
+  const { buildCastillos, castleBuildings, ATALAYA } = await import('../src/castillos.js');
+  const castles = buildCastillos(world);
+  assert.equal(castles.children.length, 1);
+  const p = castles.children[0].geometry.attributes.position.array;
+  let top = -Infinity;
+  for (let i = 0; i < p.length; i += 3) if (Math.hypot(p[i] - ATALAYA.centre[0], p[i + 2] - ATALAYA.centre[1]) < 90) top = Math.max(top, p[i + 1]);
+  assert.ok(top > 249 && top < 260, `cumbre ${top}`);
+  assert.ok(Math.abs(world.heightAt(...ATALAYA.centre) - ATALAYA.terrace) < 4);
+  assert.ok([...castleBuildings(world)].some((i) => world.data.buildings[i].id === 'w167316150'));
 });
