@@ -49,6 +49,67 @@ const plazaLevel = (z) => THREE.MathUtils.lerp(4.15, 4.95, THREE.MathUtils.clamp
 const inRound = (x, z) => x > -214 && x < -182 && z > -525 && z < -489 && pointInRing(x, z, JUAN_ROUND);
 
 // Ajusta las muestras del relieve antes de crear el mundo (el MDT se pinta con ellas).
+// ---------- rambla de Benipila ----------
+// El MDT05 da el cauce encauzado con fondo plano (el láser no ve el lecho: 3-4 m justos) y, con celdas de 5 m,
+// convierte los taludes en rampas de 10-15 m. Comparado con Street View desde el Puente del Cartagonova, el
+// cauce real es más hondo y de taludes más empinados: dentro de su polígono de OSM el fondo baja hasta
+// RAMBLA.extra y los taludes caen a 45° desde el borde. Las calzadas con perfil propio (no los puentes, que
+// pasan por encima) conservan el terreno que pisan. Profundidad aproximada.
+export const RAMBLA = { extra: 2.5, slope: 1, floor: 0.6, keep: 4 };
+
+export function ramblaRing(map) {
+  return map.areas.find((a) => a.k === 'water' && a.p.length > 100 && (() => {
+    const zs = a.p.map((p) => p[1]);
+    return Math.max(...zs) - Math.min(...zs) > 1500;
+  })())?.p;
+}
+
+function deepenRambla(map) {
+  const ring = ramblaRing(map);
+  if (!ring) return;
+  const { x0, z0, step, nx, nz, h } = map.terrain;
+  const original = h.slice();
+  const ground = (x, z) => {
+    const gx = Math.max(0, Math.min(nx - 1.001, (x - x0) / step)), gz = Math.max(0, Math.min(nz - 1.001, (z - z0) / step));
+    const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+    const v = (i, j) => original[(iz + j) * nx + ix + i];
+    return ((v(0, 0) * (1 - fx) + v(1, 0) * fx) * (1 - fz) + (v(0, 1) * (1 - fx) + v(1, 1) * fx) * fz) / 10;
+  };
+  const edge = (x, z) => {
+    let best = null;
+    for (let i = 0; i < ring.length; i++) {
+      const [a, b] = [ring[i], ring[(i + 1) % ring.length]];
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+      const p = [a[0] + dx * t, a[1] + dz * t];
+      const d = Math.hypot(x - p[0], z - p[1]);
+      if (!best || d < best.d) best = { d, p };
+    }
+    return best;
+  };
+  // Calzadas que no son puentes y llevan perfil, o se conducen: el terreno bajo ellas no se toca.
+  const kept = map.roads.filter((r) => !r.b && (r.e || /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|service)/.test(r.k ?? '')));
+  const nearKept = (x, z) => kept.some((r) => r.p.some((q, i) => {
+    if (!i) return false;
+    const a = r.p[i - 1], dx = q[0] - a[0], dz = q[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < (r.w ?? 6) / 2 + RAMBLA.keep;
+  }));
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  for (let iz = Math.max(0, Math.floor((Math.min(...zs) - z0) / step)); iz <= Math.min(nz - 1, Math.ceil((Math.max(...zs) - z0) / step)); iz++) {
+    for (let ix = Math.max(0, Math.floor((Math.min(...xs) - x0) / step)); ix <= Math.min(nx - 1, Math.ceil((Math.max(...xs) - x0) / step)); ix++) {
+      const x = x0 + ix * step, z = z0 + iz * step;
+      if (!pointInRing(x, z, ring) || nearKept(x, z)) continue;
+      const k = iz * nx + ix;
+      const here = original[k] / 10;
+      const { d, p } = edge(x, z);
+      const bank = ground(...p) - d * RAMBLA.slope;
+      const y = Math.min(here, Math.max(here - RAMBLA.extra, bank, RAMBLA.floor));
+      h[k] = Math.round(y * 10);
+    }
+  }
+}
+
 export function prepareTerrainFixes(map, extras) {
   const { x0, z0, step, nx, nz, h } = map.terrain;
   for (let iz = 0; iz < nz; iz++) {
@@ -60,19 +121,21 @@ export function prepareTerrainFixes(map, extras) {
       const k = iz * nx + ix;
       const [s, t] = navalLocal(x, z);
       if (inNavalStrip(s, t)) {
-        if (t >= NAVAL.back && t < NAVAL.edge) h[k] = Math.max(h[k], NAVAL.top - 0.05);
-        else if (t >= NAVAL.edge && t < NAVAL.edge + 9) h[k] = Math.min(h[k], -6);
+        // La rejilla guarda decímetros.
+        if (t >= NAVAL.back && t < NAVAL.edge) h[k] = Math.max(h[k], Math.round((NAVAL.top - 0.05) * 10));
+        else if (t >= NAVAL.edge && t < NAVAL.edge + 9) h[k] = Math.min(h[k], -60);
       }
       // El recinto redondo y una franja de 3 m: a la cota de la plaza.
       if (x > -217 && x < -179 && z > -528 && z < -486) {
         let near = inRound(x, z);
         for (const [dx, dz] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) near ||= inRound(x + dx, z + dz);
-        if (near) h[k] = Math.max(h[k], plazaLevel(z));
+        if (near) h[k] = Math.max(h[k], Math.round(plazaLevel(z) * 10));
       }
     }
   }
   // Y deja de ser una fuente de OSM (monuments.js la dibujaba como una pileta que lo llenaba entero).
   if (extras?.fountains) extras.fountains = extras.fountains.filter(({ p }) => !(p.length > 20 && p.every(([x, z]) => inRound(x, z) || Math.hypot(x + 198, z + 507) < 20)));
+  deepenRambla(map);
   // El recinto deja de ser «agua» para el minimapa y el resto del juego.
   for (const area of map.areas) {
     if (area.k === 'water' && area.p.length === 36 && Math.hypot(area.p[0][0] + 184, area.p[0][1] + 516) < 2) area.k = 'plaza';
