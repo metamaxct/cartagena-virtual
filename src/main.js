@@ -62,6 +62,7 @@ import { buildEscombreras } from './escombreras.js';
 import { buildCastillos, castleBuildings, castlesGround } from './castillos.js';
 import { prepareEscombrerasTunnels } from './tunel-escombreras.js';
 import { buildMalls, mallBuildings } from './centros-comerciales.js';
+import { buildCuatroCaminos } from './cuatro-caminos.js';
 import { buildMonteSacro, monteSacroBuildings, monteSacroGround, prepareMonteSacro } from './monte-sacro.js';
 import { buildTerrainFixes, fixesGround, navalManagesTrees, navalPalms, prepareTerrainFixes } from './ajustes-terreno.js';
 import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './plazas-nuevas.js';
@@ -345,7 +346,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildCuatroCaminos(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),
