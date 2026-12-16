@@ -100,6 +100,8 @@ function wall(m, world, line, { top, rise, thick, tones, closed = false, block =
     const ground = (s) => { const p = f.at(s, 0, 0); return world.heightAt(p[0], p[2]); };
     for (let k = 0; k < n; k++) {
       const s0 = (len * k) / n, s1 = (len * (k + 1)) / n;
+      // Donde llega una calzada (la pista de San Julián a su puerta), el muro se abre.
+      if (nearRoad(world, f, [s0, (s0 + s1) / 2, s1], thick / 2 + 0.8)) continue;
       const g0 = ground(s0), g1 = ground(s1);
       // Pie por debajo del suelo y coronación que sigue la ladera (o una cota fija en las escarpas).
       const [b0, b1] = [g0 - 1.2, g1 - 1.2];
@@ -118,11 +120,22 @@ function wall(m, world, line, { top, rise, thick, tones, closed = false, block =
   }
 }
 
+// Si alguno de los puntos del tramo queda a menos de `gap` del borde de una calzada (la pista de San
+// Julián llega a su puerta del este), el muro se abre ahí.
+function nearRoad(world, f, stations, gap) {
+  return stations.some((s) => {
+    const [x, , z] = f.at(s, 0, 0);
+    const road = world.nearestRoad?.(x, z, 1);
+    return road && road.d < (road.road.w ?? 6) / 2 + gap;
+  });
+}
+
 // Parapeto con troneras sobre la escarpa de un recinto cerrado.
-function parapet(m, ring, y, tones, every = 7) {
+function parapet(m, world, ring, y, tones, every = 7) {
   for (const e of edgesOf(ring)) {
     for (let s = 0; s < e.len; s += every) {
       const s1 = Math.min(e.len, s + every);
+      if (nearRoad(world, e.f, [s, (s + s1) / 2, s1], 1.2)) continue;
       const gap = Math.min(1.1, (s1 - s) * 0.18);
       box(m, e.f, s, s1 - gap, y, y + 1.3, -0.1, 0.9, tones[(Math.floor(s) + 1) % tones.length]);
       box(m, e.f, s1 - gap, s1, y, y + 0.45, -0.1, 0.9, tones[0]);
@@ -148,7 +161,7 @@ function atalaya(world, m) {
   const tones = STONE.atalaya;
   // Escarpa hasta la explanada y parapeto con troneras; el terraplén cubre el monte dentro del recinto.
   wall(m, world, A.enceinte, { top: A.terrace, thick: 2.2, tones, closed: true, block: true });
-  parapet(m, A.enceinte, A.terrace, tones);
+  parapet(m, world, A.enceinte, A.terrace, tones);
   cap(m, A.enceinte, A.terrace - 0.05, '#a89a7a');
   for (const line of A.covered) wall(m, world, line, { rise: 1.8, thick: 1, tones });
   for (const line of A.low) wall(m, world, line, { rise: 2.2, thick: 0.8, tones });
@@ -164,7 +177,7 @@ function sanJulian(world, m) {
   const S = SAN_JULIAN;
   const tones = STONE.sanJulian;
   wall(m, world, S.enceinte, { top: S.terrace, thick: 2.4, tones, closed: true, block: true });
-  parapet(m, S.enceinte, S.terrace, tones);
+  parapet(m, world, S.enceinte, S.terrace, tones);
   cap(m, S.enceinte, S.terrace - 0.05, '#aa9c7c');
   for (const line of S.outer) wall(m, world, line, { rise: 3, thick: 1.4, tones, block: true });
   for (const line of S.retaining) wall(m, world, line, { rise: 1.4, thick: 0.8, tones });

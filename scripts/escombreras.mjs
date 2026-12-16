@@ -248,6 +248,24 @@ for (let pass = 0; pass < 2; pass++) {
   }
 }
 
+// Costura con el relieve fino del centro (5 m, hasta x 1589,8): la columna lejana que cae justo en su borde
+// toma la altura de la rejilla fina, para que no quede un escalón de varios metros en la ladera de San Julián.
+{
+  const map = JSON.parse(await readFile(path.join(ROOT, 'data', 'cartagena.json'), 'utf8'));
+  const { createWorld } = await import('../src/world.js');
+  const world = createWorld(map);
+  const [, fx1, fz0, fz1] = far.fine;
+  let stitched = 0;
+  for (const c of relief) {
+    const x = far.x0 + c[0] * FAR_STEP, z = far.z0 + c[1] * FAR_STEP;
+    if (Math.abs(x - fx1) > 0.05 || z < fz0 || z > fz1) continue;
+    const y = world.heightAt(fx1 - 0.01, z);
+    c[2] = y < SEA_BELOW ? SEA : Math.max(MIN_LAND, Math.round(y * 10));
+    stitched++;
+  }
+  console.log(`costura con el centro: ${stitched} celdas`);
+}
+
 function rows(list) {
   const out = [];
   for (const [ix, iz, v] of [...list].sort((a, b) => a[1] - b[1] || a[0] - b[0])) {

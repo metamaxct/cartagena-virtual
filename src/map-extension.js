@@ -17,6 +17,8 @@ export function extendMap(map, extension) {
     grid.nz = rows;
   }
   for (const [x, z, y] of relief) grid.h[z * grid.nx + x] = y;
+  map.bounds.minX = Math.min(map.bounds.minX, ...limits.map((limit) => limit[0]));
+  map.bounds.maxX = Math.max(map.bounds.maxX, ...limits.map((limit) => limit[1]));
   map.bounds.minZ = Math.min(map.bounds.minZ, ...limits.map((limit) => limit[2]));
   map.bounds.maxZ = Math.max(map.bounds.maxZ, ...limits.map((limit) => limit[3]));
   return map;
