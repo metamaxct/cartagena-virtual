@@ -1,6 +1,7 @@
 // Señales de orientación de la A-30 y de los accesos a Cartagena (CT-32, CT-33, CT-34): pórticos antes
-// de cada salida y banderola de «Salida» en la divergencia. Números de salida (junction:ref) y destinos
-// (destination, destination:ref) son los de OpenStreetMap; el estilo es el de las autovías españolas
+// de cada salida. Números de salida (junction:ref) y destinos de las salidas (destination, destination:ref) son
+// los de OpenStreetMap; lo que sigue de frente sale del destino de la calzada en OSM cuando lo tiene y, si no,
+// del sentido de la autovía (Cartagena hacia el sur; Murcia y Alicante hacia el norte). El estilo es el de las autovías españolas
 // (fondo azul, letra blanca). Las cajas de carretera: azul las autovías, roja la N-332a y blanca la
 // RM-F55. Distancias a la salida y tamaños de las placas, aproximados.
 import * as THREE from '../vendor/three.module.js';
