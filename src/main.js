@@ -71,6 +71,8 @@ import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './pl
 import { buildRectorado, rectoradoBuildingIndices, rectoradoManagesTrees, rectoradoPalms, replacesRectoradoPath } from './rectorado.js';
 import { buildRailStation, railwayBuildings } from './rail-station.js';
 import { buildRailways } from './vias.js';
+import { buildNavantia } from './navantia.js';
+import { buildContainerTerminal } from './contenedores.js';
 import { prepareStationMap, SAN_JOSE_TREES, stationIslandsManageTrees } from './station-plan.js';
 import { buildStreetObjects, streetVegetation } from './street-objects.js';
 import { siteBuildings, solidSites, buildSites } from './sites.js';
@@ -370,7 +372,7 @@ async function start() {
   scene.add(furniture, buildSports(world, sports));
   scene.add(buildMarkings(world, marks), buildHarbour(world), buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), buildNavantia(world), buildContainerTerminal(world), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.

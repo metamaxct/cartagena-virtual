@@ -5,6 +5,7 @@ import { SEA_LIMIT, pointInRing } from './world.js';
 import { arsenalBuildings, planArsenal, shedStyle, gateParts, WALL, CITY_WALL, GATE, GATE_FILL } from './arsenal-plan.js';
 
 export { arsenalBuildings } from './arsenal-plan.js';
+import { NAVANTIA_CRANES } from './navantia.js';
 
 const ROWS = 6;
 const ROW_H = 128;
@@ -1019,6 +1020,7 @@ export function buildArsenal(world, detail) {
   plan.ships.forEach((s, i) => ship(solid, decals, s, i));
   for (const c of plan.cranes) crane(solid, c, world);
   for (const c of plan.big) crane(solid, c, world, c.scale);
+  for (const c of NAVANTIA_CRANES) crane(solid, c, world);
   gate(world, plan, set, decals, solid);
   clutter(world, plan, solid);
 

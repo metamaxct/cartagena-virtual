@@ -194,27 +194,7 @@ function craneSanson(m, group, world) {
 }
 
 function santaPort(m, world) {
-  // Almacenes apilados detrás de la línea de muelle de contenedores.
-  const f = frame([908,461], [0.50,0.866], [0.866,-0.50]);
-  const colors = ['#8f5e4d','#a17b54','#827e6c','#466e7b','#8b8b83','#63564f'];
-  for (let row=0; row<5; row++) for (let i=0; i<10; i++) {
-    if (noise(row+1,i+5)<0.25) continue;
-    const s=i*14.2+noise(i,row)*1.1, t=row*8.15;
-    const [x,,z]=f.at(s,0,t);
-    if (world.heightAt(x,z)<0.4 || world.onRoad(x,z)) continue;
-    const y=world.heightAt(x,z);
-    const layers=1+Math.floor(noise(i+19,row+17)*3);
-    for (let k=0;k<layers;k++) {
-      const b=y+k*2.52;
-      box(m,f,s-5.8,s+5.8,b,b+2.52,t-1.18,t+1.18,colors[(i+row+k)%colors.length]);
-      for(let rib=1;rib<10;rib++) {
-        const a=s-6.1+rib*1.17;
-        if (a<s-5.8 || a>s+5.7) continue;
-        box(m,f,a,a+0.045,b+0.08,b+2.43,t+1.18,t+1.22,'#686961');
-      }
-    }
-    world.addObstacle(x,z,2.1);
-  }
+  // Las pilas de contenedores y las grúas del muelle las dibuja contenedores.js.
   const apron = [[717,146],[759,119],[786,128],[789,248],[770,274],[713,276]];
   cap(m, apron, 2.44, '#a4a296');
 }

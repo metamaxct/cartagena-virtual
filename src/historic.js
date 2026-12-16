@@ -319,8 +319,8 @@ function artilleria({ world, m: { plain, brick } }) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Estación de ferrocarril (1907, Marqués de Fuente el Sol; compañía MZA): ladrillo visto con
-// recercados de piedra, gran arco central con vidriera y marquesina de cristal, reloj en el frontón,
+// Estación de ferrocarril (1907, Marqués de Fuente el Sol; compañía MZA): revoco amarillo con
+// recercados claros, gran arco central con vidriera y marquesina de cristal, reloj en el frontón,
 // arcos abajo y ventanas con frontones y balconcillos arriba, y dos alas bajas hacia las vías. Fotos
 // estacion-2 (Holmstad, CC BY-SA 4.0) y estacion-3 (Ricote, CC BY 2.0). Aproximado: reparto de huecos y
 // alturas; la playa de vías y la marquesina se levantan aparte en rail-station.js.
@@ -329,8 +329,8 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
   const P = outline;
   const base = lowest(world, outline);
   const floor = highest(world, outline) + 0.1;
-  const BRICK = '#c89f6b';
-  const STONE = '#e3d2a6';
+  const BRICK = '#e8b84a'; // revoco amarillo de la fachada
+  const STONE = '#f3ecd9';
   const GREEN = '#33483a';
   const top = floor + 11.4;
   const main = [P[6], P[11], P[12], P[5]];
@@ -340,13 +340,13 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
   // Cuerpo central: ladrillo, zócalo de piedra y cornisa.
   for (const e of edgesOf(main)) {
     const isFront = e.i === 0;
-    wall(brick, e.f, 0, e.len, base, top, BRICK);
+    wall(plain, e.f, 0, e.len, base, top, BRICK);
     wall(ashlar, e.f, 0, e.len, base, floor + 1.0, '#cbbfa6', 0.04);
     box(plain, e.f, 0, e.len, floor + 5.5, floor + 5.85, -0.05, 0.3, STONE);
     box(plain, e.f, 0, e.len, top - 0.55, top, -0.1, 0.5, STONE);
     box(plain, e.f, 0, e.len, top, top + 0.15, -0.2, 0.4, STONE);
     box(plain, e.f, 0, e.len, top + 0.85, top + 1.0, -0.2, 0.4, STONE);
-    for (let s = 0.3; s < e.len; s += 1.1) box(plain, e.f, s - 0.12, s + 0.12, top + 0.15, top + 0.85, -0.05, 0.3, '#d9c897');
+    for (let s = 0.3; s < e.len; s += 1.1) box(plain, e.f, s - 0.12, s + 0.12, top + 0.15, top + 0.85, -0.05, 0.3, '#efe4c6');
     if (isFront) continue;
     for (const s of bays(e.len, 4.4, 1.5)) {
       hueco(plain, e.f, s, 1.3, floor + 1.3, floor + 4.4, GREEN, STONE, true);
@@ -366,15 +366,15 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
     // Primera planta: balconcillo, ventana y frontón triangular.
     if (Math.abs(s - c) > 6.5) {
       box(plain, f, s - 1.15, s + 1.15, floor + 6.0, floor + 6.35, 0, 0.55, STONE);
-      wall(plain, f, s - 1.1, s + 1.1, floor + 6.35, floor + 7.2, '#cfc19a', 0.5);
+      wall(plain, f, s - 1.1, s + 1.1, floor + 6.35, floor + 7.2, '#efe4c6', 0.5);
       box(plain, f, s - 1.15, s + 1.15, floor + 7.2, floor + 7.3, 0.1, 0.55, STONE);
-      hueco(plain, f, s, 1.25, floor + 7.4, floor + 10.0, GREEN, '#e9dbb0', true);
+      hueco(plain, f, s, 1.25, floor + 7.4, floor + 10.0, GREEN, '#f6efdc', true);
       slab(plain, f, [[s - 1.1, floor + 10.2], [s + 1.1, floor + 10.2], [s, floor + 10.9]], 0, 0.18, STONE);
     }
   }
   // Portal central: gran arco con vidriera, pilastras y frontón del reloj.
   box(plain, f, c - 5.5, c + 5.5, floor + 1, top, 0, 0.3, STONE);
-  opening(plain, f, c - 4.2, c + 4.2, floor + 5.2, floor + 10.8, 0.35, '#e9dbb0', true);
+  opening(plain, f, c - 4.2, c + 4.2, floor + 5.2, floor + 10.8, 0.35, '#f6efdc', true);
   opening(plain, f, c - 3.7, c + 3.7, floor + 5.2, floor + 10.5, 0.4, '#6e4b37', true);
   for (let u = -3.2; u <= 3.3; u += 0.8) wall(plain, f, c + u - 0.03, c + u + 0.03, floor + 5.2, floor + 9.6, '#3b2a20', 0.43);
   for (const d of [-3.6, 0, 3.6]) {
@@ -398,11 +398,11 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
     const eave = floor + 6.6;
     for (const e of edgesOf(ring)) {
       if (e.len < 1) continue;
-      wall(brick, e.f, 0, e.len, base, eave, BRICK);
+      wall(plain, e.f, 0, e.len, base, eave, BRICK);
       wall(ashlar, e.f, 0, e.len, base, floor + 1.0, '#cbbfa6', 0.04);
       box(plain, e.f, 0, e.len, floor + 5.5, floor + 5.8, -0.05, 0.25, STONE);
       box(plain, e.f, 0, e.len, eave - 0.45, eave, -0.1, 0.45, STONE);
-      box(plain, e.f, 0, e.len, eave, eave + 0.8, -0.2, 0.1, '#d9c897');
+      box(plain, e.f, 0, e.len, eave, eave + 0.8, -0.2, 0.1, '#efe4c6');
       if (e.len < 5) continue;
       for (const s of bays(e.len, 4.4, 1.2)) {
         hueco(plain, e.f, s, 1.62, floor + 0.25, floor + 5.05, GREEN, STONE, true);
