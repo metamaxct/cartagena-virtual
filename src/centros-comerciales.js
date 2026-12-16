@@ -1,0 +1,316 @@
+// Grandes superficies: el hipermercado Carrefour del paseo Alfonso XIII, el parque comercial Mandarache,
+// La Rambla Shopping y Espacio Mediterráneo (con su Carrefour). Huellas de OSM; materiales, rótulos y
+// alturas vistos en la vista aérea y en Street View (2022-2026), sin copiar imágenes. Las medidas que
+// no se ven (alturas exactas, reparto de huecos) son aproximadas. Los rótulos son solo texto.
+import * as THREE from '../vendor/three.module.js';
+import { beam, box, cap, centroid, edgesOf, frame, mesher, quad } from './landmarks-kit.js';
+
+export const MALL_IDS = {
+  carrefour: 'w224989626', carrefourEntrada: 'w305394616',
+  mandarache: 'w221607821', hiperAsia: 'w221607817',
+  rambla: 'w48960438', espacio: 'r5437044',
+};
+
+// Aparcamientos en superficie que se pavimentan (anillos de OSM: w365398716, w365401293, w359562218).
+export const CAR_PARKS = [
+  [[113.5, -1961.8], [104.3, -1937.6], [123.9, -1927.7], [99.9, -1886.3], [134.6, -1866.7], [167.4, -1848.3], [194.9, -1832.9], [230.3, -1895.5], [203.2, -1910.9], [170.5, -1929.5], [137.6, -1948.1]],
+  [[155, -2071.4], [117.8, -1975.4], [144.6, -1960.4], [177.5, -1941.8], [210.3, -1923.2], [237.9, -1907.6], [261.3, -1948.6], [277.7, -1977.4], [288.3, -1996.1], [260.9, -2011.6]],
+  [[-1880.4, -1442.7], [-1853.5, -1457.5], [-1801.6, -1488.3], [-1737.7, -1526], [-1704.7, -1545.5], [-1737.3, -1597.6], [-1630, -1661.3], [-1598.1, -1611.7], [-1674.6, -1565.7], [-1623.8, -1480.8], [-1684.4, -1442.8], [-1749.3, -1399], [-1774.8, -1383.5], [-1799.6, -1374.4], [-1836.6, -1395], [-1864.3, -1414.9], [-1886.6, -1442]],
+];
+// Las marquesinas de sombra de La Rambla cubren la parte del aparcamiento al sureste de esta línea.
+const SHADE_EDGE = [-1800, -1500];
+
+export function mallBuildings(world) {
+  const ids = new Set(Object.values(MALL_IDS));
+  const out = new Set();
+  world.data.buildings.forEach((b, i) => { if (ids.has(b.id)) out.add(i); });
+  return out;
+}
+
+const byId = (world, id) => world.data.buildings.find((b) => b.id === id);
+const lowest = (world, ring) => Math.min(...ring.map(([x, z]) => world.heightAt(x, z)));
+
+// Caja de gran superficie: muros por tramos con zócalo, banda alta y antepecho; cubierta plana.
+function bigBox(m, world, ring, { height, wall, band, plinth, roof, parapet = 0.6, bandHigh = 1.6, glazing = [] }) {
+  const base = lowest(world, ring) - 1;
+  const ground = centroid(ring);
+  const level = Math.max(...ring.map(([x, z]) => world.heightAt(x, z)));
+  const top = level + height;
+  for (const e of edgesOf(ring)) {
+    if (e.len < 0.2) continue;
+    box(m, e.f, 0, e.len, base, top - bandHigh, -0.4, 0, wall);
+    box(m, e.f, 0, e.len, top - bandHigh, top + parapet, -0.4, 0.05, band);
+    if (plinth) box(m, e.f, 0, e.len, base, level + plinth.high, -0.38, 0.04, plinth.colour);
+    for (const g of glazing) if (g.edge(e)) {
+      for (let s = 2; s + g.width <= e.len - 2; s += g.width + g.pier) {
+        box(m, e.f, s, s + g.width, level + 0.2, level + g.high, 0.03, 0.1, g.colour ?? '#2f3d48');
+      }
+    }
+  }
+  cap(m, ring, top + 0.02, roof);
+  return { top, level, base, ground };
+}
+
+// Rótulo: placa con texto. Fuera del navegador (pruebas) no se dibuja.
+function signboard(group, { text, at, angle, width, height, bg = null, fg = '#ffffff', font = '700', italic = false }) {
+  if (typeof document === 'undefined') return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = Math.max(64, Math.round((1024 * height) / width));
+  const g = canvas.getContext('2d');
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, canvas.width, canvas.height); }
+  g.fillStyle = fg;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `${italic ? 'italic ' : ''}${font} ${Math.round(canvas.height * 0.62)}px system-ui, sans-serif`;
+  g.fillText(text, 512, canvas.height * 0.53, 990);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshLambertMaterial({ map: texture, transparent: !bg, alphaTest: bg ? 0 : 0.35 }));
+  mesh.position.set(...at);
+  mesh.rotation.y = angle;
+  mesh.name = `rótulo ${text}`;
+  group.add(mesh);
+}
+
+// Ángulo de un plano (PlaneGeometry mira a +z) que mira hacia out.
+const facing = (out) => Math.atan2(out[0], out[1]);
+const signOn = (e, s, y, ahead = 0.25) => { const p = e.f.at(s, y, ahead); return p; };
+const edgeFacing = (ring, target) => edgesOf(ring).filter((e) => e.len > 8)
+  .sort((a, b) => Math.hypot(a.mid[0] - target[0], a.mid[1] - target[1]) - Math.hypot(b.mid[0] - target[0], b.mid[1] - target[1]))[0];
+
+// Aparcamiento en superficie: losas de asfalto que siguen el terreno, rayas de plazas y farolas.
+function carPark(m, world, ring, { lines = true, shades = null } = {}) {
+  const CELL = 2.5;
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  const inside = (x, z) => {
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, zi] = ring[i], [xj, zj] = ring[j];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) hit = !hit;
+    }
+    return hit;
+  };
+  const y = (x, z) => world.heightAt(x, z) + 0.04;
+  for (let x = Math.min(...xs); x < Math.max(...xs); x += CELL) {
+    for (let z = Math.min(...zs); z < Math.max(...zs); z += CELL) {
+      if (!inside(x + CELL / 2, z + CELL / 2)) continue;
+      quad(m, [x, y(x, z), z], [x, y(x, z + CELL), z + CELL], [x + CELL, y(x + CELL, z + CELL), z + CELL], [x + CELL, y(x + CELL, z), z], '#4a4c4f');
+    }
+  }
+  // Plazas en dos filas espalda con espalda cada 17 m, paralelas a los pasillos del aparcamiento (las vías de
+  // servicio de OSM que lo cruzan) y desfasadas para caer entre ellos.
+  const angles = new Map();
+  for (const road of world.data.roads) {
+    road.p.forEach((q, i) => {
+      if (!i || !inside(...q) || !inside(...road.p[i - 1])) return;
+      const [dx, dz] = [q[0] - road.p[i - 1][0], q[1] - road.p[i - 1][1]];
+      const key = Math.round(((Math.atan2(dz, dx) + Math.PI) % Math.PI) / 0.05);
+      angles.set(key, (angles.get(key) ?? 0) + Math.hypot(dx, dz));
+    });
+  }
+  const longest = edgesOf(ring).sort((a, b) => b.len - a.len)[0];
+  const best = [...angles].sort((a, b) => b[1] - a[1])[0];
+  const u = best ? [Math.cos(best[0] * 0.05), Math.sin(best[0] * 0.05)] : longest.along;
+  const v = [-u[1], u[0]];
+  const o = centroid(ring);
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+  const free = (x, z) => inside(x, z) && !(world.nearestRoad(x, z, 1)?.d < 4);
+  let phase = 0, most = -1;
+  for (let k = 0; k < 17; k++) {
+    let n = 0;
+    for (let t = -span + k; t < span; t += 17) for (let s = -span; s < span; s += 5.2) if (free(o[0] + u[0] * s + v[0] * (t + 5), o[1] + u[1] * s + v[1] * (t + 5))) n++;
+    if (n > most) { most = n; phase = k; }
+  }
+  if (lines) {
+    for (let t = -span + phase; t < span; t += 17) {
+      for (let s = -span; s < span; s += 2.6) {
+        for (const [t0, t1] of [[t, t + 5], [t + 5, t + 10]]) {
+          const a = [o[0] + u[0] * s + v[0] * t0, o[1] + u[1] * s + v[1] * t0];
+          const b = [o[0] + u[0] * s + v[0] * t1, o[1] + u[1] * s + v[1] * t1];
+          if (!free(...a) || !free(...b)) continue;
+          quad(m, [a[0] - u[0] * 0.06, y(...a) + 0.02, a[1] - u[1] * 0.06], [a[0] + u[0] * 0.06, y(...a) + 0.02, a[1] + u[1] * 0.06],
+            [b[0] + u[0] * 0.06, y(...b) + 0.02, b[1] + u[1] * 0.06], [b[0] - u[0] * 0.06, y(...b) + 0.02, b[1] - u[1] * 0.06], '#e4e2da');
+        }
+        // Marquesina de sombra sobre la doble fila de plazas: postes en el eje y lona clara a dos aguas.
+        if (shades && shades.within(o[0] + u[0] * s + v[0] * (t + 5), o[1] + u[1] * s + v[1] * (t + 5))) {
+          const p = (dt, ds = 0) => [o[0] + u[0] * (s + ds) + v[0] * (t + dt), o[1] + u[1] * (s + ds) + v[1] * (t + dt)];
+          const corners = [p(1), p(9), p(1, 2.6), p(9, 2.6), p(5), p(5, 2.6), p(3, 1.3), p(7, 1.3)];
+          if (corners.every((q) => inside(...q) && !world.onRoad(...q))) {
+            const g = world.heightAt(...p(5));
+            const c = Math.floor((t + span) / 17) % 2 ? '#f1f2f0' : '#cfe0ea';
+            const at = (dt, ds, h) => { const q = p(dt, ds); return [q[0], g + h, q[1]]; };
+            quad(m, at(1, 0, 2.6), at(1, 2.6, 2.6), at(5, 2.6, 3.1), at(5, 0, 3.1), c);
+            quad(m, at(5, 0, 3.1), at(5, 2.6, 3.1), at(9, 2.6, 2.6), at(9, 0, 2.6), c);
+            if (Math.round((s + span) / 2.6) % 3 === 0) {
+              const q = p(5);
+              beam(m, [q[0], g - 0.2, q[1]], [q[0], g + 3.1, q[1]], 0.07, '#d8dadc');
+              world.addObstacle(q[0], q[1], 0.3);
+            }
+          }
+        }
+      }
+    }
+  }
+  // Farolas altas de dos brazos cada ~34 m.
+  for (let t = -span; t < span; t += 34) {
+    for (let s = -span; s < span; s += 34) {
+      const x = o[0] + u[0] * s + v[0] * (t + 13.5), z = o[1] + u[1] * s + v[1] * (t + 13.5);
+      if (!free(x, z)) continue;
+      const g = world.heightAt(x, z);
+      beam(m, [x, g - 0.3, z], [x, g + 10, z], 0.11, '#9a9c9e');
+      for (const k of [-1, 1]) {
+        const tip = [x + v[0] * k * 1.4, g + 10.2, z + v[1] * k * 1.4];
+        beam(m, [x, g + 9.8, z], tip, 0.06, '#9a9c9e');
+        box(m, frame([tip[0], tip[2]], u, v), -0.3, 0.3, g + 9.95, g + 10.2, -0.25, 0.25, '#f2eedf');
+      }
+      world.addObstacle(x, z, 0.35);
+    }
+  }
+  return { u, v, o, inside };
+}
+
+function carrefourAlfonso(world, m, group) {
+  const main = byId(world, MALL_IDS.carrefour);
+  const entrance = byId(world, MALL_IDS.carrefourEntrada);
+  if (!main) return;
+  const southFacing = (e) => e.out[1] > 0.7 && e.len > 15;
+  const { top, level } = bigBox(m, world, main.p, {
+    height: 11, wall: '#e8e4d8', band: '#d8d3c6', roof: '#a7a59f', plinth: { high: 0.9, colour: '#b9b2a4' },
+    glazing: [{ edge: southFacing, width: 3.6, pier: 0.8, high: 3.4, colour: '#34424c' }],
+  });
+  // Banda acristalada alta (ventanas pequeñas) en todos los frentes.
+  for (const e of edgesOf(main.p)) {
+    for (let s = 1.5; s + 1.6 < e.len - 1; s += 2.2) box(m, e.f, s, s + 1.6, level + 6.6, level + 8.4, 0.02, 0.08, '#5b6a73');
+  }
+  // Placas solares en filas sobre la cubierta.
+  const xs = main.p.map((p) => p[0]), zs = main.p.map((p) => p[1]);
+  for (let z = Math.min(...zs) + 6; z < Math.max(...zs) - 6; z += 4.5) {
+    for (let x = Math.min(...xs) + 6; x < Math.max(...xs) - 10; x += 12) {
+      const pts = [[x, z], [x + 10, z], [x + 10, z + 2.4], [x, z + 2.4]];
+      if (!pts.every(([px, pz]) => insideRing(main.p, px, pz))) continue;
+      quad(m, [x, top + 0.35, z], [x + 10, top + 0.35, z], [x + 10, top + 1.1, z + 2.4], [x, top + 1.1, z + 2.4], '#27324a');
+    }
+  }
+  // Entrada: cuerpo naranja con la placa blanca del rótulo encima.
+  if (entrance) {
+    const e = bigBox(m, world, entrance.p, { height: 7.5, wall: '#e0642a', band: '#d4581f', roof: '#9c9a94', glazing: [{ edge: southFacing, width: 4, pier: 1.2, high: 3.2, colour: '#2c3a44' }] });
+    const front = edgeFacing(entrance.p, [856, -790]);
+    box(m, front.f, front.len / 2 - 7, front.len / 2 + 7, e.top + 0.6, e.top + 4.4, -0.3, 0.2, '#f4f4f2');
+    signboard(group, { text: 'Carrefour', at: signOn(front, front.len / 2, e.top + 2.5, 0.3), angle: facing(front.out), width: 12.5, height: 3, fg: '#1e4fa3' });
+  }
+}
+
+const insideRing = (ring, x, z) => {
+  let hit = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) hit = !hit;
+  }
+  return hit;
+};
+
+function mandarache(world, m, group) {
+  const gallery = byId(world, MALL_IDS.mandarache);
+  const asia = byId(world, MALL_IDS.hiperAsia);
+  if (gallery) {
+    const towardsParking = (e) => e.out[0] < -0.5 && e.len > 20;
+    const { top, level } = bigBox(m, world, gallery.p, {
+      height: 8, wall: '#dcdcd8', band: '#8a8d90', roof: '#9fa1a0', plinth: { high: 0.6, colour: '#7d8084' },
+      glazing: [{ edge: towardsParking, width: 5.5, pier: 1.1, high: 4.2, colour: '#33404a' }],
+    });
+    // Los cines (Neocine), más altos y oscuros, en la punta sur.
+    const south = [[181.8, -1772.7], [224.4, -1744.6]];
+    const axis = [(340.3 - 224.4) / Math.hypot(115.9, -193.7), (-1938.3 + 1744.6) / Math.hypot(115.9, -193.7)];
+    const width = Math.hypot(south[1][0] - south[0][0], south[1][1] - south[0][1]);
+    const f = frame(south[0], [(south[1][0] - south[0][0]) / width, (south[1][1] - south[0][1]) / width], [-axis[0], -axis[1]]);
+    box(m, f, 0.3, width - 0.3, level - 1, level + 14, -52, -0.3, '#4b5866');
+    box(m, f, 0.3, width - 0.3, level + 14, level + 14.6, -52, -0.3, '#3a4552');
+    box(m, f, width / 2 - 6, width / 2 + 6, level, level + 3.6, -0.3, 0.02, '#26313a');
+    signboard(group, { text: 'Neocine', at: f.at(width / 2, level + 10.5, 0.05), angle: facing(f.out), width: 16, height: 3.4, fg: '#f2f2f2' });
+    // Rótulos de galería sobre la banda gris del frente al aparcamiento.
+    const front = edgeFacing(gallery.p, [190, -1880]);
+    signboard(group, { text: 'Mandarache', at: signOn(front, front.len * 0.55, top - 0.7, 0.35), angle: facing(front.out), width: 18, height: 2.2, fg: '#ffffff' });
+  }
+  if (asia) {
+    const front = edgeFacing(asia.p, [208, -1985]);
+    const { level } = bigBox(m, world, asia.p, {
+      height: 8, wall: '#c8242b', band: '#8a8d90', bandHigh: 3.2, roof: '#9fa1a0',
+      glazing: [{ edge: (e) => e === front || (Math.abs(e.out[0] - front.out[0]) < 0.05 && Math.abs(e.out[1] - front.out[1]) < 0.05), width: 4.5, pier: 1, high: 3.6, colour: '#2f3b44' }],
+    });
+    signboard(group, { text: 'HiperAsia', at: signOn(front, front.len / 2, level + 5, 0.3), angle: facing(front.out), width: 20, height: 2.6, fg: '#ffffff' });
+  }
+  carPark(m, world, CAR_PARKS[0]);
+  carPark(m, world, CAR_PARKS[1]);
+}
+
+function rambla(world, m, group) {
+  const mall = byId(world, MALL_IDS.rambla);
+  if (!mall) return;
+  const front = edgeFacing(mall.p, [-1760, -1470]);
+  const same = (e) => Math.abs(e.out[0] - front.out[0]) < 0.05 && Math.abs(e.out[1] - front.out[1]) < 0.05;
+  const { top, level } = bigBox(m, world, mall.p, {
+    height: 9.5, wall: '#e6e0d4', band: '#d9d2c4', roof: '#d8d8d4', plinth: { high: 0.7, colour: '#a9a296' },
+    glazing: [{ edge: same, width: 6, pier: 2.4, high: 3.8, colour: '#2d3236' }],
+  });
+  // Paneles escalonados de dos tonos.
+  for (const e of edgesOf(mall.p)) {
+    for (let s = 0; s + 4 < e.len; s += 8) box(m, e.f, s, s + 4, level + 4.5, top - 1.6, 0, 0.06, '#d6cfc0');
+  }
+  // Marquesina roja curva sobre la entrada, en el centro del frente.
+  const mid = front.len / 2;
+  for (let k = 0; k < 12; k++) {
+    const [a0, a1] = [k / 12, (k + 1) / 12].map((t) => (t - 0.5) * Math.PI * 0.8);
+    const p = (a, y) => front.f.at(mid + Math.sin(a) * 16, y, 2 + Math.cos(a) * 4);
+    quad(m, p(a0, top - 2.6), p(a1, top - 2.6), p(a1, top + 1.4), p(a0, top + 1.4), '#c0202a');
+    quad(m, p(a0, top - 2.6), p(a1, top - 2.6), front.f.at(mid + Math.sin(a1) * 16, top - 2.6, 0), front.f.at(mid + Math.sin(a0) * 16, top - 2.6, 0), '#a51b24');
+  }
+  box(m, front.f, mid - 9, mid + 9, level + 4.2, level + 5.6, 0.05, 0.4, '#2a2a2c');
+  signboard(group, { text: 'La Rambla SHOPPING', at: front.f.at(mid, level + 4.9, 0.45), angle: facing(front.out), width: 17, height: 1.3, fg: '#ffffff', font: '600' });
+  // Mercadona en la esquina suroeste del frente.
+  signboard(group, { text: 'MERCADONA', at: front.f.at(14, top - 0.8, 0.12), angle: facing(front.out), width: 14, height: 1.6, bg: '#ffffff', fg: '#0f7a3c' });
+  // Marquesinas de sombra sobre la mitad sureste del aparcamiento.
+  const [ex, ez] = SHADE_EDGE;
+  carPark(m, world, CAR_PARKS[2], { shades: { within: (x, z) => (x - ex) * 0.51 + (z - ez) * 0.86 > 0 } });
+}
+
+function espacio(world, m, group) {
+  const mall = byId(world, MALL_IDS.espacio);
+  if (!mall) return;
+  const { top, level } = bigBox(m, world, mall.p, {
+    height: 11, wall: '#efede7', band: '#dcd9d1', roof: '#b2b3b1', plinth: { high: 0.8, colour: '#9e9b94' },
+  });
+  // Patios interiores: muros hacia dentro.
+  for (const hole of mall.holes ?? []) {
+    for (const e of edgesOf(hole)) if (e.len > 0.2) box(m, e.f, 0, e.len, level - 1, top, -0.05, 0.35, '#e3e0d8');
+  }
+  // Entrada del Carrefour en el frente noroeste: panel turquesa, rótulo y la torre gris.
+  const front = edgeFacing(mall.p, [3215, -2770]);
+  const s = front.len * 0.5;
+  box(m, front.f, s - 5, s + 5, level - 0.5, top + 2.5, 0, 1.2, '#2aa7a0');
+  box(m, front.f, s + 6, s + 26, level + 0.1, level + 4, 0.02, 0.12, '#2f3c45');
+  signboard(group, { text: 'Carrefour', at: front.f.at(s + 16, level + 6.8, 0.35), angle: facing(front.out), width: 14, height: 3, bg: '#ffffff', fg: '#1e4fa3' });
+  signboard(group, { text: 'espacio mediterráneo', at: front.f.at(s, top + 1, 1.3), angle: facing(front.out), width: 9.4, height: 1.1, fg: '#5d5a52', font: '500' });
+  const tower = front.f.at(s - 9, 0, 5);
+  box(m, frame([tower[0], tower[2]], front.along, front.out), -3, 3, level - 0.5, level + 30, -3, 3, '#8f9294');
+  world.addObstacle(tower[0], tower[2], 4.2);
+  // Primark al este, con faja oscura.
+  const east = edgeFacing(mall.p, [3345, -2790]);
+  box(m, east.f, east.len / 2 - 12, east.len / 2 + 12, top - 3.4, top - 0.4, 0.05, 0.4, '#1c1c1e');
+  signboard(group, { text: 'PRIMARK', at: east.f.at(east.len / 2, top - 1.9, 0.45), angle: facing(east.out), width: 18, height: 2.2, fg: '#ffffff' });
+}
+
+export function buildMalls(world) {
+  const group = new THREE.Group();
+  group.name = 'Centros comerciales';
+  if (!mallBuildings(world).size) return group;
+  const m = mesher(2);
+  carrefourAlfonso(world, m, group);
+  mandarache(world, m, group);
+  rambla(world, m, group);
+  espacio(world, m, group);
+  group.add(Object.assign(new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), { name: 'centros comerciales' }));
+  return group;
+}
+
