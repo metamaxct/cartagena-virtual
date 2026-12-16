@@ -5,7 +5,7 @@ import { CAR } from './world.js';
 import { mesher, quad } from './landmarks-kit.js';
 
 export const VEHICLES = {
-  coche: { name: 'Coche', ...CAR },
+  coche: { name: 'Descapotable', ...CAR },
   tuktuk: { name: 'Tuk-tuk', top: 12.5, reverse: 4, accel: 4.5, back: 3, brake: 14, turn: 2.3, grip: 8, half: [0.75, 1.45], camera: [7.5, 3.6], lean: 0 },
   // Moto de reparto: ágil y rápida (unos 100 km/h), con la caja trasera en la cola.
   moto: { name: 'Moto de reparto', top: 27, reverse: 2, accel: 12, back: 2.5, brake: 24, turn: 2.6, grip: 12, half: [0.42, 1.08], camera: [5.8, 2.9], lean: 0.05 },
@@ -99,24 +99,70 @@ function kit() {
   };
 }
 
-// Utilitario de cinco puertas: morro bajo, parabrisas tendido y portón.
+// Descapotable deportivo de dos plazas: morro largo y bajo, tomas de aire en los costados, habitáculo
+// abierto con parabrisas, dos asientos, volante y arcos tras los reposacabezas. Forma propia, sin marcas.
 function coche() {
-  const { group, box, wheel, side } = kit();
-  const red = '#c8232c';
-  const dark = '#23282d';
-  side([[-2.08, 0.42], [2.02, 0.42], [2.14, 0.72], [1.96, 0.9], [1.02, 1.06], [-1.9, 1.12], [-2.1, 0.96]], 1.9, red, 0.16);
-  side([[-1.86, 1.08], [-1.42, 1.58], [0.18, 1.62], [1.04, 1.04]], 1.68, '#2b3844', 0.12);
-  side([[-1.46, 1.56], [0.22, 1.6], [0.02, 1.7], [-1.34, 1.67]], 1.6, red, 0.05);
-  box(1.71, 0.52, 0.09, red, 0, 1.34, -0.42); // pilar central
-  for (const z of [-2.06, 2.07]) box(1.86, 0.2, 0.16, dark, 0, 0.52, z);
-  box(0.8, 0.16, 0.06, dark, 0, 0.74, 2.14); // calandra
-  for (const z of [-2.15, 2.16]) box(0.52, 0.12, 0.02, '#f4f4f0', 0, 0.55, z); // matrículas
-  for (const x of [-0.65, 0.65]) {
-    lens(box(0.42, 0.13, 0.08, '#fff4c2', x, 0.8, 2.1), true);
-    lens(box(0.36, 0.2, 0.08, '#ff3b30', x, 0.9, -2.11), false);
+  const { group, box, ball, rod, wheel, side } = kit();
+  const red = '#c4161c';
+  const dark = '#1d2024';
+  const leather = '#2a1d17';
+  // Carrocería: perfil de cuña con pasos de rueda marcados.
+  side([[-2.1, 0.36], [2.12, 0.36], [2.2, 0.52], [2.06, 0.7], [1.2, 0.86], [0.42, 0.92], [-0.95, 0.94], [-1.85, 0.98], [-2.14, 0.84]], 1.94, red, 0.18);
+  // Aletas traseras anchas.
+  for (const x of [-0.86, 0.86]) side([[-2.0, 0.6], [-0.9, 0.6], [-1.05, 1.0], [-1.85, 1.02]], 0.28, red, 0.08).position.x = x;
+  // Hueco del habitáculo: suelo y paneles oscuros.
+  box(1.5, 0.08, 1.45, leather, 0, 0.86, -0.38);
+  // Dos asientos con reposacabezas.
+  for (const x of [-0.38, 0.38]) {
+    box(0.5, 0.14, 0.52, leather, x, 0.98, -0.32);
+    box(0.5, 0.56, 0.14, leather, x, 1.22, -0.64).rotation.x = -0.18;
+    box(0.3, 0.2, 0.12, leather, x, 1.56, -0.72);
+    // Arcos de seguridad tras cada asiento.
+    rod([x - 0.2, 0.98, -0.86], [x - 0.16, 1.42, -0.86], 0.035, '#c9ced3');
+    rod([x + 0.2, 0.98, -0.86], [x + 0.16, 1.42, -0.86], 0.035, '#c9ced3');
+    rod([x - 0.16, 1.42, -0.86], [x + 0.16, 1.42, -0.86], 0.035, '#c9ced3');
   }
-  for (const x of [-1, 1]) box(0.2, 0.13, 0.22, red, x, 1.14, 0.82);
-  for (const x of [-0.9, 0.9]) for (const z of [-1.38, 1.38]) wheel(0.38, 0.3, x, z);
+  // Tapa del motor trasero con rejilla y joroba tras los arcos.
+  side([[-1.95, 0.96], [-0.95, 0.96], [-1.05, 1.12], [-1.8, 1.08]], 1.2, red, 0.06);
+  for (let z = -1.75; z < -1.1; z += 0.16) box(0.9, 0.02, 0.05, dark, 0, 1.12, z);
+  // Salpicadero, volante y parabrisas tendido con su marco.
+  box(1.6, 0.16, 0.3, dark, 0, 1.0, 0.25);
+  rod([0.38, 1.08, 0.12], [0.38, 1.18, 0.02], 0.025, dark);
+  const steering = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 6, 16), paint(dark));
+  steering.position.set(0.38, 1.2, 0.0);
+  steering.rotation.x = -0.35;
+  group.add(steering);
+  const glass = box(1.56, 0.42, 0.03, '#9fc0cf', 0, 1.16, 0.46);
+  glass.rotation.x = -0.75;
+  glass.material.transparent = true;
+  glass.material.opacity = 0.55;
+  for (const x of [-0.8, 0.8]) rod([x, 0.96, 0.6], [x * 0.98, 1.34, 0.3], 0.03, dark);
+  rod([-0.79, 1.34, 0.3], [0.79, 1.34, 0.3], 0.03, dark);
+  // Retrovisores.
+  for (const x of [-1, 1]) box(0.16, 0.09, 0.18, red, x, 1.02, 0.42);
+  // Tomas de aire laterales y estribo oscuro.
+  for (const x of [-0.98, 0.98]) {
+    box(0.04, 0.2, 0.55, dark, x, 0.66, -0.75);
+    box(0.06, 0.08, 2.4, dark, x * 0.99, 0.4, 0.05);
+  }
+  // Morro: calandra ancha, faros rasgados y paragolpes.
+  box(1.0, 0.12, 0.06, dark, 0, 0.5, 2.18);
+  box(1.86, 0.1, 0.14, dark, 0, 0.36, 2.12);
+  for (const x of [-0.62, 0.62]) lens(box(0.44, 0.08, 0.1, '#fff4c2', x, 0.68, 2.0), true);
+  // Trasera: cuatro pilotos redondos, difusor y doble escape.
+  box(1.86, 0.14, 0.12, dark, 0, 0.42, -2.12);
+  for (const x of [-0.72, -0.48, 0.48, 0.72]) {
+    const light = ball(0.08, '#ff2a20', x, 0.78, -2.13, 1, 1, 0.4);
+    lens(light, false);
+  }
+  for (const x of [-0.16, 0.16]) rod([x, 0.42, -2.1], [x, 0.42, -2.24], 0.05, '#9aa0a6');
+  box(0.52, 0.11, 0.02, '#f4f4f0', 0, 0.56, -2.15); // matrícula
+  box(0.52, 0.11, 0.02, '#f4f4f0', 0, 0.42, 2.2);
+  // Ruedas grandes y bajas.
+  for (const x of [-0.88, 0.88]) {
+    wheel(0.36, 0.3, x, 1.3);
+    wheel(0.37, 0.34, x, -1.32);
+  }
   return group;
 }
 

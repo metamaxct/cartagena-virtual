@@ -6,20 +6,20 @@ const copy = {
     title:'Prepara tu visita', language:'Idioma y guía', quality:'Calidad gráfica', weather:'Clima', time:'Hora de salida', sound:'Sonido',
     play:'Jugar', tour:'Iniciar ruta guiada', back:'Continuar', load:'Recuperar partida', error:'No se pudo leer la partida guardada.',
     previous:'Vehículo anterior', next:'Vehículo siguiente',
-    names:['Coche','Tuk-tuk · Ruta guiada','Moto de reparto','Tesla','Bici eléctrica','Dron','Lancha'],
+    names:['Descapotable','Tuk-tuk · Ruta guiada','Moto de reparto','Tesla','Bici eléctrica','Dron','Lancha'],
   },
   en: {
     title:'Plan your visit', language:'Language & guide', quality:'Graphics', weather:'Weather', time:'Start time', sound:'Sound',
     play:'Play', tour:'Start guided tour', back:'Continue', load:'Load saved game', error:'Could not read the saved game.',
     previous:'Previous vehicle', next:'Next vehicle',
-    names:['Car','Tuk-tuk · Guided tour','Delivery scooter','Tesla','E-bike','Drone','Speedboat'],
+    names:['Convertible','Tuk-tuk · Guided tour','Delivery scooter','Tesla','E-bike','Drone','Speedboat'],
     clear:'Clear', cloud:'Cloudy', rain:'Rain', fog:'Fog', auto:'Automatic', low:'Power saving', medium:'Medium', high:'High with shadows',
   },
   fr: {
     title:'Préparez votre visite', language:'Langue et guide', quality:'Graphismes', weather:'Météo', time:'Heure de départ', sound:'Son',
     play:'Jouer', tour:'Commencer la visite', back:'Continuer', load:'Charger la partie', error:'Impossible de lire la sauvegarde.',
     previous:'Véhicule précédent', next:'Véhicule suivant',
-    names:['Voiture','Tuk-tuk · Visite guidée','Scooter de livraison','Tesla','Vélo électrique','Drone','Bateau à moteur'],
+    names:['Cabriolet','Tuk-tuk · Visite guidée','Scooter de livraison','Tesla','Vélo électrique','Drone','Bateau à moteur'],
     clear:'Ciel dégagé', cloud:'Nuageux', rain:'Pluie', fog:'Brouillard', auto:'Automatique', low:'Économie', medium:'Moyenne', high:'Avec ombres',
   },
 };
