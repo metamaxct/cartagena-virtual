@@ -275,7 +275,7 @@ export function buildDetailedCoast(world) {
     for (const deck of DECKS) harbourSlab(m,world,deck);
     quayHardware(m,world);
     santaPort(m,world);
-    rocks(m,world,CURRA_ROCK_EDGE,3,1.43,['#8f8b81','#a5a094','#777970','#b0aa9b']);
+    // La escollera de la Curra va ahora en bocana.js.
   });
   add('Grúa Sansón',m=>craneSanson(m,group,world));
   add('Paseo, escaleras y espigón de Cala Cortina',m=>cortina(m,world));
