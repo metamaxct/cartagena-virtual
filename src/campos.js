@@ -72,6 +72,13 @@ function levelOf(map, ring) {
 
 export function prepareCampos(map, data) {
   let changed = 0;
+  // Las pistas de atletismo, igual: llanas a su cota mediana.
+  for (const pista of data?.pistas ?? []) {
+    const level = levelOf(map, pista.p);
+    if (level === null) continue;
+    pista.level = level;
+    changed += flatten(map.terrain, pista.p, level, CAMPOS) + flatten(map.far, pista.p, level, CAMPOS);
+  }
   for (const campo of data?.campos ?? []) {
     const level = levelOf(map, campo.p);
     if (level === null) continue;
@@ -183,8 +190,10 @@ export function buildCampos(world, data) {
   const group = new THREE.Group();
   group.name = 'campos de fútbol';
   const campos = data?.campos ?? [];
-  if (!campos.length) return group;
+  const pistas = data?.pistas ?? [];
+  if (!campos.length && !pistas.length) return group;
   const solid = soup(), fence = soup();
+  for (const pista of pistas) pistaInto(solid, world, pista);
   for (const campo of campos) {
     const o = orient(campo.p);
     if (o.a < 8 || o.b < 5) continue;
@@ -230,7 +239,61 @@ export function buildCampos(world, data) {
   mesh.renderOrder = 2;
   group.add(mesh);
   group.userData.campos = campos.length;
+  group.userData.pistas = pistas.length;
   return group;
+}
+
+// ---------- pistas de atletismo ----------
+// Tartán rojo entre el anillo exterior y el interior de OSM, césped dentro y las calles de 1,22 m pintadas en blanco
+// desde el borde interior (las que quepan, hasta ocho). Sin anillo interior (pistas de forma libre), solo el tartán
+// con su borde. Las medidas de las calles son las del reglamento; la forma, la de OSM.
+const TARTAN = new THREE.Color('#b4553f'), FIELD = new THREE.Color('#4f9440');
+const LANE = 1.22;
+const signedArea = (r) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+function fill(out, ring, holes, y, k) {
+  const shape = (r) => r.map(([x, z]) => new THREE.Vector2(x, z));
+  const all = [...ring, ...holes.flat()];
+  for (const [i, j, l] of THREE.ShapeUtils.triangulateShape(shape(ring), holes.map(shape))) {
+    tri(out, [all[i][0], y, all[i][1]], [all[j][0], y, all[j][1]], [all[l][0], y, all[l][1]], k);
+  }
+}
+// Anillo desplazado d m hacia fuera (normal media en cada vértice).
+function offsetRing(ring, d) {
+  const sign = signedArea(ring) > 0 ? 1 : -1;
+  return ring.map((p, i) => {
+    const a = ring[(i + ring.length - 1) % ring.length], b = ring[(i + 1) % ring.length];
+    const n1 = [p[1] - a[1], -(p[0] - a[0])], n2 = [b[1] - p[1], -(b[0] - p[0])];
+    const l1 = Math.hypot(...n1) || 1, l2 = Math.hypot(...n2) || 1;
+    const n = [n1[0] / l1 + n2[0] / l2, n1[1] / l1 + n2[1] / l2];
+    const ln = Math.hypot(...n) || 1;
+    return [p[0] + (sign * n[0] * d) / ln, p[1] + (sign * n[1] * d) / ln];
+  });
+}
+function ringLine(out, ring, y, half, k) {
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const nx = (-(b[1] - a[1]) / len) * half, nz = ((b[0] - a[0]) / len) * half;
+    quad(out, [a[0] + nx, y, a[1] + nz], [b[0] + nx, y, b[1] + nz], [b[0] - nx, y, b[1] - nz], [a[0] - nx, y, a[1] - nz], k);
+  });
+}
+function pistaInto(out, world, pista) {
+  const ground = pista.level ?? world.heightAt(...centre(pista.p));
+  const top = ground + 0.08;
+  const inner = pista.inner?.[0];
+  const outer = pista.p;
+  fill(out, outer, inner ? [inner] : [], top, TARTAN);
+  ringLine(out, outer, top + 0.02, CAMPOS.line / 2, C.line);
+  outer.forEach((a, i) => {
+    const b = outer[(i + 1) % outer.length];
+    quad(out, [a[0], top - 1.2, a[1]], [b[0], top - 1.2, b[1]], [b[0], top, b[1]], [a[0], top, a[1]], C.edge);
+  });
+  if (!inner) return;
+  fill(out, inner, [], top + 0.01, FIELD);
+  // Anchura de la pista: distancia media del borde interior al exterior.
+  const width = inner.reduce((sum, [x, z]) => sum + Math.min(...outer.map(([a, b]) => Math.hypot(a - x, b - z))), 0) / inner.length;
+  const lanes = Math.min(8, Math.floor(width / LANE));
+  for (let k = 0; k <= lanes; k++) ringLine(out, offsetRing(inner, k * LANE), top + 0.03, 0.025, C.line);
 }
 
 export { distanceOut };

@@ -3,7 +3,8 @@
 //  - campos: pistas con sport=soccer (también las polideportivas que lo incluyen), con su superficie de OSM.
 // src/campos.js allana el terreno bajo cada campo y dibuja el césped, las líneas, las porterías y la valla.
 //   node scripts/parques-campos.mjs     (después de barrios.mjs y rutas.mjs)
-// Necesita raw/osm-parques-campos.json (nwr[leisure~park|garden|pitch|stadium] de toda la comarca).
+// Necesita raw/osm-parques-campos.json (nwr[leisure~park|garden|pitch|stadium] de toda la comarca) y, para las pistas
+// de atletismo, raw/osm-atletismo.json.
 import { writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -69,5 +70,45 @@ for (const el of osm.elements) {
     }
   }
 }
-await writeFile(OUT, JSON.stringify({ areas, campos }));
-console.log(`parques y campos: ${areas.length} parques nuevos, ${campos.length} campos de fútbol`);
+// Pistas de atletismo (leisure=track para correr; raw/osm-atletismo.json: nwr[leisure=track] y nwr[sport~athletics]
+// de la comarca). Las vías de una relación se encadenan en anillos por sus extremos.
+const pistas = [];
+const tracksFile = path.join(ROOT, 'raw', 'osm-atletismo.json');
+const chain = (parts) => {
+  const rings = [];
+  const left = parts.map((g) => toPoints(g).map(([x, z]) => [r1(x), r1(z)]));
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3;
+  while (left.length) {
+    let ring = left.shift();
+    for (let grown = true; grown && !same(ring[0], ring.at(-1));) {
+      grown = false;
+      for (let i = 0; i < left.length; i++) {
+        const w = left[i];
+        if (same(ring.at(-1), w[0])) ring = ring.concat(w.slice(1));
+        else if (same(ring.at(-1), w.at(-1))) ring = ring.concat(w.slice(0, -1).reverse());
+        else continue;
+        left.splice(i, 1);
+        grown = true;
+        break;
+      }
+    }
+    if (same(ring[0], ring.at(-1))) ring.pop();
+    if (ring.length >= 3) rings.push(ring);
+  }
+  return rings;
+};
+if (existsSync(tracksFile)) {
+  for (const el of (await rawJson('osm-atletismo.json')).elements) {
+    const tags = el.tags ?? {};
+    if (tags.leisure !== 'track' || !/running|athletics/.test(tags.sport ?? (/atletismo/i.test(tags.name ?? '') ? 'athletics' : ''))) continue;
+    const outer = el.type === 'relation' ? chain(el.members.filter((m) => m.role === 'outer').map((m) => m.geometry)) : [ringOf(el.geometry)].filter(Boolean);
+    const inner = el.type === 'relation' ? chain(el.members.filter((m) => m.role === 'inner').map((m) => m.geometry)) : [];
+    if (!outer.length || !drawn(centroid(outer[0]))) continue;
+    const pista = { id: el.type[0] + el.id, p: outer[0] };
+    if (inner.length) pista.inner = inner.sort((a, b) => area(b) - area(a));
+    if (tags.name) pista.n = tags.name;
+    pistas.push(pista);
+  }
+}
+await writeFile(OUT, JSON.stringify({ areas, campos, pistas }));
+console.log(`parques y campos: ${areas.length} parques nuevos, ${campos.length} campos de fútbol, ${pistas.length} pistas de atletismo`);

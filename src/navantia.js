@@ -10,6 +10,9 @@ export const CARPA = { centre: [-835, 482], along: [0.983, -0.183], length: 92, 
 export const NAVANTIA_CRANES = [
   { x: -772, z: 386, gauge: 8, angle: Math.PI / 2 },
   { x: -752, z: 428, gauge: 8, angle: Math.PI / 2 },
+  // Las dos del muelle de la explanada sur (espalmador.js), mirando al agua (al noreste).
+  { x: -258, z: 611, gauge: 8, angle: 2.553 },
+  { x: -239, z: 701, gauge: 8, angle: 2.553 },
 ];
 
 const MEMBRANE = ['#eef0ef', '#e1e5e4'];

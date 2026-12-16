@@ -7,6 +7,7 @@ import { buildGisbert } from './gisbert.js';
 import { buildLiftArea, solidLiftArea } from './lift-area.js';
 import { VEHICLES, TURBO_DRONE, createVehicleShortcuts, vehicleModel, pickVehicle, spinRotors, airShadow, lightVehicle } from './vehicles.js';
 import { buildCity } from './city.js';
+import { buildEspalmador, espalmadorBuildings, prepareEspalmador, solidEspalmador } from './espalmador.js';
 import { createDaylight, clockLabel } from './daylight.js';
 import { createSea } from './sea.js';
 import { buildProps } from './props.js';
@@ -188,6 +189,7 @@ async function start() {
     if (label) stage.textContent = label;
   };
   const paintStage = async (value, label) => {
+    performance.mark(`carga ${value}`);
     progress(value, label);
     // Deja un fotograma al navegador antes de cada bloque de construcción del mapa.
     await new Promise((resolve) => {
@@ -239,6 +241,7 @@ async function start() {
   prepareMonteSacro(map);
   prepareWaterfront(map);
   prepareCoast(map);
+  prepareEspalmador(map);
   carveRailways(map, vias);
   if (parquesCampos) map.areas.push(...parquesCampos.areas);
   prepareCampos(map, parquesCampos);
@@ -273,6 +276,7 @@ async function start() {
   solidOuter(world);
   solidHistoric(world);
   solidSports(world, sports);
+  solidEspalmador(world);
   const cascoBuildings = planCascoBuildings(world);
   prepareCascoBuildings(cascoBuildings);
   // El fichero anota también los edificios descartados, sin recorte.
@@ -298,7 +302,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -394,7 +398,7 @@ async function start() {
   const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildCampos(world, parquesCampos), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildCampos(world, parquesCampos), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
@@ -599,6 +603,7 @@ async function start() {
       updateNight(dt);
       visual.update(dt,{});
       city.userData.blocks.update(camera.position,camera.far);
+      city.userData.ground.update(camera.position,camera.far,Infinity,6,450);
       visual.updateShadows(dt);
       renderer.render(scene,camera);
       modelStreaming.update(camera);
@@ -949,6 +954,7 @@ async function start() {
     }
     if (frames++ % 6 === 0) drawHud();
     city.userData.blocks.update(camera.position, camera.far);
+    city.userData.ground.update(camera.position, camera.far, Infinity, 6, 450);
     drawMinimap();
     visual.updateShadows(visualDt, explorer.photo);
     performancePanel.beforeDraw();

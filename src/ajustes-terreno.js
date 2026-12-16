@@ -90,14 +90,20 @@ function deepenRambla(map) {
     return best;
   };
   // Calzadas que no son puentes y llevan perfil, o se conducen: el terreno bajo ellas no se toca.
-  const kept = map.roads.filter((r) => !r.b && (r.e || /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|service)/.test(r.k ?? '')));
+  // Solo las que pasan cerca de la rambla: con los barrios y las rutas el mapa tiene miles de calles.
+  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+  const [minX, maxX, minZ, maxZ] = [Math.min(...xs) - 40, Math.max(...xs) + 40, Math.min(...zs) - 40, Math.max(...zs) + 40];
+  const kept = map.roads.filter((r) => !r.b && (r.e || /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|service)/.test(r.k ?? ''))
+    && r.p.some(([x, z], i) => {
+      const [px, pz] = r.p[Math.max(0, i - 1)];
+      return Math.max(x, px) > minX && Math.min(x, px) < maxX && Math.max(z, pz) > minZ && Math.min(z, pz) < maxZ;
+    }));
   const nearKept = (x, z) => kept.some((r) => r.p.some((q, i) => {
     if (!i) return false;
     const a = r.p[i - 1], dx = q[0] - a[0], dz = q[1] - a[1];
     const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
     return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < (r.w ?? 6) / 2 + RAMBLA.keep;
   }));
-  const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   for (let iz = Math.max(0, Math.floor((Math.min(...zs) - z0) / step)); iz <= Math.min(nz - 1, Math.ceil((Math.max(...zs) - z0) / step)); iz++) {
     for (let ix = Math.max(0, Math.floor((Math.min(...xs) - x0) / step)); ix <= Math.min(nx - 1, Math.ceil((Math.max(...xs) - x0) / step)); ix++) {
       const x = x0 + ix * step, z = z0 + iz * step;

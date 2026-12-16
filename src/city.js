@@ -2,7 +2,8 @@
 import * as THREE from '../vendor/three.module.js';
 import { vertexData } from './vertex-data.js';
 import { pointInRing, SEA_LIMIT, TUNNEL_HEIGHT, tunnelFrame, tunnelFloor } from './world.js';
-import { byTile } from './tiles.js';
+import { byTile, tileKey, TILE } from './tiles.js';
+import { prioritaria } from './zonas.js';
 import { roofGeometry, FLAT } from './roofs.js';
 import { shellEdge, shellRoof } from './axis-shells.js';
 
@@ -204,93 +205,119 @@ function terrainMesh(world) {
     geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     return new THREE.Mesh(geometry, material);
   });
-  return [...meshesOf(whole, tiles.values()), ...(data.far ? farTerrain(world, shadeRow, meshesOf) : [])];
+  return { meshes: meshesOf(whole, tiles.values()), far: data.far ? farTerrain(world, shadeRow, material) : null };
 }
 
-// El relieve de 10 m de fuera del centro (la ampliación): solo las celdas de los recuadros nuevos, con sus vértices
-// compactados (la mayor parte de la rejilla guarda 0 porque no se usa).
-function farTerrain(world, shadeRow, meshesOf) {
+// El relieve de 10 m de fuera del centro (la ampliación): solo las celdas de los recuadros nuevos, por cuadros que
+// se levantan al acercarse (la mayor parte de la rejilla guarda 0 porque no se usa). Las normales salen de la
+// rejilla, no de los triángulos de cada cuadro: así no se notan las juntas entre cuadros.
+function farTerrain(world, shadeRow, material) {
   const { far, limits } = world.data;
   const { x0, z0, step, nx, nz, h, fine } = far;
-  const remap = new Int32Array(nx * nz).fill(-1);
   const inside = (x, z, [a, b, c, d]) => x >= a && x <= b && z >= c && z <= d;
-  const tiles = byTile(() => ({ index: [], box: new THREE.Box3() }));
-  const positions = [];
-  const colors = [];
-  const shades = new Array(nz);
-  const vertex = (ix, iz) => {
-    const i = iz * nx + ix;
-    if (remap[i] < 0) {
-      const x = x0 + ix * step;
-      const z = z0 + iz * step;
-      const y = h[i] / 10;
-      remap[i] = positions.length / 3;
-      positions.push(x, y, z);
-      const shade = shades[iz] ??= shadeRow(z, iz);
-      const c = shade(x, y, ix);
-      colors.push(c.r, c.g, c.b);
-    }
-    return remap[i];
-  };
-  const corner = new THREE.Vector3();
-  const all = [];
   // Fuera los triángulos que tapan la boca de un túnel (los de Escombreras quedan en el relieve lejano).
   const bores = world.tunnels.map((tunnel) => ({ tunnel, x: tunnel.a[0] + (tunnel.u[0] * tunnel.length) / 2, z: tunnel.a[1] + (tunnel.u[1] * tunnel.length) / 2, r: tunnel.length / 2 + tunnel.half + 2 * step }))
     .filter((n) => !inside(n.x, n.z, fine));
   const WEIGHTS = [];
   for (let i = 0; i <= 6; i++) for (let j = 0; i + j <= 6; j++) WEIGHTS.push([i / 6, j / 6, (6 - i - j) / 6]);
-  const intrudes = (triangle) => {
-    const p = triangle.map((v) => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]]);
-    for (const n of bores) {
-      if (!(Math.hypot(p[0][0] - n.x, p[0][2] - n.z) < n.r)) continue;
-      for (const [i, j, k] of WEIGHTS) {
-        const x = p[0][0] * i + p[1][0] * j + p[2][0] * k, z = p[0][2] * i + p[1][2] * j + p[2][2] * k;
-        const { s, side } = tunnelFrame(n.tunnel, x, z);
-        if (!(s > -step && s < n.tunnel.length + step && Math.abs(side) < n.tunnel.half + 0.5)) continue;
-        const y = p[0][1] * i + p[1][1] * j + p[2][1] * k;
-        const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
-        if (y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4) return n;
+  const shades = new Array(nz);
+  const tiles = new Map();
+  for (const [a, b, c, d] of limits) {
+    for (let tx = Math.floor(a / TILE); tx <= Math.floor(b / TILE); tx++) {
+      for (let tz = Math.floor(c / TILE); tz <= Math.floor(d / TILE); tz++) {
+        const key = `${tx},${tz}`;
+        if (tiles.has(key)) continue;
+        const ix0 = Math.max(0, Math.ceil((tx * TILE - x0) / step)), ix1 = Math.min(nx - 2, Math.ceil(((tx + 1) * TILE - x0) / step) - 1);
+        const iz0 = Math.max(0, Math.ceil((tz * TILE - z0) / step)), iz1 = Math.min(nz - 2, Math.ceil(((tz + 1) * TILE - z0) / step) - 1);
+        if (ix0 <= ix1 && iz0 <= iz1) tiles.set(key, { ix0, ix1, iz0, iz1, box: [tx * TILE, (tx + 1) * TILE, tz * TILE, (tz + 1) * TILE] });
       }
-    }
-    return null;
-  };
-  // El triángulo quitado no deja un agujero (por él se veía el mar): se repone rebajado a medio metro bajo la
-  // calzada del túnel, con vértices propios para no tocar a los vecinos.
-  // Solo bajan los vértices que caen sobre la franja del paso; los demás quedan a su altura y el triángulo
-  // hace talud (bajarlo entero dejaba un escalón por el que se veía el cielo).
-  const lowered = (triangle, n) => triangle.map((v) => {
-    const [x, y, z] = [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]];
-    const { s, side } = tunnelFrame(n.tunnel, x, z);
-    const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
-    positions.push(x, Math.abs(side) < n.tunnel.half + 8 ? Math.min(y, floor - 0.5) : y, z);
-    colors.push(colors[v * 3], colors[v * 3 + 1], colors[v * 3 + 2]);
-    return positions.length / 3 - 1;
-  });
-  for (let iz = 0; iz < nz - 1; iz++) {
-    for (let ix = 0; ix < nx - 1; ix++) {
-      const a = iz * nx + ix;
-      const d = a + nx;
-      if (!h[a] || !h[a + 1] || !h[d] || !h[d + 1]) continue;
-      const cx = x0 + (ix + 0.5) * step;
-      const cz = z0 + (iz + 0.5) * step;
-      if (inside(cx, cz, fine) || !limits.some((box) => inside(cx, cz, box))) continue;
-      const [va, vb, vd, ve] = [vertex(ix, iz), vertex(ix + 1, iz), vertex(ix, iz + 1), vertex(ix + 1, iz + 1)];
-      const tile = tiles.at(x0 + ix * step, z0 + iz * step);
-      for (const triangle of [[va, vd, vb], [vb, vd, ve]]) {
-        const bore = bores.length ? intrudes(triangle) : null;
-        const kept = bore ? lowered(triangle, bore) : triangle;
-        tile.index.push(...kept);
-        all.push(...kept);
-      }
-      for (const v of [va, vb, vd, ve]) tile.box.expandByPoint(corner.fromArray(positions, v * 3));
     }
   }
-  const whole = new THREE.BufferGeometry();
-  whole.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  whole.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  whole.setIndex(all);
-  whole.computeVertexNormals();
-  return meshesOf(whole, tiles.values());
+  const at = (ix, iz) => (ix >= 0 && ix < nx && iz >= 0 && iz < nz && h[iz * nx + ix] ? h[iz * nx + ix] / 10 : null);
+  function slope(ix, iz, dx, dz) {
+    const here = at(ix, iz), ahead = at(ix + dx, iz + dz), back = at(ix - dx, iz - dz);
+    if (ahead !== null && back !== null) return (ahead - back) / (2 * step);
+    if (ahead !== null) return (ahead - here) / step;
+    if (back !== null) return (here - back) / step;
+    return 0;
+  }
+  function build({ ix0, ix1, iz0, iz1, box: [bx0, bx1, bz0, bz1] }) {
+    const boxes = limits.filter(([a, b, c, d]) => b >= bx0 - step && a <= bx1 + step && d >= bz0 - step && c <= bz1 + step);
+    const near = bores.filter((n) => n.x + n.r > bx0 && n.x - n.r < bx1 && n.z + n.r > bz0 && n.z - n.r < bz1);
+    const remap = new Map();
+    const positions = [], colors = [], normals = [], index = [];
+    const vertex = (ix, iz) => {
+      const i = iz * nx + ix;
+      let v = remap.get(i);
+      if (v === undefined) {
+        const x = x0 + ix * step, z = z0 + iz * step, y = h[i] / 10;
+        v = positions.length / 3;
+        remap.set(i, v);
+        positions.push(x, y, z);
+        const shade = shades[iz] ??= shadeRow(z, iz);
+        const c = shade(x, y, ix);
+        colors.push(c.r, c.g, c.b);
+        const sx = slope(ix, iz, 1, 0), sz = slope(ix, iz, 0, 1), k = 1 / Math.hypot(sx, 1, sz);
+        normals.push(-sx * k, k, -sz * k);
+      }
+      return v;
+    };
+    const intrudes = (triangle) => {
+      const p = triangle.map((v) => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]]);
+      for (const n of near) {
+        if (!(Math.hypot(p[0][0] - n.x, p[0][2] - n.z) < n.r)) continue;
+        for (const [i, j, k] of WEIGHTS) {
+          const x = p[0][0] * i + p[1][0] * j + p[2][0] * k, z = p[0][2] * i + p[1][2] * j + p[2][2] * k;
+          const { s, side } = tunnelFrame(n.tunnel, x, z);
+          if (!(s > -step && s < n.tunnel.length + step && Math.abs(side) < n.tunnel.half + 0.5)) continue;
+          const y = p[0][1] * i + p[1][1] * j + p[2][1] * k;
+          const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
+          if (y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4) return n;
+        }
+      }
+      return null;
+    };
+    // El triángulo quitado no deja un agujero (por él se veía el mar): se repone rebajado a medio metro bajo la
+    // calzada del túnel, con vértices propios para no tocar a los vecinos.
+    // Solo bajan los vértices que caen sobre la franja del paso; los demás quedan a su altura y el triángulo
+    // hace talud (bajarlo entero dejaba un escalón por el que se veía el cielo).
+    const lowered = (triangle, n) => triangle.map((v) => {
+      const [x, y, z] = [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]];
+      const { s, side } = tunnelFrame(n.tunnel, x, z);
+      const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
+      positions.push(x, Math.abs(side) < n.tunnel.half + 8 ? Math.min(y, floor - 0.5) : y, z);
+      colors.push(colors[v * 3], colors[v * 3 + 1], colors[v * 3 + 2]);
+      normals.push(normals[v * 3], normals[v * 3 + 1], normals[v * 3 + 2]);
+      return positions.length / 3 - 1;
+    });
+    for (let iz = iz0; iz <= iz1; iz++) {
+      for (let ix = ix0; ix <= ix1; ix++) {
+        const a = iz * nx + ix;
+        const d = a + nx;
+        if (!h[a] || !h[a + 1] || !h[d] || !h[d + 1]) continue;
+        const cx = x0 + (ix + 0.5) * step;
+        const cz = z0 + (iz + 0.5) * step;
+        if (inside(cx, cz, fine) || !boxes.some((box) => inside(cx, cz, box))) continue;
+        const [va, vb, vd, ve] = [vertex(ix, iz), vertex(ix + 1, iz), vertex(ix, iz + 1), vertex(ix + 1, iz + 1)];
+        for (const triangle of [[va, vd, vb], [vb, vd, ve]]) {
+          const bore = near.length ? intrudes(triangle) : null;
+          index.push(...(bore ? lowered(triangle, bore) : triangle));
+        }
+      }
+    }
+    if (!index.length) return [];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setIndex(index);
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.groundTile = true;
+    return [mesh];
+  }
+  return { tiles, build };
 }
 
 // Altura a la que se pinta la calzada: la que se prolonga por la boca de un túnel no trepa por el monte.
@@ -319,9 +346,11 @@ function hangsInTunnel(world, [p, q, r]) {
   });
 }
 
+// Las calles se reparten por cuadros (por el punto de arranque de cada tramo); build dibuja las de un cuadro.
 function roadMeshes(world, replacesRoad, halfLane) {
   // El asfalto usa color de vértice, sin mapas de textura.
-  const tiles = byTile(() => collector(false));
+  const material = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x000000 });
+  const tiles = new Map();
   const theatre = world.data.extras?.theatre;
   for (const road of world.data.roads) {
     if (road.t) continue;
@@ -331,16 +360,24 @@ function roadMeshes(world, replacesRoad, halfLane) {
     if (theatre && (road.k === 'footway' || road.k === 'steps') && road.p.every(([x, z]) => pointInRing(x, z, theatre))) continue;
     // La senda de bici del Roldán es de tierra compactada, no de asfalto rojo como los carriles de la ciudad.
     const [tone, lift] = road.bike ? ['#b79a68', 0.14] : ROAD_STYLE[road.k] ?? ['#4a4c4f', 0.22];
-    const c = new THREE.Color(tone);
-    const half = halfLane(road);
+    const style = { road, customized, lift, c: new THREE.Color(tone), half: halfLane(road) };
     for (let i = 1; i < road.p.length; i++) {
+      const [ax, az] = road.p[i - 1];
+      const key = tileKey(ax, az);
+      if (!tiles.has(key)) tiles.set(key, []);
+      tiles.get(key).push(style, i);
+    }
+  }
+  function build(segments) {
+    const out = collector(false);
+    for (let n = 0; n < segments.length; n += 2) {
+      const { road, customized, lift, c, half } = segments[n], i = segments[n + 1];
       const [ax, az] = road.p[i - 1];
       const [bx, bz] = road.p[i];
       const len = Math.hypot(bx - ax, bz - az);
       if (len < 0.05) continue;
       const ux = (bx - ax) / len;
       const uz = (bz - az) / len;
-      const out = tiles.at(ax, az);
       // Prolonga cada tramo medio ancho para tapar las juntas en las curvas.
       const from = -half * 0.5;
       const to = len + half * 0.5;
@@ -374,9 +411,12 @@ function roadMeshes(world, replacesRoad, halfLane) {
         prev = next;
       }
     }
+    if (!out.count) return [];
+    const mesh = out.mesh(material);
+    mesh.groundTile = true;
+    return [mesh];
   }
-  const material = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x000000 });
-  return tiles.values().map((out) => out.mesh(material));
+  return { material, tiles, build };
 }
 
 const GROUND_FLOOR = 3.4;
@@ -531,6 +571,7 @@ function buildingMeshes(world, group) {
     tile.x = (Math.floor(x/size)+0.5)*size;
     tile.z = (Math.floor(z/size)+0.5)*size;
     tile.ids.push(n);
+    tile.pinned = prioritaria(tile.x - size / 2, tile.z - size / 2, size);
   });
   function append(n, shops, walls, roofs, balconies, screens) {
     const building = world.data.buildings[n];
@@ -678,10 +719,27 @@ function buildingMeshes(world, group) {
 
 // Las colisiones se consultan en world, incluso antes de dibujar cada barrio.
 // Conservamos los materiales y la barandilla compartida al liberar las mallas.
+// Los bloques con pinned (la zona prioritaria: puerto y centro) se levantan aunque estén lejos, después de los
+// cercanos, y no se liberan nunca: al volver a ellos no hay que esperar a que aparezcan.
 export function streamBlocks(blocks, build, group) {
   const queue = [];
   let lastX = Infinity, lastZ = Infinity, lastRadius;
-  function update(pos, radius, budget = 1) {
+  function load(block) {
+    block.meshes = build(block.ids);
+    for (const mesh of block.meshes) {
+      mesh.castShadow = mesh.receiveShadow = true;
+      if(mesh.citySector || mesh.isInstancedMesh || mesh.groundTile){
+        mesh.updateMatrix();
+        mesh.matrixAutoUpdate=false;
+      }
+    }
+    group.userData.prepareBlock?.(block.meshes);
+    if (block.meshes.length) group.add(...block.meshes);
+  }
+  // budget: bloques como máximo; ms: deja de levantar al pasar ese tiempo (siempre levanta uno si hay cola).
+  // Los que quedan a menos de near (m) de la cámara se levantan aunque se pase el tiempo: tras un salto de la
+  // cámara no se ve el mar por un hueco del suelo.
+  function update(pos, radius, budget = 1, ms = Infinity, near = 0) {
     if (lastRadius !== radius || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
       lastRadius = radius;
       lastX = pos.x;
@@ -691,7 +749,7 @@ export function streamBlocks(blocks, build, group) {
       const loadDistance = (radius + 200) ** 2;
       for (const block of blocks) {
         block.distance = (block.x-pos.x)**2 + (block.z-pos.z)**2;
-        if (block.meshes && block.distance > unloadDistance) {
+        if (block.meshes && !block.pinned && block.distance > unloadDistance) {
           for (const mesh of block.meshes) {
             group.remove(mesh);
             if (mesh.isInstancedMesh) mesh.dispose();
@@ -699,25 +757,24 @@ export function streamBlocks(blocks, build, group) {
           }
           block.meshes = null;
         }
-        if (!block.meshes && block.distance < loadDistance) queue.push(block);
+        if (block.meshes) continue;
+        if (block.distance < loadDistance) { block.order = block.distance; queue.push(block); }
+        else if (block.pinned) { block.order = loadDistance + block.distance; queue.push(block); }
       }
-      queue.sort((a,b) => b.distance-a.distance);
+      queue.sort((a,b) => b.order-a.order);
     }
+    const start = performance.now();
     while (queue.length && budget-- > 0) {
-      const block = queue.pop();
-      block.meshes = build(block.ids);
-      for (const mesh of block.meshes) {
-        mesh.castShadow = mesh.receiveShadow = true;
-        if(mesh.citySector || mesh.isInstancedMesh){
-          mesh.updateMatrix();
-          mesh.matrixAutoUpdate=false;
-        }
-      }
-      group.userData.prepareBlock?.(block.meshes);
-      group.add(...block.meshes);
+      load(queue.pop());
+      if (performance.now() - start > ms && !(queue.at(-1)?.order < near * near)) break;
     }
   }
-  return { update, get pending() { return queue.length; }, get resident() { return blocks.reduce((count, block) => count + Number(Boolean(block.meshes)), 0); } };
+  // Levanta ya todos los bloques fijos (para las pruebas y para medir).
+  function loadPinned() {
+    for (const block of blocks) if (block.pinned && !block.meshes) load(block);
+    lastRadius = undefined;
+  }
+  return { update, loadPinned, get pending() { return queue.length; }, get resident() { return blocks.reduce((count, block) => count + Number(Boolean(block.meshes)), 0); } };
 }
 
 function label(text) {
@@ -744,8 +801,26 @@ export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2) 
   const group = new THREE.Group();
   const roads = roadMeshes(world, replacesRoad, halfLane);
   buildingMeshes(world, group);
-  group.userData.roads = roads[0].material;
-  group.add(...terrainMesh(world), ...roads, ...chimneys(world));
+  group.userData.roads = roads.material;
+  const terrain = terrainMesh(world);
+  group.add(...terrain.meshes, ...chimneys(world));
+  // Calles y relieve lejano, por cuadros de TILE m: la zona prioritaria se levanta ya; lo demás, al acercarse.
+  const ground = new Map();
+  const blockOf = (key) => {
+    if (!ground.has(key)) {
+      const [tx, tz] = key.split(',').map(Number);
+      ground.set(key, { x: (tx + 0.5) * TILE, z: (tz + 0.5) * TILE, pinned: prioritaria(tx * TILE, tz * TILE, TILE), ids: { roads: null, far: null } });
+    }
+    return ground.get(key).ids;
+  };
+  for (const [key, segments] of roads.tiles) blockOf(key).roads = segments;
+  for (const [key, cells] of terrain.far?.tiles ?? []) blockOf(key).far = cells;
+  const blocks = [...ground.values()];
+  const stream = streamBlocks(blocks, ({ roads: segments, far }) => [
+    ...(segments ? roads.build(segments) : []), ...(far ? terrain.far.build(far) : []),
+  ], group);
+  stream.loadPinned();
+  group.userData.ground = stream;
   for (const mesh of group.children) mesh.receiveShadow = true;
   for (const mark of world.data.landmarks) {
     if (mark.label === false) continue;
