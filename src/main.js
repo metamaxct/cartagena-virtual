@@ -62,6 +62,7 @@ import { buildEscombreras } from './escombreras.js';
 import { buildCastillos, castleBuildings, castlesGround } from './castillos.js';
 import { prepareEscombrerasTunnels } from './tunel-escombreras.js';
 import { buildMalls, mallBuildings } from './centros-comerciales.js';
+import { algamecaBuildings, buildAlgameca } from './algameca.js';
 import { buildCuatroCaminos } from './cuatro-caminos.js';
 import { buildMotorwaySigns } from './senales-autovia.js';
 import { buildMonteSacro, monteSacroBuildings, monteSacroGround, prepareMonteSacro } from './monte-sacro.js';
@@ -184,7 +185,7 @@ async function start() {
     ['data/extras.json', true], ['data/heights.json', true], ['data/facades.json', true], ['data/detail.json', true],
     ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
-    ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true],
+    ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true],
   ];
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
@@ -196,7 +197,7 @@ async function start() {
   }).catch((cause) => {
     throw new Error('No se pudo cargar el mapa de Cartagena. Recarga la página para volver a intentarlo.', { cause });
   });
-  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras] = await Promise.all([
+  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca] = await Promise.all([
     mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional }).finally(() => { downloaded++; downloadProgress(); })),
   ]);
   await paintStage(67, 'Preparando el terreno…');
@@ -208,6 +209,7 @@ async function start() {
   } catch (error) { console.warn('Se usará el mapa del proyecto.', error); }
   extendMap(map, extension);
   extendMap(map, escombreras);
+  extendMap(map, algameca);
   prepareEscombrerasTunnels(map);
   preparePlazaDestinations(map);
   prepareLagoDestinations(map);
@@ -273,7 +275,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -347,7 +349,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildCuatroCaminos(world), buildMotorwaySigns(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),
