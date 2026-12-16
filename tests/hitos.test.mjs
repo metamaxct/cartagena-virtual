@@ -13,7 +13,7 @@ for (const f of ['avance-costa.json', 'escombreras.json', 'algameca.json']) exte
 const world = createWorld(map);
 
 test('la Linterna, la ermita del Calvario y el Palacio de Deportes sustituyen a sus cajas genéricas', () => {
-  assert.equal(hitosBuildings(world).size, 7);
+  assert.equal(hitosBuildings(world).size, 8);
   assert.equal(monumentKind({ tags: { man_made: 'lighthouse', name: 'Linterna' } }), null);
   buildHitos(world);
   assert.ok(world.obstacleAt(LINTERNA[0], LINTERNA[1]));

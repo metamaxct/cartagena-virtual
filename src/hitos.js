@@ -10,7 +10,7 @@ import * as THREE from '../vendor/three.module.js';
 import { facing, signboard } from './centros-comerciales.js';
 import { box, cap, centroid, edgesOf, frame, lathe, mesher, noise, quad, ringDistance } from './landmarks-kit.js';
 
-export const HITO_IDS = { linterna: 'w1456933165', ermita: 'w1185690626', palacio: 'w233853239' };
+export const HITO_IDS = { linterna: 'w1456933165', ermita: 'w1185690626', palacio: 'w233853239', sanAntonio: 'w273075656' };
 export const LINTERNA = [323, 27];
 
 // Construcciones pegadas a la ermita en OpenStreetMap (ids correlativos): las dos primeras son sus alas, que
@@ -172,6 +172,50 @@ function cartagenaSat(m, group, world) {
   signboard(group, { text: 'CARTAGENA SAT', at: f.at(mid, g + 3.43, 0.24), angle: facing(out), width: to - from - 1.1, height: 0.62, fg: '#c0262b' });
 }
 
+// Parroquia de San Antonio Abad (s. XVIII, barrio de San Antón): fachada de revoco salmón a la plaza de la
+// Iglesia, portada de arco, campanario claro a un lado de la fachada y cúpula ochavada de teja sobre el
+// crucero (Google Maps, solo mirada). Alturas aproximadas.
+function sanAntonio(m, world) {
+  const b = byId(world, HITO_IDS.sanAntonio);
+  if (!b) return;
+  const SALMON = '#e2a184', CREAM = '#efe3c6', TILE = '#b9673f';
+  const g = Math.min(...b.p.map(([x, z]) => world.heightAt(x, z))) - 0.3;
+  const eaves = Math.max(...b.p.map(([x, z]) => world.heightAt(x, z))) + 11;
+  for (const e of edgesOf(b.p)) {
+    quad(m, [e.a[0], g - 1, e.a[1]], [e.b[0], g - 1, e.b[1]], [e.b[0], eaves, e.b[1]], [e.a[0], eaves, e.a[1]], SALMON);
+    box(m, e.f, 0, e.len, g - 1, g + 0.9, 0, 0.12, '#c98a6e');
+    box(m, e.f, 0, e.len, eaves - 0.5, eaves, 0, 0.4, CREAM);
+  }
+  cap(m, b.p, eaves, '#a65b38');
+  // Fachada: el lado que da a la plaza (al norte), con portada, óculo y frontón.
+  const A = [-1117.4, -1876], B = [-1092.8, -1882.9];
+  const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  const along = [(B[0] - A[0]) / len, (B[1] - A[1]) / len];
+  const f = frame(A, along, [-along[1], along[0]]);
+  const mid = len / 2 - 3;
+  const [fx, , fz] = f.at(mid, 0, 2);
+  const door = Math.max(g, world.heightAt(fx, fz) - 0.1);
+  box(m, f, mid - 3, mid + 3, g, door + 7.5, 0, 0.35, CREAM);
+  box(m, f, mid - 1.6, mid + 1.6, g, door + 4.6, 0.35, 0.4, '#5a3a26');
+  box(m, f, mid - 0.8, mid + 0.8, door + 7.9, door + 9.3, 0.02, 0.06, '#3a3633');
+  quad(m, f.at(mid - 9, eaves, 0.05), f.at(mid + 9, eaves, 0.05), f.at(mid, eaves + 3.2, 0.05), f.at(mid, eaves + 3.2, 0.05), SALMON);
+  box(m, f, mid - 0.15, mid + 0.15, eaves + 3.1, eaves + 4.4, 0, 0.2, '#3a3633');
+  box(m, f, mid - 0.6, mid + 0.6, eaves + 3.9, eaves + 4.1, 0, 0.2, '#3a3633');
+  // Campanario al extremo este de la fachada: caña, cuerpo de campanas con arcos, cupulín.
+  const ts0 = len - 6.2, ts1 = len - 0.2;
+  box(m, f, ts0, ts1, g, eaves + 6, -6, 0, CREAM);
+  box(m, f, ts0 - 0.2, ts1 + 0.2, eaves + 6, eaves + 6.5, -6.2, 0.2, '#e4d6b4');
+  box(m, f, ts0 + 0.3, ts1 - 0.3, eaves + 6.5, eaves + 11, -5.7, -0.3, CREAM);
+  for (const [s0, s1, t0, t1] of [[ts0 + 1.9, ts1 - 1.9, -0.32, -0.28], [ts0 + 1.9, ts1 - 1.9, -5.72, -5.68]]) box(m, f, s0, s1, eaves + 7.3, eaves + 10, t0, t1, '#2b2724');
+  const [tx, , tz] = f.at((ts0 + ts1) / 2, 0, -3);
+  lathe(m, tx, tz, [[3.1, eaves + 11], [3.1, eaves + 11.4], [2.2, eaves + 12.6], [0.9, eaves + 13.6], [0.3, eaves + 14.2], [0, eaves + 14.4]], 8, TILE);
+  // Cúpula ochavada sobre el crucero.
+  const c = centroid(b.p);
+  lathe(m, c[0], c[1], [[5.2, eaves], [5.2, eaves + 3.5], [4.6, eaves + 5.2], [3, eaves + 7], [1, eaves + 8], [0.6, eaves + 9], [0, eaves + 9.2]], 8, TILE);
+  for (let k = 0; k < 6; k++) world.addObstacle(...b.p[k], 6);
+  world.addObstacle(...c, 12);
+}
+
 export function buildHitos(world) {
   const group = new THREE.Group();
   group.name = 'Linterna, ermita del Calvario y Palacio de Deportes';
@@ -180,6 +224,7 @@ export function buildHitos(world) {
   ermita(m, world);
   palacio(m, world);
   cartagenaSat(m, group, world);
+  sanAntonio(m, world);
   const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mesh.name = 'hitos';
   group.add(mesh);
