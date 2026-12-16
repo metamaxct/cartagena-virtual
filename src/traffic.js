@@ -201,19 +201,69 @@ export function instances(geometry, count) {
   return mesh;
 }
 
-function carGeometry() {
-  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-  const axle = (z) => new THREE.CylinderGeometry(0.34, 0.34, 1.76, 8).rotateZ(Math.PI / 2).translate(0, 0.34, z);
-  const body = [
+// Tipos de coche del tráfico. Todos caben en la misma huella (AI_HALF) para que las colisiones no
+// cambien; varían la caja, la cabina y los detalles. El blanco toma el color de cada coche.
+const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
+const axle = (z, r = 0.34) => new THREE.CylinderGeometry(r, r, 1.76, 8).rotateZ(Math.PI / 2).translate(0, r, z);
+const GLASS = '#26333f';
+export const CAR_TYPES = {
+  turismo: () => [
     [box(1.7, 0.55, 3.8, 0, 0.65, 0), '#ffffff'],
-    [box(1.56, 0.48, 1.9, 0, 1.16, -0.2), '#26333f'],
+    [box(1.56, 0.48, 1.9, 0, 1.16, -0.2), GLASS],
     [box(1.6, 0.09, 1.6, 0, 1.43, -0.25), '#ffffff'],
-    [axle(1.25), '#151618'],
-    [axle(-1.25), '#151618'],
-  ];
+    [axle(1.25), '#151618'], [axle(-1.25), '#151618'],
+  ],
+  // Compacto de portón: más corto, con la cabina hasta atrás.
+  compacto: () => [
+    [box(1.66, 0.55, 3.5, 0, 0.65, 0.1), '#ffffff'],
+    [box(1.54, 0.52, 2.2, 0, 1.18, -0.38), GLASS],
+    [box(1.58, 0.09, 1.9, 0, 1.47, -0.42), '#ffffff'],
+    [box(1.5, 0.5, 0.08, 0, 1.17, -1.5), '#ffffff'],
+    [axle(1.15, 0.31), '#151618'], [axle(-1.15, 0.31), '#151618'],
+  ],
+  // Todoterreno: más alto, con barras en el techo y defensa oscura.
+  todoterreno: () => [
+    [box(1.76, 0.75, 3.8, 0, 0.8, 0), '#ffffff'],
+    [box(1.64, 0.58, 2.5, 0, 1.46, -0.3), GLASS],
+    [box(1.68, 0.1, 2.3, 0, 1.79, -0.35), '#ffffff'],
+    [box(0.06, 0.06, 2.0, -0.7, 1.88, -0.35), '#2a2c2e'], [box(0.06, 0.06, 2.0, 0.7, 1.88, -0.35), '#2a2c2e'],
+    [box(1.78, 0.22, 0.12, 0, 0.5, 1.9), '#2a2c2e'],
+    [axle(1.25, 0.4), '#151618'], [axle(-1.25, 0.4), '#151618'],
+  ],
+  // Furgoneta de reparto: caja alta casi entera y morro corto.
+  furgoneta: () => [
+    [box(1.76, 0.6, 3.84, 0, 0.66, 0), '#ffffff'],
+    [box(1.76, 1.2, 2.9, 0, 1.55, -0.45), '#ffffff'],
+    [box(1.6, 0.5, 0.5, 0, 1.4, 1.15), GLASS],
+    [box(1.78, 0.36, 0.7, -0.0, 1.5, 0.75), GLASS],
+    [axle(1.3, 0.33), '#151618'], [axle(-1.3, 0.33), '#151618'],
+  ],
+  // Pick-up: cabina doble delante y caja abierta detrás.
+  pickup: () => [
+    [box(1.74, 0.62, 3.84, 0, 0.72, 0), '#ffffff'],
+    [box(1.62, 0.55, 1.65, 0, 1.31, 0.35), GLASS],
+    [box(1.66, 0.1, 1.45, 0, 1.63, 0.3), '#ffffff'],
+    [box(1.74, 0.3, 0.08, 0, 1.18, -1.88), '#ffffff'],
+    [box(0.08, 0.3, 1.4, -0.83, 1.18, -1.2), '#ffffff'], [box(0.08, 0.3, 1.4, 0.83, 1.18, -1.2), '#ffffff'],
+    [box(1.58, 0.04, 1.4, 0, 1.04, -1.2), '#3a3c3e'],
+    [axle(1.3, 0.38), '#151618'], [axle(-1.3, 0.38), '#151618'],
+  ],
+  // Taxi: turismo blanco con el piloto verde en el techo (el color lo fija spawnColour).
+  taxi: () => [
+    [box(1.7, 0.55, 3.8, 0, 0.65, 0), '#ffffff'],
+    [box(1.56, 0.48, 1.9, 0, 1.16, -0.2), GLASS],
+    [box(1.6, 0.09, 1.6, 0, 1.43, -0.25), '#ffffff'],
+    [box(0.5, 0.16, 0.22, 0, 1.55, 0.2), '#2f9e44'],
+    [axle(1.25), '#151618'], [axle(-1.25), '#151618'],
+  ],
+};
+export const CAR_TYPE_IDS = Object.keys(CAR_TYPES);
+
+function carGeometry(type = 'turismo') {
+  const body = CAR_TYPES[type]();
   const lights = [
-    [box(1.3, 0.14, 0.04, 0, 0.74, 1.91), '#fff4c2'],
-    [box(1.3, 0.14, 0.04, 0, 0.74, -1.91), '#ff2a20'],
+    [box(1.3, 0.14, 0.04, 0, 0.74, 1.93), '#fff4c2'],
+    [box(1.3, 0.14, 0.04, 0, 0.74, -1.93), '#ff2a20'],
   ];
   const geometry = mergeParts([...body, ...lights]);
   const lightStart = body.reduce((n, [part]) => n + part.attributes.position.count, 0);
@@ -222,6 +272,31 @@ function carGeometry() {
   geometry.setAttribute('lampEmission', new THREE.BufferAttribute(emissive, 3));
   return geometry;
 }
+
+// Varias mallas instanciadas, una por tipo, que se usan como una sola: el coche i va en la del tipo
+// i % tipos, en su hueco floor(i / tipos). Comparten material.
+export const typeOf = (i) => CAR_TYPE_IDS[i % CAR_TYPE_IDS.length];
+function fleet(geometryOf, count) {
+  const n = CAR_TYPE_IDS.length;
+  const meshes = CAR_TYPE_IDS.map((type) => {
+    const m = instances(geometryOf(type), Math.max(1, Math.ceil(count / n)));
+    m.name = `tráfico: ${type}`;
+    return m;
+  });
+  for (const m of meshes) m.material = meshes[0].material;
+  const flag = (key) => ({ set needsUpdate(v) { for (const m of meshes) if (m[key]) m[key].needsUpdate = v; } });
+  return {
+    meshes,
+    material: meshes[0].material,
+    instanceMatrix: flag('instanceMatrix'),
+    instanceColor: flag('instanceColor'),
+    setMatrixAt: (i, matrix) => meshes[i % n].setMatrixAt(Math.floor(i / n), matrix),
+    getMatrixAt: (i, matrix) => meshes[i % n].getMatrixAt(Math.floor(i / n), matrix),
+    setColorAt: (i, colour) => meshes[i % n].setColorAt(Math.floor(i / n), colour),
+  };
+}
+const TAXI = '#f4f4f2';
+const paintFor = (i, colour) => (typeOf(i) === 'taxi' ? TAXI : colour);
 
 function signalControls(world, graph, marks, group) {
   const locations = [
@@ -331,19 +406,12 @@ function parkedCars(world, graph, group) {
     }
   }
   const capacity = Math.min(result.length, 32);
-  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-  const silhouette = mergeParts([
-    [box(1.7, 0.62, 3.8, 0, 0.6, 0), '#ffffff'],
-    [box(1.58, 0.46, 1.94, 0, 1.14, -0.17), '#243440'],
-    [box(1.56, 0.1, 1.66, 0, 1.42, -0.18), '#ffffff'],
-    [box(1.44, 0.27, 2.98, 0, 0.24, 0), '#151618'],
-  ]);
-  const mesh = instances(silhouette, capacity);
+  const mesh = fleet((type) => mergeParts(CAR_TYPES[type]()), capacity);
   const dummy = new THREE.Object3D();
   const visible = [];
   let lastX = Infinity;
   let lastZ = Infinity;
-  group.add(mesh);
+  group.add(...mesh.meshes);
   return {
     visible,
     update(player) {
@@ -364,7 +432,7 @@ function parkedCars(world, graph, group) {
         dummy.rotation.y = car.heading;
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        mesh.setColorAt(i, new THREE.Color(COLOURS[(slot.i * 13 + 3) % COLOURS.length]));
+        mesh.setColorAt(i, new THREE.Color(paintFor(i, COLOURS[(slot.i * 13 + 3) % COLOURS.length])));
       }
       if (capacity) mesh.instanceColor.needsUpdate = mesh.instanceMatrix.needsUpdate = true;
       return true;
@@ -655,7 +723,7 @@ export function createTraffic(world, options = {}) {
   let hourlyDensity = 1;
   let nextRetirement = 0;
   let clock = 0;
-  const mesh = instances(carGeometry(), max);
+  const mesh = fleet(carGeometry, max);
   const lamps = { value: 0 };
   mesh.material.onBeforeCompile = (shader) => {
     shader.uniforms.nightLamps = lamps;
@@ -664,7 +732,7 @@ export function createTraffic(world, options = {}) {
     shader.fragmentShader = 'uniform float nightLamps; varying vec3 vLampEmission;\n' +
       shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += nightLamps * vLampEmission;');
   };
-  group.add(mesh);
+  group.add(...mesh.meshes);
   const dummy = new THREE.Object3D();
   dummy.rotation.order = 'YXZ';
   const drawn = cars.map(() => ({ x: NaN, y: 0, z: 0, pitch: 0, heading: 0 }));
@@ -836,7 +904,7 @@ export function createTraffic(world, options = {}) {
     const own = world.decks.own(edge.road, car.x, car.z) ?? world.heightAt(car.x, car.z);
     car.level = car.y = world.groundAt(car.x, car.z, null, own);
     car.v = car.cruise * 0.6;
-    mesh.setColorAt(car.id, new THREE.Color(COLOURS[Math.floor(random() * COLOURS.length)]));
+    mesh.setColorAt(car.id, new THREE.Color(paintFor(car.id, COLOURS[Math.floor(random() * COLOURS.length)])));
     mesh.instanceColor.needsUpdate = true;
     return car;
   }

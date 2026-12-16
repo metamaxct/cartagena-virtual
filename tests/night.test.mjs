@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.js';
 import { createWorld } from '../src/world.js';
 import { buildProps } from '../src/props.js';
 import { buildSeamarks, flashStrength, LIGHTHOUSES } from '../src/seamarks.js';
-import { createTraffic } from '../src/traffic.js';
+import { createTraffic, CAR_TYPE_IDS } from '../src/traffic.js';
 import { lightVehicle, vehicleModel, VEHICLES } from '../src/vehicles.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/cartagena.json', import.meta.url), 'utf8'));
@@ -23,7 +23,7 @@ test('las farolas iluminan la calle de noche y apagan la luz al amanecer', () =>
   assert.equal(halo.visible, false);
 });
 
-test('los vehículos de tierra encienden sus faros, la lancha sus luces de posición y el tráfico mantiene una sola malla', () => {
+test('los vehículos de tierra encienden sus faros, la lancha sus luces de posición y el tráfico comparte un material para todos sus tipos', () => {
   const beam = new THREE.SpotLight();
   for (const [id, spec] of Object.entries(VEHICLES)) {
     const model = vehicleModel(id);
@@ -39,7 +39,8 @@ test('los vehículos de tierra encienden sus faros, la lancha sus luces de posic
   const traffic = createTraffic(createWorld(data), { max: 1 });
   // Semáforos, autobuses e intermitentes se dibujan aparte de las carrocerías.
   const bodies = traffic.group.children.filter(child => child.isInstancedMesh && child.geometry.attributes.lampEmission);
-  assert.equal(bodies.length, 1);
+  assert.equal(bodies.length, CAR_TYPE_IDS.length);
+  assert.ok(bodies.every((b) => b.material === bodies[0].material));
   const [mesh] = bodies;
   assert.equal(mesh.geometry.attributes.lampEmission.count, mesh.geometry.attributes.position.count);
   const shader = { uniforms: {}, vertexShader: '#include <color_vertex>', fragmentShader: '#include <emissivemap_fragment>' };
