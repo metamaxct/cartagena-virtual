@@ -12,6 +12,8 @@ const SHIRTS = ['#c8463c', '#2f6f9f', '#e0b13a', '#3d8b5f', '#eeeae0', '#7a4f9a'
 const SKIN = ['#f2cfac', '#d9a77c', '#b57c58', '#8e593c', '#603d2e'];
 const CLOTH = ['#364153', '#756657', '#292d34', '#6b796e', '#51586a', '#8f6e54'];
 const HIP = 0.85;
+// Un peatón por cada tantos metros de acera o paseo alrededor del jugador.
+const PER_WALKER = 60;
 
 // En el mapa hay sendas peatonales trazadas encima de una calle: por esas no se anda.
 function markOverAsphalt(graph, roads) {
@@ -62,11 +64,36 @@ function markOverAsphalt(graph, roads) {
 
 // options: random, max, near/far (anillo donde aparecen), drop (a qué distancia se reciclan),
 // spawn: false para colocarlos a mano (pruebas).
+// Dónde hay gente: calles con casas a los lados. Con los barrios, las rutas y la costa el mapa tiene carreteras de monte,
+// pistas y viales de puerto y de astillero, sin aceras ni nadie andando.
+const URBAN = { cell: 30, reach: 1, min: 4 };
+function urbanIndex(buildings) {
+  const count = new Map();
+  for (const b of buildings) {
+    if (b.gone) continue;
+    const [x, z] = b.p[0];
+    const key = `${Math.floor(x / URBAN.cell)},${Math.floor(z / URBAN.cell)}`;
+    count.set(key, (count.get(key) ?? 0) + 1);
+  }
+  return (x, z) => {
+    const cx = Math.floor(x / URBAN.cell), cz = Math.floor(z / URBAN.cell);
+    let n = 0;
+    for (let i = cx - URBAN.reach; i <= cx + URBAN.reach; i++) for (let j = cz - URBAN.reach; j <= cz + URBAN.reach; j++) n += count.get(`${i},${j}`) ?? 0;
+    return n >= URBAN.min;
+  };
+}
+// Por donde OSM no deja pasar a pie (recintos militares, astillero, viales privados del puerto) no anda nadie.
+const closedToWalkers = (road) => ['private', 'no'].includes(road.footAccess)
+  || (['private', 'no'].includes(road.access) && !['yes', 'designated', 'permissive'].includes(road.footAccess));
+
 export function createPedestrians(world, options = {}) {
-  const { random = Math.random, max = 78, near = 45, far = 170, drop = 200, spawn = true } = options;
+  const { random = Math.random, max = 44, near = 45, far = 170, drop = 200, spawn = true } = options;
   const theatre = world.data.extras?.theatre;
+  const urban = urbanIndex(world.data.buildings);
   const walkable = (road) => {
-    if (road.t) return false;
+    if (road.t || closedToWalkers(road)) return false;
+    // Las calles peatonales y los paseos, siempre; lo demás, solo con casas cerca en algún punto.
+    if (road.k !== 'pedestrian' && !road.p.some(([x, z]) => urban(x, z))) return false;
     // Los senderos del interior del Teatro Romano quedan bajo el graderío.
     if (Object.hasOwn(FOOT, road.k)) return !(theatre && road.p.every(([x, z]) => pointInRing(x, z, theatre)));
     // Junto a un puente de coches la «acera» calculada quedaría en el aire.
@@ -74,6 +101,25 @@ export function createPedestrians(world, options = {}) {
   };
   const graph = buildGraph(world.data.roads, walkable);
   markOverAsphalt(graph, world.data.roads);
+  // Metros de acera o paseo por cuadro de 50 m: en un dique o un paseo suelto caben pocos, no los 44 de golpe.
+  const METRES = new Map();
+  for (const edge of graph.edges) {
+    if (edge.overAsphalt) continue;
+    const sides = Object.hasOwn(FOOT, edge.road.k) ? 1 : 2;
+    for (let i = 1; i < edge.pts.length; i++) {
+      const [a, b] = [edge.pts[i - 1], edge.pts[i]];
+      const key = `${Math.floor((a[0] + b[0]) / 100)},${Math.floor((a[1] + b[1]) / 100)}`;
+      METRES.set(key, (METRES.get(key) ?? 0) + Math.hypot(b[0] - a[0], b[1] - a[1]) * sides);
+    }
+  }
+  const capacityNear = (x, z) => {
+    let metres = 0;
+    const cx = Math.floor(x / 50), cz = Math.floor(z / 50), r = Math.ceil(far / 50);
+    for (let i = cx - r; i <= cx + r; i++) for (let j = cz - r; j <= cz + r; j++) {
+      if (Math.hypot((i + 0.5) * 50 - x, (j + 0.5) * 50 - z) <= far + 25) metres += METRES.get(`${i},${j}`) ?? 0;
+    }
+    return Math.floor(metres / PER_WALKER);
+  };
   const { minX, maxX, minZ, maxZ } = world.data.bounds;
 
   const free = (x, z) => x > minX + 2 && x < maxX - 2 && z > minZ + 2 && z < maxZ - 2
@@ -378,6 +424,8 @@ export function createPedestrians(world, options = {}) {
   let first = true;
   let cursor = 0;
   let density = 1;
+  let room = max;
+  let recount = 0;
   // vehicles (opcional): traffic.cars, para no meterse delante de ellos.
   function update(dt, car, vehicles) {
     readPlayer(car);
@@ -391,7 +439,8 @@ export function createPedestrians(world, options = {}) {
       if (v.yieldTo && !dodgeByWalker.has(v.yieldTo)) dodgeByWalker.set(v.yieldTo, v);
     }
     if (spawn) {
-      const target = Math.round(max * density);
+      if (first || --recount <= 0) { room = capacityNear(car.x, car.z); recount = 60; }
+      const target = Math.min(room, Math.round(max * density));
       if (first) {
         let n = 0;
         for (let i = 0; i < max * 60 && n < target; i++) {
@@ -446,7 +495,7 @@ export function createPedestrians(world, options = {}) {
   }
 
   return {
-    group, update, walkers, graph, free, place, remove, ejected,
+    group, update, walkers, graph, free, place, remove, ejected, capacityNear,
     setDensity(fraction) { density = Math.max(0, Math.min(1, fraction)); },
   };
 }

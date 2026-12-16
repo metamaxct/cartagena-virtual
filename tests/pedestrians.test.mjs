@@ -44,7 +44,8 @@ test('un minuto andando: nunca en edificios ni en el mar', () => {
     const live = people.walkers.filter((w) => w.active).length;
     const speed = (travelled / steps) * 60;
     console.log(`${live} peatones, ${speed.toFixed(2)} m/s de media`);
-    assert.ok(live >= 50, `solo ${live}`);
+    // Hasta 44 a la vez (antes 78: el usuario veía demasiada gente).
+    assert.ok(live >= 38, `solo ${live}`);
     assert.ok(speed > 0.7, 'se quedan clavados');
   }
 });
@@ -136,4 +137,25 @@ test('pocos triángulos, paso rápido y, con el tráfico, dentro del presupuesto
   const cars = traffic.cars.filter((c) => c.active).length;
   console.log(`tráfico y peatones: ${triangles} triángulos, ${each.toFixed(3)} ms por paso (peor ${worst.toFixed(1)}), ${cars} coches tras 30 s con el jugador parado`);
   assert.ok(each < 3, `${each} ms`);
+});
+
+test('nadie anda por viales privados ni por carreteras sin casas cerca', () => {
+  const map = JSON.parse(readFileSync(new URL('../data/cartagena.json', import.meta.url)));
+  const world = createWorld(map);
+  const people = createPedestrians(world, { spawn: false });
+  const roads = new Set(people.graph.edges.map((e) => e.road));
+  assert.ok(roads.size > 500, `${roads.size} calles con gente`);
+  for (const road of roads) {
+    assert.ok(!['private', 'no'].includes(road.footAccess), `${road.n ?? road.k} es privada a pie`);
+    if (road.access === 'private') assert.ok(['yes', 'designated', 'permissive'].includes(road.footAccess), road.n ?? road.k);
+  }
+  // El vial privado de la explanada sur de Navantia (OSM, access=private) no lleva peatones.
+  assert.ok(![...roads].some((r) => r.p.some(([x, z]) => Math.hypot(x + 525, z - 857) < 3)), 'vial de Navantia');
+});
+
+test('en un dique o un paseo suelto salen pocos peatones; en el centro, los de siempre', () => {
+  const map = JSON.parse(readFileSync(new URL('../data/cartagena.json', import.meta.url)));
+  const people = createPedestrians(createWorld(map), { spawn: false });
+  assert.ok(people.capacityNear(20, 1660) <= 6, 'dique de Navidad');
+  assert.ok(people.capacityNear(-60, 240) >= 44, 'puerto y centro');
 });
