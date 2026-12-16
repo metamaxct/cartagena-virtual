@@ -249,11 +249,23 @@ function farTerrain(world, shadeRow, meshesOf) {
         if (!(s > -step && s < n.tunnel.length + step && Math.abs(side) < n.tunnel.half + 0.5)) continue;
         const y = p[0][1] * i + p[1][1] * j + p[2][1] * k;
         const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
-        if (y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4) return true;
+        if (y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4) return n;
       }
     }
-    return false;
+    return null;
   };
+  // El triángulo quitado no deja un agujero (por él se veía el mar): se repone rebajado a medio metro bajo la
+  // calzada del túnel, con vértices propios para no tocar a los vecinos.
+  // Solo bajan los vértices que caen sobre la franja del paso; los demás quedan a su altura y el triángulo
+  // hace talud (bajarlo entero dejaba un escalón por el que se veía el cielo).
+  const lowered = (triangle, n) => triangle.map((v) => {
+    const [x, y, z] = [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]];
+    const { s, side } = tunnelFrame(n.tunnel, x, z);
+    const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
+    positions.push(x, Math.abs(side) < n.tunnel.half + 8 ? Math.min(y, floor - 0.5) : y, z);
+    colors.push(colors[v * 3], colors[v * 3 + 1], colors[v * 3 + 2]);
+    return positions.length / 3 - 1;
+  });
   for (let iz = 0; iz < nz - 1; iz++) {
     for (let ix = 0; ix < nx - 1; ix++) {
       const a = iz * nx + ix;
@@ -265,9 +277,10 @@ function farTerrain(world, shadeRow, meshesOf) {
       const [va, vb, vd, ve] = [vertex(ix, iz), vertex(ix + 1, iz), vertex(ix, iz + 1), vertex(ix + 1, iz + 1)];
       const tile = tiles.at(x0 + ix * step, z0 + iz * step);
       for (const triangle of [[va, vd, vb], [vb, vd, ve]]) {
-        if (bores.length && intrudes(triangle)) continue;
-        tile.index.push(...triangle);
-        all.push(...triangle);
+        const bore = bores.length ? intrudes(triangle) : null;
+        const kept = bore ? lowered(triangle, bore) : triangle;
+        tile.index.push(...kept);
+        all.push(...kept);
       }
       for (const v of [va, vb, vd, ve]) tile.box.expandByPoint(corner.fromArray(positions, v * 3));
     }

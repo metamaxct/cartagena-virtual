@@ -213,6 +213,23 @@ for (const el of osm.elements) {
   buildings.push(b);
 }
 
+// Las pistas que bajan por la rambla de Benipila a la Algameca Chica y siguen por la orilla oeste del caño. Son
+// «track» sin nombre y el mapa general las dejó fuera, de modo que al poblado no se llegaba en coche. Salen de los
+// OSM ya descargados del oeste (raw/osm-oeste2b.json) y de este recuadro.
+const CHICA_TRACKS = new Set([82403734, 82403711, 82403744, 82403712, 82403699, 82403702]);
+{
+  const added = new Set();
+  for (const file of ['osm-oeste2b.json', 'osm-algameca.json']) {
+    const data = JSON.parse(await readFile(path.join(RAW, file), 'utf8'));
+    for (const el of data.elements) {
+      if (el.type !== 'way' || !CHICA_TRACKS.has(el.id) || added.has(el.id)) continue;
+      added.add(el.id);
+      roads.push({ p: roundPoints(toPoints(el.geometry)), w: 3.5, k: 'track' });
+    }
+  }
+  if (added.size !== CHICA_TRACKS.size) throw new Error(`faltan pistas de la Algameca Chica: ${[...CHICA_TRACKS].filter((id) => !added.has(id))}`);
+}
+
 // ---------- relieve en la rejilla lejana (10 m) ----------
 const far = JSON.parse(await readFile(path.join(ROOT, 'data', 'cartagena.json'), 'utf8')).far;
 if (far.step !== FAR_STEP) throw new Error('la rejilla lejana ha cambiado de paso');
@@ -301,6 +318,24 @@ console.log(`costa de OSM: ${coastFixed} celdas corregidas`);
     stitched++;
   }
   console.log(`costura con el centro: ${stitched} celdas`);
+}
+
+// El MDT05 deja sin dato la columna de x = -1260 (borde de su hoja): sale «mar» entre dos laderas de 20-30 m y
+// en el juego se ve una zanja con agua. Una celda de mar con tierra alta a los dos lados toma la media de ellos.
+{
+  const byKey = new Map(relief.map((c) => [c[0] + ',' + c[1], c]));
+  const value = (ix, iz) => byKey.get(ix + ',' + iz)?.[2] ?? far.h[iz * far.nx + ix];
+  let filled = 0;
+  for (const c of relief) {
+    if (c[2] !== SEA || coastSide(far.x0 + c[0] * FAR_STEP, far.z0 + c[1] * FAR_STEP)?.land === false) continue;
+    // Huecos de una o dos celdas: tierra alta a un lado y al otro, en fila o en columna.
+    for (const [dx, dz] of [[1, 0], [0, 1]]) {
+      const pairs = [[1, 1], [1, 2], [2, 1]].map(([m, n]) => [value(c[0] - dx * m, c[1] - dz * m), value(c[0] + dx * n, c[1] + dz * n)]);
+      const hit = pairs.find(([a, b]) => a >= 20 && b >= 20);
+      if (hit) { c[2] = Math.round((hit[0] + hit[1]) / 2); filled++; break; }
+    }
+  }
+  console.log(`huecos del MDT rellenados: ${filled}`);
 }
 
 function rows(list) {

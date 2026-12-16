@@ -1,5 +1,5 @@
 // Señales de orientación de la A-30 y de los accesos a Cartagena (CT-32, CT-33, CT-34): pórticos antes
-// de cada salida. Números de salida (junction:ref) y destinos de las salidas (destination, destination:ref) son
+// de cada salida y banderola de «Salida» en la nariz del ramal. Números de salida (junction:ref) y destinos de las salidas (destination, destination:ref) son
 // los de OpenStreetMap; lo que sigue de frente sale del destino de la calzada en OSM cuando lo tiene y, si no,
 // del sentido de la autovía (Cartagena hacia el sur; Murcia y Alicante hacia el norte). El estilo es el de las autovías españolas
 // (fondo azul, letra blanca). Las cajas de carretera: azul las autovías, roja la N-332a y blanca la
@@ -169,6 +169,7 @@ export function buildMotorwaySigns(world) {
     const clear = (side) => [-0.9, 0, 0.9].every((dt) => [-0.9, 0, 0.9].every((ds) => { const q = f.at(side + ds, 0, dt); return !world.onRoad(q[0], q[2]); }));
     const post = (sign) => { let side = sign * (half + 1.8); while (!clear(side) && Math.abs(side) < half + 30) side += sign * 0.5; return side; };
     const sides = [post(-1), post(1)];
+    if (!sides.every(clear)) continue; // sin sitio libre para un poste: mejor sin pórtico que un poste en un carril
     for (const side of sides) {
       const base = f.at(side, 0, 0);
       const g = world.heightAt(base[0], base[2]);
@@ -183,6 +184,80 @@ export function buildMotorwaySigns(world) {
       place(f, s, beamY + 0.7 - heights[k] + 0.2 - 0.2, -0.05, widths[k], heights[k], content);
     });
   }
+  const flags = { tried: 0, placed: 0 };
+  // Banderola de «Salida NNN» en la nariz donde se separa el ramal, entre la calzada y el ramal y fuera de ambos.
+  for (const sign of MOTORWAY_SIGNS) {
+    if (!sign.exit || sign.confirm) continue;
+    const near = (q, r) => Math.hypot(q[0] - r[0], q[1] - r[1]) < 2;
+    // De las calzadas que salen de la divergencia, el ramal es la que tuerce a la derecha; la otra sigue de frente.
+    const incoming = world.data.roads.find((r) => MAIN.test(r.k) && near(r.p.at(-1), sign.gore));
+    const leaving = world.data.roads.filter((r) => r !== incoming && near(r.p[0], sign.gore) && r.p.length > 1);
+    if (!incoming || leaving.length < 2) continue;
+    const dir = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    const uin = dir(incoming.p.at(-2), incoming.p.at(-1));
+    const rightness = (r) => { const d = dir(r.p[0], r.p[Math.min(2, r.p.length - 1)]); return d[0] * -uin[1] + d[1] * uin[0]; };
+    leaving.sort((a, b) => rightness(b) - rightness(a));
+    const [link, through] = leaving;
+    flags.tried++;
+    // El ramal puede venir troceado (en la 191 sur el primer trozo mide 2 m): se sigue por los que empalman.
+    const path = [...link.p];
+    const used = new Set([link]);
+    while (path.length < 400) {
+      const end = path.at(-1);
+      const next = world.data.roads.find((r) => !used.has(r) && r.k === link.k && near(r.p[0], end));
+      if (!next) break;
+      used.add(next);
+      path.push(...next.p.slice(1));
+    }
+    const along = (d) => {
+      let left = d;
+      for (let i = 1; i < path.length; i++) {
+        const [a, b] = [path[i - 1], path[i]];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (left <= len) return [a[0] + ((b[0] - a[0]) * left) / len, a[1] + ((b[1] - a[1]) * left) / len];
+        left -= len;
+      }
+      return null;
+    };
+    const mainAt = (q) => {
+      let best = null;
+      for (const r of world.data.roads) {
+        if (used.has(r) || r.k !== through.k || r.n !== through.n) continue;
+        for (let i = 1; i < r.p.length; i++) {
+          const [a, b] = [r.p[i - 1], r.p[i]];
+          const dx = b[0] - a[0], dz = b[1] - a[1];
+          const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+          const c = [a[0] + dx * t, a[1] + dz * t];
+          const d = Math.hypot(c[0] - q[0], c[1] - q[1]);
+          if (!best || d < best.d) best = { d, c };
+        }
+      }
+      return best;
+    };
+    // La nariz: el primer punto del ramal donde, a medio camino de la calzada, ya cabe un poste sin pisar nada.
+    let spot = null;
+    for (let d = 10; d <= 220 && !spot; d += 2) {
+      const q = along(d);
+      const main = q && mainAt(q);
+      if (!main || main.d > 45) continue;
+      const c = [(q[0] + main.c[0]) / 2, (q[1] + main.c[1]) / 2];
+      // La placa (2,6 m) va de través: hace falta sitio libre a lo ancho, entre las dos calzadas.
+      const across = [(q[0] - main.c[0]) / main.d, (q[1] - main.c[1]) / main.d];
+      const free = [-1.8, -0.9, 0, 0.9, 1.8].every((k) => [-0.6, 0.6].every((j) => !world.onRoad(c[0] + across[0] * k - across[1] * j, c[1] + across[1] * k + across[0] * j)));
+      if (free) spot = { c, q, d };
+    }
+    if (!spot) continue;
+    const ahead = along(spot.d + 2) ?? spot.q;
+    const u = [ahead[0] - spot.q[0], ahead[1] - spot.q[1]];
+    const ul = Math.hypot(...u) || 1;
+    const f = frame(spot.c, [-u[1] / ul, u[0] / ul], [-u[0] / ul, -u[1] / ul]);
+    const gy = world.heightAt(...spot.c);
+    beam(m, [spot.c[0], gy - 0.4, spot.c[1]], [spot.c[0], gy + 3.7, spot.c[1]], 0.08, '#9a9da0');
+    world.addObstacle(spot.c[0], spot.c[1], 0.4);
+    place(f, 0, gy + 2.3, 0, 2.6, 1.3, { refs: [], places: [sign.exit.number ? `Salida ${sign.exit.number}` : 'Salida'] });
+    flags.placed++;
+  }
+  group.userData.flags = flags;
   group.add(Object.assign(new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), { name: 'pórticos' }));
   for (const face of faces) group.add(face);
   return group;

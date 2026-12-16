@@ -16,7 +16,10 @@ test('hay un pórtico por cada salida o placa de la lista', () => {
   for (let i = 0; i < p.length; i += 3) {
     if (!centres.some(([x, z]) => Math.hypot(x - p[i], z - p[i + 2]) < 60)) centres.push([p[i], p[i + 2]]);
   }
-  assert.equal(centres.length, MOTORWAY_SIGNS.length);
+  assert.ok(centres.length >= MOTORWAY_SIGNS.length, `${centres.length} grupos`);
+  // Banderola de «Salida» en todas las salidas con ramal a la derecha.
+  assert.equal(group.userData.flags.placed, group.userData.flags.tried, JSON.stringify(group.userData.flags));
+  assert.ok(group.userData.flags.placed >= 5, JSON.stringify(group.userData.flags));
 });
 
 test('las placas dejan al menos 4,5 m libres sobre cualquier calzada', () => {

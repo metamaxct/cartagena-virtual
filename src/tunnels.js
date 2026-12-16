@@ -168,15 +168,22 @@ export function buildTunnels(world) {
         const [x, floor, z] = at(back, side, 0);
         return Math.max(TUNNEL_HEIGHT + 0.8, world.heightAt(x, z) - floor);
       };
-      const strips = 8;
+      // En los túneles del relieve lejano (con wing) el talud se abre 14 m más a cada lado del frontal, siguiendo
+      // la altura del monte en la línea de la boca: ahí también se quitaron triángulos y se veía el cielo.
+      const spread = tunnel.wing ? 14 : 0;
+      const front = (p) => (Math.abs(p) <= half + WING + 0.01 ? TUNNEL_HEIGHT + 2 : Math.max(-0.45, Math.min(TUNNEL_HEIGHT + 2, above(0, p))));
+      const strips = spread ? 16 : 8;
       for (let i = 0; i < strips && !deck; i++) {
-        const [p, q] = [i, i + 1].map((k) => -half - WING + ((2 * half + 2 * WING) * k) / strips);
-        quad('hill', [face, p, TUNNEL_HEIGHT + 2], [face, q, TUNNEL_HEIGHT + 2], [back, p, crest(p)], [back, q, crest(q)]);
+        const [p, q] = [i, i + 1].map((k) => -half - WING - spread + ((2 * (half + WING + spread)) * k) / strips);
+        quad('hill', [face, p, front(p)], [face, q, front(q)], [back, p, crest(p)], [back, q, crest(q)]);
       }
       if (tunnel.wing) {
-        for (let k = 0; k < 4; k++) {
+        // Cubre todo lo que el relieve lejano quitó junto a la boca (triángulos de 10 m): de 12 m dentro a 32 m fuera y
+        // 18 m más allá de las alas, por debajo del terreno que queda, para que no asome el mar por el hueco.
+        for (let k = -3; k < 8; k++) { // también 12 m monte adentro, a los lados de la boca
           const [p, q] = [s + outwards * k * 4, s + outwards * (k + 1) * 4];
-          quad('hill', [p, -half - WING - 6, -0.45], [p, half + WING + 6, -0.45], [q, -half - WING - 6, -0.45], [q, half + WING + 6, -0.45]);
+          const w = half + WING + 18;
+          quad('hill', [p, -w, -0.45], [p, w, -0.45], [q, -w, -0.45], [q, w, -0.45]);
         }
       }
       // El frontal frena a quien llegue por los lados de la calzada.
