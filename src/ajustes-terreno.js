@@ -69,6 +69,8 @@ function deepenRambla(map) {
   if (!ring) return;
   const { x0, z0, step, nx, nz, h } = map.terrain;
   const original = h.slice();
+  // Qué vértices son talud de hormigón (1) y cuáles fondo de grava (2), para pintarlos (city.js).
+  const lining = map.terrain.lining = new Uint8Array(nx * nz);
   const ground = (x, z) => {
     const gx = Math.max(0, Math.min(nx - 1.001, (x - x0) / step)), gz = Math.max(0, Math.min(nz - 1.001, (z - z0) / step));
     const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
@@ -104,8 +106,21 @@ function deepenRambla(map) {
       const here = original[k] / 10;
       const { d, p } = edge(x, z);
       const bank = ground(...p) - d * RAMBLA.slope;
-      const y = Math.min(here, Math.max(here - RAMBLA.extra, bank, RAMBLA.floor));
+      const bed = Math.max(here - RAMBLA.extra, RAMBLA.floor);
+      const y = Math.min(here, Math.max(bed, bank));
       h[k] = Math.round(y * 10);
+      lining[k] = y > bed + 0.15 ? 1 : 2;
+    }
+  }
+  // La coronación del talud, justo fuera del cauce, también es de hormigón: así el talud entero sale gris.
+  for (let iz = Math.max(0, Math.floor((Math.min(...zs) - z0) / step) - 2); iz <= Math.min(nz - 1, Math.ceil((Math.max(...zs) - z0) / step) + 2); iz++) {
+    for (let ix = Math.max(0, Math.floor((Math.min(...xs) - x0) / step) - 2); ix <= Math.min(nx - 1, Math.ceil((Math.max(...xs) - x0) / step) + 2); ix++) {
+      const x = x0 + ix * step, z = z0 + iz * step;
+      const k = iz * nx + ix;
+      if (lining[k]) continue;
+      const touches = [-1, 1].some((o) => lining[k + o] === 2 || lining[k + o * nx] === 2 || lining[k + o] === 1 || lining[k + o * nx] === 1);
+      if (!touches || pointInRing(x, z, ring) || edge(x, z).d > step * 1.2 || nearKept(x, z)) continue;
+      lining[k] = 1;
     }
   }
 }

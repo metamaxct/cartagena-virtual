@@ -60,6 +60,7 @@ import { LAGO_APPEARANCES, LAGO_FRONTS, prepareLagoDestinations } from './lago-p
 import { buildLago, lagoTrees, managesLagoTrees, replacesLagoPath } from './lago.js';
 import { buildEscombreras } from './escombreras.js';
 import { buildCastillos, castleBuildings, castlesGround } from './castillos.js';
+import { buildMonteSacro, monteSacroBuildings, monteSacroGround, prepareMonteSacro } from './monte-sacro.js';
 import { buildTerrainFixes, fixesGround, navalManagesTrees, navalPalms, prepareTerrainFixes } from './ajustes-terreno.js';
 import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './plazas-nuevas.js';
 import { buildRectorado, rectoradoBuildingIndices, rectoradoManagesTrees, rectoradoPalms, replacesRectoradoPath } from './rectorado.js';
@@ -210,13 +211,14 @@ async function start() {
   prepareStationMap(map);
   preparePortPlaza(map);
   prepareTerrainFixes(map, extras);
+  prepareMonteSacro(map);
   prepareWaterfront(map);
   prepareCoast(map);
   applyRoadEdits(map, edits);
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {
-    groundOverlay: (x, z, y) => castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))),
+    groundOverlay: (x, z, y) => monteSacroGround(x, z, castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))), map.monteSacroTerrace),
   });
   const sea = createSea(world, daylight.state);
   const wake = createBoatWake(sea.heightAt);
@@ -266,7 +268,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -340,7 +342,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),

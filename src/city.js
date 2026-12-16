@@ -75,7 +75,7 @@ function collector(textured = true) {
   };
 }
 
-function terrainShading(areas) {
+function terrainShading(areas, fine) {
   const patches = (kind) => areas.filter((a) => a.k === kind).map((a) => {
     const xs = a.p.map((p) => p[0]);
     const zs = a.p.map((p) => p[1]);
@@ -84,6 +84,14 @@ function terrainShading(areas) {
   const parks = patches('park');
   const beaches = patches('beach');
   const tones = ['#1d3b45', '#e6d29c', '#6f8f4e', '#9a8e63', '#bfae8e'].map((hex) => new THREE.Color(hex));
+  // Rambla de Benipila (ajustes-terreno.js): taludes de hormigón y fondo de grava con matojos.
+  const LINING = [null, new THREE.Color('#bcbdba'), new THREE.Color('#8a8470')];
+  const liningAt = (x, z) => {
+    if (!fine?.lining) return 0;
+    const ix = Math.round((x - fine.x0) / fine.step), iz = Math.round((z - fine.z0) / fine.step);
+    if (ix < 0 || iz < 0 || ix >= fine.nx || iz >= fine.nz || Math.abs(fine.x0 + ix * fine.step - x) > 0.01) return 0;
+    return fine.lining[iz * fine.nx + ix];
+  };
   const c = new THREE.Color();
   return (z, iz) => {
     // Los límites en z son los mismos para todos los vértices de esta fila.
@@ -92,7 +100,9 @@ function terrainShading(areas) {
     const rowParks = parks.filter(intersectsRow);
     const covers = (list, x) => list.some(({ box, ring }) => x >= box[0] && x <= box[1] && pointInRing(x, z, ring));
     return (x, y, ix) => {
-      c.copy(tones[y < SEA_LIMIT ? 0 : covers(rowBeaches, x) ? 1 : covers(rowParks, x) ? 2 : y > 28 ? 3 : 4]);
+      const lined = liningAt(x, z);
+      if (lined) c.copy(LINING[lined]);
+      else c.copy(tones[y < SEA_LIMIT ? 0 : covers(rowBeaches, x) ? 1 : covers(rowParks, x) ? 2 : y > 28 ? 3 : 4]);
       // Motas suaves: las explanadas de un solo color parecen plástico.
       if (y >= SEA_LIMIT) c.multiplyScalar(0.94 + (((ix * 73 + iz * 151 + ((ix * iz) % 17) * 29) % 23) / 22) * 0.1);
       return c;
@@ -105,7 +115,7 @@ function terrainMesh(world) {
   const { x0, z0, step, nx, nz, h } = data.terrain;
   const position = new Float32Array(nx * nz * 3);
   const color = new Float32Array(nx * nz * 3);
-  const shadeRow = terrainShading(data.areas);
+  const shadeRow = terrainShading(data.areas, data.terrain);
   for (let iz = 0; iz < nz; iz++) {
     const z = z0 + iz * step;
     const shade = shadeRow(z, iz);
