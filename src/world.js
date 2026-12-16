@@ -84,7 +84,7 @@ function tunnelsOf(roads) {
     const a = r.p[0];
     const b = r.p.at(-1);
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    return { n: r.n ?? 'Túnel', a, u: [(b[0] - a[0]) / length, (b[1] - a[1]) / length], length, half: r.w / 2 + 0.3, y: r.y, deck: Boolean(r.deck), open: r.open ?? 0, kerb: r.deck ? 0.9 : 0 };
+    return { n: r.n ?? 'Túnel', a, u: [(b[0] - a[0]) / length, (b[1] - a[1]) / length], length, half: r.w / 2 + 0.3, y: r.y, deck: Boolean(r.deck), open: r.open ?? 0, kerb: r.deck ? 0.9 : 0, wing: r.wing };
   });
 }
 

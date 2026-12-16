@@ -234,6 +234,26 @@ function farTerrain(world, shadeRow, meshesOf) {
   };
   const corner = new THREE.Vector3();
   const all = [];
+  // Fuera los triángulos que tapan la boca de un túnel (los de Escombreras quedan en el relieve lejano).
+  const bores = world.tunnels.map((tunnel) => ({ tunnel, x: tunnel.a[0] + (tunnel.u[0] * tunnel.length) / 2, z: tunnel.a[1] + (tunnel.u[1] * tunnel.length) / 2, r: tunnel.length / 2 + tunnel.half + 2 * step }))
+    .filter((n) => !inside(n.x, n.z, fine));
+  const WEIGHTS = [];
+  for (let i = 0; i <= 6; i++) for (let j = 0; i + j <= 6; j++) WEIGHTS.push([i / 6, j / 6, (6 - i - j) / 6]);
+  const intrudes = (triangle) => {
+    const p = triangle.map((v) => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]]);
+    for (const n of bores) {
+      if (!(Math.hypot(p[0][0] - n.x, p[0][2] - n.z) < n.r)) continue;
+      for (const [i, j, k] of WEIGHTS) {
+        const x = p[0][0] * i + p[1][0] * j + p[2][0] * k, z = p[0][2] * i + p[1][2] * j + p[2][2] * k;
+        const { s, side } = tunnelFrame(n.tunnel, x, z);
+        if (!(s > -step && s < n.tunnel.length + step && Math.abs(side) < n.tunnel.half + 0.5)) continue;
+        const y = p[0][1] * i + p[1][1] * j + p[2][1] * k;
+        const floor = tunnelFloor(n.tunnel, Math.max(0, Math.min(n.tunnel.length, s)));
+        if (y > floor - 0.6 && y < floor + TUNNEL_HEIGHT + 0.4) return true;
+      }
+    }
+    return false;
+  };
   for (let iz = 0; iz < nz - 1; iz++) {
     for (let ix = 0; ix < nx - 1; ix++) {
       const a = iz * nx + ix;
@@ -245,6 +265,7 @@ function farTerrain(world, shadeRow, meshesOf) {
       const [va, vb, vd, ve] = [vertex(ix, iz), vertex(ix + 1, iz), vertex(ix, iz + 1), vertex(ix + 1, iz + 1)];
       const tile = tiles.at(x0 + ix * step, z0 + iz * step);
       for (const triangle of [[va, vd, vb], [vb, vd, ve]]) {
+        if (bores.length && intrudes(triangle)) continue;
         tile.index.push(...triangle);
         all.push(...triangle);
       }

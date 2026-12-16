@@ -60,6 +60,7 @@ import { LAGO_APPEARANCES, LAGO_FRONTS, prepareLagoDestinations } from './lago-p
 import { buildLago, lagoTrees, managesLagoTrees, replacesLagoPath } from './lago.js';
 import { buildEscombreras } from './escombreras.js';
 import { buildCastillos, castleBuildings, castlesGround } from './castillos.js';
+import { prepareEscombrerasTunnels } from './tunel-escombreras.js';
 import { buildMonteSacro, monteSacroBuildings, monteSacroGround, prepareMonteSacro } from './monte-sacro.js';
 import { buildTerrainFixes, fixesGround, navalManagesTrees, navalPalms, prepareTerrainFixes } from './ajustes-terreno.js';
 import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './plazas-nuevas.js';
@@ -204,6 +205,7 @@ async function start() {
   } catch (error) { console.warn('Se usará el mapa del proyecto.', error); }
   extendMap(map, extension);
   extendMap(map, escombreras);
+  prepareEscombrerasTunnels(map);
   preparePlazaDestinations(map);
   prepareLagoDestinations(map);
   applyHeights(map.buildings, measured?.heights);

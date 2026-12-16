@@ -2,7 +2,6 @@
 import * as THREE from '../vendor/three.module.js';
 import { TUNNEL_HEIGHT, tunnelFloor } from './world.js';
 
-const WING = 5; // lo que el frontal y la losa sobresalen a cada lado
 
 // El de Gisbert: acera con bolardos a un lado, pintadas en el tramo cubierto y balaustrada de
 // piedra sobre los muros de la bajada. Las pintadas son manchas de color, no copian las reales.
@@ -61,6 +60,8 @@ export function buildTunnels(world) {
   };
   for (const tunnel of world.tunnels) {
     const { a, u, length, half, deck, open } = tunnel;
+    // En el relieve lejano (celdas de 10 m) el hueco de la boca es mayor: frontal más ancho y una explanada delante.
+    const WING = tunnel.wing ?? 5;
     const faces = new Map();
     // Punto a s metros de la boca, separado side del eje y a up sobre la calzada.
     const at = (s, side, up) => [a[0] + u[0] * s - u[1] * side, tunnelFloor(tunnel, s) + up, a[1] + u[1] * s + u[0] * side];
@@ -171,6 +172,12 @@ export function buildTunnels(world) {
       for (let i = 0; i < strips && !deck; i++) {
         const [p, q] = [i, i + 1].map((k) => -half - WING + ((2 * half + 2 * WING) * k) / strips);
         quad('hill', [face, p, TUNNEL_HEIGHT + 2], [face, q, TUNNEL_HEIGHT + 2], [back, p, crest(p)], [back, q, crest(q)]);
+      }
+      if (tunnel.wing) {
+        for (let k = 0; k < 4; k++) {
+          const [p, q] = [s + outwards * k * 4, s + outwards * (k + 1) * 4];
+          quad('hill', [p, -half - WING - 6, -0.45], [p, half + WING + 6, -0.45], [q, -half - WING - 6, -0.45], [q, half + WING + 6, -0.45]);
+        }
       }
       // El frontal frena a quien llegue por los lados de la calzada.
       for (const side of [-1, 1]) {
