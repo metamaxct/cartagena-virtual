@@ -81,6 +81,8 @@ import { buildBaterias, bateriasBuildings } from './baterias.js';
 import { buildBaterias381, baterias381Buildings } from './baterias-381.js';
 import { buildBateriasCosta, bateriasCostaBuildings } from './baterias-costa.js';
 import { buildIslotes } from './islotes.js';
+import { prepareCampos, buildCampos } from './campos.js';
+import { prepareRutas } from './rutas.js';
 import { buildEstacionFeve, feveBuildings } from './estacion-feve.js';
 import { prepareStationMap, SAN_JOSE_TREES, stationIslandsManageTrees } from './station-plan.js';
 import { buildStreetObjects, streetVegetation } from './street-objects.js';
@@ -198,6 +200,7 @@ async function start() {
     ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
     ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true], ['data/vias.json', true], ['data/costa-ampliada.json', true],
+    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true],
   ];
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
@@ -209,7 +212,7 @@ async function start() {
   }).catch((cause) => {
     throw new Error('No se pudo cargar el mapa de Cartagena. Recarga la página para volver a intentarlo.', { cause });
   });
-  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada] = await Promise.all([
+  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos] = await Promise.all([
     mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional }).finally(() => { downloaded++; downloadProgress(); })),
   ]);
   await paintStage(67, 'Preparando el terreno…');
@@ -223,6 +226,8 @@ async function start() {
   extendMap(map, escombreras);
   extendMap(map, algameca);
   extendMap(map, costaAmpliada);
+  extendMap(map, barrios);
+  extendMap(map, rutas);
   prepareEscombrerasTunnels(map);
   preparePlazaDestinations(map);
   prepareLagoDestinations(map);
@@ -235,6 +240,9 @@ async function start() {
   prepareWaterfront(map);
   prepareCoast(map);
   carveRailways(map, vias);
+  if (parquesCampos) map.areas.push(...parquesCampos.areas);
+  prepareCampos(map, parquesCampos);
+  prepareRutas(map, rutas);
   applyRoadEdits(map, edits);
   prepareTorreciegaOverpass(map);
   applyBuildingEdits(map, edits);
@@ -386,7 +394,7 @@ async function start() {
   const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildCampos(world, parquesCampos), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.

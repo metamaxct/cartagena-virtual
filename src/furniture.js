@@ -55,8 +55,10 @@ export function parkTrees(world, mapped = []) {
     if (area.k !== 'park') continue;
     const xs = area.p.map((p) => p[0]);
     const zs = area.p.map((p) => p[1]);
-    for (let x = Math.min(...xs) + 3; x < Math.max(...xs); x += 9) {
-      for (let z = Math.min(...zs) + 3; z < Math.max(...zs); z += 9) {
+    // Cada 9 m; en los parques muy grandes (el de los Exploradores, 25 ha), cada 18.
+    const step = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...zs) - Math.min(...zs)) > 150000 ? 18 : 9;
+    for (let x = Math.min(...xs) + 3; x < Math.max(...xs); x += step) {
+      for (let z = Math.min(...zs) + 3; z < Math.max(...zs); z += step) {
         const px = x + (random() - 0.5) * 5;
         const pz = z + (random() - 0.5) * 5;
         // La isleta de la rotonda del submarino lleva su propio jardín (src/peral.js): ahí no hay árboles.

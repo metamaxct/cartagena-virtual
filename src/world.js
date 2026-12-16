@@ -106,7 +106,9 @@ function piecesOf(road) {
     for (let part = 0; part < parts; part++, k++) {
       const [p, q] = [part / parts, (part + 1) / parts];
       const y = road.e ? [road.e[k], road.e[k + 1]] : [p, q].map((t) => road.span[0] + ((road.span[1] - road.span[0]) * (from + length * t)) / total);
-      out.push({ road, half, y, a: [ax + (bx - ax) * p, az + (bz - az) * p], b: [ax + (bx - ax) * q, az + (bz - az) * q] });
+      // Peralte (road.bank, pendiente transversal por punto del perfil, positiva si sube hacia la derecha del sentido en que está dibujada).
+      const bank = road.bank ? [road.bank[k] ?? 0, road.bank[k + 1] ?? 0] : null;
+      out.push({ road, half, y, bank, a: [ax + (bx - ax) * p, az + (bz - az) * p], b: [ax + (bx - ax) * q, az + (bz - az) * q] });
     }
     from += length;
   });
@@ -138,7 +140,8 @@ function decksOf(roads) {
       const {a,b,y,half} = piece;
       const dx = b[0]-a[0], dz = b[1]-a[1];
       const t = Math.max(0, Math.min(1, ((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz || 1)));
-      const height = y[0]+(y[1]-y[0])*t;
+      let height = y[0]+(y[1]-y[0])*t;
+      if (piece.bank) height += ((dx*(z-a[1])-dz*(x-a[0]))/(Math.hypot(dx,dz)||1)) * (piece.bank[0]+(piece.bank[1]-piece.bank[0])*t);
       if (level !== undefined && (height > level+1.5 || (sameLevel && height < level-1.5))) continue;
       const d = Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
       if (d > half) continue;
@@ -187,6 +190,7 @@ function decksOf(roads) {
       if (d < bestD) {
         bestD = d;
         bestY = y[0] + (y[1] - y[0]) * t;
+        if (piece.bank) bestY += ((dx * (z - a[1]) - dz * (x - a[0])) / (Math.hypot(dx, dz) || 1)) * (piece.bank[0] + (piece.bank[1] - piece.bank[0]) * t);
       }
     };
     // La celda incluye todos los tramos a menos de medio ancho. Si encontramos
