@@ -18,7 +18,8 @@ export const VEHICLES = {
   lancha: { name: 'Lancha', water: true, top: 65 / 3.6, reverse: 3, accel: 4.5, brake: 7.5, turn: 1.45, half: [1.22, 3.1], camera: [10, 4.4] },
 };
 
-export const TURBO_DRONE = { ...VEHICLES.dron, id: 'dron-turbo', name: 'Dron turbo', top: 300 / 3.6 };
+// El turbo sube y baja al doble que el dron normal.
+export const TURBO_DRONE = { ...VEHICLES.dron, id: 'dron-turbo', name: 'Dron turbo', top: 300 / 3.6, climb: VEHICLES.dron.climb * 2, sink: VEHICLES.dron.sink * 2 };
 
 export function createVehicleShortcuts(choose) {
   const ids = Object.keys(VEHICLES);
