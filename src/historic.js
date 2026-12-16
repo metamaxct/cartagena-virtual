@@ -338,9 +338,21 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
   const { f, len } = front;
   const c = len / 2;
   // Cuerpo central: ladrillo, zócalo de piedra y cornisa.
+  // Las tres puertas del pórtico quedan abiertas al vestíbulo (hueco hasta el arranque del arco).
+  const DOORS = [-3.6, 0, 3.6].map((d) => [c + d - 1.1, c + d + 1.1]);
+  const doorTop = floor + 3.3;
   for (const e of edgesOf(main)) {
     const isFront = e.i === 0;
-    wall(plain, e.f, 0, e.len, base, top, BRICK);
+    if (isFront) {
+      let s0 = 0;
+      for (const [a, b] of DOORS) {
+        wall(plain, e.f, s0, a, base, top, BRICK);
+        wall(plain, e.f, a, b, base, floor + 1.0, BRICK);
+        wall(plain, e.f, a, b, doorTop, top, BRICK);
+        s0 = b;
+      }
+      wall(plain, e.f, s0, e.len, base, top, BRICK);
+    } else wall(plain, e.f, 0, e.len, base, top, BRICK);
     wall(ashlar, e.f, 0, e.len, base, floor + 1.0, '#cbbfa6', 0.04);
     box(plain, e.f, 0, e.len, floor + 5.5, floor + 5.85, -0.05, 0.3, STONE);
     box(plain, e.f, 0, e.len, top - 0.55, top, -0.1, 0.5, STONE);
@@ -373,14 +385,19 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
     }
   }
   // Portal central: gran arco con vidriera, pilastras y frontón del reloj.
-  box(plain, f, c - 5.5, c + 5.5, floor + 1, top, 0, 0.3, STONE);
+  box(plain, f, c - 5.5, c + 5.5, doorTop, top, 0, 0.3, STONE);
+  for (const [a, b] of [[c - 5.5, DOORS[0][0]], [DOORS[0][1], DOORS[1][0]], [DOORS[1][1], DOORS[2][0]], [DOORS[2][1], c + 5.5]]) box(plain, f, a, b, floor + 1, doorTop, 0, 0.3, STONE);
   opening(plain, f, c - 4.2, c + 4.2, floor + 5.2, floor + 10.8, 0.35, '#f6efdc', true);
   opening(plain, f, c - 3.7, c + 3.7, floor + 5.2, floor + 10.5, 0.4, '#6e4b37', true);
   for (let u = -3.2; u <= 3.3; u += 0.8) wall(plain, f, c + u - 0.03, c + u + 0.03, floor + 5.2, floor + 9.6, '#3b2a20', 0.43);
   for (const d of [-3.6, 0, 3.6]) {
-    opening(plain, f, c + d - 1.4, c + d + 1.4, floor + 0.9, floor + 4.6, 0.35, STONE, true);
-    opening(plain, f, c + d - 1.1, c + d + 1.1, floor + 1.0, floor + 4.4, 0.4, '#1d1c1a', true);
+    // Recercado y montante acristalado sobre la puerta abierta; las hojas, abatidas hacia dentro.
+    box(plain, f, c + d - 1.4, c + d + 1.4, doorTop, floor + 4.6, 0.3, 0.38, STONE);
+    opening(plain, f, c + d - 1.0, c + d + 1.0, doorTop + 0.1, floor + 4.45, 0.4, '#8fa7a6');
+    for (const sgn of [-1, 1]) box(plain, f, c + d + sgn * 1.1 - (sgn > 0 ? 0.06 : 0), c + d + sgn * 1.1 + (sgn < 0 ? 0.06 : 0), floor + 1.0, doorTop - 0.05, -1.0, 0, GREEN);
+    box(plain, f, c + d - 1.1, c + d + 1.1, floor + 0.85, floor + 1.0, -0.4, 0.4, '#bdb3a0');
   }
+  vestibulo(plain, f, len, edgesOf(main)[1].len, floor, c);
   for (const d of [-5.6, 5.6]) {
     box(plain, f, c + d - 0.5, c + d + 0.5, top, top + 2.1, 0, 0.35, STONE);
     disc(plain, f, c + d, top + 2.5, 0.35, 0.3, STONE, 8);
@@ -411,6 +428,67 @@ function estacion({ world, m: { plain, brick, ashlar } }) {
     cap(plain, ring, eave + 0.1, '#8b857a');
   });
   cap(plain, main, top + 0.1, '#8b857a');
+}
+
+// Vestíbulo de la estación tras la reforma de Adif: solería en damero, zócalo de azulejo, paredes crema,
+// artesonado de madera, taquillas al fondo, bancos y faroles. Se ve por las puertas abiertas del pórtico.
+// Aproximado: no hay plano publicado del reparto interior.
+function vestibulo(m, f, len, depth, floor, c) {
+  const W = Math.min(10, c - 1.2), D = Math.min(depth - 1, 14);
+  const s0 = c - W, s1 = c + W, t0 = -D, t1 = -0.45;
+  const y = floor + 0.9;
+  for (let s = s0; s < s1 - 0.01; s += 1) for (let t = t0; t < t1 - 0.01; t += 1) {
+    const odd = (Math.round(s - s0) + Math.round(t - t0)) % 2;
+    quad(m, f.at(s, y + 0.02, t), f.at(Math.min(s1, s + 1), y + 0.02, t), f.at(Math.min(s1, s + 1), y + 0.02, Math.min(t1, t + 1)), f.at(s, y + 0.02, Math.min(t1, t + 1)), odd ? '#e9e0cc' : '#9c5a45');
+  }
+  const H = 9.4;
+  // Paredes interiores (fondo y costados) con zócalo de azulejo azul y blanco.
+  const panel = (a, b, ta, tb) => {
+    // a,b: puntos en planta (s,t); pared vertical entre ellos.
+    const P = (s, t, yy) => f.at(s, yy, t);
+    quad(m, P(a[0], a[1], y), P(b[0], b[1], y), P(b[0], b[1], y + H), P(a[0], a[1], y + H), '#efe3c4');
+    const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5));
+    for (let k = 0; k < n; k++) {
+      const u0 = k / n, u1 = (k + 1) / n;
+      const q = (u, yy) => P(a[0] + (b[0] - a[0]) * u + ta, a[1] + (b[1] - a[1]) * u + tb, yy);
+      quad(m, q(u0, y), q(u1, y), q(u1, y + 1.5), q(u0, y + 1.5), k % 2 ? '#f4f1e8' : '#3d5f93');
+    }
+    const q = (u, yy) => P(a[0] + (b[0] - a[0]) * u + ta * 1.5, a[1] + (b[1] - a[1]) * u + tb * 1.5, yy);
+    quad(m, q(0, y + 1.5), q(1, y + 1.5), q(1, y + 1.65), q(0, y + 1.65), '#c79a3b');
+  };
+  panel([s0, t0], [s1, t0], 0, 0.03);
+  panel([s0, t1], [s0, t0], 0.03, 0);
+  panel([s1, t0], [s1, t1], -0.03, 0);
+  // Artesonado: casetones oscuros entre vigas de madera.
+  for (let s = s0; s < s1 - 0.01; s += 2) for (let t = t0; t < t1 - 0.01; t += 2) {
+    const sb = Math.min(s1, s + 2), tb = Math.min(t1, t + 2);
+    quad(m, f.at(s, y + H, t), f.at(sb, y + H, t), f.at(sb, y + H, tb), f.at(s, y + H, tb), '#6b4329');
+    quad(m, f.at(s + 0.25, y + H - 0.3, t + 0.25), f.at(sb - 0.25, y + H - 0.3, t + 0.25), f.at(sb - 0.25, y + H - 0.3, tb - 0.25), f.at(s + 0.25, y + H - 0.3, tb - 0.25), '#4a2d1b');
+  }
+  for (let s = s0; s <= s1 + 0.01; s += 2) box(m, f, s - 0.12, s + 0.12, y + H - 0.45, y + H, t0, t1, '#7a5034');
+  for (let t = t0; t <= t1 + 0.01; t += 2) box(m, f, s0, s1, y + H - 0.45, y + H, t - 0.12, t + 0.12, '#7a5034');
+  // Taquillas en el fondo: mostrador de madera con tres ventanillas.
+  box(m, f, c - 5, c + 5, y, y + 1.1, t0 + 0.05, t0 + 1.2, '#7d5536');
+  box(m, f, c - 5, c + 5, y + 1.1, y + 1.18, t0 + 0.05, t0 + 1.35, '#5e3d25');
+  box(m, f, c - 5, c + 5, y + 2.6, y + 3.4, t0 + 0.05, t0 + 0.4, '#7d5536');
+  for (const d of [-3, 0, 3]) {
+    box(m, f, c + d - 1.1, c + d + 1.1, y + 1.18, y + 2.6, t0 + 0.08, t0 + 0.12, '#a9c3c6');
+    box(m, f, c + d - 0.9, c + d + 0.9, y + 2.75, y + 3.2, t0 + 0.4, t0 + 0.44, '#1e3a6b');
+  }
+  // Paso al andén a los lados de las taquillas.
+  for (const d of [-7.5, 7.5]) box(m, f, c + d - 1.2, c + d + 1.2, y, y + 3.2, t0 + 0.02, t0 + 0.06, '#d8e2df');
+  // Bancos de madera y faroles colgados.
+  for (const [sx, tz] of [[-6, -5], [6, -5], [-6, -9], [6, -9]]) {
+    if (-tz > D - 2) continue;
+    box(m, f, c + sx - 1.8, c + sx + 1.8, y + 0.45, y + 0.55, tz - 0.25, tz + 0.25, '#8a5b37');
+    box(m, f, c + sx - 1.8, c + sx + 1.8, y + 0.55, y + 1.0, tz + 0.2, tz + 0.27, '#8a5b37');
+    for (const e of [-1.5, 1.5]) box(m, f, c + sx + e - 0.06, c + sx + e + 0.06, y, y + 0.45, tz - 0.2, tz + 0.2, '#2b2b2b');
+  }
+  for (const [sx, tz] of [[-4, -4], [4, -4], [-4, -10], [4, -10], [0, -7]]) {
+    if (-tz > D - 1) continue;
+    box(m, f, c + sx - 0.02, c + sx + 0.02, y + 6.2, y + H - 0.45, tz - 0.02, tz + 0.02, '#2b2b2b');
+    box(m, f, c + sx - 0.35, c + sx + 0.35, y + 5.5, y + 6.2, tz - 0.35, tz + 0.35, '#f3e2a6');
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------

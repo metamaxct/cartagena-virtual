@@ -70,7 +70,8 @@ import { buildTerrainFixes, fixesGround, navalManagesTrees, navalPalms, prepareT
 import { buildNewPlazas, plazasNuevasManageTrees, plazasNuevasTrees } from './plazas-nuevas.js';
 import { buildRectorado, rectoradoBuildingIndices, rectoradoManagesTrees, rectoradoPalms, replacesRectoradoPath } from './rectorado.js';
 import { buildRailStation, railwayBuildings } from './rail-station.js';
-import { buildRailways } from './vias.js';
+import { buildRailways, carveRailways } from './vias.js';
+import { prepareTorreciegaOverpass } from './torreciega.js';
 import { buildNavantia } from './navantia.js';
 import { buildContainerTerminal } from './contenedores.js';
 import { buildHitos, hitosBuildings } from './hitos.js';
@@ -78,6 +79,9 @@ import { buildBatel } from './batel.js';
 import { buildTrains } from './trenes.js';
 import { buildBaterias, bateriasBuildings } from './baterias.js';
 import { buildBaterias381, baterias381Buildings } from './baterias-381.js';
+import { buildBateriasCosta, bateriasCostaBuildings } from './baterias-costa.js';
+import { buildIslotes } from './islotes.js';
+import { buildEstacionFeve, feveBuildings } from './estacion-feve.js';
 import { prepareStationMap, SAN_JOSE_TREES, stationIslandsManageTrees } from './station-plan.js';
 import { buildStreetObjects, streetVegetation } from './street-objects.js';
 import { siteBuildings, solidSites, buildSites } from './sites.js';
@@ -230,7 +234,9 @@ async function start() {
   prepareMonteSacro(map);
   prepareWaterfront(map);
   prepareCoast(map);
+  carveRailways(map, vias);
   applyRoadEdits(map, edits);
+  prepareTorreciegaOverpass(map);
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {
@@ -284,7 +290,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -380,7 +386,7 @@ async function start() {
   const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.

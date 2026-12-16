@@ -54,7 +54,13 @@ export function routePath(world, points) {
     for (let k = 0; k < n; k++) path.push({ x: ax + ((b[0] - ax) * k) / n, z: az + ((b[1] - az) * k) / n, special: sa && b[2] });
   }
   // Alturas: el suelo, salvo en túneles y puentes, donde se interpola entre los extremos del tramo.
-  for (const q of path) q.y = world.heightAt(q.x, q.z) + 0.36;
+  const raw = path.map((q) => world.heightAt(q.x, q.z));
+  // Misma rasante suave que dibuja vias.js (media de ±15 m, sin hundirse más de 15 cm).
+  for (const [i, q] of path.entries()) {
+    let s = 0, c = 0;
+    for (let k = Math.max(0, i - 5); k <= Math.min(path.length - 1, i + 5); k++) if (!path[k].special) { s += raw[k]; c++; }
+    q.y = Math.max(c ? s / c : raw[i], raw[i] - 0.15) + 0.36;
+  }
   for (let i = 0; i < path.length; ) {
     if (!path[i].special) { i++; continue; }
     let j = i;

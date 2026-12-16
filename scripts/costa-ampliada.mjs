@@ -300,6 +300,11 @@ function rows(list) {
   return out;
 }
 
+// Islas e islotes: contornos cerrados de costa o place=islet/island (src/islotes.js les pone acantilado y rocas).
+const islands = coastOsm.elements.filter((e) => e.geometry?.length > 3 && (e.tags?.place === 'islet' || e.tags?.place === 'island' ||
+  (e.tags?.natural === 'coastline' && e.geometry[0].lat === e.geometry.at(-1).lat && e.geometry[0].lon === e.geometry.at(-1).lon)))
+  .map((e) => ({ id: e.type[0] + e.id, n: e.tags.name, p: toPoints(e.geometry).slice(0, -1).map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]) }));
+
 const out = {
   // Índices de celda respecto al origen de la rejilla lejana de cartagena.json (pueden ser negativos);
   // src/map-extension.js ensancha la rejilla. Fuera de la franja no hay dato (0), no mar.
@@ -308,6 +313,7 @@ const out = {
   roads, buildings, tanks: [], stacks: [],
   reliefRows: rows(cells),
   landmarks: [],
+  islands,
 };
 await writeFile(OUT, JSON.stringify(out));
 console.log(`costa ampliada: ${BOXES.length} recuadros, ${tiles.size} teselas, ${roads.length} calles, ${buildings.length} edificios, ` +

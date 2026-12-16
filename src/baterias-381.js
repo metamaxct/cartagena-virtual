@@ -25,7 +25,7 @@ export const CASTILLITOS = {
 export const CENIZAS = {
   guns: ['w247762375', 'w247762376'],
   houses: ['w133324559', 'w921289145', 'w133324558', 'w223410792', 'w1127534596', 'w223410789', 'w223410791', 'w223132276'],
-  portal: { at: [14336, 2188], along: [0.94, 0.34] },
+  portal: { at: [14348, 2255], along: [0.985, -0.174] },
 };
 
 export function baterias381Buildings(world) {
@@ -137,27 +137,65 @@ function house(m, world, ring, style) {
   world.addObstacle(cx, cz, Math.min(6, Math.sqrt(Math.abs(edgesOf(ring).reduce((s, e) => s + e.len, 0))) * 0.9));
 }
 
-// Portada de inspiración maya: dos machones en talud, dintel escalonado y friso de grecas.
+// Portada de inspiración maya (Chichén Itzá): un bloque macizo en talud atravesado por un falso arco maya
+// (hiladas que vuelan hasta cerrarse en punta), friso con grecas escalonadas entre dos molduras, crestería
+// de almenas escalonadas y mascarones en las esquinas. Puesta de través sobre la pista de acceso.
 function mayanPortal(m, world, { at, along }) {
   const f = frame(at, along, [-along[1], along[0]]);
-  const g = world.heightAt(...at) - 0.5;
-  const W = 4.5; // media luz del paso
+  const g = Math.min(...[-7, 0, 7].map((s) => { const p = f.at(s, 0, 0); return world.heightAt(p[0], p[2]); })) - 0.6;
+  const W = 3.2; // media luz del paso al pie
+  const O = 8.5; // media anchura total
+  const D = 2.6; // medio fondo
+  const H = 5.2; // arranque del friso
+  const stone = (k) => shade(RENDER, 0.9 + 0.16 * noise(at[0] + k * 3.7, at[1] - k));
+  // Machones en talud a cada lado del paso.
   for (const side of [-1, 1]) {
-    const s0 = side * W, s1 = side * (W + 3.2);
-    const [lo, hi] = side < 0 ? [s1, s0] : [s0, s1];
-    box(m, f, lo, hi, g, g + 2.5, -2, 2, RENDER);
-    box(m, f, lo + (side < 0 ? 0.3 : 0), hi - (side > 0 ? 0.3 : 0), g + 2.5, g + 5, -1.7, 1.7, shade(RENDER, 1.03));
-    box(m, f, lo + (side < 0 ? 0.6 : 0), hi - (side > 0 ? 0.6 : 0), g + 5, g + 6.5, -1.4, 1.4, shade(RENDER, 1.06));
+    const [lo, hi] = side < 0 ? [-O, -W] : [W, O];
+    for (let k = 0; k < 5; k++) {
+      const y0 = g + k * (H / 5), y1 = g + (k + 1) * (H / 5);
+      const lean = k * 0.12;
+      box(m, f, side < 0 ? lo + lean : lo, side < 0 ? hi : hi - lean, y0, y1, -D + lean, D - lean, stone(k));
+    }
   }
-  // Dintel en voladizos escalonados y friso.
-  box(m, f, -W - 3.2, W + 3.2, g + 6.5, g + 7.4, -1.8, 1.8, shade(RENDER, 0.95));
-  box(m, f, -W - 2.4, W + 2.4, g + 7.4, g + 8.3, -1.5, 1.5, shade(RENDER, 1.02));
-  box(m, f, -W - 1.6, W + 1.6, g + 8.3, g + 9, -1.2, 1.2, shade(RENDER, 0.98));
-  for (let s = -W - 3; s < W + 3; s += 1.2) {
-    box(m, f, s, s + 0.6, g + 6.7, g + 7.1, 1.8, 1.86, '#8a7556');
-    box(m, f, s, s + 0.6, g + 6.7, g + 7.1, -1.86, -1.8, '#8a7556');
+  // Falso arco: hiladas que vuelan 0,45 m cada una hasta cerrar.
+  let half = W;
+  for (let k = 0; half > 0.35; k++) {
+    const y0 = g + H * 0.55 + k * 0.55;
+    half -= 0.45;
+    for (const side of [-1, 1]) {
+      const [lo, hi] = side < 0 ? [-W - 0.01, -half] : [half, W + 0.01];
+      box(m, f, lo, hi, y0, y0 + 0.55, -D + 0.6, D - 0.6, stone(10 + k));
+    }
   }
-  for (const side of [-1, 1]) { const [x, , z] = f.at(side * (W + 1.6), 0, 0); world.addObstacle(x, z, 2); }
+  box(m, f, -W, W, g + H * 0.55 + 6 * 0.55, g + H + 0.01, -D + 0.6, D - 0.6, stone(20));
+  // Friso entre molduras, con grecas escalonadas en las dos caras.
+  box(m, f, -O - 0.3, O + 0.3, g + H, g + H + 0.4, -D - 0.3, D + 0.3, shade(RENDER, 1.08));
+  box(m, f, -O, O, g + H + 0.4, g + H + 2.2, -D, D, shade(RENDER, 0.97));
+  box(m, f, -O - 0.3, O + 0.3, g + H + 2.2, g + H + 2.6, -D - 0.3, D + 0.3, shade(RENDER, 1.08));
+  const FRET = '#8a7354';
+  for (const face of [-1, 1]) {
+    const t0 = face > 0 ? D : -D - 0.06, t1 = face > 0 ? D + 0.06 : -D;
+    for (let s = -O + 0.4; s < O - 1.4; s += 1.6) {
+      box(m, f, s, s + 0.25, g + H + 0.6, g + H + 2.0, t0, t1, FRET);
+      box(m, f, s, s + 1.1, g + H + 1.75, g + H + 2.0, t0, t1, FRET);
+      box(m, f, s + 0.85, s + 1.1, g + H + 1.05, g + H + 2.0, t0, t1, FRET);
+      box(m, f, s + 0.5, s + 1.1, g + H + 1.05, g + H + 1.3, t0, t1, FRET);
+      box(m, f, s + 0.5, s + 0.75, g + H + 0.6, g + H + 1.3, t0, t1, FRET);
+    }
+    // Mascarones (bloques con ojos y nariz) en las esquinas del friso.
+    for (const side of [-1, 1]) {
+      const s = side * (O - 0.7);
+      box(m, f, s - 0.7, s + 0.7, g + H + 0.5, g + H + 2.1, face > 0 ? D : -D - 0.25, face > 0 ? D + 0.25 : -D, shade(RENDER, 1.02));
+      for (const e of [-0.32, 0.32]) box(m, f, s + e - 0.12, s + e + 0.12, g + H + 1.5, g + H + 1.75, face > 0 ? D + 0.25 : -D - 0.3, face > 0 ? D + 0.3 : -D - 0.25, '#3b342c');
+      box(m, f, s - 0.12, s + 0.12, g + H + 0.8, g + H + 1.4, face > 0 ? D + 0.25 : -D - 0.4, face > 0 ? D + 0.4 : -D - 0.25, shade(RENDER, 0.92));
+    }
+  }
+  // Crestería: almenas escalonadas.
+  for (let s = -O + 0.6; s < O - 0.6; s += 2.4) {
+    box(m, f, s, s + 1.4, g + H + 2.6, g + H + 3.1, -D + 0.6, D - 0.6, stone(30));
+    box(m, f, s + 0.35, s + 1.05, g + H + 3.1, g + H + 3.6, -D + 0.9, D - 0.9, stone(31));
+  }
+  for (const side of [-1, 1]) { const [x, , z] = f.at(side * (O + W) / 2, 0, 0); world.addObstacle(x, z, 2.6); }
 }
 
 export function buildBaterias381(world) {

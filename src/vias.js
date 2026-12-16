@@ -1,6 +1,6 @@
 // Las vías de tren fuera de la playa de la estación, por su trazado de OpenStreetMap (data/vias.json):
 // la de ancho ibérico hacia Murcia y Escombreras y la de ancho métrico hacia Los Nietos (la antigua FEVE),
-// hasta donde acaba el terreno dibujado. Balasto, traviesas y carriles siguen el suelo; en los puentes,
+// hasta donde acaba el terreno dibujado. El terreno se explana a una rasante suave (carveRailways) y el balasto la sigue; en los puentes,
 // tablero con pretiles; en los túneles no se dibujan; en los pasos a nivel quedan enrasados con la calzada.
 // No son calles: no entran en data.roads, así que el tráfico no las usa.
 import * as THREE from '../vendor/three.module.js';
@@ -67,7 +67,13 @@ function drawRun(m, world, run, { gauge, bridge }, near) {
   // Puente: tablero recto entre los estribos, por encima de lo que cruza.
   const ys = bridge
     ? run.map((_, i) => ground[0] + ((ground.at(-1) - ground[0]) * i) / (run.length - 1))
-    : run.map(([x, z], i) => (world.onRoad(x, z) ? ground[i] - 0.12 : ground[i]));
+    : run.map(([x, z], i) => {
+      if (world.onRoad(x, z)) return ground[i] - 0.12;
+      // Rasante continua: media de ±15 m, sin hundirse más de 15 cm en el suelo.
+      let s = 0, c = 0;
+      for (let k = Math.max(0, i - 5); k <= Math.min(run.length - 1, i + 5); k++) { s += ground[k]; c++; }
+      return Math.max(s / c, ground[i] - 0.15);
+    });
   for (let i = 1; i < run.length; i++) {
     const [ax, az] = run[i - 1], [bx, bz] = run[i];
     const len = Math.hypot(bx - ax, bz - az);
@@ -81,8 +87,8 @@ function drawRun(m, world, run, { gauge, bridge }, near) {
       // Balasto con taludes.
       const col = shade(BALLAST, 0.88 + 0.24 * noise(ax * 0.3, az * 0.3));
       quad(m, at(0, -bed, 0.18), at(len, -bed, 0.18), at(len, bed, 0.18), at(0, bed, 0.18), col);
-      quad(m, at(0, -bed - 0.7, -0.25), at(len, -bed - 0.7, -0.25), at(len, -bed, 0.18), at(0, -bed, 0.18), col);
-      quad(m, at(0, bed, 0.18), at(len, bed, 0.18), at(len, bed + 0.7, -0.25), at(0, bed + 0.7, -0.25), col);
+      quad(m, at(0, -bed - 1.4, -0.9), at(len, -bed - 1.4, -0.9), at(len, -bed, 0.18), at(0, -bed, 0.18), col);
+      quad(m, at(0, bed, 0.18), at(len, bed, 0.18), at(len, bed + 1.4, -0.9), at(0, bed + 1.4, -0.9), col);
       if (near) for (let s = 0.3; s < len; s += 0.75) quad(m, at(s - 0.11, -half - 0.4, 0.24), at(s + 0.11, -half - 0.4, 0.24), at(s + 0.11, half + 0.4, 0.24), at(s - 0.11, half + 0.4, 0.24), SLEEPER);
     }
     const top = level ? 0.135 : 0.36, foot = level ? 0.0 : 0.22;
@@ -96,6 +102,104 @@ function drawRun(m, world, run, { gauge, bridge }, near) {
       for (const t of [-bed - 0.4, bed + 0.2]) box(m, f, 0, len, Math.min(ya, yb) + 0.18, Math.min(ya, yb) + 1.25, t, t + 0.2, '#b9b4a8');
     }
   }
+}
+
+// ---------- explanación de la vía ----------
+// La vía no copia cada bache del terreno: lleva una rasante suave (media móvil de ±RASANTE m) y el terreno se
+// excava o se rellena a esa cota en una plataforma de PLATFORM m a cada lado, con taludes 3:2 hasta el terreno
+// natural (trincheras y terraplenes). No se toca en túneles, puentes ni en la playa de vías de la estación, ni
+// donde el terreno es mar. Se hace sobre las rejillas de alturas antes de crear el mundo.
+const RASANTE = 70;
+const PLATFORM = 3.2;
+const SLOPE = 1.5;
+const REACH = 30;
+
+function gridSampler(grid) {
+  return (x, z) => {
+    const gx = Math.max(0, Math.min(grid.nx - 1.001, (x - grid.x0) / grid.step));
+    const gz = Math.max(0, Math.min(grid.nz - 1.001, (z - grid.z0) / grid.step));
+    const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+    const h = grid.h, w = grid.nx;
+    const a = h[iz * w + ix], b = h[iz * w + ix + 1], c = h[(iz + 1) * w + ix], d = h[(iz + 1) * w + ix + 1];
+    return (fx + fz <= 1 ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1 - fx) + (b - d) * (1 - fz)) / 10;
+  };
+}
+
+// Perfil suavizado de una línea: puntos cada STEP m con la cota de la rasante.
+export function railProfile(heightAt, line) {
+  const pts = resample(line.p);
+  const ground = pts.map(([x, z]) => heightAt(x, z));
+  const n = Math.round(RASANTE / STEP);
+  const smooth = ground.map((_, i) => {
+    let s = 0, c = 0;
+    for (let k = Math.max(0, i - n); k <= Math.min(ground.length - 1, i + n); k++) { s += ground[k]; c++; }
+    return s / c;
+  });
+  return pts.map(([x, z], i) => ({ x, z, y: smooth[i], ground: ground[i] }));
+}
+
+export function carveRailways(map, vias) {
+  const grids = [map.terrain, map.far].filter(Boolean);
+  const fine = map.far?.fine;
+  const inFine = (x, z) => fine && x >= fine[0] && x <= fine[1] && z >= fine[2] && z <= fine[3];
+  const heightAt = (() => {
+    const [f, c] = [gridSampler(map.far ?? map.terrain), gridSampler(map.terrain)];
+    return (x, z) => (inFine(x, z) || !map.far ? c(x, z) : f(x, z));
+  })();
+  const limits = map.limits ?? [];
+  const playable = (x, z) => !limits.length || limits.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d);
+  // Tramos con su cota, en cubos de 20 m.
+  const BUCKET = 20;
+  const buckets = new Map();
+  let carved = 0;
+  for (const line of vias?.lines ?? []) {
+    if (line.tunnel || line.bridge) continue;
+    const prof = railProfile(heightAt, line);
+    for (let i = 1; i < prof.length; i++) {
+      const a = prof[i - 1], b = prof[i];
+      if (inStationYard(a.x, a.z) || inStationYard(b.x, b.z) || !playable(a.x, a.z)) continue;
+      if (a.ground < 0.5 || b.ground < 0.5) continue;
+      const seg = { a, b };
+      const keys = new Set();
+      for (const p of [a, b]) {
+        for (let i2 = -2; i2 <= 2; i2++) for (let j2 = -2; j2 <= 2; j2++) keys.add(Math.floor(p.x / BUCKET + i2) + ',' + Math.floor(p.z / BUCKET + j2));
+      }
+      for (const key of keys) { if (!buckets.has(key)) buckets.set(key, []); buckets.get(key).push(seg); }
+    }
+  }
+  const nearest = (x, z) => {
+    let best = null;
+    for (const { a, b } of buckets.get(Math.floor(x / BUCKET) + ',' + Math.floor(z / BUCKET)) ?? []) {
+      const dx = b.x - a.x, dz = b.z - a.z;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      const d = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
+      if (!best || d < best.d) best = { d, y: a.y + (b.y - a.y) * t };
+    }
+    return best;
+  };
+  for (const grid of grids) {
+    const isFar = grid === map.far;
+    const changes = [];
+    for (const key of buckets.keys()) {
+      const [bx, bz] = key.split(',').map(Number);
+      const i0 = Math.max(0, Math.floor((bx * BUCKET - grid.x0) / grid.step)), i1 = Math.min(grid.nx - 1, Math.ceil(((bx + 1) * BUCKET - grid.x0) / grid.step));
+      const j0 = Math.max(0, Math.floor((bz * BUCKET - grid.z0) / grid.step)), j1 = Math.min(grid.nz - 1, Math.ceil(((bz + 1) * BUCKET - grid.z0) / grid.step));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const x = grid.x0 + i * grid.step, z = grid.z0 + j * grid.step;
+        if (isFar ? inFine(x, z) : !inFine(x, z) && map.far) continue;
+        const k = j * grid.nx + i;
+        const orig = grid.h[k] / 10;
+        if (!grid.h[k] || orig < 0.5) continue;
+        const near = nearest(x, z);
+        if (!near || near.d > REACH) continue;
+        const dev = Math.max(0, near.d - PLATFORM) / SLOPE;
+        const y = Math.max(0.6, Math.min(near.y + dev, Math.max(near.y - dev, orig)));
+        if (Math.abs(y - orig) > 0.05) changes.push([k, Math.round(y * 10)]);
+      }
+    }
+    for (const [k, v] of changes) { if (grid.h[k] !== v) { grid.h[k] = v; carved++; } }
+  }
+  return carved;
 }
 
 export function buildRailways(world, vias) {

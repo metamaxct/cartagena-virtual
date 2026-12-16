@@ -115,12 +115,78 @@ function submarine(m, world, spec, base) {
   }
 }
 
+// Interior de la carpa: puente grúa sobre carriles a los dos lados, andamios de trabajo a lo largo del casco,
+// anillos de casco esperando turno, casetas de taller, focos colgados y líneas de seguridad en la solera.
+// Reparto aproximado (no hay fotos públicas del interior): lo típico de una nave de construcción de submarinos.
+function interior(m, world, spec, base) {
+  const at = frameOf(spec);
+  const { length, half, height } = spec;
+  const box = (s0, s1, t0, t1, ya, yb, col) => {
+    quad(m, at(s0, t0, ya), at(s1, t0, ya), at(s1, t0, yb), at(s0, t0, yb), col);
+    quad(m, at(s0, t1, ya), at(s1, t1, ya), at(s1, t1, yb), at(s0, t1, yb), col);
+    quad(m, at(s0, t0, ya), at(s0, t1, ya), at(s0, t1, yb), at(s0, t0, yb), col);
+    quad(m, at(s1, t0, ya), at(s1, t1, ya), at(s1, t1, yb), at(s1, t0, yb), col);
+    quad(m, at(s0, t0, yb), at(s1, t0, yb), at(s1, t1, yb), at(s0, t1, yb), col);
+    quad(m, at(s0, t0, ya), at(s1, t0, ya), at(s1, t1, ya), at(s0, t1, ya), col);
+  };
+  const floor = base + 0.36;
+  const L = length / 2 - 1;
+  // Líneas amarillas de paso en la solera.
+  for (const t of [-half + 4, half - 4]) box(-L, L, t - 0.1, t + 0.1, floor, floor + 0.02, '#e2b62a');
+  // Carriles del puente grúa sobre pilares y el puente con su carro.
+  const railY = floor + 9.6; // bajo la bóveda, que a 2 m del costado queda a unos 12 m
+  const railT = half - 2.2;
+  for (const sgn of [-1, 1]) {
+    box(-L, L, sgn * railT - 0.4, sgn * railT + 0.4, railY - 0.9, railY, '#c9a227');
+    for (let s = -L; s <= L + 0.1; s += 12) box(s - 0.35, s + 0.35, sgn * railT - 0.35, sgn * railT + 0.35, floor, railY - 0.9, '#7b8288');
+  }
+  const bridgeS = -18; // lejos de la vela del submarino
+  box(bridgeS - 1, bridgeS + 1, -railT, railT, railY, railY + 1.6, '#e3b51e');
+  box(bridgeS - 1.6, bridgeS + 1.6, -2.2, 2.2, railY - 0.6, railY + 2.2, '#d4a51a');
+  box(bridgeS - 0.04, bridgeS + 0.04, -0.04, 0.04, floor + 8.4, railY - 0.6, '#222');
+  box(bridgeS - 0.8, bridgeS + 0.8, -0.5, 0.5, floor + 7.8, floor + 8.4, '#d14b2a');
+  // Andamios: marcos de tubo con plataformas a tres alturas a cada costado del casco.
+  for (const sgn of [-1, 1]) {
+    const t0 = sgn * 5.2, t1 = sgn * 6.6;
+    for (let s = -30; s <= 26; s += 2.8) for (const t of [t0, t1]) box(s - 0.05, s + 0.05, t - 0.05, t + 0.05, floor, floor + 11, '#9aa0a3');
+    for (const yy of [3.4, 6.8, 10.2]) {
+      box(-30, 26, Math.min(t0, t1), Math.max(t0, t1), floor + yy, floor + yy + 0.08, '#8b6c45');
+      box(-30, 26, t1 - 0.04, t1 + 0.04, floor + yy + 1, floor + yy + 1.06, '#e0b92b');
+    }
+  }
+  // Anillos de casco en espera, de canto sobre cunas.
+  for (const s of [-L + 6, -L + 14]) {
+    const R = 3.65, t = -half + 5.5;
+    for (let k = 0; k < 16; k++) {
+      const a0 = (k / 16) * Math.PI * 2, a1 = ((k + 1) / 16) * Math.PI * 2;
+      const p = (a, ss) => at(s + ss, t + Math.cos(a) * R, floor + 0.8 + R + Math.sin(a) * R);
+      quad(m, p(a0, -1.2), p(a1, -1.2), p(a1, 1.2), p(a0, 1.2), k % 2 ? '#3a3f43' : '#454b50');
+    }
+    box(s - 1.4, s + 1.4, t - 2.6, t + 2.6, floor, floor + 0.9, '#8a6a4a');
+    const [x, , z] = at(s, t, 0); world.addObstacle(x, z, R);
+  }
+  // Casetas de taller y contenedores junto al fondo.
+  [['#e8e3d8', -L + 3, half - 7], ['#3f6fa5', -L + 3, half - 13], ['#c4452d', -L + 10, half - 7]].forEach(([col, s, t]) => {
+    box(s - 2.5, s + 2.5, t - 1.2, t + 1.2, floor, floor + 2.6, col);
+    const [x, , z] = at(s, t, 0); world.addObstacle(x, z, 2.4);
+  });
+  // Carretilla elevadora.
+  box(4, 6.2, half - 7.6, half - 6.4, floor, floor + 1.3, '#e8a21c');
+  box(6.2, 6.5, half - 7.5, half - 6.5, floor, floor + 3.2, '#333');
+  // Focos colgados de la bóveda.
+  for (let s = -L + 4; s < L; s += 10) for (const t of [-7, 7]) {
+    box(s - 0.03, s + 0.03, t - 0.03, t + 0.03, floor + height * 0.7, floor + height * 0.9, '#333');
+    box(s - 0.5, s + 0.5, t - 0.5, t + 0.5, floor + height * 0.7 - 0.4, floor + height * 0.7, '#fff3c8');
+  }
+}
+
 export function buildNavantia(world) {
   const group = new THREE.Group();
   group.name = 'Navantia';
   const m = mesher(1);
   const base = carpa(m, world, CARPA);
   submarine(m, world, CARPA, base);
+  interior(m, world, CARPA, base);
   const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mesh.name = 'Carpa de Navantia y submarino';
   group.add(mesh);

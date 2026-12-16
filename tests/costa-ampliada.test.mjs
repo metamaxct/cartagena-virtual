@@ -40,3 +40,20 @@ test('Castillitos y Cenizas tienen sus dos cañones de 381 mm y sus casas no son
   assert.equal(buildBaterias381(world).userData.guns, 4);
   assert.ok(baterias381Buildings(world).size >= 14);
 });
+
+test('las seis baterías de la costa ampliada: Jorel con 3 cañones de 152,4 mm y 16 barbetas en total', async () => {
+  const { buildBateriasCosta, bateriasCostaBuildings } = await import('../src/baterias-costa.js');
+  const { guns, pits, buildings } = buildBateriasCosta(world).userData;
+  assert.equal(guns, 3);
+  assert.equal(pits, 16);
+  assert.ok(buildings >= 20);
+  assert.ok(bateriasCostaBuildings(world).size >= 25);
+});
+
+test('las islas e islotes llevan acantilado y bolos', async () => {
+  const { buildIslotes } = await import('../src/islotes.js');
+  const islands = JSON.parse(readFileSync(new URL('../data/costa-ampliada.json', import.meta.url))).islands;
+  assert.ok(islands.some((i) => i.n === 'Isla de las Palomas'));
+  const { rocks } = buildIslotes(world, islands).userData;
+  assert.ok(rocks > 50);
+});
