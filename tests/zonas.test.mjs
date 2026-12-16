@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.js';
 import { streamBlocks } from '../src/city.js';
 import { prioritaria, zonaDe } from '../src/zonas.js';
 import { createWorld } from '../src/world.js';
-import { prepareEspalmador, solidEspalmador, buildEspalmador, NAVE } from '../src/espalmador.js';
+import { prepareEspalmador, solidEspalmador, buildEspalmador, espalmadorGround, NAVE, QUAY, QUAY_LEVEL } from '../src/espalmador.js';
 import { prepareCampos, buildCampos } from '../src/campos.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
@@ -64,4 +64,18 @@ test('pista de atletismo municipal: tartán y césped, llana', () => {
   const ys = pista.p.map(([x, z]) => world.heightAt(x, z));
   assert.ok(Math.max(...ys) - Math.min(...ys) < 0.6, `${Math.min(...ys)}..${Math.max(...ys)}`);
   assert.equal(buildCampos(world, data).userData.pistas, data.pistas.length);
+});
+
+test('muelle de la explanada del astillero: cantil recto, agua delante y franja a la cota del muelle', () => {
+  const map = read('cartagena.json');
+  prepareEspalmador(map);
+  const world = createWorld(map, { groundOverlay: espalmadorGround });
+  // A lo largo del tramo largo (w1067733012): 3 m mar adentro hay agua y 4 m tierra adentro, muelle.
+  const [a, b] = [QUAY[1], QUAY[2]];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], land = [-u[1], u[0]];
+  for (let s = 10; s < len - 10; s += 7) {
+    const p = [a[0] + u[0] * s, a[1] + u[1] * s];
+    assert.ok(world.heightAt(p[0] - land[0] * 3, p[1] - land[1] * 3) < 0, `agua en ${s}`);
+    assert.equal(world.heightAt(p[0] + land[0] * 4, p[1] + land[1] * 4), QUAY_LEVEL, `muelle en ${s}`);
+  }
 });

@@ -7,7 +7,7 @@ import { buildGisbert } from './gisbert.js';
 import { buildLiftArea, solidLiftArea } from './lift-area.js';
 import { VEHICLES, TURBO_DRONE, createVehicleShortcuts, vehicleModel, pickVehicle, spinRotors, airShadow, lightVehicle } from './vehicles.js';
 import { buildCity } from './city.js';
-import { buildEspalmador, espalmadorBuildings, prepareEspalmador, solidEspalmador } from './espalmador.js';
+import { buildEspalmador, espalmadorBuildings, espalmadorGround, prepareEspalmador, solidEspalmador } from './espalmador.js';
 import { createDaylight, clockLabel } from './daylight.js';
 import { createSea } from './sea.js';
 import { buildProps } from './props.js';
@@ -251,7 +251,7 @@ async function start() {
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {
-    groundOverlay: (x, z, y) => monteSacroGround(x, z, castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))), map.monteSacroTerrace),
+    groundOverlay: (x, z, y) => espalmadorGround(x, z, monteSacroGround(x, z, castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))), map.monteSacroTerrace)),
   });
   const sea = createSea(world, daylight.state);
   const wake = createBoatWake(sea.heightAt);

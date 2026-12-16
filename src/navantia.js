@@ -11,8 +11,8 @@ export const NAVANTIA_CRANES = [
   { x: -772, z: 386, gauge: 8, angle: Math.PI / 2 },
   { x: -752, z: 428, gauge: 8, angle: Math.PI / 2 },
   // Las dos del muelle de la explanada sur (espalmador.js), mirando al agua (al noreste).
-  { x: -258, z: 611, gauge: 8, angle: 2.553 },
-  { x: -239, z: 701, gauge: 8, angle: 2.553 },
+  { x: -263.7, z: 615.1, gauge: 8, angle: 2.553 },
+  { x: -214.7, z: 683.9, gauge: 8, angle: 2.553 },
 ];
 
 const MEMBRANE = ['#eef0ef', '#e1e5e4'];

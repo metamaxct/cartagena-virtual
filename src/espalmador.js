@@ -43,10 +43,48 @@ const local = (x, z) => {
 };
 const mouthAt = (s, t) => [MOUTH[0] + S[0] * s + T[0] * t, MOUTH[1] + S[1] * s + T[1] * t];
 
+// Cantil del muelle de la explanada: la línea de costa de OSM (w1067733012), recta. En la rejilla de 5 m el agua
+// entraba en dientes de sierra. Ahora el relieve baja al fondo a ambos lados de la línea, hasta 8 m tierra adentro.
+// Encima va un muro vertical con una franja de hormigón de 16 m a la cota del muelle, que también pisan los coches
+// (espalmadorGround).
+export const QUAY = [[-385, 436], [-371, 456], [-135, 782], [-152, 795], [-161, 820], [-161, 846], [-163, 1046]];
+export const QUAY_LEVEL = 2.45;
+const QUAY_DECK = 16;
+const QUAY_SEA = 8;
+// Distancia con signo a la línea del muelle (positiva hacia tierra) y si cae frente a algún tramo.
+function quaySide(x, z) {
+  let best = null;
+  for (let i = 1; i < QUAY.length; i++) {
+    const [ax, az] = QUAY[i - 1], [bx, bz] = QUAY[i];
+    const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+    const along = (x - ax) * ux + (z - az) * uz;
+    if (along < -1 || along > len + 1) continue;
+    const d = ux * (z - az) - uz * (x - ax);
+    if (!best || Math.abs(d) < Math.abs(best)) best = d;
+  }
+  return best;
+}
+// Cota fina para vehículos y peatones sobre la franja del muelle.
+export function espalmadorGround(x, z, ground) {
+  if (x < -400 || x > -120 || z < 420 || z > 1060) return ground;
+  const d = quaySide(x, z);
+  return d !== null && d >= 0 && d <= QUAY_DECK ? Math.max(ground, QUAY_LEVEL) : ground;
+}
+
 // La explanada delante de las bocas y el suelo bajo el bloque, a la cota del terraplén; el relieve se funde con el
 // de alrededor en 8 m. Debajo del bloque queda oculto.
 export function prepareEspalmador(map) {
   const { x0, z0, step, nx, nz, h } = map.terrain;
+  for (let iz = 0; iz < nz; iz++) {
+    const z = z0 + iz * step;
+    if (z < 420 || z > 1060) continue;
+    for (let ix = 0; ix < nx; ix++) {
+      const x = x0 + ix * step;
+      if (x < -400 || x > -120) continue;
+      const d = quaySide(x, z);
+      if (d !== null && d > -10 && d <= QUAY_SEA) h[iz * nx + ix] = -40;
+    }
+  }
   const BLEND = 8;
   for (let iz = 0; iz < nz; iz++) {
     const z = z0 + iz * step;
@@ -230,6 +268,29 @@ function tunnels(m, world) {
   }
 }
 
+// Muro del cantil del fondo a la cota del muelle, albardilla, bolardos cada 15 m y la franja de hormigón.
+function quay(m, world) {
+  for (let i = 1; i < QUAY.length; i++) {
+    const a = QUAY[i - 1], b = QUAY[i];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    // t hacia tierra: la izquierda del avance en x-z (z al sur).
+    const f = frame(a, u, [-u[1], u[0]]);
+    box(m, f, -0.5, len + 0.5, -4.5, QUAY_LEVEL - 0.3, -0.2, 0.6, '#8d8578');
+    box(m, f, -0.5, len + 0.5, QUAY_LEVEL - 0.3, QUAY_LEVEL + 0.08, -0.35, 0.8, '#c4bdae');
+    for (let s = 6; s < len - 3; s += 15) {
+      box(m, f, s - 0.3, s + 0.3, QUAY_LEVEL, QUAY_LEVEL + 0.55, 0.3, 0.9, '#2e3134');
+      box(m, f, s - 0.18, s + 0.18, -1.5, QUAY_LEVEL - 0.4, -0.45, -0.2, '#26282a');
+    }
+    for (let s = 0; s < len; s += 8) {
+      const s1 = Math.min(len, s + 8);
+      quad(m, f.at(s, QUAY_LEVEL + 0.02, 0.8), f.at(s1, QUAY_LEVEL + 0.02, 0.8), f.at(s1, QUAY_LEVEL + 0.02, QUAY_DECK), f.at(s, QUAY_LEVEL + 0.02, QUAY_DECK), Math.floor(s / 8) % 2 ? '#a9a497' : '#a39f92');
+    }
+    // Faldón del borde de tierra, por si el relieve de dentro queda algo más bajo.
+    quad(m, f.at(0, 0, QUAY_DECK), f.at(len, 0, QUAY_DECK), f.at(len, QUAY_LEVEL + 0.02, QUAY_DECK), f.at(0, QUAY_LEVEL + 0.02, QUAY_DECK), '#9d988b');
+  }
+}
+
 export function buildEspalmador(world) {
   const group = new THREE.Group();
   group.name = 'Astillero sur y túneles del Espalmador';
@@ -240,6 +301,7 @@ export function buildEspalmador(world) {
   const building = world.data.buildings.find((b) => b.id === SHED_ID);
   if (building) shed(m, world, building);
   tunnels(m, world);
+  quay(m, world);
   group.add(Object.assign(new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), { name: 'astillero y túneles' }));
   return group;
 }
