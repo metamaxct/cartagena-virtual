@@ -5,7 +5,8 @@
 // largo de él se dibuja un pasillo de teselas de 100 m (relieve MDT05, calles y edificios de OSM y, donde OSM no
 // tiene, del Catastro) y la calzada lleva su propio perfil:
 //  - altura: el MDT05 en el eje, con los puentes rectos de estribo a estribo y una media móvil de ±25 m;
-//  - peralte: según el radio de cada curva (7 % hasta 250 m de radio, bajando al 2 % a 2500 m, nada en recta),
+//  - peralte: según el radio de cada curva, aproximado (7 % hasta 250 m de radio, bajando al 2 % a 2500 m, nada en
+//    recta),
 //    con transición por media móvil y sin peralte en cruces, puentes ni calles de pueblo;
 //  - el terreno se excava o se rellena hasta la calzada, con taludes 1:1 en desmonte y 3:2 en terraplén.
 //   node scripts/rutas.mjs
@@ -30,9 +31,9 @@ export const ROUTES = [
     name: 'este', osm: ['osm-ruta-este.json', 'osm-barrios-este.json'],
     start: [2700, -1250], // el final del mapa hacia Media Legua
     via: [
-      // La carretera de Portmán sale de la Avenida de Portmán, al oeste del pueblo: se pasa por ella sin ir a la plaza
-      // y volver; se dibuja el pueblo desde ahí hasta el centro.
-      { n: 'La Unión', at: [9451, -1901], pass: 1500, town: 1100, townAt: [8800, -1700] },
+      // La carretera de Portmán sale de la Avenida de Portmán, a la entrada oeste del pueblo: la ruta va por
+      // ella sin ir a la plaza y volver; se dibuja el pueblo desde ahí hasta el centro.
+      { n: 'La Unión', at: [9451, -1901], stop: [7855, -1402], town: 1100, townAt: [8700, -1650] },
       { n: 'Portmán', at: [11665, 975], town: 350 },
       { n: 'Batería de Cenizas', at: [14306, 2289], town: 0 },
     ],
@@ -61,7 +62,7 @@ const catastro = await readJson(path.join(RAW, 'catastro-partes.json'));
 
 // ---------- grafo de vías ----------
 const MOTOR = { motorway: 1.5, trunk: 1, primary: 1, secondary: 1, tertiary: 1.15, unclassified: 1.35, residential: 1.6, living_street: 2.5,
-  motorway_link: 1.5, trunk_link: 1.2, primary_link: 1.2, secondary_link: 1.2, tertiary_link: 1.3, road: 1.6, service: 2.5, track: 2.2 };
+  motorway_link: 1.5, trunk_link: 1.2, primary_link: 1.2, secondary_link: 1.2, tertiary_link: 1.3, road: 1.6, service: 3, track: 4 };
 function graphOf(ways) {
   const nodes = new Map(); // clave -> { x, z, edges: [] }
   const key = (g) => g.lat.toFixed(7) + ',' + g.lon.toFixed(7);
@@ -138,7 +139,8 @@ const movingAverage = (values, s, half) => {
   return out;
 };
 const BANKED = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'road', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link']);
-// Peralte según el radio (Norma 3.1-IC, carreteras convencionales: 7 % en radios pequeños, menos al abrirse).
+// Peralte según el radio, aproximado (7 % en radios pequeños, bajando al abrirse la curva; no es la tabla de la
+// Instrucción 3.1-IC punto por punto).
 export const bankForRadius = (radius) => radius <= 250 ? 0.07 : radius >= 2500 ? 0 : 0.07 - (0.05 * (radius - 250)) / 2250;
 function profileOf(samples, towns) {
   const s = samples.map((p) => p.s);
@@ -191,7 +193,7 @@ for (const def of ROUTES) {
   for (const el of elements) if (el.type === 'way' && el.geometry && !seen.has(el.id)) { seen.add(el.id); ways.push(el); allWays.set(el.id, el); }
   const nodes = graphOf(ways.filter((w) => w.tags?.highway));
   // Los puntos con pass no se buscan: la ruta solo tiene que pasar a menos de esa distancia.
-  const stops = [def.start, ...def.via.filter((v) => !v.pass).map((v) => v.at)];
+  const stops = [def.start, ...def.via.filter((v) => !v.pass).map((v) => v.stop ?? v.at)];
   const snapped = stops.map((p) => nearest(nodes, p));
   snapped.forEach((sn, i) => { if (sn.distance > 400) throw new Error(`${def.name}: el punto ${i} queda a ${sn.distance.toFixed(0)} m de la vía más cercana`); });
   const steps = [];
@@ -278,6 +280,8 @@ const out = {
   roads, buildings, areas: [], tanks: [], stacks: [],
   reliefRows: rows(cells),
   landmarks,
+  // Recuadros del mapa base: sus calles ya traen perfil y src/rutas.js no explana ahí.
+  keep: state.base.limits,
   rutas: routes.map((r) => ({
     n: r.def.name, refs: r.refs, via: r.def.via.map((v) => v.n),
     // El eje cada 4 m: [x, z, rasante, peralte (+ sube a la derecha del avance), media plataforma, puente].

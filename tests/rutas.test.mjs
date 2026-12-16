@@ -68,15 +68,18 @@ test('con todo cargado, el navegador encuentra camino de la ciudad a las dos bat
     assert.ok(route && route.points.length > 10, `${ruta.n}: sin camino`);
     // El coche sigue la calzada de la ruta: su altura es la del perfil, no la del terreno sin explanar. Se mira fuera
     // del mapa base, donde las calles ya traían su propio perfil.
-    let worst = 0, checked = 0;
+    let worst = 0, checked = 0, missing = 0;
     const base = read('cartagena.json').limits;
     for (const [x, z, y] of ruta.p.filter((_, i) => i % 7 === 3)) {
       if (base.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d)) continue;
       const deck = world.decks.at(x, z, y);
       checked++;
-      if (deck) worst = Math.max(worst, Math.abs(deck.y - y));
-      assert.ok(world.heightAt(x, z) <= y + 0.25, `${ruta.n}: el terreno tapa la calzada en ${x}, ${z} (${world.heightAt(x, z).toFixed(1)} sobre ${y})`);
+      if (!deck) { missing++; continue; }
+      worst = Math.max(worst, Math.abs(deck.y - y));
+      assert.ok(world.heightAt(x, z) <= deck.y + 0.25, `${ruta.n}: el terreno tapa la calzada en ${x}, ${z} (${world.heightAt(x, z).toFixed(1)} sobre ${deck.y.toFixed(1)})`);
     }
+    // Sin calzada solo en algún tramo corto de calle de pueblo que OSM no da igual en las dos descargas.
+    assert.ok(missing < checked * 0.03, `${ruta.n}: ${missing} de ${checked} puntos sin calzada`);
     assert.ok(checked > 300, `${ruta.n}: ${checked} puntos`);
     assert.ok(worst < 0.6, `${ruta.n}: la calzada se separa ${worst.toFixed(2)} m del perfil`);
   }
@@ -103,4 +106,24 @@ test('los campos de fútbol quedan llanos y se dibujan con sus porterías', { sk
     assert.ok(Math.max(...ys) - Math.min(...ys) < 0.6, `${campo.id}: desnivel ${(Math.max(...ys) - Math.min(...ys)).toFixed(2)} m`);
   }
   assert.equal(buildCampos(world, data).userData.campos, data.campos.length);
+});
+
+test('las rutas no tocan el relieve ni las calles del mapa base, que ya traían su perfil', { skip: !existsSync(new URL('../data/rutas.json', import.meta.url)) }, () => {
+  const build = (withRoutes) => {
+    const map = read('cartagena.json');
+    for (const f of EXT) extendMap(map, read(f));
+    if (withRoutes) prepareRutas(map, read('rutas.json'));
+    return createWorld(map);
+  };
+  const [before, after] = [build(false), build(true)];
+  const base = read('cartagena.json').limits;
+  let checked = 0;
+  // A más de una celda de la rejilla lejana (10 m) del borde: en el borde el relieve se interpola con la celda de fuera.
+  for (const ruta of read('rutas.json').rutas) for (const [x, z] of ruta.p) {
+    if (!base.some(([a, b, c, d]) => x >= a + 10 && x <= b - 10 && z >= c + 10 && z <= d - 10)) continue;
+    checked++;
+    assert.equal(after.heightAt(x, z), before.heightAt(x, z), `${x}, ${z}`);
+    assert.equal(after.decks.at(x, z)?.y, before.decks.at(x, z)?.y, `${x}, ${z}`);
+  }
+  assert.ok(checked > 50, `${checked} puntos dentro del mapa base`);
 });

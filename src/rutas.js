@@ -36,9 +36,9 @@ function pointAt(p, s) {
 }
 
 // Índice del eje: cada punto { x, z, y, bank, half, ux, uz } (u: sentido de avance).
-export function axisOf(rutas) {
-  const points = [];
-  for (const ruta of rutas?.rutas ?? []) {
+export function axisOf(rutas, keep = () => true, given = null) {
+  const points = given ? given.filter(keep) : [];
+  if (!given) for (const ruta of rutas?.rutas ?? []) {
     const p = ruta.p;
     p.forEach(([x, z, y, bank, half, bridge], i) => {
       const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
@@ -84,7 +84,7 @@ export function prepareRutas(map, rutas) {
     if (road.t || road.e || road.span || !DRIVABLE.test(road.k)) continue;
     const xs = road.p.map((p) => p[0]), zs = road.p.map((p) => p[1]);
     if (!axis.nearest((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2, Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2 + ON_AXIS)) continue;
-    const e = [], bank = [];
+    const e = [], bank = [], hits = [];
     let on = 0;
     const samples = sampleDistances(road.p);
     for (const s of samples) {
@@ -93,6 +93,7 @@ export function prepareRutas(map, rutas) {
       const along = hit ? ux * hit.q.ux + uz * hit.q.uz : 0;
       if (hit && Math.abs(along) > 0.8) {
         on++;
+        hits.push(hit.q);
         e.push(hit.q.y);
         bank.push(road.b ? 0 : hit.q.bank * Math.sign(along));
       } else {
@@ -114,13 +115,17 @@ export function prepareRutas(map, rutas) {
     road.e = e.map((v) => Math.round(v * 100) / 100);
     if (bank.some((b) => b !== 0)) road.bank = bank.map((b) => Math.round(b * 1000) / 1000);
     road.ruta = 1;
+    for (const q of hits) q.used = true;
     roads++;
   }
-  // 2. Explanación del terreno lejano.
+  // 2. Explanación del terreno lejano, solo junto a los puntos del eje que alguna calzada ha tomado: donde la calle
+  //    ya traía su perfil (el mapa base), el terreno no se toca.
+  const used = axisOf(rutas, (q) => q.used, axis.points);
+  const keep = rutas.keep ?? [];
   const far = map.far;
   let cells = 0;
   const done = new Set();
-  for (const q of axis.points) {
+  for (const q of used.points) {
     const reach = q.half + 60;
     const ia = Math.floor((q.x - reach - far.x0) / far.step), ib = Math.ceil((q.x + reach - far.x0) / far.step);
     const ja = Math.floor((q.z - reach - far.z0) / far.step), jb = Math.ceil((q.z + reach - far.z0) / far.step);
@@ -131,7 +136,8 @@ export function prepareRutas(map, rutas) {
       const v = far.h[k];
       if (v === 0 || v <= -40) continue;
       const x = far.x0 + i * far.step, z = far.z0 + j * far.step;
-      const hit = axis.nearest(x, z, q.half + 60);
+      if (keep.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d)) continue;
+      const hit = used.nearest(x, z, q.half + 60);
       if (!hit) continue;
       const p = hit.q;
       if (p.bridge) continue; // bajo los puentes, el valle sigue como está
@@ -145,5 +151,5 @@ export function prepareRutas(map, rutas) {
       if (next !== v) { far.h[k] = next; cells++; }
     }
   }
-  return { roads, cells };
+  return { roads, cells, axis: used.points.length };
 }
