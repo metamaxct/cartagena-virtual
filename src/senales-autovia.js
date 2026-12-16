@@ -66,12 +66,25 @@ function upstream(world, gore, d) {
 }
 
 // Dibujo de una placa: líneas de destinos, cajas de carretera y número de salida.
-function drawPanel(g, W, H, { refs = [], places = [], number, arrow }) {
+function drawPanel(g, W, H, { refs = [], places = [], number, arrow, flag }) {
   g.fillStyle = BLUE;
   g.fillRect(0, 0, W, H);
   g.strokeStyle = '#ffffff';
   g.lineWidth = 10;
   g.strokeRect(14, 14, W - 28, H - 28);
+  if (flag) {
+    // Banderola de la nariz: «SALIDA» y el número, grandes y centrados.
+    g.fillStyle = '#ffffff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `700 ${Math.round(H * (flag.number ? 0.3 : 0.45))}px system-ui, sans-serif`;
+    g.fillText('SALIDA', W / 2, flag.number ? H * 0.33 : H / 2);
+    if (flag.number) {
+      g.font = `700 ${Math.round(H * 0.36)}px system-ui, sans-serif`;
+      g.fillText(flag.number, W / 2, H * 0.7);
+    }
+    return;
+  }
   const row = (H - 60) / Math.max(3, places.length + (refs.length ? 1 : 0));
   let y = 40;
   if (refs.length) {
@@ -254,7 +267,7 @@ export function buildMotorwaySigns(world) {
     const gy = world.heightAt(...spot.c);
     beam(m, [spot.c[0], gy - 0.4, spot.c[1]], [spot.c[0], gy + 3.7, spot.c[1]], 0.08, '#9a9da0');
     world.addObstacle(spot.c[0], spot.c[1], 0.4);
-    place(f, 0, gy + 2.3, 0, 2.6, 1.3, { refs: [], places: [sign.exit.number ? `Salida ${sign.exit.number}` : 'Salida'] });
+    place(f, 0, gy + 2.2, 0.25, 2.2, 1.5, { places: [], flag: { number: sign.exit.number } });
     flags.placed++;
   }
   group.userData.flags = flags;

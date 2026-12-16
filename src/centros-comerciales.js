@@ -6,7 +6,9 @@ import * as THREE from '../vendor/three.module.js';
 import { beam, box, cap, centroid, edgesOf, frame, mesher, quad } from './landmarks-kit.js';
 
 export const MALL_IDS = {
-  carrefour: 'w224989626', carrefourEntrada: 'w305394616',
+  // Las dos marquesinas son las gasolineras Carrefour: el nodo amenity=fuel de OSM cae dentro de cada una
+  // (n3100172080 en Alfonso XIII, n287005232 en Espacio Mediterráneo).
+  carrefour: 'w224989626', carrefourFuel: 'w305394616', espacioFuel: 'w223858698',
   mandarache: 'w221607821', hiperAsia: 'w221607817',
   rambla: 'w48960438', espacio: 'r5437044',
 };
@@ -173,7 +175,7 @@ function carPark(m, world, ring, { lines = true, shades = null } = {}) {
 
 function carrefourAlfonso(world, m, group) {
   const main = byId(world, MALL_IDS.carrefour);
-  const entrance = byId(world, MALL_IDS.carrefourEntrada);
+  const fuel = byId(world, MALL_IDS.carrefourFuel);
   if (!main) return;
   const southFacing = (e) => e.out[1] > 0.7 && e.len > 15;
   const { top, level } = bigBox(m, world, main.p, {
@@ -193,13 +195,45 @@ function carrefourAlfonso(world, m, group) {
       quad(m, [x, top + 0.35, z], [x + 10, top + 0.35, z], [x + 10, top + 1.1, z + 2.4], [x, top + 1.1, z + 2.4], '#27324a');
     }
   }
-  // Entrada: cuerpo naranja con la placa blanca del rótulo encima.
-  if (entrance) {
-    const e = bigBox(m, world, entrance.p, { height: 7.5, wall: '#e0642a', band: '#d4581f', roof: '#9c9a94', glazing: [{ edge: southFacing, width: 4, pier: 1.2, high: 3.2, colour: '#2c3a44' }] });
-    const front = edgeFacing(entrance.p, [856, -790]);
-    box(m, front.f, front.len / 2 - 7, front.len / 2 + 7, e.top + 0.6, e.top + 4.4, -0.3, 0.2, '#f4f4f2');
-    signboard(group, { text: 'Carrefour', at: signOn(front, front.len / 2, e.top + 2.5, 0.3), angle: facing(front.out), width: 12.5, height: 3, fg: '#1e4fa3' });
+  // Rótulo del hipermercado en la fachada que da al paseo Alfonso XIII, sobre una placa blanca.
+  const north = edgeFacing(main.p, [856, -790]);
+  box(m, north.f, north.len / 2 - 8, north.len / 2 + 8, top - 4.2, top - 0.4, -0.3, 0.05, '#f4f4f2');
+  signboard(group, { text: 'Carrefour', at: signOn(north, north.len / 2, top - 2.3, 0.1), angle: facing(north.out), width: 14, height: 3.2, fg: '#1e4fa3' });
+  if (fuel) fuelCanopy(world, m, group, fuel.p, [856, -790]);
+}
+
+// Gasolinera Carrefour: marquesina blanca con franja azul sobre pilares y surtidores en isletas debajo, en la
+// huella de OSM de la marquesina. Número de surtidores y alturas, a ojo.
+function fuelCanopy(world, m, group, ring, road) {
+  const base = Math.min(...ring.map(([x, z]) => world.heightAt(x, z)));
+  const soffit = base + 5.2;
+  cap(m, ring, soffit, '#e9ebee');
+  cap(m, ring, soffit + 0.9, '#f4f5f6');
+  for (const e of edgesOf(ring)) {
+    if (e.len < 0.3) continue;
+    box(m, e.f, 0, e.len, soffit, soffit + 0.9, -0.02, 0.04, '#f6f7f8');
+    box(m, e.f, 0, e.len, soffit + 0.3, soffit + 0.6, 0.04, 0.07, '#1e4fa3');
   }
+  // Eje largo de la marquesina: pilares y surtidores van por él.
+  const long = edgesOf(ring).reduce((a, b) => (b.len > a.len ? b : a));
+  const o = centroid(ring);
+  const f = frame(o, long.along, long.out);
+  const extent = Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * long.along[0] + (z - o[1]) * long.along[1])));
+  const depth = Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * long.out[0] + (z - o[1]) * long.out[1])));
+  const posts = Math.max(2, Math.round((extent * 2) / 9));
+  for (let i = 0; i < posts; i++) {
+    const s = -extent + 3 + ((2 * extent - 6) * i) / Math.max(1, posts - 1);
+    box(m, f, s - 0.3, s + 0.3, base - 0.3, soffit, -0.3, 0.3, '#d7dade');
+    // Isleta con dos surtidores a cada lado del pilar.
+    box(m, f, s - 2.6, s + 2.6, base, base + 0.2, -0.7, 0.7, '#b9bcbf');
+    for (const k of [-1.6, 1.6]) {
+      box(m, f, s + k - 0.4, s + k + 0.4, base + 0.2, base + 2, -0.3, 0.3, '#f2f3f4');
+      box(m, f, s + k - 0.42, s + k + 0.42, base + 1.3, base + 1.7, -0.32, 0.32, '#1e4fa3');
+    }
+  }
+  const front = edgeFacing(ring, road);
+  signboard(group, { text: 'Carrefour', at: signOn(front, front.len / 2, soffit + 0.45, 0.1), angle: facing(front.out), width: Math.min(8, front.len * 0.6), height: 0.8, fg: '#1e4fa3' });
+  return { depth };
 }
 
 const insideRing = (ring, x, z) => {
@@ -285,9 +319,10 @@ function espacio(world, m, group) {
   for (const hole of mall.holes ?? []) {
     for (const e of edgesOf(hole)) if (e.len > 0.2) box(m, e.f, 0, e.len, level - 1, top, -0.05, 0.35, '#e3e0d8');
   }
-  // Entrada del Carrefour en el frente noroeste: panel turquesa, rótulo y la torre gris.
-  const front = edgeFacing(mall.p, [3215, -2770]);
-  const s = front.len * 0.5;
+  // Entrada principal donde la pone OSM (n3696654928, entrance=main): panel turquesa, rótulo y la torre gris.
+  const MAIN_DOOR = [3155, -2844];
+  const front = edgeFacing(mall.p, MAIN_DOOR);
+  const s = Math.max(10, Math.min(front.len - 28, (MAIN_DOOR[0] - front.a[0]) * front.along[0] + (MAIN_DOOR[1] - front.a[1]) * front.along[1]));
   box(m, front.f, s - 5, s + 5, level - 0.5, top + 2.5, 0, 1.2, '#2aa7a0');
   box(m, front.f, s + 6, s + 26, level + 0.1, level + 4, 0.02, 0.12, '#2f3c45');
   signboard(group, { text: 'Carrefour', at: front.f.at(s + 16, level + 6.8, 0.35), angle: facing(front.out), width: 14, height: 3, bg: '#ffffff', fg: '#1e4fa3' });
@@ -295,6 +330,14 @@ function espacio(world, m, group) {
   const tower = front.f.at(s - 9, 0, 5);
   box(m, frame([tower[0], tower[2]], front.along, front.out), -3, 3, level - 0.5, level + 30, -3, 3, '#8f9294');
   world.addObstacle(tower[0], tower[2], 4.2);
+  // Entrada de tienda (n3696654930, entrance=shop): puertas de cristal con marquesina.
+  const SHOP_DOOR = [3058, -2883];
+  const side = edgeFacing(mall.p, SHOP_DOOR);
+  const t = Math.max(4, Math.min(side.len - 4, (SHOP_DOOR[0] - side.a[0]) * side.along[0] + (SHOP_DOOR[1] - side.a[1]) * side.along[1]));
+  box(m, side.f, t - 3.5, t + 3.5, level, level + 3.2, -0.04, 0.02, '#3a4a55');
+  box(m, side.f, t - 4.5, t + 4.5, level + 3.4, level + 3.75, 0, 2.6, '#d9d6cf');
+  const fuel = byId(world, MALL_IDS.espacioFuel);
+  if (fuel) fuelCanopy(world, m, group, fuel.p, [2993, -2600]);
   // Primark al este, con faja oscura.
   const east = edgeFacing(mall.p, [3345, -2790]);
   box(m, east.f, east.len / 2 - 12, east.len / 2 + 12, top - 3.4, top - 0.4, 0.05, 0.4, '#1c1c1e');
