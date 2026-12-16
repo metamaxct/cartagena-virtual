@@ -8,7 +8,7 @@ import { monumentTurn } from './map-edits.js';
 // Lo que queda al oeste de esta x es el Arsenal y lo dibuja arsenal.js.
 const ARSENAL_EDGE = -250;
 // Estos ya tienen su modelo propio.
-const MODELLED = /Cavite|Zulo|Marinero de Reemplazo|Carmen Conde|Álvarez Alonso|Peral|Faro de Navidad|Dique de la Curra/i;
+const MODELLED = /^Linterna$|Cavite|Zulo|Marinero de Reemplazo|Carmen Conde|Álvarez Alonso|Peral|Faro de Navidad|Dique de la Curra/i;
 
 // Tramos de muralla de unos 3 m, saltando calzadas y huellas de edificios.
 export function wallPieces(world, detail) {

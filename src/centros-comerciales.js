@@ -54,7 +54,7 @@ function bigBox(m, world, ring, { height, wall, band, plinth, roof, parapet = 0.
 }
 
 // Rótulo: placa con texto. Fuera del navegador (pruebas) no se dibuja.
-function signboard(group, { text, at, angle, width, height, bg = null, fg = '#ffffff', font = '700', italic = false }) {
+export function signboard(group, { text, at, angle, width, height, bg = null, fg = '#ffffff', font = '700', italic = false }) {
   if (typeof document === 'undefined') return;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -77,7 +77,7 @@ function signboard(group, { text, at, angle, width, height, bg = null, fg = '#ff
 }
 
 // Ángulo de un plano (PlaneGeometry mira a +z) que mira hacia out.
-const facing = (out) => Math.atan2(out[0], out[1]);
+export const facing = (out) => Math.atan2(out[0], out[1]);
 const signOn = (e, s, y, ahead = 0.25) => { const p = e.f.at(s, y, ahead); return p; };
 const edgeFacing = (ring, target) => edgesOf(ring).filter((e) => e.len > 8)
   .sort((a, b) => Math.hypot(a.mid[0] - target[0], a.mid[1] - target[1]) - Math.hypot(b.mid[0] - target[0], b.mid[1] - target[1]))[0];

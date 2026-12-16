@@ -1,0 +1,187 @@
+// Tres hitos con forma propia en lugar de la caja genérica:
+// - La Linterna del Parque Torres (cerro de la Concepción): torre troncocónica de mampostería de 10 m,
+//   4,32 m de diámetro abajo y 2,98 m arriba, rematada por una linterna (ficha de Turismo Región de Murcia).
+//   El remate y los huecos son aproximados.
+// - Ermita del Monte Calvario: cuerpo central encalado con hastial, puerta de arco de madera y ventanuco,
+//   y dos alas bajas de cubierta plana, con escalinata delante (vista en Google Maps, solo mirada).
+// - Palacio de Deportes, la «gota de mercurio»: una única concha de chapa gris clara que se curva hasta el
+//   suelo, con una banda acristalada en la base (vista aérea, solo mirada). Altura aproximada.
+import * as THREE from '../vendor/three.module.js';
+import { facing, signboard } from './centros-comerciales.js';
+import { box, cap, centroid, edgesOf, frame, lathe, mesher, noise, quad, ringDistance } from './landmarks-kit.js';
+
+export const HITO_IDS = { linterna: 'w1456933165', ermita: 'w1185690626', palacio: 'w233853239' };
+export const LINTERNA = [323, 27];
+
+// Construcciones pegadas a la ermita en OpenStreetMap (ids correlativos): las dos primeras son sus alas, que
+// ya dibuja ermita(); las otras dos, dependencias bajas encaladas, no bloques de pisos.
+const ERMITA_ALAS = ['w1185690627', 'w1185690628'];
+const ERMITA_ANEJOS = ['w1185690630', 'w1185690631'];
+
+export function hitosBuildings(world) {
+  const ids = new Set([...Object.values(HITO_IDS), ...ERMITA_ALAS, ...ERMITA_ANEJOS]);
+  const out = new Set();
+  world.data.buildings.forEach((b, i) => { if (ids.has(b.id)) out.add(i); });
+  return out;
+}
+const byId = (world, id) => world.data.buildings.find((b) => b.id === id);
+const lowest = (world, ring) => Math.min(...ring.map(([x, z]) => world.heightAt(x, z)));
+
+function linterna(m, world) {
+  const [cx, cz] = LINTERNA;
+  const g = world.heightAt(cx, cz) - 0.4;
+  // Fuste de mampostería en hiladas de tonos varios.
+  const rows = 14;
+  for (let i = 0; i < rows; i++) {
+    const y0 = g + (10.4 * i) / rows, y1 = g + (10.4 * (i + 1)) / rows;
+    const r = (y) => 2.16 - ((2.16 - 1.49) * (y - g)) / 10.4;
+    const tone = ['#b8a684', '#a99878', '#c2b08e', '#b0a07f'][Math.floor(noise(i, 3) * 4)];
+    lathe(m, cx, cz, [[r(y0), y0], [r(y1), y1]], 18, tone);
+  }
+  // Cornisa, linterna acristalada de ocho lados y cupulín oscuro.
+  const top = g + 10.4;
+  lathe(m, cx, cz, [[1.49, top], [1.75, top + 0.2], [1.75, top + 0.45], [0, top + 0.46]], 18, '#cdbd9a');
+  lathe(m, cx, cz, [[0.95, top + 0.45], [0.95, top + 2.1]], 8, '#3b5560');
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const f = frame([cx + Math.sin(a) * 0.95, cz + Math.cos(a) * 0.95], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
+    box(m, f, -0.06, 0.06, top + 0.45, top + 2.1, -0.02, 0.08, '#2b2f31');
+  }
+  lathe(m, cx, cz, [[1.15, top + 2.1], [1.15, top + 2.25], [0.7, top + 2.8], [0.12, top + 3.1], [0, top + 3.6]], 8, '#2f3a3d');
+  // Puerta de arco al pie y dos saeteras.
+  const door = frame([cx, cz + 2.12], [1, 0], [0, 1]);
+  box(m, door, -0.5, 0.5, g + 0.4, g + 2.3, 0, 0.08, '#4a3a2c');
+  for (const [a, y] of [[2.2, 5], [4.1, 7.6]]) {
+    const r = 2.16 - (0.67 * (y - 0.4)) / 10.4;
+    const f = frame([cx + Math.sin(a) * r, cz + Math.cos(a) * r], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
+    box(m, f, -0.1, 0.1, g + y, g + y + 0.9, -0.02, 0.06, '#2a2622');
+  }
+  world.addObstacle(cx, cz, 2.3);
+}
+
+function ermita(m, world) {
+  const b = byId(world, HITO_IDS.ermita);
+  if (!b) return;
+  // Eje: del centro hacia la carretera del Calvario, que sube por el suroeste.
+  const c = centroid(b.p);
+  const toRoad = [2804.5 - c[0], 1743.1 - c[1]];
+  const n = Math.hypot(...toRoad);
+  const out = [toRoad[0] / n, toRoad[1] / n];
+  const along = [out[1], -out[0]];
+  const f = frame(c, along, out);
+  const g = lowest(world, b.p) + 0.1;
+  const WHITE = '#f3f1ea', ROOF = '#b5643f';
+  // Zócalo y escalinata.
+  box(m, f, -10, 10, g - 1.5, g + 0.45, -6, 8.5, '#c9c3b5');
+  for (let k = 0; k < 3; k++) box(m, f, -4 + k * 0.4, 4 - k * 0.4, g + 0.45 - k * 0.15 - 0.15, g + 0.45 - k * 0.15, 8.5 + (2 - k) * 0.45, 8.95 + (2 - k) * 0.45, '#d8d3c6');
+  // Nave central más alta, con tejado a dos aguas y hastial a la fachada.
+  box(m, f, -3.4, 3.4, g + 0.45, g + 6.2, -6, 6, WHITE);
+  const ridge = g + 8.4;
+  for (const side of [-1, 1]) quad(m, f.at(side * 3.7, g + 6.1, -6.3), f.at(side * 3.7, g + 6.1, 6.3), f.at(0, ridge, 6.3), f.at(0, ridge, -6.3), ROOF);
+  // Hastial: triángulo encalado con remate y pináculos.
+  quad(m, f.at(-3.4, g + 6.2, 6.05), f.at(3.4, g + 6.2, 6.05), f.at(0, ridge + 0.2, 6.05), f.at(0, ridge + 0.2, 6.05), WHITE);
+  box(m, f, -0.35, 0.35, ridge + 0.1, ridge + 0.9, 5.9, 6.3, WHITE);
+  for (const s of [-3.3, 3.3]) box(m, f, s - 0.25, s + 0.25, g + 6.2, g + 6.9, 5.9, 6.3, WHITE);
+  // Ventanuco bajo el remate, puerta de arco de madera y su recercado.
+  box(m, f, -0.45, 0.45, g + 6.4, g + 7.2, 6.05, 6.1, '#2e2a26');
+  box(m, f, -1.25, 1.25, g + 0.45, g + 3.6, 6.0, 6.08, '#e2ddd2');
+  box(m, f, -1.0, 1.0, g + 0.45, g + 3.3, 6.05, 6.12, '#6a3f24');
+  // Alas bajas a los lados, de cubierta plana, con su puerta y su ventana.
+  for (const side of [-1, 1]) {
+    box(m, f, side > 0 ? 3.4 : -9.5, side > 0 ? 9.5 : -3.4, g + 0.45, g + 4.1, -5, 5, WHITE);
+    box(m, f, side > 0 ? 3.3 : -9.6, side > 0 ? 9.6 : -3.3, g + 4.1, g + 4.35, -5.1, 5.1, '#e6e2d8');
+    const s = side * 6.4;
+    if (side < 0) box(m, f, s - 0.6, s + 0.6, g + 0.45, g + 2.6, 5.0, 5.07, '#5b3a24');
+    else box(m, f, s - 0.5, s + 0.5, g + 1.5, g + 2.5, 5.0, 5.07, '#5b3a24');
+  }
+  // Cruz de hierro sobre el remate.
+  box(m, f, -0.06, 0.06, ridge + 0.9, ridge + 2.0, 6.05, 6.15, '#2b2b2b');
+  box(m, f, -0.35, 0.35, ridge + 1.5, ridge + 1.62, 6.05, 6.15, '#2b2b2b');
+  for (const id of ERMITA_ANEJOS) {
+    const a = byId(world, id);
+    if (!a) continue;
+    const base = lowest(world, a.p);
+    for (const e of edgesOf(a.p)) {
+      quad(m, [e.a[0], base - 1, e.a[1]], [e.b[0], base - 1, e.b[1]], [e.b[0], base + 3.4, e.b[1]], [e.a[0], base + 3.4, e.a[1]], WHITE);
+    }
+    cap(m, a.p, base + 3.4, '#e4e0d6');
+    const [x, z] = centroid(a.p);
+    world.addObstacle(x, z, 2.5);
+  }
+  for (const [s, t] of [[-9, -5], [9, -5], [-9, 5], [9, 5], [0, 0]]) {
+    const [x, , z] = f.at(s, 0, t);
+    world.addObstacle(x, z, 3.2);
+  }
+}
+
+// Concha de la gota: anillos desde el borde hacia un centro, con la altura creciendo deprisa en el borde
+// y aplanándose dentro. Gajos alternos de tono, como las juntas de la chapa.
+function palacio(m, world) {
+  const b = byId(world, HITO_IDS.palacio);
+  if (!b) return;
+  const ring = [];
+  for (const e of edgesOf(b.p)) {
+    const n = Math.max(1, Math.round(e.len / 4));
+    for (let k = 0; k < n; k++) ring.push([e.a[0] + (e.b[0] - e.a[0]) * (k / n), e.a[1] + (e.b[1] - e.a[1]) * (k / n)]);
+  }
+  const c = centroid(b.p);
+  const g = lowest(world, b.p) + 0.05;
+  const GLASS = 4.2, H = 22, R = 34;
+  const levels = [0, 0.04, 0.09, 0.15, 0.22, 0.3, 0.4, 0.52, 0.66, 0.82, 1];
+  const point = (p, k) => {
+    const d = Math.hypot(c[0] - p[0], c[1] - p[1]) * k;
+    const u = Math.min(1, d / R);
+    return [p[0] + (c[0] - p[0]) * k, g + GLASS + H * Math.sqrt(1 - (1 - u) * (1 - u)), p[1] + (c[1] - p[1]) * k];
+  };
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i], q = ring[(i + 1) % ring.length];
+    const tone = i % 2 ? '#c4c6c4' : '#b6b9b8';
+    for (let j = 0; j < levels.length - 1; j++) {
+      quad(m, point(p, levels[j]), point(q, levels[j]), point(q, levels[j + 1]), point(p, levels[j + 1]), tone);
+    }
+    // Banda acristalada y su montante.
+    quad(m, [p[0], g, p[1]], [q[0], g, q[1]], [q[0], g + GLASS, q[1]], [p[0], g + GLASS, p[1]], '#3c4a55');
+    if (i % 2 === 0) quad(m, [p[0], g, p[1]], [p[0] + 0.01, g, p[1] + 0.01], [p[0] + 0.01, g + GLASS, p[1] + 0.01], [p[0], g + GLASS, p[1]], '#20272c');
+  }
+  // Tres lucernarios redondos cerca del entrante del norte.
+  for (const [x, z] of [[-1985, -1395], [-1972, -1388], [-1958, -1382]]) {
+    const u = Math.min(1, ringDistance(x, z, b.p) / R);
+    const y = g + GLASS + H * Math.sqrt(1 - (1 - u) * (1 - u));
+    lathe(m, x, z, [[2.6, y - 1], [2.6, y + 0.5], [0, y + 0.5]], 12, '#2a3036');
+  }
+  cap(m, b.p, g + 0.05, '#8d8a84');
+}
+
+// Cartagena SAT (reparación de móviles), plaza de la Universidad 3: bajo chapado en paneles rojos con
+// pilastras grises, escaparate y puerta de cristal y rótulo blanco encima (Google Maps, solo mirada). En la
+// esquina del frente que da a la plaza de la manzana w256169835.
+export const SAT = { a: [305, -648.7], b: [305.7, -638.5], from: 4.6, to: 10 };
+function cartagenaSat(m, group, world) {
+  const { a, b, from, to } = SAT;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const along = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const out = [along[1], -along[0]];
+  const f = frame(a, along, out);
+  const g = world.heightAt(...a);
+  box(m, f, 0.2, len - 0.1, g - 0.3, g + 4.3, 0, 0.1, '#b3282c');
+  for (const s of [from - 0.45, to - 0.45]) box(m, f, s, s + 0.45, g - 0.3, g + 4.3, 0, 0.2, '#9a958c');
+  box(m, f, from + 0.2, to - 0.7, g + 0.05, g + 2.9, 0.1, 0.15, '#33454f');
+  box(m, f, from + 1.9, from + 2.0, g + 0.05, g + 2.9, 0.15, 0.18, '#9aa1a6');
+  box(m, f, from + 0.1, to - 0.6, g + 3.0, g + 3.85, 0.1, 0.22, '#f4f4f2');
+  const mid = (from + to - 0.5) / 2;
+  signboard(group, { text: 'CARTAGENA SAT', at: f.at(mid, g + 3.43, 0.24), angle: facing(out), width: to - from - 1.1, height: 0.62, fg: '#c0262b' });
+}
+
+export function buildHitos(world) {
+  const group = new THREE.Group();
+  group.name = 'Linterna, ermita del Calvario y Palacio de Deportes';
+  const m = mesher(1);
+  linterna(m, world);
+  ermita(m, world);
+  palacio(m, world);
+  cartagenaSat(m, group, world);
+  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  mesh.name = 'hitos';
+  group.add(mesh);
+  return group;
+}
