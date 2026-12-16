@@ -246,8 +246,8 @@ export function shoreDistances(terrain) {
 }
 
 function waterGeometry() {
-  const xs = [-6500, ...Array.from({ length: 141 }, (_, i) => -1180 + 20 * i), 6500];
-  const zs = [-6500, ...Array.from({ length: 111 }, (_, i) => 210 + 18 * i), 6500];
+  const xs = [-15000, -6500, ...Array.from({ length: 141 }, (_, i) => -1180 + 20 * i), 6500, 17000];
+  const zs = [-6500, ...Array.from({ length: 111 }, (_, i) => 210 + 18 * i), 6500, 10000];
   const geometry = new THREE.PlaneGeometry(1, 1, xs.length - 1, zs.length - 1);
   const p = geometry.attributes.position;
   for (let j = 0; j < zs.length; j++) {

@@ -9,14 +9,33 @@ export function extendMap(map, extension) {
   map.industry.stacks.push(...stacks);
   for (const [key, values] of Object.entries({ buildings, roads, limits, landmarks })) map[key].push(...values);
   const grid = map.far;
+  // Las celdas se cuentan desde el origen de la rejilla del mapa base (extension.x0); si una ampliación cae fuera
+  // de sus columnas, la rejilla se ensancha y su origen se corre a la izquierda.
+  grid.baseX0 ??= grid.x0;
+  const shift = Math.round(((extension.x0 ?? grid.baseX0) - grid.x0) / grid.step);
+  const pad = extension.pad ?? -40;
   // Sin «...» sobre listas largas: el relieve de Escombreras tiene más de cien mil celdas.
-  let rows = grid.nz;
-  for (const [, z] of relief) rows = Math.max(rows, z + 1);
+  let rows = grid.nz, minX = 0, maxX = grid.nx - 1;
+  for (const [x, z] of relief) {
+    rows = Math.max(rows, z + 1);
+    minX = Math.min(minX, x + shift);
+    maxX = Math.max(maxX, x + shift);
+  }
+  let offset = shift;
+  if (minX < 0 || maxX >= grid.nx) {
+    const left = -minX, nx = maxX + 1 + left;
+    const h = new Array(nx * grid.nz).fill(0);
+    for (let z = 0; z < grid.nz; z++) for (let x = 0; x < grid.nx; x++) h[z * nx + x + left] = grid.h[z * grid.nx + x];
+    grid.h = h;
+    grid.nx = nx;
+    grid.x0 -= left * grid.step;
+    offset += left;
+  }
   if (rows > grid.nz) {
-    for (let i = (rows - grid.nz) * grid.nx; i > 0; i--) grid.h.push(-40);
+    for (let i = (rows - grid.nz) * grid.nx; i > 0; i--) grid.h.push(pad);
     grid.nz = rows;
   }
-  for (const [x, z, y] of relief) grid.h[z * grid.nx + x] = y;
+  for (const [x, z, y] of relief) grid.h[z * grid.nx + x + offset] = y;
   map.bounds.minX = Math.min(map.bounds.minX, ...limits.map((limit) => limit[0]));
   map.bounds.maxX = Math.max(map.bounds.maxX, ...limits.map((limit) => limit[1]));
   map.bounds.minZ = Math.min(map.bounds.minZ, ...limits.map((limit) => limit[2]));
