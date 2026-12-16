@@ -32,3 +32,10 @@ test('la altura sigue el desplazamiento horizontal de las crestas', () => {
   const b = swellHeight(700 + dx / n * c * 0.5, 2200 + dz / n * c * 0.5, 3.5);
   assert.ok(Math.abs(a - b) < 0.25);
 });
+
+test('la dársena de Escombreras está al abrigo', () => {
+  assert.equal(harbourMask(2250, 3250), 1);
+  let peak = 0;
+  for (let t = 0; t < 40; t += 0.23) peak = Math.max(peak, Math.abs(swellHeight(2250, 3250, t)));
+  assert.ok(peak < 0.18);
+});

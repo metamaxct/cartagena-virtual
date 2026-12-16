@@ -46,7 +46,10 @@ float harbourMask(vec2 p) {
     * smoothstep(240.0, 292.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
   float fishingBasin = smoothstep(700.0, 788.0, p.x) * (1.0 - smoothstep(1056.0, 1140.0, p.x))
     * smoothstep(96.0, 119.0, p.y) * (1.0 - smoothstep(434.0, 499.0, p.y));
-  return max(harbour, fishingBasin);
+  // Dársena de Escombreras, al abrigo de la explanada del puerto.
+  float escombreras = smoothstep(1600.0, 1700.0, p.x) * (1.0 - smoothstep(2900.0, 3000.0, p.x))
+    * smoothstep(2700.0, 2800.0, p.y) * (1.0 - smoothstep(3700.0, 3800.0, p.y));
+  return max(max(harbour, fishingBasin), escombreras);
 }
 // Junto a tierra el oleaje se amortigua para no pasar por encima de playas y escolleras.
 float shoreCalm(float shore) { return mix(0.3, 1.0, smoothstep(0.03, 0.35, shore)); }
@@ -186,7 +189,8 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 export function harbourMask(x, z) {
   const harbour = smooth(-420, -320, x) * (1 - smooth(1040, 1200, x)) * smooth(240, 292, z) * (1 - smooth(1190, 1260, z));
   const fishing = smooth(700, 788, x) * (1 - smooth(1056, 1140, x)) * smooth(96, 119, z) * (1 - smooth(434, 499, z));
-  return Math.max(harbour, fishing);
+  const escombreras = smooth(1600, 1700, x) * (1 - smooth(2900, 3000, x)) * smooth(2700, 2800, z) * (1 - smooth(3700, 3800, z));
+  return Math.max(harbour, fishing, escombreras);
 }
 const SWELL_W = SWELL.map(([dx, dz, L, A, ph]) => {
   const n = Math.hypot(dx, dz);

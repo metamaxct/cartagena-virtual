@@ -1068,9 +1068,10 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer,
 }
 
 try {
-  const [data, detail, edits, extension, facades, heights, modelled, localServer, extras, furniture] = await Promise.all([
+  const [data, detail, edits, extension, escombreras, facades, heights, modelled, localServer, extras, furniture] = await Promise.all([
     loadJson('../data/cartagena.json'), loadJson('../data/detail.json', { optional: true }), loadJson('../data/map-edits.json'),
     loadJson('../data/avance-costa.json'),
+    loadJson('../data/escombreras.json', { optional: true }),
     loadJson('../data/facades.json', { optional: true }),
     loadJson('../data/heights.json', { optional: true }),
     loadJson('../data/modelled-buildings.json', { optional: true }),
@@ -1080,7 +1081,7 @@ try {
     loadJson('../data/extras.json', { optional:true }),
     loadJson('../data/street-objects.json', { optional:true }),
   ]);
-  setup(extendMap(data, extension), detail, edits, facades, heights, modelled, localServer, extras, furniture);
+  setup(extendMap(extendMap(data, extension), escombreras), detail, edits, facades, heights, modelled, localServer, extras, furniture);
 } catch (error) {
   status(`No se pudo abrir el editor. ${error.message}`, true);
   console.error(error);

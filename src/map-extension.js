@@ -1,11 +1,19 @@
-// Carga los dos extremos añadidos sin cambiar los índices de los edificios antiguos.
+// Carga los recuadros añadidos (avance-costa, escombreras) sin cambiar los índices de los edificios antiguos.
 export function extendMap(map, extension) {
-  const { buildings, roads, relief, limits, landmarks } = extension;
+  if (!extension) return map;
+  const { buildings, roads, limits, landmarks, tanks = [], stacks = [] } = extension;
+  // El relieve llega celda a celda ([ix, iz, y]) o por filas ([iz, ix0, y0, y1, ...]).
+  const relief = extension.relief ?? (extension.reliefRows ?? []).flatMap(([iz, ix0, ...ys]) => ys.map((y, k) => [ix0 + k, iz, y]));
+  map.industry ??= { tanks: [], stacks: [] };
+  map.industry.tanks.push(...tanks);
+  map.industry.stacks.push(...stacks);
   for (const [key, values] of Object.entries({ buildings, roads, limits, landmarks })) map[key].push(...values);
   const grid = map.far;
-  const rows = Math.max(grid.nz, ...relief.map(([, z]) => z + 1));
+  // Sin «...» sobre listas largas: el relieve de Escombreras tiene más de cien mil celdas.
+  let rows = grid.nz;
+  for (const [, z] of relief) rows = Math.max(rows, z + 1);
   if (rows > grid.nz) {
-    grid.h.push(...Array((rows - grid.nz) * grid.nx).fill(-40));
+    for (let i = (rows - grid.nz) * grid.nx; i > 0; i--) grid.h.push(-40);
     grid.nz = rows;
   }
   for (const [x, z, y] of relief) grid.h[z * grid.nx + x] = y;

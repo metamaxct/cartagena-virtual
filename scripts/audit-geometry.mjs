@@ -33,6 +33,7 @@ export function auditWorld() {
   const edits = read('map-edits');
   const detail = read('detail');
   extendMap(map, read('avance-costa'));
+  extendMap(map, read('escombreras'));
   preparePlazaDestinations(map);
   prepareLagoDestinations(map);
   applyHeights(map.buildings, read('heights').heights);
