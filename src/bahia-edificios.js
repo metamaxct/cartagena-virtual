@@ -77,7 +77,7 @@ export function bahiaBuildings(world) {
 }
 
 // Recorre las fachadas con su normal hacia fuera.
-function faces(ring) {
+export function faces(ring) {
   const sign = area(ring) > 0 ? 1 : -1;
   return ring.map((a, i) => {
     const b = ring[(i + 1) % ring.length];
@@ -89,7 +89,7 @@ function faces(ring) {
   });
 }
 
-function walls(m, ring, base, top, col) {
+export function walls(m, ring, base, top, col) {
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], c = ring[(i + 1) % ring.length];
     quad(m, [a[0], base, a[1]], [c[0], base, c[1]], [c[0], top, c[1]], [a[0], top, a[1]], col);
@@ -97,7 +97,7 @@ function walls(m, ring, base, top, col) {
 }
 
 // Bloque de oficinas o servicios: ventanas en banda por planta, zócalo y pretil.
-function block(m, ring, base, spec) {
+export function block(m, ring, base, spec) {
   const top = base + spec.h;
   walls(m, ring, base, top, spec.wall);
   const storey = spec.h / spec.floors;
