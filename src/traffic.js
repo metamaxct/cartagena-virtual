@@ -425,65 +425,6 @@ function signalControls(world, graph, marks, group) {
   };
 }
 
-function parkedCars(world, graph, group) {
-  const result = [];
-  const sites = new Set();
-  const where = {};
-  const ahead = {};
-  for (const edge of graph.edges) {
-    for (const dir of [1, -1]) {
-      const kind = dir > 0 ? edge.road.parkingRight : edge.road.parkingLeft;
-      if (!kind || edge.len < 26) continue;
-      const off = edge.road.w / 2 + (kind === 'p' ? 2.2 : kind === 'd' ? 1.8 : 1.05);
-      // Huecos libres entre coche y coche: una plaza de cada dos o tres queda vacía.
-      for (let s = 10 + edge.id % 5; s < edge.len - 10; s += kind === 'l' ? 14 : 10) {
-        lanePoint(edge, dir, s, off, where);
-        lanePoint(edge, dir, s + 0.5, off, ahead);
-        const { x, z } = where;
-        const heading = Math.atan2(ahead.x - x, ahead.z - z) + (kind === 'p' ? Math.PI / 2 : kind === 'd' ? Math.PI / 4 : 0);
-        const y = world.groundAt(x, z);
-        const key = `${Math.round(x / 3)},${Math.round(z / 3)}`;
-        if (sites.has(key) || y < SEA_LIMIT || world.onRoad(x, z) || carBlocked(world, x, z, heading, AI_HALF, null, y)) continue;
-        sites.add(key);
-        result.push({ x, z, y, heading, fx: Math.sin(heading), fz: Math.cos(heading), hw: AI_HALF[0], hl: AI_HALF[1], parked: true });
-      }
-    }
-  }
-  const capacity = Math.min(result.length, 20);
-  const mesh = fleet((type) => mergeParts(CAR_TYPES[type]()), capacity);
-  const dummy = new THREE.Object3D();
-  const visible = [];
-  let lastX = Infinity;
-  let lastZ = Infinity;
-  group.add(...mesh.meshes);
-  return {
-    visible,
-    update(player) {
-      if (Math.hypot(player.x - lastX, player.z - lastZ) < 14) return false;
-      lastX = player.x;
-      lastZ = player.z;
-      visible.length = 0;
-      const ranked = result.flatMap((car, i) => {
-        const distance = Math.hypot(car.x - lastX, car.z - lastZ);
-        return distance < 265 ? [{ car, i, distance }] : [];
-      }).sort((a, b) => a.distance - b.distance);
-      for (let i = 0; i < capacity; i++) {
-        const slot = ranked[i];
-        if (!slot) { mesh.setMatrixAt(i, HIDDEN); continue; }
-        const { car } = slot;
-        visible.push(car);
-        dummy.position.set(car.x, car.y + 0.03, car.z);
-        dummy.rotation.y = car.heading;
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-        mesh.setColorAt(i, new THREE.Color(paintFor(i, COLOURS[(slot.i * 13 + 3) % COLOURS.length])));
-      }
-      if (capacity) mesh.instanceColor.needsUpdate = mesh.instanceMatrix.needsUpdate = true;
-      return true;
-    },
-  };
-}
-
 // Busca calzada y sentido en la rejilla que usan los coches. Se hace al preparar
 // el recorrido, pues algunos ejes de OSM difieren levemente de las calles dibujadas.
 function transitLane(grids, x, z, fx, fz) {
@@ -758,9 +699,9 @@ export function createTraffic(world, options = {}) {
   const group = new THREE.Group();
   group.name = 'trafico';
   const signals = signalControls(world, graph, marks, group);
-  const parking = spawn ? parkedCars(world, graph, group) : null;
   const buses = spawn ? urbanBuses(world, graph, group) : null;
-  const parked = parking?.visible ?? [];
+  // Sin coches aparcados en las calles (lo pidió el usuario); la lista queda vacía para las colisiones.
+  const parked = [];
   let roadside = [...(buses?.vehicles ?? [])];
   let bodies = [...cars, ...roadside];
   let density = 1;
@@ -1284,10 +1225,6 @@ export function createTraffic(world, options = {}) {
   function update(dt, player, walkers) {
     clock += dt;
     signals.update(clock);
-    if (parking?.update(player)) {
-      roadside = [...parked, ...(buses?.vehicles ?? [])];
-      bodies = [...cars, ...roadside];
-    }
     people = walkers ?? null;
     collide(player);
     readPlayer(player);

@@ -248,11 +248,15 @@ function autopsias({ world, m: { plain, rubble, brick, tile } }) {
 // Parque de Artillería (siglo XVIII), hoy Museo Histórico Militar. Fotos de Commons «Fachada del Museo
 // de Artillería» y «Museo de Artillería Patio de Armas Derecha/Izquierda» (Yaco Erisso, CC BY-SA 4.0) y
 // vista aérea (solo mirada).
-// - Fachada a la calle del Parque: dos plantas en revoco ocre, huecos rectos con recercado blanco, rejas
-//   abajo y antepechos de forja arriba; cuerpo central de sillería blanca almohadillada con la puerta
+// - La entrada está en la fachada ESTE, a la plaza del General López Pinto (Puerta de la Serreta), según
+//   Street View (solo mirado): dos plantas en revoco blanco, huecos rectos con recercado, rejas abajo y
+//   antepechos de forja arriba; cuerpo central de sillería blanca almohadillada con la puerta
 //   (arco rebajado), dos cañones hincados de pie como guardacantones, dos faroles, balcón sobre ménsulas
 //   con dos ventanas, y en el pretil de ladrillo un remate escalonado con los dos cañones cruzados y el
 //   rótulo PARQUE DE ARTILLERÍA.
+// - Las otras fachadas (la de la calle del Parque, al sur, y las de poniente y norte) son de mampostería
+//   vista con esquinas de sillar: ventanas bajas con arco rebajado recercado de ladrillo y reja, y huecos
+//   rectos con marco de piedra arriba.
 // - La puerta da a un zaguán abovedado que atraviesa la crujía hasta el Patio de Armas.
 // - Patio: fábrica de piedra vista, arcos de medio punto en planta baja con carpintería verde a
 //   cuadrícula (en el lado este, abiertos a una galería), ventanas rectas arriba, Capilla de Santa
@@ -261,7 +265,7 @@ function autopsias({ world, m: { plain, rubble, brick, tile } }) {
 // - Cubierta de teja a dos aguas tras el pretil (se ve roja desde el aire).
 // Aproximado: el reparto exacto de huecos, la posición de la puerta (centrada frente al patio), la
 // altura de la capilla (se deja a dos plantas) y el rótulo, que va en bloques sin letras.
-const ART = { OCHRE: '#e4c780', WHITE: '#efe9dc', BRICK: '#c9a273', STONE: '#c4b397', DRESS: '#cbbb9c', GREEN: '#1f8a5c', ROOF: '#a9644a' };
+const ART = { OCHRE: '#ede6d4', WHITE: '#efe9dc', BRICK: '#c9a273', STONE: '#c4b397', DRESS: '#cbbb9c', GREEN: '#1f8a5c', ROOF: '#a9644a' };
 const along = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
 const project = (a, b, p) => { const u = along(a, b); return (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]; };
 
@@ -286,8 +290,9 @@ export const artilleriaPalms = (world) => {
   if (!h) return [];
   // h[0]→h[1]: lado norte; h[1]→h[2]: este; h[2]→h[3]: sur; h[3]→h[0]: oeste.
   const out = [];
-  for (const [a, c] of [[h[1], h[2]], [h[0], h[3]]]) {
+  for (const [side, [a, c]] of [[h[1], h[2]], [h[0], h[3]]].entries()) {
     for (let k = 0; k < 5; k++) {
+      if (side === 0 && k === 2) continue; // delante del zaguán de la entrada (lado este)
       const p = mix(a, c, 0.14 + k * 0.18);
       const towards = mix(h[0], h[2], 0.5);
       const q = mix(p, towards, 0.2);
@@ -307,18 +312,21 @@ function artilleria({ world, m: { plain, brick, rubble, tile } }) {
   const eave = floor + 9.4;
   const { OCHRE, WHITE, BRICK, STONE, DRESS, GREEN, ROOF } = ART;
   const edges = edgesOf(ring);
-  const front = edges[8];
+  const front = edges[5];
+  const EAST = new Set([4, 5, 6, 7]); // fachada revocada a la plaza
   const holeEdges = edgesOf(hole);
   const court = centroid(hole);
-  // La puerta, frente al centro del patio.
-  const door = project(ring[8], ring[9], court);
+  // La puerta, frente al centro del patio (la proyección cae casi en la esquina con el tramo 6: se deja
+  // sitio para el cuerpo central de 10 m).
+  const door = Math.min(project(ring[5], ring[6], court), front.len - 6.5);
   const DW = 1.7;
   const DH = floor + 4.1;
   const bay = (m, f, s, w, y0, y1, trim, side = 1, t = 0) => hueco(m, f, s, w, y0, y1, GLASS, trim, false, t, side);
 
-  for (const e of edges) {
+  edges.forEach((e, index) => {
     const { f, len } = e;
     const isFront = e === front;
+    const stucco = EAST.has(index);
     // Paño, con el hueco de la puerta en la fachada.
     if (isFront) {
       wall(plain, f, 0, door - DW, base, eave, OCHRE);
@@ -326,18 +334,33 @@ function artilleria({ world, m: { plain, brick, rubble, tile } }) {
       wall(plain, f, door - DW, door + DW, DH, eave, OCHRE);
       wall(plain, f, 0, door - DW, base, floor + 0.8, '#b9ad98', 0.04);
       wall(plain, f, door + DW, len, base, floor + 0.8, '#b9ad98', 0.04);
-    } else {
+    } else if (stucco) {
       wall(plain, f, 0, len, base, eave, OCHRE);
       wall(plain, f, 0, len, base, floor + 0.8, '#b9ad98', 0.04);
+    } else {
+      // Mampostería vista con esquinas de sillar.
+      wall(rubble, f, 0, len, base, eave, '#b59c78');
+      for (const s0 of [0, len - 1.1]) box(plain, f, s0, s0 + 1.1, base, eave - 0.62, 0, 0.06, DRESS);
     }
-    box(plain, f, 0, len, mid - 0.12, mid + 0.12, 0, 0.22, WHITE);
+    box(plain, f, 0, len, mid - 0.12, mid + 0.12, 0, 0.22, stucco ? WHITE : DRESS);
     box(plain, f, 0, len, eave - 0.5, eave, -0.2, 0.42, '#d8d3c8');
     box(plain, f, 0, len, eave - 0.62, eave - 0.5, 0, 0.3, WHITE);
     wall(brick, f, 0, len, eave, eave + 1.5, BRICK, -0.1);
     box(plain, f, 0, len, eave + 1.4, eave + 1.6, -0.2, 0.3, '#d8d3c8');
-    if (len < 6) continue;
+    if (len < 6) return;
     for (const s of bays(len, 5.2, 1.6)) {
       if (isFront && Math.abs(s - door) < 6.2) continue;
+      if (!stucco) {
+        // Abajo, arco rebajado con rosca de ladrillo y reja; arriba, hueco recto con marco de piedra.
+        opening(plain, f, s - 0.8, s + 0.8, floor + 1.0, floor + 3.1, 0.02, GLASS, true);
+        arch(plain, f, s, floor + 2.3, 0.8, 1.15, 0, 0.1, BRICK, 7);
+        box(plain, f, s - 1.15, s - 0.8, floor + 0.9, floor + 2.3, 0, 0.1, BRICK);
+        box(plain, f, s + 0.8, s + 1.15, floor + 0.9, floor + 2.3, 0, 0.1, BRICK);
+        box(plain, f, s - 1.2, s + 1.2, floor + 0.78, floor + 0.92, 0, 0.18, DRESS);
+        grille(plain, f, s, 1.6, floor + 1.0, floor + 2.9, 0.12, IRON, 0.15);
+        bay(plain, f, s, 1.2, mid + 1.0, mid + 3.0, DRESS);
+        continue;
+      }
       bay(plain, f, s, 1.25, floor + 1.3, floor + 3.6, WHITE);
       box(plain, f, s - 0.85, s + 0.85, floor + 3.6, floor + 3.95, 0.02, 0.14, WHITE);
       grille(plain, f, s, 1.25, floor + 1.3, floor + 3.4, 0.14, IRON, 0.16);
@@ -347,7 +370,7 @@ function artilleria({ world, m: { plain, brick, rubble, tile } }) {
       box(plain, f, s - 0.8, s + 0.8, mid + 1.8, mid + 1.85, 0.27, 0.32, IRON);
       grille(plain, f, s, 1.55, mid + 0.92, mid + 1.8, 0.3, IRON, 0.14);
     }
-  }
+  });
 
   // Cuerpo central de la portada.
   {
@@ -410,12 +433,11 @@ function artilleria({ world, m: { plain, brick, rubble, tile } }) {
   }
 
   // Zaguán abovedado hasta el patio.
-  const south = holeEdges[2];
   const doorPt = plan(front.f, door, 0);
-  const courtS = project(hole[2], hole[3], doorPt);
+  const courtS = project(hole[1], hole[2], doorPt);
   {
     const { f } = front;
-    const back = holeEdges[2];
+    const back = holeEdges[1];
     // Profundidad: del umbral a la fachada del patio, siguiendo -t.
     const [bx, bz] = plan(back.f, courtS, 0);
     const depth = Math.hypot(bx - doorPt[0], bz - doorPt[1]);
@@ -446,7 +468,7 @@ function artilleria({ world, m: { plain, brick, rubble, tile } }) {
     const { f, len } = e;
     const open = i === 1; // galería abierta al este
     const isChapel = i === 0;
-    const gaps = i === 2 ? [[courtS - DW, courtS + DW]] : [];
+    const gaps = i === 1 ? [[courtS - DW, courtS + DW]] : [];
     const runs = gaps.length ? [[0, gaps[0][0]], [gaps[0][1], len]] : [[0, len]];
     for (const [a, b] of runs) wall(rubble, f, a, b, floor - 0.2, eave, STONE);
     if (gaps.length) wall(rubble, f, gaps[0][0], gaps[0][1], DH, eave, STONE);
@@ -482,8 +504,13 @@ function artilleria({ world, m: { plain, brick, rubble, tile } }) {
   {
     const k = 0.24;
     const west = [hole[3], hole[0], mix(hole[0], hole[1], k), mix(hole[3], hole[2], k)];
-    const east = [mix(hole[3], hole[2], 1 - k), mix(hole[0], hole[1], 1 - k), hole[1], hole[2]];
-    for (const g of [west, east]) {
+    // La franja de grava del este se corta delante del zaguán.
+    const len1 = holeEdges[1].len;
+    const P = (u) => mix(hole[1], hole[2], u);
+    const Q = (u) => mix(mix(hole[0], hole[1], 1 - k), mix(hole[3], hole[2], 1 - k), u);
+    const a = (courtS - DW - 0.8) / len1, b = (courtS + DW + 0.8) / len1;
+    const east = [[Q(a), Q(0), P(0), P(a)], [Q(1), Q(b), P(b), P(1)]];
+    for (const g of [west, ...east]) {
       cap(plain, g, floor + 0.14, '#b8b3a6');
       for (const ed of edgesOf(g)) box(plain, ed.f, 0, ed.len, floor, floor + 0.2, -0.12, 0, '#9d968a');
     }
