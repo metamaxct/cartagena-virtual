@@ -13,6 +13,9 @@ export const NAVANTIA_CRANES = [
   // Las dos del muelle de la explanada sur (espalmador.js), mirando al agua (al noreste).
   { x: -263.7, z: 615.1, gauge: 8, angle: 2.553 },
   { x: -214.7, z: 683.9, gauge: 8, angle: 2.553 },
+  // Las dos del borde norte del dique seco (dique-seco.js), con la pluma sobre el foso.
+  { x: -813.9, z: 376.0, gauge: 8, angle: 0.2569 },
+  { x: -867.1, z: 390.0, gauge: 8, angle: 0.2569 },
 ];
 
 const MEMBRANE = ['#eef0ef', '#e1e5e4'];

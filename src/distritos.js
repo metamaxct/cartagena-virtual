@@ -58,9 +58,52 @@ function salaPeral(m, g, building, y) {
   const display=frame([-297.4,185.8], u, sides[1].out);
   box(m,display,-1.03,1.03,y,y+0.95,-0.38,0.4,'#464848');
   drawSign(g,display,0,y+0.70,1.88,'SUBMARINO PERAL · 1888','#e6e4d7',{height:0.31,depth:0.42});
-  for (let s=25;s<=49;s+=3.8) {
-    const [x,,z]=f.at(s,0,-4.5);
-    lathe(m,x,z,[[0.17,y],[0.12,y+0.1],[0.045,y+0.11],[0.045,y+0.72],[0.09,y+0.76],[0,y+0.80]],7,IRON);
+  // Recinto del submarino como en las fotos de la sala (Google Maps, solo miradas): postes a los dos lados
+  // con cordón blanco, cuna de acero oscuro bajo el casco, busto de Isaac Peral sobre peana delante de la
+  // proa, un torpedo dorado en su carro y paneles azules con la historia en las paredes.
+  for (const t of [-4.5,-12.7]) {
+    let last=null;
+    for (let s=19.8;s<=49;s+=3.8) {
+      const [x,,z]=f.at(s,0,t);
+      lathe(m,x,z,[[0.17,y],[0.12,y+0.1],[0.045,y+0.11],[0.045,y+0.72],[0.09,y+0.76],[0,y+0.80]],7,IRON);
+      if (last!==null) {
+        const mid=(last+s)/2;
+        beam(m,f.at(last,y+0.72,t),f.at(mid,y+0.55,t),0.022,'#ece8dc');
+        beam(m,f.at(mid,y+0.55,t),f.at(s,y+0.72,t),0.022,'#ece8dc');
+      }
+      last=s;
+    }
+  }
+  for (const t of [-7.5,-9.7]) box(m,f,24.4,45,y+0.05,y+0.42,t-0.18,t+0.18,'#2c2f31');
+  for (let s=25.2;s<45;s+=2.6) box(m,f,s-0.16,s+0.16,y+0.05,y+0.28,-10.3,-6.9,'#3b3f42');
+  // El busto, junto a la proa (el extremo sin hélices), con la placa hacia la entrada.
+  // Al otro lado de la proa que la cámara de la visita, para no taparle el casco.
+  const bust=f.at(47.6,0,-11.3);
+  box(m,f,47.1,48.1,y,y+1.25,-11.75,-10.85,'#b98c55');
+  box(m,f,47.0,48.2,y+1.25,y+1.33,-11.85,-10.75,'#a57a48');
+  box(m,f,48.09,48.12,y+0.35,y+0.95,-11.6,-11.0,'#6c5a43');
+  lathe(m,bust[0],bust[2],[[0.3,y+1.33],[0.36,y+1.42],[0.34,y+1.58],[0.2,y+1.7],[0.08,y+1.76],[0.08,y+1.82],[0.12,y+1.86],[0.14,y+1.97],[0.13,y+2.08],[0.08,y+2.16],[0,y+2.19]],10,'#6b5a3a');
+  // Torpedo en su carro, junto al casco por el lado de la pared.
+  for (const s of [38.8,42.6]) {
+    box(m,f,s-0.35,s+0.35,y+0.32,y+0.42,-11.95,-10.95,'#5b5f61');
+    for (const t of [-11.9,-11.0]) {
+      const [x,,z]=f.at(s,0,t);
+      lathe(m,x,z,[[0.02,y],[0.16,y+0.02],[0.16,y+0.3],[0,y+0.32]],8,'#2b2b2b');
+    }
+  }
+  beam(m,f.at(37.4,y+0.66,-11.45),f.at(38.0,y+0.66,-11.45),0.13,'#b98a2e');
+  beam(m,f.at(38.0,y+0.66,-11.45),f.at(42.8,y+0.66,-11.45),0.22,'#d2a43c');
+  beam(m,f.at(42.8,y+0.66,-11.45),f.at(43.4,y+0.66,-11.45),0.12,'#d2a43c');
+  // Paneles: en la pared de las ventanas y en la de enfrente, fuera de los tres vanos abiertos del fondo.
+  for (const t of [-0.33,-15.53]) {
+    const k=t<-8?-1:1;
+    for (let s=8;s<80;s+=7.6) {
+      if (k>0 && s>sides[1].len-24) continue;
+      const T=(a,b)=>[Math.min(t-a*k,t-b*k),Math.max(t-a*k,t-b*k)];
+      box(m,f,s-1.6,s+1.6,y+0.5,y+2.0,...T(0.04,-0.02),'#3f7d8a');
+      box(m,f,s-1.4,s+1.4,y+1.55,y+1.85,...T(0.06,0.04),'#e9ece6');
+      box(m,f,s-1.4,s-0.1,y+0.7,y+1.4,...T(0.06,0.04),'#c9d3d0');
+    }
   }
 }
 

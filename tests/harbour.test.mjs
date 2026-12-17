@@ -42,9 +42,10 @@ test('el transatlántico flota al sur del muelle de Elcano, con cuatro amarras a
   }
   assert.equal(liner.lines.length, 4);
   for (const [, [x, y, z]] of liner.lines) assert.ok(y > world.heightAt(x, z) && world.heightAt(x, z) > SEA_LIMIT);
-  assert.equal(harbour.children.length, 3);
-  // Con los arrastreros, los varaderos y la marina del Espalmador, unos 34 000 triángulos en tres mallas.
-  assert.ok(harbour.children.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0) < 40_000);
+  // Marina, logística de La Curra y patrulleros; el buque de Navantia solo flota con el relieve del Espalmador.
+  assert.ok(harbour.children.length >= 4 && harbour.children.length <= 5);
+  // Con los arrastreros, los varaderos, la marina del Espalmador y los patrulleros, unos 41 000 triángulos.
+  assert.ok(harbour.children.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0) < 46_000);
 });
 
 test('el Ysabel y El Camino Español quedan amarrados al cantil interior de La Curra', () => {

@@ -165,7 +165,7 @@ function tower(m, ring, base, spec) {
 }
 
 // Pistas deportivas sobre la planta, en franjas a lo largo del lado mayor, y caseta al fondo.
-function club(m, ring, base, spec) {
+function club(m, ring, base, spec, night) {
   let best = 0;
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length], p = ring[best], q = ring[(best + 1) % ring.length];
@@ -187,6 +187,16 @@ function club(m, ring, base, spec) {
   courts.forEach((col, i) => {
     const a = s0 + house + i * step + 1, b = a + step - 2;
     box(m, f, a, b, y, y + 0.04, t0 + 2, t1 - 2, col);
+    // Torres de focos en las cuatro esquinas de cada pista; de noche se encienden (material aparte).
+    for (const s of [a + 0.4, b - 0.4]) {
+      for (const [t, k] of [[t0 + 1.5, 1], [t1 - 1.5, -1]]) {
+        box(m, f, s - 0.09, s + 0.09, y, y + 9, t - 0.09, t + 0.09, '#8f969a');
+        box(m, f, s - 0.55, s + 0.55, y + 8.8, y + 9.35, t - 0.15 + k * 0.2, t + 0.15 + k * 0.2, '#3b4044');
+        box(night, f, s - 0.5, s + 0.5, y + 8.85, y + 9.3, t + k * 0.38 - 0.02, t + k * 0.38 + 0.02, '#fff6d8');
+      }
+    }
+    // Charco de luz sobre la pista.
+    box(night, f, a + 0.3, b - 0.3, y + 0.07, y + 0.08, t0 + 2.3, t1 - 2.3, '#5c5038');
     box(m, f, a + 0.3, b - 0.3, y + 0.04, y + 0.06, (t0 + t1) / 2 - 0.05, (t0 + t1) / 2 + 0.05, '#f2f2ee');
     for (const t of [t0 + 1.2, t1 - 1.2]) box(m, f, a, b, y, y + 3, t - 0.03, t + 0.03, '#2f4a3a');
   });
@@ -197,6 +207,7 @@ function club(m, ring, base, spec) {
 
 export function buildBahiaEdificios(world) {
   const m = mesher(2);
+  const night = mesher(2);
   let count = 0;
   for (const b of world.data.buildings) {
     const spec = BAHIA_EDIFICIOS[b.id];
@@ -208,7 +219,7 @@ export function buildBahiaEdificios(world) {
     }
     const ring = b.p;
     const base = Math.min(...ring.map(([x, z]) => world.heightAt(x, z))) - 0.3;
-    ({ block, glass, pavilion, tower, club })[spec.kind](m, ring, base, spec);
+    ({ block, glass, pavilion, tower, club })[spec.kind](m, ring, base, spec, night);
   }
   const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mesh.name = 'Edificios de la bahía';
@@ -216,5 +227,15 @@ export function buildBahiaEdificios(world) {
   const group = new THREE.Group();
   group.name = 'Edificios de la bahía';
   group.add(mesh);
+  // Focos de las pistas: sin luces nuevas de Three (no recompilan nada al anochecer), solo brillo.
+  const glow = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const lamps = new THREE.Mesh(night.geometry(), glow);
+  lamps.name = 'Focos de las pistas · Club Social Autoridad Portuaria';
+  lamps.visible = false;
+  group.add(lamps);
+  group.userData.setNight = (level) => {
+    glow.opacity = level;
+    lamps.visible = level > 0.02;
+  };
   return group;
 }

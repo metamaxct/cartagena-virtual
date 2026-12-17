@@ -1,7 +1,7 @@
 // Puerto deportivo, muelle de cruceros y La Curra. Modelos propios y medidas en metros.
 import * as THREE from '../vendor/three.module.js';
 import { SEA_LIMIT, segmentDistance } from './world.js';
-import { mesher, quad, fan, frame, box, lathe } from './landmarks-kit.js';
+import { mesher, quad, fan, frame, box, lathe, beam } from './landmarks-kit.js';
 
 const QUAY = [[-12.1, 518.8], [570, 480.6]];
 // Cantil norte de La Curra. Atraques aproximados sobre la ortofoto PNOA.
@@ -43,6 +43,12 @@ const CURRA_SHIPS = [
 const NAVANTIA_SOUTH_QUAY = [[-160.6, 845.7], [-162.7, 1046.1]];
 const NAVANTIA_SHIPS = [
   { kind: 'roro', length: 138, beam: 20.5, freeboard: 9.4, color: '#7f8b95', deckColor: '#747d84', berth: 88, bare: true },
+];
+// Dos patrulleros grises con cubierta de vuelo a popa en el tramo de levante del muelle de La Curra, como en la
+// vista 3D de Google Maps (solo mirada). Sin numeral: no se leen en la imagen.
+const CURRA_PATROLS = [
+  { kind: 'patrullero', length: 88, beam: 14, freeboard: 5.6, color: '#7d8992', deckColor: '#6c757b', berth: 52 },
+  { kind: 'patrullero', length: 88, beam: 14, freeboard: 5.6, color: '#7a868f', deckColor: '#6c757b', berth: 150 },
 ];
 const FLEET = [
   { kind: 'velero', length: 10.5, beam: 3.2, freeboard: 1.05, color: '#f1ede4' },
@@ -241,6 +247,13 @@ function planHarbour(world) {
     moorToQuay(world, ship, berth, spec.berth, 14, 2.2);
     curra.push(ship);
   }
+  const patrols = [];
+  for (const spec of CURRA_PATROLS) {
+    const ship = vessel(spec, toXZ(berth.at(spec.berth, 0, spec.beam / 2 + 3.4)), berth.along.map((v) => -v));
+    if (!afloat(hullPoints(ship))) continue;
+    moorToQuay(world, ship, berth, spec.berth, 10, 2.2);
+    patrols.push(ship);
+  }
   const navantia = [];
   const south = dock(...NAVANTIA_SOUTH_QUAY);
   for (const spec of NAVANTIA_SHIPS) {
@@ -250,7 +263,7 @@ function planHarbour(world) {
     moorToQuay(world, ship, south, spec.berth, 14, -2.2);
     navantia.push(ship);
   }
-  return { pontoons, ships, curra, fishing, yard, navantia };
+  return { pontoons, ships, curra, fishing, yard, navantia, patrols };
 }
 
 function hull(m, ship) {
@@ -507,6 +520,45 @@ function cargoShip(m, ship) {
   moor(m, ship);
 }
 
+// Patrullero de altura: casco gris de proa fina, superestructura con puente alto, mástil cerrado, cañón a proa,
+// hangar y cubierta de vuelo a popa con su H.
+function patrolShip(m, ship) {
+  const { pose: f, beam: B, length: L, freeboard: y } = ship;
+  const grey = '#a2aab0';
+  const dark = '#2c3237';
+  hull(m, ship);
+  // Cubierta de vuelo: marca perimetral y H.
+  const deckZ = -L * 0.5 + 3, deckEnd = -L * 0.2;
+  box(m, f, -B * 0.4, B * 0.4, y + 0.02, y + 0.05, deckZ, deckEnd, '#5d666c');
+  box(m, f, -2.2, -1.6, y + 0.05, y + 0.08, deckZ + 6, deckZ + 13, '#efefe9');
+  box(m, f, 1.6, 2.2, y + 0.05, y + 0.08, deckZ + 6, deckZ + 13, '#efefe9');
+  box(m, f, -1.6, 1.6, y + 0.05, y + 0.08, deckZ + 9.2, deckZ + 9.8, '#efefe9');
+  for (const side of [-1, 1]) box(m, f, side * B * 0.4 - 0.1, side * B * 0.4 + 0.1, y + 0.05, y + 0.08, deckZ, deckEnd, '#efefe9');
+  // Hangar y bloque central.
+  deckhouse(m, ship, -L * 0.13, y, B * 0.78, L * 0.15, 5.2, grey);
+  deckhouse(m, ship, L * 0.06, y, B * 0.8, L * 0.24, 5.4, grey);
+  deckhouse(m, ship, L * 0.13, y + 5.4, B * 0.76, L * 0.1, 2.9, grey);
+  windows(m, f, B * 0.76, y + 6.9, y + 7.9, L * 0.09, L * 0.17, 4);
+  const nose = L * 0.18;
+  for (let i = 0; i < 6; i++) {
+    const x = B * 0.76 * (-0.36 + i * 0.12);
+    quad(m, f.at(x, y + 6.9, nose), f.at(x + B * 0.08, y + 6.9, nose), f.at(x + B * 0.08, y + 7.9, nose), f.at(x, y + 7.9, nose), GLASS);
+  }
+  // Chimenea y mástil.
+  deckhouse(m, ship, -L * 0.02, y + 5.4, 3.4, 6, 3.2, '#8e979d');
+  box(m, f, -1.8, 1.8, y + 8.5, y + 8.9, -L * 0.02 - 3.1, -L * 0.02 + 3.1, dark);
+  const [mx, , mz] = f.at(0, 0, L * 0.09);
+  lathe(m, mx, mz, [[1.3, y + 8.3], [1.0, y + 14], [0.5, y + 19], [0, y + 19.3]], 6, '#b3babf');
+  lathe(m, mx, mz, [[0.01, y + 19.3], [0.9, y + 19.5], [0.9, y + 20.4], [0, y + 21]], 8, '#e8eae8');
+  box(m, f, -2.6, 2.6, y + 15.6, y + 15.9, L * 0.09 - 0.3, L * 0.09 + 0.3, '#b3babf');
+  // Cañón a proa.
+  const gz = L * 0.3, gy = sectionTop(ship, 0.3);
+  const [gx, , gzw] = f.at(0, 0, gz);
+  lathe(m, gx, gzw, [[1.5, gy], [1.4, gy + 1.1], [0.8, gy + 1.6], [0, gy + 1.7]], 10, grey);
+  beam(m, f.at(0, gy + 1, gz + 0.8), f.at(0, gy + 1.25, gz + 5.6), 0.12, dark);
+  moor(m, ship);
+}
+
 function wallBand(m, f, x, low, high, a, b, color) {
   quad(m, f.at(x, low, a), f.at(x, low, b), f.at(x, high, b), f.at(x, high, a), color);
 }
@@ -590,7 +642,7 @@ function vesselTopAt(ships, x, z) {
 }
 
 export function buildHarbour(world) {
-  const { pontoons, ships, curra, fishing, yard, navantia } = planHarbour(world);
+  const { pontoons, ships, curra, fishing, yard, navantia, patrols } = planHarbour(world);
   const port = new THREE.Group();
   port.name = 'puerto-deportivo-y-cruceros';
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -631,8 +683,11 @@ export function buildHarbour(world) {
   const navy = mesher();
   for (const ship of navantia) cargoShip(navy, ship);
   add(navy, 'Buque logístico · muelle sur de Navantia');
+  const patrolMesh = mesher();
+  for (const ship of patrols) patrolShip(patrolMesh, ship);
+  add(patrolMesh, 'Patrulleros · La Curra');
   if (curra.length && typeof document !== 'undefined') port.add(shipNames(curra));
-  port.userData.plan = { pontoons, ships, curra, fishing, yard, navantia };
+  port.userData.plan = { pontoons, ships, curra, fishing, yard, navantia, patrols };
   const pontoonSegments = pontoons.map((pier) => [toXZ(pier.at(0, 0)), toXZ(pier.at(pier.length, 0))]);
   world.harbourPontoonAt = (x, z) => ((x >= -2 && x <= 642 && z >= 288 && z <= 462) || inMarina([x, z]) || inNavalPiers([x, z])) &&
     pontoonSegments.some(([a, b]) => segmentDistance(x, z, a, b).d <= PONTOON_WIDTH / 2);
@@ -641,6 +696,7 @@ export function buildHarbour(world) {
     if (x >= 780 && x <= 1010 && z >= 104 && z <= 360) return vesselTopAt(fishing, x, z);
     if (x >= 240 && x <= 640 && z >= 1110 && z <= 1178) return vesselTopAt(curra, x, z);
     if (x >= -163 && x <= -130 && z >= 845 && z <= 1050) return vesselTopAt(navantia, x, z);
+    if (x >= 620 && x <= 840 && z >= 1135 && z <= 1185) return vesselTopAt(patrols, x, z);
     if (x >= 145 && x <= 225 && z >= 1155 && z <= 1206) return vesselTopAt(ships, x, z);
     return undefined;
   };

@@ -82,6 +82,8 @@ import { buildHitos, hitosBuildings } from './hitos.js';
 import { buildBatel } from './batel.js';
 import { buildEscalinata, inEscalinata } from './escalinata.js';
 import { bahiaBuildings, buildBahiaEdificios } from './bahia-edificios.js';
+import { buildDiqueSeco, prepareDiqueSeco } from './dique-seco.js';
+import { buildMurallaMar, prepareMurallaMar } from './muralla-mar.js';
 import { buildTrains } from './trenes.js';
 import { buildBaterias, bateriasBuildings } from './baterias.js';
 import { buildBaterias381, baterias381Buildings } from './baterias-381.js';
@@ -252,6 +254,8 @@ async function start() {
   prepareBocana(map);
   prepareTerminal(map);
   prepareBahia(map);
+  prepareDiqueSeco(map);
+  prepareMurallaMar(map);
   carveRailways(map, vias);
   if (parquesCampos) map.areas.push(...parquesCampos.areas);
   prepareCampos(map, parquesCampos);
@@ -410,7 +414,8 @@ async function start() {
   scene.add(buildMobiliario(world, mobiliario));
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildBahiaEdificios(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
+  const bahiaEdificios = buildBahiaEdificios(world);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
@@ -839,6 +844,7 @@ async function start() {
     furniture.userData.setNight(level);
     editedFurniture.userData.setNight?.(level);
     reyCourt.userData.setNight(level);
+    bahiaEdificios.userData.setNight(level);
     seamarks.userData.setNight(level, beaconTime);
     traffic.setNight(level);
     heritage.update(camera.position, level);

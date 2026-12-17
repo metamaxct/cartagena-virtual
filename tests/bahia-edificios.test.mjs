@@ -10,6 +10,9 @@ import { buildHarbour } from '../src/harbour.js';
 import { BAHIA_EDIFICIOS, bahiaBuildings, buildBahiaEdificios } from '../src/bahia-edificios.js';
 import { buildEscalinata, escalinataPlan, inEscalinata } from '../src/escalinata.js';
 import { SEA_LIMIT } from '../src/world.js';
+import { DRY_DOCK, buildDiqueSeco, dryDockGLSL, inDryDock, prepareDiqueSeco } from '../src/dique-seco.js';
+import { buildMurallaMar, inMurallaMar, prepareMurallaMar } from '../src/muralla-mar.js';
+import { NAVANTIA_CRANES } from '../src/navantia.js';
 
 const read = (file) => JSON.parse(readFileSync(new URL('../data/' + file, import.meta.url), 'utf8'));
 const map = read('cartagena.json');
@@ -17,6 +20,8 @@ prepareCoast(map);
 prepareEspalmador(map);
 prepareBocana(map);
 prepareBahia(map);
+prepareDiqueSeco(map);
+prepareMurallaMar(map);
 const world = createWorld(map, { groundOverlay: coastGround });
 
 test('edificios de la bahía: cada id de la tabla existe y se dibuja con su forma', () => {
@@ -59,4 +64,63 @@ test('buque logístico gris en el muelle sur de Navantia, a flote y sin contened
   assert.ok(world.heightAt(ship.x, ship.z) < SEA_LIMIT);
   assert.ok(world.mooredTopAt(ship.x, ship.z) > 5);
   assert.ok(port.children.some((m) => m.name === 'Buque logístico · muelle sur de Navantia'));
+});
+
+test('patrulleros con cubierta de vuelo amarrados en La Curra, a flote', () => {
+  const port = buildHarbour(world);
+  const { patrols } = port.userData.plan;
+  assert.equal(patrols.length, 2);
+  for (const ship of patrols) {
+    assert.ok(ship.x > 620 && ship.x < 840 && ship.z > 1135 && ship.z < 1185, `${ship.x},${ship.z}`);
+    assert.ok(world.heightAt(ship.x, ship.z) < SEA_LIMIT);
+    assert.ok(world.mooredTopAt(ship.x, ship.z) > 4);
+  }
+  assert.ok(Math.hypot(patrols[0].x - patrols[1].x, patrols[0].z - patrols[1].z) > 90);
+  assert.ok(port.children.some((m) => m.name === 'Patrulleros · La Curra'));
+});
+
+test('dique seco de Navantia: foso vacío bajo el mar, sin agua pintada y con grúas en el borde', () => {
+  const [cx, cz] = [-860, 412];
+  assert.ok(inDryDock(cx, cz));
+  assert.ok(world.heightAt(cx, cz) < -7, String(world.heightAt(cx, cz)));
+  assert.equal(world.blockedAt(cx, cz), 'mar');
+  // El suelo de alrededor sigue a la cota del astillero.
+  assert.ok(world.heightAt(-840, 375) > 0.3);
+  assert.ok(dryDockGLSL.includes('bool dryDock') && dryDockGLSL.split('inside = !inside').length - 1 === DRY_DOCK.length);
+  const group = buildDiqueSeco(world);
+  assert.ok(group.children[0].geometry.attributes.position.count / 3 > 400);
+  // Barco-puerta y patas de las grúas frenan barcas y coches.
+  assert.ok(world.obstacleAt(-764.4, 387.3));
+  const cranes = NAVANTIA_CRANES.slice(-2);
+  for (const c of cranes) {
+    assert.ok(!inDryDock(c.x, c.z));
+    assert.ok(world.obstacleAt(c.x, c.z));
+  }
+});
+
+test('Muralla del Mar: escarpa vertical sobre el paseo, sin cuesta de hierba', () => {
+  // Arriba la calle Muralla del Mar, a pocos metros el paseo: el salto es de golpe.
+  for (const [x, top, foot] of [[100, 180, 200], [300, 175, 186], [500, 80, 92]]) {
+    const drop = world.heightAt(x, top) - world.heightAt(x, foot);
+    assert.ok(drop > 6, `${x}: ${drop}`);
+  }
+  assert.ok(inMurallaMar(world, 300, 183.4));
+  assert.ok(!inMurallaMar(world, 300, 200));
+  const mesh = buildMurallaMar(world, (x, z) => inEscalinata(x, z)).children[0];
+  assert.ok(mesh.userData.pieces > 150);
+  // La escalinata conserva su altura dentro de la muralla nueva.
+  const plan = escalinataPlan(world);
+  assert.ok(plan.height > 6.5 && plan.height < 9.5, String(plan.height));
+});
+
+test('pistas del Club Social: focos que solo brillan de noche', () => {
+  const group = buildBahiaEdificios(world);
+  const lamps = group.children.find((m) => m.name.startsWith('Focos de las pistas'));
+  assert.ok(lamps);
+  assert.ok(lamps.geometry.attributes.position.count > 0);
+  group.userData.setNight(0);
+  assert.equal(lamps.visible, false);
+  group.userData.setNight(1);
+  assert.equal(lamps.visible, true);
+  assert.ok(lamps.material.opacity > 0.9);
 });

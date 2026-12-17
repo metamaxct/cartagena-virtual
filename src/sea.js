@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { dryDockGLSL } from './dique-seco.js';
 
 // Oleaje trocoidal (Gerstner) con reflejo de Fresnel, adaptado en versión ligera de las ideas de
 // ocean-waves-cpp (MIT, github.com/nanameru-dev/ocean-waves-cpp): velocidad de cada ola por la
@@ -108,6 +109,7 @@ uniform float moonlight;
 varying vec3 vWater;
 varying vec2 vRest;
 ${HARBOUR}
+${dryDockGLSL}
 ${glslWaves('SW', SWELL)}
 ${glslWaves('CH', CHOP)}
 
@@ -190,6 +192,8 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
 }
 
 void main() {
+  // El dique seco de Navantia está vacío: ahí no hay agua aunque el fondo quede bajo el mar.
+  if (dryDock(vRest)) discard;
   vec3 ray = cameraPosition - vWater;
   gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0);
   #include <colorspace_fragment>
