@@ -104,6 +104,8 @@ function terrainShading(areas, fine) {
     return (x, y, ix) => {
       const lined = liningAt(x, z);
       if (lined) c.copy(LINING[lined]);
+      // Al oeste del Arsenal, fuera de la rejilla fina (relieve lejano): monte bajo pardo, no el tono arena.
+      else if (x < -1250 && x > -2600 && z > -200 && z < 1400 && y >= SEA_LIMIT && y <= 28 && !covers(rowBeaches, x) && !covers(rowParks, x)) c.copy(LINING[5]);
       else c.copy(tones[y < SEA_LIMIT ? 0 : covers(rowBeaches, x) ? 1 : covers(rowParks, x) ? 2 : y > 28 ? 3 : 4]);
       // Motas suaves: las explanadas de un solo color parecen plástico.
       if (y >= SEA_LIMIT) c.multiplyScalar(0.94 + (((ix * 73 + iz * 151 + ((ix * iz) % 17) * 29) % 23) / 22) * 0.1);

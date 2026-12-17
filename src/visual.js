@@ -157,15 +157,16 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
   });
   function apply(value) {
     level = value;
-    distance = [700, 1100, 1500][level];
-    const ratio = Math.min(devicePixelRatio, [0.8, 1.15, 1.5][level]);
+    // Máxima: el doble de alcance que «alta», para ver el puerto, la sierra y Escombreras de lejos.
+    distance = [700, 1100, 1500, 3200][level];
+    const ratio = Math.min(devicePixelRatio, [0.8, 1.15, 1.5, 1.6][level]);
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     camera.far = distance + 100;
     camera.updateProjectionMatrix();
-    traffic.setDensity([0.48, 0.78, 1][level]);
-    people.setDensity([0.55, 0.82, 1][level]);
-    renderer.shadowMap.enabled = level === 2;
-    sun.castShadow = level === 2;
+    traffic.setDensity([0.48, 0.78, 1, 1][level]);
+    people.setDensity([0.55, 0.82, 1, 1][level]);
+    renderer.shadowMap.enabled = level >= 2;
+    sun.castShadow = level >= 2;
     if (!sun.castShadow) {
       sun.position.sub(sun.target.position);
       sun.target.position.set(0,0,0);
@@ -174,13 +175,13 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
     renderer.shadowMap.needsUpdate = false;
     shadowTime = 0;
     shadowCastersChanged = true;
-    rain.mesh.geometry.setDrawRange(0, [500, 1100, 1800][level]);
+    rain.mesh.geometry.setDrawRange(0, [500, 1100, 1800, 1800][level]);
   }
   const initial = mobile || navigator.deviceMemory <= 4 ? 0 : 1;
   apply(initial);
   function setQuality(value) {
     quality = value;
-    apply(value === 'auto' ? initial : ['low','medium','high'].indexOf(value));
+    apply(value === 'auto' ? initial : ['low','medium','high','max'].indexOf(value));
     time = count = 0;
   }
   function setWeather(value) {
@@ -211,10 +212,11 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
       }
     }
     const spatialDue = districtTick(dt, pos);
-    if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620][level]);
+    if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
     windows.emissiveIntensity = 0.8 * (1 - daylight.state.day);
     const cloudy = weather !== 'clear';
-    scene.fog.near = weather === 'fog' ? 12 : cloudy ? 90 : distance * 0.23;
+    // En «máxima» la calima empieza más lejos: el aire limpio deja ver la sierra y Escombreras.
+    scene.fog.near = weather === 'fog' ? 12 : cloudy ? 90 : distance * (level === 3 ? 0.4 : 0.23);
     scene.fog.far = weather === 'fog' ? 205 : cloudy ? distance * 0.65 : distance;
     // Aun con cielo despejado quedan algunas nubes de fondo, blancas.
     seaSky.material.uniforms.cloudCover.value = cloudy ? (weather === 'cloud' ? 0.64 : 0.91) : 0.3;
@@ -230,7 +232,7 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
     if (rain.mesh.visible) rain.fall(dt, pos);
   }
   function updateShadows(dt, paused = false) {
-    if (level !== 2) return;
+    if (level < 2) return;
     const direction = daylight.state.sunDirection;
     const center = camera.position;
     // Keep the shader variant while the sun is off. Its depth map contributes

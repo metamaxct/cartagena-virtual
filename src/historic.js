@@ -18,6 +18,7 @@ export const HISTORIC_IDS = {
   capitania: 'w49261231', // Capitanía Marítima de Cartagena
   cofradia: 'w49261242', // Cofradía de Pescadores y Lonja de Pescado
   regatas: 'w49261223', // Real Club de Regatas de Cartagena (nuevo edificio del puerto deportivo)
+  regatasAntiguo: 'w49261215', // Antiguo Club de Regatas (Mario Spottorno, 1912), en el muelle de Alfonso XII
   cuartel: 'w1343824576', // Cuartel de la Guardia Civil
   obras: 'w49261212', // Autoridad Portuaria, antiguo edificio de la Junta de Obras del Puerto (1926)
 };
@@ -40,6 +41,7 @@ export function historicShells(world) {
   const shells = historicRings(world);
   if (shells.antiguones) shells.antiguones = ANTIGUONES.outer;
   if (shells.obras) shells.obras = inset(shells.obras, 1);
+  if (shells.regatasAntiguo) shells.regatasAntiguo = regatasShell(shells.regatasAntiguo);
   if (shells.estacion) {
     const P = shells.estacion;
     shells.estacion = [P[6], P[11], P[12], P[5], P[4], P[3], P[2], P[1], P[0], P[13], P[14], P[15]];
@@ -842,6 +844,115 @@ function regatas({ world, m: { plain } }) {
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Antiguo Club de Regatas (Mario Spottorno, 1912; BIC): pabellón modernista blanco de planta
+// rectangular con las esquinas abombadas. Abajo, en cada lado largo, un gran hueco acristalado de arco
+// rebajado enmarcado por una moldura de rocalla que acaba en volutas; encima, la terraza con balaustrada,
+// el escudo con corona en el centro y remates de bola sobre volutas en las esquinas; arriba, un cuerpo
+// retranqueado con pilastras, cornisa y otra balaustrada con un adorno central. Foto de Wikimedia
+// Commons enlazada en OSM (Cartagena_club_regatas.jpg). Aproximado: alturas, número de balaustres y que los
+// lados cortos llevan dos ventanas en arco (no salen en la foto).
+// La calle del muelle (living_street) acaba dentro de la huella por levante: ese testero se retira 2 m y
+// todo el muro va 1 m dentro, para que quepan los pilares redondos de las esquinas.
+function regatasShell(p) {
+  const [a, b, c, d] = p;
+  const len = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const u = [((a[0] - b[0]) / len) * 2, ((a[1] - b[1]) / len) * 2];
+  return inset([a, [b[0] + u[0], b[1] + u[1]], [c[0] + u[0], c[1] + u[1]], d], 1);
+}
+function regatasAntiguo({ world, m: { plain, ashlar } }) {
+  const ring = regatasShell(buildingOf(world, 'regatasAntiguo').p);
+  const base = lowest(world, ring);
+  const floor = highest(world, ring) + 0.15;
+  const WHITE = '#f4f1ea';
+  const TRIM = '#e6e1d6';
+  const GLASS = '#2a2f33';
+  const G = floor + 5.2; // terraza
+  const U = G + 3.4; // cornisa del cuerpo alto
+  const arcPts = (sc, half, y0, rise, n = 10) => Array.from({ length: n + 1 }, (_, k) => {
+    const u = -half + (2 * half * k) / n;
+    return [sc + u, y0 + rise * (1 - (u / half) ** 2)];
+  });
+  const balustrade = (f, s0, s1, y, t0, t1) => {
+    box(plain, f, s0, s1, y, y + 0.14, t0, t1, TRIM);
+    box(plain, f, s0, s1, y + 0.86, y + 1.0, t0 - 0.03, t1 + 0.03, TRIM);
+    for (let s = s0 + 0.2; s < s1 - 0.1; s += 0.26) {
+      box(plain, f, s - 0.06, s + 0.06, y + 0.14, y + 0.86, t0 + 0.04, t1 - 0.04, WHITE);
+      box(plain, f, s - 0.09, s + 0.09, y + 0.4, y + 0.52, t0 + 0.02, t1 - 0.02, WHITE);
+    }
+  };
+  for (const e of edgesOf(ring)) {
+    const { f, len } = e;
+    const long = len > 14;
+    const sc = len / 2;
+    // Zócalo, muro de la planta baja y cornisa de la terraza.
+    box(ashlar, f, 0, len, base, floor + 0.45, 0, 0.18, TRIM);
+    wall(ashlar, f, 0, len, floor + 0.45, G, WHITE);
+    box(ashlar, f, 0, len, G - 0.25, G + 0.35, 0, 0.5, TRIM);
+    box(ashlar, f, 0, len, G - 0.6, G - 0.25, 0, 0.25, WHITE);
+    if (long) {
+      // Gran hueco de arco rebajado, carpintería oscura y la moldura de rocalla con volutas.
+      const half = 4.4, spring = floor + 3.1, rise = 1.25;
+      slab(plain, f, [[sc - half, floor + 0.25], [sc + half, floor + 0.25], ...arcPts(sc, half, spring, rise).reverse()], 0.02, 0.06, GLASS);
+      for (let k = -3; k <= 3; k++) box(plain, f, sc + k * 1.25 - 0.05, sc + k * 1.25 + 0.05, floor + 0.25, spring + rise * (1 - ((k * 1.25) / half) ** 2), 0.06, 0.1, '#4a3a2c');
+      const outer = arcPts(sc, half + 1.0, spring + 0.1, rise + 1.0, 14);
+      const inner = arcPts(sc, half + 0.25, spring, rise + 0.2, 14);
+      slab(ashlar, f, [...outer, ...inner.reverse()], 0, 0.32, TRIM);
+      for (let k = 0; k < 14; k += 2) {
+        const [s0, y0] = outer[k];
+        box(ashlar, f, s0 - 0.08, s0 + 0.08, y0 - 0.55, y0 + 0.05, 0.32, 0.42, WHITE);
+      }
+      for (const side of [-1, 1]) {
+        const vs = sc + side * (half + 0.65);
+        disc(ashlar, f, vs, spring - 0.4, 0.55, 0.36, TRIM, 12);
+        disc(ashlar, f, vs + side * 0.15, spring - 0.4, 0.3, 0.42, WHITE, 10);
+        box(ashlar, f, vs - 0.3, vs + 0.3, floor + 0.45, spring - 0.9, 0, 0.22, TRIM);
+      }
+      // Escudo con corona sobre la clave, delante de la balaustrada.
+      disc(ashlar, f, sc, G + 0.9, 0.85, 0.62, WHITE, 14);
+      disc(ashlar, f, sc, G + 0.9, 0.62, 0.66, TRIM, 14);
+      box(ashlar, f, sc - 0.45, sc + 0.45, G + 1.7, G + 2.05, 0.4, 0.62, '#e9dfc4');
+      for (const d of [-0.32, 0, 0.32]) box(ashlar, f, sc + d - 0.06, sc + d + 0.06, G + 2.05, G + 2.3, 0.45, 0.58, '#e9dfc4');
+      for (const side of [-1, 1]) slab(ashlar, f, [[sc + side * 0.8, G + 0.2], [sc + side * 2.2, G + 0.35], [sc + side * 1.3, G + 1.3], [sc + side * 0.7, G + 1.2]], 0.3, 0.52, TRIM);
+    } else {
+      // Lados cortos: dos ventanas de medio punto con su moldura.
+      for (const d of [-2.2, 2.2]) {
+        opening(plain, f, sc + d - 0.8, sc + d + 0.8, floor + 1.0, floor + 4.0, 0.03, GLASS, true);
+        arch(ashlar, f, sc + d, floor + 3.2, 0.8, 1.05, 0, 0.18, TRIM, 8);
+      }
+    }
+    // Balaustrada de la terraza, retirada de las esquinas.
+    balustrade(f, 1.4, long ? sc - 1.2 : len - 1.4, G + 0.35, 0.1, 0.4);
+    if (long) balustrade(f, sc + 1.2, len - 1.4, G + 0.35, 0.1, 0.4);
+  }
+  // Esquinas abombadas con su remate: pilar redondo, voluta y bola.
+  for (const [x, z] of ring) {
+    lathe(ashlar, x, z, [[0.92, base], [0.92, floor + 0.45], [0.85, floor + 0.6], [0.85, G - 0.3], [0.95, G - 0.2], [0.95, G + 0.35], [0, G + 0.35]], 16, WHITE);
+    lathe(ashlar, x, z, [[0.55, G + 0.35], [0.7, G + 0.9], [0.45, G + 1.5], [0.5, G + 1.7], [0.2, G + 1.75], [0.32, G + 1.95], [0.32, G + 2.15], [0, G + 2.3]], 10, WHITE);
+  }
+  cap(ashlar, ring, G + 0.35, '#d9d2c4');
+  // Cuerpo alto retranqueado.
+  const upper = inset(ring, 2.1);
+  for (const e of edgesOf(upper)) {
+    const { f, len } = e;
+    wall(ashlar, f, 0, len, G + 0.35, U, WHITE);
+    const n = Math.max(2, Math.round(len / 2.6));
+    for (let k = 0; k <= n; k++) box(ashlar, f, (k * len) / n - 0.22, (k * len) / n + 0.22, G + 0.35, U, 0, 0.14, TRIM);
+    for (let k = 0; k < n; k++) {
+      const s = ((k + 0.5) * len) / n;
+      if (k % 2 === 0 || n < 4) opening(plain, f, s - 0.45, s + 0.45, G + 1.3, G + 2.6, 0.03, GLASS);
+      box(ashlar, f, s - 0.6, s + 0.6, G + 2.7, G + 2.82, 0, 0.12, TRIM);
+    }
+    box(ashlar, f, 0, len, U, U + 0.35, 0, 0.45, TRIM);
+    box(ashlar, f, -0.2, len + 0.2, U + 0.35, U + 0.5, -0.1, 0.5, WHITE);
+    balustrade(f, 0.8, len - 0.8, U + 0.5, -0.05, 0.25);
+    box(ashlar, f, 0, 0.8, U + 0.5, U + 1.55, -0.05, 0.28, WHITE);
+    box(ashlar, f, len - 0.8, len, U + 0.5, U + 1.55, -0.05, 0.28, WHITE);
+    if (len > 10) slab(ashlar, f, [[len / 2 - 0.9, U + 0.5], [len / 2 + 0.9, U + 0.5], [len / 2 + 0.5, U + 1.1], [len / 2, U + 1.35], [len / 2 - 0.5, U + 1.1]], 0.05, 0.3, TRIM);
+  }
+  cap(plain, upper, U + 0.35, '#cfc9bd');
+}
+
+// ---------------------------------------------------------------------------------------------------
 // Cuartel de la Guardia Civil (años 60): bloque bajo de dos plantas, con testeros de sillería de
 // piedra y entre ellos fajas continuas de ventanas con montantes de color crema, cubierta plana con
 // cornisa fina. Foto guardiacivil-1 (P4K1T0, CC BY-SA 4.0). Aproximado: las alturas y el reparto de
@@ -948,7 +1059,7 @@ export function buildHistoric(world) {
   const c = { world, m };
   const group = new THREE.Group();
   group.name = 'historic';
-  const makers = { antiguones, autopsias, obras, artilleria, estacion, guardiamarinas, portada, asamblea, capitania, cofradia, regatas, cuartel };
+  const makers = { antiguones, autopsias, obras, artilleria, estacion, guardiamarinas, portada, asamblea, capitania, cofradia, regatas, regatasAntiguo, cuartel };
   const count = () => Object.values(m).reduce((sum, out) => sum + out.triangles(), 0);
   // Triángulos de cada edificio, para el presupuesto.
   const triangles = {};

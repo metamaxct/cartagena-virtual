@@ -92,6 +92,30 @@ test('high quality reuses the shadow map at night and refreshes it at sunrise', 
   assert.equal(sun.castShadow, false);
 });
 
+test('maximum quality sees twice as far as high and keeps shadows', (t) => {
+  globalThis.matchMedia = () => ({ matches: true });
+  globalThis.devicePixelRatio = 1;
+  t.after(() => {
+    delete globalThis.matchMedia;
+    delete globalThis.devicePixelRatio;
+  });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera();
+  const daylight = createDaylight(scene);
+  const renderer = { shadowMap: {}, domElement: new EventTarget(), getPixelRatio: () => 1, setPixelRatio() {} };
+  const density = { setDensity() {} };
+  const visual = createVisual({
+    renderer, scene, camera, daylight, city: new THREE.Group(), furniture: new THREE.Group(),
+    traffic: density, people: density, districts: {},
+  });
+  visual.setQuality('high');
+  const high = camera.far;
+  visual.setQuality('max');
+  assert.equal(visual.quality, 'max');
+  assert.ok(camera.far >= 2 * high, `${camera.far} vs ${high}`);
+  assert.equal(renderer.shadowMap.enabled, true);
+});
+
 test('tile disposal leaves resources referenced by resident tiles alive', () => {
   const sharedMaterial = { disposeCount: 0, dispose() { this.disposeCount++; } };
   const texture = { isTexture: true, disposeCount: 0, dispose() { this.disposeCount++; } };
