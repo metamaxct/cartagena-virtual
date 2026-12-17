@@ -351,6 +351,7 @@ export function createRadio(sound, { initial = 0 } = {}) {
     barStart = now + 0.12;
   }
 
+  let ducked=false;
   return {
     get station() { return station; },
     get label() { return station ? `${STATIONS[station - 1].name} ${STATIONS[station - 1].freq}` : 'Apagada'; },
@@ -362,12 +363,13 @@ export function createRadio(sound, { initial = 0 } = {}) {
     },
     next() { return this.set(station + 1); },
     // Cada fotograma: `on` dice si debe sonar (en un vehículo, con sonido). Programa 0,4 s por delante.
-    update(on) {
+    update(on, narrating=false) {
       if (!sound.context || !sound.nodes) return;
       if (!ctx) build();
       const play_ = on && station > 0;
-      if (play_ !== active) {
-        out.gain.setTargetAtTime(play_ ? 0.55 : 0, ctx.currentTime, 0.15);
+      if (play_ !== active || (play_ && ducked !== narrating)) {
+        ducked=narrating;
+        out.gain.setTargetAtTime(play_ ? (ducked ? 0.085 : 0.55) : 0, ctx.currentTime, 0.15);
         active = play_;
         if (!play_) song = null;
       }

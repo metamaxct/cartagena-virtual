@@ -1,3 +1,4 @@
+import { chronicles } from './chronicles-data.js';
 import { createDocumentary } from './documentary.js';
 export const trails = [
   ['Romana','Del teatro a las termas del foro',['teatro','augusteum','fortuna','decumanoMerced','molinete']],
@@ -144,6 +145,20 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
         button(card,filmLabel+' · '+film.length,()=>openRoom(film[0],true,film)).className='film-route';
       }
     }
+    if (tab === 'chronicles') {
+      const language=el('language').value;
+      const watch={es:'Ver documental',en:'Watch documentary',fr:'Voir le documentaire'}[language];
+      node(page,'p','Elige un documental o sigue las balizas de cada ruta. Para los montes y las baterías recomendamos el dron.');
+      for(const film of chronicles){
+        const ids=film.stops.map(s=>s.id);
+        const card=node(page,'article');
+        node(card,'h3',film.title);
+        const list=node(card,'ol');
+        film.stops.forEach((s,i)=>button(node(list,'li'),s.name,()=>follow(ids,i)));
+        button(card,watch,()=>openRoom(ids[0],true)).className='film-route';
+        button(card,'Empezar ruta →',()=>follow(ids,0));
+      }
+    }
     if (tab === 'rooms') {
       node(page,'p','Recreaciones interpretativas. Recorre cada espacio con las flechas, WASD o los botones de pantalla. Arrastra para girar.');
       for (const id of rooms) {
@@ -179,17 +194,19 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   };
   enter.onclick = () => { if (guide.active) openRoom(guide.active.id); };
   travel.onclick = () => {
-    if (Object.hasOwn(timeStops,guide.active?.id)) openRoom(guide.active.id,true);
+    if (guide.active?.cues || Object.hasOwn(timeStops,guide.active?.id)) openRoom(guide.active.id,true);
   };
   async function openRoom(id,historical=false,ids=null) {
     const token = ++request;
     try {
-      const module = historical ? await import('./time-tour.js') : await import('./interiors.js');
+      const film=historical && chronicles.find(f=>f.stops.some(s=>s.id===id));
+      const module = film ? await import('./chronicles.js') : historical ? await import('./time-tour.js') : await import('./interiors.js');
       if (token !== request || (!dialog.open && guide.active?.id !== id)) return;
       el('room-name').textContent = places.get(id).name;
       el('room-exit').textContent = 'Salir';
       const lang=el('language').value, voice=el('voice').value;
-      if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
+      if(film) interior=module.createChronicle(film,film.stops.findIndex(s=>s.id===id),lang,sound.muted,fly,album);
+      else if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
         createTimeTour:module.createTimeTour,fly,album,room});
       else interior=historical ? module.createTimeTour(lang,voice,sound.muted,id,timeStops[id]) : module.createInterior(id);
     } catch {
@@ -246,7 +263,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     const active = guide.active?.id;
     if (active) album.add(active);
     enter.hidden = !rooms.includes(active);
-    travel.hidden = !Object.hasOwn(timeStops,active);
+    travel.hidden = !guide.active?.cues && !Object.hasOwn(timeStops,active);
     if (!travel.hidden && travel.textContent !== travelLabel()) travel.textContent = travelLabel();
     if (auto.active || !el('guide').checked) { if (route) stop(); return; }
     if (!route || explorer.photo || document.body.classList.contains('clean')) return;

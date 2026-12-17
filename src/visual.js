@@ -122,7 +122,7 @@ function rainfall() {
   return { mesh, fall };
 }
 
-export function createVisual({ renderer, scene, camera, daylight, city, furniture, traffic, people, districts }) {
+export function createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts }) {
   const rain = rainfall();
   scene.add(rain.mesh);
   const sun = scene.children.find(obj => obj.isDirectionalLight);
@@ -157,6 +157,7 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
   });
   function apply(value) {
     level = value;
+    sea?.setQuality(level);
     // Máxima: el doble de alcance que «alta», para ver el puerto, la sierra y Escombreras de lejos.
     distance = [700, 1100, 1500, 3200][level];
     const ratio = Math.min(devicePixelRatio, [0.8, 1.15, 1.5, 1.6][level]);
@@ -186,6 +187,7 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
   }
   function setWeather(value) {
     weather = value;
+    sea?.setWeather(value);
     roads.color.set(value === 'rain' ? '#889ab0' : '#ffffff');
     roads.shininess = value === 'rain' ? 42 : 0;
     roads.specular.set(value === 'rain' ? '#728091' : '#000000');

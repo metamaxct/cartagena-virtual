@@ -1,5 +1,7 @@
 # Cartagena Virtual
 
+[Crónicas de Cartagena](docs/cronicas.md) reúne siete rutas con vuelos, imágenes reales y narración en tres idiomas. Abre **Explorar → Rutas y patrimonio → 7 documentales**. En lancha puedes navegar desde Cabo Tiñoso hasta Cabo de Palos.
+
 Conducción libre por Cartagena en el navegador. El mapa incluye los faros de Navidad y La Curra,
 Cala Cortina, el escudo del final de la Alameda de San Antón y el Hospital de la Caridad (Los Pinos).
 

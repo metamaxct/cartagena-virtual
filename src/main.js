@@ -128,7 +128,7 @@ import { createPedestrians } from './pedestrians.js';
 import { buildMarkings } from './markings.js';
 import { createPad, mergeInput, flightInput } from './gamepad.js';
 import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from './drone.js';
-import { launchBoat, stepBoat, createBoatWake } from './boat.js';
+import { prepareNavigation, launchBoat, stepBoat, createBoatWake } from './boat.js';
 import { createMarine } from './marine.js';
 import { createSound } from './sound.js';
 import { createRadio } from './radio.js';
@@ -217,7 +217,7 @@ async function start() {
     ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
     ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true], ['data/vias.json', true], ['data/costa-ampliada.json', true],
-    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true],
+    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true], ['data/palos.json', true],
   ];
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
@@ -229,8 +229,8 @@ async function start() {
   }).catch((cause) => {
     throw new Error('No se pudo cargar el mapa de Cartagena. Recarga la página para volver a intentarlo.', { cause });
   });
-  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario] = await Promise.all([
-    mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional }).finally(() => { downloaded++; downloadProgress(); })),
+  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario, palos] = await Promise.all([
+    mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional, useWorker: /barrios|costa-ampliada|rutas|palos/.test(url) }).finally(() => { downloaded++; downloadProgress(); })),
   ]);
   await paintStage(67, 'Preparando el terreno…');
   // Pasos de peatones de OSM cartografiados como nodos, en todo el mapa (scripts/mobiliario.mjs).
@@ -244,9 +244,17 @@ async function start() {
   extendMap(map, extension);
   extendMap(map, escombreras);
   extendMap(map, algameca);
+  await paintStage(68, 'Preparando el litoral…');
   extendMap(map, costaAmpliada);
+  await paintStage(69, 'Integrando los barrios…');
   extendMap(map, barrios);
   extendMap(map, rutas);
+  extendMap(map, palos);
+  prepareNavigation(map, costaAmpliada, palos);
+  // Dos fichas de Catastro representan el mismo volumen. Conservar los índices del editor.
+  const duplicate = barrios?.buildings.find(b=>b.id==='c47283');
+  const original = barrios?.buildings.find(b=>b.id==='c47281');
+  if (duplicate && original && duplicate.h===original.h && JSON.stringify(duplicate.p)===JSON.stringify(original.p)) duplicate.gone=true;
   prepareEscombrerasTunnels(map);
   preparePlazaDestinations(map);
   prepareLagoDestinations(map);
@@ -394,7 +402,7 @@ async function start() {
     replacesLagoPath(road, x, z) || replacesRectoradoPath(road, x, z) ||
     (road.n === 'Plaza de Risueño' && pointInRing(x,z,RISUENO));
   await paintStage(76, 'Construyendo la ciudad…');
-  const city = buildCity(world, replacesRoad, streets.halfLane);
+  const city = buildCity(world, replacesRoad, streets.halfLane, map.start);
   const editedFurniture = buildEditorObjects(world, edits);
   const districts = facadeDistricts(world, [elevations, ...axes.map(axis => axis.facades)]);
   await paintStage(80, 'Preparando calles y fachadas…');
@@ -471,7 +479,7 @@ async function start() {
   const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
   scene.add(streetlife.group, harbour.group);
   const streetVehicles = [...traffic.cars, ...traffic.buses];
-  const visual = createVisual({ renderer, scene, camera, daylight, city, furniture, traffic, people, districts });
+  const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts });
   scene.add(traffic.group, people.group);
   // Después de todo lo sólido: las paradas se comprueban contra los obstáculos.
   const tours = createTours(world, {doc:null});
@@ -677,7 +685,7 @@ async function start() {
       updateNight(dt);
       visual.update(dt,{});
       city.userData.blocks.update(camera.position,camera.far);
-      city.userData.ground.update(camera.position,camera.far,Infinity,6,450);
+      city.userData.ground.update(camera.position,camera.far,Infinity,camera.far <= 800 ? 3 : 6,450);
       visual.updateShadows(dt);
       renderer.render(scene,camera);
       modelStreaming.update(camera);
@@ -945,7 +953,7 @@ async function start() {
     performancePanel.trafficEnd();
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
     // La radio suena dentro de un vehículo de motor, no a pie ni en bici ni con el dron.
-    radio.update(radioOn());
+    radio.update(radioOn(),guide.playing);
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
     visits.update();
     nav.update(dt, car, car.spec.top);
@@ -963,7 +971,7 @@ async function start() {
       // El dron: inclinado al avanzar, con las hélices girando y su mancha en el suelo.
       const { y: height, agl, pitch, roll } = car.air;
       model.position.set(car.x, height, car.z);
-      model.rotation.set(pitch, car.heading, roll);
+      model.rotation.set(pitch, car.heading, roll, 'YXZ');
       spinRotors(model, dt, 60 + (20 * Math.abs(car.speed)) / car.spec.top);
       shadow.visible = true;
       shadow.position.set(car.x, height - agl + 0.25, car.z);
@@ -980,9 +988,10 @@ async function start() {
       const front = sea.heightAt(car.x + fx * 1.8, car.z + fz * 1.8);
       const rear = sea.heightAt(car.x - fx * 1.8, car.z - fz * 1.8);
       const pitch = (rear - front) / 3.6 - Math.max(0, car.speed) * 0.003;
-      const roll = THREE.MathUtils.clamp(-car.turning * car.speed * 0.015, -0.23, 0.23);
+      const lateral = (sea.heightAt(car.x + fz, car.z - fx) - sea.heightAt(car.x - fz, car.z + fx)) / 2;
+      const roll = THREE.MathUtils.clamp(lateral - car.turning * car.speed * 0.015, -0.23, 0.23);
       model.position.set(car.x, y, car.z);
-      model.rotation.set(pitch, car.heading, roll);
+      model.rotation.set(pitch, car.heading, roll, 'YXZ');
       wake.update(car, visualDt);
       if (explorer.interior) explorer.view(y);
       else placeCamera(dt, y);
@@ -1017,7 +1026,7 @@ async function start() {
     if (nav.open || explorer.paused) {
       if (nav.open) pad.read();
       sound.update(car.air ? 'dron' : vehicle, 0, 0, car.spec.top);
-      radio.update(radioOn());
+      radio.update(radioOn(),guide.playing);
       requestAnimationFrame(frame);
       return;
     }
@@ -1034,7 +1043,7 @@ async function start() {
     }
     if (frames++ % 6 === 0) drawHud();
     city.userData.blocks.update(camera.position, camera.far);
-    city.userData.ground.update(camera.position, camera.far, Infinity, 6, 450);
+    city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450);
     drawMinimap();
     visual.updateShadows(visualDt, explorer.photo);
     performancePanel.beforeDraw();

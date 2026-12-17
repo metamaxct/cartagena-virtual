@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { SEA_LIMIT } from './world.js';
+import { SEA_LIMIT, pointInRing } from './world.js';
 
 export const BOAT_LAUNCH = { x: -67, z: 478, heading: Math.PI / 12 };
 const LIMITS = [-1240, 1575, 120, 2210];
@@ -7,13 +7,26 @@ const LIMITS = [-1240, 1575, 120, 2210];
 const HULL = [[0, 1], [-0.86, 0.52], [0.86, 0.52], [-1, 0], [1, 0],
   [-0.88, -1], [0, -1], [0.88, -1], [0, 0]];
 
+export function prepareNavigation(map, costaAmpliada, palos) {
+  map.islands = (costaAmpliada?.islands ?? []).map(({p}) => {
+    const xs = p.map(v=>v[0]), zs = p.map(v=>v[1]);
+    return {p, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]};
+  });
+  map.navigation = costaAmpliada && { east: palos ? 26480 : 14780, north: palos ? -4900 : 120, edge: palos?.limits.map(l=>l[2]) };
+}
+
 export function boatBlocked(world, x, z, heading, [halfWidth, halfLength]) {
   const sin = Math.sin(heading), cos = Math.cos(heading);
-  const [west, east, north, south] = LIMITS;
+  const coast = world.data?.navigation;
+  const [west, east, north, south] = coast ? [-13580, coast.east, coast.north, 8800] : LIMITS;
   for (const [side, along] of HULL) {
     const px = x + sin * along * halfLength + cos * side * halfWidth;
     const pz = z + cos * along * halfLength - sin * side * halfWidth;
     if (px < west || px > east || pz < north || pz > south) return 'limite';
+    if (coast && px > 14800 &&
+        pz < coast.edge[Math.floor((px - 14800) / 300)]) return 'limite';
+    if (coast && px <= 14800 && pz < 120) return 'limite';
+    if (coast && world.data.islands.some(({p, box}) => px >= box[0] && px <= box[1] && pz >= box[2] && pz <= box[3] && pointInRing(px,pz,p))) return 'costa';
     if (world.heightAt(px, pz) >= SEA_LIMIT || world.buildingAt(px, pz)) return 'costa';
     if (world.harbourPontoonAt?.(px, pz) || world.obstacleAt(px, pz)) return 'muelle';
     if (world.mooredTopAt?.(px, pz) !== undefined) return 'embarcacion';
@@ -68,6 +81,15 @@ export function createBoatWake(waterHeight) {
   mesh.renderOrder = 21;
   mesh.frustumCulled = false;
   mesh.visible = false;
+  const spray = new THREE.BufferGeometry();
+  const drops = new THREE.BufferAttribute(new Float32Array(72 * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  spray.setAttribute('position', drops);
+  const splash = new THREE.Points(spray, new THREE.PointsMaterial({
+    color: 0xe0f9ff, size: .095, transparent: true, opacity: .7, depthWrite: false,
+  }));
+  splash.frustumCulled = false;
+  splash.renderOrder = 22;
+  mesh.add(splash);
   const trail = [];
   let time = 0;
   return {
@@ -78,6 +100,19 @@ export function createBoatWake(waterHeight) {
     },
     update(car, dt) {
       time += dt;
+      splash.visible = car.speed > 4;
+      if (splash.visible) {
+        const strength = Math.min(1, (car.speed - 4) / 13);
+        splash.position.set(car.x, waterHeight(car.x,car.z), car.z);
+        splash.rotation.y = car.heading;
+        for (let i=0; i<drops.count; i++) {
+          const age = (time * 2.8 + i * .618034) % 1;
+          const seed = (i * .414214) % 1;
+          drops.setXYZ(i, (i%2 ? 1 : -1) * (.58 + age * (.7 + seed) * strength),
+            .06 + 4 * age * (1-age) * strength * (.35 + seed * .65), 2.1 - age * car.speed * .32 - seed * .55);
+        }
+        drops.needsUpdate = true;
+      }
       while (trail.length && time - trail[0].time > 3.4) trail.shift();
       const last = trail.at(-1);
       if (car.speed > 2.4 && (!last || Math.hypot(car.x - last.x, car.z - last.z) > 1.55)) {

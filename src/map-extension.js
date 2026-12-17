@@ -3,7 +3,8 @@ export function extendMap(map, extension) {
   if (!extension) return map;
   const { buildings, roads, limits, landmarks = [], areas = [], tanks = [], stacks = [] } = extension;
   // El relieve llega celda a celda ([ix, iz, y]) o por filas ([iz, ix0, y0, y1, ...]).
-  const relief = extension.relief ?? (extension.reliefRows ?? []).flatMap(([iz, ix0, ...ys]) => ys.map((y, k) => [ix0 + k, iz, y]));
+  const relief = extension.relief ?? [];
+  const runs = extension.reliefRows ?? [];
   map.industry ??= { tanks: [], stacks: [] };
   map.industry.tanks.push(...tanks);
   map.industry.stacks.push(...stacks);
@@ -26,28 +27,28 @@ export function extendMap(map, extension) {
     minX = Math.min(minX, x + shift);
     maxX = Math.max(maxX, x + shift);
   }
-  let offset = shift;
-  if (minX < 0 || maxX >= grid.nx) {
-    const left = -minX, nx = maxX + 1 + left;
-    const h = new Array(nx * grid.nz).fill(0);
-    for (let z = 0; z < grid.nz; z++) for (let x = 0; x < grid.nx; x++) h[z * nx + x + left] = grid.h[z * grid.nx + x];
-    grid.h = h;
-    grid.nx = nx;
-    grid.x0 -= left * grid.step;
-    offset += left;
+  // Mantener las filas compactas evita crear millones de tripletas temporales.
+  for (const run of runs) {
+    rows = Math.max(rows, run[0] + top + 1);
+    minZ = Math.min(minZ, run[0] + top);
+    minX = Math.min(minX, run[1] + shift);
+    maxX = Math.max(maxX, run[1] + shift + run.length - 3);
   }
-  if (rows > grid.nz) {
-    for (let i = (rows - grid.nz) * grid.nx; i > 0; i--) grid.h.push(pad);
-    grid.nz = rows;
+  const left = -minX, above = -minZ, nx = maxX + 1 + left;
+  if (nx !== grid.nx || rows !== grid.nz || above) {
+    const h = new Float32Array(nx * (rows + above));
+    h.fill(pad, (above + grid.nz) * nx);
+    for (let z = 0; z < grid.nz; z++) {
+      const row = z * grid.nx;
+      h.set(grid.h.subarray?.(row, row + grid.nx) ?? grid.h.slice(row, row + grid.nx), (above + z) * nx + left);
+    }
+    Object.assign(grid, { h, nx, nz: rows + above, x0: grid.x0 - left * grid.step, z0: grid.z0 - above * grid.step });
   }
-  if (minZ < 0) {
-    const add = -minZ;
-    const h = new Array(add * grid.nx).fill(0);
-    for (let i = 0; i < grid.h.length; i++) h.push(grid.h[i]);
-    grid.h = h;
-    grid.nz += add;
-    grid.z0 -= add * grid.step;
-    top += add;
+  top += above;
+  const offset = shift + left;
+  for (const run of runs) {
+    let dst = (run[0] + top) * nx + run[1] + offset;
+    for (let i = 2; i < run.length; i++) grid.h[dst++] = run[i];
   }
   for (const [x, z, y] of relief) grid.h[(z + top) * grid.nx + x + offset] = y;
   map.bounds.minX = Math.min(map.bounds.minX, ...limits.map((limit) => limit[0]));

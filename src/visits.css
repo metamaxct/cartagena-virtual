@@ -115,3 +115,11 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
 }
 #room #film-controls button {font-size:14px}
 #room:not(.in-flight) #film-controls button {padding:4px 8px}
+
+#room.chronicle footer {display:none}
+#room.chronicle.in-flight #time-panel {bottom:6px;left:50%;transform:translateX(-50%);width:min(740px,96vw)}
+#room.chronicle.in-flight #film-controls {top:15%;bottom:auto}
+@media(max-height:500px){
+  #room.chronicle.in-flight #film-controls {top:19%}
+  #room.chronicle #time-caption {min-height:0}
+}

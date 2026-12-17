@@ -800,7 +800,7 @@ function label(text) {
   return sprite;
 }
 
-export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2) {
+export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2, initialView) {
   const group = new THREE.Group();
   const roads = roadMeshes(world, replacesRoad, halfLane);
   buildingMeshes(world, group);
@@ -822,7 +822,8 @@ export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2) 
   const stream = streamBlocks(blocks, ({ roads: segments, far }) => [
     ...(segments ? roads.build(segments) : []), ...(far ? terrain.far.build(far) : []),
   ], group);
-  stream.loadPinned();
+  if (initialView) stream.update(initialView, 800, Infinity, 4, 500);
+  else stream.loadPinned();
   group.userData.ground = stream;
   for (const mesh of group.children) mesh.receiveShadow = true;
   for (const mark of world.data.landmarks) {

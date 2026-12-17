@@ -7,7 +7,7 @@ import { dryDockGLSL } from './dique-seco.js';
 // con el cielo como reflejo y espuma donde las crestas se comprimen. Dentro de la dársena el mar
 // queda casi en calma; fuera de la bocana las olas crecen.
 
-// Olas largas: mueven los vértices (la malla tiene 18-20 m de paso) y dan la altura a los barcos.
+// Olas largas: mueven los vértices (paso de 3 m cerca de la cámara) y dan la altura a los barcos.
 // [dirección x, dirección z, longitud de onda m, amplitud m en mar abierto, desfase]
 export const SWELL = [
   [0.33, 0.944, 78, 0.30, 0.0],
@@ -67,21 +67,35 @@ float shoreCalm(float shore) { return mix(0.3, 1.0, smoothstep(0.03, 0.35, shore
 float seaState(vec2 p) { return mix(1.0, ${CALM.toFixed(3)}, harbourMask(p)); }
 `;
 
+const SHORE = `
+uniform sampler2D outerShore;
+uniform vec2 outerOrigin;
+uniform vec2 outerSize;
+float distanceFromLand(vec2 p) {
+  vec2 uv = (p - shoreOrigin) / shoreSize;
+  if (all(greaterThanEqual(uv,vec2(0.0))) && all(lessThanEqual(uv,vec2(1.0)))) return texture2D(shoreTexture,uv).r;
+  uv = (p - outerOrigin) / outerSize;
+  if (all(greaterThanEqual(uv,vec2(0.0))) && all(lessThanEqual(uv,vec2(1.0)))) return texture2D(outerShore,uv).r;
+  return 1.0;
+}`;
+
 const VERTEX = `
+uniform vec2 origin;
 uniform float elapsed;
+uniform float wind;
 uniform sampler2D shoreTexture;
 uniform vec2 shoreOrigin;
 uniform vec2 shoreSize;
+${SHORE}
 varying vec3 vWater;
 varying vec2 vRest;
 ${HARBOUR}
 ${glslWaves('SW', SWELL)}
 void main() {
   SW_init();
-  vec2 p = position.xz;
-  vec2 uv = clamp((p - shoreOrigin) / shoreSize, 0.0, 1.0);
-  float state = seaState(p) * shoreCalm(texture2D(shoreTexture, uv).r);
-  vec3 moved = position;
+  vec2 p = position.xz + origin;
+  float state = wind * seaState(p) * shoreCalm(distanceFromLand(p));
+  vec3 moved = vec3(p.x,0.0,p.y);
   for (int i = 0; i < SW_N; i++) {
     vec4 w = SW_W[i];
     float a = w.w * state;
@@ -91,14 +105,21 @@ void main() {
   }
   vWater = moved;
   vRest = p;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(moved, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(moved, 1.0);
 }`;
 
 const FRAGMENT = `
 uniform float elapsed;
+uniform float wind;
 uniform sampler2D shoreTexture;
 uniform vec2 shoreOrigin;
 uniform vec2 shoreSize;
+${SHORE}
+uniform vec2 visibility;
+uniform int chopCount;
+uniform sampler2D reflectionMap;
+uniform mat4 reflectionMatrix;
+uniform bool reflectScene;
 uniform vec3 horizon;
 uniform vec3 zenith;
 uniform vec3 sunDirection;
@@ -127,18 +148,14 @@ vec3 skyColor(vec3 dir) {
 
 vec3 waterColor(vec3 ray, float distanceToEye) {
   // A esta distancia el aire ya cubre por completo el agua.
-  if (distanceToEye >= 1490.0) return horizon;
+  if (distanceToEye >= visibility.y) return horizon;
   SW_init();
   CH_init();
   vec2 p = vRest;
   vec3 view = ray / max(distanceToEye, 0.001);
-  vec2 uv = (p - shoreOrigin) / shoreSize;
-  float shore = 1.0;
-  if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
-    shore = texture2D(shoreTexture, uv).r;
-  }
+  float shore = distanceFromLand(p);
   float harbour = harbourMask(p);
-  float state = mix(1.0, ${CALM.toFixed(3)}, harbour) * shoreCalm(shore);
+  float state = wind * mix(1.0, ${CALM.toFixed(3)}, harbour) * shoreCalm(shore);
   // Las olas cortas se apagan antes de quedar por debajo del píxel.
   float detail = 1.0 - smoothstep(60.0, 420.0, distanceToEye);
   float fine = 1.0 - smoothstep(20.0, 140.0, distanceToEye);
@@ -146,9 +163,10 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   vec3 slope = vec3(0.0);
   for (int i = 0; i < SW_N; i++) addWave(SW_W[i], SW_phase(i), SW_W[i].w * state, p, slope);
   for (int i = 0; i < CH_N; i++) {
+    if (i >= chopCount || detail <= 0.0) break;
     float fade = i < 2 ? detail : fine;
     // El viento riza también el agua del puerto, aunque no llegue el mar de fondo.
-    addWave(CH_W[i], CH_phase(i), CH_W[i].w * mix(1.0, 0.8, harbour) * fade, p, slope);
+    addWave(CH_W[i], CH_phase(i), CH_W[i].w * mix(1.0, 0.8, harbour) * wind * fade, p, slope);
   }
   vec3 normal = normalize(vec3(-slope.x, 1.0 - slope.z, -slope.y));
   float compression = slope.z;
@@ -167,6 +185,13 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   reflected.y = abs(reflected.y);
   vec3 water = mix(body, skyColor(reflected) * 0.92, fresnel);
 
+  if (reflectScene && distanceToEye < 470.0) {
+    vec4 projected = reflectionMatrix * vec4(vWater,1.0);
+    vec2 st = projected.xy / max(.001,projected.w) * .5 + .5 + normal.xz * vec2(.09,.27);
+    vec2 edge = min(st,1.0-st);
+    float weight = smoothstep(0.0,.055,min(edge.x,edge.y)) * (1.0-smoothstep(230.0,470.0,distanceToEye));
+    water = mix(water, texture2D(reflectionMap, st).rgb, weight * (.20+.62*fresnel));
+  }
   float sunUp = smoothstep(0.005, 0.13, sunDirection.y);
   float glint = pow(max(0.0, dot(reflected, sunDirection)), 220.0) * 6.0
     + pow(max(0.0, dot(reflected, sunDirection)), 28.0) * 0.32;
@@ -176,7 +201,19 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   water += vec3(0.34, 0.50, 0.84) * moonGlint * 0.45;
 
   // Espuma: donde la cresta se comprime (solo mar abierto) y en la orilla de las playas.
-  float crestFoam = smoothstep(0.34, 0.52, compression) * (1.0 - harbour) * (0.4 + 0.6 * detail);
+  // Los restos de dos crestas anteriores se desplazan a sotavento y se disipan.
+  float trail = 0.0;
+  if (detail > 0.0 && harbour < .98 && chopCount > 2) {
+    vec2 drift = p - vec2(.42,.85) * elapsed * .65;
+    float flecks = sin(drift.x*1.6+sin(drift.y*2.7))*sin(drift.y*1.9);
+    for (int i=0; i<2; i++) {
+      vec4 w=CH_W[i];
+      float phase=w.z*dot(w.xy,p)-sqrt(${G}*w.z)*elapsed+CH_phase(i);
+      trail += smoothstep(.72,1.0,sin(phase+1.6))*.30 + smoothstep(.76,1.0,sin(phase+2.9))*.13;
+    }
+    trail *= smoothstep(.09,.85,flecks)*detail*wind;
+  }
+  float crestFoam = (trail + smoothstep(.063, .113, compression)) * (1.0 - harbour) * (0.4 + 0.6 * detail);
   float drift = sin(p.x * 0.081 - p.y * 0.043 + elapsed * 0.73);
   float beachFoam = 1.0 - smoothstep(0.08, 0.32, shore);
   if (beachFoam > 0.0) {
@@ -187,7 +224,7 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   vec3 foam = mix(vec3(0.13, 0.25, 0.37), vec3(0.78, 0.88, 0.90), day);
   water = mix(water, foam, min(0.8, crestFoam * speckle * 0.7 + beachFoam * 0.48));
 
-  float air = smoothstep(330.0, 1490.0, distanceToEye);
+  float air = smoothstep(visibility.x, visibility.y, distanceToEye);
   return mix(water, horizon, air);
 }
 
@@ -195,7 +232,9 @@ void main() {
   // El dique seco de Navantia está vacío: ahí no hay agua aunque el fondo quede bajo el mar.
   if (dryDock(vRest)) discard;
   vec3 ray = cameraPosition - vWater;
-  gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0);
+  float cove = 1.0-smoothstep(35.0,68.0,length(vRest-vec2(845.0,2080.0)));
+  float clearWater = cove * day * smoothstep(.14,.8,normalize(ray).y) * (1.0-smoothstep(.04,.64,distanceFromLand(vRest)));
+  gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0-.52*clearWater);
   #include <colorspace_fragment>
 }`;
 
@@ -218,8 +257,8 @@ const SWELL_W = SWELL.map(([dx, dz, L, A, ph]) => {
 
 // Altura del agua en (x, z) a la vez t; la misma suma que mueve los vértices. El corrimiento
 // horizontal de Gerstner se corrige con dos pasos de punto fijo para encontrar el punto de reposo.
-export function swellHeight(x, z, t, shore = 1) {
-  const state = (1 + (CALM - 1) * harbourMask(x, z)) * (0.3 + 0.7 * smooth(0.03, 0.35, shore));
+export function swellHeight(x, z, t, shore = 1, wind = 1) {
+  const state = wind * (1 + (CALM - 1) * harbourMask(x, z)) * (0.3 + 0.7 * smooth(0.03, 0.35, shore));
   let px = x, pz = z;
   for (let pass = 0; pass < 2; pass++) {
     let ox = 0, oz = 0;
@@ -237,7 +276,8 @@ export function swellHeight(x, z, t, shore = 1) {
 // Distancia aproximada a tierra en la rejilla del relieve, con dos pasadas lineales.
 export function shoreDistances(terrain) {
   const { h, nx, nz } = terrain;
-  const cells = Uint8Array.from(h, (height) => height >= 0 ? 0 : 255);
+  const cells = new Uint8Array(nx*nz);
+  for (let i=0; i<cells.length; i++) if (h[i]<0 || (terrain.fine && h[i]===0)) cells[i]=255;
   const step = Math.max(1, Math.round(terrain.step * 3));
   for (let z = 0; z < nz; z++) {
     for (let x = 0; x < nx; x++) {
@@ -256,9 +296,12 @@ export function shoreDistances(terrain) {
   return cells;
 }
 
-function waterGeometry() {
-  const xs = [-15000, -6500, ...Array.from({ length: 141 }, (_, i) => -1180 + 20 * i), 6500, 17000];
-  const zs = [-6500, ...Array.from({ length: 111 }, (_, i) => 210 + 18 * i), 6500, 10000];
+function waterGeometry(half = 64) {
+  const xs = Array.from({length:half*2+1}, (_,i) => {
+    const n = Math.abs(i-half);
+    return Math.sign(i-half) * (3*n + 12*(1.21**Math.max(0,n-(half-32))-1));
+  });
+  const zs = xs;
   const geometry = new THREE.PlaneGeometry(1, 1, xs.length - 1, zs.length - 1);
   const p = geometry.attributes.position;
   for (let j = 0; j < zs.length; j++) {
@@ -276,7 +319,24 @@ export function createSea(world, daylight) {
   depth.magFilter = THREE.LinearFilter;
   depth.minFilter = THREE.LinearFilter;
   depth.needsUpdate = true;
+  let far = world.data.far ?? terrain;
+  if (far.nx>3000) {
+    // Mapa de distancia a 20 m en la periferia. El relieve de navegación conserva los 10 m.
+    const nx=Math.ceil(far.nx/2), nz=Math.ceil(far.nz/2), h=new Int8Array(nx*nz);
+    for(let z=0;z<nz;z++) for(let x=0;x<nx;x++) h[z*nx+x]=far.h[2*z*far.nx+2*x]>0 ? 1 : -1;
+    far={...far,nx,nz,h,step:far.step*2};
+  }
+  const outerCells = far === terrain ? cells : shoreDistances(far);
+  const outer = new THREE.DataTexture(outerCells,far.nx,far.nz,THREE.RedFormat);
+  outer.magFilter = outer.minFilter = THREE.LinearFilter;
+  outer.needsUpdate = true;
   const uniforms = {
+    outerShore: {value:outer},
+    outerOrigin: {value:new THREE.Vector2(far.x0-far.step*.5,far.z0-far.step*.5)},
+    outerSize: {value:new THREE.Vector2(far.step*far.nx,far.step*far.nz)},
+    origin: {value:new THREE.Vector2()}, wind:{value:1}, chopCount:{value:6},
+    visibility:{value:new THREE.Vector2(330,1500)},
+    reflectionMap:{value:null}, reflectionMatrix:{value:new THREE.Matrix4()}, reflectScene:{value:false},
     shoreTexture: { value: depth },
     shoreOrigin: { value: new THREE.Vector2(terrain.x0 - terrain.step * 0.5, terrain.z0 - terrain.step * 0.5) },
     shoreSize: { value: new THREE.Vector2(terrain.step * terrain.nx, terrain.step * terrain.nz) },
@@ -286,25 +346,100 @@ export function createSea(world, daylight) {
     elapsed: { value: 0 }, day: { value: daylight.day },
     twilight: { value: daylight.twilight }, moonlight: { value: daylight.moonlight },
   };
-  const mesh = new THREE.Mesh(waterGeometry(), new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT }));
+  const mesh = new THREE.Mesh(waterGeometry(), new THREE.ShaderMaterial({ transparent:true, uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT }));
   mesh.name = 'Mar con oleaje';
-  mesh.renderOrder = 20;
+  mesh.renderOrder = -2;
+  mesh.frustumCulled = false;
+  const full = mesh.geometry;
+  let compact, wind = 1, quality = 2;
+  const reflect = makeReflection(mesh, uniforms);
+  mesh.onBeforeRender = (renderer, scene, camera) => {
+    uniforms.origin.value.set(Math.round(camera.position.x/3)*3,Math.round(camera.position.z/3)*3);
+    if (scene.fog) uniforms.visibility.value.set(scene.fog.near, scene.fog.far);
+    reflect(renderer,scene,camera,quality);
+  };
+  const centre = terrain;
+  const centralCells = cells;
   return {
     mesh,
+    setQuality(level) {
+      quality = level;
+      mesh.geometry = level === 0 ? (compact ??= waterGeometry(48)) : full;
+      uniforms.chopCount.value = [2,4,6,6][level];
+    },
+    setWeather(weather) { wind = ({fog:.55, clear:1, cloud:1.32, rain:1.75})[weather] ?? 1; },
     heightAt(x, z) {
+      const outside = (g) => x < g.x0 || z < g.z0 || x > g.x0+(g.nx-1)*g.step || z > g.z0+(g.nz-1)*g.step;
+      const terrain = outside(centre) ? far : centre;
+      if (outside(terrain)) return swellHeight(x,z,uniforms.elapsed.value,1,uniforms.wind.value);
+      const cells = terrain===centre ? centralCells : outerCells;
       // Distancia a tierra con interpolación bilineal, como la textura del sombreador.
       const fx = (x - terrain.x0) / terrain.step, fz = (z - terrain.z0) / terrain.step;
       const ix = Math.min(terrain.nx - 2, Math.max(0, Math.floor(fx))), iz = Math.min(terrain.nz - 2, Math.max(0, Math.floor(fz)));
       const u = Math.min(1, Math.max(0, fx - ix)), v = Math.min(1, Math.max(0, fz - iz));
       const at = (i, j) => cells[(iz + j) * terrain.nx + ix + i] / 255;
       const shore = (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - v) + (at(0, 1) * (1 - u) + at(1, 1) * u) * v;
-      return swellHeight(x, z, uniforms.elapsed.value, shore);
+      return swellHeight(x, z, uniforms.elapsed.value, shore, uniforms.wind.value);
     },
     update(dt) {
+      uniforms.wind.value += (wind-uniforms.wind.value)*(1-Math.exp(-dt*.75));
       uniforms.elapsed.value += dt;
       uniforms.day.value = daylight.day;
       uniforms.twilight.value = daylight.twilight;
       uniforms.moonlight.value = daylight.moonlight;
     },
+  };
+}
+
+// Plano de reflexión en y=0. Recorte oblicuo para no reflejar el fondo marino.
+function makeReflection(mesh, uniforms) {
+  const eye = new THREE.PerspectiveCamera(), direction = new THREE.Vector3();
+  const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
+  let target, last = -Infinity;
+  return (renderer, scene, camera, quality) => {
+    const pos = camera.position;
+    uniforms.reflectScene.value = false;
+    if (quality < 2 || !camera.isPerspectiveCamera || pos.y > 85 || pos.y < .1 || renderer.getRenderTarget()) return;
+    if (pos.z < 0 && pos.x < 14800) return;
+    const time = uniforms.elapsed.value;
+    if (target && time-last < (quality===3 ? .06 : .125) &&
+        Math.hypot(pos.x-eye.position.x,pos.z-eye.position.z)<7) {
+      uniforms.reflectScene.value = true;
+      return;
+    }
+    target ??= new THREE.WebGLRenderTarget(448,256);
+    eye.copy(camera);
+    eye.position.y *= -1;
+    camera.getWorldDirection(direction);
+    direction.y *= -1;
+    eye.up.set(0,-1,0).applyQuaternion(camera.quaternion);
+    eye.up.y *= -1;
+    eye.lookAt(direction.add(eye.position));
+    eye.updateMatrixWorld();
+    plane.normal.set(0,1,0);
+    plane.constant = -.02;
+    plane.applyMatrix4(eye.matrixWorldInverse);
+    clip.set(plane.normal.x,plane.normal.y,plane.normal.z,plane.constant);
+    const m = eye.projectionMatrix.elements;
+    corner.set((Math.sign(clip.x)+m[8])/m[0],(Math.sign(clip.y)+m[9])/m[5],-1,(1+m[10])/m[14]);
+    if (clip.dot(corner) < .001) return;
+    clip.multiplyScalar(2/clip.dot(corner));
+    m[2]=clip.x; m[6]=clip.y; m[10]=clip.z+1; m[14]=clip.w;
+    eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
+    uniforms.reflectionMatrix.value.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
+    const shadows = renderer.shadowMap.autoUpdate;
+    mesh.visible = false;
+    try {
+      renderer.shadowMap.autoUpdate = false;
+      renderer.setRenderTarget(target);
+      renderer.render(scene,eye);
+      uniforms.reflectionMap.value = target.texture;
+      uniforms.reflectScene.value = true;
+      last = time;
+    } finally {
+      renderer.setRenderTarget(null);
+      renderer.shadowMap.autoUpdate = shadows;
+      mesh.visible = true;
+    }
   };
 }

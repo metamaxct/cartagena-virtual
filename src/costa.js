@@ -206,6 +206,13 @@ function walkway(m, world, p, color) {
 }
 
 function cortina(m, world) {
+  // Lecho bajo la lámina transparente, con manchas de roca entre la arena.
+  const bed = (x,z) => [x, -.76 - Math.min(1.6,Math.abs(z-2040)*.021) + noise(x,z)*.14,z];
+  for(let x=790;x<910;x+=4) for(let z=2036;z<2144;z+=4) {
+    const patch = Math.sin(x*.17)+Math.cos(z*.13)+noise(x,z)*.45;
+    quad(m,bed(x,z),bed(x,z+4),bed(x+4,z+4),bed(x+4,z),
+      shade(patch>1.45?'#446860':'#9daf8c',.84+.16*noise(x,z)));
+  }
   walkway(m, world, CORTINA_WALK, '#bdb3a3');
   follow(m, CORTINA_WALK.slice(0,17), (f, len) => {
     const n=Math.ceil(len/2.5);
