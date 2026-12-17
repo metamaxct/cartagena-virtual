@@ -75,7 +75,8 @@ import { buildRailStation, railwayBuildings } from './rail-station.js';
 import { buildRailways, carveRailways } from './vias.js';
 import { prepareTorreciegaOverpass } from './torreciega.js';
 import { buildNavantia } from './navantia.js';
-import { buildContainerTerminal } from './contenedores.js';
+import { buildContainerTerminal, prepareTerminal } from './contenedores.js';
+import { buildMobiliario } from './mobiliario.js';
 import { buildHitos, hitosBuildings } from './hitos.js';
 import { buildBatel } from './batel.js';
 import { buildTrains } from './trenes.js';
@@ -203,7 +204,7 @@ async function start() {
     ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
     ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true], ['data/vias.json', true], ['data/costa-ampliada.json', true],
-    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true],
+    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true],
   ];
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
@@ -215,10 +216,12 @@ async function start() {
   }).catch((cause) => {
     throw new Error('No se pudo cargar el mapa de Cartagena. Recarga la página para volver a intentarlo.', { cause });
   });
-  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos] = await Promise.all([
+  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario] = await Promise.all([
     mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional }).finally(() => { downloaded++; downloadProgress(); })),
   ]);
   await paintStage(67, 'Preparando el terreno…');
+  // Pasos de peatones de OSM cartografiados como nodos, en todo el mapa (scripts/mobiliario.mjs).
+  if (marks && mobiliario?.crossings) marks.nodes = [...(marks.nodes ?? []), ...mobiliario.crossings];
   let edits = fileEdits;
   try {
     const path = new URL('./tools/map-editor.html', location.href).pathname;
@@ -244,6 +247,7 @@ async function start() {
   prepareCoast(map);
   prepareEspalmador(map);
   prepareBocana(map);
+  prepareTerminal(map);
   carveRailways(map, vias);
   if (parquesCampos) map.areas.push(...parquesCampos.areas);
   prepareCampos(map, parquesCampos);
@@ -394,10 +398,12 @@ async function start() {
       ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()].filter(({ x, z }) => !navalManagesTrees(x, z)).concat(navalPalms()),
     manages: (x, z) => navalManagesTrees(x, z) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
+    lamps: mobiliario?.lamps ?? [],
   });
   scene.add(furniture, buildSports(world, sports));
   scene.add(buildMarkings(world, marks), buildHarbour(world), buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
-  const streetObjects = buildStreetObjects(world, streets, urbanObjects ?? []);
+  const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])]);
+  scene.add(buildMobiliario(world, mobiliario));
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);

@@ -3,6 +3,7 @@
 // el jugador no choca con ellos. La lógica no necesita navegador.
 import * as THREE from '../vendor/three.module.js';
 import { pointInRing, SEA_LIMIT } from './world.js';
+import { urbanIndex } from './urbano.js';
 import { buildGraph, lanePoint, pickNear, mergeParts, instances, HIDDEN } from './traffic.js';
 
 // Cuánto se levanta del terreno lo que pinta city.js en cada senda.
@@ -64,24 +65,7 @@ function markOverAsphalt(graph, roads) {
 
 // options: random, max, near/far (anillo donde aparecen), drop (a qué distancia se reciclan),
 // spawn: false para colocarlos a mano (pruebas).
-// Dónde hay gente: calles con casas a los lados. Con los barrios, las rutas y la costa el mapa tiene carreteras de monte,
-// pistas y viales de puerto y de astillero, sin aceras ni nadie andando.
-const URBAN = { cell: 30, reach: 1, min: 4 };
-function urbanIndex(buildings) {
-  const count = new Map();
-  for (const b of buildings) {
-    if (b.gone) continue;
-    const [x, z] = b.p[0];
-    const key = `${Math.floor(x / URBAN.cell)},${Math.floor(z / URBAN.cell)}`;
-    count.set(key, (count.get(key) ?? 0) + 1);
-  }
-  return (x, z) => {
-    const cx = Math.floor(x / URBAN.cell), cz = Math.floor(z / URBAN.cell);
-    let n = 0;
-    for (let i = cx - URBAN.reach; i <= cx + URBAN.reach; i++) for (let j = cz - URBAN.reach; j <= cz + URBAN.reach; j++) n += count.get(`${i},${j}`) ?? 0;
-    return n >= URBAN.min;
-  };
-}
+// Dónde hay gente: calles con casas a los lados (urbano.js).
 // Por donde OSM no deja pasar a pie (recintos militares, astillero, viales privados del puerto) no anda nadie.
 const closedToWalkers = (road) => ['private', 'no'].includes(road.footAccess)
   || (['private', 'no'].includes(road.access) && !['yes', 'designated', 'permissive'].includes(road.footAccess));

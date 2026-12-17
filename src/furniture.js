@@ -5,6 +5,7 @@ import { inSanFrancisco } from './san-francisco-plan.js';
 import { isTrafficStreet } from './street-plan.js';
 import { byTile } from './tiles.js';
 import { isMovedTree } from './map-edits.js';
+import { urbanIndex } from './urbano.js';
 
 // Secuencia pseudoaleatoria fija: la ciudad es igual en cada carga.
 function sequence(seed) {
@@ -109,12 +110,34 @@ export function streetPalms(world) {
   return alongRoads(world, (r) => front.test(r.n ?? ''), 13, 2.2, 1.2).map((p, i) => ({ ...p, scale: 0.9 + (i % 5) * 0.06, palm: true }));
 }
 
-export function streetLamps(world, radius = 550) {
+// Calles con farolas fuera del centro: las de casas a los lados. Ni autovías ni carreteras de monte.
+const LIT = /^(primary|secondary|tertiary|residential|living_street|unclassified)(_link)?$/;
+
+export function streetLamps(world, radius = 550, { urban = null, mapped = [] } = {}) {
   const inCenter = (r) => r.n === 'Calle Capitanes Ripoll' || r.p.some(([x, z]) => Math.hypot(x, z) < radius);
-  return alongRoads(world, inCenter, 22, 0.7, 0.4);
+  const centre = alongRoads(world, inCenter, 22, 0.7, 0.4);
+  if (!urban) return centre;
+  // En los barrios, cada 28 m y solo en los tramos con casas cerca.
+  const housed = (r) => r.p.filter(([x, z]) => urban(x, z)).length * 2 >= r.p.length;
+  const outer = alongRoads(world, (r) => !inCenter(r) && LIT.test(r.k ?? '') && housed(r), 28, 0.7, 0.4)
+    .filter(({ x, z }) => urban(x, z) && Math.hypot(x, z) >= radius);
+  // Las cartografiadas en OSM que no repiten una de las anteriores, mirando a la calle más cercana.
+  const all = [...centre, ...outer];
+  const grid = byTile(() => [], 20);
+  for (const l of all) grid.at(l.x, l.z).push(l);
+  const taken = (x, z) => [-20, 0, 20].some((dx) => [-20, 0, 20].some((dz) => grid.at(x + dx, z + dz).some((l) => Math.hypot(l.x - x, l.z - z) < 12)));
+  for (const [x, z] of mapped) {
+    if (Math.hypot(x, z) < radius || taken(x, z) || !isFree(world, x, z) || !clearOfRoads(world, x, z, 0.4)) continue;
+    const road = world.nearestRoad(x, z, 1);
+    if (!road || road.d > 15) continue;
+    const lamp = { x, z, angle: Math.atan2(road.x - x, road.z - z) };
+    all.push(lamp);
+    grid.at(x, z).push(lamp);
+  }
+  return all;
 }
 
-export function placeFurniture(world, { trees: surveyed = [], manages = () => false, halfLane = (road) => road.w / 2 } = {}) {
+export function placeFurniture(world, { trees: surveyed = [], manages = () => false, halfLane = (road) => road.w / 2, lamps: mappedLamps = null } = {}) {
   const mapped = mappedTrees(world).filter(({ x, z }) => !manages(x, z));
   // Los alcorques pueden estar sobre un paseo peatonal cartografiado, pero no en una calzada.
   // Un traslado manual tiene prioridad sobre la vegetación automática de la zona.
@@ -135,7 +158,8 @@ export function placeFurniture(world, { trees: surveyed = [], manages = () => fa
   const onStatue = ({ x, z }) => (world.statueSpots ?? []).some((s) => Math.hypot(s.x - x, s.z - z) < 2.5);
   const outside = (item) => !inTheatre(world, item.x, item.z) && !inCut(item) && !onStatue(item);
   const trees = [...mapped, ...added].filter((item) => outside(item) && !inSanFrancisco(item.x, item.z));
-  const lamps = streetLamps(world).filter(outside);
+  // Sin la lista de OSM (pruebas antiguas) quedan solo las del centro.
+  const lamps = (mappedLamps ? streetLamps(world, 550, { urban: urbanIndex(world.data.buildings), mapped: mappedLamps }) : streetLamps(world)).filter(outside);
   for (const t of trees) world.addObstacle(t.x, t.z, 0.45);
   for (const l of lamps) world.addObstacle(l.x, l.z, 0.25);
   return { trees, lamps };
