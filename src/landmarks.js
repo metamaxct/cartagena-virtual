@@ -63,8 +63,6 @@ function silhouette(half, W, H, y0) {
   return [[0, y0 - 0.6], ...left, ...right, [W, y0 - 0.6]];
 }
 
-const BELL = [[0.95, 0], [0.97, 0.6], [0.93, 1.5], [0.83, 2.5], [0.66, 3.4], [0.45, 4.1], [0.22, 4.6], [0, 4.75]];
-
 // Palacio Consistorial (1900-1907): planta triangular, zócalo de granito gris, plantas nobles de
 // mármol claro, huecos en arco abajo, balcones, cornisa con balaustrada y cúpulas de zinc en las
 // esquinas. Pórtico con columnas en la punta que mira al puerto.
@@ -174,51 +172,126 @@ function palace(c, b) {
 
   cap(m.tile, ring, top - 0.05, TILE);
 
-  // Frontones: sobre el cuerpo central de la plaza y sobre el pórtico (el del pórtico lleva la fecha MCMVII).
+  // Vista de satélite y fotos (Wikimedia Commons, solo miradas): la cuña apunta al norte, la fachada
+  // principal es el cuerpo central saliente que da a la plaza del Ayuntamiento (pórtico de columnas, balcón,
+  // frontón con la fecha MCMVII y la cúpula grande detrás), la punta redondeada del sur es la torre del reloj
+  // (cúpula alta y apuntada con linterna de dos cuerpos y aguja) y las otras dos esquinas llevan cúpulas de
+  // base cuadrada con buhardillas y crestería de hierro. Medidas de las cúpulas, aproximadas.
+  const ZINC = '#7f888e';
   const pediment = (f, s, t, w) => {
     box(m.ashlar, f, s - w / 2 - 0.3, s + w / 2 + 0.3, top, top + 1.1, t - 0.5, t + 0.3, MARBLE_LIGHT);
     slab(m.ashlar, f, [[s - w / 2, top + 1.1], [s + w / 2, top + 1.1], [s, top + 1.1 + w * 0.36]], t - 0.4, t + 0.25, MARBLE_LIGHT);
-    box(m.ashlar, f, s - 0.6, s + 0.6, top + 1.3, top + 2.3, t + 0.25, t + 0.45, MARBLE);
+    // Cartela de la fecha (MCMVII) con escudo encima.
+    box(m.ashlar, f, s - 1.1, s + 1.1, top + 1.25, top + 1.85, t + 0.25, t + 0.4, MARBLE);
+    box(m.plain, f, s - 0.85, s + 0.85, top + 1.4, top + 1.7, t + 0.4, t + 0.43, '#5b5f61');
+    disc(m.ashlar, f, s, top + 2.45, 0.55, t + 0.32, MARBLE, 14);
   };
   const plaza = front(ring, [-64.4, 114.7]);
-  pediment(plaza.f, plaza.len / 2, 0, 8);
-  const tipA = portico[0].a;
-  const tipB = portico.at(-1).b;
-  const chord = len2(tipA, tipB);
-  const along = [(tipB[0] - tipA[0]) / chord, (tipB[1] - tipA[1]) / chord];
-  let normal = [along[1], -along[0]];
-  if ((tip[0] - centre[0]) * normal[0] + (tip[1] - centre[1]) * normal[1] < 0) normal = [-along[1], along[0]];
-  const bulge = Math.max(...pts.map((p) => (p[0] - tipA[0]) * normal[0] + (p[1] - tipA[1]) * normal[1]));
-  pediment(frame(tipA, along, normal), chord / 2, bulge - 0.3, 6);
-
-  // Cúpulas de zinc sobre las esquinas, con buhardillas; la del pórtico, con linterna y aguja.
-  const dome = (hint, r, lantern) => {
-    const d = len2(hint, centre);
-    const cx = hint[0] + ((centre[0] - hint[0]) / d) * r * 2;
-    const cz = hint[1] + ((centre[1] - hint[1]) / d) * r * 2;
-    lathe(m.ashlar, cx, cz, [[r * 0.92, top - 0.2], [r * 0.92, top + 1.6], [r * 1.02, top + 1.7], [r * 1.02, top + 2], [r * 0.95, top + 2]], 32, MARBLE_LIGHT);
-    const k = (r * 1.2) / 4.75;
-    lathe(m.zinc, cx, cz, BELL.map(([rr, yy]) => [rr * r, top + 2 + yy * k]), 32, '#858d93', { ribs: 8 });
-    for (let q = 0; q < 4; q++) {
-      const a = Math.atan2(centre[0] - cx, centre[1] - cz) + Math.PI + (q * Math.PI) / 2;
-      const dir = [Math.sin(a), Math.cos(a)];
-      const f = frame([cx + dir[0] * r * 0.82, cz + dir[1] * r * 0.82], [dir[1], -dir[0]], dir);
-      box(m.ashlar, f, -0.55, 0.55, top + 2.3, top + 3.9, -0.8, 0.35, MARBLE_LIGHT);
-      slab(m.ashlar, f, [[-0.7, top + 3.9], [0.7, top + 3.9], [0, top + 4.5]], -0.8, 0.4, MARBLE_LIGHT);
-      opening(m.plain, f, -0.35, 0.35, top + 2.5, top + 3.7, 0.37, GLASS, true);
+  const P = plaza.f, PL = plaza.len, pm = PL / 2;
+  pediment(P, pm, 0, 9);
+  // Pórtico de la entrada: la calle pasa pegada a la fachada, así que abajo las cuatro columnas van adosadas
+  // (sobresalen menos de 0,2 m) y el balcón principal vuela por encima, sobre ménsulas.
+  const porchT = 1.3;
+  for (const ds of [-4.6, -1.6, 1.6, 4.6]) {
+    const [x, , z] = P.at(pm + ds, 0, -0.3);
+    lathe(m.ashlar, x, z, [[0.48, base], [0.48, floorY + 0.4], [0.4, floorY + 0.55], [0.36, beam - 0.55], [0.5, beam - 0.3], [0.58, beam]], 12, MARBLE_LIGHT);
+    box(m.ashlar, P, pm + ds - 0.25, pm + ds + 0.25, beam - 0.9, beam, 0, porchT, MARBLE_LIGHT);
+  }
+  box(m.ashlar, P, pm - 5.6, pm + 5.6, beam, plinth + 0.2, 0, porchT, MARBLE_LIGHT);
+  for (let q = pm - 5.4; q <= pm + 5.41; q += 0.4) box(m.ashlar, P, q - 0.07, q + 0.07, plinth + 0.2, plinth + 1.1, porchT - 0.3, porchT - 0.1, MARBLE_LIGHT);
+  box(m.ashlar, P, pm - 5.6, pm + 5.6, plinth + 1.1, plinth + 1.25, porchT - 0.4, porchT, MARBLE_LIGHT);
+  // Tres puertas de madera bajo el pórtico.
+  for (const ds of [-3.1, 0, 3.1]) box(m.plain, P, pm + ds - 0.85, pm + ds + 0.85, floorY, floorY + 3.1, 0.12, 0.16, '#4b3426');
+  // Columnas adosadas en las plantas nobles del cuerpo central, con capitel.
+  for (const ds of [-4.6, -1.6, 1.6, 4.6]) {
+    const [x, , z] = P.at(pm + ds, 0, 0.25);
+    lathe(m.ashlar, x, z, [[0.36, plinth + 0.3], [0.33, plinth + 0.6], [0.3, top - 1.2], [0.45, top - 0.9], [0.5, top - 0.6]], 10, MARBLE_LIGHT);
+  }
+  // Cúpula grande detrás del frontón: tambor con óculos, casquete de zinc nervado, crestería y remate.
+  {
+    const [cx, cz] = [plaza.mid[0] - plaza.out[0] * 6.5, plaza.mid[1] - plaza.out[1] * 6.5];
+    const r = 4.6;
+    lathe(m.ashlar, cx, cz, [[r, top - 0.2], [r, top + 2.2], [r + 0.3, top + 2.35], [r + 0.3, top + 2.7], [r, top + 2.7]], 32, MARBLE_LIGHT);
+    for (let q = 0; q < 8; q++) {
+      const a = (q / 8) * Math.PI * 2;
+      const f = frame([cx + Math.sin(a) * r, cz + Math.cos(a) * r], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
+      disc(m.ashlar, f, 0, top + 1.1, 0.62, 0.04, MARBLE, 12);
+      disc(m.plain, f, 0, top + 1.1, 0.42, 0.07, GLASS, 12);
     }
-    const peak = top + 2 + 4.75 * k;
-    if (lantern) {
-      lathe(m.ashlar, cx, cz, [[0.9, peak - 0.6], [0.9, peak + 1.8], [1.15, peak + 1.9], [1.15, peak + 2.1], [0, peak + 2.1]], 10, MARBLE_LIGHT);
-      lathe(m.zinc, cx, cz, [[1, peak + 2.1], [0.7, peak + 2.6], [0.3, peak + 2.9], [0.25, peak + 3.6], [0.05, peak + 5.6], [0, peak + 5.7]], 10, '#6f777c');
-    } else {
-      lathe(m.plain, cx, cz, [[r * 0.3, peak - 0.4], [r * 0.3, peak + 0.5], [0, peak + 0.5]], 12, IRON);
-      lathe(m.plain, cx, cz, [[0.15, peak + 0.5], [0.04, peak + 1.7], [0, peak + 1.8]], 6, IRON);
+    lathe(m.zinc, cx, cz, [[r - 0.1, top + 2.7], [r - 0.15, top + 3.7], [r * 0.86, top + 4.9], [r * 0.64, top + 5.9], [r * 0.38, top + 6.6], [r * 0.18, top + 6.9]], 32, ZINC, { ribs: 8 });
+    lathe(m.plain, cx, cz, [[r * 0.18, top + 6.9], [r * 0.18, top + 7.5], [0.12, top + 7.6], [0.05, top + 9.2], [0, top + 9.3]], 12, IRON);
+  }
+
+  // Torre del reloj en la punta: tambor con reloj, cúpula apuntada, linterna de dos cuerpos y aguja.
+  {
+    const d = len2(tip, centre);
+    const r = 3.9;
+    const cx = tip[0] + ((centre[0] - tip[0]) / d) * (r + 0.6), cz = tip[1] + ((centre[1] - tip[1]) / d) * (r + 0.6);
+    const out = [(tip[0] - centre[0]) / d, (tip[1] - centre[1]) / d];
+    const T = top + 3.4;
+    lathe(m.ashlar, cx, cz, [[r, top - 0.2], [r, T], [r + 0.35, T + 0.15], [r + 0.35, T + 0.5], [r - 0.1, T + 0.5]], 32, MARBLE_LIGHT);
+    // Esfera del reloj hacia el puerto, en un recercado.
+    const fc = frame([cx + out[0] * r, cz + out[1] * r], [out[1], -out[0]], out);
+    box(m.ashlar, fc, -1.35, 1.35, top + 0.2, T - 0.2, 0, 0.25, MARBLE);
+    disc(m.plain, fc, 0, top + 1.7, 1.05, 0.28, '#f6f3ea', 20);
+    box(m.plain, fc, -0.04, 0.04, top + 1.7, top + 2.45, 0.3, 0.32, IRON);
+    box(m.plain, fc, -0.04, 0.5, top + 1.66, top + 1.74, 0.3, 0.32, IRON);
+    lathe(m.zinc, cx, cz, [[r - 0.15, T + 0.5], [r - 0.2, T + 2.2], [r * 0.87, T + 3.9], [r * 0.68, T + 5.2], [r * 0.44, T + 6.3], [0.95, T + 6.9]], 32, ZINC, { ribs: 8 });
+    for (let q = 0; q < 4; q++) {
+      const a = Math.atan2(out[0], out[1]) + (q * Math.PI) / 2;
+      const dir = [Math.sin(a), Math.cos(a)];
+      const f = frame([cx + dir[0] * (r - 0.6), cz + dir[1] * (r - 0.6)], [dir[1], -dir[0]], dir);
+      box(m.ashlar, f, -0.5, 0.5, T + 0.7, T + 2.1, -0.6, 0.3, MARBLE_LIGHT);
+      disc(m.ashlar, f, 0, T + 2.3, 0.55, 0.05, MARBLE_LIGHT, 10);
+      opening(m.plain, f, -0.3, 0.3, T + 0.85, T + 1.9, 0.32, GLASS, true);
+    }
+    const L0 = T + 6.9;
+    lathe(m.plain, cx, cz, [[0.85, L0], [0.85, L0 + 1.6]], 8, GLASS);
+    for (let q = 0; q < 8; q++) {
+      const a = (q / 8) * Math.PI * 2;
+      const f = frame([cx + Math.sin(a) * 0.9, cz + Math.cos(a) * 0.9], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
+      box(m.ashlar, f, -0.1, 0.1, L0, L0 + 1.6, -0.05, 0.12, MARBLE_LIGHT);
+    }
+    lathe(m.ashlar, cx, cz, [[1.15, L0 + 1.6], [1.15, L0 + 1.85], [0.9, L0 + 1.85]], 8, MARBLE_LIGHT);
+    lathe(m.zinc, cx, cz, [[0.9, L0 + 1.85], [0.7, L0 + 2.3], [0.5, L0 + 2.5]], 8, ZINC);
+    lathe(m.ashlar, cx, cz, [[0.5, L0 + 2.5], [0.5, L0 + 3.3], [0.62, L0 + 3.4], [0.35, L0 + 3.5]], 8, MARBLE_LIGHT);
+    lathe(m.zinc, cx, cz, [[0.35, L0 + 3.5], [0.12, L0 + 4.1], [0.04, L0 + 5.8], [0, L0 + 5.9]], 8, ZINC);
+    // Balcón corrido alrededor de la punta en la planta noble.
+    for (const e of portico) {
+      box(m.ashlar, e.f, 0, e.len, plinth - 0.05, plinth + 0.15, -0.1, 0.85, MARBLE_LIGHT);
+      for (let q = 0.15; q < e.len; q += 0.35) box(m.ashlar, e.f, q - 0.06, q + 0.06, plinth + 0.15, plinth + 0.95, 0.65, 0.78, MARBLE_LIGHT);
+      box(m.ashlar, e.f, 0, e.len, plinth + 0.95, plinth + 1.07, 0.6, 0.85, MARBLE_LIGHT);
+    }
+  }
+
+  // Esquinas norte y suroeste: cúpulas de base cuadrada (imperiales) con buhardillas y crestería de hierro.
+  const imperial = (hint, r) => {
+    const d = len2(hint, centre);
+    const cx = hint[0] + ((centre[0] - hint[0]) / d) * r * 1.6;
+    const cz = hint[1] + ((centre[1] - hint[1]) / d) * r * 1.6;
+    const a0 = Math.atan2(centre[0] - cx, centre[1] - cz) + Math.PI;
+    const turn = a0 + Math.PI / 4;
+    const R = r * Math.SQRT2; // radio de esquina de una planta cuadrada de semilado r
+    lathe(m.ashlar, cx, cz, [[R, top - 0.2], [R, top + 1.4], [R + 0.35, top + 1.55], [R + 0.35, top + 1.85], [R, top + 1.85]], 4, MARBLE_LIGHT, { turn });
+    lathe(m.zinc, cx, cz, [[R, top + 1.85], [R * 0.97, top + 2.6], [R * 0.82, top + 3.5], [R * 0.6, top + 4.2], [R * 0.4, top + 4.55]], 4, ZINC, { turn });
+    lathe(m.zinc, cx, cz, [[R * 0.4, top + 4.55], [R * 0.4, top + 4.75], [0, top + 4.8]], 4, ZINC, { turn });
+    // Crestería: barrotes de hierro alrededor del remate plano y pináculo.
+    for (let q = 0; q < 12; q++) {
+      const a = turn + (q / 12) * Math.PI * 2;
+      lathe(m.plain, cx + Math.sin(a) * R * 0.27, cz + Math.cos(a) * R * 0.27, [[0.04, top + 4.7], [0.04, top + 5.4], [0, top + 5.5]], 4, IRON);
+    }
+    lathe(m.plain, cx, cz, [[0.14, top + 4.8], [0.05, top + 6.4], [0, top + 6.5]], 6, IRON);
+    for (let q = 0; q < 4; q++) {
+      const a = a0 + (q * Math.PI) / 2;
+      const dir = [Math.sin(a), Math.cos(a)];
+      const f = frame([cx + dir[0] * (r * 0.95), cz + dir[1] * (r * 0.95)], [dir[1], -dir[0]], dir);
+      box(m.ashlar, f, -0.6, 0.6, top + 2.1, top + 3.5, -0.9, 0.3, MARBLE_LIGHT);
+      slab(m.ashlar, f, [[-0.75, top + 3.5], [0.75, top + 3.5], [0, top + 4.05]], -0.9, 0.35, MARBLE_LIGHT);
+      opening(m.plain, f, -0.38, 0.38, top + 2.3, top + 3.3, 0.32, GLASS, true);
     }
   };
-  dome([-84, 93.8], 5, false);
-  dome([-107.6, 132], 4.2, false);
-  dome(tip, 4, true);
+  imperial([-84, 93.8], 3.6);
+  imperial([-107.6, 132], 3.4);
 }
 
 // Real Basílica de la Caridad (1893): templo de planta central con fachada de orden gigante

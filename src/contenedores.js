@@ -137,8 +137,9 @@ function workingParts(world, s, colour) {
 function container(m, f, s, t, y, colour, lift = 2.6) {
   box(m, f, s - 1.2, s + 1.2, y, y + lift, t - 6.05, t + 6.05, colour);
   // Franja oscura arriba, que separa las alturas de la pila.
-  box(m, f, s - 1.21, s + 1.21, y + lift - 0.12, y + lift, t - 6.07, t + 6.07, '#3a3b3c');
-  box(m, f, s - 1.18, s + 1.18, y + 0.08, y + lift - 0.08, t + 6.05, t + 6.09, '#3d3f41');
+  // (Sobresale 3 cm por arriba y por los lados: a ras del techo del contenedor parpadeaba.)
+  box(m, f, s - 1.23, s + 1.23, y + lift - 0.12, y + lift + 0.03, t - 6.09, t + 6.09, '#3a3b3c');
+  box(m, f, s - 1.18, s + 1.18, y + 0.08, y + lift - 0.14, t + 6.06, t + 6.11, '#3d3f41');
 }
 
 // Cantil de hormigón hasta el agua: losa, paramento vertical, defensas y bolardos.

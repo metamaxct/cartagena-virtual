@@ -34,11 +34,13 @@ const at = (radius, angle, y) => {
   return [x, y, z];
 };
 
-// Teatro Romano (s. I a. C.): graderío de arenisca escalón a escalón (tres asientos por anillo), con
-// escaleras radiales (scalaria) y el pasillo (praecinctio) que separa la ima cavea de la media; orquesta
-// enlosada de mármol con la proedria al borde; frente del pulpitum con nichos alternos rectos y curvos, y
-// el frente escénico de dos órdenes de columnas de brecha rojiza con basas y capiteles de mármol blanco,
-// la exedra curva de la puerta central y los dos nichos rectos de las laterales.
+// Teatro Romano (s. I a. C.) tal como está hoy, tras la restauración de 2003-2008 (fotos de Wikimedia
+// Commons, solo miradas): la ima cavea rehecha en piedra clara con algún tramo gastado; la media y la summa,
+// roca desnuda con restos de gradas sueltas, tres escaleras restauradas y el pretil liso de coronación;
+// orquesta enlosada con la proedria; el escenario cubierto por un entarimado gris oscuro; el frente del
+// pulpitum con sus nichos; y del frente escénico solo el tramo oriental levantado con los dos órdenes de
+// columnas de fuste rojizo y capiteles blancos. El resto, basas, fustes rotos y muros bajos.
+// La catedral vieja en ruinas, arriba al oeste, la dibuja landmarks.js. Los tramos gastados son aproximados.
 const CAVEA = ['#cbb58f', '#c4ad86', '#d0bb96'];
 const SEAT_EDGE = '#b39b74';
 const AISLE = '#a9916c';
@@ -55,9 +57,16 @@ function theatre(world) {
   const half = Math.PI / 2;
   const angle = (k) => THEATRE.facing - half + (k / SEG) * Math.PI;
   const PRAECINCTIO = 6; // el anillo 6 es el pasillo entre la ima y la media cavea
-  // Escaleras radiales: 7 en la ima cavea y 8 (desfasadas) en la media.
-  const aislesLow = new Set([0, 12, 24, 36, 48, 60, 71].map((k) => Math.min(k, SEG - 1)));
-  const aislesHigh = new Set([0, 6, 18, 30, 42, 54, 66, 71]);
+  // Escaleras radiales restauradas: 5 en la ima cavea y 3 en la media.
+  const aislesLow = new Set([12, 24, 36, 48, 60]);
+  const aislesHigh = new Set([18, 36, 54]);
+  // Estado de cada tramo: la ima, restaurada salvo algunos huecos; la media, gastada salvo gradas sueltas
+  // al oeste (k bajos) y algún resto disperso.
+  const noiseAt = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const worn = (i, k) => (i < PRAECINCTIO
+    ? (k > 26 && k < 44 && i < 3 && noiseAt(i, k >> 2) > 0.55) || noiseAt(i, k) > 0.93
+    : !((i < 9 && k < 22) || noiseAt(i, k >> 1) > 0.86));
+  const ROCK = ['#c7a688', '#bd9c7e', '#cfb193', '#b8977a'];
   let below = floor;
   for (const [i, ring] of rings.entries()) {
     const aisles = i < PRAECINCTIO ? aislesLow : aislesHigh;
@@ -68,24 +77,36 @@ function theatre(world) {
       const a = angle(k);
       const b = angle(k + 1);
       const aisle = !walkway && aisles.has(k);
+      if (!walkway && !aisle && worn(i, k)) {
+        // Roca gastada: rampa irregular en cuatro tramos, con el escalonado apenas insinuado.
+        const jit = (q, kk) => (q === 0 || q === 4 ? 0 : (noiseAt(i * 7 + q, kk) - 0.5) * 0.35);
+        for (let q = 0; q < 4; q++) {
+          const ra = ring.r0 + ((ring.r1 - ring.r0) * q) / 4, rb = ring.r0 + ((ring.r1 - ring.r0) * (q + 1)) / 4;
+          const ya = below + ((ring.y - below) * q) / 4, yb = below + ((ring.y - below) * (q + 1)) / 4;
+          quad(m, at(ra, a, ya + jit(q, k)), at(ra, b, ya + jit(q, k + 1)), at(rb, b, yb + jit(q + 1, k + 1)), at(rb, a, yb + jit(q + 1, k)),
+            ROCK[Math.floor(noiseAt(i + q, k) * ROCK.length)]);
+        }
+        quad(m, at(ring.r0, a, floor - 2), at(ring.r0, b, floor - 2), at(ring.r0, b, below), at(ring.r0, a, below), OPUS);
+        continue;
+      }
       for (let j = 0; j < steps; j++) {
         const r0 = ring.r0 + j * depth;
         const r1 = r0 + depth;
         const y0 = j === 0 ? below : below + ((ring.y - below) * j) / steps;
         const y1 = below + ((ring.y - below) * (j + 1)) / steps;
         if (aisle) {
-          // Escalera: dos peldaños por asiento.
+          // Escalera: dos peldaños por asiento, de piedra nueva.
           for (let h = 0; h < 2; h++) {
             const ra = r0 + (depth * h) / 2;
             const rb = ra + depth / 2;
             const ya = y0 + ((y1 - y0) * h) / 2;
             const yb = y0 + ((y1 - y0) * (h + 1)) / 2;
-            quad(m, at(ra, a, ya), at(ra, b, ya), at(ra, b, yb), at(ra, a, yb), SEAT_EDGE);
-            quad(m, at(ra, a, yb), at(ra, b, yb), at(rb, b, yb), at(rb, a, yb), AISLE);
+            quad(m, at(ra, a, ya), at(ra, b, ya), at(ra, b, yb), at(ra, a, yb), '#c9b796');
+            quad(m, at(ra, a, yb), at(ra, b, yb), at(rb, b, yb), at(rb, a, yb), '#ddd0b4');
           }
           continue;
         }
-        const tone = walkway ? '#bfa983' : CAVEA[(i + j + (k >> 2)) % CAVEA.length];
+        const tone = walkway ? '#d6cab0' : CAVEA[(i + j + (k >> 2)) % CAVEA.length];
         // Frente del asiento, con el borde redondeado (dos caras) y el asiento.
         quad(m, at(r0, a, y0), at(r0, b, y0), at(r0, b, y1 - 0.08), at(r0, a, y1 - 0.08), SEAT_EDGE);
         quad(m, at(r0, a, y1 - 0.08), at(r0, b, y1 - 0.08), at(r0 + 0.08, b, y1), at(r0 + 0.08, a, y1), tone);
@@ -94,24 +115,14 @@ function theatre(world) {
       // Muro que baja hasta el suelo por delante del anillo, para que no quede hueco con el relieve.
       quad(m, at(ring.r0, a, floor - 2), at(ring.r0, b, floor - 2), at(ring.r0, b, below), at(ring.r0, a, below), OPUS);
     }
-    // Balteus: el pretil que separa el pasillo de la media cavea.
-    if (walkway) {
-      for (let k = 0; k < SEG; k++) {
-        const a = angle(k), b = angle(k + 1);
-        if (aislesHigh.has(k)) continue;
-        const r = ring.r1 - 0.05;
-        quad(m, at(r - 0.35, a, ring.y), at(r - 0.35, b, ring.y), at(r - 0.35, b, ring.y + 0.9), at(r - 0.35, a, ring.y + 0.9), MARBLE_G);
-        quad(m, at(r - 0.35, a, ring.y + 0.9), at(r - 0.35, b, ring.y + 0.9), at(r, b, ring.y + 0.9), at(r, a, ring.y + 0.9), MARBLE_W);
-      }
-    }
     below = ring.y;
   }
-  // Muro exterior de la media cavea, de opus caementicium.
+  // Pretil de coronación, liso y claro, que cierra el graderío por arriba.
   const rim = rings.at(-1);
   for (let k = 0; k < SEG; k++) {
     const a = angle(k), b = angle(k + 1);
-    quad(m, at(rim.r1, a, floor - 2), at(rim.r1, b, floor - 2), at(rim.r1, b, rim.y + 0.9), at(rim.r1, a, rim.y + 0.9), OPUS);
-    quad(m, at(rim.r1, a, rim.y + 0.9), at(rim.r1, b, rim.y + 0.9), at(rim.r1 + 0.6, b, rim.y + 0.9), at(rim.r1 + 0.6, a, rim.y + 0.9), '#bba584');
+    quad(m, at(rim.r1, a, floor - 2), at(rim.r1, b, floor - 2), at(rim.r1, b, rim.y + 2.2), at(rim.r1, a, rim.y + 2.2), '#d9cdb2');
+    quad(m, at(rim.r1, a, rim.y + 2.2), at(rim.r1, b, rim.y + 2.2), at(rim.r1 + 0.7, b, rim.y + 2.2), at(rim.r1 + 0.7, a, rim.y + 2.2), '#e4d9c2');
   }
   // Muros laterales (los analemmata) que cierran el graderío junto a los accesos.
   for (const side of [angle(0), angle(SEG)]) {
@@ -143,12 +154,17 @@ function theatre(world) {
     quad(m, P(s1, y0, d1), P(s0, y0, d1), P(s0, y1, d1), P(s1, y1, d1), col);
     quad(m, P(s0, y0, d1), P(s0, y0, d0), P(s0, y1, d0), P(s0, y1, d1), col);
     quad(m, P(s1, y0, d0), P(s1, y0, d1), P(s1, y1, d1), P(s1, y1, d0), col);
-    quad(m, P(s0, y1, d0), P(s1, y1, d0), P(s1, y1, d1), P(s0, y1, d1), top);
+    if (top) quad(m, P(s0, y1, d0), P(s1, y1, d0), P(s1, y1, d1), P(s0, y1, d1), top);
   };
   const STAGE = floor + 1.15;
   const W = 23;
   // Pulpitum: tablado de la escena, de d 0,6 a 8, y su frente con nichos alternos.
-  block(-W, W, floor - 1, STAGE, 0.6, 8.2, '#b9a27e', '#9c7f5c');
+  block(-W, W, floor - 1, STAGE, 0.6, 8.2, '#b9a27e', null);
+  // Entarimado moderno que cubre la escena: tablas gris oscuro en dirección al graderío (tiras alternas).
+  for (let q = 0, x0 = -W; x0 < W; q++, x0 += 0.45) {
+    const x1 = Math.min(W, x0 + 0.45);
+    quad(m, P(x0, STAGE, 0.6), P(x1, STAGE, 0.6), P(x1, STAGE, 8.2), P(x0, STAGE, 8.2), q % 3 === 0 ? '#4a4845' : q % 3 === 1 ? '#55524e' : '#504d49');
+  }
   for (let s = -W + 2.2, n = 0; s < W - 1.5; s += 3.6, n++) {
     if (n % 2) {
       // Nicho curvo.
@@ -172,21 +188,27 @@ function theatre(world) {
   const BACK = 12.5;
   const EX = 4.6; // radio de la exedra central
   const doors = [[-11, 2.4, 4.6], [11, 2.4, 4.6]];
-  // Muro del fondo a tramos, sin tapar la exedra.
-  for (const [s0, s1] of [[-W, -EX], [EX, W]]) {
-    block(s0, s1, STAGE, TOP2 + 1.2, BACK, BACK + 1.6, '#c6b38f');
+  // Hoy solo está levantado el tramo oriental (s > 0); el resto del frente queda en muros bajos de altura
+  // irregular, la exedra en ruina y, delante, basas y fustes rotos.
+  const EAST = EX + 1.6;
+  const ruin = (s) => STAGE + 1.4 + Math.abs(Math.sin(s * 1.7) * 1.6 + Math.sin(s * 0.53) * 1.1);
+  block(EAST, W, STAGE, TOP2 + 1.2, BACK, BACK + 1.6, '#c6b38f');
+  for (let x0 = -W; x0 < EAST - 0.01; x0 += 1.5) {
+    const x1 = Math.min(EAST, x0 + 1.5);
+    if (Math.abs((x0 + x1) / 2) < EX - 0.3) continue;
+    block(x0, x1, STAGE, ruin(x0), BACK, BACK + 1.6, '#bca783');
   }
-  for (const [s, w, h] of doors) block(s - w / 2, s + w / 2, STAGE, STAGE + h, BACK - 0.02, BACK + 0.4, '#2c2620');
-  // Exedra: medio cilindro de muro con la puerta regia en el centro.
+  for (const [sd, w, h] of doors.filter(([sd]) => sd > 0)) block(sd - w / 2, sd + w / 2, STAGE, STAGE + h, BACK - 0.02, BACK + 0.4, '#2c2620');
+  // Exedra en ruina: medio cilindro de muro bajo.
   const EXS = 12;
   for (let q = 0; q < EXS; q++) {
     const a0 = (q / EXS) * Math.PI, a1 = ((q + 1) / EXS) * Math.PI;
     const p0 = [-Math.cos(a0) * EX, BACK + Math.sin(a0) * EX * 0.7], p1 = [-Math.cos(a1) * EX, BACK + Math.sin(a1) * EX * 0.7];
-    const door = q === EXS / 2 - 1 || q === EXS / 2;
-    quad(m, P(p0[0], door ? STAGE + 5.4 : STAGE, p0[1]), P(p1[0], door ? STAGE + 5.4 : STAGE, p1[1]), P(p1[0], TOP2 + 1.2, p1[1]), P(p0[0], TOP2 + 1.2, p0[1]), '#c6b38f');
-    if (door) quad(m, P(p0[0], STAGE, p0[1] + 0.3), P(p1[0], STAGE, p1[1] + 0.3), P(p1[0], STAGE + 5.4, p1[1] + 0.3), P(p0[0], STAGE + 5.4, p0[1] + 0.3), '#2c2620');
+    const y = q === EXS / 2 - 1 || q === EXS / 2 ? STAGE + 0.4 : ruin(q * 3.1) - 0.6;
+    quad(m, P(p0[0], STAGE, p0[1]), P(p1[0], STAGE, p1[1]), P(p1[0], y, p1[1]), P(p0[0], y, p0[1]), '#bca783');
+    quad(m, P(p0[0], y, p0[1]), P(p1[0], y, p1[1]), P(p1[0], y, p1[1] + 1.2), P(p0[0], y, p0[1] + 1.2), '#c9b590');
   }
-  // Podios corridos de cada orden y entablamentos (arquitrave, friso y cornisa volada).
+  // Podios y entablamentos: el podio del primer orden corre entero (se conserva); lo demás, solo al este.
   const ORDER = [
     { y: STAGE, podium: 1.4, shaft: 6.4, d: 10.2, r: 0.38 },
     { y: TOP1, podium: 1.0, shaft: 4.9, d: 10.7, r: 0.3 },
@@ -195,29 +217,27 @@ function theatre(world) {
   for (const [o, order] of ORDER.entries()) {
     const base = order.y + order.podium;
     const head = base + order.shaft + 0.9;
-    block(-W, W, order.y, base, order.d - 1.1, BACK, MARBLE_G, MARBLE_W);
-    block(-W - 0.3, W + 0.3, base - 0.12, base, order.d - 1.25, BACK, MARBLE_W);
-    block(-W, W, head, head + 0.55, order.d - 0.6, BACK, MARBLE_W);
-    block(-W, W, head + 0.55, head + 1.05, order.d - 0.5, BACK, '#e2d9c8');
-    block(-W - 0.4, W + 0.4, head + 1.05, head + 1.3, order.d - 0.95, BACK, MARBLE_W);
-    const list = o === 0 ? [...columnsAt, ...[-1, 1].flatMap((side) => [side * (EX + 0.2)])] : columnsAt.filter((s) => Math.abs(s) < 19).concat([-(EX + 0.2), EX + 0.2]);
+    const from = o === 0 ? -W : EAST - 0.4;
+    block(from, W, order.y, base, order.d - 1.1, BACK, MARBLE_G, MARBLE_W);
+    block(from - 0.3, W + 0.3, base - 0.12, base, order.d - 1.25, BACK, MARBLE_W);
+    block(EAST - 0.4, W, head, head + 0.55, order.d - 0.6, BACK, MARBLE_W);
+    block(EAST - 0.4, W, head + 0.55, head + 1.05, order.d - 0.5, BACK, '#e2d9c8');
+    block(EAST - 0.8, W + 0.4, head + 1.05, head + 1.3, order.d - 0.95, BACK, MARBLE_W);
+    const list = o === 0 ? [...columnsAt, -(EX + 0.2), EX + 0.2] : columnsAt.filter((s) => s > EAST && s < 19);
     for (const s of list) {
       const [x, , z] = P(s, 0, order.d);
       const r = order.r;
-      // Basa ática, fuste de brecha y capitel corintio (cesta que se abre y ábaco).
       lathe(m, x, z, [[r * 1.45, base], [r * 1.45, base + 0.18], [r * 1.25, base + 0.25], [r * 1.3, base + 0.33], [r * 1.05, base + 0.4]], 12, MARBLE_W);
-      lathe(m, x, z, [[r * 1.05, base + 0.4], [r, base + 0.6], [r * 0.86, base + 0.4 + order.shaft], [r * 0.95, base + 0.5 + order.shaft]], 12, BRECCIA);
-      lathe(m, x, z, [[r * 0.95, base + 0.5 + order.shaft], [r * 1.15, base + 0.75 + order.shaft], [r * 1.45, head - 0.12], [r * 1.6, head - 0.12], [r * 1.6, head], [0, head]], 12, MARBLE_W);
+      if (s > EAST) {
+        // Columna completa: fuste rojizo y capitel corintio de mármol blanco.
+        lathe(m, x, z, [[r * 1.05, base + 0.4], [r, base + 0.6], [r * 0.86, base + 0.4 + order.shaft], [r * 0.95, base + 0.5 + order.shaft]], 12, BRECCIA);
+        lathe(m, x, z, [[r * 0.95, base + 0.5 + order.shaft], [r * 1.15, base + 0.75 + order.shaft], [r * 1.45, head - 0.12], [r * 1.6, head - 0.12], [r * 1.6, head], [0, head]], 12, MARBLE_W);
+      } else {
+        // Fuste roto, de altura desigual (algunas basas, solas).
+        const stub = Math.abs(Math.sin(s * 2.3)) * 4.2;
+        if (stub > 0.5) lathe(m, x, z, [[r * 1.05, base + 0.4], [r, base + 0.6], [r * 0.96, base + 0.4 + stub], [0, base + 0.45 + stub]], 12, BRECCIA);
+      }
     }
-  }
-  // La exedra lleva su propio entablamento curvo sobre el primer orden.
-  for (let q = 0; q < EXS; q++) {
-    const a0 = (q / EXS) * Math.PI, a1 = ((q + 1) / EXS) * Math.PI;
-    const y = STAGE + 1.4 + 6.4 + 0.9;
-    const p = (a, rr) => [-Math.cos(a) * rr, BACK + Math.sin(a) * rr * 0.7];
-    const [s0, d0] = p(a0, EX - 0.6), [s1, d1] = p(a1, EX - 0.6), [t0, e0] = p(a0, EX), [t1, e1] = p(a1, EX);
-    quad(m, P(s0, y, d0), P(s1, y, d1), P(s1, y + 1.3, d1), P(s0, y + 1.3, d0), MARBLE_W);
-    quad(m, P(s0, y + 1.3, d0), P(s1, y + 1.3, d1), P(t1, y + 1.3, e1), P(t0, y + 1.3, e0), MARBLE_W);
   }
 
   const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, map: maps.ashlar ?? null, side: THREE.DoubleSide }));

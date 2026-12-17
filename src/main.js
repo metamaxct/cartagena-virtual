@@ -1010,6 +1010,7 @@ async function start() {
     drawMinimap();
     visual.updateShadows(visualDt, explorer.photo);
     performancePanel.beforeDraw();
+    fitNearPlane();
     renderer.render(scene, camera);
     modelStreaming.update(camera);
     performancePanel.end();
@@ -1029,6 +1030,14 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Para pruebas desde la consola.
+  // Plano cercano según la altura de la cámara: a pie o al volante 0,5 m; en vuelo (dron, Tesla, modo foto)
+  // sube hasta 3 m. Con el plano cercano fijo en 0,5 la precisión de profundidad a cientos de metros era de
+  // decímetros y las caras próximas (contenedores, fachadas) parpadeaban vistas desde el aire.
+  function fitNearPlane() {
+    const { x, y, z } = camera.position;
+    const near = Math.min(3, Math.max(0.5, (y - world.heightAt(x, z)) * 0.02));
+    if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
+  }
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
   Object.assign(window.__debug,{streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }

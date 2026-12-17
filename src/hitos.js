@@ -1,7 +1,7 @@
 // Tres hitos con forma propia en lugar de la caja genérica:
 // - La Linterna del Parque Torres (cerro de la Concepción): torre troncocónica de mampostería de 10 m,
-//   4,32 m de diámetro abajo y 2,98 m arriba, rematada por una linterna (ficha de Turismo Región de Murcia).
-//   El remate y los huecos son aproximados.
+//   4,32 m de diámetro abajo y 2,98 m arriba (ficha de Turismo Región de Murcia). La linterna que le dio
+//   nombre ya no está: hoy acaba en plano. Los huecos son aproximados.
 // - Ermita del Monte Calvario: cuerpo central encalado con hastial, puerta de arco de madera y ventanuco,
 //   y dos alas bajas de cubierta plana, con escalinata delante (vista en Google Maps, solo mirada).
 // - Palacio de Deportes, la «gota de mercurio»: una única concha de chapa gris clara que se curva hasta el
@@ -30,30 +30,43 @@ const lowest = (world, ring) => Math.min(...ring.map(([x, z]) => world.heightAt(
 function linterna(m, world) {
   const [cx, cz] = LINTERNA;
   const g = world.heightAt(cx, cz) - 0.4;
-  // Fuste de mampostería en hiladas de tonos varios.
-  const rows = 14;
+  // Hoy es solo el fuste: tronco de cono de mampostería de cantos redondeados, sin linterna arriba
+  // (fotos de Wikimedia Commons, solo miradas). Hiladas irregulares en tonos ocres y grises.
+  // Mosaico de cantos: hiladas de piedras de tono y relieve variables, a tresbolillo.
+  const rows = 30, SEG = 28;
+  const r = (y) => 2.16 - ((2.16 - 1.49) * (y - g)) / 10.4;
+  const TONES = ['#b8a684', '#a99878', '#c2b08e', '#9e917a', '#b5a58a', '#c8b796', '#8f8472'];
   for (let i = 0; i < rows; i++) {
     const y0 = g + (10.4 * i) / rows, y1 = g + (10.4 * (i + 1)) / rows;
-    const r = (y) => 2.16 - ((2.16 - 1.49) * (y - g)) / 10.4;
-    const tone = ['#b8a684', '#a99878', '#c2b08e', '#b0a07f'][Math.floor(noise(i, 3) * 4)];
-    lathe(m, cx, cz, [[r(y0), y0], [r(y1), y1]], 18, tone);
+    const shift = (i % 2) * 0.5;
+    for (let k = 0; k < SEG; k++) {
+      const a0 = ((k + shift) / SEG) * Math.PI * 2, a1 = ((k + 1 + shift) / SEG) * Math.PI * 2;
+      const bulge = 0.012 + noise(i * 31 + k, 2) * 0.018;
+      const P = (a, y, dr = 0) => [cx + Math.sin(a) * (r(y) + dr), y, cz + Math.cos(a) * (r(y) + dr)];
+      const am = (a0 + a1) / 2, ym = (y0 + y1) / 2;
+      const tone = TONES[Math.floor(noise(i * 17 + k * 3, 9) * TONES.length)];
+      // Cada canto, abombado: cuatro triángulos hacia su centro saliente.
+      const c = P(am, ym, bulge);
+      const A = P(a0, y0), B = P(a1, y0), C = P(a1, y1), D = P(a0, y1);
+      m.tri(A, B, c, tone); m.tri(B, C, c, tone); m.tri(C, D, c, tone); m.tri(D, A, c, tone);
+    }
   }
-  // Cornisa, linterna acristalada de ocho lados y cupulín oscuro.
+  // Coronación: borde irregular de piedras sueltas y la azotea plana, con un pretil bajo.
   const top = g + 10.4;
-  lathe(m, cx, cz, [[1.49, top], [1.75, top + 0.2], [1.75, top + 0.45], [0, top + 0.46]], 18, '#cdbd9a');
-  lathe(m, cx, cz, [[0.95, top + 0.45], [0.95, top + 2.1]], 8, '#3b5560');
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    const f = frame([cx + Math.sin(a) * 0.95, cz + Math.cos(a) * 0.95], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
-    box(m, f, -0.06, 0.06, top + 0.45, top + 2.1, -0.02, 0.08, '#2b2f31');
+  for (let k = 0; k < 18; k++) {
+    const a = (k / 18) * Math.PI * 2;
+    const h = 0.15 + noise(k, 5) * 0.35;
+    const f = frame([cx + Math.sin(a) * 1.3, cz + Math.cos(a) * 1.3], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
+    box(m, f, -0.28, 0.28, top - 0.05, top + h, -0.05, 0.22, k % 2 ? '#a99878' : '#bdae8c');
   }
-  lathe(m, cx, cz, [[1.15, top + 2.1], [1.15, top + 2.25], [0.7, top + 2.8], [0.12, top + 3.1], [0, top + 3.6]], 8, '#2f3a3d');
-  // Puerta de arco al pie y dos saeteras.
+  lathe(m, cx, cz, [[1.3, top + 0.02], [0, top + 0.02]], 20, '#8d8170');
+  // Puerta adintelada al pie (cerrada, oscura) y dos saeteras.
   const door = frame([cx, cz + 2.12], [1, 0], [0, 1]);
-  box(m, door, -0.5, 0.5, g + 0.4, g + 2.3, 0, 0.08, '#4a3a2c');
+  box(m, door, -0.45, 0.45, g + 0.4, g + 2.2, 0, 0.08, '#2c2723');
+  box(m, door, -0.6, 0.6, g + 2.2, g + 2.45, -0.02, 0.1, '#c9b898');
   for (const [a, y] of [[2.2, 5], [4.1, 7.6]]) {
-    const r = 2.16 - (0.67 * (y - 0.4)) / 10.4;
-    const f = frame([cx + Math.sin(a) * r, cz + Math.cos(a) * r], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
+    const rr = r(g + y);
+    const f = frame([cx + Math.sin(a) * rr, cz + Math.cos(a) * rr], [Math.cos(a), -Math.sin(a)], [Math.sin(a), Math.cos(a)]);
     box(m, f, -0.1, 0.1, g + y, g + y + 0.9, -0.02, 0.06, '#2a2622');
   }
   world.addObstacle(cx, cz, 2.3);

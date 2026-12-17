@@ -33,3 +33,9 @@ test('naves de Navantia: cubiertas de bóveda o a dos aguas en vez de azoteas co
   for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
   assert.ok(top > 20 && top < 40, `${top}`);
 });
+
+test('la galería del muelle la dibuja un solo módulo (dos copias en el mismo sitio parpadean)', async () => {
+  const { BAHIA_EDIFICIOS } = await import('../src/bahia-edificios.js');
+  const { GALERIA_IDS } = await import('../src/muelle-alfonso.js');
+  for (const id of GALERIA_IDS) assert.ok(!(id in BAHIA_EDIFICIOS), id);
+});

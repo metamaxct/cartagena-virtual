@@ -55,7 +55,7 @@ const SKY = '#3a4248';
 const STEEL = '#9aa0a5';
 const SAIL = '#f4f4f0';
 
-function galeria(m, world, b) {
+function galeria(m, world, b, others) {
   const ring = b.p;
   const base = Math.min(...ring.map(([x, z]) => world.heightAt(x, z))) - 0.3;
   const floor = Math.max(...ring.map(([x, z]) => world.heightAt(x, z))) + 0.1;
@@ -63,8 +63,15 @@ function galeria(m, world, b) {
   const shop = floor + 3.4;
   const top = tall ? floor + 6.4 : shop + 0.4;
   walls(m, ring, base, top, CREAM);
+  // Las tres piezas de OSM comparten lados: en esos lados no hay fachada (sus escaparates quedarían en el mismo
+  // plano que el muro de la vecina y parpadearían). La pieza alta conserva solo sus ventanas por encima.
+  const shared = (f, len) => others.some((o) => pointInRing(...((([x, , z]) => [x, z])(f.at(len / 2, 0, 0.5))), o.p));
   for (const { len, f } of faces(ring)) {
     if (len < 2) continue;
+    if (shared(f, len)) {
+      if (tall) for (let s = 1; s + 1.6 < len; s += 2.6) box(m, f, s, s + 1.6, shop + 0.9, top - 0.7, 0.02, 0.07, GLASS);
+      continue;
+    }
     // Escaparates: vidrio oscuro con montantes blancos cada 2,4 m, zócalo y la banda de los rótulos.
     box(m, f, 0, len, base, floor + 0.25, 0, 0.08, '#9b978d');
     box(m, f, 0.2, len - 0.2, floor + 0.25, shop - 0.5, 0, 0.05, GLASS);
@@ -306,7 +313,7 @@ export function buildMuelleAlfonso(world) {
   let count = 0;
   for (const b of world.data.buildings) {
     if (!GALERIA_IDS.includes(b.id)) continue;
-    galeria(m, world, b);
+    galeria(m, world, b, world.data.buildings.filter((o) => o !== b && GALERIA_IDS.includes(o.id)));
     count++;
   }
   sails(m, world);

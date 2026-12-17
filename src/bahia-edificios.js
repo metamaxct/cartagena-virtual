@@ -42,9 +42,6 @@ export const BAHIA_EDIFICIOS = {
   w224684862: { kind: 'club', h: 3.6, wall: '#e3ddd0', roof: '#a9a69d' },
   w61494277: { kind: 'pavilion', h: 3.2, tent: 3.6, wall: VIDRIO, roof: '#f4f2ec' },
   // Puerto Deportivo: restaurantes acristalados con cubierta gris, Mare Nostrum blanco, aseos del Yacht Port.
-  w223148970: { kind: 'glass', h: 7, floors: 2, wall: VIDRIO, roof: '#8d9092', trim: BLANCO },
-  w1468605898: { kind: 'glass', h: 6.5, floors: 2, wall: VIDRIO, roof: '#8d9092', trim: BLANCO },
-  w1468605904: { kind: 'glass', h: 3.4, floors: 1, wall: VIDRIO, roof: '#e7e4dc', trim: BLANCO },
   w132940881: { kind: 'glass', h: 6.5, floors: 2, wall: '#6d8794', roof: BLANCO, trim: BLANCO },
   w1257904644: { kind: 'block', h: 3.2, floors: 1, wall: BLANCO, roof: '#b4b1a8' },
   w1257904645: { kind: 'block', h: 3.2, floors: 1, wall: BLANCO, roof: '#b4b1a8' },
