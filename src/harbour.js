@@ -10,6 +10,22 @@ const FISHING_QUAYS = [
   [[790.6,218.7],[789.5,124.5]],
   [[865.1,337.9],[810.5,289.4]],
   [[966.8,330.9],[991.4,301.7]],
+  // Cara oeste del varadero, en la dársena interior frente a la lonja.
+  [[839,124],[848.5,257]],
+];
+// Marina del Espalmador, junto al Fuerte de Navidad: los pantalanes flotantes de OSM que salen del muelle.
+const MARINA = [-262, -140, 1230, 1445];
+const inMarina = ([x, z]) => x >= MARINA[0] && x <= MARINA[1] && z >= MARINA[2] && z <= MARINA[3];
+// Los dos pantalanes cortos del muelle entre el Arsenal y el Museo Naval.
+const NAVAL_PIERS = [-300, -270, 280, 310];
+const inNavalPiers = ([x, z]) => x >= NAVAL_PIERS[0] && x <= NAVAL_PIERS[1] && z >= NAVAL_PIERS[2] && z <= NAVAL_PIERS[3];
+// Arrastreros de la flota de Cartagena: casco azul, blanco o rojo y puente blanco (vista aérea, solo mirada).
+const TRAWLERS = [
+  { kind: 'arrastrero', length: 22.5, beam: 6.4, freeboard: 2.1, color: '#24507a' },
+  { kind: 'arrastrero', length: 19.8, beam: 5.9, freeboard: 1.95, color: '#e8e5dc' },
+  { kind: 'arrastrero', length: 24.2, beam: 6.8, freeboard: 2.2, color: '#8e2f2a' },
+  { kind: 'arrastrero', length: 18.4, beam: 5.6, freeboard: 1.9, color: '#2d6a5a' },
+  { kind: 'arrastrero', length: 21.3, beam: 6.2, freeboard: 2.05, color: '#e3e0d6' },
 ];
 const PONTOON_WIDTH = 2.6;
 const PONTOON_HEIGHT = 0.82;
@@ -78,7 +94,9 @@ function moorToQuay(world, ship, quay, center, lead, setback = 1.2) {
     for (const distance of [0.29, 0.36]) {
       const along = end * distance * ship.length;
       const point = toXZ(quay.at(center + along + end * lead, 0, -setback));
-      const from = ship.pose.at(halfWidth(ship, along / ship.length) - 0.15, sectionTop(ship, along / ship.length) + 0.35, along);
+      // El cabo sale por el costado que da al muelle.
+      const [near, far] = [1, -1].map((s) => ship.pose.at(s * (halfWidth(ship, along / ship.length) - 0.15), sectionTop(ship, along / ship.length) + 0.35, along));
+      const from = Math.hypot(near[0] - point[0], near[2] - point[1]) <= Math.hypot(far[0] - point[0], far[2] - point[1]) ? near : far;
       ship.lines.push([from, [point[0], world.heightAt(...point) + 0.52, point[1]]]);
     }
   }
@@ -87,7 +105,7 @@ function moorToQuay(world, ship, quay, center, lead, setback = 1.2) {
 // Los pantalanes salen de las líneas del mapa, entre el Real Club de Regatas y el Yacht Port.
 function planHarbour(world) {
   const pontoons = (world.data.lines ?? []).filter(({ k, p }) => k === 'pier' && p.length === 2 &&
-    p.every(([x, z]) => x >= 0 && x <= 640 && z >= 290 && z <= 460)).map(({ p }) => dock(...p));
+    (p.every(([x, z]) => x >= 0 && x <= 640 && z >= 290 && z <= 460) || p.every(inMarina) || p.every(inNavalPiers))).map(({ p }) => dock(...p));
   const ships = [];
   const afloat = (points) => points.every(([x, z]) => world.heightAt(x, z) < SEA_LIMIT && !world.onRoad(x, z));
   const quay = dock(...QUAY);
@@ -99,10 +117,15 @@ function planHarbour(world) {
   }
 
   for (const [i, pier] of pontoons.entries()) {
-    if (pier.length < 35) continue;
-    const slots = pier.length >= 86 ? [[0.21, 1], [0.37, -1], [0.58, 1], [0.77, -1]] : [[0.29, 1], [0.7, -1]];
+    const short = inNavalPiers(toXZ(pier.at(0, 0)));
+    if (pier.length < 35 && !short) continue;
+    // En la marina del Espalmador los pantalanes van llenos de barcos pequeños por las dos caras.
+    const small = inMarina(toXZ(pier.at(0, 0)));
+    const slots = short ? [[0.55, 1], [0.55, -1]] : small ? [[0.14, 1], [0.3, -1], [0.44, 1], [0.6, -1], [0.75, 1], [0.88, -1], [0.22, -1], [0.66, 1]]
+      : pier.length >= 86 ? [[0.21, 1], [0.37, -1], [0.58, 1], [0.77, -1]] : [[0.29, 1], [0.7, -1]];
     for (const [j, [fraction, side]] of slots.entries()) {
-      const spec = FLEET[(i * 3 + j * 5 + Math.floor(i / 2)) % FLEET.length];
+      const pick = FLEET[(i * 3 + j * 5 + Math.floor(i / 2)) % FLEET.length];
+      const spec = small && pick.kind === 'yate' ? { ...FLEET[1], color: pick.color } : pick;
       const distance = fraction * pier.length;
       const forward = pier.out.map((v) => v * side);
       const boat = vessel(spec, toXZ(pier.at(distance, 0, side * (spec.length / 2 + PONTOON_WIDTH / 2 + 0.8))), forward);
@@ -117,7 +140,42 @@ function planHarbour(world) {
     }
   }
   const fishing = [];
+  // Arrastreros abarloados a las dos caras del espigón de pesqueros y al cantil de la lonja.
+  let n = 0;
+  const trawlerOk = (boat) => afloat(hullPoints(boat)) && !fishing.some((other) => Math.hypot(other.x - boat.x, other.z - boat.z) < other.extent + boat.extent &&
+    (hullPoints(boat).some((p) => overHull(other, ...p, 0.4)) || hullPoints(other).some((p) => overHull(boat, ...p, 0.4))));
   for (const [i, endpoints] of FISHING_QUAYS.entries()) {
+    if (i === 2) continue;
+    const pier = dock(...endpoints);
+    for (const side of i === 1 ? [1, -1] : [1]) {
+      for (let s = 4; s < pier.length - 8; s += 1.5) {
+        const spec = TRAWLERS[n % TRAWLERS.length];
+        if (s + spec.length > pier.length - 2) break;
+        // El costado va pegado al cantil: se busca la primera separación con todo el casco en el agua.
+        const centre = s + spec.length / 2;
+        let boat = null, gap = 0.6;
+        for (; gap < 10 && !boat; gap += 0.5) {
+          const test = vessel(spec, toXZ(pier.at(centre, 0, side * (gap + spec.beam / 2))), pier.along.map((v) => v * (n % 2 ? 1 : -1)));
+          if (trawlerOk(test)) boat = test;
+        }
+        if (!boat) continue;
+        const [qx, qz] = toXZ(pier.at(centre, 0, side * (gap - 2.2)));
+        if (world.heightAt(qx, qz) <= SEA_LIMIT) continue;
+        moorToQuay(world, boat, pier, centre, 3, -side * (gap - 2.2));
+        fishing.push(boat);
+        n++;
+        // Algunos con otro abarloado por fuera.
+        if (n % 3 === 1) {
+          const out = TRAWLERS[(n + 2) % TRAWLERS.length];
+          const twin = vessel(out, toXZ(pier.at(centre, 0, side * (gap + spec.beam + 0.5 + out.beam / 2))), boat.forward);
+          if (trawlerOk(twin)) { fishing.push(twin); n++; }
+        }
+        s += spec.length + 2.5;
+      }
+    }
+  }
+  for (const [i, endpoints] of FISHING_QUAYS.entries()) {
+    if (i !== 2) continue;
     const pier = dock(...endpoints);
     for (let s = 7; s < pier.length - 6; s += 11.6) {
       const spec = { kind: 'lancha', length: 8.6, beam: 2.85, freeboard: 1.18, color: i === 1 ? '#456c80' : '#908459' };
@@ -128,6 +186,47 @@ function planHarbour(world) {
       fishing.push(boat);
     }
   }
+  // Barcas de los pescadores de caña en la dársena del Espigón de los Pescadores (cara de dentro, OSM w278281478).
+  const espigon = dock([156.1, 1187.1], [205.8, 1167.1]);
+  for (const [k, s] of [8, 19, 30, 41].entries()) {
+    const spec = FLEET[[1, 4, 1, 0][k]];
+    for (const side of [-1, 1]) {
+      let boat = null;
+      for (let gap = 0.8; gap < 6 && !boat; gap += 0.5) {
+        const test = vessel(spec, toXZ(espigon.at(s, 0, side * (gap + spec.beam / 2))), espigon.along);
+        if (afloat(hullPoints(test)) && toXZ(espigon.at(s, 0, side * 10))[1] > 1170) boat = test;
+      }
+      if (!boat) continue;
+      moorToQuay(world, boat, espigon, s, 1.5, -side * 1.2);
+      ships.push(boat);
+      break;
+    }
+  }
+  // Barcos varados sobre picaderos en el varadero de Santa Lucía y en el de ASCAR, junto a la lonja.
+  const yard = [];
+  const YARD_FLEET = [FLEET[0], FLEET[1], TRAWLERS[3], FLEET[4], FLEET[3], TRAWLERS[1], FLEET[1], FLEET[0]];
+  for (const [x0, x1, z0, z1, cap] of [[690, 764, 150, 258, 7], [836, 922, 125, 255, 4]]) {
+    let placed = 0;
+    for (let z = z0; z <= z1 && placed < cap; z += 3) {
+      for (let x = x0; x <= x1 && placed < cap; x += 3) {
+        const spec = YARD_FLEET[(yard.length * 5 + 3) % YARD_FLEET.length];
+        const boat = vessel(spec, [x, z], [0.24, 0.97]);
+        const points = hullPoints(boat);
+        const ground = points.map(([px, pz]) => world.groundAt(px, pz));
+        if (ground.some((g) => g < 1) || Math.max(...ground) - Math.min(...ground) > 0.5 ||
+          points.some(([px, pz]) => world.buildingAt(px, pz) || world.onRoad(px, pz) || world.obstacleAt?.(px, pz)) ||
+          yard.some((o) => Math.hypot(o.x - x, o.z - z) < o.extent + boat.extent + 1.5)) continue;
+        const base = Math.max(...ground);
+        boat.lift = base + Math.min(3.2, spec.freeboard * 0.72) + 0.5;
+        boat.base = base;
+        const f = boat.pose;
+        boat.pose = { ...f, at: (a, y, b) => f.at(a, y + boat.lift, b) };
+        yard.push(boat);
+        placed++;
+      }
+    }
+  }
+  for (const boat of yard) world.addObstacle(boat.x, boat.z, Math.max(2.2, boat.beam * 0.6));
   const curra = [];
   const berth = dock(...CURRA_QUAY);
   for (const spec of CURRA_SHIPS) {
@@ -136,7 +235,7 @@ function planHarbour(world) {
     moorToQuay(world, ship, berth, spec.berth, 14, 2.2);
     curra.push(ship);
   }
-  return { pontoons, ships, curra, fishing };
+  return { pontoons, ships, curra, fishing, yard };
 }
 
 function hull(m, ship) {
@@ -212,17 +311,56 @@ function moor(m, ship) {
   }
 }
 
+// Arrastrero: puente a proa de la mitad, cubierta de trabajo a popa con pórtico, tambor de red y mástil con radar.
+function trawler(m, ship) {
+  const { beam: B, length: L, freeboard: y, pose: f } = ship;
+  const width = B * 0.66;
+  // Casco: banda blanca alta en los azules, rojos y verdes; el blanco lleva franja azul.
+  const band = ship.color === '#e8e5dc' || ship.color === '#e3e0d6' ? '#2a5c8a' : '#f0ede5';
+  for (const side of [-1, 1]) {
+    box(m, f, side * (B * 0.47) - 0.03, side * (B * 0.47) + 0.03, y - 0.42, y - 0.18, -L * 0.42, L * 0.4, band);
+  }
+  // Amurada de popa y regala.
+  for (const side of [-1, 1]) box(m, f, side * B * 0.46 - 0.06, side * B * 0.46 + 0.06, y, y + 0.8, -L * 0.48, L * 0.1, ship.color);
+  box(m, f, -B * 0.46, B * 0.46, y, y + 0.8, -L * 0.49, -L * 0.47, ship.color);
+  // Castillo y puente.
+  deckhouse(m, ship, L * 0.16, y, width * 1.15, L * 0.3, 2.1, '#efece4');
+  deckhouse(m, ship, L * 0.13, y + 2.1, width, L * 0.17, 2.0, '#f3f1ea');
+  const front = L * 0.13 + L * 0.085 + 0.02;
+  quad(m, f.at(-width * 0.4, y + 2.85, front), f.at(width * 0.4, y + 2.85, front), f.at(width * 0.4, y + 3.7, front), f.at(-width * 0.4, y + 3.7, front), GLASS);
+  windows(m, f, width, y + 2.85, y + 3.65, L * 0.06, L * 0.2, 3);
+  box(m, f, -width * 0.52, width * 0.52, y + 4.1, y + 4.22, L * 0.03, L * 0.23, '#d9d6cc');
+  // Mástil con verga y radar, sobre el puente.
+  const [mx, , mz] = f.at(0, 0, L * 0.12);
+  const lift = ship.lift ?? 0;
+  lathe(m, mx, mz, [[0.12, y + 4.1 + lift], [0.07, y + 9.6 + lift], [0, y + 9.6 + lift]], 6, '#e9e7e0');
+  box(m, f, -1.6, 1.6, y + 7.2, y + 7.32, L * 0.12 - 0.08, L * 0.12 + 0.08, '#e9e7e0');
+  box(m, f, -0.9, 0.9, y + 8.4, y + 8.52, L * 0.12 - 0.3, L * 0.12 + 0.3, '#2e3437');
+  // Pórtico de popa y pastecas.
+  const sz = -L * 0.44;
+  for (const side of [-1, 1]) box(m, f, side * B * 0.38 - 0.16, side * B * 0.38 + 0.16, y + 0.8, y + 5.6, sz - 0.16, sz + 0.16, '#e2532f');
+  box(m, f, -B * 0.4, B * 0.4, y + 5.3, y + 5.75, sz - 0.2, sz + 0.2, '#e2532f');
+  for (const side of [-1, 1]) box(m, f, side * B * 0.3 - 0.2, side * B * 0.3 + 0.2, y + 4.6, y + 5.3, sz - 0.25, sz + 0.25, '#2f3336');
+  // Tambor de red con la malla verde y las puertas de arrastre colgadas a popa.
+  box(m, f, -B * 0.3, B * 0.3, y + 0.15, y + 1.55, -L * 0.33, -L * 0.24, '#3f6b4a');
+  box(m, f, -B * 0.34, -B * 0.3, y + 0.05, y + 1.7, -L * 0.34, -L * 0.23, '#5b5f61');
+  box(m, f, B * 0.3, B * 0.34, y + 0.05, y + 1.7, -L * 0.34, -L * 0.23, '#5b5f61');
+  for (const side of [-1, 1]) box(m, f, side * (B * 0.5) - 0.12, side * (B * 0.5) + 0.12, y - 0.6, y + 1.3, sz + 0.6, sz + 2.4, '#4a3b2f');
+  moor(m, ship);
+}
+
 function smallBoat(m, ship) {
   const { kind, beam: B, length: L, freeboard: y, pose: f } = ship;
   hull(m, ship);
+  if (kind === 'arrastrero') return trawler(m, ship);
   if (kind === 'velero') {
     const width = B * 0.69;
     deckhouse(m, ship, L * 0.05, y, width, L * 0.37, 0.63);
     windows(m, f, width, y + 0.25, y + 0.53, -L * 0.09, L * 0.19, 3);
     const mastZ = L * 0.075;
     const [x, , z] = f.at(0, 0, mastZ);
-    const top = y + L * 0.9;
-    lathe(m, x, z, [[0.08, y], [0.035, top], [0, top]], 6, '#b8c5c6');
+    const top = y + L * 0.9, lift = ship.lift ?? 0;
+    lathe(m, x, z, [[0.08, y + lift], [0.035, top + lift], [0, top + lift]], 6, '#b8c5c6');
     const boomY = y + 1.4;
     box(m, f, -0.07, 0.07, boomY - 0.08, boomY + 0.15, mastZ - L * 0.34, mastZ, '#d7d1bb');
     cable(m, f.at(0, top, mastZ), f.at(0, sectionTop(ship, 0.42), L * 0.42), 0.017, '#697476');
@@ -430,7 +568,7 @@ function vesselTopAt(ships, x, z) {
 }
 
 export function buildHarbour(world) {
-  const { pontoons, ships, curra, fishing } = planHarbour(world);
+  const { pontoons, ships, curra, fishing, yard } = planHarbour(world);
   const port = new THREE.Group();
   port.name = 'puerto-deportivo-y-cruceros';
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -454,16 +592,30 @@ export function buildHarbour(world) {
   const logistics = mesher();
   for (const ship of curra) cargoShip(logistics, ship);
   for (const ship of fishing) smallBoat(logistics, ship);
+  for (const ship of yard) {
+    smallBoat(logistics, ship);
+    // Picaderos y puntales de acero.
+    const keel = ship.lift - Math.min(3.2, ship.freeboard * 0.72);
+    for (const along of [-0.3, 0, 0.3]) {
+      const [x, , z] = ship.pose.at(0, 0, along * ship.length);
+      box(logistics, frame([x, z], ship.right, ship.forward), -0.35, 0.35, ship.base, keel + 0.05, -0.5, 0.5, '#6b5a45');
+    }
+    for (const along of [-0.22, 0.22]) for (const side of [-1, 1]) {
+      const [x, , z] = ship.pose.at(side * ship.beam * 0.42, 0, along * ship.length);
+      box(logistics, frame([x, z], ship.right, ship.forward), -0.08, 0.08, ship.base, ship.lift - 0.3, -0.08, 0.08, '#2f5d8a');
+    }
+  }
   add(logistics, 'Ysabel y El Camino Español · La Curra');
   if (curra.length && typeof document !== 'undefined') port.add(shipNames(curra));
-  port.userData.plan = { pontoons, ships, curra, fishing };
+  port.userData.plan = { pontoons, ships, curra, fishing, yard };
   const pontoonSegments = pontoons.map((pier) => [toXZ(pier.at(0, 0)), toXZ(pier.at(pier.length, 0))]);
-  world.harbourPontoonAt = (x, z) => x >= -2 && x <= 642 && z >= 288 && z <= 462 &&
+  world.harbourPontoonAt = (x, z) => ((x >= -2 && x <= 642 && z >= 288 && z <= 462) || inMarina([x, z]) || inNavalPiers([x, z])) &&
     pontoonSegments.some(([a, b]) => segmentDistance(x, z, a, b).d <= PONTOON_WIDTH / 2);
   world.mooredTopAt = (x, z) => {
-    if (x >= -32 && x <= 682 && z >= 263 && z <= 565) return vesselTopAt(ships, x, z);
+    if ((x >= -32 && x <= 682 && z >= 263 && z <= 565) || (x >= -315 && x <= -255 && z >= 270 && z <= 325) || (x >= MARINA[0] - 15 && x <= MARINA[1] + 15 && z >= MARINA[2] - 15 && z <= MARINA[3] + 15)) return vesselTopAt(ships, x, z);
     if (x >= 780 && x <= 1010 && z >= 104 && z <= 360) return vesselTopAt(fishing, x, z);
     if (x >= 240 && x <= 640 && z >= 1110 && z <= 1178) return vesselTopAt(curra, x, z);
+    if (x >= 145 && x <= 225 && z >= 1155 && z <= 1206) return vesselTopAt(ships, x, z);
     return undefined;
   };
   return port;

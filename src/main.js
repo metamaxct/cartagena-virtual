@@ -76,6 +76,7 @@ import { buildRailways, carveRailways } from './vias.js';
 import { prepareTorreciegaOverpass } from './torreciega.js';
 import { buildNavantia } from './navantia.js';
 import { buildContainerTerminal, prepareTerminal } from './contenedores.js';
+import { prepareBahia } from './bahia.js';
 import { buildMobiliario } from './mobiliario.js';
 import { buildHitos, hitosBuildings } from './hitos.js';
 import { buildBatel } from './batel.js';
@@ -248,6 +249,7 @@ async function start() {
   prepareEspalmador(map);
   prepareBocana(map);
   prepareTerminal(map);
+  prepareBahia(map);
   carveRailways(map, vias);
   if (parquesCampos) map.areas.push(...parquesCampos.areas);
   prepareCampos(map, parquesCampos);

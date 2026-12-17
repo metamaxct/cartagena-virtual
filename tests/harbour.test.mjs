@@ -12,7 +12,8 @@ const { pontoons, ships, curra } = harbour.userData.plan;
 const liner = ships.find((ship) => ship.kind === 'transatlantico');
 
 test('el puerto deportivo tiene veleros, lanchas y yates amarrados a pantalanes en las dos dársenas', () => {
-  const boats = ships.filter((ship) => ship.kind !== 'transatlantico');
+  // Solo las dos dársenas del Puerto Deportivo (la marina del Espalmador y la Curra tienen su prueba en bahia.test.mjs).
+  const boats = ships.filter((ship) => ship.kind !== 'transatlantico' && ship.x > -10 && ship.x < 650 && ship.z > 280 && ship.z < 470);
   for (const basin of [boats.filter(({ x }) => x < 200), boats.filter(({ x }) => x > 300)]) {
     assert.deepEqual(new Set(basin.map(({ kind }) => kind)), new Set(['velero', 'yate', 'lancha']));
   }
@@ -42,7 +43,8 @@ test('el transatlántico flota al sur del muelle de Elcano, con cuatro amarras a
   assert.equal(liner.lines.length, 4);
   for (const [, [x, y, z]] of liner.lines) assert.ok(y > world.heightAt(x, z) && world.heightAt(x, z) > SEA_LIMIT);
   assert.equal(harbour.children.length, 3);
-  assert.ok(harbour.children.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0) < 17_000);
+  // Con los arrastreros, los varaderos y la marina del Espalmador, unos 34 000 triángulos en tres mallas.
+  assert.ok(harbour.children.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0) < 40_000);
 });
 
 test('el Ysabel y El Camino Español quedan amarrados al cantil interior de La Curra', () => {

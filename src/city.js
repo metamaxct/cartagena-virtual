@@ -86,7 +86,8 @@ function terrainShading(areas, fine) {
   const beaches = patches('beach');
   const tones = ['#1d3b45', '#e6d29c', '#6f8f4e', '#9a8e63', '#bfae8e'].map((hex) => new THREE.Color(hex));
   // Rambla de Benipila (ajustes-terreno.js): taludes de hormigón y fondo de grava con matojos.
-  const LINING = [null, new THREE.Color('#bcbdba'), new THREE.Color('#8a8470')];
+  // Bahía (bahia.js): 3 hormigón de las explanadas del puerto, 4 roca de la orilla natural, 5 monte bajo.
+  const LINING = [null, new THREE.Color('#bcbdba'), new THREE.Color('#8a8470'), new THREE.Color('#a5a39b'), new THREE.Color('#7f776b'), new THREE.Color('#8e8a69')];
   const liningAt = (x, z) => {
     if (!fine?.lining) return 0;
     const ix = Math.round((x - fine.x0) / fine.step), iz = Math.round((z - fine.z0) / fine.step);

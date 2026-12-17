@@ -43,7 +43,7 @@ const HARBOUR = `
 // Dentro de la dársena hay cantiles, sin una lengua de arena ni rompiente continua.
 float harbourMask(vec2 p) {
   float harbour = smoothstep(-420.0, -320.0, p.x) * (1.0 - smoothstep(1040.0, 1200.0, p.x))
-    * smoothstep(240.0, 292.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
+    * smoothstep(150.0, 190.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
   float fishingBasin = smoothstep(700.0, 788.0, p.x) * (1.0 - smoothstep(1056.0, 1140.0, p.x))
     * smoothstep(96.0, 119.0, p.y) * (1.0 - smoothstep(434.0, 499.0, p.y));
   // Dársena de Escombreras, al abrigo de la explanada del puerto.
@@ -54,7 +54,12 @@ float harbourMask(vec2 p) {
     * smoothstep(1540.0, 1580.0, p.y) * (1.0 - smoothstep(1800.0, 1850.0, p.y));
   float algamecaChica = smoothstep(-1490.0, -1460.0, p.x) * (1.0 - smoothstep(-1250.0, -1210.0, p.x))
     * smoothstep(1100.0, 1130.0, p.y) * (1.0 - smoothstep(1500.0, 1540.0, p.y));
-  return max(max(max(harbour, fishingBasin), escombreras), max(algameca, algamecaChica));
+  // Dársena del Arsenal, Navantia y el muelle del Espalmador, y el antepuerto al abrigo del dique de Navidad.
+  float arsenal = smoothstep(-1340.0, -1300.0, p.x) * (1.0 - smoothstep(-330.0, -300.0, p.x))
+    * smoothstep(-160.0, -120.0, p.y) * (1.0 - smoothstep(1180.0, 1230.0, p.y));
+  float navidad = smoothstep(-500.0, -460.0, p.x) * (1.0 - smoothstep(95.0, 135.0, p.x))
+    * smoothstep(1150.0, 1190.0, p.y) * (1.0 - smoothstep(1700.0, 1740.0, p.y));
+  return max(max(max(harbour, fishingBasin), max(escombreras, arsenal)), max(max(algameca, algamecaChica), navidad));
 }
 // Junto a tierra el oleaje se amortigua para no pasar por encima de playas y escolleras.
 float shoreCalm(float shore) { return mix(0.3, 1.0, smoothstep(0.03, 0.35, shore)); }
@@ -192,12 +197,14 @@ void main() {
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function harbourMask(x, z) {
-  const harbour = smooth(-420, -320, x) * (1 - smooth(1040, 1200, x)) * smooth(240, 292, z) * (1 - smooth(1190, 1260, z));
+  const harbour = smooth(-420, -320, x) * (1 - smooth(1040, 1200, x)) * smooth(150, 190, z) * (1 - smooth(1190, 1260, z));
   const fishing = smooth(700, 788, x) * (1 - smooth(1056, 1140, x)) * smooth(96, 119, z) * (1 - smooth(434, 499, z));
   const escombreras = smooth(1600, 1700, x) * (1 - smooth(2900, 3000, x)) * smooth(2700, 2800, z) * (1 - smooth(3700, 3800, z));
   const algameca = smooth(-2200, -2150, x) * (1 - smooth(-1760, -1690, x)) * smooth(1540, 1580, z) * (1 - smooth(1800, 1850, z));
   const algamecaChica = smooth(-1490, -1460, x) * (1 - smooth(-1250, -1210, x)) * smooth(1100, 1130, z) * (1 - smooth(1500, 1540, z));
-  return Math.max(harbour, fishing, escombreras, algameca, algamecaChica);
+  const arsenal = smooth(-1340, -1300, x) * (1 - smooth(-330, -300, x)) * smooth(-160, -120, z) * (1 - smooth(1180, 1230, z));
+  const navidad = smooth(-500, -460, x) * (1 - smooth(95, 135, x)) * smooth(1150, 1190, z) * (1 - smooth(1700, 1740, z));
+  return Math.max(harbour, fishing, escombreras, algameca, algamecaChica, arsenal, navidad);
 }
 const SWELL_W = SWELL.map(([dx, dz, L, A, ph]) => {
   const n = Math.hypot(dx, dz);

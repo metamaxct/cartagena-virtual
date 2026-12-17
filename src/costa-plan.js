@@ -1,5 +1,6 @@
 // Contornos del PNOA y de los cantiles de OpenStreetMap, en coordenadas del juego.
 import { BOCANA_DECKS } from './bocana.js';
+import { BAHIA_DECKS } from './bahia.js';
 const ARM = [
   [-42.8,440.9],[-41.7,435.5],[-38.9,431.4],[-34.8,428.7],[-30.4,427.5],
   [-24.7,428.3],[-12.4,446.2],[5.3,450],[60.4,456.3],[105.7,457.2],[146.9,456.9],[180.2,456.5],[207.7,455.9],
@@ -38,6 +39,7 @@ export const DECKS = [
     [225.2,1157.7],[826.1,1176.1],[851.0,1177.4],[839.7,1214.8],[224.8,1205.7],
   ] },
   ...BOCANA_DECKS,
+  ...BAHIA_DECKS,
 ];
 
 // Superficie navegable en las dársenas. Los dedos y los atraques sobresalen de estos recortes.
