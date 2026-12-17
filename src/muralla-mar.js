@@ -5,7 +5,7 @@
 // Solo donde el salto pasa de 4 m. Perfil como el de la muralla del Arsenal (arsenal.js); vista en Google
 // Maps, solo mirada.
 import * as THREE from '../vendor/three.module.js';
-import { mesher, quad } from './landmarks-kit.js';
+import { mesher, quad, textures } from './landmarks-kit.js';
 
 // Tramos de la muralla (vértices de w49261214) que dan al paseo.
 // Los dos tramos se cortan antes del cruce de la calle con la boca del túnel (x 440–477), que se queda como estaba.
@@ -26,6 +26,7 @@ const CORDON = '#efe4d0';
 const BRICK = '#c98d77';
 const COPING = '#e9e1cf';
 const WALK = '#cdbf9f';
+const DAMP = '#b8a98a';
 
 function sampler(map) {
   const { x0, z0, step, nx, nz, h } = map.terrain;
@@ -131,7 +132,9 @@ export function inMurallaMar(world, x, z) {
 
 export function buildMurallaMar(world, skip = () => false) {
   const runs = world.data.murallaMar;
-  const m = mesher(2);
+  // Sillería con su textura de hiladas para el talud, cordón y albardilla; ladrillo aparejado en el parapeto.
+  const m = mesher(1.8);
+  const bricks = mesher(1.2);
   let pieces = 0;
   for (const list of runs ?? []) {
     for (let i = 0; i + 1 < list.length; i++) {
@@ -145,14 +148,20 @@ export function buildMurallaMar(world, skip = () => false) {
       const P = (p, nn, o, y) => [p.x + nn[0] * o, y, p.z + nn[1] * o];
       const batter = (p) => Math.max(1.2, (p.top - p.foot) * 0.24);
       const stone = ASHLAR[i % ASHLAR.length];
-      // Talud de sillería, del cordón al pie.
-      quad(m, P(a, na, 0.3, a.top - 0.75), P(b, nb, 0.3, b.top - 0.75), P(b, nb, batter(b), b.foot - 0.8), P(a, na, batter(a), a.foot - 0.8), stone);
-      // Cordón.
-      quad(m, P(a, na, 0.55, a.top - 0.45), P(b, nb, 0.55, b.top - 0.45), P(b, nb, 0.55, b.top - 0.75), P(a, na, 0.55, a.top - 0.75), CORDON);
-      quad(m, P(a, na, 0, a.top - 0.45), P(b, nb, 0, b.top - 0.45), P(b, nb, 0.55, b.top - 0.45), P(a, na, 0.55, a.top - 0.45), CORDON);
-      quad(m, P(a, na, 0.3, a.top - 0.75), P(b, nb, 0.3, b.top - 0.75), P(b, nb, 0.55, b.top - 0.75), P(a, na, 0.55, a.top - 0.75), CORDON);
+      // Talud de sillería, del cordón al pie, con la franja de abajo más oscura (humedad y salitre).
+      const lerp = (p, k) => [p.top - 0.75 + (p.foot - 0.8 - (p.top - 0.75)) * k, 0.3 + (batter(p) - 0.3) * k];
+      const [ya, oa] = lerp(a, 0.82), [yb, ob] = lerp(b, 0.82);
+      quad(m, P(a, na, 0.3, a.top - 0.75), P(b, nb, 0.3, b.top - 0.75), P(b, nb, ob, yb), P(a, na, oa, ya), stone);
+      quad(m, P(a, na, oa, ya), P(b, nb, ob, yb), P(b, nb, batter(b), b.foot - 0.8), P(a, na, batter(a), a.foot - 0.8), DAMP);
+      // Cordón: moldura de media caña, en cuatro facetas.
+      const ring = [[0.3, -0.75], [0.48, -0.7], [0.58, -0.6], [0.48, -0.5], [0.3, -0.45], [0, -0.45]];
+      for (let j = 0; j + 1 < ring.length; j++) {
+        const [o0, y0] = ring[j], [o1, y1] = ring[j + 1];
+        quad(m, P(a, na, o0, a.top + y0), P(b, nb, o0, b.top + y0), P(b, nb, o1, b.top + y1), P(a, na, o1, a.top + y1), CORDON);
+      }
       // Parapeto de ladrillo con albardilla clara.
-      for (const o of [0, -0.6]) quad(m, P(a, na, o, a.top - 0.45), P(b, nb, o, b.top - 0.45), P(b, nb, o, b.top + 1.05), P(a, na, o, a.top + 1.05), BRICK);
+      for (const o of [0, -0.6]) quad(bricks, P(a, na, o, a.top - 0.45), P(b, nb, o, b.top - 0.45), P(b, nb, o, b.top + 1.05), P(a, na, o, a.top + 1.05), BRICK);
+      quad(m, P(a, na, 0.1, a.top + 0.95), P(b, nb, 0.1, b.top + 0.95), P(b, nb, 0.1, b.top + 1.05), P(a, na, 0.1, a.top + 1.05), COPING);
       quad(m, P(a, na, 0.05, a.top + 1.05), P(b, nb, 0.05, b.top + 1.05), P(b, nb, -0.65, b.top + 1.05), P(a, na, -0.65, a.top + 1.05), COPING);
       // Adarve: losa a la cota de arriba que tapa el escalón del relieve.
       quad(m, P(a, na, -0.6, a.top + 0.04), P(b, nb, -0.6, b.top + 0.04), P(b, nb, -CAP, b.top + 0.04), P(a, na, -CAP, a.top + 0.04), WALK);
@@ -164,11 +173,14 @@ export function buildMurallaMar(world, skip = () => false) {
       }
     }
   }
-  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const maps = textures();
+  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, map: maps.ashlar ?? null, side: THREE.DoubleSide }));
   mesh.name = 'Muralla del Mar sobre el paseo';
   mesh.userData.pieces = pieces;
+  const brickMesh = new THREE.Mesh(bricks.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, map: maps.brick ?? null, side: THREE.DoubleSide }));
+  brickMesh.name = 'Muralla del Mar: parapeto';
   const group = new THREE.Group();
   group.name = 'Muralla del Mar';
-  group.add(mesh);
+  group.add(mesh, brickMesh);
   return group;
 }

@@ -23,6 +23,7 @@ uniform float sunGlow;
 uniform float night;
 uniform float cloudCover;
 uniform float cloudTime;
+uniform float cloudWhite;
 varying vec3 vRay;
 
 float cloudNoise(vec2 p) {
@@ -77,7 +78,11 @@ void main() {
     vec2 p = ray.xz * 3.2 / (ray.y + 0.15) + cloudTime * vec2(0.018, 0.007);
     float noiseValue = cloudNoise(p) * 0.6 + cloudNoise(p*2.7)*0.28 + cloudNoise(p*7.1)*0.12;
     float amount = smoothstep(0.78-cloudCover*0.68, 0.94-cloudCover*0.55, noiseValue);
-    color = mix(color, horizon * (0.65 + noiseValue * 0.55), amount * smoothstep(0.0,0.12,ray.y));
+    // Con buen tiempo, cúmulos blancos sueltos (algo grises por debajo); con el cielo cubierto, del color del horizonte.
+    vec3 fair = mix(vec3(0.78, 0.8, 0.84), vec3(1.0, 0.99, 0.97), smoothstep(0.55, 0.9, noiseValue));
+    fair = mix(fair, horizon * 0.9, clamp(night + (1.0 - smoothstep(0.0, 0.25, sunDirection.y)) * 0.6, 0.0, 1.0));
+    vec3 tone = mix(horizon * (0.65 + noiseValue * 0.55), fair, cloudWhite);
+    color = mix(color, tone, amount * smoothstep(0.0,0.12,ray.y) * mix(1.0, 0.92, cloudWhite));
   }
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
@@ -99,7 +104,7 @@ export function createDaylight(scene) {
     horizon: { value: horizon }, zenith: { value: zenith },
     sunDirection: { value: sunDirection }, moonDirection: { value: moonDirection },
     sunGlow: { value: 1 }, night: { value: 0 },
-    cloudCover: { value: 0 }, cloudTime: { value: 0 },
+    cloudCover: { value: 0 }, cloudTime: { value: 0 }, cloudWhite: { value: 1 },
   };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 24, 14), new THREE.ShaderMaterial({
     uniforms, vertexShader: SKY_VERTEX, fragmentShader: SKY_FRAGMENT,

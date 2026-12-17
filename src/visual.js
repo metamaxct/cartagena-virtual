@@ -216,7 +216,9 @@ export function createVisual({ renderer, scene, camera, daylight, city, furnitur
     const cloudy = weather !== 'clear';
     scene.fog.near = weather === 'fog' ? 12 : cloudy ? 90 : distance * 0.23;
     scene.fog.far = weather === 'fog' ? 205 : cloudy ? distance * 0.65 : distance;
-    seaSky.material.uniforms.cloudCover.value = cloudy ? (weather === 'cloud' ? 0.64 : 0.91) : 0;
+    // Aun con cielo despejado quedan algunas nubes de fondo, blancas.
+    seaSky.material.uniforms.cloudCover.value = cloudy ? (weather === 'cloud' ? 0.64 : 0.91) : 0.3;
+    seaSky.material.uniforms.cloudWhite.value = cloudy ? 0 : 1;
     seaSky.material.uniforms.cloudTime.value += dt;
     if (cloudy) {
       sun.intensity *= 0.42;

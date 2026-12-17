@@ -86,6 +86,7 @@ import { buildDiqueSeco, prepareDiqueSeco } from './dique-seco.js';
 import { buildMurallaMar, prepareMurallaMar } from './muralla-mar.js';
 import { buildEquipamientos, equipamientosBuildings } from './equipamientos.js';
 import { buildFuenteAlameda, inFuenteAlameda } from './fuente-alameda.js';
+import { buildAuditorioTorres, inAuditorioTorres } from './auditorio-torres.js';
 import { buildTrains } from './trenes.js';
 import { buildBaterias, bateriasBuildings } from './baterias.js';
 import { buildBaterias381, baterias381Buildings } from './baterias-381.js';
@@ -405,8 +406,8 @@ async function start() {
   const furniture = buildProps(world, {
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
       ...streetVegetation(world, streets).filter(({ x, z }) => !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
-      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()].filter(({ x, z }) => !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5)).concat(navalPalms()),
-    manages: (x, z) => navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
+      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()].filter(({ x, z }) => !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2)).concat(navalPalms()),
+    manages: (x, z) => navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
     lamps: mobiliario?.lamps ?? [],
   });
@@ -417,7 +418,7 @@ async function start() {
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildFuenteAlameda(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
@@ -536,11 +537,12 @@ async function start() {
       // El dron despega de donde esté el coche; al dejarlo, el coche se posa donde quepa.
       if (!car.air) takeOff(world, car);
       // Los modelos propios (torres, cúpulas) suben la azotea que debe respetar el dron: se miden por trozos.
-      roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
+      scanRoofs();
     } else if (car.air) land(world, car);
     document.body.dataset.mode = modelId;
     if (id === 'tuktuk') startTour();
     document.getElementById('turbo-mode').hidden = !turbo;
+    showFly();
     // Uno más grande puede no caber donde estaba el anterior.
     if (!car.spec.water && !car.air && carBlocked(world, car.x, car.z, car.heading, car.spec.half, car.tunnel, car.level, car.spec.bike)) {
       resetCar(world, car);
@@ -550,6 +552,33 @@ async function start() {
       try { localStorage.setItem('vehiculo', id); } catch { /* sin almacenamiento */ }
     }
   }
+  function scanRoofs() {
+    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
+  }
+  // El Tesla vuela: con G (o el botón «Volar») despega y se maneja como el dron, más rápido y más alto;
+  // con G otra vez se posa donde esté.
+  const TESLA_AIR = { ...VEHICLES.tesla, name: 'Tesla volador', fly: true, top: 32, accel: 10, back: 8, brake: 12, turn: 1.7, grip: 3, climb: 8, sink: 7, ceiling: 180, floor: 1.5 };
+  const flyButton = document.getElementById('tesla-fly');
+  function showFly() {
+    if (!flyButton) return;
+    flyButton.hidden = vehicle !== 'tesla' || Boolean(car.spec.water);
+    flyButton.textContent = car.air ? '🛬 Aterrizar (G)' : '🛫 Volar (G)';
+  }
+  function toggleTeslaFlight() {
+    if (vehicle !== 'tesla' || explorer.walking || auto.active) return;
+    if (car.air) {
+      land(world, car);
+      car.spec = VEHICLES.tesla;
+      if (carBlocked(world, car.x, car.z, car.heading, car.spec.half, car.tunnel, car.level)) resetCar(world, car);
+    } else {
+      car.spec = TESLA_AIR;
+      takeOff(world, car);
+      scanRoofs();
+    }
+    document.body.dataset.mode = car.air ? 'dron' : 'tesla';
+    showFly();
+  }
+  flyButton?.addEventListener('click', (event) => { event.currentTarget.blur(); toggleTeslaFlight(); });
   const reset = () => {
     explorer?.leaveModes();
     auto.stop();
@@ -674,6 +703,7 @@ async function start() {
     if (event.code === 'KeyV' && !event.repeat) { explorer.toggleView(); return; }
     if (event.code === 'KeyF' && !event.repeat) { explorer.capture(); return; }
     if (event.code === 'KeyT' && !event.repeat) { toggleTour(); return; }
+    if (event.code === 'KeyG' && !event.repeat) { toggleTeslaFlight(); return; }
     if (event.code === 'Space' && event.target?.closest?.('button')) return;
     if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
     keys.add(event.code);

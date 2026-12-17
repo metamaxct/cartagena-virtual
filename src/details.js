@@ -6,6 +6,7 @@ import { MEMORIAL_IDS } from './memorials.js';
 import { monumentTurn } from './map-edits.js';
 import { inEscalinata } from './escalinata.js';
 import { inMurallaMar } from './muralla-mar.js';
+import { textures } from './landmarks-kit.js';
 
 // Lo que queda al oeste de esta x es el Arsenal y lo dibuja arsenal.js.
 const ARSENAL_EDGE = -250;
@@ -58,7 +59,7 @@ export function wallPieces(world, detail) {
   return pieces;
 }
 
-function collector() {
+function collector(texture = 0) {
   const position = [];
   const color = [];
   const c = new THREE.Color();
@@ -85,7 +86,23 @@ function collector() {
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
       geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
       geometry.computeVertexNormals();
-      return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+      if (!texture) return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+      // Coordenadas de textura en metros: planta en las caras horizontales, a lo largo y en altura en las demás.
+      const uv = [];
+      for (let i = 0; i < position.length; i += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = position.slice(i, i + 9);
+        const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const len = Math.hypot(nx, ny, nz) || 1;
+        const flat = Math.abs(ny / len) > 0.7;
+        const h = Math.hypot(nx, nz) || 1;
+        for (let k = 0; k < 9; k += 3) {
+          const [x, y, z] = position.slice(i + k, i + k + 3);
+          uv.push((flat ? x : (x * -nz + z * nx) / h) / texture, (flat ? z : y) / texture);
+        }
+      }
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, map: textures().ashlar ?? null, side: THREE.DoubleSide }));
     },
   };
 }
@@ -224,7 +241,10 @@ export function buildDetails(world, detail) {
   const group = new THREE.Group();
   if (!detail) return group;
   const out = collector();
-  drawWalls(world, out, wallPieces(world, detail));
+  // Las murallas llevan su textura de sillería; los monumentos, color liso.
+  const walls = collector(1.8);
+  drawWalls(world, walls, wallPieces(world, detail));
+  group.add(walls.mesh());
   for (const { kind, x, z, id, turn } of monumentSites(world, detail)) {
     // Las que tienen modelo fiel a foto las dibuja memorials.js.
     if (MEMORIAL_IDS.has(id)) continue;

@@ -28,6 +28,14 @@ export function prepareEscombrerasTunnels(map) {
     const level = (p, out) => farHeight(map.far, p[0] + u[0] * out, p[1] + u[1] * out);
     road.p = [a, b];
     road.n = spec.n;
+    // La carretera de fuera acaba a unos centímetros de la boca: se le junta el vértice para que el
+    // grafo del tráfico las una y los coches entren en el túnel en vez de dar la vuelta.
+    for (const mouth of [a, b]) {
+      for (const other of map.roads) {
+        if (other === road || other.t) continue;
+        for (const q of other.p) if (Math.hypot(q[0] - mouth[0], q[1] - mouth[1]) < 1) { q[0] = mouth[0]; q[1] = mouth[1]; }
+      }
+    }
     road.wing = 12;
     road.y = [level(a, -OUTSIDE), level(b, OUTSIDE)].map((y) => Math.round(y * 10) / 10);
     // Trinchera de acceso en el relieve lejano: celdas de 10 m que, sin ella, suben por la ladera delante de la boca.

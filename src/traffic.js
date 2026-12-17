@@ -15,7 +15,15 @@ const CELL = 40;
 const LIFT = 0.22; // lo que city.js levanta la calzada pintada
 const COLOURS = ['#d8d8d6', '#f4f4f2', '#2e3338', '#8c9196', '#1f4e8c', '#9b1c1f', '#1e6b4f', '#d9a31a', '#6d3b8f', '#c75b2a', '#4f8fb0'];
 
-const carRoad = (road) => !road.t && !road.access && road.w >= 3.5 && Object.hasOwn(CRUISE, road.k.replace(/_link$/, ''));
+// Los túneles con perfil propio (road.y) también son calles para el tráfico: sin ellos los coches daban la
+// vuelta en la boca. Su suelo es el del túnel, no el del monte de encima (tunnelOf).
+const carRoad = (road) => (!road.t || Boolean(road.y)) && !road.access && road.w >= 3.5 && Object.hasOwn(CRUISE, road.k.replace(/_link$/, ''));
+const tunnelIndex = new WeakMap();
+export function tunnelOf(world, road) {
+  if (!road?.t || !road.y) return null;
+  if (!tunnelIndex.has(world)) tunnelIndex.set(world, new Map(world.tunnels.map((tunnel) => [tunnel.a, tunnel])));
+  return tunnelIndex.get(world).get(road.p[0]) ?? null;
+}
 
 // ---------- grafo de calles (lo comparte pedestrians.js) ----------
 
@@ -201,69 +209,104 @@ export function instances(geometry, count) {
   return mesh;
 }
 
-// Tipos de coche del tráfico. Todos caben en la misma huella (AI_HALF) para que las colisiones no
-// cambien; varían la caja, la cabina y los detalles. El blanco toma el color de cada coche.
+// Tipos de coche del tráfico. Todos caben en la misma huella (AI_HALF: 1,7 × 3,8 m) para que las colisiones no
+// cambien. Cada uno sale de su silueta lateral extruida (capó, parabrisas, techo y portón con su inclinación),
+// con el invernadero de cristal aparte, ruedas redondas con tapacubos, retrovisores, parrilla y paragolpes:
+// las formas de los coches que más se ven por Cartagena (utilitario de portón, berlina, SUV compacto,
+// furgoneta de reparto, pick-up y el taxi blanco), sin marcas ni logotipos. El blanco toma el color de cada coche.
 const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-const axle = (z, r = 0.34) => new THREE.CylinderGeometry(r, r, 1.76, 8).rotateZ(Math.PI / 2).translate(0, r, z);
 const GLASS = '#26333f';
+const TYRE = '#151618';
+const TRIM = '#2a2c2e';
+const CHROME = '#b9bcbf';
+
+// Extruye un perfil [[z, y], ...] (z hacia el morro) a lo ancho, centrado en x, con cantos achaflanados.
+function side(profile, width, bevel = 0.05) {
+  const shape = new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(z, y)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: width - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 1 });
+  g.translate(0, 0, -(width - bevel * 2) / 2);
+  g.rotateY(-Math.PI / 2);
+  return g;
+}
+function wheel(x, z, r) {
+  const tyre = new THREE.CylinderGeometry(r, r, 0.22, 10).rotateZ(Math.PI / 2).translate(x, r, z);
+  const hub = new THREE.CylinderGeometry(r * 0.62, r * 0.62, 0.24, 8, 1, true).rotateZ(Math.PI / 2).translate(x, r, z);
+  return [[tyre, TYRE], [hub, CHROME]];
+}
+// Coche a partir de sus perfiles: carrocería hasta la línea de cintura, cristales y techo.
+function profileCar({ body, glass, roof, width = 1.72, glassWidth = 1.5, wheelbase, wheelR = 0.31, front, rear, mirrorZ, extras = [] }) {
+  const parts = [[side(body, width), '#ffffff'], [side(glass, glassWidth, 0), GLASS]];
+  if (roof) parts.push([side(roof, glassWidth + 0.06, 0), '#ffffff']);
+  for (const z of [wheelbase / 2, -wheelbase / 2]) for (const x of [-0.8, 0.8]) parts.push(...wheel(x, z, wheelR));
+  // Paragolpes y parrilla oscuros, retrovisores del color de la carrocería con el espejo negro.
+  parts.push([box(1.66, 0.2, 0.1, 0, 0.42, front - 0.02), TRIM], [box(1.66, 0.2, 0.1, 0, 0.42, rear + 0.02), TRIM]);
+  parts.push([box(0.9, 0.16, 0.05, 0, 0.66, front - 0.01), TRIM]);
+  for (const x of [-0.93, 0.93]) parts.push([box(0.16, 0.12, 0.2, x, 1.05, mirrorZ), '#ffffff']);
+  return [...parts, ...extras];
+}
 export const CAR_TYPES = {
-  turismo: () => [
-    [box(1.7, 0.55, 3.8, 0, 0.65, 0), '#ffffff'],
-    [box(1.56, 0.48, 1.9, 0, 1.16, -0.2), GLASS],
-    [box(1.6, 0.09, 1.6, 0, 1.43, -0.25), '#ffffff'],
-    [axle(1.25), '#151618'], [axle(-1.25), '#151618'],
-  ],
-  // Compacto de portón: más corto, con la cabina hasta atrás.
-  compacto: () => [
-    [box(1.66, 0.55, 3.5, 0, 0.65, 0.1), '#ffffff'],
-    [box(1.54, 0.52, 2.2, 0, 1.18, -0.38), GLASS],
-    [box(1.58, 0.09, 1.9, 0, 1.47, -0.42), '#ffffff'],
-    [box(1.5, 0.5, 0.08, 0, 1.17, -1.5), '#ffffff'],
-    [axle(1.15, 0.31), '#151618'], [axle(-1.15, 0.31), '#151618'],
-  ],
-  // Todoterreno: más alto, con barras en el techo y defensa oscura.
-  todoterreno: () => [
-    [box(1.76, 0.75, 3.8, 0, 0.8, 0), '#ffffff'],
-    [box(1.64, 0.58, 2.5, 0, 1.46, -0.3), GLASS],
-    [box(1.68, 0.1, 2.3, 0, 1.79, -0.35), '#ffffff'],
-    [box(0.06, 0.06, 2.0, -0.7, 1.88, -0.35), '#2a2c2e'], [box(0.06, 0.06, 2.0, 0.7, 1.88, -0.35), '#2a2c2e'],
-    [box(1.78, 0.22, 0.12, 0, 0.5, 1.9), '#2a2c2e'],
-    [axle(1.25, 0.4), '#151618'], [axle(-1.25, 0.4), '#151618'],
-  ],
-  // Furgoneta de reparto: caja alta casi entera y morro corto.
-  furgoneta: () => [
-    [box(1.76, 0.6, 3.84, 0, 0.66, 0), '#ffffff'],
-    [box(1.76, 1.2, 2.9, 0, 1.55, -0.45), '#ffffff'],
-    [box(1.6, 0.5, 0.5, 0, 1.4, 1.15), GLASS],
-    [box(1.78, 0.36, 0.7, -0.0, 1.5, 0.75), GLASS],
-    [axle(1.3, 0.33), '#151618'], [axle(-1.3, 0.33), '#151618'],
-  ],
+  // Berlina: tres volúmenes, maletero marcado.
+  turismo: () => profileCar({
+    body: [[-1.9, 0.3], [1.9, 0.3], [1.92, 0.6], [1.85, 0.78], [0.95, 0.92], [0.7, 0.98], [-1.35, 0.98], [-1.85, 0.9], [-1.92, 0.6]],
+    glass: [[0.72, 0.96], [0.05, 1.4], [-0.85, 1.4], [-1.38, 0.96]],
+    roof: [[0.08, 1.38], [-0.88, 1.38], [-0.84, 1.45], [0.06, 1.45]],
+    wheelbase: 2.65, front: 1.92, rear: -1.92, mirrorZ: 0.62,
+  }),
+  // Utilitario de portón: morro corto, techo largo y trasera casi vertical.
+  compacto: () => profileCar({
+    body: [[-1.78, 0.3], [1.78, 0.3], [1.8, 0.6], [1.72, 0.76], [1.05, 0.9], [0.75, 0.97], [-1.62, 0.97], [-1.78, 0.75]],
+    glass: [[0.77, 0.95], [0.1, 1.42], [-1.45, 1.42], [-1.66, 0.95]],
+    roof: [[0.12, 1.4], [-1.48, 1.4], [-1.46, 1.47], [0.1, 1.47]],
+    wheelbase: 2.5, wheelR: 0.3, front: 1.8, rear: -1.78, mirrorZ: 0.65,
+  }),
+  // SUV compacto: más alto, cintura alta, protecciones negras en los pasos de rueda y barras de techo.
+  todoterreno: () => profileCar({
+    body: [[-1.88, 0.36], [1.88, 0.36], [1.9, 0.75], [1.82, 0.95], [1.0, 1.1], [0.72, 1.16], [-1.6, 1.16], [-1.88, 0.95]],
+    glass: [[0.74, 1.14], [0.12, 1.62], [-1.42, 1.62], [-1.68, 1.14]],
+    roof: [[0.14, 1.6], [-1.45, 1.6], [-1.43, 1.68], [0.12, 1.68]],
+    width: 1.76, glassWidth: 1.56, wheelbase: 2.6, wheelR: 0.37, front: 1.9, rear: -1.88, mirrorZ: 0.66,
+    extras: [
+      [box(1.78, 0.16, 3.7, 0, 0.45, 0), TRIM],
+      [box(0.06, 0.06, 1.5, -0.68, 1.74, -0.65), TRIM], [box(0.06, 0.06, 1.5, 0.68, 1.74, -0.65), TRIM],
+    ],
+  }),
+  // Furgoneta de reparto: capó corto inclinado y caja alta hasta atrás, ventanas solo en la cabina.
+  furgoneta: () => profileCar({
+    body: [[-1.9, 0.32], [1.9, 0.32], [1.92, 0.68], [1.8, 0.9], [1.35, 1.02], [1.1, 1.05], [-1.9, 1.05]],
+    glass: [[1.12, 1.03], [0.6, 1.55], [0.1, 1.55], [0.1, 1.03]],
+    roof: [[0.6, 1.53], [-1.9, 1.53], [-1.9, 1.86], [0.2, 1.86], [0.55, 1.6]],
+    width: 1.78, glassWidth: 1.6, wheelbase: 2.7, wheelR: 0.32, front: 1.92, rear: -1.9, mirrorZ: 0.95,
+    extras: [[box(1.8, 0.82, 1.98, 0, 1.45, -0.9), '#ffffff'], [box(0.04, 0.7, 0.02, 0, 1.4, -1.91), TRIM]],
+  }),
   // Pick-up: cabina doble delante y caja abierta detrás.
-  pickup: () => [
-    [box(1.74, 0.62, 3.84, 0, 0.72, 0), '#ffffff'],
-    [box(1.62, 0.55, 1.65, 0, 1.31, 0.35), GLASS],
-    [box(1.66, 0.1, 1.45, 0, 1.63, 0.3), '#ffffff'],
-    [box(1.74, 0.3, 0.08, 0, 1.18, -1.88), '#ffffff'],
-    [box(0.08, 0.3, 1.4, -0.83, 1.18, -1.2), '#ffffff'], [box(0.08, 0.3, 1.4, 0.83, 1.18, -1.2), '#ffffff'],
-    [box(1.58, 0.04, 1.4, 0, 1.04, -1.2), '#3a3c3e'],
-    [axle(1.3, 0.38), '#151618'], [axle(-1.3, 0.38), '#151618'],
-  ],
-  // Taxi: turismo blanco con el piloto verde en el techo (el color lo fija spawnColour).
-  taxi: () => [
-    [box(1.7, 0.55, 3.8, 0, 0.65, 0), '#ffffff'],
-    [box(1.56, 0.48, 1.9, 0, 1.16, -0.2), GLASS],
-    [box(1.6, 0.09, 1.6, 0, 1.43, -0.25), '#ffffff'],
-    [box(0.5, 0.16, 0.22, 0, 1.55, 0.2), '#2f9e44'],
-    [axle(1.25), '#151618'], [axle(-1.25), '#151618'],
-  ],
+  pickup: () => profileCar({
+    body: [[-1.9, 0.38], [1.9, 0.38], [1.92, 0.78], [1.84, 1.0], [1.05, 1.1], [0.85, 1.14], [-1.9, 1.14]],
+    glass: [[0.87, 1.12], [0.35, 1.6], [-0.7, 1.6], [-0.75, 1.12]],
+    roof: [[0.37, 1.58], [-0.72, 1.58], [-0.72, 1.66], [0.35, 1.66]],
+    width: 1.76, glassWidth: 1.56, wheelbase: 2.9, wheelR: 0.38, front: 1.92, rear: -1.9, mirrorZ: 0.72,
+    extras: [
+      [box(1.6, 0.05, 1.05, 0, 1.15, -1.3), '#3a3c3e'],
+      [box(1.4, 0.06, 0.06, 0, 1.75, -0.4), TRIM],
+    ],
+  }),
+  // Taxi de Cartagena: berlina blanca con el módulo luminoso verde en el techo (el color lo fija paintFor).
+  taxi: () => profileCar({
+    body: [[-1.9, 0.3], [1.9, 0.3], [1.92, 0.6], [1.85, 0.78], [0.95, 0.92], [0.7, 0.98], [-1.35, 0.98], [-1.85, 0.9], [-1.92, 0.6]],
+    glass: [[0.72, 0.96], [0.05, 1.4], [-0.85, 1.4], [-1.38, 0.96]],
+    roof: [[0.08, 1.38], [-0.88, 1.38], [-0.84, 1.45], [0.06, 1.45]],
+    wheelbase: 2.65, front: 1.92, rear: -1.92, mirrorZ: 0.62,
+    extras: [[box(0.5, 0.16, 0.22, 0, 1.53, -0.4), '#2f9e44']],
+  }),
 };
+// Altura de los faros de cada tipo (los pilotos van a lo ancho del morro y de la trasera).
+const LAMP_Y = { turismo: 0.7, compacto: 0.72, todoterreno: 0.86, furgoneta: 0.8, pickup: 0.88, taxi: 0.7 };
 export const CAR_TYPE_IDS = Object.keys(CAR_TYPES);
 
 function carGeometry(type = 'turismo') {
   const body = CAR_TYPES[type]();
   const lights = [
-    [box(1.3, 0.14, 0.04, 0, 0.74, 1.93), '#fff4c2'],
-    [box(1.3, 0.14, 0.04, 0, 0.74, -1.93), '#ff2a20'],
+    [box(0.34, 0.12, 0.04, -0.6, LAMP_Y[type], 1.94), '#fff4c2'], [box(0.34, 0.12, 0.04, 0.6, LAMP_Y[type], 1.94), '#fff4c2'],
+    [box(0.3, 0.14, 0.04, -0.62, LAMP_Y[type], -1.94), '#ff2a20'], [box(0.3, 0.14, 0.04, 0.62, LAMP_Y[type], -1.94), '#ff2a20'],
   ];
   const geometry = mergeParts([...body, ...lights]);
   const lightStart = body.reduce((n, [part]) => n + part.attributes.position.count, 0);
@@ -392,7 +435,8 @@ function parkedCars(world, graph, group) {
       const kind = dir > 0 ? edge.road.parkingRight : edge.road.parkingLeft;
       if (!kind || edge.len < 26) continue;
       const off = edge.road.w / 2 + (kind === 'p' ? 2.2 : kind === 'd' ? 1.8 : 1.05);
-      for (let s = 10 + edge.id % 5; s < edge.len - 10; s += kind === 'l' ? 8.5 : 6) {
+      // Huecos libres entre coche y coche: una plaza de cada dos o tres queda vacía.
+      for (let s = 10 + edge.id % 5; s < edge.len - 10; s += kind === 'l' ? 14 : 10) {
         lanePoint(edge, dir, s, off, where);
         lanePoint(edge, dir, s + 0.5, off, ahead);
         const { x, z } = where;
@@ -405,7 +449,7 @@ function parkedCars(world, graph, group) {
       }
     }
   }
-  const capacity = Math.min(result.length, 32);
+  const capacity = Math.min(result.length, 20);
   const mesh = fleet((type) => mergeParts(CAR_TYPES[type]()), capacity);
   const dummy = new THREE.Object3D();
   const visible = [];
@@ -696,7 +740,8 @@ function urbanBuses(world, graph, group) {
 // options: random, max, near/far (anillo donde aparecen), drop (a qué distancia se reciclan),
 // spawn: false para colocar los coches a mano (pruebas).
 export function createTraffic(world, options = {}) {
-  const { random = Math.random, max = 36, near = 60, far = 300, drop = 350, spawn = true, marks } = options;
+  // Menos coches que antes (36): el centro se veía atascado.
+  const { random = Math.random, max = 24, near = 60, far = 300, drop = 350, spawn = true, marks } = options;
   const graph = buildGraph(world.data.roads, carRoad);
   const usableCache = new Int8Array(graph.edges.length);
   const [halfW, halfL] = AI_HALF;
@@ -753,8 +798,9 @@ export function createTraffic(world, options = {}) {
           lanePoint(edge, dir, s, off, at);
           lanePoint(edge, dir, s + 1, off, to);
           if (to.x === at.x && to.z === at.z) continue;
-          const level = world.decks.own(edge.road, at.x, at.z) ?? world.heightAt(at.x, at.z);
-          ok = !carBlocked(world, at.x, at.z, Math.atan2(to.x - at.x, to.z - at.z), AI_HALF, null, level);
+          const tunnel = tunnelOf(world, edge.road);
+          const level = tunnel ? world.groundAt(at.x, at.z, tunnel) : world.decks.own(edge.road, at.x, at.z) ?? world.heightAt(at.x, at.z);
+          ok = !carBlocked(world, at.x, at.z, Math.atan2(to.x - at.x, to.z - at.z), AI_HALF, tunnel, level);
         }
       }
       usableCache[edge.id] = ok ? 1 : -1;
@@ -902,7 +948,7 @@ export function createTraffic(world, options = {}) {
     poseAt(car, s);
     Object.assign(car, { x: pose.x, z: pose.z, fx: pose.fx, fz: pose.fz, heading: pose.heading });
     const own = world.decks.own(edge.road, car.x, car.z) ?? world.heightAt(car.x, car.z);
-    car.level = car.y = world.groundAt(car.x, car.z, null, own);
+    car.level = car.y = world.groundAt(car.x, car.z, tunnelOf(world, edge.road), own);
     car.v = car.cruise * 0.6;
     mesh.setColorAt(car.id, new THREE.Color(paintFor(car.id, COLOURS[Math.floor(random() * COLOURS.length)])));
     mesh.instanceColor.needsUpdate = true;
@@ -1098,7 +1144,7 @@ export function createTraffic(world, options = {}) {
       if (step > 0) car.blocker = other;
       return;
     }
-    const level = world.groundAt(pose.x, pose.z, null, car.level);
+    const level = world.groundAt(pose.x, pose.z, tunnelOf(world, car.edge.road), car.level);
     const slope = Math.max(-0.2, Math.min(0.2, (level - car.level) / (step || 1)));
     car.pitch += (Math.atan(slope) - car.pitch) * Math.min(1, Math.abs(step) / 2);
     car.x = pose.x;

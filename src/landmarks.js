@@ -121,13 +121,30 @@ function palace(c, b) {
           opening(m.plain, f, s - 0.65, s + 0.65, plinth + 0.2 * h1, plinth + 0.85 * h1, 0.04, GLASS);
           box(m.ashlar, f, s - 0.85, s + 0.85, plinth + 0.85 * h1, plinth + 0.85 * h1 + 0.3, 0, 0.18, MARBLE_LIGHT);
           box(m.ashlar, f, s - 1, s + 1, plinth + 0.13 * h1, plinth + 0.13 * h1 + 0.2, 0, 0.55, MARBLE_LIGHT);
-          box(m.ashlar, f, s - 1, s + 1, plinth + 0.13 * h1 + 0.2, plinth + 0.13 * h1 + 1.05, 0.45, 0.55, MARBLE_LIGHT);
+          // Barandilla de hierro forjado del balcón: pasamanos y barrotes, sin tapar la ventana.
+          const rail = plinth + 0.13 * h1 + 0.2;
+          box(m.plain, f, s - 1, s + 1, rail + 0.8, rail + 0.88, 0.47, 0.55, IRON);
+          box(m.plain, f, s - 1, s + 1, rail + 0.05, rail + 0.1, 0.47, 0.55, IRON);
+          for (let q = s - 0.95; q <= s + 0.96; q += 0.19) box(m.plain, f, q - 0.015, q + 0.015, rail, rail + 0.8, 0.5, 0.53, IRON);
+          for (const side of [-1, 1]) box(m.plain, f, s + side * 1 - 0.015, s + side * 1 + 0.015, rail, rail + 0.88, 0.02, 0.55, IRON);
+          // Frontón curvo (dos aguas cortas) sobre la ventana noble y ménsulas bajo el balcón.
+          slab(m.ashlar, f, [[s - 0.95, plinth + 0.85 * h1 + 0.3], [s + 0.95, plinth + 0.85 * h1 + 0.3], [s, plinth + 0.85 * h1 + 0.75]], 0, 0.2, MARBLE_LIGHT);
+          for (const side of [-0.75, 0.75]) box(m.ashlar, f, s + side - 0.1, s + side + 0.1, plinth + 0.13 * h1 - 0.4, plinth + 0.13 * h1, 0, 0.4, MARBLE_LIGHT);
+          // Recercado de las ventanas altas.
+          box(m.ashlar, f, s - 0.72, s - 0.6, mid + 0.18 * h2, mid + 0.82 * h2, 0, 0.1, MARBLE_LIGHT);
+          box(m.ashlar, f, s + 0.6, s + 0.72, mid + 0.18 * h2, mid + 0.82 * h2, 0, 0.1, MARBLE_LIGHT);
+          box(m.ashlar, f, s - 0.8, s + 0.8, mid + 0.14 * h2, mid + 0.2 * h2, 0, 0.14, MARBLE_LIGHT);
           opening(m.plain, f, s - 0.6, s + 0.6, mid + 0.2 * h2, mid + 0.8 * h2, 0.04, GLASS, true);
         }
         for (let k = 0; k <= n; k++) {
           const s = Math.min(L - 0.3, Math.max(0.3, (k * L) / n));
           box(m.ashlar, f, s - 0.3, s + 0.3, plinth + 0.25, top - 0.6, 0, 0.15, MARBLE_LIGHT);
+          // Capitel y basa de la pilastra.
+          box(m.ashlar, f, s - 0.4, s + 0.4, top - 1.05, top - 0.6, 0, 0.24, MARBLE_LIGHT);
+          box(m.ashlar, f, s - 0.38, s + 0.38, plinth + 0.25, plinth + 0.55, 0, 0.22, MARBLE_LIGHT);
         }
+        // Almohadillado del zócalo de granito: llagas horizontales cada 0,6 m.
+        for (let y = low + 0.6; y < plinth - 0.3; y += 0.6) box(m.ashlar, f, 0, L, y - 0.04, y + 0.04, -0.02, 0.03, GRANITE_DARK);
       }
     }
     wall(m.ashlar, f, 0, L, plinth, top, MARBLE);
@@ -179,9 +196,9 @@ function palace(c, b) {
     const d = len2(hint, centre);
     const cx = hint[0] + ((centre[0] - hint[0]) / d) * r * 2;
     const cz = hint[1] + ((centre[1] - hint[1]) / d) * r * 2;
-    lathe(m.ashlar, cx, cz, [[r * 0.92, top - 0.2], [r * 0.92, top + 1.6], [r * 1.02, top + 1.7], [r * 1.02, top + 2], [r * 0.95, top + 2]], 20, MARBLE_LIGHT);
+    lathe(m.ashlar, cx, cz, [[r * 0.92, top - 0.2], [r * 0.92, top + 1.6], [r * 1.02, top + 1.7], [r * 1.02, top + 2], [r * 0.95, top + 2]], 32, MARBLE_LIGHT);
     const k = (r * 1.2) / 4.75;
-    lathe(m.zinc, cx, cz, BELL.map(([rr, yy]) => [rr * r, top + 2 + yy * k]), 20, '#858d93', { ribs: 4 });
+    lathe(m.zinc, cx, cz, BELL.map(([rr, yy]) => [rr * r, top + 2 + yy * k]), 32, '#858d93', { ribs: 8 });
     for (let q = 0; q < 4; q++) {
       const a = Math.atan2(centre[0] - cx, centre[1] - cz) + Math.PI + (q * Math.PI) / 2;
       const dir = [Math.sin(a), Math.cos(a)];

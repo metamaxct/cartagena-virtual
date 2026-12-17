@@ -29,10 +29,12 @@ function straight(traffic, minimum = 90) {
     && Math.hypot(e.pts.at(-1)[0] - e.pts[0][0], e.pts.at(-1)[1] - e.pts[0][1]) > e.len * 0.999 && traffic.usable(e));
 }
 
-test('el grafo une las calles en los cruces y deja fuera túneles y sendas', () => {
+test('el grafo une las calles en los cruces, entra en los túneles y deja fuera las sendas', () => {
   const { graph } = createTraffic(world, { spawn: false });
   assert.ok(graph.edges.length > 1000);
-  assert.ok(graph.edges.every((e) => !e.road.t && !['footway', 'steps', 'pedestrian', 'cycleway', 'path'].includes(e.road.k)));
+  assert.ok(graph.edges.every((e) => (!e.road.t || e.road.y) && !['footway', 'steps', 'pedestrian', 'cycleway', 'path'].includes(e.road.k)));
+  // Los túneles con perfil son calles: sin ellos los coches daban la vuelta en la boca.
+  assert.ok(graph.edges.some((e) => e.road.t && e.road.y));
   assert.ok(graph.exits.filter((x) => x.length > 2).length > 300, 'pocos cruces');
 });
 
@@ -146,9 +148,10 @@ test('con el jugador aparcado en la salida, el tráfico no acaba todo atascado',
     const live = traffic.cars.filter((c) => c.active);
     const jammed = live.filter((c) => c.stuck > 20).length;
     console.log(`tras 5 min aparcado: ${live.length} coches, ${jammed} parados más de 20 s`);
-    assert.ok(live.length >= 25);
+    // Desde que se aligeró el tráfico circulan 24 como mucho.
+    assert.ok(live.length >= 18);
     // Quedan las colas que el coche aparcado en medio de la calle forma en los dos sentidos.
-    assert.ok(jammed <= 22, `${jammed} atascados`);
+    assert.ok(jammed <= 16, `${jammed} atascados`);
   }
 });
 
@@ -193,7 +196,8 @@ test('las mallas son pocas y el paso es rápido', () => {
   const traffic = createTraffic(world, { random: seeded(4) });
   let triangles = 0;
   traffic.group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.count; });
-  assert.ok(triangles < 10000, `${triangles} triángulos`);
+  // Coches con silueta (capó, parabrisas, ruedas redondas): más caras cada uno, pero hay menos coches.
+  assert.ok(triangles < 17000, `${triangles} triángulos`);
   const player = parked(data.start.x, data.start.z, data.start.heading);
   const start = performance.now();
   traffic.update(1 / 60, player);
