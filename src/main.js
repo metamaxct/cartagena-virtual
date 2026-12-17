@@ -85,6 +85,8 @@ import { bahiaBuildings, buildBahiaEdificios } from './bahia-edificios.js';
 import { buildDiqueSeco, prepareDiqueSeco } from './dique-seco.js';
 import { buildMurallaMar, prepareMurallaMar } from './muralla-mar.js';
 import { buildEquipamientos, equipamientosBuildings } from './equipamientos.js';
+import { buildHoteles, hotelesBuildings } from './hoteles.js';
+import { buildTeatroExcavaciones } from './teatro-excavaciones.js';
 import { buildFuenteAlameda, inFuenteAlameda } from './fuente-alameda.js';
 import { buildAuditorioTorres, inAuditorioTorres } from './auditorio-torres.js';
 import { buildMuelleAlfonso, galeriaBuildings, inMuelleAlfonso } from './muelle-alfonso.js';
@@ -129,6 +131,7 @@ import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from '.
 import { launchBoat, stepBoat, createBoatWake } from './boat.js';
 import { createMarine } from './marine.js';
 import { createSound } from './sound.js';
+import { createRadio } from './radio.js';
 
 const padEl = document.getElementById('pad');
 const status = document.getElementById('status');
@@ -321,7 +324,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -423,7 +426,7 @@ async function start() {
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildTeatroExcavaciones(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
@@ -622,6 +625,24 @@ async function start() {
   try { silent = localStorage.getItem('silencio') === 'si'; } catch { /* sin almacenamiento */ }
   const sound = createSound({ muted: silent });
   const ambient = createAmbient(world, sound);
+  // Radio del coche (B o el botón): apagada y cuatro emisoras de música sintetizada.
+  let savedStation = 0;
+  try { savedStation = Number(localStorage.getItem('emisora')) || 0; } catch { /* sin almacenamiento */ }
+  const radio = createRadio(sound, { initial: savedStation });
+  const radioButton = document.getElementById('radio');
+  const showRadio = () => {
+    radioButton.textContent = '📻 ' + radio.label;
+    radioButton.setAttribute('aria-pressed', String(radio.station > 0));
+  };
+  function nextStation() {
+    sound.unlock();
+    radio.next();
+    showRadio();
+    try { localStorage.setItem('emisora', String(radio.station)); } catch { /* sin almacenamiento */ }
+  }
+  const radioOn = () => !sound.muted && !explorer.walking && vehicle !== 'bici' && vehicle !== 'dron' && !museumView && !visits.paused && !welcome?.visible;
+  radioButton.addEventListener('click', () => { nextStation(); radioButton.blur(); });
+  showRadio();
   guide = createGuide({scene, world, car, sound, auto, tours, current:()=>vehicle});
   explorer = createExplorer({ world, scene, camera, renderer, daylight, car, keys, tours, nav, traffic, auto, guide,
     choose, current: () => vehicle, getModel: () => model, visual,
@@ -715,6 +736,7 @@ async function start() {
     if (event.code === 'KeyR') reset();
     if (event.code === 'KeyC') farCamera = !farCamera;
     if (event.code === 'KeyM' && !event.repeat) toggleSound();
+    if (event.code === 'KeyB' && !event.repeat) nextStation();
     if (event.code === 'KeyH' && !event.repeat) ring();
     if (event.code === 'KeyO' && !event.repeat) toggleHelp();
     vehicleShortcuts.keydown(event);
@@ -922,6 +944,8 @@ async function start() {
     people.update(dt, seen, streetVehicles);
     performancePanel.trafficEnd();
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
+    // La radio suena dentro de un vehículo de motor, no a pie ni en bici ni con el dron.
+    radio.update(radioOn());
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
     visits.update();
     nav.update(dt, car, car.spec.top);
@@ -993,6 +1017,7 @@ async function start() {
     if (nav.open || explorer.paused) {
       if (nav.open) pad.read();
       sound.update(car.air ? 'dron' : vehicle, 0, 0, car.spec.top);
+      radio.update(radioOn());
       requestAnimationFrame(frame);
       return;
     }
