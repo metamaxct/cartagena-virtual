@@ -131,6 +131,27 @@ function deepenRambla(map) {
   }
 }
 
+// ---------- Oficina de Turismo de las Puertas de San José ----------
+// El MDT sube hacia el norte bajo la oficina y la dejaba medio enterrada. En realidad el edificio y la
+// acera de delante están a una sola cota (foto de Commons «Puertas de San José»): se allana una banda
+// que va de la fachada oeste (A→B, del mapa) 4 m hacia la calle y 10 m hacia la explanada de detrás.
+const TURISMO_PAD = { a: [584.1, -395.4], b: [589.8, -364.7], level: 20.0 };
+function flattenTurismo(map) {
+  const { x0, z0, step, nx, nz, h } = map.terrain;
+  const { a, b, level } = TURISMO_PAD;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const n = [-u[1], u[0]]; // hacia el oeste, la calle
+  for (let iz = Math.floor((-405 - z0) / step); iz <= Math.ceil((-355 - z0) / step); iz++) {
+    for (let ix = Math.floor((570 - x0) / step); ix <= Math.ceil((610 - x0) / step); ix++) {
+      if (ix < 0 || iz < 0 || ix >= nx || iz >= nz) continue;
+      const dx = x0 + ix * step - a[0], dz = z0 + iz * step - a[1];
+      const s = dx * u[0] + dz * u[1], t = dx * n[0] + dz * n[1];
+      if (s > -3 && s < len + 2 && t > -10 && t < 4) h[iz * nx + ix] = Math.round(level * 10);
+    }
+  }
+}
+
 export function prepareTerrainFixes(map, extras) {
   const { x0, z0, step, nx, nz, h } = map.terrain;
   for (let iz = 0; iz < nz; iz++) {
@@ -154,6 +175,7 @@ export function prepareTerrainFixes(map, extras) {
       }
     }
   }
+  flattenTurismo(map);
   // Y deja de ser una fuente de OSM (monuments.js la dibujaba como una pileta que lo llenaba entero).
   if (extras?.fountains) extras.fountains = extras.fountains.filter(({ p }) => !(p.length > 20 && p.every(([x, z]) => inRound(x, z) || Math.hypot(x + 198, z + 507) < 20)));
   deepenRambla(map);

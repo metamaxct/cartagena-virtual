@@ -107,7 +107,7 @@ import { fortBuildings, solidForts, buildForts } from './forts.js';
 import { civicBuildings, solidCivic, buildCivic } from './civic.js';
 import { ancientBuildings, solidAncient, buildAncient } from './ancient.js';
 import { outerBuildings, solidOuter, buildOuter } from './outer.js';
-import { historicBuildings, solidHistoric, buildHistoric } from './historic.js';
+import { historicBuildings, solidHistoric, buildHistoric, artilleriaPalms } from './historic.js';
 import { buildCascoBuildings, planCascoBuildings, prepareCascoBuildings } from './casco-streets.js';
 import { sanFranciscoBuildings } from './san-francisco-facades.js';
 import { buildSanFrancisco } from './san-francisco.js';
@@ -368,6 +368,9 @@ async function start() {
   // world.industrial son los edificios que city.js no levanta. El Arsenal dibuja los suyos
   // antes de que se sumen las iglesias y el Consistorial.
   world.industrial = detail ? arsenalBuildings(world) : new Set();
+  // Lo que ya modela otro módulo (p. ej. las naves de naves-navantia.js) no lleva además la nave genérica del
+  // Arsenal: dos copias en el mismo sitio parpadean.
+  for (const i of customBuildings) world.industrial.delete(i);
   // La Puerta la dibuja arsenal.js entera: city.js no le pone el bloque genérico con balcones.
   if (detail) world.industrial.add(GATE);
   if (detail) scene.add(buildArsenal(world, detail));
@@ -408,7 +411,7 @@ async function start() {
   const furniture = buildProps(world, {
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
       ...streetVegetation(world, streets).filter(({ x, z }) => !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
-      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()].filter(({ x, z }) => !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms()),
+      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms()].filter(({ x, z }) => !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
     manages: (x, z) => navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || inMuelleAlfonso(x, z, 1) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
     lamps: mobiliario?.lamps ?? [],

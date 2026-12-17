@@ -21,6 +21,7 @@ export const HISTORIC_IDS = {
   regatasAntiguo: 'w49261215', // Antiguo Club de Regatas (Mario Spottorno, 1912), en el muelle de Alfonso XII
   cuartel: 'w1343824576', // Cuartel de la Guardia Civil
   obras: 'w49261212', // Autoridad Portuaria, antiguo edificio de la Junta de Obras del Puerto (1926)
+  turismo: 'w226000077', // Oficina de Turismo de las Puertas de San José
 };
 
 // Sólo se marcan sólidos los que ninguna calzada del mapa pisa.
@@ -41,6 +42,7 @@ export function historicShells(world) {
   const shells = historicRings(world);
   if (shells.antiguones) shells.antiguones = ANTIGUONES.outer;
   if (shells.obras) shells.obras = inset(shells.obras, 1);
+  if (shells.turismo) shells.turismo = turismoShell(world);
   if (shells.regatasAntiguo) shells.regatasAntiguo = regatasShell(shells.regatasAntiguo);
   if (shells.estacion) {
     const P = shells.estacion;
@@ -243,12 +245,59 @@ function autopsias({ world, m: { plain, rubble, brick, tile } }) {
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Parque de Artillería (siglo XVIII), hoy Museo Histórico Militar: dos plantas ocre con recercados
-// blancos, ventanas en arco, balconcillos de forja arriba y rejas abajo, portada blanca con arco, dos
-// cañones de guardia y balcón, y un antepecho de ladrillo con frontón central. Fotos artilleria-1 y
-// artilleria-2 (Tordo12 y otra, Commons). Aproximado: el reparto de huecos, los laterales, el patio y
-// la cubierta (plana tras el antepecho); la portada se pone en el lado de la calle del Parque.
-function artilleria({ world, m: { plain, brick } }) {
+// Parque de Artillería (siglo XVIII), hoy Museo Histórico Militar. Fotos de Commons «Fachada del Museo
+// de Artillería» y «Museo de Artillería Patio de Armas Derecha/Izquierda» (Yaco Erisso, CC BY-SA 4.0) y
+// vista aérea (solo mirada).
+// - Fachada a la calle del Parque: dos plantas en revoco ocre, huecos rectos con recercado blanco, rejas
+//   abajo y antepechos de forja arriba; cuerpo central de sillería blanca almohadillada con la puerta
+//   (arco rebajado), dos cañones hincados de pie como guardacantones, dos faroles, balcón sobre ménsulas
+//   con dos ventanas, y en el pretil de ladrillo un remate escalonado con los dos cañones cruzados y el
+//   rótulo PARQUE DE ARTILLERÍA.
+// - La puerta da a un zaguán abovedado que atraviesa la crujía hasta el Patio de Armas.
+// - Patio: fábrica de piedra vista, arcos de medio punto en planta baja con carpintería verde a
+//   cuadrícula (en el lado este, abiertos a una galería), ventanas rectas arriba, Capilla de Santa
+//   Bárbara al fondo (norte), mástil con bandera, farolas, piezas de artillería, una estatua, palmeras
+//   (en main.js, con artilleriaPalms) y parterres de grava a los lados del paso enlosado.
+// - Cubierta de teja a dos aguas tras el pretil (se ve roja desde el aire).
+// Aproximado: el reparto exacto de huecos, la posición de la puerta (centrada frente al patio), la
+// altura de la capilla (se deja a dos plantas) y el rótulo, que va en bloques sin letras.
+const ART = { OCHRE: '#e4c780', WHITE: '#efe9dc', BRICK: '#c9a273', STONE: '#c4b397', DRESS: '#cbbb9c', GREEN: '#1f8a5c', ROOF: '#a9644a' };
+const along = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+const project = (a, b, p) => { const u = along(a, b); return (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]; };
+
+// Vano con cuadrícula de carpintería (verde en el patio).
+function grid(m, f, s, w, y0, y1, t, col, arched) {
+  const r = w / 2;
+  const spring = arched ? y1 - r : y1;
+  for (const u of [-w / 4, 0, w / 4]) {
+    const top = arched ? spring + Math.sqrt(Math.max(0, r * r - u * u)) - 0.05 : y1;
+    wall(m, f, s + u - 0.04, s + u + 0.04, y0, top, col, t);
+  }
+  for (let y = y0 + 0.9; y < spring + (arched ? r * 0.7 : 0) - 0.2; y += 0.9) {
+    const h = arched && y > spring ? Math.sqrt(Math.max(0, r * r - (y - spring) ** 2)) : r;
+    wall(m, f, s - h + 0.05, s + h - 0.05, y - 0.04, y + 0.04, col, t);
+  }
+  box(m, f, s - r, s + r, y0, y0 + 0.12, t - 0.02, t + 0.02, col);
+}
+
+export const artilleriaPalms = (world) => {
+  const b = buildingOf(world, 'artilleria');
+  const h = b?.holes?.[0];
+  if (!h) return [];
+  // h[0]→h[1]: lado norte; h[1]→h[2]: este; h[2]→h[3]: sur; h[3]→h[0]: oeste.
+  const out = [];
+  for (const [a, c] of [[h[1], h[2]], [h[0], h[3]]]) {
+    for (let k = 0; k < 5; k++) {
+      const p = mix(a, c, 0.14 + k * 0.18);
+      const towards = mix(h[0], h[2], 0.5);
+      const q = mix(p, towards, 0.2);
+      out.push({ x: q[0], z: q[1], kind: k % 2 ? 'fan' : 'date', palm: true, scale: k % 2 ? 0.9 : 1.75 + 0.15 * noise(q[0], q[1]) });
+    }
+  }
+  return out;
+};
+
+function artilleria({ world, m: { plain, brick, rubble, tile } }) {
   const building = buildingOf(world, 'artilleria');
   const ring = building.p;
   const hole = building.holes?.[0] ?? [];
@@ -256,68 +305,339 @@ function artilleria({ world, m: { plain, brick } }) {
   const floor = highest(world, ring, [hole]) + 0.15;
   const mid = floor + 4.7;
   const eave = floor + 9.4;
-  const OCHRE = '#e4c780';
-  const WHITE = '#efe9dc';
-  const BRICK = '#d2b27c';
+  const { OCHRE, WHITE, BRICK, STONE, DRESS, GREEN, ROOF } = ART;
   const edges = edgesOf(ring);
   const front = edges[8];
-  const bay = (m, f, s, w, y0, y1, trim, arched, side = 1, t = 0) => hueco(m, f, s, w, y0, y1, GLASS, trim, arched, t, side);
+  const holeEdges = edgesOf(hole);
+  const court = centroid(hole);
+  // La puerta, frente al centro del patio.
+  const door = project(ring[8], ring[9], court);
+  const DW = 1.7;
+  const DH = floor + 4.1;
+  const bay = (m, f, s, w, y0, y1, trim, side = 1, t = 0) => hueco(m, f, s, w, y0, y1, GLASS, trim, false, t, side);
+
   for (const e of edges) {
     const { f, len } = e;
-    wall(plain, f, 0, len, base, eave, OCHRE);
-    wall(plain, f, 0, len, base, floor + 0.8, '#b9ad98', 0.04);
-    box(plain, f, 0, len, mid - 0.12, mid + 0.12, 0, 0.25, WHITE);
-    box(plain, f, 0, len, eave - 0.35, eave, -0.2, 0.45, WHITE);
+    const isFront = e === front;
+    // Paño, con el hueco de la puerta en la fachada.
+    if (isFront) {
+      wall(plain, f, 0, door - DW, base, eave, OCHRE);
+      wall(plain, f, door + DW, len, base, eave, OCHRE);
+      wall(plain, f, door - DW, door + DW, DH, eave, OCHRE);
+      wall(plain, f, 0, door - DW, base, floor + 0.8, '#b9ad98', 0.04);
+      wall(plain, f, door + DW, len, base, floor + 0.8, '#b9ad98', 0.04);
+    } else {
+      wall(plain, f, 0, len, base, eave, OCHRE);
+      wall(plain, f, 0, len, base, floor + 0.8, '#b9ad98', 0.04);
+    }
+    box(plain, f, 0, len, mid - 0.12, mid + 0.12, 0, 0.22, WHITE);
+    box(plain, f, 0, len, eave - 0.5, eave, -0.2, 0.42, '#d8d3c8');
+    box(plain, f, 0, len, eave - 0.62, eave - 0.5, 0, 0.3, WHITE);
     wall(brick, f, 0, len, eave, eave + 1.5, BRICK, -0.1);
-    box(plain, f, 0, len, eave + 1.4, eave + 1.6, -0.2, 0.3, WHITE);
+    box(plain, f, 0, len, eave + 1.4, eave + 1.6, -0.2, 0.3, '#d8d3c8');
     if (len < 6) continue;
-    for (const s of bays(len, 5, 1.4)) {
-      if (e === front && Math.abs(s - len / 2) < 6) continue;
-      bay(plain, f, s, 1.3, floor + 1.4, floor + 3.8, WHITE, true);
-      grille(plain, f, s, 1.3, floor + 1.4, floor + 3.2, 0.11, IRON, 0.18);
-      bay(plain, f, s, 1.3, mid + 1.0, mid + 3.6, WHITE, true);
-      box(plain, f, s - 0.85, s + 0.85, mid + 0.95, mid + 1.0, 0, 0.5, IRON);
-      box(plain, f, s - 0.85, s + 0.85, mid + 1.9, mid + 1.95, 0.42, 0.47, IRON);
-      grille(plain, f, s, 1.6, mid + 1.0, mid + 1.9, 0.45, IRON, 0.25);
+    for (const s of bays(len, 5.2, 1.6)) {
+      if (isFront && Math.abs(s - door) < 6.2) continue;
+      bay(plain, f, s, 1.25, floor + 1.3, floor + 3.6, WHITE);
+      box(plain, f, s - 0.85, s + 0.85, floor + 3.6, floor + 3.95, 0.02, 0.14, WHITE);
+      grille(plain, f, s, 1.25, floor + 1.3, floor + 3.4, 0.14, IRON, 0.16);
+      bay(plain, f, s, 1.25, mid + 0.9, mid + 3.4, WHITE);
+      box(plain, f, s - 0.85, s + 0.85, mid + 3.4, mid + 3.75, 0.02, 0.14, WHITE);
+      box(plain, f, s - 0.8, s + 0.8, mid + 0.85, mid + 0.92, 0, 0.32, '#d8d3c8');
+      box(plain, f, s - 0.8, s + 0.8, mid + 1.8, mid + 1.85, 0.27, 0.32, IRON);
+      grille(plain, f, s, 1.55, mid + 0.92, mid + 1.8, 0.3, IRON, 0.14);
     }
   }
-  // Portada del frente.
+
+  // Cuerpo central de la portada.
   {
-    const { f, len } = front;
-    const c = len / 2;
-    box(plain, f, c - 4.9, c + 4.9, base, eave, 0, 0.3, WHITE);
-    wall(plain, f, c - 4.9, c + 4.9, floor + 1.0, eave, '#f4efe3', 0.31);
-    for (let y = floor + 1.5; y < eave - 0.5; y += 0.75) wall(plain, f, c - 4.7, c + 4.7, y, y + 0.05, '#d9d2c1', 0.33);
-    opening(plain, f, c - 1.9, c + 1.9, floor, floor + 4.6, 0.34, WHITE, true);
-    opening(plain, f, c - 1.6, c + 1.6, floor, floor + 4.3, 0.37, '#4a1f1a', true);
-    for (const d of [-2.7, 2.7]) lathe(plain, ...plan(f, c + d, 0.38), [[0.28, floor], [0.2, floor + 0.1], [0.2, floor + 2.3], [0.26, floor + 2.5], [0, floor + 2.7]], 8, '#2b2d2f');
-    box(plain, f, c - 3.5, c + 3.5, mid + 0.1, mid + 0.4, 0.3, 0.68, WHITE);
-    box(plain, f, c - 3.5, c + 3.5, mid + 1.35, mid + 1.42, 0.6, 0.66, IRON);
-    grille(plain, f, c, 6.8, mid + 0.4, mid + 1.35, 0.64, IRON, 0.22);
-    for (const d of [-1.3, 1.3]) {
-      bay(plain, f, c + d, 1.5, mid + 0.8, mid + 3.8, '#f4efe3', true, 1, 0.31);
+    const { f } = front;
+    const c = door;
+    const L = c - 4.6, R = c + 4.6;
+    box(plain, f, L, c - DW, base, eave - 0.62, 0, 0.3, WHITE);
+    box(plain, f, c + DW, R, base, eave - 0.62, 0, 0.3, WHITE);
+    box(plain, f, c - DW, c + DW, DH + 0.5, eave - 0.62, 0, 0.3, WHITE);
+    for (let y = floor + 0.6; y < eave - 1; y += 0.62) {
+      wall(plain, f, L - 0.01, c - DW - 0.02, y, y + 0.05, '#cfc8b8', 0.325);
+      wall(plain, f, c + DW + 0.02, R + 0.01, y, y + 0.05, '#cfc8b8', 0.325);
+      if (y > DH + 0.6) wall(plain, f, c - DW, c + DW, y, y + 0.05, '#cfc8b8', 0.325);
     }
-    // Frontón de ladrillo con el emblema.
-    slab(plain, f, [[c - 3.6, eave + 1.5], [c + 3.6, eave + 1.5], [c + 3.6, eave + 2.0], [c + 2.6, eave + 2.0], [c + 2.6, eave + 2.9], [c - 2.6, eave + 2.9], [c - 2.6, eave + 2.0], [c - 3.6, eave + 2.0]], -0.1, 0.2, BRICK);
-    disc(plain, f, c, eave + 2.2, 0.5, 0.22, '#4a4036', 8);
+    // Arco rebajado de la puerta, con dovelas.
+    const seg = 7;
+    for (let k = 0; k < seg; k++) {
+      const a0 = Math.PI * (0.2 + (0.6 * k) / seg), a1 = Math.PI * (0.2 + (0.6 * (k + 1)) / seg);
+      const R0 = DW / Math.cos(Math.PI * 0.2), yc = DH - Math.sin(Math.PI * 0.2) * R0;
+      const p = (a, r) => [c - Math.cos(a) * r, yc + Math.sin(a) * r];
+      const [q0, q1, q2, q3] = [p(a0, R0), p(a1, R0), p(a1, R0 + 0.5), p(a0, R0 + 0.5)];
+      slab(plain, f, [q0, q1, q2, q3], 0.3, 0.36, k === 3 ? '#e6dfcf' : WHITE);
+      slab(plain, f, [[q0[0], q0[1]], [q1[0], q1[1]], [q1[0], DH + 0.5], [q0[0], DH + 0.5]], 0.3, 0.3, WHITE);
+    }
+    // Jambas.
+    box(plain, f, c - DW - 0.3, c - DW, base, DH, 0, 0.36, '#e6dfcf');
+    box(plain, f, c + DW, c + DW + 0.3, base, DH, 0, 0.36, '#e6dfcf');
+    // Cañones hincados y faroles.
+    for (const d of [-1, 1]) {
+      const [x, z] = plan(f, c + d * (DW + 0.75), 0.3);
+      lathe(plain, x, z, [[0.24, base], [0.24, floor + 0.15], [0.19, floor + 0.3], [0.16, floor + 1.5], [0.2, floor + 1.6], [0.2, floor + 1.72], [0.12, floor + 1.82], [0, floor + 1.86]], 10, '#24272a');
+      box(plain, f, c + d * (DW + 0.75) - 0.04, c + d * (DW + 0.75) + 0.04, floor + 3.3, floor + 3.36, 0.3, 0.5, IRON);
+      box(plain, f, c + d * (DW + 0.75) - 0.15, c + d * (DW + 0.75) + 0.15, floor + 2.75, floor + 3.3, 0.36, 0.62, '#3a3a36');
+      box(plain, f, c + d * (DW + 0.75) - 0.11, c + d * (DW + 0.75) + 0.11, floor + 2.82, floor + 3.22, 0.34, 0.64, '#f2e3b0');
+    }
+    // Balcón sobre ménsulas.
+    box(plain, f, c - 3.1, c + 3.1, mid, mid + 0.25, 0.3, 0.68, WHITE);
+    for (const d of [-2.6, -0.9, 0.9, 2.6]) box(plain, f, c + d - 0.16, c + d + 0.16, mid - 0.7, mid, 0.3, 0.62, '#e6dfcf');
+    box(plain, f, c - 3.05, c + 3.05, mid + 1.2, mid + 1.26, 0.6, 0.66, IRON);
+    grille(plain, f, c, 6.0, mid + 0.25, mid + 1.2, 0.63, IRON, 0.13);
+    for (const d of [-1.25, 1.25]) {
+      bay(plain, f, c + d, 1.0, mid + 0.25, mid + 3.3, '#f6f1e5', 1, 0.31);
+      box(plain, f, c + d - 0.7, c + d + 0.7, mid + 3.3, mid + 3.6, 0.31, 0.44, '#f6f1e5');
+    }
+    // Remate escalonado del pretil con los cañones cruzados y el rótulo.
+    slab(brick, f, [[c - 5, eave], [c + 5, eave], [c + 5, eave + 1.9], [c + 2.4, eave + 1.9], [c + 2.4, eave + 2.7], [c - 2.4, eave + 2.7], [c - 2.4, eave + 1.9], [c - 5, eave + 1.9]], -0.1, 0.2, BRICK);
+    box(plain, f, c - 5.1, c + 5.1, eave + 1.85, eave + 2.0, -0.12, 0.28, '#d8d3c8');
+    box(plain, f, c - 2.5, c + 2.5, eave + 2.62, eave + 2.75, -0.12, 0.28, '#d8d3c8');
+    for (const d of [-1, 1]) {
+      const y = eave + 2.25;
+      quad(plain, f.at(c - 0.75, y - d * 0.32 - 0.06, 0.23), f.at(c + 0.75, y + d * 0.32 - 0.06, 0.23), f.at(c + 0.75, y + d * 0.32 + 0.06, 0.23), f.at(c - 0.75, y - d * 0.32 + 0.06, 0.23), '#2c2a28');
+    }
+    disc(plain, f, c, eave + 2.25, 0.1, 0.235, '#2c2a28', 8);
+    const letters = 'PARQUE DE ARTILLERIA';
+    letters.split('').forEach((ch, i) => {
+      if (ch === ' ') return;
+      const s = c - 3.6 + (i * 7.2) / (letters.length - 1);
+      box(plain, f, s - 0.12, s + 0.12, eave + 1.0, eave + 1.38, 0.2, 0.24, '#2c2a28');
+    });
   }
-  // Azotea con un pequeño pretil y el patio.
-  const k = 0.985;
-  const [cx, cz] = centroid(ring);
-  const inner = ring.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k]);
-  const faces = THREE.ShapeUtils.triangulateShape(inner.map(([x, z]) => new THREE.Vector2(x, z)), [hole.map(([x, z]) => new THREE.Vector2(x, z))]);
-  const pts = [...inner, ...hole];
-  for (const [i, j, l] of faces) plain.tri(...[i, j, l].map((n) => at(pts[n], eave + 0.1)), '#9a8f82');
-  for (const e of edgesOf(hole)) {
-    wall(plain, e.f, 0, e.len, floor - 0.2, eave + 0.1, OCHRE);
-    box(plain, e.f, 0, e.len, eave - 0.3, eave + 0.1, -0.15, 0.25, WHITE);
-    box(plain, e.f, 0, e.len, mid - 0.12, mid + 0.12, -0.2, 0, WHITE);
-    for (const s of bays(e.len, 5, 1.2)) {
-      bay(plain, e.f, s, 1.3, floor + 1.4, floor + 3.8, WHITE, true, -1);
-      bay(plain, e.f, s, 1.3, mid + 1.0, mid + 3.6, WHITE, true, -1);
+
+  // Zaguán abovedado hasta el patio.
+  const south = holeEdges[2];
+  const doorPt = plan(front.f, door, 0);
+  const courtS = project(hole[2], hole[3], doorPt);
+  {
+    const { f } = front;
+    const back = holeEdges[2];
+    // Profundidad: del umbral a la fachada del patio, siguiendo -t.
+    const [bx, bz] = plan(back.f, courtS, 0);
+    const depth = Math.hypot(bx - doorPt[0], bz - doorPt[1]);
+    const T = -depth;
+    for (const d of [-1, 1]) {
+      const s = door + d * DW;
+      quad(plain, f.at(s, floor, 0), f.at(s, floor, T), f.at(s, DH, T), f.at(s, DH, 0), '#d9cfb8');
+    }
+    const seg = 8;
+    for (let k = 0; k < seg; k++) {
+      const a0 = (k / seg) * Math.PI, a1 = ((k + 1) / seg) * Math.PI;
+      const P = (a, t) => f.at(door - Math.cos(a) * DW, DH - 0.6 + Math.sin(a) * 0.6, t);
+      quad(plain, P(a0, 0), P(a1, 0), P(a1, T), P(a0, T), k % 2 ? '#cbbf9f' : '#d4c9ab');
+    }
+    quad(plain, f.at(door - DW, floor + 0.02, 0.3), f.at(door + DW, floor + 0.02, 0.3), f.at(door + DW, floor + 0.02, T), f.at(door - DW, floor + 0.02, T), '#bdb3a0');
+    box(plain, f, door - DW - 0.02, door - DW + 0.1, floor, DH - 0.6, -0.4, -2.2, '#5b3a24');
+    box(plain, f, door + DW - 0.1, door + DW + 0.02, floor, DH - 0.6, -0.4, -2.2, '#5b3a24');
+  }
+
+  // Cubierta: faldones de teja desde los aleros del patio y del pretil, y el plano alto.
+  cap(tile, ring, eave + 2.7, ROOF, [hole]);
+  for (const e of holeEdges) box(tile, e.f, -0.6, e.len + 0.6, eave, eave + 0.12, -0.6, 0.2, ROOF);
+  for (const e of holeEdges) quad(tile, e.f.at(-0.6, eave + 0.12, -0.6), e.f.at(e.len + 0.6, eave + 0.12, -0.6), e.f.at(e.len + 3.5, eave + 2.7, 3.5), e.f.at(-3.5, eave + 2.7, 3.5), ROOF);
+  for (const e of edges) quad(tile, e.f.at(0, eave + 1.6, -0.35), e.f.at(e.len, eave + 1.6, -0.35), e.f.at(e.len, eave + 2.7, -2.0), e.f.at(0, eave + 2.7, -2.0), '#9c5c44');
+
+  // Patio de Armas: piedra vista, arcos verdes abajo y ventanas arriba.
+  holeEdges.forEach((e, i) => {
+    const { f, len } = e;
+    const open = i === 1; // galería abierta al este
+    const isChapel = i === 0;
+    const gaps = i === 2 ? [[courtS - DW, courtS + DW]] : [];
+    const runs = gaps.length ? [[0, gaps[0][0]], [gaps[0][1], len]] : [[0, len]];
+    for (const [a, b] of runs) wall(rubble, f, a, b, floor - 0.2, eave, STONE);
+    if (gaps.length) wall(rubble, f, gaps[0][0], gaps[0][1], DH, eave, STONE);
+    box(plain, f, 0, len, mid - 0.15, mid + 0.1, -0.22, 0, DRESS);
+    box(plain, f, 0, len, eave - 0.45, eave - 0.05, -0.35, 0, DRESS);
+    box(plain, f, 0, len, floor - 0.2, floor + 0.5, -0.08, 0, '#8f826e');
+    const spots = bays(len, isChapel ? 6 : 4.8, 1.2).filter((s) => !gaps.some(([a, b]) => s > a - 2 && s < b + 2));
+    for (const s of spots) {
+      const w = isChapel ? 3.6 : 2.8;
+      arch(plain, f, s, floor + 4.0 - w / 2, w / 2, w / 2 + 0.45, -0.02, -0.12, DRESS, 9);
+      box(plain, f, s - w / 2 - 0.3, s - w / 2, floor, floor + 4.0 - w / 2, -0.12, -0.02, DRESS);
+      box(plain, f, s + w / 2, s + w / 2 + 0.3, floor, floor + 4.0 - w / 2, -0.12, -0.02, DRESS);
+      opening(plain, f, s - w / 2, s + w / 2, floor, floor + 4.0, -0.05, open ? '#1d1a16' : GLASS, true);
+      if (!open) grid(plain, f, s, w, floor, floor + 4.0, -0.08, GREEN, true);
+      if (!isChapel) {
+        hueco(plain, f, s, 1.6, mid + 1.0, mid + 2.9, GLASS, DRESS, false, 0, -1);
+        grid(plain, f, s, 1.6, mid + 1.0, mid + 2.9, -0.1, GREEN, false);
+      }
+    }
+    if (isChapel) {
+      // Rótulo de la capilla sobre el arco central.
+      const c = len / 2;
+      for (let k = 0; k < 16; k++) box(plain, f, c - 2.6 + k * 0.34, c - 2.42 + k * 0.34, floor + 4.6, floor + 4.9, -0.16, -0.12, '#3a2f26');
+      for (const s of bays(len, 4.8, 1.2)) {
+        hueco(plain, f, s, 1.6, mid + 1.0, mid + 2.9, GLASS, DRESS, false, 0, -1);
+        grid(plain, f, s, 1.6, mid + 1.0, mid + 2.9, -0.1, GREEN, false);
+      }
+    }
+  });
+
+  // Suelo: paso enlosado en el eje y grava a los lados.
+  cap(plain, hole, floor + 0.02, '#d8d0bf');
+  {
+    const k = 0.24;
+    const west = [hole[3], hole[0], mix(hole[0], hole[1], k), mix(hole[3], hole[2], k)];
+    const east = [mix(hole[3], hole[2], 1 - k), mix(hole[0], hole[1], 1 - k), hole[1], hole[2]];
+    for (const g of [west, east]) {
+      cap(plain, g, floor + 0.14, '#b8b3a6');
+      for (const ed of edgesOf(g)) box(plain, ed.f, 0, ed.len, floor, floor + 0.2, -0.12, 0, '#9d968a');
     }
   }
-  cap(plain, hole, floor - 0.2, '#b7ab93');
+  // Mástil, farolas, piezas y estatua.
+  const N = holeEdges[0];
+  {
+    const [x, z] = plan(N.f, N.len / 2, -5.5);
+    lathe(plain, x, z, [[0.5, floor], [0.5, floor + 0.4], [0.09, floor + 0.4], [0.06, floor + 11], [0.1, floor + 11.1], [0, floor + 11.25]], 8, '#d9d9d6');
+    const u = along(hole[0], hole[1]);
+    const F = frame([x, z], u, [u[1], -u[0]]);
+    for (const [k, col] of [[0, '#c4161c'], [1, '#f1bf00'], [2, '#f1bf00'], [3, '#c4161c']]) {
+      const y0 = floor + 10.9 - (k + 1) * 0.4, y1 = floor + 10.9 - k * 0.4;
+      quad(plain, F.at(0.08, y0, 0), F.at(2.4, y0, 0), F.at(2.4, y1, 0), F.at(0.08, y1, 0), col);
+    }
+  }
+  for (const [e, ss, tt] of [[holeEdges[1], [0.25, 0.75], -2.6], [holeEdges[3], [0.25, 0.75], -2.6]]) {
+    for (const u of ss) {
+      const [x, z] = plan(e.f, e.len * u, tt);
+      lathe(plain, x, z, [[0.16, floor], [0.1, floor + 0.3], [0.06, floor + 3.3], [0.16, floor + 3.4], [0.2, floor + 3.8], [0.12, floor + 4.0], [0, floor + 4.15]], 8, '#25292b');
+    }
+  }
+  {
+    const W3 = holeEdges[3];
+    for (const k of [0.4, 0.62]) {
+      const s = W3.len * k;
+      const u = along(hole[3], hole[0]);
+      const g = frame(plan(W3.f, s, -4.6), [u[1], -u[0]], u);
+      for (const d of [-0.8, 0.8]) disc(plain, g, 0, floor + 0.62, 0.6, d, '#3d3a34', 10);
+      box(plain, g, -0.3, 0.3, floor + 0.55, floor + 0.85, -0.75, 0.75, '#5a5e55');
+      box(plain, g, 0.2, 2.6, floor + 0.95, floor + 1.2, -0.12, 0.12, '#4a4e47');
+      box(plain, g, -1.8, -0.2, floor + 0.2, floor + 0.4, -0.1, 0.1, '#5a5e55');
+    }
+    const [x, z] = plan(W3.f, W3.len * 0.85, -1.6);
+    lathe(plain, x, z, [[0.55, floor], [0.55, floor + 1.0], [0.45, floor + 1.05], [0.28, floor + 1.1], [0.3, floor + 1.9], [0.22, floor + 2.5], [0.14, floor + 2.6], [0.16, floor + 2.85], [0, floor + 2.95]], 10, '#6f6a5e');
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Oficina de Turismo de las Puertas de San José: lo que queda de las puertas (bóvedas del siglo XVIII)
+// rehabilitado como oficina, al pie de la Subida de San José. Foto de Commons «Puertas de San José»
+// (P4K1T0, CC BY-SA 4.0) y vista aérea (solo mirada): edificio bajo y largo con la fachada al oeste;
+// en el centro, un cuerpo de sillería con dos grandes arcos acristalados (en el primero, la puerta y el
+// panel azul de información); al norte, un tramo revocado en crema con un arco alto y una puerta
+// pequeña; al sur, un cuerpo más bajo de cristal oscuro con terraza y barandilla de vidrio, y la
+// escalera exterior que sube a ella. Aproximado: el fondo (se dejan 8 m de los 15 de la huella del mapa,
+// el resto es la explanada de detrás), las alturas y el reparto de los tramos.
+// El extremo sur se recorta 2,7 m: por ahí pasa la senda peatonal del mapa.
+export const TURISMO = { depth: 8, trim: 2.7 };
+function turismoFrame(world) {
+  const b = buildingOf(world, 'turismo');
+  // b.p[2] es el extremo norte de la fachada oeste y b.p[3] el sur: s crece de sur a norte.
+  const [, , N, S] = b.p;
+  const full = Math.hypot(N[0] - S[0], N[1] - S[1]);
+  const A = mix(S, N, TURISMO.trim / full);
+  return { b, A, ...face(A, N, centroid(b.p)) };
+}
+export function turismoShell(world) {
+  const { A, f, len } = turismoFrame(world);
+  return [A, plan(f, len, 0), plan(f, len, -TURISMO.depth), plan(f, 0, -TURISMO.depth)];
+}
+function turismo({ world, m: { plain, ashlar, rubble } }) {
+  const { f, len } = turismoFrame(world);
+  const D = -TURISMO.depth;
+  const shell = turismoShell(world);
+  const base = Math.min(...shell.map(([x, z]) => ground(world, x, z))) - 0.5;
+  const floor = Math.min(...[1, len / 2, len - 1].map((s) => ground(world, ...plan(f, s, 0.5)))) + 0.06;
+  const top = floor + 6.9;
+  const low = floor + 3.3;
+  const CREAM = '#ecdcae', SAND = '#d3c39f', GL = '#5f7a70', FR = '#4a3a2c';
+  const W0 = 4.8, W1 = 10.6, A1 = 24.2;
+  // Fondo y testeros.
+  const back = frame(plan(f, len, D), [-f.along[0], -f.along[1]], [-f.out[0], -f.out[1]]);
+  wall(plain, back, 0, len - W1, base, top, CREAM);
+  wall(plain, back, len - W1, len, base, low, CREAM);
+  const north = frame(plan(f, len, 0), [-f.out[0], -f.out[1]], f.along);
+  wall(plain, north, 0, -D, base, top, CREAM);
+  box(plain, north, 0, -D, top - 0.4, top, 0, 0.12, '#f3e7c4');
+  const southF = frame(plan(f, 0, D), f.out, [-f.along[0], -f.along[1]]);
+  wall(rubble, southF, 0, -D - 2.8, base, low, '#a99a83');
+  // Remates de cubierta.
+  cap(plain, [plan(f, W1, 0.2), plan(f, len, 0.2), plan(f, len, D), plan(f, W1, D)], top, '#8f8c85');
+  box(plain, f, W1, len, top - 0.45, top + 0.25, -0.1, 0.3, '#f3e7c4');
+  box(plain, back, 0, len - W1, top - 0.45, top + 0.25, -0.1, 0.2, '#f3e7c4');
+  // Tramo norte, revocado.
+  wall(plain, f, A1, len, base, top, CREAM);
+  wall(plain, f, A1, len, base, floor + 0.5, '#c9b98f', 0.03);
+  box(plain, f, A1, len, floor + 5.1, floor + 5.3, 0, 0.12, '#f3e7c4');
+  {
+    const s = (A1 + len) / 2, w = 2.2;
+    opening(plain, f, s - w / 2 - 0.45, s + w / 2 + 0.45, floor, floor + 4.9 + 0.45, 0.03, SAND, true);
+    opening(plain, f, s - w / 2, s + w / 2, floor + 0.05, floor + 4.9, 0.06, GL, true);
+    for (const u of [-0.4, 0.4]) wall(plain, f, s + u - 0.04, s + u + 0.04, floor + 0.05, floor + 4.6, FR, 0.08);
+    wall(plain, f, s - w / 2, s + w / 2, floor + 2.9, floor + 3.0, FR, 0.08);
+  }
+  // Cuerpo de sillería con los dos arcos.
+  wall(plain, f, W1, A1, floor + 6.0, top, CREAM, 0);
+  box(ashlar, f, W1, A1, base, floor + 6.0, 0, 0.35, '#cbbd9b');
+  for (const sc of [W1 + 3.4, W1 + 10.2]) {
+    const r = 2.2, spring = floor + 3.5;
+    // El vano se pinta delante del paño de sillería; la rosca, encima.
+    opening(plain, f, sc - r, sc + r, floor + 0.02, spring + r, 0.37, GL, true);
+    arch(plain, f, sc, spring, r, r + 0.5, 0.36, 0.42, '#d6c9a8', 10);
+    for (const u of [-1.1, 0, 1.1]) {
+      const h = spring + Math.sqrt(r * r - u * u) - 0.05;
+      wall(plain, f, sc + u - 0.05, sc + u + 0.05, floor + 0.02, h, FR, 0.4);
+    }
+    wall(plain, f, sc - r, sc + r, spring - 0.95, spring - 0.85, FR, 0.4);
+    box(plain, f, sc - r, sc + r, floor, floor + 0.1, 0.36, 0.44, FR);
+  }
+  // Puerta y panel de información en el primer arco.
+  {
+    const sc = W1 + 3.4;
+    wall(plain, f, sc - 1.05, sc - 0.02, floor + 0.1, floor + 2.5, '#2f3a36', 0.41);
+    wall(plain, f, sc + 0.02, sc + 1.05, floor + 0.1, floor + 2.5, '#2f3a36', 0.41);
+    box(plain, f, sc + 1.2, sc + 2.0, floor + 0.9, floor + 2.3, 0.42, 0.5, '#1d5fae');
+    disc(plain, f, sc + 1.6, floor + 2.0, 0.17, 0.51, '#ffffff', 10);
+    box(plain, f, sc + 1.56, sc + 1.64, floor + 1.45, floor + 1.82, 0.5, 0.52, '#ffffff');
+  }
+  // Cuerpo bajo de cristal oscuro con terraza.
+  wall(plain, f, W0, W1, base, floor, '#8f826e', -0.9);
+  wall(plain, f, W0, W1, floor, low, '#273034', -0.9);
+  for (let s = W0 + 1.2; s < W1; s += 1.2) wall(plain, f, s - 0.04, s + 0.04, floor, low, '#15191b', -0.85);
+  wall(plain, f, W0, W1, floor + 2.3, floor + 2.38, '#15191b', -0.85);
+  box(plain, f, W0 - 0.2, W1, low, low + 0.35, D, 0.15, '#d9d2c1');
+  box(plain, f, 0, W0 - 0.2, low, low + 0.35, D, -2.8, '#d9d2c1');
+  // Barandilla de vidrio sobre el frente de la terraza.
+  for (const [s0, s1] of [[W0, W1]]) {
+    wall(plain, f, s0, s1, low + 0.36, low + 1.4, '#a9c6c8', 0.08);
+    box(plain, f, s0, s1, low + 1.36, low + 1.42, 0.04, 0.12, '#c7cbcc');
+    for (let s = s0; s <= s1 + 0.01; s += 1.4) box(plain, f, s - 0.03, s + 0.03, low + 0.36, low + 1.4, 0.05, 0.11, '#c7cbcc');
+  }
+  // Escalera exterior al sur, de peldaños oscuros, y su muro de mampostería.
+  wall(rubble, f, 0, W0, base, low, '#a99a83', -2.8);
+  const steps = 12;
+  for (let k = 0; k < steps; k++) {
+    const s0 = 0.3 + (k * (W0 - 0.3)) / steps, s1 = 0.3 + ((k + 1) * (W0 - 0.3)) / steps;
+    box(plain, f, s0, W0, base, floor + ((k + 1) * (low + 0.36 - floor)) / steps, -2.7, -0.4, k % 2 ? '#5b3b30' : '#63423a');
+  }
+  box(plain, f, 0, W0, base, floor + 0.1, -2.8, 0, '#8f826e');
+  for (const t of [-0.45, -2.65]) {
+    quad(plain, f.at(0.3, floor + 0.95, t), f.at(W0, low + 1.3, t), f.at(W0, low + 1.38, t), f.at(0.3, floor + 1.03, t), '#c7cbcc');
+    for (let k = 0; k <= 3; k++) {
+      const s = 0.4 + k * ((W0 - 0.6) / 3);
+      const y = floor + ((s - 0.3) / (W0 - 0.3)) * (low + 0.36 - floor);
+      box(plain, f, s - 0.03, s + 0.03, y, y + 1.0, t - 0.03, t + 0.03, '#c7cbcc');
+    }
+  }
+  // Maceteros blancos con palmitos a lo largo de la fachada.
+  for (const s of [W1 + 1.0, W1 + 6.3, W1 + 7.6, W1 + 13.1]) {
+    box(plain, f, s - 0.3, s + 0.3, floor, floor + 0.55, 0.06, 0.64, '#f2f0ea');
+    const [x, z] = plan(f, s, 0.35);
+    lathe(plain, x, z, [[0.06, floor + 0.55], [0.24, floor + 0.95], [0.3, floor + 1.3], [0.18, floor + 1.6], [0, floor + 1.7]], 7, '#4f7b3d');
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1059,7 +1379,7 @@ export function buildHistoric(world) {
   const c = { world, m };
   const group = new THREE.Group();
   group.name = 'historic';
-  const makers = { antiguones, autopsias, obras, artilleria, estacion, guardiamarinas, portada, asamblea, capitania, cofradia, regatas, regatasAntiguo, cuartel };
+  const makers = { antiguones, autopsias, obras, artilleria, estacion, guardiamarinas, portada, asamblea, capitania, cofradia, regatas, regatasAntiguo, cuartel, turismo };
   const count = () => Object.values(m).reduce((sum, out) => sum + out.triangles(), 0);
   // Triángulos de cada edificio, para el presupuesto.
   const triangles = {};
