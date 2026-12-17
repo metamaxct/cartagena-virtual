@@ -38,6 +38,12 @@ const CURRA_SHIPS = [
   { kind: 'roro', id: 'A-06', name: 'Ysabel', length: 149.3, beam: 21, freeboard: 10.1, color: '#818e98', deckColor: '#727b82', berth: 503 },
   { kind: 'roro', id: 'A-07', name: 'El Camino Español', length: 154.5, beam: 22.7, freeboard: 9.2, color: '#7c8893', deckColor: '#737c7e', berth: 280 },
 ];
+// Muelle sur de Navantia, frente al Espalmador: un buque logístico gris de casco tipo ro-ro, con la
+// proa al sur y la rampa a popa, como se ve en la vista aérea. Sin numeral: no se distingue cuál es.
+const NAVANTIA_SOUTH_QUAY = [[-160.6, 845.7], [-162.7, 1046.1]];
+const NAVANTIA_SHIPS = [
+  { kind: 'roro', length: 138, beam: 20.5, freeboard: 9.4, color: '#7f8b95', deckColor: '#747d84', berth: 88, bare: true },
+];
 const FLEET = [
   { kind: 'velero', length: 10.5, beam: 3.2, freeboard: 1.05, color: '#f1ede4' },
   { kind: 'lancha', length: 7.6, beam: 2.7, freeboard: 0.86, color: '#276685' },
@@ -235,7 +241,16 @@ function planHarbour(world) {
     moorToQuay(world, ship, berth, spec.berth, 14, 2.2);
     curra.push(ship);
   }
-  return { pontoons, ships, curra, fishing, yard };
+  const navantia = [];
+  const south = dock(...NAVANTIA_SOUTH_QUAY);
+  for (const spec of NAVANTIA_SHIPS) {
+    // El muelle queda a poniente: el casco va al lado contrario de out.
+    const ship = vessel({ ...spec, profile: CARGO_HULL }, toXZ(south.at(spec.berth, 0, -(spec.beam / 2 + 3.2))), south.along);
+    if (!afloat(hullPoints(ship))) continue;
+    moorToQuay(world, ship, south, spec.berth, 14, -2.2);
+    navantia.push(ship);
+  }
+  return { pontoons, ships, curra, fishing, yard, navantia };
 }
 
 function hull(m, ship) {
@@ -445,7 +460,14 @@ function cargoShip(m, ship) {
     const colors = ['#687c79', '#9d624c', '#8794a0', '#a59777'];
     const end = -length * 0.465;
     box(m, f, -beam * 0.32, beam * 0.32, y - 2.3, y + 0.38, end - 2.7, end + 4.5, '#656f76');
-    for (let row = 0; row < 3; row++) {
+    // El del muelle sur de Navantia lleva la cubierta despejada y una H de helicóptero a popa.
+    if (ship.bare) {
+      box(m, f, -6, 6, y + 0.02, y + 0.06, -length * 0.4, -length * 0.4 + 12, '#5f686e');
+      box(m, f, -3, -2.2, y + 0.06, y + 0.09, -length * 0.4 + 3, -length * 0.4 + 9, '#e8e8e2');
+      box(m, f, 2.2, 3, y + 0.06, y + 0.09, -length * 0.4 + 3, -length * 0.4 + 9, '#e8e8e2');
+      box(m, f, -2.2, 2.2, y + 0.06, y + 0.09, -length * 0.4 + 5.6, -length * 0.4 + 6.4, '#e8e8e2');
+    }
+    for (let row = 0; row < (ship.bare ? 0 : 3); row++) {
       for (let bay = 0; bay < 5; bay++) {
         const x = -6.8 + row * 5.2;
         const z = -44 + bay * 9.2;
@@ -454,7 +476,7 @@ function cargoShip(m, ship) {
         for (const s of [z + 0.28, z + 5.73]) box(m, f, x - 0.028, x + 2.578, y + 0.12, y + height, s, s + 0.055, '#53656d');
       }
     }
-    ship.decks.push({ z: -22.6, width: 7, length: 21.4, cut: 0, height: y + 4.7 });
+    if (!ship.bare) ship.decks.push({ z: -22.6, width: 7, length: 21.4, cut: 0, height: y + 4.7 });
     deckhouse(m, ship, 3.2, y, beam * 0.82, 16, 5.3, steel);
     box(m, f, -2.7, 2.7, y + 5.3, y + 10.1, 0.15, 5.7, '#89949d');
     box(m, f, -2.8, 2.8, y + 9.43, y + 10.25, 0.05, 5.8, '#323c45');
@@ -568,7 +590,7 @@ function vesselTopAt(ships, x, z) {
 }
 
 export function buildHarbour(world) {
-  const { pontoons, ships, curra, fishing, yard } = planHarbour(world);
+  const { pontoons, ships, curra, fishing, yard, navantia } = planHarbour(world);
   const port = new THREE.Group();
   port.name = 'puerto-deportivo-y-cruceros';
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -606,8 +628,11 @@ export function buildHarbour(world) {
     }
   }
   add(logistics, 'Ysabel y El Camino Español · La Curra');
+  const navy = mesher();
+  for (const ship of navantia) cargoShip(navy, ship);
+  add(navy, 'Buque logístico · muelle sur de Navantia');
   if (curra.length && typeof document !== 'undefined') port.add(shipNames(curra));
-  port.userData.plan = { pontoons, ships, curra, fishing, yard };
+  port.userData.plan = { pontoons, ships, curra, fishing, yard, navantia };
   const pontoonSegments = pontoons.map((pier) => [toXZ(pier.at(0, 0)), toXZ(pier.at(pier.length, 0))]);
   world.harbourPontoonAt = (x, z) => ((x >= -2 && x <= 642 && z >= 288 && z <= 462) || inMarina([x, z]) || inNavalPiers([x, z])) &&
     pontoonSegments.some(([a, b]) => segmentDistance(x, z, a, b).d <= PONTOON_WIDTH / 2);
@@ -615,6 +640,7 @@ export function buildHarbour(world) {
     if ((x >= -32 && x <= 682 && z >= 263 && z <= 565) || (x >= -315 && x <= -255 && z >= 270 && z <= 325) || (x >= MARINA[0] - 15 && x <= MARINA[1] + 15 && z >= MARINA[2] - 15 && z <= MARINA[3] + 15)) return vesselTopAt(ships, x, z);
     if (x >= 780 && x <= 1010 && z >= 104 && z <= 360) return vesselTopAt(fishing, x, z);
     if (x >= 240 && x <= 640 && z >= 1110 && z <= 1178) return vesselTopAt(curra, x, z);
+    if (x >= -163 && x <= -130 && z >= 845 && z <= 1050) return vesselTopAt(navantia, x, z);
     if (x >= 145 && x <= 225 && z >= 1155 && z <= 1206) return vesselTopAt(ships, x, z);
     return undefined;
   };

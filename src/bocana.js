@@ -288,7 +288,7 @@ function curra(m, world) {
 }
 
 // Naves del muelle con la forma de su tejado.
-function warehouse(m, world, b, spec) {
+export function warehouse(m, world, b, spec) {
   const ring = b.p;
   const base = Math.min(...ring.map(([x, z]) => world.heightAt(x, z))) - 0.3;
   const top = base + 0.3 + spec.h;

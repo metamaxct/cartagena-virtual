@@ -4,6 +4,7 @@ import { SEA_LIMIT, tunnelFrame } from './world.js';
 import { STATUE_IDS } from './statues.js';
 import { MEMORIAL_IDS } from './memorials.js';
 import { monumentTurn } from './map-edits.js';
+import { inEscalinata } from './escalinata.js';
 
 // Lo que queda al oeste de esta x es el Arsenal y lo dibuja arsenal.js.
 const ARSENAL_EDGE = -250;
@@ -47,7 +48,8 @@ export function wallPieces(world, detail) {
         const { s, side } = tunnelFrame(tunnel, x, z);
         return s > -3 && s < tunnel.length + 3 && Math.abs(side) < tunnel.half + 1.5;
       }));
-      if (blocked || mouth || world.buildingAt(mid[0], mid[1])) continue;
+      // La escalinata de Víctor Beltrí lleva su propio lienzo.
+      if (blocked || mouth || world.buildingAt(mid[0], mid[1]) || inEscalinata(mid[0], mid[1])) continue;
       const base = Math.min(points[i].base, points[i + 1].base);
       pieces.push({ a, b, mid, n, base, tops: [tops[i], tops[i + 1]] });
     }
