@@ -1,6 +1,6 @@
 # Crónicas de Cartagena Virtual
 
-Desde **Explorar → Rutas y patrimonio → 7 documentales** se puede iniciar cada recorrido o verlo completo. Las fotografías y los documentos gráficos se han reencuadrado y convertido para la web. Las vistas aéreas proceden de la simulación. Narración sintetizada con Piper en español, inglés y francés. La música se ha recortado y mezclado con la voz.
+Desde **Explorar → Rutas y patrimonio → 7 documentales** se puede iniciar cada recorrido o verlo completo. Las fotografías y los documentos gráficos se han reencuadrado y convertido para la web. Las vistas aéreas proceden de la simulación. Cada parada incluye tres ilustraciones generadas con IA. Son interpretaciones artísticas con detalles aproximados de arquitectura, indumentaria y ambientación. El botón de comparación permite ver cada imagen por separado. Narración sintetizada con Piper en español, inglés y francés. La música se ha recortado y mezclado con la voz.
 
 La ampliación del litoral usa el [MDT05 del IGN](https://centrodedescargas.cnig.es/CentroDescargas/modelo-digital-terreno-mdt05), muestreado a 10 m. El archivo se reproduce con `scripts/palos.py`.
 
@@ -109,7 +109,7 @@ Música · [Erik Satie · Gnossienne n.º 1](https://commons.wikimedia.org/wiki/
 ### Castillitos
 
 - [Imagen 1](<https://commons.wikimedia.org/wiki/File:Bater%C3%ADa_de_Castillitos,_Cartagena,_Espa%C3%B1a,_2022-07-16,_DD_91.jpg>) · Diego Delso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
-- [Imagen 2](<https://commons.wikimedia.org/wiki/File:Bater%C3%ADa_de_Castillitos,_Cartagena,_Espa%C3%B1a,_2022-07-16,_DD_64-66_HDR.jpg>) · Diego Delso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Imagen 2](<https://commons.wikimedia.org/wiki/File:Bater%C3%ADa_de_Castillitos,_Cartagena,_Espa%C3%B1a,_2022-07-16,_DD_70-72_HDR.jpg>) · Diego Delso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
 - [Imagen 3](<https://commons.wikimedia.org/wiki/File:Bater%C3%ADa_de_Castillitos,_Cartagena,_Espa%C3%B1a,_2022-07-16,_DD_79-81_HDR.jpg>) · Diego Delso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
 
 ### Roldán
@@ -171,3 +171,90 @@ Música · [Enrique Granados · Intermezzo de Goyescas](https://commons.wikimedi
 - [Imagen 1](<https://commons.wikimedia.org/wiki/File:Foro_Romano_de_Cartagena_1.jpg>) · María José Rodriguez Marrero · CC BY-SA 4.0
 - [Imagen 2](<https://commons.wikimedia.org/wiki/File:Cornucopia_carthago_Nova.jpg>) · Nanosanchez · Public domain
 - [Imagen 3](<https://commons.wikimedia.org/wiki/File:Cartagena_-_Termas_Romanas.jpg>) · Rafa Esteve · CC BY-SA 4.0
+
+## Fuentes de las anécdotas y las reconstrucciones
+
+- [La laguna de Cartagena](<https://dialnet.unirioja.es/descarga/articulo/751365.pdf#page=4>)
+- [El asalto de Escipión](<https://mural.uv.es/juasajua/Escipion.htm>)
+- [El Encuentro](<https://portapasosdolorosa.es/activities/procesion-el-encuentro/>)
+- [Jorge Juan y el Arsenal](<https://publicaciones.defensa.gob.es/media/downloadable/files/links/j/o/jorge_juan._legado_marino_cient_fico_1.pdf#page=119>)
+- [Lavadero Roberto](<https://museosregiondemurcia.carm.es/documents/383831/386325/Sector%2BVIII%2BConjunto%2Bdel%2BLavadero%2BRoberto%2Bde%2BPortm%C3%A1n.pdf/69f42579-0eac-aa29-4751-737ecd9acacf?t=1749808533694&version=1.0#page=30>)
+- [Fortificaciones de Cartagena](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=1>)
+- [Castillo de Galeras](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=4>)
+- [Instalación de los Vickers](<https://archivogeneral.carm.es/archivoGeneral/arg.detalle_documento?idDetalle=4426291&pidses=%2C1626790636>)
+- [Castillitos](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=17&idioma=1>)
+- [Artillería de costa](<https://archivo.cartagena.es/gestion/documentos/20711.pdf#page=24>)
+- [Palacio Consistorial](<https://premioscalidadedificacion.carm.es/-/palacio-consistorial-de-cartagena>)
+- [Anfiteatro y plaza de toros](<https://puertodeculturas.cartagena.es/ficha_anfiteatro_romano.asp>)
+- [Club de Regatas](<https://dcct.es/el-real-club-de-regatas-de-cartagena-centro-social-de-la-burguesia/>)
+- [Rodaje de Megan Leavey](<https://www.upct.es/noticias/2015-11-18-alumnos-de-la-escuela-de-cine-de-la-upct-visitan-el-rodaje-de-megan-leavy>)
+- [La Catedral en el cine](<https://cadenaser.com/murcia/2026/03/25/asi-se-transformo-la-catedral-antigua-de-cartagena-para-rodar-jesus-de-nazaret-radio-cartagena/?outputType=amp>)
+- [El teatro y La chispa de la vida](<https://valenciaplaza.com/cultura-y-sociedad/de-la-iglesia-dirige-a-jose-mota-salma-hayek-y-al-teatro-romano-de-cartagena>)
+
+## Historias de las balizas
+
+Las fotografías muestran los lugares, sus alrededores y objetos relacionados. En la glorieta de Peral, las fotos del submarino muestran el original. Las ilustraciones recrean la construcción y el traslado de la réplica. Las vistas de la costa ilustran también el entorno de las baterías.
+
+### La réplica que construyeron los alumnos
+
+[Contexto histórico](<https://www.cartagena.es/detalle_noticias.asp?c=&d=&h=&id=38817&pagina=1&t=>) · Música de la visita «museonaval».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Isaac_Peral_(Ayuntamiento_de_Cartagena).jpg>) · Manuel Ussel de Guimbarda · Public domain
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Submarino_Peral_01.jpg>) · Tordo12 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Sala_Isaac_Peral_-_Submarino_Peral.jpg>) · GALoPaX · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+### De Nápoles al corazón de Cartagena
+
+[Contexto histórico](<https://www.murciaregion.es/servlet/s.Sl?r=CeAP-8759-R_671_DETALLE_REPORTAJES&sit=a%2C75%2Cc%2C371%2Cm%2C1075>) · Música de la visita «palacio».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Virgen_Caridad_Cartagena.JPG>) · Ventimiglia · Public domain
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_de_la_Caridad_(20240907_130713).jpg>) · P4K1T0 · [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Cartagena_-_Bas%C3%ADlica_de_Nuestra_Se%C3%B1ora_de_la_Caridad_06.jpg>) · Zarateman · [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en)
+
+### Las dos vidas de la Casa Moreno
+
+[Contexto histórico](<https://repositorio.upct.es/server/api/core/bitstreams/286f199d-3c45-4c12-81c4-a13b87976c8d/content#page=45>) · Música de la visita «aguirre».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Casa_Moreno.jpg>) · P4K1T0 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Ampliaci%C3%B3n_de_la_Casa_Moreno.jpg>) · P4K1T0 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:2017-09-22_18-58-43_-_0046_-_36635047793.jpg>) · Enrique Freire · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0)
+
+### La puerta que llevaba al cerro
+
+[Contexto histórico](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=5&idioma=1>) · Música de la visita «sanjose».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Cartagenne_(emplacement_des_batteries_de_la_ville)_-_btv1b532830811_(1_of_2).jpg>) · Autor no indicado · Public domain
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Cartagena_-_Castillo_de_los_Moros_-_Panorama_2017-05-28.jpg>) · Rafa Esteve · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Puerta_del_Socorro_13.jpg>) · Daniel · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+### La bahía desde una casamata
+
+[Contexto histórico](<https://puertodeculturas.cartagena.es/ficha_fuerte_navidad.asp>) · Música de la visita «faronavidad».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Fuerte_y_torre_de_Navidad.JPG>) · Yaco Erisso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Maqueta_del_Fuerte.JPG>) · Yaco Erisso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Interior_casamata.JPG>) · Yaco Erisso · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+### La orilla de la Curra
+
+[Contexto histórico](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=7>) · Música de la visita «farocurra».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:CT_Bater%C3%ADa_de_San_Leandro.JPG>) · Trasamundo · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:View_from_the_tourist_boat_in_Cartagena_in_Spain_2016_f.jpg>) · Øyvind Holmstad · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Fortresses_by_Cartagena_2016.jpg>) · Øyvind Holmstad · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+### La vida entre las terrazas
+
+[Contexto histórico](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=7>) · Música de la visita «despenaperros».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Bater%C3%ADas_de_San_Fulgencio_y_Fajardo_(20200524_090359).jpg>) · P4K1T0 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Cuartel_defensivo_de_Fajardo_(20200628_080519).jpg>) · P4K1T0 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Interior_del_cuartel_defensivo_de_Fajardo_(20200628_081232).jpg>) · P4K1T0 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+
+### La luz y la batería
+
+[Contexto histórico](<https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=7>) · Música de la visita «granhotel».
+
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:View_from_the_tourist_boat_in_Cartagena_in_Spain_2016_g.jpg>) · Øyvind Holmstad · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Canon_post_by_the_bay_of_Cartagena_in_Spain.jpg>) · Øyvind Holmstad · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)
+- [Fotografía](<https://commons.wikimedia.org/wiki/File:Bateria_de_la_Podadera_Vista_general_y_antiguo_faro_del_puerto_de_Cartagena.jpg>) · Daniel-Tordo12 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0)

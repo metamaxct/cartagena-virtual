@@ -1,3 +1,5 @@
+import { specials } from './beacon-stories.js';
+import { beaconId, storiesAt } from './beacons.js';
 import { chronicles } from './chronicles-data.js';
 import { createDocumentary } from './documentary.js';
 export const trails = [
@@ -8,6 +10,8 @@ export const trails = [
 ];
 // El itinerario por carretera conserva sus cinco paradas céntricas.
 export const films = trails.map(([, ,ids],i)=>i ? ids : [...ids,'decumano','anfiteatro','ciega']);
+const illustrated = [...chronicles,...specials];
+const byStory = new Map(illustrated.flatMap(f=>f.stops.map(s=>[s.id,f])));
 const rooms = ['fortuna','augusteum','refugio'];
 export const timeStops = {
   teatro:'Teatro Romano', augusteum:'Augusteum', fortuna:'Casa de la Fortuna',
@@ -28,7 +32,7 @@ const store = 'cartagena-visitas-v1';
 export function createAlbum(ids, storage) {
   const valid = new Set(ids);
   let found = new Set();
-  try { found = new Set(JSON.parse(storage.getItem(store)).filter(id=>valid.has(id))); } catch { /* primera visita */ }
+  try { found = new Set(JSON.parse(storage.getItem(store)).map(id=>valid.has(id)?id:beaconId(id)).filter(id=>valid.has(id))); } catch { /* primera visita */ }
   return {
     get size() { return found.size; },
     has: id => found.has(id),
@@ -44,12 +48,13 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   const el = id => document.getElementById(id);
   const dialog = el('visits'), room = el('room'), page = el('visit-page'), options = el('options');
   const next = el('visit-next'), enter = el('visit-enter'), message = el('visit-message');
-  const travel = el('time-enter');
+  const travel = el('time-enter'), picker=el('beacon-story'), followButton=el('beacon-follow');
   const travelLabel = () => ({es:'Viajar en el tiempo',en:'Travel back in time',fr:'Voyager dans le temps'})[el('language').value];
   const places = new Map(guide.places.map(p=>[p.id,p]));
   let storage;
   try { storage = localStorage; } catch { /* navegación privada */ }
   const album = createAlbum(places.keys(), storage);
+  const journeyAlbum = {add: id=>album.add(beaconId(id))};
   let route, index, interior, pointer, request = 0;
   const held = new Set();
   function node(parent, tag, text) {
@@ -68,7 +73,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     options.close();
     keys.clear();
   }
-  function target() { return route && places.get(route[index]); }
+  function target() { return route && places.get(beaconId(route[index])); }
   function stop() {
     if (nav.destination?.visit) nav.cancel();
     route = null;
@@ -126,8 +131,13 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
         const group=groups[trails.findIndex(([, ,ids])=>ids.includes(id))]??groups[0];
         node(group,'option',name).value=id;
       }
+      for (const film of illustrated) {
+        const group=node(select,'optgroup');
+        group.label=film.stops.length===1 ? places.get(film.stops[0].id).name : film.title;
+        for (const s of film.stops) node(group,'option',s.name).value=s.id;
+      }
       const current=guide.active?.id ?? target()?.id;
-      if(Object.hasOwn(timeStops,current))select.value=current;
+      if(current) select.value=Object.hasOwn(timeStops,current)||byStory.has(current)?current:storiesAt(current)[0]?.id;
       button(bar,travelLabel(),()=>openRoom(select.value,true)).id='time-open';
       const filmLabel={es:'Ver documental',en:'Watch documentary',fr:'Voir le documentaire'}[el('language').value];
       const all=films.flat();
@@ -155,7 +165,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
         node(card,'h3',film.title);
         const list=node(card,'ol');
         film.stops.forEach((s,i)=>button(node(list,'li'),s.name,()=>follow(ids,i)));
-        button(card,watch,()=>openRoom(ids[0],true)).className='film-route';
+        button(card,watch,()=>openRoom(ids[0],true,ids)).className='film-route';
         button(card,'Empezar ruta →',()=>follow(ids,0));
       }
     }
@@ -193,19 +203,65 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     else stop();
   };
   enter.onclick = () => { if (guide.active) openRoom(guide.active.id); };
+  let lastChoice;
+  function itinerary(id) {
+    return byStory.get(id)?.stops.map(s=>s.id) ?? films.find(ids=>ids.includes(id)) ?? [];
+  }
+  function refreshFollow(){
+    const ids=itinerary(picker.value);
+    followButton.hidden=!!route || auto.active || ids.indexOf(picker.value)+1>=ids.length;
+  }
+  const chosenBySite=new Map();
+  picker.onchange=()=>{
+    if(guide.active)chosenBySite.set(guide.active.id,picker.value);
+    refreshFollow();
+  };
+  followButton.onclick=()=>{
+    const ids=itinerary(picker.value);
+    follow(ids,ids.indexOf(picker.value)+1);
+  };
+  function updateTravel(active) {
+    const lang=el('language').value;
+    const state=[active,lang,route?.[index],auto.active].join('|');
+    if(state===lastChoice)return;
+    lastChoice=state;
+    picker.replaceChildren();
+    if(active) {
+      if(Object.hasOwn(timeStops,active))node(picker,'option',timeStops[active]).value=active;
+      const chapters=storiesAt(active);
+      if(byStory.has(active) && !chapters.length)
+        node(picker,'option',byStory.get(active).stops[0].name).value=active;
+      for(const s of chapters)
+        node(picker,'option',byStory.get(s.id).title+' · '+s.name).value=s.id;
+      if(chosenBySite.has(active))picker.value=chosenBySite.get(active);
+      if(route && beaconId(route[index])===active &&
+         (byStory.has(route[index]) || Object.hasOwn(timeStops,route[index])))picker.value=route[index];
+    }
+    picker.hidden=picker.length<2;
+    picker.ariaLabel={es:'Historia del lugar',en:'Story at this location',fr:'Histoire du lieu'}[lang];
+    travel.hidden=!picker.length;
+    travel.textContent=travelLabel();
+    followButton.textContent={es:'Seguir ruta',en:'Continue route',fr:'Continuer'}[lang];
+    refreshFollow();
+  }
   travel.onclick = () => {
-    if (guide.active?.cues || Object.hasOwn(timeStops,guide.active?.id)) openRoom(guide.active.id,true);
+    if (picker.value && guide.active?.id===beaconId(picker.value)) openRoom(picker.value,true);
   };
   async function openRoom(id,historical=false,ids=null) {
     const token = ++request;
     try {
-      const film=historical && chronicles.find(f=>f.stops.some(s=>s.id===id));
+      const film=historical && byStory.get(id);
       const module = film ? await import('./chronicles.js') : historical ? await import('./time-tour.js') : await import('./interiors.js');
-      if (token !== request || (!dialog.open && guide.active?.id !== id)) return;
-      el('room-name').textContent = places.get(id).name;
+      if (token !== request || (!dialog.open && guide.active?.id !== beaconId(id))) return;
+      el('room-name').textContent = places.get(beaconId(id)).name;
       el('room-exit').textContent = 'Salir';
       const lang=el('language').value, voice=el('voice').value;
-      if(film) interior=module.createChronicle(film,film.stops.findIndex(s=>s.id===id),lang,sound.muted,fly,album);
+      if(film) {
+        const story=film.stops.find(s=>s.id===id);
+        // Desde una baliza se reproduce solo su capítulo, sin saltar al siguiente lugar.
+        const selection=ids ? film : {...film,stops:[story]};
+        interior=module.createChronicle(selection,0,lang,sound.muted,fly,journeyAlbum);
+      }
       else if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
         createTimeTour:module.createTimeTour,fly,album,room});
       else interior=historical ? module.createTimeTour(lang,voice,sound.muted,id,timeStops[id]) : module.createInterior(id);
@@ -216,7 +272,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     }
     closeMenus();
     sound.context?.suspend();
-    if(!ids) album.add(id);
+    if(!ids) journeyAlbum.add(id);
     room.showModal();
   }
   el('room-exit').onclick = () => room.close();
@@ -263,8 +319,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     const active = guide.active?.id;
     if (active) album.add(active);
     enter.hidden = !rooms.includes(active);
-    travel.hidden = !guide.active?.cues && !Object.hasOwn(timeStops,active);
-    if (!travel.hidden && travel.textContent !== travelLabel()) travel.textContent = travelLabel();
+    updateTravel(active);
     if (auto.active || !el('guide').checked) { if (route) stop(); return; }
     if (!route || explorer.photo || document.body.classList.contains('clean')) return;
     const p = target();
@@ -276,8 +331,8 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       if (el('guide-caption').textContent !== caption) el('guide-caption').textContent = caption;
     }
     next.hidden = false;
-    const label = index+1 === route.length ? 'Terminar' : 'Siguiente parada';
-    if (active === p.id && guide.completed && index+1 < route.length) {
+    const label = {es:['Siguiente parada','Terminar'],en:['Next stop','Finish'],fr:['Étape suivante','Terminer']}[el('language').value][Number(index+1===route.length)];
+    if (!byStory.has(route[index]) && active === p.id && guide.completed && index+1 < route.length) {
       follow(route,index+1);
       return;
     }

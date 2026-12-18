@@ -37,54 +37,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Imagina el puerto sin muelles de hormigón. Hacia el año doscientos veintinueve antes de Cristo, Asdrúbal fundó aquí una ciudad a la que llamó Ciudad Nueva."
+              "Imagina que llegas por mar hace más de dos mil doscientos años. La costa parece cerrada hasta que se abre un paso entre montañas. Dentro te espera otra sorpresa. Al fondo de la bahía, una ciudad con agua también a su espalda. Aquí fundó Asdrúbal, hacia el año doscientos veintinueve antes de Cristo, una ciudad cuyo nombre significaba Ciudad Nueva. Hoy la llamamos Cartagena."
             ],
             [
-              10.067,
-              "Entre dos colinas, una muralla cerraba el acceso por tierra. Fíjate en el hueco entre sus dos grandes muros de piedra."
+              24.359,
+              "Quien llegaba a pie encontraba una entrada mucho menos acogedora. Entre los cerros de San José y Despeñaperros se levantaba la muralla. Si vas al museo, fíjate en el espacio entre las dos hileras de sillares. Parece un pasillo hasta que descubres los tabiques. Los constructores habían aprovechado el grosor de la defensa para encajar dentro una sucesión de habitaciones."
             ],
             [
-              18.589,
-              "Los tabiques dividían ese espacio en habitaciones. El rostro de piedra que ves ahora nos acerca a la cultura púnica que dio vida a la ciudad."
+              47.568,
+              "Una cara pequeña puede contar algo que se les escapa a las grandes murallas. Observa el peinado, la forma de los ojos y el cuidado de cada rasgo. La ilustración imagina el trabajo de un artesano. La pieza fotografiada nos deja una pregunta. ¿Qué habríamos visto al otro lado de aquella puerta, en los talleres y las casas de la gente que vivía aquí?"
             ],
             [
-              28.529,
+              69.848,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "Imagine this harbour without its concrete quays. Around 229 BC, Hasdrubal founded a city here whose name meant New City."
+              "Imagine arriving by sea over twenty-two centuries ago. Beyond a narrow opening between mountains lies a sheltered harbour. At the far end, another stretch of water lies behind the town. Around 229 BC, Hasdrubal founded a settlement here whose name meant New City. We call it Cartagena."
             ],
             [
-              12.319,
-              "A wall between two hills guarded the land approach. Notice the gap between its massive stone faces."
+              22.803,
+              "Arriving on foot was another matter. A wall barred the way between San José and Despeñaperros. Look between the two lines of stone blocks in the museum. What first looks like a passage is divided by partitions. The builders made room for a whole series of chambers within the defences."
             ],
             [
-              20.482,
-              "Partitions divided the space into rooms. This carved face brings us closer to the Punic culture that gave the city life."
+              42.367,
+              "A small face tells us something that huge walls cannot. Notice the hair and the shape of the eyes. The illustration imagines an artisan at work. What would we have seen beyond that gate in the workshops and homes of the people who lived here?"
             ],
             [
-              30.026,
+              59.4,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Imaginez le port sans ses quais de béton. Vers 229 avant notre ère, Asdrubal fonda ici une cité dont le nom signifiait Ville nouvelle."
+              "Imaginez votre arrivée par mer il y a plus de vingt-deux siècles. Entre les montagnes, un passage débouche sur une baie abritée. Derrière la ville, encore de l’eau. Vers deux cent vingt-neuf avant notre ère, Hasdrubal fonda ici une cité dont le nom signifiait Ville nouvelle. C’est aujourd’hui Carthagène."
             ],
             [
-              10.148,
-              "Entre deux collines, une muraille barrait l'accès terrestre. Regardez le vide entre les deux grands murs de pierre."
+              20.26,
+              "À pied, l’accueil était différent. Un rempart barrait le passage entre les collines de San José et de Despeñaperros. Observez les deux rangées de pierres du musée. Ce qui ressemble à un couloir est divisé par des cloisons. Les bâtisseurs ont aménagé des chambres dans l’épaisseur du rempart."
             ],
             [
-              17.928,
-              "Des cloisons divisaient cet espace en salles. Ce visage de pierre évoque la culture punique qui donna vie à la cité."
+              37.607,
+              "Un petit visage révèle ce que les murailles ne disent pas. Regardez la coiffure et les yeux. Le dessin imagine le travail d’un artisan. Que voyait-on au-delà de cette porte, dans les ateliers et les maisons des habitants ?"
             ],
             [
-              25.94,
+              51.389,
               ""
             ]
           ]
@@ -93,8 +93,8 @@ export const chronicles = [
       {
         "id": "punica2",
         "name": "Plata y poder",
-        "x": 40,
-        "z": -228,
+        "x": 0,
+        "z": -240,
         "photos": [
           {
             "src": "cronicas/34.1.webp",
@@ -122,54 +122,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Desde las alturas del Molinete se entiende lo que valía este puerto. Pero una de las claves de su riqueza estaba al este, en la sierra."
+              "En la fotografía cabe un tesoro que, en realidad, podrías sostener entre dos dedos. Mira el perfil de la moneda y dale la vuelta con la imaginación. El caballo aparece una y otra vez en las acuñaciones cartaginesas. Para alguien que no sabía leer, reconocer una figura familiar podía ser mucho más fácil que descifrar el nombre de quien garantizaba el valor de la plata."
             ],
             [
-              9.405,
-              "Las monedas caben en la palma de una mano. Para obtener el metal había que abrir galerías, extraer la roca y separar el mineral."
+              23.5,
+              "Ahora sigue el camino de esa plata en sentido contrario. Al este del puerto, en la sierra de Cartagena y La Unión, una hendidura enorme parte el cerro. Se llama Cabezo Rajao. Desde lejos parece la marca de un solo golpe de hacha. Acércate y verás la huella de generaciones de mineros que siguieron la veta, unas veces a cielo abierto y otras bajo tierra."
             ],
             [
-              18.044,
-              "Estas minas muestran huellas de épocas mucho más recientes. Bajo el paisaje industrial se esconde una historia de explotación de más de dos mil años."
+              46.558,
+              "En una galería, la luz viajaba con el minero. Imagina tener que elegir dónde colocar la lámpara para que tu propio brazo no te haga sombra al golpear. Después había que sacar la roca, triturarla y separar el metal. Las instalaciones de la foto son mucho más recientes. Entre ellas y la pequeña moneda del principio median siglos de trabajo en la misma sierra."
             ],
             [
-              28.714,
+              69.756,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "From the heights of the Molinete you can appreciate the value of the port. Another source of wealth lay in the hills to the east."
+              "The treasure in the photograph would fit between two fingers. Imagine turning a coin over. Horses appear again and again on Carthaginian coins. Even someone unable to read could recognise a familiar design and associate it with the authority behind the silver."
             ],
             [
-              9.022,
-              "These coins fit in your palm. Producing the metal took tunnels, hard work at the rock face and careful separation of the ore."
+              19.366,
+              "Follow that silver back east to the mining hills between Cartagena and La Unión. A huge cleft splits a hill called Cabezo Rajao. From a distance it looks like a single axe blow. Generations of miners followed the seam both at the surface and underground."
             ],
             [
-              18.764,
-              "The mines here show much later workings. Beneath this industrial landscape lies a mining history spanning over two thousand years."
+              37.583,
+              "Inside a gallery the light travelled with the miner. Where would you put a lamp so your arm would not cast a shadow as you struck? The rock still had to be hauled out and crushed. Centuries separate these more recent workings from that little coin."
             ],
             [
-              29.585,
+              54.187,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Du haut du Molinete, on saisit la valeur de ce port. Mais une autre source de richesse se trouvait dans les montagnes à l'est."
+              "Le trésor de la photographie tiendrait entre deux doigts. Imaginez retourner une pièce. Le cheval revient souvent sur les monnaies carthaginoises. Même sans savoir lire, on pouvait reconnaître une figure familière et la relier à l’autorité qui garantissait la valeur de l’argent."
             ],
             [
-              8.174,
-              "Ces pièces tiennent dans la main. Pour obtenir le métal il fallait creuser des galeries, extraire la roche et séparer le minerai."
+              17.915,
+              "Remontons le chemin de l’argent vers les montagnes de Carthagène et de La Unión. Une immense entaille fend la colline du Cabezo Rajao. De loin, on dirait un unique coup de hache. Des générations de mineurs ont suivi le filon en surface et sous terre."
             ],
             [
-              16.465,
-              "Ces mines portent des traces bien plus récentes. Sous ce paysage industriel se cachent plus de deux mille ans d'exploitation."
+              33.857,
+              "Sous terre, la lumière voyageait avec le mineur. Où poser la lampe pour éviter l’ombre de son bras en frappant ? Il fallait ensuite sortir la roche et la broyer. Des siècles séparent ces installations plus récentes de notre petite monnaie."
             ],
             [
-              24.674,
+              48.393,
               ""
             ]
           ]
@@ -207,54 +207,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Al norte de la ciudad había una laguna. Las vistas antiguas de Cartagena nos ayudan a imaginar cómo el agua condicionaba sus defensas."
+              "Al norte de Cartagena había una laguna, el Almarjal. En el año doscientos nueve antes de Cristo, el general romano Escipión tenía un problema. La entrada por tierra era estrecha y los defensores podían concentrarse allí. Según cuenta Polibio, unos pescadores conocían otro camino. Bajo ciertas condiciones se podía avanzar a pie por parte de aquella extensión de agua."
             ],
             [
-              9.649,
-              "En el año doscientos nueve antes de Cristo, según el relato de Polibio, los soldados de Escipión atravesaron una zona de aguas someras y escalaron la muralla."
+              24.161,
+              "Aquí viene el detalle que convirtió la maniobra en leyenda. El general presentó a los soldados la ayuda del dios del mar. Las dos versiones de la historia se llevan bastante bien. Los pescadores sabían dónde había poco fondo. Los hombres que entraban en el agua cargados con escudos y escaleras necesitaban también valor para fiarse de lo que no podían ver."
             ],
             [
-              20.482,
-              "La ciudad cambió de manos. Desde el puerto que había protegido a los cartagineses, Roma pudo ahora abastecer a sus propios ejércitos."
+              46.279,
+              "Mientras se combatía en el frente de tierra, el grupo que atravesó la laguna alcanzó un tramo de muralla menos vigilado. Desde lo alto pudieron ayudar a abrir el paso a sus compañeros. Mira ahora la ciudad extendida hacia el norte. Resulta extraño pensar que, para imaginar a aquellos soldados caminando por el agua, hoy tengamos que mirar hacia el interior de Cartagena."
             ],
             [
-              29.957,
+              69.268,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "North of the city lay a lagoon. Historic views of Cartagena help us picture how water shaped its defences."
+              "North of the city lay a lagoon called the Almarjal. In 209 BC the Roman general Scipio faced a narrow entrance easily defended by concentrated troops. According to Polybius, local fishermen knew another way. In the right conditions part of the lagoon could be crossed on foot."
             ],
             [
-              8.244,
-              "In 209 BC, according to Polybius, Scipio's soldiers waded through shallow water and scaled the wall."
+              21.027,
+              "Scipio told his men that the god of the sea would help them. The story of a miracle and the practical advice of fishermen fit together rather well. Men carrying shields and ladders into the water needed courage to trust a path they could not see."
             ],
             [
-              17.637,
-              "The city changed hands. The harbour that had sheltered the Carthaginians could now supply Roman armies."
+              37.026,
+              "While fighting continued on the landward side, the men who crossed reached a less guarded stretch of wall. They helped open the way for their companions. Today you have to look inland across the northern districts to imagine soldiers walking through water."
             ],
             [
-              25.847,
+              53.327,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Au nord se trouvait une lagune. Les vues anciennes de Carthagène aident à imaginer le rôle de l'eau dans sa défense."
+              "Au nord se trouvait une lagune, l’Almarjal. En deux cent neuf avant notre ère, le général romain Scipion devait franchir une entrée étroite facile à défendre. Selon Polybe, les pêcheurs connaissaient un autre chemin. Dans certaines conditions, une partie de la lagune se traversait à pied."
             ],
             [
-              8.198,
-              "En 209 avant notre ère, selon Polybe, les soldats de Scipion traversèrent une zone peu profonde et escaladèrent la muraille."
+              19.413,
+              "Scipion annonça aux soldats que le dieu de la mer les aiderait. Le miracle et les conseils des pêcheurs vont assez bien ensemble. Pour entrer dans l’eau avec boucliers et échelles, il fallait du courage et une grande confiance en un chemin invisible."
             ],
             [
-              17.161,
-              "La ville changea de mains. Le port qui avait protégé les Carthaginois pouvait désormais ravitailler les armées de Rome."
+              34.693,
+              "Pendant les combats du côté terrestre, le groupe atteignit une portion du mur moins surveillée et ouvrit le passage à ses compagnons. Aujourd’hui, pour imaginer ces soldats marchant dans l’eau, regardez vers les quartiers du nord, à l’intérieur des terres."
             ],
             [
-              25.011,
+              49.357,
               ""
             ]
           ]
@@ -271,8 +271,8 @@ export const chronicles = [
       {
         "id": "pasion1",
         "name": "La salida de Santa María",
-        "x": -125,
-        "z": -72,
+        "x": -47,
+        "z": -125,
         "photos": [
           {
             "src": "cronicas/29.0.webp",
@@ -300,54 +300,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En la calle del Aire, la puerta de Santa María de Gracia pone a prueba a quienes llevan el trono. Cada centímetro cuenta al cruzar el umbral."
+              "En la calle del Aire hay un momento en que casi todo el mundo mira hacia arriba. Un trono iluminado se acerca a la puerta de Santa María de Gracia. Desde lejos parece que la figura más alta va a rozar el arco. Desde abajo cuesta ver cuánto espacio queda. Los que llevan el peso dependen de las indicaciones que les llegan desde fuera."
             ],
             [
-              9.173,
-              "Mira cómo la luz modela los rostros en la escena del beso de Judas. Desde la calle se puede seguir la historia incluso sin oír una palabra."
+              20.191,
+              "El trono sale y cambia la manera de mirar. En el grupo del Ósculo, Judas se acerca para besar a Jesús. En un museo podríamos rodear las esculturas. Aquí son ellas las que pasan ante nosotros. Primero vemos una espalda, luego aparecen los dos rostros y, en unos segundos, el gesto que permite reconocer toda la escena empieza a perderse calle abajo."
             ],
             [
-              19.402,
-              "El Miércoles Santo, la cofradía california lleva a las calles el Prendimiento. Tras el brillo de los faroles hay meses de ensayo."
+              43.632,
+              "Es Miércoles Santo y los californios representan el Prendimiento. Si estás en una esquina, espera a que pase el trono y mira a los penitentes. Quienes van por dentro de la curva apenas tienen que moverse. Por fuera hay que recorrer varios pasos. El público ve dos líneas que doblan juntas. Cada participante ha tenido que caminar una distancia distinta para conseguirlo."
             ],
             [
-              28.529,
+              67.399,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "On Calle del Aire, the doors of Santa María de Gracia test the bearers of the floats. Every inch counts at the threshold."
+              "On Calle del Aire almost everyone looks up. A glittering processional float approaches the doorway of Santa María de Gracia. The tallest figure seems about to touch the arch. The people carrying the weight cannot see the clearance and depend on instructions from outside."
             ],
             [
-              9.301,
-              "Watch how light shapes the faces in the scene of Judas's kiss. The story is clear from the street without a single spoken word."
+              18.565,
+              "As the float emerges, watch Judas lean towards Jesus for a kiss. In a museum we could walk around the sculptures. Here they move past us. First a back, then two faces appear. Seconds later the gesture that tells the whole story vanishes down the street."
             ],
             [
-              18.601,
-              "On Holy Wednesday the Californio brotherhood stages the arrest of Jesus. Behind the glowing lanterns lie months of rehearsal."
+              39.418,
+              "It is Holy Wednesday and the California brotherhood is depicting the arrest. Wait at a corner and watch the ranks of penitents. Those on the inside barely move while those outside take several steps. To turn together, each has to walk a different distance."
             ],
             [
-              27.82,
+              57.414,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Dans la rue del Aire, la porte de Santa María de Gracia met les porteurs à l'épreuve. Chaque centimètre compte au passage du seuil."
+              "Dans la rue del Aire, tout le monde lève les yeux. Un char illuminé approche de la porte de Santa María de Gracia. La statue la plus haute semble frôler l’arc. Ceux qui portent le poids doivent se fier aux indications venant de l’extérieur."
             ],
             [
-              8.627,
-              "Observez les visages éclairés dans la scène du baiser de Judas. Depuis la rue on suit l'histoire sans entendre un mot."
+              15.187,
+              "Le char sort. Judas s’approche pour embrasser Jésus. Au musée, nous pourrions tourner autour des sculptures. Ici, elles défilent devant nous. On aperçoit un dos, puis deux visages. Quelques secondes plus tard, le geste qui raconte toute l’histoire disparaît dans la rue."
             ],
             [
-              16.453,
-              "Le Mercredi saint, la confrérie des Californios représente l'arrestation de Jésus. Derrière ces lanternes se cachent des mois de répétitions."
+              33.09,
+              "Ce Mercredi saint, la confrérie californienne représente l’arrestation. À un carrefour, regardez les pénitents. Ceux qui sont à l’intérieur du virage bougent à peine. À l’extérieur, on fait plusieurs pas. Pour tourner ensemble, chacun parcourt une distance différente."
             ],
             [
-              25.649,
+              51.145,
               ""
             ]
           ]
@@ -356,8 +356,8 @@ export const chronicles = [
       {
         "id": "pasion2",
         "name": "La madrugada marraja",
-        "x": -112,
-        "z": -220,
+        "x": 334,
+        "z": -310,
         "photos": [
           {
             "src": "cronicas/3.17.webp",
@@ -385,54 +385,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En la madrugada del Viernes Santo, varios cortejos marrajos avanzan por caminos distintos. La ciudad entera parece un escenario."
+              "En la madrugada del Viernes Santo, una familia puede salir de casa para ver al Nazareno y otra para acompañar a la Dolorosa. Aunque las dos esperen el mismo acontecimiento, es muy posible que empiecen caminando en direcciones contrarias. Los marrajos han repartido la historia por la ciudad. La Verónica, con el rostro impreso en el paño, nos da una pista de lo que se acerca."
             ],
             [
-              9.672,
-              "El Nazareno llega desde la zona de la Pescadería. Quienes lo esperan conocen el destino del recorrido, pero cada año vuelven para verlo llegar."
+              24.103,
+              "El Nazareno viene de la Pescadería. Si has visto salir los tronos de Santa María, entenderás la singularidad de este comienzo junto al puerto. En la oscuridad se puede saber que el cortejo está cerca antes de distinguir la imagen. Se oye la música, se iluminan las fachadas y empiezan a girarse las cabezas de quienes llevan rato esperando."
             ],
             [
-              19.46,
-              "El encuentro con la Dolorosa da sentido a esos itinerarios separados. Por unos instantes, también el público forma parte de la escena."
+              46.256,
+              "Los caminos convergen en la plaza de la Merced, que muchos cartageneros llaman el Lago. Allí tiene lugar el Encuentro entre el Nazareno y su madre. Fíjate en las caras de los espectadores. Para ver a las dos imágenes hay que mirar primero hacia una calle y luego hacia otra. Cuando por fin quedan frente a frente, la plaza entera mira al mismo lugar."
             ],
             [
-              29.156,
+              68.386,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "Before dawn on Good Friday several Marrajo processions take separate paths. The entire city becomes a stage."
+              "Before dawn on Good Friday one family may set out to see Jesus carrying the cross, another to accompany his mother. They are waiting for the same event yet may walk in opposite directions. Veronica holding the image on her cloth offers a clue."
             ],
             [
-              9.428,
-              "The Nazarene comes from the fish market district. The crowds know where he is heading but return each year to see him arrive."
+              17.834,
+              "The Nazarene comes from the fish market by the port, an unusual starting point after Santa María. In the dark you can sense the procession before you see it. Music approaches, façades light up and heads turn in the waiting crowd."
             ],
             [
-              17.87,
-              "The meeting with the sorrowful Virgin gives meaning to the separate journeys. For a moment the spectators join the scene."
+              34.1,
+              "The routes converge in Plaza de la Merced, known locally as El Lago. This is the meeting of Jesus and his mother. Watch the spectators looking first down one street and then another. When the images face one another the whole square looks in the same direction."
             ],
             [
-              26.369,
+              52.213,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Avant l'aube du Vendredi saint, plusieurs cortèges des Marrajos suivent des chemins différents. La ville devient une scène."
+              "Avant l’aube du Vendredi saint, une famille part voir Jésus portant sa croix. Une autre accompagne sa mère. Elles attendent la même rencontre mais peuvent partir en sens opposés. Véronique, tenant le visage imprimé sur son voile, nous donne un indice."
             ],
             [
-              7.884,
-              "Le Nazaréen arrive du quartier de la poissonnerie. Ceux qui l'attendent connaissent son chemin mais reviennent chaque année le voir arriver."
+              15.895,
+              "Le Nazaréen arrive de la poissonnerie près du port. Une origine singulière après les sorties de Santa María. Dans le noir, on sent venir le cortège avant de le voir. La musique approche, les façades s’éclairent et les têtes se tournent."
             ],
             [
-              16.337,
-              "La rencontre avec la Vierge des Douleurs donne un sens à ces parcours séparés. Le public participe un instant à la scène."
+              31.465,
+              "Les chemins convergent place de la Merced, surnommée le Lac. Jésus y retrouve sa mère. Observez les spectateurs qui regardent alternativement deux rues. Quand les deux statues se font enfin face, toute la place regarde dans la même direction."
             ],
             [
-              25.069,
+              46.803,
               ""
             ]
           ]
@@ -441,7 +441,7 @@ export const chronicles = [
       {
         "id": "pasion3",
         "name": "La mañana de Pascua",
-        "x": -156,
+        "x": -57,
         "z": 113,
         "photos": [
           {
@@ -470,54 +470,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "El Domingo de Resurrección cambia la luz. Ahora se distinguen los colores de las flores y las expresiones de las figuras a plena vista."
+              "Después de tantas escenas a la luz de los faroles, el domingo nos obliga a cambiar de mirada. En la Aparición a María Magdalena, las flores, los pliegues de los vestidos y hasta las sombras de las manos se ven a pleno sol. Intenta seguir la dirección de los ojos de las dos figuras. Antes de que suene una palabra ya se ha producido el reconocimiento."
             ],
             [
-              9.289,
-              "Fíjate en el espacio entre las filas. Mantener el paso cuando el cortejo gira por una calle estrecha exige mirar mucho más allá del compañero de delante."
+              22.002,
+              "En Cartagena se puede escuchar una procesión con los ojos cerrados. Prueba después lo contrario. Mira un instante el tercio sin prestar atención a la música. La distancia entre dos filas y el movimiento de los hombros te permitirán adivinar el ritmo. Cuando asoma la imagen del Resucitado, el blanco de las túnicas devuelve la luz a toda la calle."
             ],
             [
-              19.878,
-              "De vuelta en la plaza del Ayuntamiento, imagina cuántas veces cambia la ciudad en diez días, desde el Viernes de Dolores hasta el Domingo de Pascua."
+              44.004,
+              "Llegamos a la plaza del Ayuntamiento. En los cristales de los balcones se refleja un cortejo que dura apenas unos minutos en pasar. Para quien ha seguido la Semana Santa desde el Viernes de Dolores han pasado diez días. La próxima vez que cruces la calle del Aire, busca la puerta de Santa María vacía. ¿Te parece ahora posible que por allí haya salido todo esto?"
             ],
             [
-              29.817,
+              66.923,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "Easter Sunday brings a change of light. Daylight reveals the colours of the flowers and the expressions of the figures."
+              "After nights of lantern light, Easter morning changes everything. In the appearance to Mary Magdalene, the flowers, folds of cloth and shadows cast by hands stand out in sunlight. Follow the gaze of the figures and you can see the moment of recognition."
             ],
             [
-              8.569,
-              "Notice the gaps between the ranks. Keeping step around a narrow corner means looking well beyond the person in front."
+              17.486,
+              "You can listen to a procession with your eyes shut. Now try the opposite. Watch the ranks without following the music. The spacing and movement of shoulders let you guess the rhythm. White robes reflect daylight as the risen Christ appears."
             ],
             [
-              18.241,
-              "Back in Town Hall Square, think how many times the city changes in ten days, from the Friday of Sorrows to Easter Sunday."
+              33.59,
+              "In Town Hall Square the procession takes moments to cross the reflections in balcony windows. For anyone who has followed events since the Friday of Sorrows, ten days have passed. Next time you see the empty doorway of Santa María, imagine fitting all this through it."
             ],
             [
-              28.006,
+              52.886,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Le dimanche de Pâques la lumière change. Le jour révèle la couleur des fleurs et les expressions des personnages."
+              "Après tant de lanternes, le matin de Pâques change notre regard. Dans l’apparition à Marie Madeleine, fleurs, plis des vêtements et ombres des mains se distinguent au soleil. Suivez les regards et vous verrez le moment de la reconnaissance."
             ],
             [
-              7.571,
-              "Regardez les intervalles entre les rangs. Pour garder le pas au détour des rues étroites il faut regarder bien au-delà du voisin."
+              15.198,
+              "On peut écouter une procession les yeux fermés. Essayez l’inverse. Regardez les rangs sans suivre la musique. L’espacement et les mouvements des épaules permettent de deviner le rythme. Les robes blanches réfléchissent la lumière quand paraît le Christ ressuscité."
             ],
             [
-              15.106,
-              "De retour devant la mairie, imaginez les transformations de la ville en dix jours, du vendredi des Douleurs au dimanche de Pâques."
+              31.987,
+              "Place de la mairie, le reflet du cortège traverse les vitres en quelques instants. Pour qui suit les cérémonies depuis le vendredi des Douleurs, dix jours ont passé. Devant la porte vide de Santa María, imaginez tout ce qui a franchi ce seuil."
             ],
             [
-              22.886,
+              46.884,
               ""
             ]
           ]
@@ -534,8 +534,8 @@ export const chronicles = [
       {
         "id": "industria1",
         "name": "El reloj del Arsenal",
-        "x": -361,
-        "z": -162,
+        "x": -319,
+        "z": -34,
         "photos": [
           {
             "src": "cronicas/6.0.webp",
@@ -563,54 +563,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En la calle Real, el reloj marca una frontera. Al otro lado de esta puerta existe una ciudad de talleres organizada en torno al agua."
+              "A un lado de la calle Real, la ciudad. Al otro, tras el reloj del Arsenal, otra ciudad con sus propios talleres y una enorme plaza de agua. Un carpintero de ribera podía entrar aquí por la mañana y pasar el día trabajando en una parte del barco que casi ningún pasajero llegaría a ver. La que quedaba por debajo de la línea de flotación."
             ],
             [
-              9.986,
-              "En el plano del Arsenal se reconoce una gran dársena rectangular. Para reparar el casco de un barco había que conseguir algo extraordinario. Dejarlo en seco."
+              21.897,
+              "Sigue con la vista el contorno de la dársena en el plano antiguo. Esos entrantes estrechos permitían hacer algo asombroso. Se introducía un navío flotando, se cerraba el paso al mar y se sacaba el agua hasta dejar el casco apoyado. Había que acertar con los soportes antes de vaciar el dique. Después, mover un barco entero resultaba bastante más complicado."
             ],
             [
-              20.459,
-              "Se cerraba el dique y se evacuaba el agua. La fotografía aérea permite seguir la geometría de aquel enorme taller naval."
+              44.758,
+              "Durante años, achicar el agua exigió un esfuerzo humano agotador. En los documentos de la época apareció una expresión que hoy suena extraña. Bombas de fuego. Eran máquinas de vapor destinadas a hacer ese trabajo. En mil setecientos ochenta y siete entraron en funcionamiento dos de ellas. El vapor empezaba a transformar la vida del Arsenal incluso antes de que desaparecieran los grandes veleros."
             ],
             [
-              29.121,
+              71.613,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "On Calle Real the clock marks a boundary. Behind this gate a city of workshops is organised around water."
+              "On one side of Calle Real lies the city. Beyond the Arsenal clock stands another town of workshops around a square of water. A shipwright might spend all day on a part of the ship few passengers would ever see, below the waterline."
             ],
             [
-              8.952,
-              "In the naval yard plan you can see a large rectangular basin. Repairing a ship's hull meant achieving something remarkable. Getting it dry."
+              15.976,
+              "Trace the narrow inlets on the old plan. A ship could float in, the entrance would close and water would be pumped away until the hull rested on supports. Those had to be placed carefully beforehand. Moving the ship afterwards was a different matter."
             ],
             [
-              18.984,
-              "Workers sealed the dock and pumped the water out. From the air you can trace the geometry of this enormous naval workshop."
+              33.009,
+              "Pumping once demanded exhausting manual labour. Old documents speak of fire engines. These were steam machines used to drain the docks. Two entered service in 1787. Steam was transforming the Arsenal long before the great sailing ships disappeared."
             ],
             [
-              28.412,
+              54.396,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Rue Real, une horloge marque une frontière. Derrière la porte se cache une ville d'ateliers organisée autour de l'eau."
+              "D’un côté de la rue Real, la ville. Derrière l’horloge de l’Arsenal, une autre ville avec des ateliers autour d’une place d’eau. Un charpentier pouvait travailler toute la journée sur une partie du bateau que peu de passagers verraient, sous la ligne de flottaison."
             ],
             [
-              8.325,
-              "Sur le plan de l'arsenal on distingue un grand bassin rectangulaire. Réparer la coque d'un navire exigeait un exploit. Le mettre au sec."
+              15.756,
+              "Sur le vieux plan, suivez les étroites encoches du bassin. Un navire entrait en flottant. On fermait l’entrée puis on pompait l’eau pour poser la coque sur des supports. Il fallait bien les placer avant la vidange. Déplacer ensuite le bateau était une autre affaire."
             ],
             [
-              17.939,
-              "On fermait la cale et on pompait l'eau. La photographie aérienne révèle la géométrie de cet immense atelier naval."
+              31.477,
+              "Pomper demandait un effort épuisant. Les textes anciens parlent de pompes à feu. Ces machines à vapeur servaient à vider les bassins. Deux entrèrent en service en mille sept cent quatre-vingt-sept. La vapeur transformait déjà l’Arsenal au temps des grands voiliers."
             ],
             [
-              26.706,
+              47.128,
               ""
             ]
           ]
@@ -619,8 +619,8 @@ export const chronicles = [
       {
         "id": "industria2",
         "name": "La idea de Peral",
-        "x": -362,
-        "z": 247,
+        "x": -306,
+        "z": 178,
         "photos": [
           {
             "src": "cronicas/7.0.webp",
@@ -648,54 +648,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En mil ochocientos ochenta y ocho se botó en La Carraca, en Cádiz, el submarino diseñado por el cartagenero Isaac Peral."
+              "El barco más famoso de Cartagena tocó el agua por primera vez en Cádiz. Ocurrió en el Arsenal de La Carraca, en mil ochocientos ochenta y ocho. Su inventor, el cartagenero Isaac Peral, había diseñado una nave que a primera vista parecía incompleta. No se veía una sola vela, ni una chimenea por la que pudiera salir el humo de una caldera."
             ],
             [
-              9.173,
-              "Hoy se conserva en Cartagena. Su silueta parece sencilla, pero dentro había que resolver cómo respirar, orientarse y avanzar sin una chimenea."
+              21.921,
+              "La respuesta estaba dentro del casco. Una batería de acumuladores alimentaba los motores eléctricos. Piensa en la última vez que miraste cuánta carga le quedaba a tu teléfono. Ahora imagina que de esa reserva dependiera el regreso de toda la tripulación. Ahorrar electricidad, saber dónde estaba el barco y mantenerlo a la profundidad deseada eran problemas que había que resolver a la vez."
             ],
             [
-              19.495,
-              "La electricidad de las baterías permitía mover las hélices bajo el agua. Mira la torreta e imagina la escasa referencia visual de la tripulación."
+              46.511,
+              "Acércate a la torreta. Las pequeñas aberturas dan una idea de lo poco que se veía desde dentro. Durante años, los cartageneros pudieron rodear el submarino al aire libre, junto al mar. Hoy se conserva bajo cubierta en la antigua nave de fundición del Arsenal. Para verlo entero quizá tengas que retroceder unos pasos. Para imaginar la vida a bordo, vuelve a acercarte."
             ],
             [
-              29.713,
+              70.139,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "In 1888 the submarine designed by Cartagena's Isaac Peral was launched at La Carraca in Cadiz."
+              "Cartagena's most famous vessel first touched water in Cádiz, at La Carraca in 1888. Its inventor, Cartagena-born Isaac Peral, designed a craft that looked strangely incomplete. There was neither a sail nor a funnel for smoke from a boiler."
             ],
             [
-              10.055,
-              "It is preserved in Cartagena. The outline seems simple, yet the crew had to breathe, navigate and move without a smokestack."
+              20.818,
+              "The answer lay inside. Rechargeable batteries powered electric motors. Think of checking the charge on your phone. Now imagine the entire crew depending on that reserve to return. They had to save power, navigate and keep the vessel at the right depth simultaneously."
             ],
             [
-              20.691,
-              "Batteries supplied electricity to drive the propellers under water. Look at the turret and imagine how little the crew could see."
+              40.08,
+              "Look at the tiny openings in the tower. For years people could walk around this submarine outdoors beside the harbour. It is now under cover in the Arsenal's former foundry. Step back to see the whole vessel, then move closer to imagine life aboard."
             ],
             [
-              29.62,
+              57.31,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "En 1888, on lança à La Carraca, près de Cadix, le sous-marin conçu par Isaac Peral, originaire de Carthagène."
+              "Le navire le plus célèbre de Carthagène fut lancé à Cadix, à La Carraca, en mille huit cent quatre-vingt-huit. Son inventeur, Isaac Peral, originaire de Carthagène, avait dessiné un bateau apparemment incomplet. Ni voile ni cheminée pour évacuer la fumée."
             ],
             [
-              9.73,
-              "Il est conservé à Carthagène. Sa silhouette semble simple mais il fallait respirer, se diriger et avancer sans cheminée."
+              17.787,
+              "La réponse se trouvait dans la coque. Des accumulateurs alimentaient les moteurs électriques. Pensez à la charge de votre téléphone. Imaginez maintenant que le retour de tout un équipage en dépende. Il fallait économiser, naviguer et maintenir la profondeur en même temps."
             ],
             [
-              19.205,
-              "Des batteries électriques actionnaient les hélices sous l'eau. Regardez la tourelle et imaginez le peu de visibilité dont disposait l'équipage."
+              34.391,
+              "Regardez les minuscules ouvertures de la tourelle. Pendant des années, on pouvait faire le tour du sous-marin en plein air près du port. Aujourd’hui il est à l’abri dans l’ancienne fonderie. Reculez pour le voir en entier, puis approchez-vous pour imaginer la vie à bord."
             ],
             [
-              28.563,
+              50.947,
               ""
             ]
           ]
@@ -704,8 +704,8 @@ export const chronicles = [
       {
         "id": "industria3",
         "name": "El precio del mineral",
-        "x": 10440,
-        "z": 1950,
+        "x": 12182,
+        "z": 1311,
         "photos": [
           {
             "src": "cronicas/8.39.webp",
@@ -733,54 +733,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Al este de Cartagena, los edificios del lavadero Roberto recuerdan la transformación de la sierra minera de Cartagena y La Unión."
+              "En Portmán hay un edificio al que llamaban lavadero, aunque nadie traía aquí la ropa. Era el lavadero Roberto. La roca de la sierra llegaba para ser triturada y tratada hasta separar los minerales de interés. Fíjate en cómo descienden las instalaciones por la ladera. La pendiente ayudaba a mover el material de una fase del proceso a la siguiente."
             ],
             [
-              9.486,
-              "En Portmán, los residuos del lavado de mineral se vertieron durante décadas en la bahía. La orilla avanzó y dejó atrás el antiguo puerto."
+              21.642,
+              "Imagina dos fotografías tomadas desde el mismo balcón con treinta años de diferencia. En la primera, el mar llega hasta el muelle. En la segunda, entre el muelle y el mar hay una gran explanada. Durante décadas se vertieron en la bahía los residuos del tratamiento del mineral. La orilla se alejó tanto que el antiguo puerto acabó tierra adentro."
             ],
             [
-              19.53,
-              "Mira la distancia entre las laderas y el agua. Aquí la historia industrial se puede leer en la propia forma de la costa."
+              42.994,
+              "El treinta y uno de marzo de mil novecientos noventa cesó la actividad del lavadero. El paisaje mantuvo el registro de lo sucedido. Busca el punto donde terminan las laderas y comienza la superficie casi horizontal. Esa línea ayuda a imaginar la bahía anterior a los vertidos. Aquí, para encontrar la historia del mar, también hay que aprender a mirar el suelo."
             ],
             [
-              28.401,
+              66.098,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "East of Cartagena, the Roberto ore processing plant bears witness to the transformation of the mining hills of Cartagena and La Unión."
+              "In Portmán there is a washing plant where nobody brought laundry. At the Roberto plant, rock was crushed and treated to separate valuable minerals. See how the buildings descend the hillside. Gravity helped move material between stages of the process."
             ],
             [
-              10.253,
-              "At Portmán, waste from processing ore was dumped into the bay for decades. The shoreline advanced beyond the old port."
+              17.811,
+              "Imagine photographs from one balcony thirty years apart. First the sea touches the quay. Later a wide flat expanse lies between them. For decades waste from mineral processing was discharged into the bay. The old port ended up inland."
             ],
             [
-              19.483,
-              "Look at the gap between the hillsides and the water. Here you can read industrial history in the shape of the coast."
+              34.286,
+              "The plant stopped operating on March 31st, 1990. The landscape kept a record. Find the line where hillsides meet almost level ground. It helps you picture the former bay. Here the history of the sea can be read on land."
             ],
             [
-              28.029,
+              50.727,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "À l'est, les bâtiments de la laverie Roberto témoignent de la transformation du bassin minier de Carthagène et de La Unión."
+              "À Portmán se trouve un lavoir où personne n’apportait de linge. Au lavoir Roberto, on broyait et traitait la roche pour séparer les minéraux utiles. Observez les bâtiments étagés sur la pente. La gravité aidait à transporter les matériaux d’une étape à la suivante."
             ],
             [
-              7.989,
-              "À Portmán les résidus du lavage ont été déversés dans la baie pendant des décennies. Le rivage a dépassé l'ancien port."
+              17.277,
+              "Imaginez deux photos du même balcon à trente ans de distance. Sur la première, la mer touche le quai. Sur la seconde, une esplanade les sépare. Des décennies de rejets dans la baie ont laissé le vieux port à l’intérieur des terres."
             ],
             [
-              15.989,
-              "Observez la distance entre les pentes et la mer. L'histoire industrielle se lit ici dans la forme même de la côte."
+              32.15,
+              "Le trente et un mars mille neuf cent quatre-vingt-dix, le lavoir cessa de fonctionner. Le paysage en garde la trace. Cherchez la limite entre la pente et le sol horizontal. Pour retrouver ici l’histoire de la mer, il faut aussi regarder la terre."
             ],
             [
-              24.314,
+              47.871,
               ""
             ]
           ]
@@ -826,54 +826,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Desde abajo, la silueta de la Atalaya casi se confunde con la cima. Esta altura permitía vigilar los caminos que llegaban a Cartagena por tierra."
+              "A la Atalaya le ocurre algo curioso. Desde las calles de Cartagena cuesta separar la piedra del castillo de la piedra del monte. En cambio, desde arriba se distinguen los caminos que entran en la ciudad, el puerto y las alturas vecinas. Antes de que existiera la fortaleza, el propio nombre del lugar ya explicaba para qué servía subir hasta aquí."
             ],
             [
-              10.171,
-              "Al subir se descubre la razón de sus ángulos. Desde los salientes se podían observar los muros vecinos y protegerlos."
+              22.849,
+              "En mil setecientos setenta y siete quedó terminado el castillo. Imagina el último viaje de una mula cargada con piedras, agua o herramientas. La senda va dando vueltas y, a cada curva, parece que la fortaleza ha cambiado de forma. Es el efecto de los baluartes. Cada esquina sobresale para que desde ella pueda verse el pie del muro siguiente."
             ],
             [
-              18.891,
-              "El patio cambia por completo la escala. Tras la figura geométrica del fuerte había una pequeña comunidad que necesitaba agua, comida y refugio."
+              45.13,
+              "Al llegar al patio, busca una forma redonda entre tantas líneas rectas. Es la boca del aljibe. Pensemos en una guardia de verano, con la ciudad allá abajo y el sol cayendo sobre el patio de armas. El agua de lluvia que se había conseguido recoger y guardar meses antes era tan necesaria para sostener la posición como sus gruesos muros."
             ],
             [
-              28.981,
+              67.213,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "From below, the Atalaya almost blends into the summit. The height gave sentries a view of the inland approaches."
+              "From Cartagena it is hard to distinguish Atalaya Castle from the rock beneath it. From above you see the roads into town, harbour and nearby heights. Long before the fortress existed, its name, meaning lookout, explained why people climbed here."
             ],
             [
-              8.813,
-              "On the way up the angles begin to make sense. From projecting bastions defenders could see along adjacent walls and protect them."
+              18.809,
+              "The castle was finished in 1777. Imagine a mule bringing up a last load of supplies. At each bend the fortress seems to change shape. The projecting bastions allowed a lookout on one corner to see the foot of the adjoining wall."
             ],
             [
-              18.311,
-              "The courtyard changes the scale. Behind the geometric outline a small community needed water, food and shelter."
+              37.967,
+              "In the courtyard find a circle among all the straight lines. This is the mouth of the cistern. On a summer watch in the blazing sun, rainwater collected months earlier was as essential to holding the position as the thick stone walls."
             ],
             [
-              27.217,
+              54.268,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Vue du pied de la montagne, la forteresse de la Atalaya se confond avec le sommet. Cette hauteur permettait de surveiller les routes terrestres."
+              "Depuis la ville, difficile de distinguer les pierres du château de l’Atalaya de celles du sommet. D’en haut apparaissent les routes, le port et les hauteurs voisines. Avant la construction du fort, son nom, qui signifie poste de guet, expliquait déjà cette ascension."
             ],
             [
-              9.068,
-              "En montant on comprend les angles des murs. Depuis les bastions on pouvait observer les remparts voisins et les défendre."
+              15.767,
+              "Le château fut achevé en mille sept cent soixante-dix-sept. Imaginez une mule montant sa dernière charge. À chaque tournant, la forteresse change de silhouette. Les bastions en saillie permettaient de surveiller le pied de la muraille voisine."
             ],
             [
-              16.778,
-              "Dans la cour, tout change d'échelle. Derrière le dessin géométrique du fort vivait une communauté qui avait besoin d'eau, de vivres et d'abris."
+              30.815,
+              "Dans la cour, cherchez un cercle parmi les lignes droites. C’est l’ouverture de la citerne. Par une journée de garde sous le soleil d’été, la pluie recueillie des mois auparavant comptait autant pour tenir la position que les épais murs de pierre."
             ],
             [
-              26.787,
+              45.804,
               ""
             ]
           ]
@@ -911,54 +911,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Un foso interrumpe el camino de entrada al castillo de Galeras. Llegar a la cima todavía no significaba haber entrado."
+              "En Galeras, al visitante le esperan dos subidas. Primero hay que vencer la cuesta del monte. Después, a unos pasos de la puerta, el terreno desaparece bajo los pies. Un foso separa el camino de la entrada. Observa el puente de la fotografía. Quien controlaba aquel pequeño tramo de madera podía interrumpir el acceso sin mover una sola piedra de la fortaleza."
             ],
             [
-              7.942,
-              "Bajo la fortaleza se extienden el puerto y la ciudad. En el siglo dieciocho, proteger el Arsenal exigía controlar también las alturas que lo dominaban."
+              22.907,
+              "El doce de julio de mil ochocientos setenta y tres hubo en Cartagena muchos ojos pendientes de esta cumbre. En el castillo se izó una bandera roja y sonó un cañonazo. Era la señal de la insurrección cantonal. Desde tanta distancia nadie habría podido entender las palabras de un hombre que gritase desde la muralla. El mensaje de una bandera podía llegar a toda la ciudad."
             ],
             [
-              19.054,
-              "Desde la puerta del Arsenal, vuelve a buscar la montaña. La distancia que separa ambos lugares explica por qué se defendían como un solo conjunto."
+              46.57,
+              "Mira ahora hacia el reloj del Arsenal. Ahí abajo estaban los talleres, los diques y los barcos que explican por qué se había fortificado esta montaña. La flota tuvo un papel decisivo durante los meses del Cantón. La próxima vez que pases por la calle Real, levanta la vista por encima de la puerta. Desde allí se entiende el alcance de aquella señal."
             ],
             [
-              29.132,
+              68.989,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "A ditch cuts across the approach to Galeras Castle. Reaching the summit did not mean you were inside."
+              "At Galeras you climb the mountain and then, almost at the gateway, the ground drops away. A dry moat cuts across the approach. Whoever controlled the short wooden bridge could close the entrance without moving a single stone."
             ],
             [
-              7.037,
-              "The harbour and city spread out below. In the eighteenth century defending the naval yard also meant securing the heights above it."
+              15.628,
+              "On July 12th, 1873 people watched this summit. A red flag went up and a cannon sounded, signalling the cantonal uprising. Shouted words would have been lost over that distance. A flag could carry a message across the whole city."
             ],
             [
-              16.384,
-              "From the gate of the naval yard look back towards the mountain. The distance explains why they were defended together."
+              34.553,
+              "Look down towards the Arsenal clock. Its workshops, docks and warships explain why this mountain was fortified. The fleet played a decisive part in the months of the revolt. Look up from Calle Real to appreciate the reach of that signal."
             ],
             [
-              24.07,
+              50.17,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Un fossé coupe la voie d'accès au château de Galeras. Atteindre le sommet ne suffisait pas pour entrer."
+              "À Galeras, on gravit la montagne. Presque arrivé, on voit le sol disparaître devant la porte. Un fossé sec interrompt le chemin. Celui qui contrôlait ce petit pont de bois pouvait fermer l’accès sans déplacer une seule pierre du fort."
             ],
             [
-              6.793,
-              "Le port et la ville s'étendent en contrebas. Au dix-huitième siècle, protéger l'arsenal exigeait de contrôler aussi les hauteurs."
+              15.767,
+              "Le douze juillet mille huit cent soixante-treize, les regards se portèrent vers ce sommet. Un drapeau rouge fut hissé et le canon retentit. C’était le signal de l’insurrection cantonale. À cette distance un cri se perdait, mais un drapeau parlait à toute la ville."
             ],
             [
-              16.418,
-              "Depuis la porte de l'arsenal, cherchez la montagne. La distance entre les deux sites explique pourquoi leur défense formait un ensemble."
+              31.918,
+              "Cherchez l’horloge de l’Arsenal en contrebas. Ses ateliers, bassins et navires expliquent la fortification de cette montagne. La flotte joua un rôle décisif pendant les mois de révolte. Depuis la rue Real, levez les yeux pour mesurer la portée du signal."
             ],
             [
-              25.777,
+              47.859,
               ""
             ]
           ]
@@ -996,54 +996,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En la costa oriental, San Julián domina la entrada al puerto desde una altura de casi trescientos metros."
+              "En San Julián hay una torre que parece haberse equivocado de castillo. Es redonda, mientras que los muros que la rodean forman ángulos. La explicación está en el calendario. En mil setecientos seis, durante la Guerra de Sucesión, los ingleses levantaron una torre en esta altura. La fortaleza que terminó por envolverla tardaría mucho más en adquirir su forma definitiva."
             ],
             [
-              7.501,
-              "La playa de Cala Cortina queda al pie de este relieve. Desde el agua, las pendientes parecen una defensa suficiente, pero la cumbre también debía protegerse."
+              24.138,
+              "Debajo aparece Cala Cortina. Desde la playa, la pared de roca parece tan difícil de subir que uno se pregunta por qué hacía falta un fuerte. Cambia ahora de punto de vista. Desde la cima, una embarcación que se aproxime al puerto queda a la vista durante mucho tiempo. Si otro ocupaba la altura, la ventaja cambiaba de manos con ella."
             ],
             [
-              18.427,
-              "Desde allí se divisan la bahía de Cartagena y Escombreras. Esa doble perspectiva explica el valor estratégico de la posición."
+              45.792,
+              "Al girar hacia el este aparece Escombreras. Al oeste se abre la bahía de Cartagena. En la ilustración imaginamos cómo un vigía podía transmitir una noticia con señales. Hoy las antenas de la cima se reconocen desde muy lejos. Curiosamente, el lugar donde durante siglos se instalaban hombres para divisar barcos sigue siendo un buen sitio para enviar información a distancia."
             ],
             [
-              27.275,
+              69.883,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "On the eastern coast San Julián commands the harbour entrance from almost three hundred metres above sea level."
+              "One tower at San Julián looks as if it belongs to another castle. It is round among angular walls. The English built a tower here in 1706 during the War of the Spanish Succession. The fortress enclosing it took much longer to acquire its final shape."
             ],
             [
-              8.534,
-              "Cala Cortina beach lies below. From the water these slopes seem defence enough, but the summit needed protection too."
+              19.68,
+              "Below lies Cala Cortina. Seen from the beach, these steep rocks look like a defence in themselves. But look down from the summit. An approaching vessel remains visible for a long time. Whoever occupied the height enjoyed that advantage."
             ],
             [
-              17.637,
-              "The summit overlooks both Cartagena and Escombreras bays. This double view explains the strategic value of the position."
+              36.469,
+              "East lies Escombreras and west the bay of Cartagena. Our illustration imagines a lookout passing on news by signals. Today you can see the antennas from miles away. A place once used to spot ships still sends information over great distances."
             ],
             [
-              27.46,
+              55.313,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Sur la côte orientale, San Julián domine l'entrée du port à presque trois cents mètres d'altitude."
+              "À San Julián, une tour ronde semble appartenir à un autre château. Les Anglais construisirent une tour ici en mille sept cent six pendant la guerre de Succession d’Espagne. La forteresse anguleuse qui l’entoure prit sa forme définitive bien plus tard."
             ],
             [
-              7.211,
-              "La plage de Cala Cortina se trouve en contrebas. Depuis la mer la pente semble une défense suffisante mais il fallait protéger le sommet."
+              15.477,
+              "En bas apparaît Cala Cortina. Depuis la plage, la pente semble une défense suffisante. Mais changez de perspective. Depuis le sommet, un navire approchant du port reste longtemps visible. Cet avantage appartenait à celui qui occupait la hauteur."
             ],
             [
-              15.989,
-              "De là on voit les baies de Carthagène et d'Escombreras. Cette double perspective explique la valeur stratégique des lieux."
+              32.347,
+              "À l’est, Escombreras. À l’ouest, la baie de Carthagène. Le dessin imagine un guetteur transmettant une nouvelle par signaux. Les antennes actuelles se reconnaissent de loin. Ce poste où l’on surveillait les navires sert encore à envoyer des informations à distance."
             ],
             [
-              24.233,
+              49.519,
               ""
             ]
           ]
@@ -1071,10 +1071,10 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           },
           {
-            "src": "cronicas/12.1.webp",
+            "src": "cronicas/12.3.webp",
             "by": "Diego Delso",
             "lic": "CC BY-SA 4.0",
-            "url": "https://commons.wikimedia.org/wiki/File:Bater%C3%ADa_de_Castillitos,_Cartagena,_Espa%C3%B1a,_2022-07-16,_DD_64-66_HDR.jpg",
+            "url": "https://commons.wikimedia.org/wiki/File:Bater%C3%ADa_de_Castillitos,_Cartagena,_Espa%C3%B1a,_2022-07-16,_DD_70-72_HDR.jpg",
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           },
           {
@@ -1089,54 +1089,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Parece un castillo medieval. Sin embargo, estas almenas de Cabo Tiñoso pertenecen a una batería construida en los años treinta del siglo veinte."
+              "Si alguien te enseñara solamente la puerta, ¿en qué siglo colocarías Castillitos? Las torres, los remates y las almenas invitan a pensar en un castillo medieval. Basta rodear la entrada para encontrarse con el siglo veinte. En los años treinta, los ingenieros de Cabo Tiñoso dieron a una instalación de artillería el aspecto de una fortaleza de cuento."
             ],
             [
-              10.102,
-              "Tras la fachada se ocultaba una maquinaria industrial. Había que llevar munición desde los depósitos hasta dos enormes cañones de trescientos ochenta y un milímetros."
+              23.256,
+              "Al lado del cañón, una persona sirve de regla. Los dos grandes Vickers tenían un calibre de trescientos ochenta y un milímetros. Esa cifra mide el diámetro interior del tubo. Su alcance rondaba los treinta y cinco kilómetros. Una distancia tan grande que, en un día de bruma, la vista del visitante se acaba mucho antes que el posible recorrido del proyectil."
             ],
             [
-              22.049,
-              "La carretera de acceso cuenta otra parte de la historia. Antes de poder disparar había que transportar las piezas hasta el borde mismo del acantilado."
+              47.231,
+              "Para mí, una de las mejores historias de Castillitos ocurrió antes de montar los cañones. Hubo que preparar un muelle en La Azohía y resolver cómo transportar hasta la cima unas cargas extraordinarias. Ahora mira el camino que serpentea por la montaña. La próxima vez que llegues a una curva cerrada, intenta imaginar qué pasaba cuando el extremo de la pieza aún estaba en la anterior."
             ],
             [
-              32.174,
+              71.474,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "It looks like a medieval castle. These battlements on Cape Tiñoso actually belong to a battery built in the nineteen thirties."
+              "What century would you choose for this gateway? The towers and battlements suggest the Middle Ages. Walk around the entrance and you are in the twentieth century. In the nineteen thirties the engineers at Cape Tiñoso gave an artillery installation the appearance of a fairy-tale castle."
             ],
             [
-              9.521,
-              "Industrial equipment lay behind the façade. Ammunition had to travel from the magazines to two huge guns of 381 millimetres."
+              19.076,
+              "A person beside the gun gives a sense of scale. The two large Vickers guns had a bore of 381 millimetres. Their range approached thirty-five kilometres. On a hazy day your view ends long before a shell might have finished its journey."
             ],
             [
-              20.424,
-              "The access road tells another story. Before the guns could fire, the pieces had to reach the very edge of the cliff."
+              34.797,
+              "One remarkable story happened before installation. A landing stage had to be prepared at La Azohía and exceptional loads taken up the mountain. At the next sharp bend imagine how a crew turned a load whose far end was still on the previous curve."
             ],
             [
-              28.749,
+              51.772,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "On croirait voir un château médiéval. Ces créneaux du cap Tiñoso appartiennent pourtant à une batterie des années trente du vingtième siècle."
+              "De quel siècle date cette porte ? Les créneaux évoquent le Moyen Âge. En la contournant, on retrouve le vingtième siècle. Dans les années trente, les ingénieurs du cap Tiñoso ont donné à une batterie l’apparence d’un château de conte de fées."
             ],
             [
-              9.324,
-              "Derrière la façade se cachait un équipement industriel. Il fallait acheminer les munitions vers deux énormes canons de trois cent quatre-vingt-un millimètres."
+              15.674,
+              "Une personne à côté du canon donne l’échelle. Le diamètre intérieur des deux grands canons Vickers était de trois cent quatre-vingt-un millimètres. Leur portée approchait trente-cinq kilomètres. Par temps brumeux, le regard s’arrête bien avant la fin du trajet du projectile."
             ],
             [
-              19.53,
-              "La route raconte une autre histoire. Avant de pouvoir ouvrir le feu il fallait transporter les pièces au bord de la falaise."
+              32.185,
+              "Une aventure précéda le montage des canons. Il fallut préparer un débarcadère à La Azohía et monter ces charges extraordinaires. Au prochain virage serré, imaginez les difficultés pour tourner quand l’autre extrémité de la pièce se trouvait encore dans le virage précédent."
             ],
             [
-              27.193,
+              49.601,
               ""
             ]
           ]
@@ -1174,54 +1174,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En el monte Roldán, el peligro se buscaba también en el cielo. Esta posición antiaérea tenía una misión distinta a la de Castillitos."
+              "En Roldán, el visitante puede contar los cañones que faltan. Quedan cuatro emplazamientos circulares, alineados en la altura. En los años treinta se instalaron aquí cuatro piezas antiaéreas de ciento cinco milímetros. Después de ver los gigantes de Castillitos, quizá te sorprenda el tamaño. La explicación aparece al levantar los ojos del horizonte y mirar hacia el cielo."
             ],
             [
-              9.556,
-              "Abajo queda la costa de Fatares. Desde estas laderas se comprende la dificultad de abastecer una posición tan alejada de la ciudad."
+              24.022,
+              "Desde casi quinientos metros de altura se distingue la costa de Fatares. En la ilustración, unas mulas nos ayudan a imaginar el esfuerzo de subir hasta la batería. En una fotografía de paisaje es fácil olvidarse de algo tan sencillo como el desayuno. El agua, la comida y los repuestos tenían que llegar aquí incluso los días en que no ocurría absolutamente nada."
             ],
             [
-              18.624,
-              "Otras baterías, como la de Fajardo, repartían la vigilancia de la bahía. Cada altura cubría una parte distinta del horizonte."
+              47.382,
+              "La última fotografía nos lleva a otra posición, la batería de Fajardo. Compárala con Roldán y busca la entrada de la bahía. Sobre un mapa, dos baterías pueden parecer vecinas. A pie, entre una y otra se interponen barrancos enteros. Esa diferencia entre la corta distancia que recorre la mirada y el tiempo que cuesta andar es una de las claves de estas montañas."
             ],
             [
-              27.646,
+              71.903,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "On Mount Roldán the gunners searched the sky too. This anti-aircraft position had a different mission from Castillitos."
+              "At Roldán you can count the missing guns. Four circular positions remain in a line. Four anti-aircraft guns of 105 millimetres were installed here in the nineteen thirties. Wondering why they were smaller than those at Castillitos? Look above the horizon."
             ],
             [
-              8.697,
-              "Below lies the coast of Fatares. The slopes show how difficult it was to supply a post so far from town."
+              18.333,
+              "From nearly five hundred metres up you see the coast of Fatares. The mules in the illustration suggest the effort of resupply. It is easy to forget breakfast in a landscape photograph. Food, water and spare parts were needed even on uneventful days."
             ],
             [
-              17.614,
-              "Other batteries such as Fajardo shared the watch over the bay. Each height covered a different part of the horizon."
+              36.295,
+              "The last photograph takes us to a different battery at Fajardo. Find the harbour mouth. On a map two batteries look close. Walking between them involves crossing whole ravines. In these mountains the eye travels much faster than the feet."
             ],
             [
-              26.044,
+              53.014,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Sur le mont Roldán, on scrutait aussi le ciel. Cette position antiaérienne avait une autre mission que Castillitos."
+              "Au Roldán, on peut compter les canons disparus. Quatre emplacements circulaires restent alignés. Dans les années trente, on installa quatre canons antiaériens de cent cinq millimètres. Pourquoi sont-ils plus petits que ceux de Castillitos ? Levez les yeux au-dessus de l’horizon."
             ],
             [
-              8.511,
-              "En bas s'étend la côte de Fatares. Les pentes permettent de comprendre les difficultés du ravitaillement si loin de la ville."
+              16.348,
+              "De presque cinq cents mètres d’altitude, on voit la côte de Fatares. Les mules du dessin évoquent la difficulté du ravitaillement. Devant un paysage, on oublie facilement le petit déjeuner. Eau, nourriture et pièces de rechange devaient arriver même les jours tranquilles."
             ],
             [
-              16.535,
-              "D'autres batteries, comme celle de Fajardo, surveillaient aussi la baie. Chaque hauteur couvrait une autre partie de l'horizon."
+              34.077,
+              "La dernière photo montre une autre batterie, celle de Fajardo. Repérez l’entrée du port. Sur une carte, les batteries semblent voisines. À pied, des ravins entiers les séparent. En montagne, le regard voyage bien plus vite que les jambes."
             ],
             [
-              25.173,
+              50.286,
               ""
             ]
           ]
@@ -1259,54 +1259,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En el extremo oriental, la entrada a Cenizas sorprende por sus formas inspiradas en la arquitectura maya. Es una firma muy distinta a la de Castillitos."
+              "Al final de la subida al monte de las Cenizas te espera una puerta que parece llegada de otro continente. Mira las dos figuras que enmarcan el paso y busca sus cabezas junto al suelo. Son serpientes. La portada se inspiró en la arquitectura maya. A pocos kilómetros de Cartagena, un paseo por el monte termina con un recuerdo del antiguo México."
             ],
             [
-              10.821,
-              "Sin embargo, ambas baterías recibieron piezas del mismo calibre. La gran plataforma circular permitía orientar el cañón hacia el mar."
+              22.408,
+              "Al cruzar la puerta volvemos a encontrar un viejo conocido. Es el mismo modelo de cañón de trescientos ochenta y un milímetros que vimos en Castillitos. Ahora prueba a seguir el borde de la plataforma circular. La mayor parte de las fotografías se concentran en el tubo, pero el círculo que queda bajo los pies explica cómo podía girar semejante masa de acero."
             ],
             [
-              20.331,
-              "Desde aquí, gira la mirada hacia Cabo Tiñoso. Entre estas dos posiciones se abre el litoral que debían proteger."
+              44.956,
+              "Si miras hacia poniente, los salientes de la costa se superponen hasta perderse en la bruma. En el otro extremo del recorrido queda Cabo Tiñoso. Imagina que alguien intercambiara dos fotografías de los cañones y te pidiera identificar cada batería. Podría costarte bastante. Ahora prueba con las puertas. Entre las almenas y las serpientes, ya sabes en qué extremo de la costa te encuentras."
             ],
             [
-              28.134,
+              70.545,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "In the east the entrance to Cenizas draws on Mayan architecture. Its style is very different from Castillitos."
+              "At the top of Monte de las Cenizas the gate seems to come from another continent. Follow the two forms framing it down towards the ground. They are serpents. The gateway draws on Mayan architecture. A walk near Cartagena ends with a memory of ancient Mexico."
             ],
             [
-              9.034,
-              "Yet the two batteries received guns of the same calibre. The great circular platform let the gun swing towards the sea."
+              18.867,
+              "Beyond the entrance stands a familiar sight. This is the same model of 381 millimetre gun as at Castillitos. Most photographs concentrate on the barrel. Follow the edge of the circular platform to see how this mass of steel could turn."
             ],
             [
-              18.276,
-              "Look back towards Cape Tiñoso. Between these two positions stretches the coast they were meant to protect."
+              35.97,
+              "Look west across overlapping headlands towards Cape Tiñoso. If someone exchanged photographs of the guns you might struggle to identify each battery. Try the same with the gateways. Battlements or serpents tell you instantly which end of the coast you are visiting."
             ],
             [
-              26.555,
+              52.724,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "À l'est, le portail de Cenizas s'inspire de l'architecture maya. Il se distingue nettement de celui de Castillitos."
+              "Au sommet du mont des Cendres, la porte semble venir d’un autre continent. Suivez les deux silhouettes jusqu’au sol. Ce sont des serpents. Le portail s’inspire de l’architecture maya. Une promenade près de Carthagène se termine par un souvenir du Mexique ancien."
             ],
             [
-              8.093,
-              "Les deux batteries reçurent pourtant des pièces de même calibre. La grande plateforme circulaire permettait de diriger le canon vers la mer."
+              17.044,
+              "Après la porte, voici le même modèle de canon de trois cent quatre-vingt-un millimètres qu’à Castillitos. Les photographes privilégient le tube. Suivez le bord de la plateforme circulaire pour comprendre comment pouvait tourner cette masse d’acier."
             ],
             [
-              17.603,
-              "Regardez vers le cap Tiñoso. Entre ces deux positions s'étend le littoral qu'elles devaient protéger."
+              31.639,
+              "Regardez vers l’ouest les caps qui se superposent dans la brume jusqu’au cap Tiñoso. Si on échangeait les photos des canons, il serait difficile de reconnaître les batteries. Essayez avec les portes. Créneaux ou serpents vous situent immédiatement sur la côte."
             ],
             [
-              24.744,
+              47.917,
               ""
             ]
           ]
@@ -1323,8 +1323,8 @@ export const chronicles = [
       {
         "id": "memoria1",
         "name": "El antiguo Ayuntamiento",
-        "x": -143,
-        "z": 138,
+        "x": -80,
+        "z": 120,
         "photos": [
           {
             "src": "history/palacio.jpg",
@@ -1351,54 +1351,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Busca el edificio que presidía la plaza antes de las cúpulas. Esta fotografía de las antiguas casas consistoriales conserva una escala muy diferente."
+              "Para encontrar el antiguo Ayuntamiento, busca primero lo que falta. No hay cúpulas de zinc, ni una gran fachada de mármol. La fotografía conserva las antiguas casas consistoriales, con una escala mucho más próxima a la de las viviendas de la plaza. Imagina que llevas años entrando por esa puerta y que, una mañana, empiezan a desmontar el edificio que conoces."
             ],
             [
-              10.798,
-              "En mil novecientos siete se inauguró el Palacio Consistorial. El mármol blanco y las cubiertas cambiaron la primera impresión de quien llegaba por mar."
+              24.103,
+              "En mil novecientos siete se inauguró el Palacio Consistorial. El mármol de la fachada y el brillo de las cubiertas daban la bienvenida a quienes llegaban por el puerto. Pero una de las partes más interesantes estaba escondida. Para apoyar el edificio en terrenos ganados al mar se habían utilizado pilotes de madera. Con el tiempo, los problemas de cimentación obligarían a una profunda intervención."
             ],
             [
-              21.074,
-              "Recorre con la mirada la esquina. La planta triangular explica por qué, al rodearlo, el edificio parece cambiar de rostro."
+              48.671,
+              "Desde el aire se entiende una rareza que a pie cuesta apreciar. El palacio tiene planta triangular. Prueba a rodearlo empezando por la plaza, sal hacia el puerto y regresa por la calle del otro lado. En cada giro aparece un frente distinto. Cuando vuelvas al punto de partida, compara la esquina que acabas de doblar con la modesta fachada de la primera fotografía."
             ],
             [
-              30.351,
+              70.859,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "Look for the building that stood here before the domes. This photograph of the old town hall preserves a very different scale."
+              "To find the former town hall, look for what is missing. No zinc domes or great marble front. The old building was closer in scale to the houses around the square. Imagine arriving one morning to see a familiar doorway being dismantled."
             ],
             [
-              8.616,
-              "The new town hall opened in 1907. White marble and distinctive roofs changed the first impression of visitors arriving by sea."
+              16.743,
+              "The new town hall opened in 1907. Marble and shining roofs welcomed arrivals by sea. But an important part was hidden. Timber piles supported the building on land reclaimed from the sea. Problems with its foundations eventually required extensive work."
             ],
             [
-              19.112,
-              "Follow the corner with your eyes. The triangular plan explains why the building seems to change its face as you walk around it."
+              35.633,
+              "From above you see its unusual triangular plan. Walk around from the square towards the waterfront and back along the other street. At each turn another façade appears. Compare the last corner with the modest frontage in the first photograph."
             ],
             [
-              28.389,
+              52.178,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Cherchez le bâtiment qui occupait la place avant les coupoles. Cette photo de l'ancienne mairie conserve une échelle très différente."
+              "Pour retrouver l’ancienne mairie, cherchez ce qui manque. Ni coupoles en zinc ni grande façade en marbre. L’échelle était proche de celle des maisons de la place. Imaginez arriver un matin et voir démonter une porte que vous aviez franchie pendant des années."
             ],
             [
-              8.975,
-              "Le nouveau palais municipal ouvrit en 1907. Le marbre blanc et les toits changèrent la première impression des voyageurs arrivant par mer."
+              16.278,
+              "Le nouveau palais municipal ouvrit en mille neuf cent sept. Marbre et toitures brillantes accueillaient les voyageurs. Mais une partie essentielle restait cachée. Des pieux de bois soutenaient le bâtiment sur des terrains gagnés sur la mer. Les fondations exigèrent plus tard des travaux importants."
             ],
             [
-              18.021,
-              "Suivez l'angle du regard. Le plan triangulaire explique pourquoi le bâtiment semble changer de visage quand on en fait le tour."
+              34.042,
+              "D’en haut apparaît le plan triangulaire. Faites le tour du palais en partant de la place vers le port, puis revenez par l’autre rue. À chaque angle apparaît une façade différente. Comparez le dernier tournant à la façade modeste de la première photo."
             ],
             [
-              27.054,
+              49.798,
               ""
             ]
           ]
@@ -1435,54 +1435,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En la ladera del cerro de la Concepción se superpusieron dos edificios dedicados al espectáculo. El más reciente era la plaza de toros."
+              "En mil ochocientos cincuenta y cuatro se levantó una plaza de toros en la ladera del cerro de la Concepción. Si le preguntas a un cartagenero de otra generación qué había aquí, quizá te hable de los tendidos y de las tardes de corrida. Un romano habría reconocido la costumbre de acudir a un espectáculo en este lugar, aunque le habría extrañado la forma del ruedo."
             ],
             [
-              9.835,
-              "El anfiteatro romano estaba debajo. El parecido entre las formas de los dos recintos ayudó a conservar la memoria de la arena."
+              22.536,
+              "Bajo la plaza se encontraba el anfiteatro de la antigua Carthago Nova. Al construir, se aprovecharon las estructuras romanas como apoyo. Ahí está la paradoja. El edificio que ocultó los restos también dejó parte de ellos incorporados en su propia fábrica. En la ilustración hemos abierto la pared como si fuera una maqueta para que puedas seguir el encuentro entre las dos construcciones."
             ],
             [
-              18.868,
-              "Desde el aire, busca las curvas entre las líneas rectas de las calles. A veces el plano de una ciudad es también un documento arqueológico."
+              46.767,
+              "Busca ahora el círculo en la vista aérea. Si trazaras con el dedo la arena de un anfiteatro romano, dibujarías una elipse. Si siguieras el ruedo de la plaza, cerrarías una circunferencia. Entre esas dos líneas, que se acercan y vuelven a separarse, hay espacio para investigar cómo se adaptó un lugar de espectáculos a otro casi dos mil años después."
             ],
             [
-              28.447,
+              69.674,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "Two buildings for public spectacles rose one above the other on Concepción hill. The most recent was the bullring."
+              "A bullring opened on Concepción hill in 1854. Older residents might remember the stands on an afternoon of bullfighting. A Roman would have recognised the custom of coming here for entertainment but might have been surprised by the shape of the arena."
             ],
             [
-              8.36,
-              "Underneath lay the Roman amphitheatre. The similar shapes of the two arenas helped preserve the memory of the older one."
+              18.948,
+              "Under the bullring lay the amphitheatre of Carthago Nova. Builders used Roman structures as supports. The very building that concealed the ruins incorporated some into its own fabric. Our illustration opens the wall like a model to show the relationship."
             ],
             [
-              17.475,
-              "From above, look for curves among the straight streets. A city plan can be an archaeological document."
+              37.015,
+              "Find the circle in the aerial view. Trace the Roman arena and your finger would draw an ellipse. Trace the bullring and it would draw a circle. Between these two curves lie clues to how one venue was adapted to another almost two thousand years later."
             ],
             [
-              26.195,
+              55.487,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Sur le flanc de la colline de la Concepción deux édifices de spectacle se sont superposés. Le plus récent était l'arène de tauromachie."
+              "En mille huit cent cinquante-quatre, des arènes furent construites sur la colline de la Conception. Les anciens se souviennent des gradins pendant les corridas. Un Romain aurait reconnu la coutume de venir ici pour un spectacle, mais la forme de la piste l’aurait surpris."
             ],
             [
-              8.604,
-              "En dessous se trouvait l'amphithéâtre romain. La ressemblance des formes a préservé la mémoire de l'ancienne arène."
+              16.336,
+              "Sous les arènes se trouvait l’amphithéâtre de Carthago Nova. Les bâtisseurs utilisèrent les structures romaines comme appuis. Le bâtiment qui cachait les vestiges en intégrait une partie. Le dessin ouvre le mur comme une maquette pour montrer la rencontre des deux constructions."
             ],
             [
-              16.314,
-              "Du ciel cherchez les courbes parmi les rues droites. Le plan d'une ville peut aussi être un document archéologique."
+              32.278,
+              "Cherchez le cercle sur la vue aérienne. En suivant la piste romaine, votre doigt tracerait une ellipse. En suivant celle des arènes, il dessinerait un cercle. Entre ces courbes se cachent les indices de la transformation du site presque deux mille ans plus tard."
             ],
             [
-              23.745,
+              49.02,
               ""
             ]
           ]
@@ -1491,8 +1491,8 @@ export const chronicles = [
       {
         "id": "memoria3",
         "name": "El frente marítimo",
-        "x": -60,
-        "z": 249,
+        "x": -188,
+        "z": 318,
         "photos": [
           {
             "src": "history/puerto.jpg",
@@ -1519,54 +1519,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En esta imagen de archivo, la entrada al puerto conserva el perfil de las montañas. Sigue con la mirada el borde del agua."
+              "Hay un truco para orientarse en una fotografía antigua del puerto. Olvida de momento las casas, los barcos y las grúas. Empieza por la silueta de las montañas. Sigue cada pendiente hasta el agua y busca después la misma línea en la bahía de hoy. Con el horizonte en su sitio, los cambios de la orilla empiezan a saltar a la vista."
             ],
             [
-              8.418,
-              "El antiguo club náutico parecía flotar sobre la dársena. La pasarela que lo unía a tierra convertía cada visita en un pequeño embarque."
+              21.015,
+              "El antiguo Club de Regatas parecía un barco que nunca terminaba de zarpar. Una pasarela unía el pabellón con el muelle y, desde sus galerías, se podía mirar directamente al agua. En febrero de dos mil uno, un incendio destruyó el edificio. Quien recuerde haberlo visto muchos años después tiene buenas razones para poner en duda esta historia."
             ],
             [
-              17.846,
-              "Compara esa orilla con el puerto actual. Han cambiado los muelles y los usos, pero la bahía sigue siendo la puerta de Cartagena."
+              43.098,
+              "La explicación está en la reconstrucción. En dos mil seis se inauguró una réplica que devolvió al puerto aquella silueta familiar. Mira las galerías y sigue la línea del tejado. Resulta difícil fechar una fotografía utilizando solo la apariencia del pabellón. A veces es más útil mirar los barcos amarrados delante o la ropa de quienes pasean por el muelle."
             ],
             [
-              26.683,
+              65.831,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "In this archive photograph the mountains still frame the entrance to the port. Follow the edge of the water."
+              "Here is a trick for reading old harbour photographs. Ignore buildings, ships and cranes at first. Follow the mountain skyline down to the water. Find the same line today and changes along the waterfront become much easier to see."
             ],
             [
-              7.745,
-              "The old yacht club seemed to float on the harbour. The walkway from the shore made each visit feel like boarding a ship."
+              16.905,
+              "The old regatta club looked like a ship forever about to sail. A footbridge linked it to the quay. From the galleries you could look straight down at the water. Fire destroyed it in February 2001. Yet many remember seeing it afterwards."
             ],
             [
-              16.035,
-              "Compare this shore with the port today. The quays and their uses have changed but the bay remains the gateway to Cartagena."
+              33.323,
+              "A replica opened in 2006 and restored a familiar outline to the port. Follow the galleries and roofline. Dating a photograph by this pavilion alone can be misleading. The boats moored nearby or the clothes of passers-by may offer better clues."
             ],
             [
-              24.976,
+              51.481,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Sur cette photo ancienne les montagnes encadrent encore l'entrée du port. Suivez du regard le bord de l'eau."
+              "Pour lire une vieille photographie du port, oubliez d’abord maisons, bateaux et grues. Suivez la crête des montagnes jusqu’à l’eau. Retrouvez la même ligne aujourd’hui. Une fois l’horizon en place, les changements du rivage deviennent beaucoup plus faciles à repérer."
             ],
             [
-              7.675,
-              "Le vieux club nautique semblait flotter dans le bassin. Sa passerelle faisait de chaque visite un petit embarquement."
+              16.835,
+              "L’ancien club de régates ressemblait à un navire toujours prêt à partir. Une passerelle le reliait au quai. Depuis les galeries on voyait l’eau sous ses pieds. Un incendie le détruisit en février deux mille un. Pourtant, beaucoup se souviennent de l’avoir vu ensuite."
             ],
             [
-              15.13,
-              "Comparez avec le port actuel. Les quais et leurs usages ont changé mais la baie reste la porte de Carthagène."
+              33.137,
+              "Une réplique inaugurée en deux mille six a rendu cette silhouette au port. Suivez les galeries et la ligne du toit. Dater une photographie avec ce seul pavillon peut être trompeur. Les bateaux voisins ou les vêtements des passants offrent parfois de meilleurs indices."
             ],
             [
-              23.107,
+              49.067,
               ""
             ]
           ]
@@ -1612,54 +1612,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En La chispa de la vida, Álex de la Iglesia convirtió el Teatro Romano de Cartagena en el centro de un espectáculo mediático."
+              "Un edificio puede cambiar el guion de una película. Le ocurrió a Álex de la Iglesia cuando incorporó el Teatro Romano de Cartagena a La chispa de la vida. El director contó que tuvo que adaptar la historia al lugar. Al mirar las gradas desde la escena se entiende la tentación. El arquitecto romano ya había decidido dónde iban a concentrarse todas las miradas."
             ],
             [
-              9.034,
-              "Observa las columnas. Para una cámara a ras del escenario se convierten en un fondo monumental. Desde arriba, la atención se desplaza al público."
+              23.024,
+              "Vamos a elegir una posición para la cámara. Si la ponemos cerca del suelo y apuntamos hacia las columnas, el escenario parece enorme. Basta inclinarla un poco más para que desaparezcan las casas modernas que asoman por encima. La ilustración imagina esa prueba de encuadre. En la fotografía puedes buscar los elementos que dejarías dentro y los que preferirías ocultar."
             ],
             [
-              19.065,
-              "La película juega precisamente con eso. En un edificio pensado para mirar, una persona se convierte de pronto en el centro de todas las miradas."
+              46.674,
+              "Ahora sube hasta la última fila. Desde aquí, una persona en el centro de la escena parece diminuta. En la película, un accidente atrae la atención de las cámaras y convierte la desgracia de un hombre en espectáculo. Hay cierta ironía en que una historia sobre la curiosidad del público encontrara su lugar en un edificio pensado precisamente para reunir espectadores."
             ],
             [
-              29.33,
+              69.825,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "In As Luck Would Have It, Álex de la Iglesia made Cartagena's Roman Theatre the centre of a media spectacle."
+              "A building can change a screenplay. Director Álex de la Iglesia explained how he adapted As Luck Would Have It to Cartagena's Roman Theatre. Looking towards the seats you see why. A Roman architect had already decided where every eye would turn."
             ],
             [
-              8.883,
-              "Look at the columns. For a camera at stage level they form a monumental backdrop. From above the audience draws the eye."
+              17.753,
+              "Try placing a camera low among the columns. The stage seems enormous. Tilt it a little and modern houses disappear. Our illustration imagines a framing exercise. In the photograph, which details would you keep and which would you hide?"
             ],
             [
-              18.218,
-              "That is precisely the film's game. In a building made for watching, one person suddenly becomes the focus of every gaze."
+              34.785,
+              "From the back row a person onstage looks tiny. In the film an accident draws cameras and turns one man's misfortune into entertainment. A story about public curiosity found a home in a building designed to gather spectators."
             ],
             [
-              27.878,
+              51.574,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Dans Un jour de chance, Álex de la Iglesia transforme le théâtre romain en centre d'un spectacle médiatique."
+              "Un bâtiment peut modifier un scénario. Le réalisateur Álex de la Iglesia a expliqué comment il avait adapté son film La chispa de la vida au Théâtre romain de Carthagène. L’architecte antique avait déjà décidé vers quel point convergeraient tous les regards."
             ],
             [
-              7.698,
-              "Regardez les colonnes. Pour la caméra au niveau de la scène elles forment un décor monumental. D'en haut, le regard se porte sur le public."
+              17.265,
+              "Placez la caméra au ras du sol devant les colonnes. La scène semble immense. Inclinez un peu la caméra et les maisons modernes disparaissent. Le dessin imagine cet exercice de cadrage. Dans la photographie, que garderiez-vous et que cacheriez-vous ?"
             ],
             [
-              17.545,
-              "Le film joue justement sur ce contraste. Dans un édifice fait pour regarder, une personne attire soudain tous les regards."
+              33.729,
+              "Du dernier rang, une personne sur scène semble minuscule. Dans le film, un accident attire les caméras et transforme le malheur d’un homme en spectacle. Une histoire sur la curiosité du public a trouvé sa place dans un bâtiment conçu pour réunir des spectateurs."
             ],
             [
-              26.416,
+              51.226,
               ""
             ]
           ]
@@ -1668,8 +1668,8 @@ export const chronicles = [
       {
         "id": "cine2",
         "name": "Una catedral de película",
-        "x": 13,
-        "z": 67,
+        "x": 40,
+        "z": 98,
         "photos": [
           {
             "src": "cronicas/26.0.webp",
@@ -1697,54 +1697,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "En la Catedral Antigua se rodaron escenas de Jesús de Nazaret. Los muros sin cubierta dejan que la luz natural entre desde arriba."
+              "En dos mil dieciséis, durante unas horas, la Catedral Antigua de Cartagena hizo de templo de Jerusalén. El equipo de Jesús de Nazaret encontró aquí algo que habría costado mucho reproducir en un estudio. Muros antiguos, grandes arcos y una luz que entraba desde arriba porque faltaba la cubierta. En la lámina imaginamos la visita previa de un equipo de localizaciones."
             ],
             [
-              8.917,
-              "Una vista más amplia revela el truco del encuadre. A pocos pasos del espacio que vemos en pantalla aparecen el teatro y la ciudad contemporánea."
+              23.291,
+              "Para preparar la escena de los mercaderes, el espacio se llenó de mesas, monedas, jaulas y paja. Imagina el contraste al salir un momento del rodaje. A un lado quedaba el decorado de Jerusalén. Al otro aparecían las gradas de un teatro romano y, unos metros más allá, los balcones de una ciudad española del siglo veintiuno."
             ],
             [
-              18.45,
-              "Basta cambiar el ángulo para ocultar siglos de historia. Es una de las herramientas más sencillas de un equipo de rodaje."
+              44.549,
+              "En la pantalla de una cámara, el borde del arco puede convertirse en el límite de toda una ciudad. Fuera de ese rectángulo caben un técnico, un cable y hasta una calle moderna. Al terminar el trabajo se retiraron los objetos del decorado. La parte más grande del escenario se quedó aquí, a la vista de cualquiera que vuelva a pasear por las ruinas."
             ],
             [
-              26.613,
+              66.644,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "Scenes for Jesus of Nazareth were filmed in the old cathedral. The roofless walls let daylight enter from above."
+              "For a few hours in 2016 Cartagena's Old Cathedral played a temple in Jerusalem. The production of Jesus of Nazareth found stone walls, arches and light from above through a missing roof. Our illustration imagines the crew scouting the location."
             ],
             [
-              8.999,
-              "A wider shot reveals the trick. Just beyond the space on screen are the theatre and the modern city."
+              19.146,
+              "For the scene with the merchants, tables, coins, cages and straw filled the space. Imagine stepping outside. On one side was Jerusalem. On the other stood a Roman theatre and beyond it the balconies of a twenty-first-century Spanish city."
             ],
             [
-              16.674,
-              "A change of angle can hide centuries of history. It is one of the simplest tools available to a film crew."
+              35.679,
+              "On a monitor the edge of an arch can mark the boundary of an entire city. A cable, technician or modern street can sit just outside. The props were removed afterwards. The largest part of the set stayed here for everyone to see."
             ],
             [
-              24.697,
+              51.749,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "On a tourné des scènes de Jésus de Nazareth dans la vieille cathédrale. Entre les murs sans toit la lumière tombe du ciel."
+              "Pendant quelques heures en deux mille seize, l’ancienne cathédrale joua le rôle du temple de Jérusalem. L’équipe de Jésus de Nazareth trouva ici des murs anciens, des arcs et une lumière venant du toit disparu. Le dessin imagine le repérage des lieux."
             ],
             [
-              8.871,
-              "Un plan large dévoile le secret du cadrage. À quelques pas de l'espace visible à l'écran apparaissent le théâtre et la ville moderne."
+              15.825,
+              "Pour la scène des marchands, tables, pièces de monnaie, cages et paille remplirent les lieux. Imaginez sortir du tournage. D’un côté, Jérusalem. De l’autre, les gradins du théâtre romain et, un peu plus loin, les balcons d’une ville espagnole du vingt et unième siècle."
             ],
             [
-              18.473,
-              "Un simple changement d'angle suffit à cacher des siècles d'histoire. C'est l'un des outils les plus simples du cinéma."
+              34.46,
+              "Sur un écran, le bord d’un arc peut marquer la limite de toute une ville. Un câble, un technicien ou une rue moderne restent hors champ. Les accessoires furent ensuite retirés. La plus grande partie du décor est restée ici à la vue de tous."
             ],
             [
-              26.52,
+              50.889,
               ""
             ]
           ]
@@ -1753,8 +1753,8 @@ export const chronicles = [
       {
         "id": "cine3",
         "name": "El Molinete cambia de país",
-        "x": 10,
-        "z": -231,
+        "x": 68,
+        "z": -310,
         "photos": [
           {
             "src": "time-tour/photos/molinete.webp",
@@ -1779,54 +1779,54 @@ export const chronicles = [
           "es": [
             [
               0.0,
-              "Durante el rodaje de Megan Leavey se utilizaron localizaciones del Molinete y del monte Sacro. Estas fotos muestran el barrio arqueológico del Molinete."
+              "En dos mil quince, el equipo de la película Megan Leavey trabajó en Cartagena. Entre las localizaciones figuraban el monte Sacro y el cerro del Molinete. Para este último recorrido vamos a hacer un ejercicio de búsqueda de escenarios. Las fotografías muestran el barrio arqueológico. Las ilustraciones imaginan el trabajo de elegir un plano. No son imágenes del rodaje."
             ],
             [
-              10.496,
-              "Las imágenes son del lugar, y no del rodaje. Imagina al equipo buscando una pared, una pendiente o un tramo de calle que pueda representar otro país."
+              23.801,
+              "En el suelo aparece un fragmento de mármol tallado con forma de cuerno de la abundancia. Una cámara muy cerca de la piedra puede mostrar los surcos de la talla sin revelar dónde estamos. Si nos alejamos, entran en la imagen los muros y los pavimentos. Un paso más y la cubierta moderna del parque arqueológico cambia por completo la época que sugiere el plano."
             ],
             [
-              20.9,
-              "Al terminar este paseo, prueba a recorrer Cartagena con la cámara libre. ¿Qué rincón elegirías para abrir tu propia película?"
+              46.906,
+              "Terminamos junto a las termas. En un solo paseo hemos visto cómo Cartagena puede interpretarse a sí misma, prestar sus arcos a Jerusalén o servir de escenario para una historia que transcurre a miles de kilómetros. Ahora te toca elegir. Si tuvieras que contar la ciudad en un único plano, ¿empezarías aquí, entre las piedras, o levantarías la cámara hasta descubrir el puerto?"
             ],
             [
-              29.539,
+              71.706,
               ""
             ]
           ],
           "en": [
             [
               0.0,
-              "The production of Megan Leavey used locations on the Molinete and Monte Sacro. These photos show the archaeological quarter of the Molinete."
+              "In 2015 the crew of Megan Leavey worked in Cartagena, including Monte Sacro and Molinete hill. Let's try looking for locations. The photographs show the archaeological district. The illustrations imagine choosing a shot and are not records of the production."
             ],
             [
-              10.589,
-              "These are views of the location. Imagine the crew searching for a wall, a slope or a street that could stand for another country."
+              19.506,
+              "A carved marble fragment represents a horn of plenty. A close lens can show the grooves without revealing the location. Step back and walls and floors appear. Another step brings the modern shelter into view and changes the period the image suggests."
             ],
             [
-              20.157,
-              "After the tour, try exploring Cartagena with the free camera. Where would you set the opening shot of your own film?"
+              38.059,
+              "We end beside the baths. Cartagena can play itself, lend arches to Jerusalem or provide scenery for a story thousands of miles away. If you had just one shot to tell its story, would you begin among the stones or raise the camera towards the harbour?"
             ],
             [
-              29.144,
+              55.882,
               ""
             ]
           ],
           "fr": [
             [
               0.0,
-              "Le tournage de Megan Leavey a utilisé le Molinete et le mont Sacro. Ces photos montrent le quartier archéologique du Molinete."
+              "En deux mille quinze, l’équipe du film Megan Leavey travailla à Carthagène, notamment au mont Sacro et sur la colline du Molinete. Cherchons des décors possibles. Les photos montrent le quartier archéologique. Les dessins imaginent le choix des plans et ne documentent pas le tournage."
             ],
             [
-              9.126,
-              "Ce sont des vues des lieux. Imaginez l'équipe cherchant un mur, une pente ou une rue capables de représenter un autre pays."
+              18.159,
+              "Un fragment de marbre représente une corne d’abondance. De près, la caméra montre les sillons sans révéler le lieu. Reculez et les murs apparaissent. Un pas de plus, la toiture moderne entre dans le cadre et change l’époque suggérée par l’image."
             ],
             [
-              17.672,
-              "Après cette promenade, explorez Carthagène avec la caméra libre. Où tourneriez-vous la première scène de votre film ?"
+              34.867,
+              "Nous terminons près des thermes. Carthagène peut jouer son propre rôle, prêter ses arcs à Jérusalem ou évoquer un pays lointain. Si vous deviez raconter la ville en un seul plan, commenceriez-vous parmi ces pierres ou lèveriez-vous la caméra vers le port ?"
             ],
             [
-              26.462,
+              50.483,
               ""
             ]
           ]

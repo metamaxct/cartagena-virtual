@@ -10,6 +10,7 @@ import { buildCity } from './city.js';
 import { bocanaBuildings, buildBocana, prepareBocana } from './bocana.js';
 import { buildEspalmador, espalmadorBuildings, espalmadorGround, prepareEspalmador, solidEspalmador } from './espalmador.js';
 import { createDaylight, clockLabel } from './daylight.js';
+import { walkups } from './beacons.js';
 import { createSea } from './sea.js';
 import { buildProps } from './props.js';
 import { buildMonuments } from './monuments.js';
@@ -483,7 +484,7 @@ async function start() {
   scene.add(traffic.group, people.group);
   // Después de todo lo sólido: las paradas se comprueban contra los obstáculos.
   const tours = createTours(world, {doc:null});
-  const nav = createNavigation(world, { detail, guideStops:tours.sights });
+  const nav = createNavigation(world, { detail, guideStops:[...tours.sights,...walkups] });
   const auto = createAutoTour(world,nav,tours.sights);
   scene.add(nav.group);
   let vehicle;

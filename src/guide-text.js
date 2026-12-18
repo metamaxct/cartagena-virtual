@@ -1,5 +1,5 @@
 // Las balizas quedan en el exterior o en un mirador, en coordenadas del juego.
-// San Julián queda fuera del área transitable. Su relato se escucha desde la carretera.
+// El acceso a San Julián se escucha desde el mirador de la carretera.
 export const FORT_STOPS = [
   { id: 'moros', name: 'Castillo de los Moros', x: 1032, z: -146 },
   { id: 'despenaperros', name: 'Fuerte de Despeñaperros', x: 545, z: -323 },
@@ -25,6 +25,9 @@ export const EXTRA_GUIDE_STOPS = [
 ];
 
 export const GUIDE_APPROACHES = {
+  palacio: { x: -44, z: 112 },
+  farocurra: { x: 140, z: 1213 },
+  faronavidad: { x: 67, z: 1712 },
   castillo: { x: 247.4, z: -31.8 },
 };
 

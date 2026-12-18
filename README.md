@@ -1,5 +1,7 @@
 # Cartagena Virtual
 
+La audioguía tiene 47 balizas y 51 viajes en el tiempo. Activa las balizas y detente en el círculo. Cambia de idioma con **ES / EN / FR** y pulsa **Viajar en el tiempo**. El teatro, el Palacio Consistorial, el anfiteatro y el Molinete ofrecen dos historias en el mismo sitio. En las siete rutas ilustradas, pulsa **Siguiente parada** cuando quieras continuar.
+
 [Crónicas de Cartagena](docs/cronicas.md) reúne siete rutas con vuelos, imágenes reales y narración en tres idiomas. Abre **Explorar → Rutas y patrimonio → 7 documentales**. En lancha puedes navegar desde Cabo Tiñoso hasta Cabo de Palos.
 
 Conducción libre por Cartagena en el navegador. El mapa incluye los faros de Navidad y La Curra,

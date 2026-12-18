@@ -123,3 +123,5 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
   #room.chronicle.in-flight #film-controls {top:19%}
   #room.chronicle #time-caption {min-height:0}
 }
+
+#beacon-story {width:100%; min-width:0; margin-bottom:5px; padding:5px; color:#fff; background:#123546; border:1px solid #639398; border-radius:6px; font:inherit}

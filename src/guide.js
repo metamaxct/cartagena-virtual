@@ -1,4 +1,4 @@
-import { chronicles } from './chronicles-data.js';
+import { walkups } from './beacons.js';
 import * as THREE from '../vendor/three.module.js';
 import { cercanaText } from './guide-cercana.js';
 import { FORT_STOPS, EXTRA_GUIDE_STOPS, GUIDE_APPROACHES, NARRATIONS } from './guide-text.js';
@@ -53,9 +53,9 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   const language = byId('guide-lang'), replay = byId('guide-replay'), skip = byId('guide-skip'), tour = byId('guide-tour');
   const places = [...tours.sights,...FORT_STOPS,...EXTRA_GUIDE_STOPS].filter(p => NARRATIONS[p.id])
     .map(p => ({...p,...GUIDE_APPROACHES[p.id]}));
-  // Los recorridos temáticos comparten lugares con las balizas históricas.
-  const stories=new Map(chronicles.flatMap(f=>f.stops.map(s=>[s.id,s])));
-  places.push(...stories.values());
+  places.push(...walkups);
+  // Al detenerse se oye la introducción. El botón abre el relato ilustrado completo.
+  const brief = (point) => point.cues?.[select.value][1][0];
   const group = markers(scene,world,places);
   let clip, track, elapsed = 0, settled = 0, anchor, completed = false, suspended = false, loading = false;
   let generation = 0, delay = 0, startedAt = 0;
@@ -96,8 +96,8 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   replay.onclick = () => { cancel(); auto.restartCommentary(); sound.unlock(); };
   skip.onclick = () => { cancel(); auto.skip(); };
 
-  async function buffer(id) {
-    const key = stories.has(id) ? 'cronicas/'+id+'-'+select.value :
+  async function buffer({id,cues}) {
+    const key = cues ? 'cronicas/'+id+'-'+select.value :
       'guide/'+(useCercana() ? 'es-cercana' : select.value) + '/' + id;
     if (!cache.has(key)) {
       if (cache.size >= cacheLimit) cache.delete(cache.keys().next().value);
@@ -113,13 +113,14 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     const token = generation;
     loading = true;
     try {
-      const data = await buffer(track.id);
+      const data = await buffer(track);
       if (token !== generation || sound.muted || suspended) return;
       clip = sound.context.createBufferSource();
       clip.buffer = data;
       clip.connect(sound.context.destination);
       startedAt = sound.context.currentTime - elapsed;
-      clip.start(0,Math.min(elapsed,data.duration));
+      const end = brief(track) ?? data.duration;
+      clip.start(0, Math.min(elapsed,end), Math.max(0,end-elapsed));
       clip.onended = () => {
         if (token !== generation) return;
         completed = true;
@@ -160,7 +161,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     places.forEach((p,i)=>{
       const d = Math.hypot(car.x-p.x,car.z-p.z);
       const marker = group.children[i];
-      if ((stories.has(p.id) && !destination) || (destination && destination.id !== p.id)) { marker.visible = false; return; }
+      if (destination && destination.id !== p.id) { marker.visible = false; return; }
       marker.visible = d < (car.air ? 550:210);
       if (marker.visible) marker.children[0].scale.setScalar(Math.min(9,1.55+Math.hypot(d,car.air?.agl||0)*0.03));
       if (d < distance) {distance=d;near=p;}
@@ -171,7 +172,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     if (point && !track) {
       track=point;
       elapsed=0;
-      const text = point.cues ? point.cues[select.value].map(row=>row[1]).join(' ') : NARRATIONS[point.id][select.value];
+      const text = point.cues ? point.cues[select.value][0][1] : NARRATIONS[point.id][select.value];
       words=(!point.cues && useCercana() ? cercanaText(point.id,text) : text).split(/\s+/);
     }
     if (clip && sound.muted) { generation++; clip.stop(); clip.disconnect(); clip=null; }
@@ -179,7 +180,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       if (!sound.muted && sound.context && !clip && !loading && delay<=0) {delay=3; speak();}
       if (clip) elapsed = sound.context.currentTime - startedAt;
       else if (!loading) elapsed+=dt;
-      if (elapsed>=(track.cues?.[select.value].at(-1)[0]??27)) completed=true;
+      if (elapsed>=(brief(track)??27)) completed=true;
     }
     delay=Math.max(0,delay-dt);
     panel.hidden = hidden || !(tuk || inZone || track || destination);
@@ -193,7 +194,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     put(replay,msg[2]);put(skip,msg[3]);put(tour,guided?msg[4]:msg[5]);
     if (track) {
       const size=11;
-      const offset=Math.min(Math.floor((words.length-1)/size), Math.floor(elapsed/(clip?.buffer.duration||track.cues?.[lang].at(-1)[0]||24)*words.length/size))*size;
+      const offset=Math.min(Math.floor((words.length-1)/size), Math.floor(elapsed/(brief(track)||clip?.buffer.duration||24)*words.length/size))*size;
       const key = `${track.id}:${offset}:${sound.muted}`;
       if (key !== captionKey) {
         captionKey = key;
@@ -209,7 +210,6 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     const {width,height}=ctx.canvas;
     ctx.save();
     for(const p of places) {
-      if(stories.has(p.id))continue;
       const x=(p.x-car.x)*scale,z=(p.z-car.z)*scale;
       if(Math.hypot(x,z)>width/2-5)continue;
       ctx.strokeStyle='#1ce5c0';ctx.fillStyle='#063c49';

@@ -1,4 +1,4 @@
-// Crónicas fotográficas. El vuelo y las fotos usan el mismo reloj que la voz.
+// Crónicas ilustradas. El vuelo y las fotos usan el mismo reloj que la voz.
 export function createChronicle(film, start, lang, muted, fly, album) {
   const el=id=>document.getElementById(id);
   const room=el('room'), panel=el('time-panel'), controls=el('film-controls');
@@ -6,20 +6,36 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   const seek=el('time-seek'), pause=el('time-toggle'), next=el('film-next'), back=el('film-back');
   const replay=el('time-replay'), listen=el('time-view'), skip=el('film-skip');
   const words={
-    es:['Pausar','Continuar','Repetir','Escuchar','Silenciar','Ver fotos','Anterior','Siguiente','Salir','Fin'],
-    en:['Pause','Resume','Replay','Listen','Mute','Photos','Previous','Next','Exit','Finish'],
-    fr:['Pause','Continuer','Revoir','Écouter','Couper le son','Photos','Précédent','Suivant','Quitter','Fin']
+    es:['Pausar','Continuar','Repetir','Escuchar','Silenciar','Ver imágenes','Anterior','Siguiente','Salir','Fin'],
+    en:['Pause','Resume','Replay','Listen','Mute','View images','Previous','Next','Exit','Finish'],
+    fr:['Pause','Continuer','Revoir','Écouter','Couper le son','View images','Précédent','Suivant','Quitter','Fin']
   }[lang];
   const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   const music=new Audio(new URL('../assets/time-tour/music/'+film.music+'.mp3',import.meta.url));
   music.loop=true;
   const image=document.createElement('img');
+  const plate=document.createElement('img'), plates=el('roman-plates');
+  const drawing=el('tour-drawing'), present=el('roman-present'), compare=el('time-compare');
+  const labels={
+    es:['Recreación ilustrada','Solo lámina','Solo foto','Comparar','Foto o archivo'],
+    en:['Artist’s reconstruction','Art only','Photo only','Compare','Photo or archive'],
+    fr:['Évocation illustrée','Illustration seule','Photo seule','Comparer','Photo ou archive']
+  }[lang];
+  let view=0;
+  function showPair(){
+    drawing.hidden=view===2;
+    present.hidden=view===1;
+    compare.textContent=labels[view+1];
+  }
+  compare.onclick=()=>{view=(view+1)%3;showPair();};
+  plates.replaceChildren(plate);
   photos.replaceChildren(image);
   let i,stop,lines,voice,duration,elapsed,paused=false,silent=muted,failed=false,closed=false;
   let previous, active=-1, captionParts;
   room.classList.add('chronicle');
   el('room-exit').textContent=words[8];
-  el('film-pause').hidden=el('time-compare').hidden=el('tour-drawing').hidden=true;
+  el('film-pause').hidden=true;
+  showPair();
   controls.hidden=panel.hidden=el('roman-present').hidden=listen.hidden=false;
   replay.textContent=words[2];
   skip.textContent=words[5];
@@ -46,7 +62,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   function paint(dt){
     const flight=elapsed<4;
     room.classList.toggle('in-flight',flight);
-    art.hidden=flight;
+    art.hidden=compare.hidden=flight;
     skip.hidden=!flight;
     if(flight)fly(previous,stop,elapsed/4,dt);
     const j=Math.min(2,lines.findLastIndex(([t])=>t<=elapsed));
@@ -56,11 +72,14 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       const total=Math.ceil(parts.length/11);
       captionParts=Array.from({length:total},(_,k)=>parts.slice(Math.round(k*parts.length/total),Math.round((k+1)*parts.length/total)).join(' '));
       const p=stop.photos[j];
+      plate.alt=stop.name+' · '+labels[0]+' '+(j+1);
+      plate.src=new URL('../assets/cronicas/laminas/'+stop.id+'-'+(j+1)+'.webp',import.meta.url);
+      el('roman-before').textContent=labels[0]+' · '+(j+1)+' / 3';
       image.src=new URL('../assets/'+p.src,import.meta.url);
       image.alt=stop.name+' · '+(j+1);
       credit.href=p.url;
       credit.textContent=p.by+' · '+p.lic+' ↗';
-      el('roman-subject').textContent=(j+1)+' / 3 · Wikimedia Commons';
+      el('roman-subject').textContent=labels[4]+' · Wikimedia Commons';
     }
     const fraction=(elapsed-lines[j][0])/(lines[j+1][0]-lines[j][0]);
     const text=captionParts[Math.min(captionParts.length-1,Math.floor(captionParts.length*fraction))];
@@ -119,6 +138,8 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       controls.hidden=panel.hidden=art.hidden=true;
       listen.disabled=false;
       el('time-compare').hidden=el('tour-drawing').hidden=false;
+      compare.onclick=null;
+      plates.replaceChildren();
       photos.replaceChildren();
       seek.value=0;el('time-clock').textContent='';
       seek.oninput=back.onclick=next.onclick=pause.onclick=listen.onclick=skip.onclick=replay.onclick=null;
