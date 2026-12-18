@@ -12,14 +12,14 @@ export const VEHICLES = {
   tesla: { name: 'Tesla', top: 50, reverse: 9, accel: 17, back: 7, brake: 28, turn: 1.9, grip: 11, half: [1, 2.35], camera: [9.5, 4], lean: 0 },
   // Bicicleta eléctrica: velocidad de juego igual a la del tuk-tuk.
   bici: { name: 'Bici eléctrica', bike: true, top: 12.5, reverse: 1.2, accel: 2.8, back: 1.2, brake: 9, turn: 2.6, grip: 12, half: [0.32, 0.9], camera: [4.8, 2.6], lean: 0.07 },
-  // Dron: no usa la calzada. Velocidad horizontal máxima 18 m/s, sube a 6 m/s y baja a 5 m/s, entre
+  // Dron: no usa la calzada. Velocidad horizontal máxima 36 m/s, sube a 12 m/s y baja a 10 m/s, entre
   // 1,5 m sobre lo que tenga debajo y 150 m. Lo mueve stepDrone (drone.js).
-  dron: { name: 'Dron', fly: true, top: 18, reverse: 9, accel: 9, back: 9, brake: 9, turn: 2, grip: 3, half: [0.65, 0.65], climb: 6, sink: 5, ceiling: 150, floor: 1.5, camera: [10, 3.8], lean: 0 },
+  dron: { name: 'Dron', fly: true, top: 36, reverse: 18, accel: 9, back: 9, brake: 9, turn: 2, grip: 3, half: [0.65, 0.65], climb: 12, sink: 10, ceiling: 150, floor: 1.5, camera: [10, 3.8], lean: 0 },
   lancha: { name: 'Lancha', water: true, top: 65 / 3.6, reverse: 3, accel: 4.5, brake: 7.5, turn: 1.45, half: [1.22, 3.1], camera: [10, 4.4] },
 };
 
-// El turbo sube y baja al doble que el dron normal.
-export const TURBO_DRONE = { ...VEHICLES.dron, id: 'dron-turbo', name: 'Dron turbo', top: 300 / 3.6, climb: VEHICLES.dron.climb * 2, sink: VEHICLES.dron.sink * 2 };
+// El turbo de pruebas conserva sus velocidades originales.
+export const TURBO_DRONE = { ...VEHICLES.dron, id: 'dron-turbo', name: 'Dron turbo', top: 300 / 3.6, reverse: 9, climb: 12, sink: 10 };
 
 export function createVehicleShortcuts(choose) {
   const ids = Object.keys(VEHICLES);

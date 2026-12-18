@@ -69,7 +69,7 @@ descargado pueden faltar. El navegador puede liberar la caché si se queda sin e
 
 ### Vehículos
 Con 1–7 (o los botones de abajo) se elige vehículo: coche, tuk-tuk turístico, moto de reparto
-(97 km/h), Tesla (180 km/h), bici eléctrica (45 km/h), dron y lancha (65 km/h). La furgoneta
+(97 km/h), Tesla (180 km/h), bici eléctrica (45 km/h), dron (129,6 km/h) y lancha (65 km/h). La furgoneta
 de reparto se ha retirado. El tuk-tuk empieza un circuito turístico automático al seleccionarlo.
 Puedes mirar en tercera persona o cambiar a primera persona con V, Y en el mando o el botón de vista.
 Durante las paradas se ofrece una locución de unos 20–30 segundos. Elige español, inglés o francés
@@ -79,10 +79,17 @@ Si te alejas, la narración se interrumpe. Pulsa F o el stick derecho del mando 
 Con mando, X pasa al siguiente vehículo. Son formas propias y sin logotipos.
 «Tesla» es una marca registrada de su propietario; este proyecto no tiene relación con ella.
 
+Desde el menú principal y desde **Explorar** (P) se puede elegir entre tres experiencias.
+
+- **Dron cinematográfico** recorre la bahía y el puerto, el casco histórico, los castillos y murallas o el Arsenal y sus muelles. También puede seguir al tráfico. Cada ruta se repite hasta cambiar de recorrido o salir. La cámara no desplaza tu vehículo.
+- **Mapa turístico** permite buscar las balizas por nombre o categoría, ampliar el plano, consultar la historia de un lugar y viajar hasta él. Si el vehículo no cabe en la zona de escucha, el juego te acerca en dron.
+- **Misiones y desafíos** propone un reparto por el puerto, una búsqueda del tesoro y un recorrido fotográfico. Sigue el indicador de distancia, completa las paradas en orden y usa F o Guardar foto para fotografiar el objetivo. Puedes continuar o cancelar desde el panel de misiones. El progreso se guarda en el navegador.
+
 Dron (tecla 6): W/S avanzar y retroceder, A/D girar, Espacio o E subir, Shift o Q bajar, C cámara lejana,
 R recoloca. Con mando: stick izquierdo o cruceta, RT sube y LT baja. En pantallas táctiles aparecen los
-botones ⇧ y ⇩. Vuela entre 1,5 m sobre el suelo, el mar o la azotea y 150 m, a 18 m/s como máximo; no
-atraviesa edificios ni calzadas en alto, y sobrevuela el mar. La altitud se ve junto al velocímetro.
+botones ⇧ y ⇩. Vuela entre 1,5 m sobre el suelo, el mar o la azotea y 150 m. Avanza a 36 m/s,
+retrocede a 18 m/s, sube a 12 m/s y baja a 10 m/s. El modo turbo de pruebas (22) alcanza
+300 km/h, sube a 12 m/s y baja a 10 m/s. Puede sobrevolar edificios, puentes y el mar. La altitud se ve junto al velocímetro.
 Al volver a otro vehículo, este se posa donde cabe.
 
 Lancha (tecla 7). Sale junto al Puerto Deportivo. W o ↑ acelera, S o ↓ frena y da marcha atrás,

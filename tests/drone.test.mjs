@@ -41,7 +41,7 @@ function fly(car, input, seconds, each) {
 
 test('el dron existe como vehículo que vuela y no usa los datos de calzada', () => {
   assert.equal(VEHICLES.dron.fly, true);
-  assert.equal(spec.top, 18);
+  assert.equal(spec.top, 36);
   assert.ok(spec.ceiling >= 150 && spec.floor === 1.5);
   assert.ok(!VEHICLES.coche.fly && !VEHICLES.moto.fly);
 });
@@ -61,7 +61,12 @@ test('sobrevuela el mar sin hundirse ni chocar', () => {
   const { minX, maxX, minZ, maxZ } = world.data.bounds;
   for (let x = minX + 40; x < maxX - 40 && !sea; x += 25) {
     for (let z = minZ + 40; z < maxZ - 40 && !sea; z += 25) {
-      if (world.blockedAt(x, z) === 'mar' && world.blockedAt(x + 60, z) === 'mar') sea = [x, z];
+      if (world.blockedAt(x, z) !== 'mar') continue;
+      let open = true;
+      for (let d = 1; d <= 3 * spec.top; d++) {
+        if (world.blockedAt(x + d, z) !== 'mar') { open = false; break; }
+      }
+      if (open) sea = [x, z];
     }
   }
   assert.ok(sea, 'no hay mar abierto');
@@ -132,6 +137,7 @@ test('subiendo por encima de la azotea lo pasa por arriba y ve el tejado por deb
   // Ahora baja: se posa en la azotea, a 1,5 m, no dentro.
   car.x = cx;
   car.z = cz;
+  car.vx = car.vz = 0; // Descenso vertical desde el centro de la azotea.
   fly(car, { ...nothing, fall: 1 }, 8);
   assert.ok(Math.abs(car.air.y - (roofTop(world, b) + CLEARANCE)) < 0.01);
 });
@@ -163,14 +169,14 @@ test('la subida se detiene a 150 m sobre el suelo, también sobre el monte más 
   }
 });
 
-test('la velocidad horizontal no pasa de 18 m/s, sube y baja con sus límites y gira parado', () => {
+test('la velocidad horizontal no pasa de 36 m/s, sube y baja con sus límites y gira parado', () => {
   const car = drone(-65.7, 241.1, 0);
   car.air.y += 60;
   const top = { v: 0, up: 0, down: 0 };
   fly(car, { ...nothing, throttle: 1, rise: 1 }, 1.5, (c) => { top.up = Math.max(top.up, c.air.vy); });
   fly(car, { ...nothing, throttle: 1, steer: 0.3 }, 10, (c) => { top.v = Math.max(top.v, Math.hypot(c.vx, c.vz)); });
   fly(car, { ...nothing, fall: 1 }, 2, (c) => { top.down = Math.min(top.down, c.air.vy); });
-  assert.ok(top.v > 15 && top.v <= 18 + 1e-6, `máxima ${top.v}`);
+  assert.ok(top.v > 30 && top.v <= 36 + 1e-6, `máxima ${top.v}`);
   assert.ok(top.up <= spec.climb + 1e-6 && top.up > 3);
   assert.ok(-top.down <= spec.sink + 1e-6 && -top.down > 3);
   const spin = drone(-65.7, 241.1, 0);
@@ -187,6 +193,18 @@ const flatAirspace = {
   blockedAt: () => null,
   decks: { at: () => null },
 };
+
+test('la marcha atrás y las velocidades verticales respetan cada modo', () => {
+  for (const [mode, up, down, reverse] of [[spec, 12, 10, 18], [TURBO_DRONE, 12, 10, 9]]) {
+    const car = createCar({ x: 0, z: 0, heading: 0 }, mode);
+    takeOff(flatAirspace, car);
+    for (let i = 0; i < 80; i++) stepDrone(flatAirspace, car, { throttle: -1, rise: 1 }, 0.05);
+    assert.ok(Math.abs(car.speed + reverse) < 0.05);
+    assert.ok(Math.abs(car.air.vy - up) < 0.01);
+    for (let i = 0; i < 60; i++) stepDrone(flatAirspace, car, { fall: 1 }, 0.05);
+    assert.ok(Math.abs(car.air.vy + down) < 0.01);
+  }
+});
 
 test('el dron turbo alcanza 300 km/h y recupera el límite normal al cambiar de modo', () => {
   const car = createCar({ x: 0, z: 0, heading: 0 }, TURBO_DRONE);

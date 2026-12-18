@@ -1,3 +1,6 @@
+import { createCinematic } from './cinematic.js';
+import { createTouristMap } from './tourist-map.js';
+import { createChallenges } from './challenges.js';
 import { contactLight } from './contact-light.js';
 import { createCityLife } from './city-life.js';
 import { flightPose } from './documentary.js';
@@ -729,6 +732,60 @@ async function start() {
     }
   }
   const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly });
+  const gameOptions = document.getElementById('options');
+  function enterExperience(keepVehicle=false) {
+    keys.clear();
+    vehicleShortcuts.cancel();
+    if (welcome.visible) welcome.play(false,keepVehicle);
+    if (gameOptions.open) gameOptions.close();
+  }
+  let returnHome, markersVisible, pathVisible;
+  const flightLabels=[];
+  const observer={x:0,z:0,level:1e4,heading:0,speed:0,vx:0,vz:0,spec:VEHICLES.dron,air:true};
+  renderer.domElement.classList.add('flight-world');
+  const cinematic = createCinematic({world,car,traffic,camera,
+    onStart() {
+      returnHome=welcome.visible;
+      enterExperience(true);
+      for (const child of city.children) if(child.isSprite && child.visible) {
+        flightLabels.push(child);
+        child.visible=false;
+      }
+      markersVisible=guide.group.visible;
+      pathVisible=nav.group.visible;
+      guide.group.visible=nav.group.visible=false;
+      document.body.classList.add('flight-playing');
+      radio.update(false,false);
+      sound.update(vehicle,0,0,car.spec.top);
+    },
+    onEnd() {
+      document.body.classList.remove('flight-playing');
+      for (const label of flightLabels) label.visible=true;
+      flightLabels.length=0;
+      guide.group.visible=markersVisible;
+      nav.group.visible=pathVisible;
+      first=true;
+      keys.clear();
+      if(returnHome)welcome.open(true);
+      else explorer.open();
+    }
+  });
+  const tourist = createTouristMap({world,car,guide,travel(place) {
+    enterExperience();
+    explorer.visitBeacon(place);
+  }});
+  const challenges = createChallenges({world,car,guide,nav,onStart() {
+    enterExperience();
+    if (car.air || car.spec.water) choose('coche');
+    auto.stop();
+    guide.cancel();
+    tours.stop();
+  }});
+  addEventListener('cartagena-photo',e=>challenges.photo(e.detail.ids));
+  const experiences={cinema:cinematic,tourist,missions:challenges};
+  for(const button of document.querySelectorAll('[data-mode]')) {
+    if(experiences[button.dataset.mode])button.onclick=()=>experiences[button.dataset.mode].open();
+  }
   document.getElementById('home').onclick = () => {
     document.getElementById('options').close();
     keys.clear();
@@ -1046,7 +1103,13 @@ async function start() {
   function frame(now) {
     const elapsed = Math.max(0, (now - last) / 1000);
     last = now;
-    guide.pause(welcome.visible || visits.paused || nav.open || explorer.paused || explorer.photo || museumView || document.hidden);
+    const browsing=cinematic.visible || tourist.visible || challenges.visible;
+    guide.pause(browsing || cinematic.active || welcome.visible || visits.paused || nav.open || explorer.paused || explorer.photo || museumView || document.hidden);
+    if (browsing) {
+      keys.clear();
+      requestAnimationFrame(frame);
+      return;
+    }
     if (visits.paused) {
       if (!document.hidden) visits.render(Math.min(elapsed,0.08));
       requestAnimationFrame(frame);
@@ -1066,21 +1129,43 @@ async function start() {
     }
     performancePanel.begin();
     const visualDt = Math.min(0.25, elapsed);
-    if (explorer.photo) {
+    if (cinematic.active) {
+      // Mantener la ciudad en movimiento sin pilotar el vehículo del jugador.
+      const dt=cinematic.paused?0:Math.min(.08,visualDt);
+      daylight.update(dt);
+      sea.update(dt);
+      harbour.update(dt);
+      portPlaza.userData.update(dt);
+      trains.userData.update(dt);
+      terminal.userData.update(dt);
+      observer.x=camera.position.x;
+      observer.z=camera.position.z;
+      if(dt){
+        traffic.setHour(daylight.hour);
+        traffic.update(dt,observer,walkers);
+        streetlife.update(dt,observer,daylight.hour);
+        cityLife.update(dt,observer,daylight.hour);
+        people.update(dt,observer,streetVehicles);
+      }
+      cinematic.update(dt);
+      updateNight(dt);
+      visual.update(dt,observer);
+    } else if (explorer.photo) {
       explorer.flyCamera(visualDt);
       districts.update(camera.position, 620);
     } else {
       const steps = Math.max(1, Math.ceil(visualDt / 0.04));
       for (let i = 0; i < steps; i++) update(visualDt / steps);
       updateNight(visualDt);
+      challenges.update();
       visual.update(visualDt, car);
     }
-    if (frames++ % 6 === 0) drawHud();
+    if (frames++ % 6 === 0 && !cinematic.active) drawHud();
     city.userData.blocks.update(camera.position, camera.far);
     city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450);
-    drawMinimap();
+    if (!cinematic.active) drawMinimap();
     if(explorer.photo) contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
-    visual.updateShadows(visualDt, explorer.photo);
+    visual.updateShadows(visualDt, explorer.photo || cinematic.paused && cinematic.active);
     performancePanel.beforeDraw();
     fitNearPlane();
     renderer.render(scene, camera);
@@ -1111,7 +1196,7 @@ async function start() {
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
-  Object.assign(window.__debug,{cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{cinematic,tourist,challenges,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

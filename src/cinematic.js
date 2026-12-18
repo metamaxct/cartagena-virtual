@@ -1,0 +1,105 @@
+// Cada punto es el centro de una órbita, con radio y altura sobre el terreno.
+export const flights = [
+  {name:'Bahía y puerto', stops:[['El Zulo',-106,265,115,66],['Puerto deportivo',195,415,185,92],['La Curra',144,1212,155,83],['Faro de Navidad',67,1718,145,85]]},
+  {name:'Casco histórico', stops:[['Palacio Consistorial',-80,122,95,72],['Teatro Romano',70,50,118,88],['La Merced',317,-325,110,80],['Estación',847,-557,135,85]]},
+  {name:'Castillos y murallas', stops:[['La Concepción',247,-32,145,100],['San José',540,-543,132,100],['Castillo de los Moros',1032,-146,175,114]]},
+  {name:'Arsenal y muelles', stops:[['Museo Naval',-197,242,135,78],['Arsenal',-520,235,215,115],['Castillo de Galeras',-814,1148,215,118]]},
+  {name:'Seguir el tráfico', stops:[]}
+];
+const mix=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=()=>{}}) {
+  let active=false, visible=false, paused=false, elapsed=0, index=0, subject, aim, level;
+  let picker, controls, title, pause, progress;
+  const height=(x,z)=>Math.max(0,world.heightAt(x,z));
+  function select(i) {
+    index=i;
+    elapsed=0;
+    subject=aim=level=undefined;
+    paused=false;
+    if(pause)pause.textContent='Pausar';
+  }
+  function open(){
+    if(active||visible)return;
+    visible=true;
+    if(typeof document==='undefined')return;
+    if(!picker){
+      picker=document.createElement('dialog');
+      picker.className='flight-picker';
+      picker.innerHTML='<header><div><small>CARTAGENA DESDE EL AIRE</small><h2>Dron cinematográfico</h2></div><button aria-label="Cerrar">×</button></header><p>Elige una ruta automática o sigue un vehículo en directo.</p>';
+      picker.querySelector('button').onclick=close;
+      for(const [i,route] of flights.entries()){
+        const button=document.createElement('button');
+        button.className='flight-route';
+        button.innerHTML='<b>0'+(i+1)+'</b><span><strong>'+route.name+'</strong><small>'+(route.stops.map(p=>p[0]).join(' · ')||'Cámara aérea en movimiento')+'</small></span><b>›</b>';
+        button.onclick=()=>start(i);
+        picker.append(button);
+      }
+      picker.oncancel=e=>{e.preventDefault();close();};
+      controls=document.createElement('dialog');
+      controls.className='flight-controls';
+      controls.innerHTML='<div><strong></strong><button>Pausar</button><button>Siguiente ruta</button><button>Salir</button><progress max="1"></progress></div>';
+      title=controls.querySelector('strong');
+      progress=controls.querySelector('progress');
+      const buttons=controls.querySelectorAll('button');
+      pause=buttons[0];
+      pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Continuar':'Pausar';};
+      buttons[1].onclick=()=>select((index+1)%flights.length);
+      buttons[2].onclick=close;
+      controls.oncancel=e=>{e.preventDefault();close();};
+      document.body.append(picker,controls);
+    }
+    picker.showModal();
+  }
+  function start(i=0){
+    if(!visible||!flights[i])return;
+    picker?.close();
+    visible=false;active=true;
+    select(i);
+    onStart();
+    controls?.showModal();
+    update(0);
+  }
+  function close(){
+    const playing=active;
+    active=visible=false;
+    controls?.close();picker?.close();
+    if(playing)onEnd();
+  }
+  function update(dt){
+    if(!active||paused||!Number.isFinite(dt)||dt<0)return;
+    dt=Math.min(.1,dt);
+    elapsed+=dt;
+    const {stops,name}=flights[index];
+    const angle=elapsed*Math.PI/30;
+    let x,z,y,radius,altitude,label;
+    if(stops.length){
+      const segment=Math.floor(elapsed/26)%stops.length;
+      const a=stops[segment],b=stops[(segment+1)%stops.length];
+      const t=ease(Math.max(0,elapsed%26-14)/12);
+      x=mix(a[1],b[1],t);z=mix(a[2],b[2],t);
+      y=mix(height(a[1],a[2]),height(b[1],b[2]),t)+7;
+      radius=mix(a[3],b[3],t);
+      altitude=mix(a[4],b[4],t)+Math.sin(Math.PI*t)*42;
+      label=t>0?a[0]+' → '+b[0]:a[0];
+      if(progress)progress.value=(elapsed/26%stops.length)/stops.length;
+    }else{
+      if(!subject?.active||Math.abs(subject.v)<.3){
+        subject=traffic.cars.find(c=>c.active&&c.v>3) || traffic.cars.find(c=>c.active) || car;
+      }
+      aim??={x:subject.x,z:subject.z};
+      const smooth=Math.min(1-Math.exp(-dt*2),35*dt/Math.max(.01,Math.hypot(subject.x-aim.x,subject.z-aim.z)));
+      aim.x=mix(aim.x,subject.x,smooth);aim.z=mix(aim.z,subject.z,smooth);
+      x=aim.x;z=aim.z;y=height(x,z)+1;radius=23;altitude=48;
+      label=name;
+    }
+    const cx=x+radius*Math.sin(angle),cz=z+radius*Math.cos(angle);
+    const target=Math.max(y+altitude+Math.sin(angle*2)*4,height(cx,cz)+48);
+    level=Math.max(height(cx,cz)+37,mix(level??target,target,1-Math.exp(-dt*3)));
+    camera.position.set(cx,level,cz);
+    camera.lookAt(x,y,z);
+    if(title&&title.textContent!==label)title.textContent=label;
+    if(progress)progress.hidden=!stops.length;
+  }
+  return {open,start,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;}};
+}

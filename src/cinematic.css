@@ -1,0 +1,21 @@
+.flight-picker,.flight-controls{font:500 15px/1.35 system-ui;color:#f5fbff;background:#0a2335;border:1px solid #ffffff36;border-radius:20px;box-sizing:border-box}
+.flight-picker{width:min(510px,94vw);max-height:92dvh;padding:clamp(16px,3vw,26px)}
+.flight-picker::backdrop{background:#031421ab;backdrop-filter:blur(6px)}
+.flight-picker header,.flight-route,.flight-controls div{display:flex;align-items:center;gap:12px}
+.flight-picker header{justify-content:space-between}
+.flight-picker h2{margin:4px 0 0;font-size:clamp(21px,4vw,27px);letter-spacing:-.04em}
+.flight-picker small,.flight-picker b{color:#77f1d9;letter-spacing:.08em}
+.flight-picker p{color:#cadce7}
+.flight-picker button,.flight-controls button{color:inherit;background:#15394f;border:1px solid #ffffff24;border-radius:12px;cursor:pointer;font:inherit;min-height:42px;padding:8px 13px}
+.flight-picker header button{font-size:22px}
+.flight-picker button:hover,.flight-controls button:hover{border-color:#72f3d9}
+.flight-picker .flight-route{width:100%;margin-top:8px;text-align:left;padding:13px}
+.flight-route span,.flight-controls strong{flex:1}
+.flight-route strong{display:block;font-size:16px}
+.flight-route small{display:block;color:#c5dbe7;letter-spacing:0;margin-top:3px}
+.flight-controls{margin:auto auto max(16px,env(safe-area-inset-bottom));padding:10px 12px 14px;max-width:95vw;background:#061b2de8;overflow:hidden}
+.flight-controls::backdrop{background:none}
+.flight-controls strong{min-width:145px;font-size:14px}
+.flight-controls progress{position:absolute;bottom:0;left:0;width:100%;height:4px;accent-color:#72f3d9}
+body.flight-playing > :not(.flight-controls):not(.flight-world){display:none!important}
+@media(max-width:600px){.flight-controls div{gap:6px;flex-wrap:wrap}.flight-controls strong{flex-basis:100%}.flight-controls button{flex:auto;font-size:13px;padding:6px 9px}}

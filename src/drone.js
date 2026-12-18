@@ -176,7 +176,7 @@ export function stepDrone(world, car, input, dt) {
 
   air.vy += (rise * spec.climb - fall * spec.sink - air.vy) * (1 - Math.exp(-4 * dt));
   // El turbo puede recorrer varios metros por fotograma. Comprueba los obstáculos en pasos cortos.
-  const steps = Math.max(1, Math.ceil(speed * dt / (RADIUS / 2)));
+  const steps = Math.max(1, Math.ceil(Math.max(speed, Math.abs(air.vy)) * dt / (RADIUS / 2)));
   const step = dt / steps;
   car.hit = null;
   for (let i = 0; i < steps; i++) {

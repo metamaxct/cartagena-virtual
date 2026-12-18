@@ -177,6 +177,23 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
     resetCamera();
     close();
   }
+  function visitBeacon(place) {
+    // Conservar el vehículo terrestre cuando quepa en la zona de escucha.
+    // Para los faros y los accesos sin calzada, llegar en vuelo.
+    const id = car.spec.water || car.air || current()==='tuktuk' ? 'dron' : current();
+    const [cx,cz] = place.centre ?? [place.x,place.z];
+    const spec = VEHICLES[id];
+    for (let r=0; r<=12; r+=2) {
+      for (let i=0; i<(r?16:1); i++) {
+        const x=place.x+r*Math.sin(i*Math.PI/8), z=place.z+r*Math.cos(i*Math.PI/8);
+        const heading=Math.atan2(cx-x,cz-z);
+        if (!spec.fly && carBlocked(world,x,z,heading,spec.half,null,undefined,spec.bike)) continue;
+        moveTo({x,z,heading},id);
+        return;
+      }
+    }
+    moveTo({x:place.x,z:place.z,heading:Math.atan2(cx-place.x,cz-place.z)},'dron');
+  }
   byId('travel').onclick = () => {
     const place = places[destination.value];
     const road = nav.graph.nearest(place.x, place.z, { tunnel: false });
@@ -339,7 +356,7 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
   }
   return { open, loadGame, hasSave() {
       try { return !!localStorage.getItem(slot); } catch { return false; }
-    }, leaveModes, stepWalk, walkView, toggleView, capture, check, view, flyCamera, stopWalking,
+    }, visitBeacon, leaveModes, stepWalk, walkView, toggleView, capture, check, view, flyCamera, stopWalking,
     get paused() { return panel.open; }, get photo() { return photo; },
     get walking() { return walking; }, get interior() { return interior; },
     exitPhoto: () => setPhoto(false) };

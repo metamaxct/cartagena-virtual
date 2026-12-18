@@ -3,12 +3,14 @@ import { clockLabel } from './daylight.js';
 
 const copy = {
   es: {
+    cinema:'Dron cinematográfico', tourist:'Mapa turístico', missions:'Misiones y desafíos',
     title:'Prepara tu visita', language:'Idioma y guía', quality:'Calidad gráfica', weather:'Clima', time:'Hora de salida', sound:'Sonido',
     play:'Jugar', tour:'Iniciar ruta guiada', back:'Continuar', load:'Recuperar partida', error:'No se pudo leer la partida guardada.',
     previous:'Vehículo anterior', next:'Vehículo siguiente',
     names:['Descapotable','Tuk-tuk · Ruta guiada','Moto de reparto','Tesla','Bici eléctrica','Dron','Lancha'],
   },
   en: {
+    cinema:'Cinematic drone', tourist:'Tourist map', missions:'Missions & challenges',
     title:'Plan your visit', language:'Language & guide', quality:'Graphics', weather:'Weather', time:'Start time', sound:'Sound',
     play:'Play', tour:'Start guided tour', back:'Continue', load:'Load saved game', error:'Could not read the saved game.',
     previous:'Previous vehicle', next:'Next vehicle',
@@ -16,6 +18,7 @@ const copy = {
     clear:'Clear', cloud:'Cloudy', rain:'Rain', fog:'Fog', auto:'Automatic', low:'Power saving', medium:'Medium', high:'High with shadows', max:'Maximum (far view)',
   },
   fr: {
+    cinema:'Drone cinéma', tourist:'Carte touristique', missions:'Missions et défis',
     title:'Préparez votre visite', language:'Langue et guide', quality:'Graphismes', weather:'Météo', time:'Heure de départ', sound:'Son',
     play:'Jouer', tour:'Commencer la visite', back:'Continuer', load:'Charger la partie', error:'Impossible de lire la sauvegarde.',
     previous:'Véhicule précédent', next:'Véhicule suivant',
@@ -93,7 +96,7 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     sound.context?.suspend();
     dialog.showModal();
   }
-  function play(load) {
+  function play(load, keepVehicle = false) {
     if (load && !explorer.loadGame()) {
       el('load-error').hidden = false;
       return;
@@ -109,7 +112,7 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     if (!load) {
       if (!returning || time.value !== initialTime) departureTime = time.value;
       if (time.value !== initialTime) daylight.setHour(time.valueAsNumber / 3600000);
-      if (pickVehicle(current()) !== ids[index]) choose(ids[index]);
+      if (!keepVehicle && pickVehicle(current()) !== ids[index]) choose(ids[index]);
       try {
         localStorage.setItem(key,JSON.stringify({time:departureTime,weather:field('weather').value,quality:field('quality').value}));
       } catch { /* el juego funciona sin almacenamiento */ }
@@ -148,5 +151,5 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     }
     held = action;
   }
-  return { open, poll, get visible() { return dialog.open; } };
+  return { open, poll, play, get visible() { return dialog.open; } };
 }
