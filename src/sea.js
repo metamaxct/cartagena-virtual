@@ -88,6 +88,8 @@ uniform vec2 shoreOrigin;
 uniform vec2 shoreSize;
 ${SHORE}
 varying vec3 vWater;
+varying vec3 vMirror;
+uniform mat4 reflectionMatrix;
 varying vec2 vRest;
 ${HARBOUR}
 ${glslWaves('SW', SWELL)}
@@ -104,6 +106,7 @@ void main() {
     moved.xz -= w.xy * (${STEEP} * a * cos(f));
   }
   vWater = moved;
+  vMirror = (reflectionMatrix * vec4(moved,1.0)).xyw;
   vRest = p;
   gl_Position = projectionMatrix * viewMatrix * vec4(moved, 1.0);
 }`;
@@ -118,8 +121,8 @@ ${SHORE}
 uniform vec2 visibility;
 uniform int chopCount;
 uniform sampler2D reflectionMap;
-uniform mat4 reflectionMatrix;
 uniform bool reflectScene;
+uniform float mirrorRange;
 uniform vec3 horizon;
 uniform vec3 zenith;
 uniform vec3 sunDirection;
@@ -128,6 +131,7 @@ uniform float day;
 uniform float twilight;
 uniform float moonlight;
 varying vec3 vWater;
+varying vec3 vMirror;
 varying vec2 vRest;
 ${HARBOUR}
 ${dryDockGLSL}
@@ -185,11 +189,10 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   reflected.y = abs(reflected.y);
   vec3 water = mix(body, skyColor(reflected) * 0.92, fresnel);
 
-  if (reflectScene && distanceToEye < 470.0) {
-    vec4 projected = reflectionMatrix * vec4(vWater,1.0);
-    vec2 st = projected.xy / max(.001,projected.w) * .5 + .5 + normal.xz * vec2(.09,.27);
+  if (reflectScene && distanceToEye < mirrorRange) {
+    vec2 st = vMirror.xy / max(.001,vMirror.z) * .5 + .5 + normal.xz * vec2(.09,.27);
     vec2 edge = min(st,1.0-st);
-    float weight = smoothstep(0.0,.055,min(edge.x,edge.y)) * (1.0-smoothstep(230.0,470.0,distanceToEye));
+    float weight = smoothstep(0.0,.055,min(edge.x,edge.y)) * (1.0-smoothstep(.52*mirrorRange,mirrorRange,distanceToEye));
     water = mix(water, texture2D(reflectionMap, st).rgb, weight * (.20+.62*fresnel));
   }
   float sunUp = smoothstep(0.005, 0.13, sunDirection.y);
@@ -236,7 +239,8 @@ void main() {
   if (dryDock(vRest)) discard;
   vec3 ray = cameraPosition - vWater;
   float cove = 1.0-smoothstep(35.0,68.0,length(vRest-vec2(845.0,2080.0)));
-  float clearWater = cove * day * smoothstep(.14,.8,normalize(ray).y) * (1.0-smoothstep(.04,.64,distanceFromLand(vRest)));
+  float clearWater = 0.0;
+  if (cove > 0.0) clearWater = cove * day * smoothstep(.14,.8,normalize(ray).y) * (1.0-smoothstep(.04,.64,distanceFromLand(vRest)));
   gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0-.52*clearWater);
   #include <colorspace_fragment>
 }`;
@@ -339,7 +343,7 @@ export function createSea(world, daylight) {
     outerSize: {value:new THREE.Vector2(far.step*far.nx,far.step*far.nz)},
     origin: {value:new THREE.Vector2()}, wind:{value:1}, chopCount:{value:6},
     visibility:{value:new THREE.Vector2(330,1500)},
-    reflectionMap:{value:null}, reflectionMatrix:{value:new THREE.Matrix4()}, reflectScene:{value:false},
+    reflectionMap:{value:null}, reflectionMatrix:{value:new THREE.Matrix4()}, reflectScene:{value:false}, mirrorRange:{value:0},
     shoreTexture: { value: depth },
     shoreOrigin: { value: new THREE.Vector2(terrain.x0 - terrain.step * 0.5, terrain.z0 - terrain.step * 0.5) },
     shoreSize: { value: new THREE.Vector2(terrain.step * terrain.nx, terrain.step * terrain.nz) },
@@ -355,16 +359,20 @@ export function createSea(world, daylight) {
   mesh.frustumCulled = false;
   const full = mesh.geometry;
   let compact, wind = 1, quality = 2;
+  let coast;
   const reflect = makeReflection(mesh, uniforms);
   mesh.onBeforeRender = (renderer, scene, camera) => {
     uniforms.origin.value.set(Math.round(camera.position.x/3)*3,Math.round(camera.position.z/3)*3);
     if (scene.fog) uniforms.visibility.value.set(scene.fog.near, scene.fog.far);
-    reflect(renderer,scene,camera,quality);
+    reflect(renderer,scene,camera,quality,coast);
   };
   const centre = terrain;
   const centralCells = cells;
   return {
     mesh,
+    setCoast(city,port,boats,sky) {
+      coast = reflectionCoast(city,port,boats,sky);
+    },
     setQuality(level) {
       quality = level;
       mesh.geometry = level === 0 ? (compact ??= waterGeometry(48)) : full;
@@ -394,24 +402,87 @@ export function createSea(world, daylight) {
   };
 }
 
+// En baja y media el espejo sólo necesita las siluetas de la costa y los
+// barcos. Las mallas comparten geometría y transformaciones con la escena principal.
+function reflectionCoast(city,port,boats,sky) {
+  const view = new THREE.Scene();
+  const tiles = new Map();
+  const changed = new Set();
+  const light = new THREE.AmbientLight();
+  view.add(light);
+  function share(source) {
+    if (!source.isMesh || source.material.transparent || source.isInstancedMesh) return;
+    const copy = new THREE.Mesh(source.geometry, source.material);
+    copy.matrixWorldAutoUpdate = copy.matrixAutoUpdate = false;
+    copy.matrixWorld = source.matrixWorld;
+    copy.frustumCulled = source.frustumCulled;
+    view.add(copy);
+    return copy;
+  }
+  function add(child) {
+    if (child.material?.userData?.terrain && !(child.geometry.boundingBox?.max.y < 0)) changed.add(child);
+  }
+  city.children.forEach(add);
+  city.addEventListener('childadded',e=>add(e.child));
+  city.addEventListener('childremoved',({child})=>{
+    if (tiles.has(child)) changed.add(child);
+    else changed.delete(child);
+  });
+  port.traverse(share);
+  boats.traverse(share);
+  if (sky) share(sky);
+  return (fog,day)=>{
+    // Three reutiliza los eventos de hijos. Modificar otra escena dentro del
+    // evento borraría e.child para los siguientes oyentes de la ciudad.
+    for (const tile of changed) {
+      if (tile.parent === city) {
+        if (!tiles.has(tile)) tiles.set(tile,share(tile));
+      } else if (tiles.has(tile)) {
+        view.remove(tiles.get(tile));
+        tiles.delete(tile);
+      }
+    }
+    changed.clear();
+    view.fog = fog;
+    light.intensity = .32 + 2.82 * day;
+    return view;
+  };
+}
+
 // Plano de reflexión en y=0. Recorte oblicuo para no reflejar el fondo marino.
 function makeReflection(mesh, uniforms) {
   const eye = new THREE.PerspectiveCamera(), direction = new THREE.Vector3();
   const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
-  let target, last = -Infinity;
-  return (renderer, scene, camera, quality) => {
+  let target, last = -Infinity, lastQuality = -1;
+  const orientation = new THREE.Quaternion();
+  const periods = [.28, .22, .14, .09];
+  const sizes = [192,288,448,448];
+  return (renderer, scene, camera, quality, coast) => {
     const pos = camera.position;
     uniforms.reflectScene.value = false;
-    if (quality < 2 || !camera.isPerspectiveCamera || pos.y > 85 || pos.y < .1 || renderer.getRenderTarget()) return;
-    if (pos.z < 0 && pos.x < 14800) return;
+    if (!camera.isPerspectiveCamera || pos.y < .1 || renderer.getRenderTarget()) return;
+    if (pos.z < -160 && pos.x < 14800) return;
+    const reduced = quality < 2;
+    if (reduced && !coast) return;
     const time = uniforms.elapsed.value;
-    if (target && time-last < (quality===3 ? .06 : .125) &&
-        Math.hypot(pos.x-eye.position.x,pos.z-eye.position.z)<7) {
+    const altitude = THREE.MathUtils.smoothstep(pos.y, 30, 240);
+    const visibility = uniforms.visibility.value.y;
+    uniforms.mirrorRange.value = Math.min(visibility, 650 + 1000*altitude);
+    // El mapa se reproyecta en cada fotograma. A gran altura se puede reutilizar
+    // durante más tiempo. Un giro o un salto de cámara lo invalida de inmediato.
+    if (target && quality === lastQuality && time-last < periods[quality]*(1+2*altitude) &&
+        Math.abs(orientation.dot(camera.quaternion)) > .9986 &&
+        eye.aspect === camera.aspect && eye.fov === camera.fov &&
+        (pos.x-eye.position.x)**2+(pos.z-eye.position.z)**2+(pos.y+eye.position.y)**2 < ((reduced ? 12 : 7)+24*altitude)**2) {
       uniforms.reflectScene.value = true;
       return;
     }
-    target ??= new THREE.WebGLRenderTarget(448,256);
+    const width = sizes[quality], height = width * 9 / 16;
+    target ??= new THREE.WebGLRenderTarget(width,height);
+    if (target.width !== width) target.setSize(width,height);
     eye.copy(camera);
+    eye.zoom *= .78;
+    eye.updateProjectionMatrix();
     eye.position.y *= -1;
     camera.getWorldDirection(direction);
     direction.y *= -1;
@@ -431,15 +502,22 @@ function makeReflection(mesh, uniforms) {
     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
     uniforms.reflectionMatrix.value.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse);
     const shadows = renderer.shadowMap.autoUpdate;
+    const view = reduced ? coast(scene.fog,uniforms.day.value) : scene;
+    const autoUpdate = view.matrixWorldAutoUpdate;
     mesh.visible = false;
     try {
       renderer.shadowMap.autoUpdate = false;
       renderer.setRenderTarget(target);
-      renderer.render(scene,eye);
+      // La pasada principal ya ha actualizado las matrices del mundo.
+      view.matrixWorldAutoUpdate = false;
+      renderer.render(view,eye);
+      orientation.copy(camera.quaternion);
+      lastQuality = quality;
       uniforms.reflectionMap.value = target.texture;
       uniforms.reflectScene.value = true;
       last = time;
     } finally {
+      view.matrixWorldAutoUpdate = autoUpdate;
       renderer.setRenderTarget(null);
       renderer.shadowMap.autoUpdate = shadows;
       mesh.visible = true;

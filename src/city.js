@@ -199,6 +199,13 @@ function terrainMesh(world) {
   whole.setIndex(new THREE.BufferAttribute(all.subarray(0, count), 1));
   whole.computeVertexNormals();
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // La niebla del suelo depende de la distancia horizontal, igual que la carga
+  // de sus cuadros. En los extremos de una vista panorámica también llega al 100 %.
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>',
+      '#ifdef USE_FOG\n vFogDepth = length(position.xz - cameraPosition.xz);\n#endif');
+  };
+  material.userData.terrain = true;
   const meshesOf = (shared, list) => list.map(({ index, box }) => {
     const geometry = new THREE.BufferGeometry();
     for (const name of ['position', 'color', 'normal']) geometry.setAttribute(name, shared.getAttribute(name));
@@ -817,6 +824,33 @@ function label(text) {
   return sprite;
 }
 
+// Las carreteras conservan su presupuesto por fotograma. El relieve, mucho
+// más ligero, debe cubrir la vista completa antes de dibujar, incluso tras un salto.
+export function streamGround(roads, far, group) {
+  function tiles(source) {
+    if (!source) return [];
+    return Array.from(source.tiles, ([key, ids]) => {
+      const [tx, tz] = key.split(',').map(Number);
+      return { x: (tx+.5)*TILE, z: (tz+.5)*TILE, pinned: prioritaria(tx*TILE,tz*TILE,TILE), ids };
+    });
+  }
+  const streets = streamBlocks(tiles(roads), roads.build, group);
+  const relief = streamBlocks(tiles(far), ids => far.build(ids), group);
+  return {
+    update(pos, radius, budget, ms, near) {
+      // 200 m de precarga del gestor + 200 m adicionales cubren la semidiagonal
+      // del cuadro (283 m) y el umbral de desplazamiento de 32 m.
+      relief.update(pos, radius + TILE/2, Infinity);
+      streets.update(pos, radius, budget, ms, near);
+    },
+    loadPinned() { relief.loadPinned(); streets.loadPinned(); },
+    get pending() { return relief.pending + streets.pending; },
+    get resident() { return relief.resident + streets.resident; },
+    get reliefPending() { return relief.pending; },
+    get reliefResident() { return relief.resident; },
+  };
+}
+
 export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2, initialView) {
   const group = new THREE.Group();
   const roads = roadMeshes(world, replacesRoad, halfLane);
@@ -824,21 +858,7 @@ export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2, 
   group.userData.roads = roads.material;
   const terrain = terrainMesh(world);
   group.add(...terrain.meshes, ...chimneys(world));
-  // Calles y relieve lejano, por cuadros de TILE m: la zona prioritaria se levanta ya; lo demás, al acercarse.
-  const ground = new Map();
-  const blockOf = (key) => {
-    if (!ground.has(key)) {
-      const [tx, tz] = key.split(',').map(Number);
-      ground.set(key, { x: (tx + 0.5) * TILE, z: (tz + 0.5) * TILE, pinned: prioritaria(tx * TILE, tz * TILE, TILE), ids: { roads: null, far: null } });
-    }
-    return ground.get(key).ids;
-  };
-  for (const [key, segments] of roads.tiles) blockOf(key).roads = segments;
-  for (const [key, cells] of terrain.far?.tiles ?? []) blockOf(key).far = cells;
-  const blocks = [...ground.values()];
-  const stream = streamBlocks(blocks, ({ roads: segments, far }) => [
-    ...(segments ? roads.build(segments) : []), ...(far ? terrain.far.build(far) : []),
-  ], group);
+  const stream = streamGround(roads, terrain.far, group);
   if (initialView) stream.update(initialView, 800, Infinity, 4, 500);
   else stream.loadPinned();
   group.userData.ground = stream;

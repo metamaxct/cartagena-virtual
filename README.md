@@ -255,7 +255,12 @@ apoyan en la ortofoto y en los datos públicos del mapa.
 ## Mar y ciclo de luz
 
 El oleaje, la espuma junto a la costa y los reflejos del sol y de la luna se dibujan en una única
-malla. Un día de juego dura 16 minutos. Pulsa el reloj del marcador para pasar al amanecer, al
+malla. El reflejo de la bahía amplía su alcance al ganar altura con el dron. Las calidades
+baja y media reutilizan las mallas del relieve y los barcos para reflejar la costa sin dibujar
+toda la ciudad dos veces. El relieve visible se carga antes de mostrar la vista nueva y las
+calles se siguen cargando por bloques.
+
+Un día de juego dura 16 minutos. Pulsa el reloj del marcador para pasar al amanecer, al
 mediodía, al atardecer o a la noche.
 Las farolas y las luces de los vehículos se encienden al anochecer. Los faros de la bocana siguen
 sus ritmos de destellos, con dos rojos en Navidad y tres verdes en La Curra.

@@ -431,7 +431,8 @@ async function start() {
     lamps: mobiliario?.lamps ?? [],
   });
   scene.add(furniture, buildSports(world, sports));
-  scene.add(buildMarkings(world, marks), buildHarbour(world), buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
+  const portModels = buildHarbour(world);
+  scene.add(buildMarkings(world, marks), portModels, buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])]);
   scene.add(buildMobiliario(world, mobiliario));
   const trains = buildTrains(world, vias);
@@ -479,6 +480,7 @@ async function start() {
   const streetlife = createStreetLife(world, { marks, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
   const walkers = [...people.walkers, ...streetlife.walkers];
   const harbour = createHarbourLife(world,sea);
+  sea.setCoast(city,portModels,harbour.group,scene.getObjectByName('Cielo, sol y luna'));
   const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
   scene.add(streetlife.group, harbour.group);
   const streetVehicles = [...traffic.cars, ...traffic.buses];
