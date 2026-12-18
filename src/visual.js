@@ -1,3 +1,4 @@
+import { createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildElevations } from './elevations.js';
 
@@ -140,6 +141,10 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   const seaSky = scene.getObjectByName('Cielo, sol y luna');
   const roads = city.userData.roads;
   const windows = city.userData.windows;
+  const climate=createClimate();
+  const sway=animateCrowns(vegetation);
+  if(windows) glaze(windows);
+  const surface=roads && roadSurface(roads);
   let quality = 'auto', weather = 'clear', time = 0, count = 0, level, distance, slow = 0;
   let shadowTime = 0, shadowCastersChanged = true;
   const shadowCenter = new THREE.Vector3();
@@ -188,9 +193,6 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   function setWeather(value) {
     weather = value;
     sea?.setWeather(value);
-    roads.color.set(value === 'rain' ? '#889ab0' : '#ffffff');
-    roads.shininess = value === 'rain' ? 42 : 0;
-    roads.specular.set(value === 'rain' ? '#728091' : '#000000');
   }
   function update(dt, car) {
     const pos = camera.position;
@@ -216,21 +218,24 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     const spatialDue = districtTick(dt, pos);
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
     windows.emissiveIntensity = 0.8 * (1 - daylight.state.day);
-    const cloudy = weather !== 'clear';
-    // En «máxima» la calima empieza más lejos: el aire limpio deja ver la sierra y Escombreras.
-    scene.fog.near = weather === 'fog' ? 12 : cloudy ? 90 : distance * (level === 3 ? 0.4 : 0.23);
-    scene.fog.far = weather === 'fog' ? 205 : cloudy ? distance * 0.65 : distance;
-    // Aun con cielo despejado quedan algunas nubes de fondo, blancas.
-    seaSky.material.uniforms.cloudCover.value = cloudy ? (weather === 'cloud' ? 0.64 : 0.91) : 0.3;
-    seaSky.material.uniforms.cloudWhite.value = cloudy ? 0 : 1;
-    seaSky.material.uniforms.cloudTime.value += dt;
-    if (cloudy) {
-      sun.intensity *= 0.42;
-      daylight.state.horizon.lerp(fogColor, 0.48 * daylight.state.day);
-      daylight.state.zenith.lerp(fogColor, 0.58 * daylight.state.day);
+    const {cloud,fog,rain:drops,wet}=climate.update(dt,weather);
+    sway(dt,cloud,drops);
+    const mix=THREE.MathUtils.lerp;
+    scene.fog.near=mix(mix(distance*(level === 3 ? .4 : .23),90,cloud),12,fog);
+    scene.fog.far=mix(distance*(1-.35*cloud),205,fog);
+    const sky=seaSky.material.uniforms;
+    sky.cloudCover.value=.3+.34*cloud+.27*Math.max(fog,drops);
+    sky.cloudWhite.value=1-cloud;
+    sky.cloudTime.value+=dt;
+    if (cloud>0) {
+      sun.intensity *= 1-.58*cloud;
+      daylight.state.horizon.lerp(fogColor,.48*cloud*daylight.state.day);
+      daylight.state.zenith.lerp(fogColor,.58*cloud*daylight.state.day);
       scene.fog.color.copy(daylight.state.horizon);
     }
-    rain.mesh.visible = weather === 'rain' && !car.tunnel;
+    surface(wet,daylight.state.horizon);
+    rain.mesh.visible=drops>.005 && !car.tunnel;
+    rain.mesh.material.opacity=.42*drops;
     if (rain.mesh.visible) rain.fall(dt, pos);
   }
   function updateShadows(dt, paused = false) {
@@ -259,5 +264,5 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       shadowCastersChanged = false;
     }
   }
-  return { update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
+  return { climate:climate.state, update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
 }

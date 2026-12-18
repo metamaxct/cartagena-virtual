@@ -7,6 +7,7 @@ const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ..
 
 // Una malla instanciada por cuadro del mapa.
 function instances(geometry, material, list, ground, lift = 0) {
+  if (material.flatShading || material.side === THREE.DoubleSide) material.userData.crown = true;
   const tiles = byTile(() => []);
   for (const item of list) tiles.at(item.x, item.z).push(item);
   return tiles.values().map((part) => tileMesh(geometry, material, part, ground, lift));
@@ -192,6 +193,7 @@ function addLamps(group, world, lamps, ground) {
     new THREE.BoxGeometry(0.08, 0.08, 0.7).translate(0, 4.15, 0.3),
   ]), lambert('#20272b'), lamps, ground);
   const bulbs = instances(new THREE.BoxGeometry(0.28, 0.34, 0.28).translate(0, 3.98, 0.62), lampGlass, lamps, ground);
+  group.userData.lamps = lamps;
   const illumination = [lampPools(world, lamps), lampHalos(lamps, ground)];
   group.add(...poles, ...bulbs, ...illumination);
   group.userData.setNight = (level) => {

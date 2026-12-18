@@ -219,6 +219,9 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   if (beachFoam > 0.0) {
     float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + compression * 3.0);
     beachFoam *= smoothstep(0.40, 0.94, wash) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
+    // La ola rebota en el cantil sin cubrir de espuma toda la dársena.
+    beachFoam += harbour * (1.0 - smoothstep(.015,.095,shore)) *
+      smoothstep(.15,.9, wash) * (.25 + .22 * wind) * detail;
   }
   float speckle = 0.6 + 0.4 * sin(p.x * 1.7 + sin(p.y * 1.3 + elapsed) * 2.0) * sin(p.y * 1.9 - elapsed * 0.6);
   vec3 foam = mix(vec3(0.13, 0.25, 0.37), vec3(0.78, 0.88, 0.90), day);

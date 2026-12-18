@@ -1,5 +1,6 @@
 // Vida ligera del puerto: barcos de paso y gaviotas. Las rutas se filtran contra el relieve real.
 import * as THREE from '../vendor/three.module.js';
+import { mergeParts } from './traffic.js';
 import { SEA_LIMIT } from './world.js';
 
 // Vuelta desde fuera de la bocana, entre los faros, hasta el muelle y de regreso por otro carril.
@@ -60,7 +61,68 @@ function safeRoute(world, points) {
   return path;
 }
 
-function makeBoat(color, length, beam) {
+// Distinct silhouettes on the same navigable circuit. Merge fittings per vessel.
+function outfit(group,kind,length,beam) {
+  const parts=[];
+  const box=(x,y,z,w,h,d,c)=>parts.push([new THREE.BoxGeometry(w,h,d).translate(x,y,z),c]);
+  const ivory='#fcf8ed', glass='#244550', metal='#514f51', red='#dc542a';
+  if(kind==='velero') {
+    box(0,6,.45,.105,11.3,.105,metal);
+    box(0,1.8,-1.25,.1,.1,3.55,metal);
+    for(const [x,a,b,h,c] of [[.33,-3,.32,11.45,ivory],[-.3,4,.63,9.7,'#edc157']]) {
+      const sail=new THREE.BufferGeometry();
+      sail.setAttribute('position',new THREE.Float32BufferAttribute([0,1.86,a,0,1.86,b,0,h,b,x,3,(a+b)*.5],3));
+      sail.setIndex([0,1,3,1,2,3,2,0,3,3,1,0,3,2,1,3,0,2]);
+      sail.computeVertexNormals();
+      parts.push([sail,c]);
+    }
+  } else if(kind==='pesquero') {
+    for(const s of [-1,1]) {
+      box(s*.9,2,-3,.1,3,.1,metal);
+      for(let j=0;j<4;j++)box(s*1.23,.57,.45*j,.23,.29,.26,red);
+    }
+    box(0,3.5,-3,2.1,.12,.12,metal);
+    box(0,1.4,-3,.72,.56,.67,'#288982');
+    box(0,2,.4,.12,2,.12,metal);
+    box(0,2.75,.4,1.3,.1,.17,ivory);
+  } else {
+    for(let i=0;i<4;i++) {
+      const d=43-i*4,w=10.4-i*.38,y=3.1+i*2.7;
+      box(0,y,-2,w,2.7,d,ivory);
+      box(0,y+.54,-2,w+.08,1.07,d+.1,glass);
+      box(0,y+1.26,-2,w+.58,.19,d+.45,ivory);
+      for(let k=1;k<d/2;k++)box(0,y+.54,-2-d/2+2*k,w+.14,1.14,.19,ivory);
+    }
+    box(0,14,-10,3.4,3.7,4.2,red);
+    box(0,16,-10,3.6,.47,4.4,metal);
+    box(0,14,7,.21,4.7,.21,metal);
+    box(0,16,7,3,.21,.21,ivory);
+    for(const s of [-1,1])for(let i=0;i<4;i++)box(s*5.45,6.1,-15+i*6,1.3,1.24,5.1,'#e97821');
+  }
+  group.add(new THREE.Mesh(mergeParts(parts),new THREE.MeshLambertMaterial({vertexColors:true})));
+  // Foam ribbons taper to transparency, with a central churn behind the propeller.
+  const positions=[],colors=[],idx=[];
+  for(const s of [-1,0,1])for(let j=0;j<=10;j++){
+    const t=j/10, width=(s ? .09 : .19)*beam*(1-t*.55);
+    const x=s*beam*(.39+t*1.16),z=-length*(.31+t*.93);
+    const n=positions.length/3;
+    for(const dx of [-width,width]){
+      positions.push(x+dx,.015,z);
+      colors.push(.76,.93,1,(1-t)*(.46+.22*Math.sin(j*4+s)));
+    }
+    if(j)idx.push(n-2,n-1,n,n-1,n+1,n);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+  geo.setIndex(idx);
+  const wake=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:true,transparent:true,depthWrite:false}));
+  group.add(wake);
+  group.name=kind;
+  return wake;
+}
+
+function makeBoat(color, length, beam, kind) {
   const group = new THREE.Group();
   const top = [
     [-beam * 0.48, 0.42, -length * 0.42], [-beam * 0.5, 0.42, length * 0.1], [0, 0.42, length * 0.48],
@@ -81,6 +143,10 @@ function makeBoat(color, length, beam) {
   hullGeometry.computeVertexNormals();
   const hull = new THREE.Mesh(hullGeometry, new THREE.MeshLambertMaterial({ color }));
   group.add(hull);
+  if(kind==='crucero'){
+    hull.scale.y=5;
+    return group;
+  }
   const cabin = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(beam * 0.56, 0.48, length * 0.28), new THREE.MeshLambertMaterial({ color: '#e8e1d1' }));
   body.position.y = 0.69;
@@ -138,10 +204,12 @@ export function createHarbourLife(world, sea) {
   const boats = [];
   if (routes.length) {
     for (let i = 0; i < 3; i++) {
-      const boat = makeBoat(['#345b70', '#e7e2d5', '#637b73'][i], 8 + i * 2, 2.4 + i * 0.4);
+      const [kind,length,beam,color]=[['velero',10,2.8,'#345b70'],['crucero',70,12,'#273b50'],['pesquero',12,3.2,'#397e77']][i];
+      const boat = makeBoat(color,length,beam,kind);
+      const wake = outfit(boat,kind,length,beam);
       group.add(boat);
       const routeIndex = i % routes.length;
-      boats.push({ object: boat, route: routes[routeIndex], metrics: metrics[routeIndex], phase: i / 3 });
+      boats.push({ object: boat, wake, route: routes[routeIndex], metrics: metrics[routeIndex], phase: i / 3 });
     }
   }
   const gulls = [];
@@ -167,7 +235,8 @@ export function createHarbourLife(world, sea) {
   function update(dt) {
     elapsed += Math.min(Math.max(dt, 0), 0.1);
     for (const boat of boats) {
-      const duration = boat.metrics.total / 8.5;
+      const duration = boat.metrics.total / 6;
+      boat.wake.material.opacity=.8+.18*Math.sin(elapsed*3+boat.phase);
       const p = positionOn(boat.route, boat.metrics, elapsed / duration + boat.phase);
       const height = sea?.heightAt(p.x,p.z) ?? 0;
       boat.object.position.set(p.x, height + 0.08, p.z);
@@ -175,7 +244,21 @@ export function createHarbourLife(world, sea) {
       boat.object.rotation.set(Math.atan((height-fore)/3),p.heading,0.015*Math.sin(elapsed*1.3+boat.phase*7),'YXZ');
     }
     for (const gull of gulls) {
+      // Two gulls glide down to the edge of the Alfonso XII quay, then take off.
       const a = elapsed * 0.12 + gull.phase;
+      if(gull.phase<2){
+        const x=10+gull.phase*87,z=310.9-(x+6.8)*.046;
+        const t=Math.max(0,Math.sin(a));
+        const y=world.groundAt(x,z)+.26;
+        gull.object.position.set(x+Math.sin(2*a)*28*t,y+13*t*t,z+51*t*t);
+        gull.object.rotation.y=Math.atan2(2*Math.cos(2*a)*t+Math.sin(2*a)*Math.cos(a),3.64*t*Math.cos(a));
+        for(let i=0;i<2;i++){
+          const wing=gull.object.children[i];
+          wing.rotation.z=(i?1:-1)*Math.sin(elapsed*8+gull.flap)*.38*t;
+          wing.scale.x=.16+.84*Math.min(1,t*5);
+        }
+        continue;
+      }
       gull.object.position.set(320 + Math.cos(a) * gull.radius, 17 + Math.sin(a * 2 + gull.flap) * 1.2, 430 + Math.sin(a) * gull.radius * 0.55);
       gull.object.rotation.y = -a;
       for (let i = 0; i < 2; i++) gull.object.children[i].rotation.z = (i ? -1 : 1) * Math.sin(elapsed * 8 + gull.flap) * 0.38;

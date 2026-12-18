@@ -1,3 +1,5 @@
+import { contactLight } from './contact-light.js';
+import { createCityLife } from './city-life.js';
 import { flightPose } from './documentary.js';
 import * as THREE from '../vendor/three.module.js';
 import { applyHeights, createWorld, createCar, stepCar, resetCar, carBlocked, pointInRing, SEA_LIMIT, TUNNEL_HEIGHT, tunnelFrame, tunnelFloor } from './world.js';
@@ -480,6 +482,8 @@ async function start() {
   const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
   scene.add(streetlife.group, harbour.group);
   const streetVehicles = [...traffic.cars, ...traffic.buses];
+  const cityLife = createCityLife(scene,world);
+  const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps);
   const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts });
   scene.add(traffic.group, people.group);
   // Después de todo lo sólido: las paradas se comprueban contra los obstáculos.
@@ -570,7 +574,7 @@ async function start() {
     }
   }
   function scanRoofs() {
-    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
+    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, cityLife.group, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
   }
   // El Tesla vuela: con G (o el botón «Volar») despega y se maneja como el dron, más rápido y más alto;
   // con G otra vez se posa donde esté.
@@ -946,11 +950,13 @@ async function start() {
     performancePanel.trafficStart();
     traffic.setHour(daylight.hour);
     traffic.update(dt, auto.active ? {...seen} : seen, walkers);
-    streetlife.update(dt, seen);
+    streetlife.update(dt, seen, daylight.hour);
+    cityLife.update(dt,seen,daylight.hour);
     harbour.update(dt);
     trains.userData.update(dt);
     terminal.userData.update(dt);
     people.update(dt, seen, streetVehicles);
+    contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
     performancePanel.trafficEnd();
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
     // La radio suena dentro de un vehículo de motor, no a pie ni en bici ni con el dron.
@@ -1046,6 +1052,7 @@ async function start() {
     city.userData.blocks.update(camera.position, camera.far);
     city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450);
     drawMinimap();
+    if(explorer.photo) contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
     visual.updateShadows(visualDt, explorer.photo);
     performancePanel.beforeDraw();
     fitNearPlane();
@@ -1077,7 +1084,7 @@ async function start() {
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
-  Object.assign(window.__debug,{streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

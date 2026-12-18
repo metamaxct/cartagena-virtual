@@ -685,8 +685,25 @@ function buildingMeshes(world, group) {
   upper.emissiveIntensity = 0;
   upper.emissiveMap = stripTexture((g, bay) => {
     rect(g, '#000', 0, 0, 128, 128);
-    if (bay === 0 || bay === 2) {
-      for (const x of [40, 66]) rect(g, '#fff', x, bay ? 61 : 55, 22, bay ? 51 : 57);
+    // El canal verde dibuja la profundidad de la estancia y sus muebles.
+    for (const x of [40,66]) {
+      const curtain = bay === 3 && x === 40;
+      const lit = bay === 0 || bay === 2;
+      if (curtain) continue;
+      if (bay !== 2) rect(g,'#f00',x,22,22,30);
+      const top = bay === 2 ? 61 : 55;
+      rect(g,lit ? '#ffb500' : '#f00',x,top,22,112-top);
+      if (!lit) continue;
+      rect(g,'#ffec00',x+3,top+3,18,32);
+      rect(g,'#ff6700',x,97,22,15);
+      if (x === 40) {
+        rect(g,'#ff3400',43,91,16,13);
+        rect(g,'#ff4900',48,81,2,10);
+        rect(g,'#fffd00',44,76,10,7);
+      } else {
+        rect(g,'#ff5500',80,top,8,57);
+        rect(g,'#ff8000',77,top,3,57);
+      }
     }
   });
   upper.userData.windows = true;

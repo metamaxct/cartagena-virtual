@@ -4,7 +4,7 @@ import { finishRomanScene } from './roman-finish.js';
 import { cavea } from './roman-seating.js';
 
 // Recreación interpretativa. Eje de escena hacia +Z, graderío en semicírculo.
-export function createTheatre() {
+export function createTheatre(district) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#8dc9ed');
   scene.fog = new THREE.FogExp2('#fae1bb',.005);
@@ -15,8 +15,9 @@ export function createTheatre() {
   const cube = new THREE.BoxGeometry(), round = new THREE.CylinderGeometry(.46,.5,1,12);
   const ball = new THREE.IcosahedronGeometry(.5,1);
   const batches = new Map(), dummy = new THREE.Object3D();
+  let passage=0;
   function part(geometry,x,y,z,w,h,d,color,yaw=0,roll=0) {
-    dummy.position.set(x,y,z);
+    dummy.position.set(x,y,z+passage);
     dummy.rotation.set(0,yaw,roll);
     dummy.scale.set(w,h,d);
     dummy.updateMatrix();
@@ -36,10 +37,13 @@ export function createTheatre() {
   // Tejados, cipreses y pórtico al fondo.
   for(let i=0;i<84;i++){
     const x=rand()*164-82,z=-28-rand()*45,h=4+rand()*8;
+    if(district&&x>10)continue;
     box(x,h/2,z,8,h,6,sand);
     for(const s of [-1,1]) box(x+s*2,h+.65,z,4.7,.32,6.6,'#a44f35',0,-s*.32);
     if(i%3===0)part(ball,x+4,h,z,2.5,14,2.5,'#3f613d');
   }
+  // En la versión peatonal dejamos libres los dos accesos laterales.
+  if(district)passage=4.6;
   cylinder(0,-.1,0,82,.22,'#cdac86');
   cylinder(0,.02,0,24,.08,'#f4dbb8');
   for(let j=0;j<28;j++){
@@ -72,6 +76,7 @@ export function createTheatre() {
     }
   }
   const seating=tiers.build();
+  scene.children.find(o=>o.name==='Cávea').position.z=passage;
   for(let i=-26;i<=26;i++){
     const a=i*Math.PI/52,x=42*Math.sin(a),z=42*Math.cos(a);
     box(x,7,z,2.63,14,4,sand,a);
@@ -79,6 +84,7 @@ export function createTheatre() {
     box(x,19.3,z,2.65,.55,2.6,grey,a);
     box(x,19.7,z,2.7,.32,3,'#af5038',a);
   }
+  passage=0;
   // Frente escénico de dos órdenes. Tres exedras con puertas retranqueadas.
   box(0,.72,-6,57,1.45,12,'#b49a7e');
   for(let i=0;i<38;i++)box(0,1.47,-.15-i*.31,56,.06,.297,i%2?'#b87e52':'#c89060');
@@ -123,7 +129,8 @@ export function createTheatre() {
     box(s*30,15.75,-7,6.6,.6,12.7,grey);
     box(s*30,5,-.94,3.9,8,.2,'#633c31');
   }
-  carve('teatro',box,cylinder,(...args)=>part(ball,...args));
+  carve('teatro',box,cylinder,(...args)=>part(ball,...args),district?4.6:0);
+  district?.(box,cylinder,(...args)=>part(ball,...args));
   for(const [geometry,items] of batches){
     const mesh=new THREE.InstancedMesh(geometry,new THREE.MeshLambertMaterial(),items.length);
     items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});

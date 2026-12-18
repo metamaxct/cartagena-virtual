@@ -100,7 +100,7 @@ export function createDocumentary({ids,places,titles,lang,voice,muted,createTime
       if(visit){
         visit.move(forward,turn,dt);
         if(pause.hidden===visit.silent)pause.hidden=!visit.silent;
-        if(visit.finished)go(index+1);
+        if(visit.finished){album.finish?.(ids[index]);go(index+1);}
       }else if(!paused){
         elapsed+=dt;
         bed.volume=.25*Math.max(0,Math.min(1,elapsed,seconds-elapsed));

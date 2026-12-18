@@ -251,6 +251,21 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
     guide.group.visible = false;
     renderer.render(scene, camera);
     guide.group.visible = markers;
+    const thumb=document.createElement('canvas');
+    thumb.width=340;thumb.height=Math.min(560,Math.max(1,Math.round(340*canvas.height/canvas.width)));
+    const ctx=thumb.getContext('2d');
+    if(ctx){
+      ctx.drawImage(canvas,0,0,thumb.width,thumb.height);
+      const ids=[];
+      for(const p of guide.places){
+        const [x,z]=p.centre??[p.x,p.z];
+        const point=new THREE.Vector3(x,world.heightAt(x,z)+6,z);
+        if(point.distanceTo(camera.position)>85)continue;
+        point.project(camera);
+        if(Math.max(Math.abs(point.x),Math.abs(point.y),Math.abs(point.z))<=1)ids.push(p.id);
+      }
+      dispatchEvent(new CustomEvent('cartagena-photo',{detail:{ids,src:thumb.toDataURL('image/jpeg',.72)}}));
+    }
     canvas.toBlob(blob => {
       if (!blob) return;
       const link = document.createElement('a');

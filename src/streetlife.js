@@ -1,3 +1,4 @@
+import { visitingHours } from './city-life.js';
 // Vida urbana complementaria: cruces con semáforo, gente sentada y clientes de terraza.
 // Reutiliza marcas OSM y mobiliario ya dibujado. No necesita DOM ni crea geometría por peatón.
 import * as THREE from '../vendor/three.module.js';
@@ -183,7 +184,9 @@ export function createStreetLife(world, options = {}) {
     }
   }
   const seatsVisible = 150;
-  function update(dt, car = player) {
+  function update(dt, car = player, hour = 14) {
+    const {late} = visitingHours(hour,new Date().getDay());
+    const capacity = late ? 1 : hour < 7 || hour >= 23.5 ? 0 : hour >= 19 ? 0.62 : 0.86;
     player.x = car.x; player.z = car.z;
     if (Math.hypot(car.x - nearbyAt.x, car.z - nearbyAt.z) > 18) {
       nearbyAt = { x: car.x, z: car.z };
@@ -199,7 +202,7 @@ export function createStreetLife(world, options = {}) {
     let fixedChanged = false;
     for (let i = 0; i < staticPeople.length; i++) {
       const person = staticPeople[i];
-      const visible = Math.hypot(person.x - car.x, person.z - car.z) <= seatsVisible;
+      const visible = seeded(i+11) < capacity && Math.hypot(person.x - car.x, person.z - car.z) <= seatsVisible;
       if (!visible) {
         if (fixedVisible[i]) {
           for (const mesh of fixedMeshes) mesh.setMatrixAt(i, HIDDEN);

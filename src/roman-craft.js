@@ -1,6 +1,6 @@
 // Detalles en unidades de la escena. Los relieves comparten los lotes de piedra,
 // metal y terracota con la arquitectura para evitar llamadas por pieza.
-export function carve(id,box,cyl,oval){
+export function carve(id,box,cyl,oval,passage=0){
   const bone='#efe0bf', white='#fff2d6',shade='#bd9571',marble='#94877b',leaf='#647442',bronze='#b98642',
     porphyry='#793634',sea='#246263',black='#302d31',brick='#ab5035',gold='#e6b45e',wood='#75402a';
   let seed=942;
@@ -108,12 +108,12 @@ export function carve(id,box,cyl,oval){
     }
     for(let j=-50;j<50;j++){
       const a=(j+.5)*pi/100;
-      for(const rr of [9.44,9.76,11.2])box(rr*Math.sin(a),.079,rr*Math.cos(a),rr*.0315,.02,.22,rr===9.76?porphyry:marble,a);
+      for(const rr of [9.44,9.76,11.2])box(rr*Math.sin(a),.079,rr*Math.cos(a)+passage,rr*.0315,.02,.22,rr===9.76?porphyry:marble,a);
     }
     for(let i=-11;i<12;i++){
       const a=i*.128;
-      box(11.45*Math.sin(a),.34,11.45*Math.cos(a),1.32,.56,.67,white,a);
-      box(11.7*Math.sin(a),.68,11.7*Math.cos(a),1.32,.55,.14,white,a);
+      box(11.45*Math.sin(a),.34,11.45*Math.cos(a)+passage,1.32,.56,.67,white,a);
+      box(11.7*Math.sin(a),.68,11.7*Math.cos(a)+passage,1.32,.55,.14,white,a);
     }
   }
   if(id==='augusteum'){

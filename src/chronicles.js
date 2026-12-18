@@ -8,7 +8,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   const words={
     es:['Pausar','Continuar','Repetir','Escuchar','Silenciar','Ver imágenes','Anterior','Siguiente','Salir','Fin'],
     en:['Pause','Resume','Replay','Listen','Mute','View images','Previous','Next','Exit','Finish'],
-    fr:['Pause','Continuer','Revoir','Écouter','Couper le son','View images','Précédent','Suivant','Quitter','Fin']
+    fr:['Pause','Continuer','Revoir','Écouter','Couper le son','Voir les images','Précédent','Suivant','Quitter','Fin']
   }[lang];
   const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   const music=new Audio(new URL('../assets/time-tour/music/'+film.music+'.mp3',import.meta.url));
@@ -127,7 +127,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     move(forward,turn,dt){
       if(paused||document.hidden)return;
       elapsed=silent ? elapsed+dt : voice.ended ? duration : voice.currentTime;
-      if(elapsed>=duration)go(i+1);
+      if(elapsed>=duration){album.finish?.(stop.id);go(i+1);}
       else paint(dt);
     },
     dispose(){

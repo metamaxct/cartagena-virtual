@@ -1,0 +1,79 @@
+import * as THREE from '../vendor/three.module.js';
+
+// Las cuatro magnitudes evolucionan por separado. Tras la lluvia la calle tarda en secarse.
+export function createClimate() {
+  const state = { cloud:0, fog:0, rain:0, wet:0 };
+  function update(dt, weather) {
+    for (const key in state) {
+      const target = key === 'cloud' ? weather !== 'clear' : weather === (key === 'wet' ? 'rain' : key);
+      const seconds = key === 'wet' && !target ? 12 : key === 'rain' ? 1.2 : 2.4;
+      state[key] += (Number(target) - state[key]) * -Math.expm1(-dt / seconds);
+      if (Math.abs(state[key]-target)<.001) state[key] = Number(target);
+    }
+    return state;
+  }
+  return {state,update};
+}
+
+export function animateCrowns(meshes) {
+  const breeze = {value:0}, strength = {value:0};
+  const materials = new Set(meshes.map(m=>m.material).filter(m=>m.userData.crown));
+  for (const material of materials) {
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms,{breeze,strength});
+      shader.vertexShader = 'uniform float breeze, strength;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec2 offset = instanceMatrix[3].xz;
+          float phase = breeze + dot(offset,vec2(.09,.044));
+          float edge = min(1., dot(position.xz,position.xz)*.12);
+          float gust = sin(phase) + .32*sin(2.6*phase+position.z);
+          transformed.y += edge * gust * strength;
+          transformed.x += edge * strength * sin(phase+.82);
+        #endif`);
+    };
+  }
+  return (dt,cloud,rain)=>{
+    breeze.value += dt*(1.55+cloud);
+    strength.value = .065+.055*cloud+.11*rain;
+  };
+}
+
+// Misma pasada de fachada. La máscara roja delimita vidrio y la verde, habitaciones iluminadas.
+export function glaze(windows) {
+  windows.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      vec2 glassMask = texture2D(emissiveMap, vEmissiveMapUv).rg;
+      vec3 viewRay = normalize(vViewPosition);
+      vec3 mirrorRay = inverseTransformDirection(reflect(-viewRay,normal), viewMatrix);
+      float rim = 1.0 - abs(dot(viewRay,normal));
+      vec3 skyTint = mix(vec3(.12,.15,.17),vec3(.39,.61,.8),smoothstep(-.05,.46,mirrorRay.y));
+      float nightShade = smoothstep(.0,.45,emissive.r);
+      diffuseColor.rgb = mix(diffuseColor.rgb,skyTint,glassMask.r*(.24+.52*rim)*(1.-nightShade));
+      totalEmissiveRadiance *= glassMask.g;
+    `);
+  };
+}
+
+export function roadSurface(roads) {
+  const wetness={value:0}, sky={value:new THREE.Color()};
+  roads.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms,{wetness,wetSky:sky});
+    shader.fragmentShader = 'uniform float wetness; uniform vec3 wetSky;\n' +
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
+        if(wetness > .001) {
+          vec3 ray = normalize(vViewPosition);
+          float gloss = 1. - abs(dot(ray, normal));
+          outgoingLight = mix(outgoingLight,wetSky,wetness * (.035 + .23*gloss*gloss));
+        }
+        #include <opaque_fragment>`);
+  };
+  const white=new THREE.Color(), slate=new THREE.Color('#73889a'), silver=new THREE.Color('#8492a1');
+  return (wet,horizon)=>{
+    sky.value.copy(horizon);
+    wetness.value=wet;
+    roads.color.copy(white).lerp(slate,wet);
+    roads.shininess=5+40*wet;
+    roads.specular.copy(silver).multiplyScalar(wet);
+  };
+}

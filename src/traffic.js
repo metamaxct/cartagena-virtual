@@ -783,6 +783,7 @@ export function createTraffic(world, options = {}) {
     car.r = 0;
     car.corner = 99;
     car.turnSide = 0;
+    car.pass = null;
     car.changeFrom = car.changeTo = car.off;
     if (!exit) return;
     next.dir = exit.dir;
@@ -851,6 +852,10 @@ export function createTraffic(world, options = {}) {
       if (s <= edge.len + car.r) return bezier(car.turn, (s - edge.len + car.r) / (2 * car.r || 1), out);
       return lanePoint(car.next.edge, car.next.dir, s - edge.len, car.next.off, out);
     }
+    if (car.pass) {
+      const t = Math.max(0, Math.min(1, (s-car.pass.start)/18, (car.pass.end-s)/18));
+      return lanePoint(edge, car.dir, s, car.off + (car.pass.left-car.off)*t*t*(3-2*t), out);
+    }
     const f = car.changeFrom === car.changeTo ? 0 : Math.max(0, Math.min(1, (s - car.changeStart) / car.changeLength));
     const off = car.changeFrom + (car.changeTo - car.changeFrom) * f * f * (3 - 2 * f);
     return lanePoint(edge, car.dir, s, off, out);
@@ -885,6 +890,8 @@ export function createTraffic(world, options = {}) {
     if (!car) return null;
     Object.assign(car, { active: true, edge, dir, s, off: laneOffset(edge, dir), prevEdge: null, prevR: 0, prevCorner: 99, stuck: 0, patience: 0, back: 0, blocker: null, yieldTo: null, holds: -1, pitch: 0 });
     car.cruise = CRUISE[edge.road.k.replace(/_link$/, '')] * (0.85 + random() * 0.25);
+    // En avenidas amplias también hay conductores que circulan despacio.
+    if (car.id % 7 === 4 && edge.len > 110 && travelLanes(edge.road,dir).length > 1) car.cruise *= .62;
     plan(car);
     poseAt(car, s);
     Object.assign(car, { x: pose.x, z: pose.z, fx: pose.fx, fz: pose.fz, heading: pose.heading });
@@ -1143,6 +1150,25 @@ export function createTraffic(world, options = {}) {
     return Math.sqrt(6 * Math.max(0, dist - halfL - 5));
   }
 
+  // Solo adelantar en rectas largas con carril contiguo del mismo sentido.
+  // El regreso también forma parte de path(), para que el radar frene al incorporarse.
+  function passSlowVehicle(car) {
+    const slow = car.blocker;
+    if (!slow || slow.edge !== car.edge || slow.dir !== car.dir || slow.pass || slow.v < 1 ||
+        slow.v > car.cruise*.66 || slow.cruise > car.cruise*.70 || slow.s-car.s < 11 ||
+        car.edge.road.r || car.s < car.prevR+8 || car.changeTo !== car.off ||
+        car.edge.len-car.s < 110 || car.pass || car.v < 6) return;
+    const lanes = travelLanes(car.edge.road,car.dir);
+    const i = lanes.indexOf(car.off);
+    if (i<0 || i+1>=lanes.length || car.off-lanes[i+1]<2.7) return;
+    if (cars.some(other=>other.active && other!==car && other!==slow &&
+        other.edge===car.edge && other.dir===car.dir && other.s-car.s>-35 && other.s-car.s<100)) return;
+    const end = car.s + 90;
+    lanePoint(car.edge,car.dir,end,car.off,q);
+    if (Math.hypot(q.x-car.x,q.z-car.z)<89.5) return;
+    car.pass={start:car.s+2,end,left:lanes[i+1]};
+  }
+
   function drive(car, dt, walkers) {
     // Dos que se cierran el paso: uno recula unos metros, espera y deja pasar al otro.
     if (car.back > 0) {
@@ -1153,8 +1179,12 @@ export function createTraffic(world, options = {}) {
       return;
     }
     const look = Math.min(40, 4 + (car.v * car.v) / 7 + car.v * 0.5);
+    if (car.pass && car.s > car.pass.end)car.pass=null;
     const gap = clearAhead(car, look, walkers);
-    let target = car.cruise;
+    if (gap < 18) passSlowVehicle(car);
+    // Reducir antes de entrar en una glorieta incluso si el enlace es tangencial.
+    let target = car.edge.road.r ? Math.min(car.cruise,6.5) : car.cruise;
+    if (car.next.edge?.road.r) target = Math.min(target,Math.sqrt(6.5**2 + 5*Math.max(0,car.edge.len-car.s-car.r)));
     const toTurn = Math.max(0, car.edge.len - car.r - car.s);
     target = Math.min(target, Math.sqrt(car.corner ** 2 + 5 * toTurn));
     if (car.s < car.prevR) target = Math.min(target, car.prevCorner);
@@ -1299,7 +1329,8 @@ export function createTraffic(world, options = {}) {
       }
       const changing = car.s >= car.changeStart - 7 && car.s < car.changeStart + car.changeLength
         && car.changeTo !== car.changeFrom;
-      const direction = changing ? Math.sign(car.changeTo - car.changeFrom)
+      const direction = car.pass ? (car.s < car.pass.start+18 ? -1 : car.s > car.pass.end-25 ? 1 : 0)
+        : changing ? Math.sign(car.changeTo - car.changeFrom)
         : car.edge.len - car.s < 23 ? car.turnSide : 0;
       const visible = direction && blink ? direction : 0;
       const changed = indicatorState[car.id] !== visible;

@@ -7,6 +7,14 @@ La audioguía tiene 47 balizas y 51 viajes en el tiempo. Activa las balizas y de
 Conducción libre por Cartagena en el navegador. El mapa incluye los faros de Navidad y La Curra,
 Cala Cortina, el escudo del final de la Alameda de San Antón y el Hospital de la Caridad (Los Pinos).
 
+## Ciudad viva, pasaporte y Carthago Nova
+
+Pulsa el ojo o la tecla O y abre **Explorar**. En **Pasaporte** se guardan por separado los 47 sellos, las 51 narraciones terminadas, las respuestas y la parada de la ruta. Los datos se conservan en este navegador. Las últimas 12 fotos se guardan como miniaturas. La descarga original es independiente. Para conseguir el diploma completa lugares e historias. Los retos y las preguntas son opcionales.
+
+En **Rutas y patrimonio → Interiores → Pasear por Carthago Nova** puedes caminar desde el teatro por el pórtico hasta las tiendas. Gira a la izquierda hacia el foro y cruza el decumano. Usa WASD, las flechas o los controles táctiles. Arrastra para mirar y usa los cinco botones para saltar a otra zona. También puedes entrar desde las balizas romanas. Es una interpretación del siglo I con distancias reducidas y trazado aproximado.
+
+La ocupación de bancos y terrazas depende del reloj simulado y del día de la semana local. Busca a los camareros en el centro, las persianas en la galería del muelle y los barcos en la bahía. El viento mueve las copas. La lluvia deja reflejos de cielo y farolas que desaparecen gradualmente. Los reflejos y las habitaciones tras el vidrio son efectos simulados para evitar una segunda pasada de renderizado.
+
 ## Jugar
 
 En la versión 2.1, el menú inicial permite elegir vehículo, idioma
@@ -370,7 +378,7 @@ Las referencias de cada escena se pueden consultar en estas fichas.
 **Interiores** permite recorrer tres recreaciones interpretativas en 3D del
 Augusteum, la Casa de la Fortuna y el Museo-Refugio de la Guerra Civil.
 Puedes entrar desde la baliza. Usa las flechas, WASD o los botones táctiles.
-**Mis lugares** guarda la colección en el navegador.
+**Pasaporte** guarda la colección en el navegador.
 
 **Antes y ahora** compara el [antiguo Ayuntamiento hacia 1893](https://commons.wikimedia.org/wiki/File:Cartagena_Old_City_Hall.jpg)
 con el Consistorial y la [entrada al puerto del fondo Trutat](https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_du_port,_Carthag%C3%A8ne,_Espagne_(11336449183).jpg)

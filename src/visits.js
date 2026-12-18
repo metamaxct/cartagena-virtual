@@ -1,4 +1,5 @@
 import { specials } from './beacon-stories.js';
+import { createPassport,showPassport } from './passport.js';
 import { beaconId, storiesAt } from './beacons.js';
 import { chronicles } from './chronicles-data.js';
 import { createDocumentary } from './documentary.js';
@@ -54,7 +55,18 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   let storage;
   try { storage = localStorage; } catch { /* navegación privada */ }
   const album = createAlbum(places.keys(), storage);
-  const journeyAlbum = {add: id=>album.add(beaconId(id))};
+  const stories={...timeStops,...Object.fromEntries(illustrated.flatMap(f=>f.stops.map(s=>[s.id,s.name])))};
+  const groups=[...films.map((ids,i)=>[trails[i][0],ids]),
+    ...chronicles.map(f=>[f.title,f.stops.map(s=>s.id)]),['Otros monumentos',specials.map(f=>f.stops[0].id)]];
+  const book=createPassport(storage,stories);
+  addEventListener('cartagena-photo',e=>book.photo(e.detail));
+  let standalone, pendingQuiz;
+  const journeyAlbum = {
+    add:id=>album.add(beaconId(id)),
+    finish(id){book.finish(id);pendingQuiz=id;}
+  };
+  const districtButton=button(el('visit-enter').parentNode,'Carthago Nova',()=>openRoom('teatro',false,null,true));
+  districtButton.hidden=true;
   let route, index, interior, pointer, request = 0;
   const held = new Set();
   function node(parent, tag, text) {
@@ -86,6 +98,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     if (!el('guide').checked) el('guide').click();
     route = ids;
     index = i;
+    if(ids.length>1)book.remember(ids,i);
     const point = target();
     nav.cancel();
     if (!car.air && !car.spec.water) nav.go({...point, visit:true}, car);
@@ -111,11 +124,24 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       link.rel = 'noopener noreferrer';
     }
   }
+  async function quiz(id){
+    const token=++request;
+    try {
+      const {question}=await import('./passport-quiz.js');
+      if(token!==request||room.open)return;
+      show('quiz');
+      question({page,node,button,book,stories,id,lang:el('language').value,back:()=>show('album')});
+    }catch{show('album');message.textContent='No se pudo cargar la pregunta.';}
+  }
   function show(tab) {
+    request++;
     page.replaceChildren();
     message.textContent = '';
     for (const b of dialog.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
     if (tab === 'archive') archive();
+    if(tab==='rooms'||tab==='routes'){
+      button(page,'Pasear por Carthago Nova · siglo I',()=>openRoom('teatro',false,null,true)).id=tab==='rooms'?'roman-walk':'roman-route';
+    }
     if (tab === 'routes') {
       const bar=node(page,'div');
       bar.id='time-destinations';
@@ -143,7 +169,11 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       const all=films.flat();
       button(page,filmLabel+' · Cartagena Virtual · 22 '+({es:'visitas',en:'stops',fr:'visites'}[el('language').value]),()=>openRoom(all[0],true,all)).id='film-all';
       node(page,'p','Conduce o camina hasta la baliza y detente para escuchar. Puedes pasar de parada cuando quieras. Al iniciar una ruta libre se detiene el piloto del tuk-tuk.');
-      if (route) button(page,'Terminar ruta · '+target().name,()=>{stop();show(tab);});
+      if (route) button(page,'Terminar ruta · '+target().name,()=>{book.remember(null);stop();show(tab);});
+      else if(book.resume){
+        const {ids,i}=book.resume;
+        button(page,'Continuar ruta · '+stories[ids[i]],()=>follow(ids,i));
+      }
       for (const [i,[name,text,ids]] of trails.entries()) {
         const card = node(page,'article');
         node(card,'h3',name);
@@ -179,15 +209,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       }
     }
     if (tab === 'album') {
-      node(page,'h3',album.size+' de '+places.size+' lugares descubiertos');
-      node(page,'p','Detente dentro de una baliza o visita una sala para añadirla a tu colección. Selecciona un lugar para ir hasta él.');
-      const list = node(page,'div');
-      list.className = 'album';
-      for (const [id,p] of places) {
-        const found = album.has(id);
-        const b = button(list,(found?'✓ ':'○ ')+p.name,()=>follow([id],0));
-        b.classList.toggle('found',found);
-      }
+      showPassport({page,node,button,book,places,album,stories,groups,follow,open:openRoom,quiz});
     }
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -200,7 +222,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   next.onclick = () => {
     if (!route) return;
     if (index+1 < route.length) follow(route,index+1);
-    else stop();
+    else { if(route.length>1)book.remember(null);stop(); }
   };
   enter.onclick = () => { if (guide.active) openRoom(guide.active.id); };
   let lastChoice;
@@ -225,6 +247,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     const state=[active,lang,route?.[index],auto.active].join('|');
     if(state===lastChoice)return;
     lastChoice=state;
+    districtButton.hidden=!films[0].includes(active);
     picker.replaceChildren();
     if(active) {
       if(Object.hasOwn(timeStops,active))node(picker,'option',timeStops[active]).value=active;
@@ -247,23 +270,26 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   travel.onclick = () => {
     if (picker.value && guide.active?.id===beaconId(picker.value)) openRoom(picker.value,true);
   };
-  async function openRoom(id,historical=false,ids=null) {
+  async function openRoom(id,historical=false,ids=null,district=false) {
     const token = ++request;
     try {
       const film=historical && byStory.get(id);
-      const module = film ? await import('./chronicles.js') : historical ? await import('./time-tour.js') : await import('./interiors.js');
-      if (token !== request || (!dialog.open && guide.active?.id !== beaconId(id))) return;
-      el('room-name').textContent = places.get(beaconId(id)).name;
+      const module = district ? await import('./roman-district.js') : film ? await import('./chronicles.js') : historical ? await import('./time-tour.js') : await import('./interiors.js');
+      if (token !== request || (!dialog.open && (district?!films[0].includes(guide.active?.id):guide.active?.id!==beaconId(id)))) return;
+      el('room-name').textContent = district?'Carthago Nova · siglo I':places.get(beaconId(id)).name;
       el('room-exit').textContent = 'Salir';
       const lang=el('language').value, voice=el('voice').value;
-      if(film) {
+      standalone=historical&&!film&&!ids?id:null;
+      pendingQuiz=null;
+      if(district)interior=module.createRomanDistrict(lang,sound.muted);
+      else if(film) {
         const story=film.stops.find(s=>s.id===id);
         // Desde una baliza se reproduce solo su capítulo, sin saltar al siguiente lugar.
         const selection=ids ? film : {...film,stops:[story]};
         interior=module.createChronicle(selection,0,lang,sound.muted,fly,journeyAlbum);
       }
       else if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
-        createTimeTour:module.createTimeTour,fly,album,room});
+        createTimeTour:module.createTimeTour,fly,album:journeyAlbum,room});
       else interior=historical ? module.createTimeTour(lang,voice,sound.muted,id,timeStops[id]) : module.createInterior(id);
     } catch {
       if (!dialog.open) show('rooms');
@@ -272,13 +298,14 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     }
     closeMenus();
     sound.context?.suspend();
-    if(!ids) journeyAlbum.add(id);
+    if(!ids && !district) journeyAlbum.add(id);
     room.showModal();
   }
   el('room-exit').onclick = () => room.close();
   room.onclose = () => {
     held.clear(); pointer = null;
     interior?.dispose(); interior = null;
+    if(pendingQuiz&&!book.solved.has(pendingQuiz))quiz(pendingQuiz);
     if (!document.hidden) sound.unlock();
   };
   room.onkeydown = e => {
@@ -307,6 +334,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     if (!room.open || !interior) return;
     const pressed = (arrow,key) => Number(held.has('Arrow'+arrow) || held.has('Key'+key));
     interior.move(pressed('Up','W')-pressed('Down','S'),pressed('Left','A')-pressed('Right','D'),dt);
+    if(standalone&&interior.finished){journeyAlbum.finish(standalone);standalone=null;}
     if(interior.illustrated)return;
     const cam = interior.camera;
     if (cam.aspect !== innerWidth/innerHeight) {
