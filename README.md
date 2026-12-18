@@ -493,3 +493,15 @@ python scripts/flight-benchmark.py --suite --max --frames 120 --images raw/despu
 La prueba recorre Calle Mayor, Plaza de España, el puerto y Cala Cortina. También prueba vuelo a 300 km/h, noche, lluvia y una ruta automática. Compara el primer fotograma medido de cada escenario y perfil. Si cambia, guarda los resultados de ese perfil y avisa para revisar la imagen. Conviene mantener el mismo equipo, versión de Chrome y carga de trabajo.
 
 El JSON incluye tiempo hasta el arranque en milisegundos, tiempos por fotograma, FPS sin límite de refresco, FPS del 1 % más lento, llamadas de dibujo, triángulos, geometrías, texturas y una estimación del heap de JavaScript cuando el navegador la ofrece. Los contadores de recursos no miden bytes de memoria gráfica. El perfil móvil emula pantalla y controles táctiles y usa la GPU del ordenador. La opción `--live` mide además una partida con el refresco del navegador. La ejecución se realiza sin sonido.
+
+### Mediciones de referencia
+
+Comparación local entre `502bd17` y `c1c5b3e` con los comandos anteriores, en Chrome con una GeForce RTX 5070. Una pasada por versión, con ocho escenarios y 960 fotogramas medidos por perfil.
+
+| Perfil | FPS antes | FPS después | 1 % más lento antes | 1 % más lento después |
+| --- | ---: | ---: | ---: | ---: |
+| Media | 246,0 | 256,9 | 32,1 | 46,9 |
+| Máxima | 107,7 | 114,1 | 20,8 | 21,0 |
+| Baja con pantalla móvil emulada | 311,7 | 336,5 | 22,6 | 31,5 |
+
+Estas medias incluyen variaciones entre escenarios. Por ejemplo, en calidad máxima la plaza de España pasó de 106 a 132 FPS y Cala Cortina de 307 a 275. Al revisar las 24 capturas, 21 coincidieron exactamente. Las tres restantes sumaron cinco píxeles RGB distintos.
