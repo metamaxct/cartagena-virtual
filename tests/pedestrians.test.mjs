@@ -24,6 +24,21 @@ const insideCar = (car, w) => {
   return Math.abs(dx * s + dz * c) < car.spec.half[1] && Math.abs(dx * c - dz * s) < car.spec.half[0] && Math.abs(w.y - car.level) < 2.5;
 };
 
+test('la pose compartida conserva el color de cada pieza y omite plazas vacías', () => {
+  const people = createPedestrians(world, { random: seeded(3) });
+  const player = { ...createCar({ ...data.start, heading: 0 }), level: 1000 };
+  const [torso, head, legs] = people.group.children;
+  assert.equal(head.instanceMatrix, torso.instanceMatrix);
+  assert.notEqual(head.instanceColor, torso.instanceColor);
+  people.setDensity(0.5);
+  people.update(1 / 60, player);
+  const last = people.walkers.findLast(w => w.active).id + 1;
+  assert.ok(last < people.walkers.length);
+  assert.equal(torso.count, last);
+  assert.equal(head.count, last);
+  assert.equal(legs.count, last * 2);
+});
+
 test('un minuto andando: nunca en edificios ni en el mar', () => {
   for (const [seed, centre] of [[3, data.start], [17, { x: -200, z: -700 }]]) {
     const people = createPedestrians(world, { random: seeded(seed) });
@@ -115,7 +130,7 @@ test('pocos triángulos, paso rápido y, con el tráfico, dentro del presupuesto
   const traffic = createTraffic(world, { random: seeded(4) });
   let triangles = 0;
   for (const group of [people.group, traffic.group]) {
-    group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.count; });
+    group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.instanceMatrix.count; });
   }
   assert.ok(triangles < 40000, `${triangles} triángulos`);
   const car = createCar(data.start);

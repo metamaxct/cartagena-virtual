@@ -30,6 +30,22 @@ function straight(traffic, minimum = 90) {
     && Math.hypot(e.pts.at(-1)[0] - e.pts[0][0], e.pts.at(-1)[1] - e.pts[0][1]) > e.len * 0.999 && traffic.usable(e));
 }
 
+test('sólo se actualiza el lote del vehículo que se mueve y se reutiliza al reaparecer', () => {
+  const traffic = createTraffic(world, { spawn: false, random: seeded(9) });
+  const bodies = traffic.group.children.filter(m => m.name.startsWith('tráfico: '));
+  assert.ok(bodies.length > 1 && bodies.every(m => !m.count));
+  const edge = straight(traffic);
+  const player = parked(edge.pts[0][0], edge.pts[0][1], 0, 1000);
+  for (let i = 0; i < 2; i++) {
+    const car = traffic.place(edge, 1, 25);
+    traffic.update(1 / 60, player);
+    assert.equal(bodies[0].count, 1);
+    assert.ok(bodies.slice(1).every(m => !m.count && !m.instanceMatrix.version && !m.instanceColor.version));
+    traffic.remove(car);
+    assert.equal(bodies[0].count, 0);
+  }
+});
+
 test('el grafo une las calles en los cruces, entra en los túneles y deja fuera las sendas', () => {
   const { graph } = createTraffic(world, { spawn: false });
   assert.ok(graph.edges.length > 1000);
@@ -223,7 +239,7 @@ test('frena ante un peatón que está en su carril', () => {
 test('las mallas son pocas y el paso es rápido', () => {
   const traffic = createTraffic(world, { random: seeded(4) });
   let triangles = 0;
-  traffic.group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.count; });
+  traffic.group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.instanceMatrix.count; });
   // Coches con silueta (capó, parabrisas, ruedas redondas): más caras cada uno, pero hay menos coches.
   assert.ok(triangles < 17000, `${triangles} triángulos`);
   const player = parked(data.start.x, data.start.z, data.start.heading);

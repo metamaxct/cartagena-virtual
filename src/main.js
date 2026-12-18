@@ -435,17 +435,20 @@ async function start() {
   const markings = buildMarkings(world, marks);
   scene.add(markings, portModels, buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])]);
-  scene.add(buildMobiliario(world, mobiliario));
+  const roadside = buildMobiliario(world, mobiliario);
+  scene.add(roadside);
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
   scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildTeatroExcavaciones(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
   // El LOD de la pintura cambia la visibilidad, no la transformación.
-  for (const root of [markings, streetObjects]) root.traverse(object => {
+  for (const root of [markings, streetObjects, roadside]) root.traverse(object => {
     object.updateMatrix();
     object.matrixAutoUpdate = false;
   });
   const staticMeshes=clipStaticMeshes(scene);
+  // Las fachadas se construyen también después del arranque.
+  districts.group.addEventListener('childadded', ({child}) => clipStaticMeshes(child));
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
   for(const root of [scene,city,furniture]){
@@ -536,6 +539,23 @@ async function start() {
   const parking = () => ({ x: car.x, z: car.z, heading: car.heading, tunnel: car.tunnel, level: car.level });
   let ashore = parking();
   const vehicleShortcuts = createVehicleShortcuts((id) => { if (!nav.open) choose(id); });
+  function prepareVehicle(id) {
+    if (!vehicleModels.has(id)) vehicleModels.set(id, vehicleModel(id));
+    return vehicleModels.get(id);
+  }
+  // Anticipar sólo el vehículo señalado. No reservar todos los modelos en móvil.
+  for (const button of document.querySelectorAll('[data-vehicle]')) {
+    const prepare = () => {
+      const id = button.dataset.vehicle;
+      if (id === vehicle || !Object.hasOwn(VEHICLES,id) || vehicleModels.has(id)) return;
+      const next = prepareVehicle(id);
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+        renderer.compileAsync(next, camera, scene).catch(() => {});
+      }
+    };
+    button.addEventListener('pointerenter',prepare);
+    button.addEventListener('focus',prepare);
+  }
   function choose(id) {
     vehicleShortcuts.cancel();
     explorer?.leaveModes();
@@ -554,8 +574,7 @@ async function start() {
     vehicle = id;
     if (model) scene.remove(model);
     const modelId = turbo ? 'dron' : id;
-    if (!vehicleModels.has(modelId)) vehicleModels.set(modelId, vehicleModel(modelId));
-    model = vehicleModels.get(modelId);
+    model = prepareVehicle(modelId);
     scene.add(model);
     car.spec = turbo ? TURBO_DRONE : VEHICLES[id];
     if (car.spec.water) {

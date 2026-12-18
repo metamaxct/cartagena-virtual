@@ -11,10 +11,13 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     fr:['Pause','Continuer','Revoir','Écouter','Couper le son','Voir les images','Précédent','Suivant','Quitter','Fin']
   }[lang];
   const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-  const music=new Audio(new URL('../assets/time-tour/music/'+film.music+'.mp3',import.meta.url));
+  const music=new Audio();
+  music.preload=muted?'none':'auto';
+  music.src=new URL('../assets/time-tour/music/'+film.music+'.mp3',import.meta.url).href;
   music.loop=true;
   const image=document.createElement('img');
   const plate=document.createElement('img'), plates=el('roman-plates');
+  image.decoding=plate.decoding='async';
   const drawing=el('tour-drawing'), present=el('roman-present'), compare=el('time-compare');
   const labels={
     es:['Recreación ilustrada','Solo lámina','Solo foto','Comparar','Foto o archivo'],
@@ -31,7 +34,8 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   plates.replaceChildren(plate);
   photos.replaceChildren(image);
   let i,stop,lines,voice,duration,elapsed,paused=false,silent=muted,failed=false,closed=false;
-  let previous, active=-1, captionParts;
+  let previous, active=-1, captionParts, inFlight;
+  const counter=el('time-clock'), caption=el('time-caption');
   room.classList.add('chronicle');
   el('room-exit').textContent=words[8];
   el('film-pause').hidden=true;
@@ -61,9 +65,12 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   }
   function paint(dt){
     const flight=elapsed<4;
-    room.classList.toggle('in-flight',flight);
-    art.hidden=compare.hidden=flight;
-    skip.hidden=!flight;
+    if(inFlight!==flight){
+      inFlight=flight;
+      room.classList.toggle('in-flight',flight);
+      art.hidden=compare.hidden=flight;
+      skip.hidden=!flight;
+    }
     if(flight)fly(previous,stop,elapsed/4,dt);
     const j=Math.min(2,lines.findLastIndex(([t])=>t<=elapsed));
     if(active!==j){
@@ -83,10 +90,12 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     }
     const fraction=(elapsed-lines[j][0])/(lines[j+1][0]-lines[j][0]);
     const text=captionParts[Math.min(captionParts.length-1,Math.floor(captionParts.length*fraction))];
-    if(el('time-caption').textContent!==text)el('time-caption').textContent=text;
-    seek.value=elapsed;
-    el('time-clock').textContent=clock(elapsed);
-    music.volume=.19*Math.min(1,Math.max(0,i===film.stops.length-1 ? duration-elapsed : 1));
+    if(caption.textContent!==text)caption.textContent=text;
+    if(active===0&&elapsed===0||Math.abs(Number(seek.value)-elapsed)>=.1)seek.value=elapsed;
+    const time=clock(elapsed);
+    if(counter.textContent!==time)counter.textContent=time;
+    const volume=.19*Math.min(1,Math.max(0,i===film.stops.length-1 ? duration-elapsed : 1));
+    if(music.volume!==volume)music.volume=volume;
   }
   function go(index){
     if(index>=film.stops.length){room.close();return;}
@@ -99,7 +108,9 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     lines=stop.cues[lang];
     duration=lines.at(-1)[0];
     elapsed=0;active=-1;paused=false;failed=false;
-    voice=new Audio(new URL('../assets/cronicas/'+stop.id+'-'+lang+'.mp3',import.meta.url));
+    voice=new Audio();
+    voice.preload=silent?'none':'auto';
+    voice.src=new URL('../assets/cronicas/'+stop.id+'-'+lang+'.mp3',import.meta.url).href;
     seek.max=duration;seek.ariaLabel=stop.name;
     el('room-name').textContent=film.title+' · '+stop.name;
     el('time-duration').textContent=clock(duration);
@@ -111,7 +122,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     paint(0);sync();
   }
   function jump(t){
-    elapsed=t;voice.currentTime=t;paint(0);
+    elapsed=t;if(!silent)voice.currentTime=t;paint(0);
   }
   skip.onclick=()=>jump(4);
   seek.oninput=()=>jump(Number(seek.value));
@@ -139,6 +150,8 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       listen.disabled=false;
       el('time-compare').hidden=el('tour-drawing').hidden=false;
       compare.onclick=null;
+      plate.removeAttribute('src');
+      image.removeAttribute('src');
       plates.replaceChildren();
       photos.replaceChildren();
       seek.value=0;el('time-clock').textContent='';

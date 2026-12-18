@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { dryDockGLSL } from './dique-seco.js';
+import { dryDockGLSL, DRY_DOCK } from './dique-seco.js';
 
 // Oleaje trocoidal (Gerstner) con reflejo de Fresnel, adaptado en versión ligera de las ideas de
 // ocean-waves-cpp (MIT, github.com/nanameru-dev/ocean-waves-cpp): velocidad de cada ola por la
@@ -43,13 +43,18 @@ ${list.map(([, , , , ph], i) => `  if (i == ${i}) return ${ph.toFixed(3)};`).joi
 const HARBOUR = `
 // Dentro de la dársena hay cantiles, sin una lengua de arena ni rompiente continua.
 float harbourMask(vec2 p) {
+  // Fuera de estos rectángulos todas las rampas de abrigo valen cero.
+  if (p.y > 1850.0 || p.x > 1200.0) {
+    if (p.y < 2700.0 || p.y > 3800.0 || p.x < 1600.0 || p.x > 3000.0) return 0.0;
+    return smoothstep(1600.0, 1700.0, p.x) * (1.0 - smoothstep(2900.0, 3000.0, p.x))
+      * smoothstep(2700.0, 2800.0, p.y) * (1.0 - smoothstep(3700.0, 3800.0, p.y));
+  }
+  if (p.x < -2200.0 || p.y < -160.0) return 0.0;
   float harbour = smoothstep(-420.0, -320.0, p.x) * (1.0 - smoothstep(1040.0, 1200.0, p.x))
     * smoothstep(150.0, 190.0, p.y) * (1.0 - smoothstep(1190.0, 1260.0, p.y));
   float fishingBasin = smoothstep(700.0, 788.0, p.x) * (1.0 - smoothstep(1056.0, 1140.0, p.x))
     * smoothstep(96.0, 119.0, p.y) * (1.0 - smoothstep(434.0, 499.0, p.y));
-  // Dársena de Escombreras, al abrigo de la explanada del puerto.
-  float escombreras = smoothstep(1600.0, 1700.0, p.x) * (1.0 - smoothstep(2900.0, 3000.0, p.x))
-    * smoothstep(2700.0, 2800.0, p.y) * (1.0 - smoothstep(3700.0, 3800.0, p.y));
+  if (p.x >= 95.0) return max(harbour, fishingBasin);
   // Algameca Grande, tras el espigón de la estación naval, y el caño de la Algameca Chica.
   float algameca = smoothstep(-2200.0, -2150.0, p.x) * (1.0 - smoothstep(-1760.0, -1690.0, p.x))
     * smoothstep(1540.0, 1580.0, p.y) * (1.0 - smoothstep(1800.0, 1850.0, p.y));
@@ -60,7 +65,7 @@ float harbourMask(vec2 p) {
     * smoothstep(-160.0, -120.0, p.y) * (1.0 - smoothstep(1180.0, 1230.0, p.y));
   float navidad = smoothstep(-500.0, -460.0, p.x) * (1.0 - smoothstep(95.0, 135.0, p.x))
     * smoothstep(1150.0, 1190.0, p.y) * (1.0 - smoothstep(1700.0, 1740.0, p.y));
-  return max(max(max(harbour, fishingBasin), max(escombreras, arsenal)), max(max(algameca, algamecaChica), navidad));
+  return max(max(harbour, arsenal), max(max(algameca, algamecaChica), navidad));
 }
 // Junto a tierra el oleaje se amortigua para no pasar por encima de playas y escolleras.
 float shoreCalm(float shore) { return mix(0.3, 1.0, smoothstep(0.03, 0.35, shore)); }
@@ -167,8 +172,8 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   vec3 slope = vec3(0.0);
   for (int i = 0; i < SW_N; i++) addWave(SW_W[i], SW_phase(i), SW_W[i].w * state, p, slope);
   for (int i = 0; i < CH_N; i++) {
-    if (i >= chopCount || detail <= 0.0) break;
     float fade = i < 2 ? detail : fine;
+    if (i >= chopCount || fade <= 0.0) break;
     // El viento riza también el agua del puerto, aunque no llegue el mar de fondo.
     addWave(CH_W[i], CH_phase(i), CH_W[i].w * mix(1.0, 0.8, harbour) * wind * fade, p, slope);
   }
@@ -217,16 +222,19 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
     trail *= smoothstep(.09,.85,flecks)*detail*wind;
   }
   float crestFoam = (trail + smoothstep(.063, .113, compression)) * (1.0 - harbour) * (0.4 + 0.6 * detail);
-  float drift = sin(p.x * 0.081 - p.y * 0.043 + elapsed * 0.73);
   float beachFoam = 1.0 - smoothstep(0.08, 0.32, shore);
   if (beachFoam > 0.0) {
+    float drift = sin(p.x * 0.081 - p.y * 0.043 + elapsed * 0.73);
     float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + compression * 3.0);
     beachFoam *= smoothstep(0.40, 0.94, wash) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
     // La ola rebota en el cantil sin cubrir de espuma toda la dársena.
     beachFoam += harbour * (1.0 - smoothstep(.015,.095,shore)) *
       smoothstep(.15,.9, wash) * (.25 + .22 * wind) * detail;
   }
-  float speckle = 0.6 + 0.4 * sin(p.x * 1.7 + sin(p.y * 1.3 + elapsed) * 2.0) * sin(p.y * 1.9 - elapsed * 0.6);
+  float speckle = 0.0;
+  if (crestFoam > 0.0) {
+    speckle = 0.6 + 0.4 * sin(p.x * 1.7 + sin(p.y * 1.3 + elapsed) * 2.0) * sin(p.y * 1.9 - elapsed * 0.6);
+  }
   vec3 foam = mix(vec3(0.13, 0.25, 0.37), vec3(0.78, 0.88, 0.90), day);
   water = mix(water, foam, min(0.8, crestFoam * speckle * 0.7 + beachFoam * 0.48));
 
@@ -236,7 +244,8 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
 
 void main() {
   // El dique seco de Navantia está vacío: ahí no hay agua aunque el fondo quede bajo el mar.
-  if (dryDock(vRest)) discard;
+  if (vRest.y >= ${Math.floor(Math.min(...DRY_DOCK.map(p=>p[1])))}.0 &&
+      vRest.y <= ${Math.ceil(Math.max(...DRY_DOCK.map(p=>p[1])))}.0 && dryDock(vRest)) discard;
   vec3 ray = cameraPosition - vWater;
   float cove = 1.0-smoothstep(35.0,68.0,length(vRest-vec2(845.0,2080.0)));
   float clearWater = 0.0;
@@ -247,14 +256,19 @@ void main() {
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function harbourMask(x, z) {
+  if (z > 1850 || x > 1200) {
+    if (z < 2700 || z > 3800 || x < 1600 || x > 3000) return 0;
+    return smooth(1600, 1700, x) * (1 - smooth(2900, 3000, x)) * smooth(2700, 2800, z) * (1 - smooth(3700, 3800, z));
+  }
+  if (x < -2200 || z < -160) return 0;
   const harbour = smooth(-420, -320, x) * (1 - smooth(1040, 1200, x)) * smooth(150, 190, z) * (1 - smooth(1190, 1260, z));
   const fishing = smooth(700, 788, x) * (1 - smooth(1056, 1140, x)) * smooth(96, 119, z) * (1 - smooth(434, 499, z));
-  const escombreras = smooth(1600, 1700, x) * (1 - smooth(2900, 3000, x)) * smooth(2700, 2800, z) * (1 - smooth(3700, 3800, z));
+  if (x >= 95) return Math.max(harbour, fishing);
   const algameca = smooth(-2200, -2150, x) * (1 - smooth(-1760, -1690, x)) * smooth(1540, 1580, z) * (1 - smooth(1800, 1850, z));
   const algamecaChica = smooth(-1490, -1460, x) * (1 - smooth(-1250, -1210, x)) * smooth(1100, 1130, z) * (1 - smooth(1500, 1540, z));
   const arsenal = smooth(-1340, -1300, x) * (1 - smooth(-330, -300, x)) * smooth(-160, -120, z) * (1 - smooth(1180, 1230, z));
   const navidad = smooth(-500, -460, x) * (1 - smooth(95, 135, x)) * smooth(1150, 1190, z) * (1 - smooth(1700, 1740, z));
-  return Math.max(harbour, fishing, escombreras, algameca, algamecaChica, arsenal, navidad);
+  return Math.max(harbour, algameca, algamecaChica, arsenal, navidad);
 }
 const SWELL_W = SWELL.map(([dx, dz, L, A, ph]) => {
   const n = Math.hypot(dx, dz);
@@ -416,6 +430,7 @@ function reflectionCoast(city,port,boats,sky) {
     copy.matrixWorldAutoUpdate = copy.matrixAutoUpdate = false;
     copy.matrixWorld = source.matrixWorld;
     copy.frustumCulled = source.frustumCulled;
+    copy.cityBounds = source.cityBounds;
     view.add(copy);
     return copy;
   }
@@ -449,6 +464,16 @@ function reflectionCoast(city,port,boats,sky) {
   };
 }
 
+// Rayo más bajo de las cuatro esquinas, con profundidad de cámara unitaria.
+// Sin normalizar sobreestima el descenso, también en cámaras inclinadas.
+// El oleaje máximo de 0,57 m con viento de lluvia (1,32) no alcanza 1 m.
+function reachesWater(camera, range) {
+  const m = camera.matrixWorld.elements, p = camera.projectionMatrix.elements;
+  const dx = m[1] / p[0], dy = m[5] / p[5];
+  const descent = m[9] - dx*p[8] - dy*p[9] + Math.abs(dx) + Math.abs(dy);
+  return camera.position.y <= 1 + range * Math.min(1, Math.max(0, descent));
+}
+
 // Plano de reflexión en y=0. Recorte oblicuo para no reflejar el fondo marino.
 function makeReflection(mesh, uniforms) {
   const eye = new THREE.PerspectiveCamera(), direction = new THREE.Vector3();
@@ -468,6 +493,7 @@ function makeReflection(mesh, uniforms) {
     const altitude = THREE.MathUtils.smoothstep(pos.y, 30, 240);
     const visibility = uniforms.visibility.value.y;
     uniforms.mirrorRange.value = Math.min(visibility, 650 + 1000*altitude);
+    if (!reachesWater(camera, uniforms.mirrorRange.value)) return;
     // El mapa se reproyecta en cada fotograma. A gran altura se puede reutilizar
     // durante más tiempo. Un giro o un salto de cámara lo invalida de inmediato.
     if (target && quality === lastQuality && time-last < periods[quality]*(1+2*altitude) &&
@@ -480,7 +506,8 @@ function makeReflection(mesh, uniforms) {
     const width = sizes[quality], height = width * 9 / 16;
     target ??= new THREE.WebGLRenderTarget(width,height);
     if (target.width !== width) target.setSize(width,height);
-    eye.copy(camera);
+    // Copiar sólo los parámetros ópticos, nunca los hijos de la cámara.
+    eye.copy(camera, false);
     eye.zoom *= .78;
     eye.updateProjectionMatrix();
     eye.position.y *= -1;

@@ -13426,6 +13426,8 @@ class Plane {
 const _sphere$5 = /*@__PURE__*/ new Sphere();
 const _vector$7 = /*@__PURE__*/ new Vector3();
 
+const cityIdentity = new Matrix4();
+
 class Frustum {
 
 	constructor( p0 = new Plane(), p1 = new Plane(), p2 = new Plane(), p3 = new Plane(), p4 = new Plane(), p5 = new Plane() ) {
@@ -13497,6 +13499,14 @@ class Frustum {
 	}
 
 	intersectsObject( object ) {
+
+		// Cartagena: límites conservadores de terreno y vegetación inmóviles.
+		// También sirven para la cámara de sombras y el reflejo.
+		if ( object.cityBounds && object.matrixWorld.equals( cityIdentity ) ) {
+
+			return this.intersectsBox( object.cityBounds );
+
+		}
 
 		if ( object.boundingSphere !== undefined ) {
 
@@ -30475,6 +30485,15 @@ class WebGLRenderer {
 		function renderObject( object, scene, camera, geometry, material, group ) {
 
 			object.onBeforeRender( _this, scene, camera, geometry, material, group );
+
+			// Cartagena: el recorte de sectores ha descartado toda la malla.
+			// Restaurar el intervalo sin preparar un programa WebGL vacío.
+			if ( object.cityState?.active && geometry.drawRange.count === 0 ) {
+
+				object.onAfterRender( _this, scene, camera, geometry, material, group );
+				return;
+
+			}
 
 			object.modelViewMatrix.multiplyMatrices( camera.matrixWorldInverse, object.matrixWorld );
 			object.normalMatrix.getNormalMatrix( object.modelViewMatrix );

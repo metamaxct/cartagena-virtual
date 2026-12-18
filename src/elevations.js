@@ -316,7 +316,7 @@ function drawFront(m, group, parts, top, W, H, style) {
   }
 }
 
-export function buildElevations(world, plan, { name = 'Fachadas modeladas a partir de fotografías', tileSize } = {}) {
+export function buildElevations(world, plan, { name = 'Fachadas modeladas a partir de fotografías', tileSize, facadeMaterial } = {}) {
   const group = new THREE.Group();
   group.name = name;
   const tiles = byTile(mesher, tileSize);
@@ -335,7 +335,7 @@ export function buildElevations(world, plan, { name = 'Fachadas modeladas a part
     drawFront(tiles.at(x, z), group, parts, top, W, H, style);
     seen.set(facade.key ?? facade.building, { W, H, N: front.out, C: [x, z], y0: span.low, y1: top, street });
   }
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const material = facadeMaterial ?? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   for (const tile of tiles.values()) {
     const mesh = new THREE.Mesh(tile.geometry().deleteAttribute('uv'), material);
     group.add(mesh);

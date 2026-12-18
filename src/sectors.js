@@ -95,6 +95,11 @@ export function citySectors(scene,city){
       if(chunk.buildings){stats.buildings+=chunk.shown;stats.occluded+=chunk.occluded;}
     }
     if(chunk.shown===mask.length)return;
+    if(!chunk.shown){
+      g.setDrawRange(0,0);
+      state.active=true;
+      return;
+    }
     if(state.stamp!==stamp || !fixed){
       state.stamp=fixed?stamp:0;
       state.span=collectRanges(ranges,mask,chunk.buildings?0:768);
@@ -157,7 +162,7 @@ export function citySectors(scene,city){
     if(typeof Worker==='undefined')return;
     for(const mesh of meshes){
       const g=mesh.geometry;
-      if(!mesh.citySector && !g.groups.length && (g.index?.count??g.attributes.position.count)>=12288 &&
+      if(!mesh.citySector && !g.groups.length && (g.index?.count??g.attributes.position.count)>=6144 &&
         g.attributes.position.itemSize===3 && !g.attributes.position.isInterleavedBufferAttribute &&
         !g.attributes.position.normalized && !mesh.material.transparent)queue.push(mesh);
     }

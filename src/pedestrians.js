@@ -127,6 +127,9 @@ export function createPedestrians(world, options = {}) {
     [box(0.24, 0.08, 0.24, 0, 1.73, -0.01), '#5a4833'],
   ]), max);
   const legs = instances(mergeParts([[box(0.13, HIP, 0.15, 0, -HIP / 2, 0), '#ffffff']]), max * 2);
+  // Cabeza y tronco usan siempre la misma pose, aunque tengan colores distintos.
+  head.instanceMatrix = torso.instanceMatrix;
+  torso.count = head.count = legs.count = 0;
   group.add(torso, head, legs);
 
   const offsetOf = (w, edge) => (Object.hasOwn(FOOT, edge.road.k)
@@ -164,7 +167,6 @@ export function createPedestrians(world, options = {}) {
 
   function hide(w) {
     torso.setMatrixAt(w.id, HIDDEN);
-    head.setMatrixAt(w.id, HIDDEN);
     legs.setMatrixAt(w.id * 2, HIDDEN);
     legs.setMatrixAt(w.id * 2 + 1, HIDDEN);
     matrixDirty = true;
@@ -397,7 +399,6 @@ export function createPedestrians(world, options = {}) {
     dummy.scale.set(w.widthScale, w.heightScale, w.widthScale);
     dummy.updateMatrix();
     torso.setMatrixAt(w.id, dummy.matrix);
-    head.setMatrixAt(w.id, dummy.matrix);
     for (let i = 0; i < 2; i++) {
       leg.makeRotationX(i ? -a : a).setPosition(i ? 0.1 : -0.1, HIP, 0).premultiply(dummy.matrix);
       legs.setMatrixAt(w.id * 2 + i, leg);
@@ -449,6 +450,7 @@ export function createPedestrians(world, options = {}) {
       }
     }
     first = false;
+    let last = 0;
     for (const w of walkers) {
       if (!w.active) continue;
       const away = Math.hypot(w.x - car.x, w.z - car.z);
@@ -458,6 +460,7 @@ export function createPedestrians(world, options = {}) {
       }
       const moved = walk(w, dt);
       if (!w.active) continue;
+      last = w.id + 1;
       if (moved > 1e-4) {
         w.level = w.y = world.groundAt(w.x, w.z, null, w.level);
         if (!Object.hasOwn(FOOT, w.edge.road.k)) w.lift = world.onRoad(w.x, w.z) ? 0.22 : 0.05;
@@ -470,9 +473,10 @@ export function createPedestrians(world, options = {}) {
         w.lastHeading = w.heading;
       }
     }
+    torso.count = head.count = last;
+    legs.count = last * 2;
     if (matrixDirty) {
       torso.instanceMatrix.needsUpdate = true;
-      head.instanceMatrix.needsUpdate = true;
       legs.instanceMatrix.needsUpdate = true;
       matrixDirty = false;
     }

@@ -15,13 +15,33 @@ function bounded(p) {
 const inside = ({ p, x0, x1, z0, z1 }, x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && pointInRing(x, z, p);
 const decks = DECKS.map((part) => ({ ...bounded(part.p), ...part }));
 const basins = BASINS.map(bounded);
-const quayAt = (x, z) => decks.find((p) => inside(p, x, z));
-export const basinAt = (x, z) => basins.some((p) => inside(p, x, z)) && !quayAt(x, z);
+// El muestreo de cada perfil de calle también consulta la costa. Mantener el
+// orden original en las celdas que comparten varios muelles.
+function coastalIndex(parts) {
+  const cells = new Map();
+  const cell = v => Math.floor(v / 200);
+  for (const part of parts) {
+    for (let x = cell(part.x0); x <= cell(part.x1); x++) {
+      for (let z = cell(part.z0); z <= cell(part.z1); z++) {
+        const key = x * 65536 + z;
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(part);
+      }
+    }
+  }
+  return (x,z) => {
+    const candidates = cells.get(cell(x)*65536 + cell(z));
+    if (candidates) for (const part of candidates) if (inside(part,x,z)) return part;
+  };
+}
+const quayAt = coastalIndex(decks);
+const waterAt = coastalIndex(basins);
+export const basinAt = (x, z) => !!waterAt(x,z) && !quayAt(x,z);
 
 export function coastGround(x, z, ground) {
   const quay = quayAt(x, z);
   if (quay) return Math.max(ground, quay.y);
-  if (basinAt(x, z)) return Math.min(ground, -1.7);
+  if (waterAt(x, z)) return Math.min(ground, -1.7);
   return ground;
 }
 

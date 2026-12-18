@@ -178,3 +178,28 @@ test('districts expose pending tiles so the frame loop can build them without th
   assert.equal(districts.hasPending, false);
   assert.deepEqual(builtAt, [0, 160, 320, 480, 640]);
 });
+
+test('el viaje prioriza las fachadas por delante sin omitir las cercanas', () => {
+  const built = [];
+  const plans = [[-320, 160, 320].map(x => ({building:{p:[[x,0]]}}))];
+  const districts = facadeDistricts({data:{start:{x:-1500,z:80}}},plans,{
+    buildTile(_,entries) {
+      built.push(entries[0].building.p[0][0]);
+      return new THREE.Group();
+    }
+  });
+  for (const x of [70,80,90]) districts.update({x,z:80},500);
+  assert.deepEqual(built,[160,320,-320]);
+});
+
+test('la caja estática descarta el espacio vacío y deja de usarse si se mueve la malla', () => {
+  const view = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4());
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(100,1,1).translate(0,4,0));
+  assert.equal(view.intersectsObject(mesh),true);
+  mesh.geometry.computeBoundingBox();
+  mesh.cityBounds = mesh.geometry.boundingBox;
+  assert.equal(view.intersectsObject(mesh),false);
+  mesh.position.y = -4;
+  mesh.updateMatrixWorld();
+  assert.equal(view.intersectsObject(mesh),true);
+});

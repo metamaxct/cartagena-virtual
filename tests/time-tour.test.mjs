@@ -118,6 +118,52 @@ test('la música sigue a la voz al pausar, repetir y cerrar, y respeta el silenc
   }finally{[globalThis.Audio,globalThis.document]=prior;}
 });
 
+test('los detalles se anticipan, se liberan y vuelven a cargarse al retroceder',()=>{
+  const prior=[globalThis.Audio,globalThis.document];
+  const imgs=[],elements=new Map(),tracks=[];
+  globalThis.Audio=class{
+    constructor(){tracks.push(this);}
+    pause(){}
+    removeAttribute(){this.src='';}
+    load(){}
+  };
+  globalThis.document={
+    createElement(){
+      const img={removeAttribute(){this.src='';},remove(){this.removed=true;}};
+      imgs.push(img);
+      return img;
+    },
+    getElementById(id){
+      if(!elements.has(id))elements.set(id,{append(){},replaceChildren(){}});
+      return elements.get(id);
+    },
+    addEventListener(){},removeEventListener(){}
+  };
+  try{
+    const tour=createTimeTour('es','cercana',true,'estacion');
+    const seek=elements.get('time-seek');
+    const at=t=>{seek.value=t/1.25;seek.oninput();};
+    const [a,,,d]=modernGallery.estacion.cuts;
+    const lines=modernCues.estacion['es-cercana'];
+    assert.ok(tracks.every(track=>track.preload==='none'));
+    assert.equal(imgs.length,2);
+    imgs.forEach(img=>img.onload());
+    at(lines[a][0]-2);
+    assert.equal(imgs.length,4);
+    const detail=imgs.slice(2);
+    for(const img of detail)img.onload();
+    assert.ok(detail.every(img=>img.hidden));
+    at(lines[a][0]+.1);
+    assert.ok(detail.every(img=>!img.hidden));
+    at(lines[d][0]+.1);
+    assert.ok(detail.every(img=>img.removed&&!img.src&&!img.onload));
+    at(lines[a][0]+.1);
+    assert.ok(imgs.slice(-2).every(img=>img.src.endsWith('estacion-1.webp')));
+    tour.dispose();
+    assert.ok(imgs.every(img=>!img.src&&!img.onload));
+  }finally{[globalThis.Audio,globalThis.document]=prior;}
+});
+
 test('toda la ruta romana tiene viaje y las escenas adicionales liberan sus recursos',()=>{
   assert.ok(trails[0][2].every(id=>Object.hasOwn(timeStops,id)));
   assert.deepEqual(Object.keys(romanCues).sort(),Object.keys(gallery).filter(id=>id!=='teatro').sort());

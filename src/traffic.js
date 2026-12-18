@@ -327,15 +327,33 @@ function fleet(geometryOf, count) {
     return m;
   });
   for (const m of meshes) m.material = meshes[0].material;
-  const flag = (key) => ({ set needsUpdate(v) { for (const m of meshes) if (m[key]) m[key].needsUpdate = v; } });
+  // Cada tipo conserva sus índices. Si cambia un coche, sólo se sube su lote.
+  const dirty = new Uint8Array(n);
+  const visible = new Uint8Array(count);
+  for (const m of meshes) m.count = 0;
   return {
     meshes,
     material: meshes[0].material,
-    instanceMatrix: flag('instanceMatrix'),
-    instanceColor: flag('instanceColor'),
-    setMatrixAt: (i, matrix) => meshes[i % n].setMatrixAt(Math.floor(i / n), matrix),
+    flush() {
+      for (let k = 0; k < n; k++) if (dirty[k]) {
+        meshes[k].instanceMatrix.needsUpdate = true;
+        dirty[k] = 0;
+      }
+    },
+    setMatrixAt(i, matrix) {
+      const k = i % n, m = meshes[k], slot = Math.floor(i / n);
+      m.setMatrixAt(slot, matrix);
+      visible[i] = matrix !== HIDDEN;
+      if (visible[i]) m.count = Math.max(m.count, slot + 1);
+      else while (m.count && !visible[(m.count - 1) * n + k]) m.count--;
+      dirty[k] = 1;
+    },
     getMatrixAt: (i, matrix) => meshes[i % n].getMatrixAt(Math.floor(i / n), matrix),
-    setColorAt: (i, colour) => meshes[i % n].setColorAt(Math.floor(i / n), colour),
+    setColorAt(i, colour) {
+      const m = meshes[i % n];
+      m.setColorAt(Math.floor(i / n), colour);
+      m.instanceColor.needsUpdate = true;
+    },
   };
 }
 const TAXI = '#f4f4f2';
@@ -431,9 +449,14 @@ function signalControls(world, graph, marks, group) {
     for (const control of batch.controls) control.colors = colors;
   }
   batches.clear();
+  let previousSecond = -1;
   return {
     all, perEdge,
     update(clock) {
+      // Los desfases y las duraciones de las tres fases son segundos enteros.
+      const second = Math.floor(clock);
+      if (second === previousSecond) return;
+      previousSecond = second;
       for (const control of all) {
         const phase = ((clock + control.offset) % 46 + 46) % 46;
         const state = phase < 18 ? 2 : phase < 21 ? 1 : 0;
@@ -586,6 +609,8 @@ function urbanBuses(world, graph, group) {
     const mesh = new THREE.Mesh(sign, signMaterial);
     mesh.name = stop.name;
     mesh.position.set(x, world.groundAt(x, z), z);
+    mesh.updateMatrix();
+    mesh.matrixAutoUpdate = false;
     group.add(mesh);
   }
   const p = {};
@@ -925,7 +950,6 @@ export function createTraffic(world, options = {}) {
     car.level = car.y = world.groundAt(car.x, car.z, tunnelOf(world, edge.road), own);
     car.v = car.cruise * 0.6;
     mesh.setColorAt(car.id, new THREE.Color(paintFor(car.id, COLOURS[Math.floor(random() * COLOURS.length)])));
-    mesh.instanceColor.needsUpdate = true;
     return car;
   }
 
@@ -939,7 +963,7 @@ export function createTraffic(world, options = {}) {
       other.stuck = 0;
     }
     mesh.setMatrixAt(car.id, HIDDEN);
-    mesh.instanceMatrix.needsUpdate = true;
+    mesh.flush();
     drawn[car.id].x = NaN;
   }
 
@@ -1254,16 +1278,19 @@ export function createTraffic(world, options = {}) {
   const indicators = lampBoxes.map((geometry) => {
     const light = instances(geometry, max);
     light.material = new THREE.MeshBasicMaterial({ vertexColors: true });
+    light.visible = false;
     group.add(light);
     return light;
   });
   const indicatorState = new Int8Array(max);
+  const indicatorCount = [0, 0];
   const indicatorDirty = [false, false];
   const indicatorMatrix = new THREE.Matrix4();
   function clearIndicator(id) {
     if (!indicatorState[id]) return;
     const side = indicatorState[id] > 0 ? 1 : 0;
     indicators[side].setMatrixAt(id, HIDDEN);
+    indicators[side].visible = --indicatorCount[side] > 0;
     indicatorDirty[side] = true;
     indicatorState[id] = 0;
   }
@@ -1363,13 +1390,17 @@ export function createTraffic(world, options = {}) {
       if (changed) clearIndicator(car.id);
       if (visible && (changed || moved)) {
         const side = visible > 0 ? 1 : 0;
+        if (changed) {
+          indicatorCount[side]++;
+          indicators[side].visible = true;
+        }
         if (!moved) mesh.getMatrixAt(car.id, indicatorMatrix);
         indicators[side].setMatrixAt(car.id, moved ? dummy.matrix : indicatorMatrix);
         indicatorDirty[side] = true;
         indicatorState[car.id] = visible;
       }
     }
-    if (matrixDirty) mesh.instanceMatrix.needsUpdate = true;
+    if (matrixDirty) mesh.flush();
     for (let i = 0; i < indicators.length; i++) {
       if (indicatorDirty[i]) indicators[i].instanceMatrix.needsUpdate = true;
       indicatorDirty[i] = false;

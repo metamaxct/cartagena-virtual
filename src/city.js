@@ -213,7 +213,9 @@ function terrainMesh(world) {
     // Con atributos compartidos hay que dar los límites a mano, o abarcarían todo el mapa.
     geometry.boundingBox = box;
     geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
-    return new THREE.Mesh(geometry, material);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.cityBounds = box.clone().expandByScalar(.1);
+    return mesh;
   });
   return { meshes: meshesOf(whole, tiles.values()), far: data.far ? farTerrain(world, shadeRow, material) : null };
 }
@@ -324,6 +326,7 @@ function farTerrain(world, shadeRow, material) {
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, material);
+    mesh.cityBounds = geometry.boundingBox.clone().expandByScalar(.1);
     mesh.groundTile = true;
     return [mesh];
   }
@@ -331,9 +334,9 @@ function farTerrain(world, shadeRow, material) {
 }
 
 // Altura a la que se pinta la calzada: la que se prolonga por la boca de un túnel no trepa por el monte.
-function pavement(world, x, z) {
+function pavement(world, x, z, tunnels) {
   const y = world.heightAt(x, z);
-  for (const tunnel of world.tunnels) {
+  for (const tunnel of tunnels) {
     const { s, side } = tunnelFrame(tunnel, x, z);
     if (s <= 0 || s >= tunnel.length || Math.abs(side) > tunnel.half + 1) continue;
     const floor = tunnelFloor(tunnel, s);
@@ -343,8 +346,8 @@ function pavement(world, x, z) {
 }
 
 // Un trozo de calzada colgado entre la calle de arriba y la de abajo cruzaría el hueco de un túnel.
-function hangsInTunnel(world, [p, q, r]) {
-  return world.tunnels.some((tunnel) => {
+function hangsInTunnel(tunnels, [p, q, r]) {
+  return tunnels.some((tunnel) => {
     const { s } = tunnelFrame(tunnel, p[0], p[2]);
     if (s < -8 || s > tunnel.length + 8) return false;
     return [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.34, 0.33, 0.33]].some(([i, j, k]) => {
@@ -392,30 +395,48 @@ function roadMeshes(world, replacesRoad, halfLane) {
       const from = -half * 0.5;
       const to = len + half * 0.5;
       // La calzada va por su perfil; las sendas siguen el terreno y suben a la calle que tocan.
+      // Los extremos proyectados acotan todo el tramo. El margen abarca el
+      // medio ancho lateral y la prolongación en ambos extremos, incluso en curva.
+      const tunnels = world.tunnels.filter(t => {
+        const a = tunnelFrame(t,ax,az), b = tunnelFrame(t,bx,bz);
+        const margin = 1.5*half + 1;
+        return Math.max(a.s,b.s) >= -margin && Math.min(a.s,b.s) <= t.length+margin &&
+          Math.max(a.side,b.side) >= -t.half-margin && Math.min(a.side,b.side) <= t.half+margin;
+      });
       const height = (s, o) => {
         const x = ax + ux * s - uz * o;
         const z = az + uz * s + ux * o;
-        const y = pavement(world, x, z);
+        const y = pavement(world, x, z, tunnels);
         const own = world.decks.own(road, x, z);
         const deck = world.decks.at(x, z, own);
         return deck && (own !== undefined || y > deck.y - 1.5) ? Math.max(y, deck.y) : y;
       };
       // Donde el terreno se quiebra bajo la calzada (taludes) se dibuja más fino, o asomaría.
-      let broken = false;
-      for (let s = from; !broken && s <= to; s += 1.25) {
+      // El primer perfil se usa tanto para detectar taludes como para dibujar.
+      const first = [height(from,-half), height(from,0), height(from,half)];
+      let broken = height(from,-half*.5)-(first[1]+first[0])*.5 > .12 ||
+        height(from,half*.5)-(first[1]+first[2])*.5 > .12;
+      for (let s = from+1.25; !broken && s <= to; s += 1.25) {
         const middle = height(s, 0);
-        broken = [-0.5, 0.5].some((side) => height(s, half * side) - (middle + height(s, 2 * half * side)) / 2 > 0.12);
+        broken = height(s,-half*.5)-(middle+height(s,-half))*.5 > .12 ||
+          height(s,half*.5)-(middle+height(s,half))*.5 > .12;
       }
       const across = broken ? [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1] : [-1, 0, 1];
       const parts = Math.ceil((to - from) / (broken ? 1 : 2.5));
-      const row = (s) => across.map((side) => [ax + ux * s - uz * half * side, height(s, half * side) + lift, az + uz * s + ux * half * side]);
+      const row = s => across.map(side => {
+        const y = s === from && Number.isInteger(side) ? first[side+1] : height(s,half*side);
+        return [ax + ux*s - uz*half*side, y+lift, az + uz*s + ux*half*side];
+      });
+      // Las caras adyacentes comparten los mismos vértices. Calcular una
+      // sola vez si otra superficie ya cubre ese punto de la calle.
+      const covered = v => v[3] ??= !!replacesRoad(road, v[0], v[2]);
       let prev = row(from);
       for (let p = 1; p <= parts; p++) {
         const next = row(from + ((to - from) * p) / parts);
         for (let k = 0; k < across.length - 1; k++) {
           for (const triangle of [[prev[k], prev[k + 1], next[k]], [next[k], prev[k + 1], next[k + 1]]]) {
-            if (customized && triangle.every(([x, , z]) => replacesRoad(road, x, z))) continue;
-            if (!hangsInTunnel(world, triangle)) for (const v of triangle) out.vertex(v[0], v[1], v[2], c);
+            if (customized && triangle.every(covered)) continue;
+            if (!tunnels.length || !hangsInTunnel(tunnels, triangle)) for (const v of triangle) out.vertex(v[0], v[1], v[2], c);
           }
         }
         prev = next;

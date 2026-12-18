@@ -480,3 +480,16 @@ fotografías, los modelos 3D y Three.js son de terceros y conservan su licencia,
 porque hay nombres repetidos) y `src/places.js` la plaza de toros con el anfiteatro, el ascensor panorámico,
 ARQUA y El Batel. Las formas salen de fotos públicas miradas como referencia; medidas, alturas, partes
 traseras y buena parte de las ruinas son aproximadas o inventadas.
+
+## Comparar rendimiento y calidad de imagen
+
+Con Chrome y Playwright para Python instalados, desde la raíz del proyecto se puede guardar una referencia antes de modificar el motor y repetirla después.
+
+```powershell
+python scripts/flight-benchmark.py --suite --max --frames 120 --images raw/antes --out raw/antes.json
+python scripts/flight-benchmark.py --suite --max --frames 120 --images raw/despues --out raw/despues.json --compare raw/antes.json
+```
+
+La prueba recorre Calle Mayor, Plaza de España, el puerto y Cala Cortina. También prueba vuelo a 300 km/h, noche, lluvia y una ruta automática. Compara el primer fotograma medido de cada escenario y perfil. Si cambia, guarda los resultados de ese perfil y avisa para revisar la imagen. Conviene mantener el mismo equipo, versión de Chrome y carga de trabajo.
+
+El JSON incluye tiempo hasta el arranque en milisegundos, tiempos por fotograma, FPS sin límite de refresco, FPS del 1 % más lento, llamadas de dibujo, triángulos, geometrías, texturas y una estimación del heap de JavaScript cuando el navegador la ofrece. Los contadores de recursos no miden bytes de memoria gráfica. El perfil móvil emula pantalla y controles táctiles y usa la GPU del ordenador. La opción `--live` mide además una partida con el refresco del navegador. La ejecución se realiza sin sonido.

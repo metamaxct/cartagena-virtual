@@ -21,6 +21,7 @@ export function disposeTileResources(root, retained = new Set()) {
 
 export function facadeDistricts(world, plans, { maxTiles, buildTile = buildElevations } = {}) {
   const tiles = new Map();
+  const facadeMaterial = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const group = new THREE.Group();
   group.name = 'Fachadas por barrios';
   if (!Number.isFinite(maxTiles)) {
@@ -36,6 +37,7 @@ export function facadeDistricts(world, plans, { maxTiles, buildTile = buildEleva
       tiles.get(key).entries.push(entry);
     }
   }
+  let lastX, lastZ;
   function update(position, radius, initial = false) {
     const queue = [];
     for (const tile of tiles.values()) {
@@ -43,9 +45,26 @@ export function facadeDistricts(world, plans, { maxTiles, buildTile = buildEleva
       if (tile.mesh) tile.mesh.visible = tile.distance < radius + 160;
       else if (tile.distance < radius + 120) queue.push(tile);
     }
-    queue.sort((a,b) => a.distance - b.distance);
+    // Adelantar los bloques hacia los que se desplaza el dron sin cambiar
+    // el radio de carga ni retrasar la calle inmediatamente bajo la cámara.
+    const dx = position.x-lastX, dz = position.z-lastZ;
+    lastX = position.x;
+    lastZ = position.z;
+    const length = Math.hypot(dx,dz);
     for (const tile of queue) {
-      tile.mesh = buildTile(world, tile.entries, { tileSize: 112 });
+      tile.priority = tile.distance;
+      if (length>1 && tile.distance>200) {
+        const ahead = ((tile.x-lastX)*dx+(tile.z-lastZ)*dz)/(length*tile.distance);
+        tile.priority -= Math.max(0,ahead)*Math.min(80,tile.distance-200);
+      }
+    }
+    queue.sort((a,b) => a.priority - b.priority);
+    for (const tile of queue) {
+      tile.mesh = buildTile(world, tile.entries, { tileSize: 112, facadeMaterial });
+      if (buildTile === buildElevations) tile.mesh.traverse(o => {
+        o.updateMatrix();
+        o.matrixAutoUpdate=false;
+      });
       group.add(tile.mesh);
       if (!initial) break;
     }
@@ -85,7 +104,8 @@ export function createSpatialThrottle(interval = 0.22, minDistance = 36) {
     const moved = !previous || position.distanceToSquared(previous) >= minDistance * minDistance;
     if (elapsed + 1e-6 < interval && !moved) return false;
     elapsed = 0;
-    previous = position.clone();
+    if (previous?.copy) previous.copy(position);
+    else previous = position.clone();
     return true;
   };
 }
@@ -135,6 +155,10 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   const vegetation = furniture.children.filter(m => m.isInstancedMesh && !m.name);
   for (const tree of vegetation) {
     tree.computeBoundingSphere();
+    // Una esfera de 400 m envuelve mucho espacio vacío sobre el arbolado.
+    // El margen cubre el viento de las copas incluso durante la lluvia.
+    tree.computeBoundingBox();
+    tree.cityBounds = tree.boundingBox.clone().expandByScalar(1);
     tree.castShadow = true;
   }
   const fogColor = new THREE.Color('#a2afb5');
