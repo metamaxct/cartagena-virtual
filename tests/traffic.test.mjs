@@ -1,3 +1,4 @@
+import { Color, SphereGeometry } from '../vendor/three.module.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -118,6 +119,33 @@ test('se para detrás del jugador detenido, y el que viene detrás, también', (
   assert.ok(gap > 0.3 && gap < 5, `hueco ${gap}`);
   assert.equal(overlap(first, second), 0);
   assert.equal(player.x, at.x);
+});
+
+test('los semáforos agrupados conservan los tres focos y su ciclo independiente', () => {
+  const marks = JSON.parse(readFileSync(new URL('../data/marks.json', import.meta.url), 'utf8'));
+  const traffic = createTraffic(world, { spawn: false, marks, random: seeded(9) });
+  const player = parked(data.start.x, data.start.z, 0, 1000);
+  const lights = traffic.group.children.filter(m => m.name === 'Luces de semáforos');
+  const count = new SphereGeometry(0.082, 9, 6).attributes.position.count;
+  const colors = ['#fa232a', '#ffb500', '#13ed63', '#202725'].map(hex => new Color(hex));
+  assert.ok(lights.length > 0 && lights.length < traffic.signals.length);
+  assert.equal(lights.reduce((n,m)=>n+m.geometry.attributes.color.count,0), traffic.signals.length*3*count);
+  const actual = new Color();
+  const phases = new Set();
+  for (let second = 0; second < 46; second++) {
+    traffic.update(1, player);
+    for (const signal of traffic.signals) {
+      phases.add(signal.state);
+      for (let i = 0; i < 3; i++) {
+        const expected = colors[i === signal.state ? i : 3];
+        for (const end of [0,count-1]) {
+          actual.fromBufferAttribute(signal.colors, signal.first+i*count+end);
+          assert.equal(actual.getHex(),expected.getHex());
+        }
+      }
+    }
+  }
+  assert.equal(phases.size,3);
 });
 
 test('la IA se detiene antes del paso con el semáforo en rojo y arranca en verde', () => {

@@ -355,9 +355,12 @@ function signalControls(world, graph, marks, group) {
   const pole = new THREE.CylinderGeometry(0.055, 0.075, 2.85, 7).translate(0, 1.425, 0);
   const housing = new THREE.BoxGeometry(0.31, 0.73, 0.2).translate(0, 2.82, 0);
   const lamp = new THREE.SphereGeometry(0.082, 9, 6);
-  const metal = new THREE.MeshLambertMaterial({ color: '#303936' });
-  const dark = new THREE.MeshBasicMaterial({ color: '#202725' });
-  const lit = ['#fa232a', '#ffb500', '#13ed63'].map((color) => new THREE.MeshBasicMaterial({ color }));
+  const batches = new Map();
+  const metal = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const glass = new THREE.MeshBasicMaterial({ vertexColors: true });
+  const dark = new THREE.Color('#202725');
+  const lit = ['#fa232a', '#ffb500', '#13ed63'].map(color => new THREE.Color(color));
+  const transform = new THREE.Object3D();
   const drawAt = {};
   const next = {};
 
@@ -390,27 +393,44 @@ function signalControls(world, graph, marks, group) {
       let list = perEdge.get(edge);
       if (!list) perEdge.set(edge, list = []);
       if (list.some((item) => item.dir === dir && Math.abs(item.stopAt - stopAt) < 10)) continue;
-      const light = new THREE.Group();
-      light.add(new THREE.Mesh(pole, metal), new THREE.Mesh(housing, metal));
-      const bulbs = lit.map((_, i) => {
-        const bulb = new THREE.Mesh(lamp, dark);
-        bulb.position.set(0, 3.06 - i * 0.24, -0.104);
-        light.add(bulb);
-        return bulb;
-      });
       lanePoint(edge, dir, stopAt, edge.road.w / 2 + 0.45, drawAt);
       lanePoint(edge, dir, stopAt + 1, edge.road.w / 2 + 0.45, next);
-      light.position.set(drawAt.x, world.groundAt(drawAt.x, drawAt.z), drawAt.z);
-      light.rotation.y = Math.atan2(next.x - drawAt.x, next.z - drawAt.z);
-      group.add(light);
+      // Dos mallas por zona en lugar de cinco por semáforo. Se conservan
+      // las normales y los tres focos cambian de color de forma independiente.
+      const key = Math.floor(drawAt.x / 400) + ',' + Math.floor(drawAt.z / 400);
+      if (!batches.has(key)) batches.set(key, { bodies: [], bulbs: [], controls: [] });
+      const batch = batches.get(key);
+      transform.position.set(drawAt.x, world.groundAt(drawAt.x, drawAt.z), drawAt.z);
+      transform.rotation.y = Math.atan2(next.x - drawAt.x, next.z - drawAt.z);
+      transform.updateMatrix();
+      for (const part of [pole, housing]) {
+        batch.bodies.push([part.clone().applyMatrix4(transform.matrix), '#303936']);
+      }
+      const first = batch.bulbs.length * lamp.attributes.position.count;
+      for (let i = 0; i < 3; i++) {
+        const part = lamp.clone().translate(0, 3.06 - i * 0.24, -0.104);
+        batch.bulbs.push([part.applyMatrix4(transform.matrix), dark]);
+      }
       const axis = Math.abs(dx) >= Math.abs(dz) ? 0 : 1;
       const offset = (Math.floor(x / 160) * 7 + Math.floor(z / 160) * 11) % 46 + axis * 23;
       const carLine = lanePoint(edge, dir, stopAt, 0, {});
-      const control = { edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, bulbs, state: -1 };
+      const control = { edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, first, state: -1 };
+      batch.controls.push(control);
       all.push(control);
       list.push(control);
     }
   }
+  for (const batch of batches.values()) {
+    const body = new THREE.Mesh(mergeParts(batch.bodies), metal);
+    const lights = new THREE.Mesh(mergeParts(batch.bulbs), glass);
+    body.name = 'Soportes de semáforos';
+    lights.name = 'Luces de semáforos';
+    body.matrixAutoUpdate = lights.matrixAutoUpdate = false;
+    group.add(body, lights);
+    const colors = lights.geometry.attributes.color.setUsage(THREE.DynamicDrawUsage);
+    for (const control of batch.controls) control.colors = colors;
+  }
+  batches.clear();
   return {
     all, perEdge,
     update(clock) {
@@ -419,7 +439,13 @@ function signalControls(world, graph, marks, group) {
         const state = phase < 18 ? 2 : phase < 21 ? 1 : 0;
         if (control.state === state) continue;
         control.state = state;
-        control.bulbs.forEach((bulb, i) => { bulb.material = i === state ? lit[i] : dark; });
+        const { colors, first } = control;
+        const count = lamp.attributes.position.count;
+        for (let i = 0; i < 3; i++) {
+          const color = i === state ? lit[i] : dark;
+          for (let j = 0; j < count; j++) color.toArray(colors.array, (first + i * count + j) * 3);
+        }
+        colors.needsUpdate = true;
       }
     },
   };

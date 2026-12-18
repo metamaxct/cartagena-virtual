@@ -432,13 +432,19 @@ async function start() {
   });
   scene.add(furniture, buildSports(world, sports));
   const portModels = buildHarbour(world);
-  scene.add(buildMarkings(world, marks), portModels, buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
+  const markings = buildMarkings(world, marks);
+  scene.add(markings, portModels, buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])]);
   scene.add(buildMobiliario(world, mobiliario));
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
   scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildTeatroExcavaciones(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
+  // El LOD de la pintura cambia la visibilidad, no la transformación.
+  for (const root of [markings, streetObjects]) root.traverse(object => {
+    object.updateMatrix();
+    object.matrixAutoUpdate = false;
+  });
   const staticMeshes=clipStaticMeshes(scene);
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
