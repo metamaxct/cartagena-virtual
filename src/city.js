@@ -10,6 +10,12 @@ import { shellEdge, shellRoof } from './axis-shells.js';
 const WALLS = ['#d9b98c', '#e8d9bd', '#c98f6b', '#e0c27a', '#cfd3cf', '#b9735a', '#f0e6d2', '#d6a99a'];
 // Color propio de algunos edificios: el de su fachada de verdad, para los lados que no llevan foto.
 const TINTS = { 14: '#e6e3da', 401: '#efe7d2' };
+// Santa Lucía: casas de dos y tres plantas de enlucido claro (crema, arena, ocre suave, salmón pálido, blanco)
+// con cornisa, balcones de hierro y azoteas claras, según Street View (plaza de Molina y alrededores, solo
+// mirado). El recuadro del barrio es aproximado.
+const SANTA_LUCIA = [880, 1620, -260, 560];
+const SL_WALLS = ['#efe3c8', '#e9d3a8', '#f3ede1', '#e8caa4', '#ddb995', '#f1dcb2', '#e9e3d6', '#e3c7b4'];
+const inSantaLucia = ([x, z]) => x >= SANTA_LUCIA[0] && x <= SANTA_LUCIA[1] && z >= SANTA_LUCIA[2] && z <= SANTA_LUCIA[3];
 const ROOFS = ['#a5573c', '#8f4a35', '#9c9a93', '#b4b0a6'];
 const WHITE = new THREE.Color('#ffffff');
 const EAVE_SAMPLES = [0.15, 0.5, 0.85];
@@ -182,6 +188,7 @@ function terrainMesh(world) {
     const cuts = terrainCuts.filter(p => iz >= p.iz0 && iz < p.iz1);
     for (let ix = first; ix < nx - 1; ix++) {
       if (cuts.length && cuts.some(p => ix >= p.ix0 && ix < p.ix1)) continue;
+      if (data.terrain.rambla?.holes.has(iz * nx + ix)) continue; // rambla.js las rellena
       const a = iz * nx + ix;
       const b = a + 1;
       const d = a + nx;
@@ -609,13 +616,16 @@ function buildingMeshes(world, group) {
     const { low, base, top } = buildingSpan(world, building);
     const split = Math.min(low + GROUND_FLOOR, top);
     const shell = world.axisShells?.get(n);
-    const wall = new THREE.Color(building.editorColor ?? TINTS[n] ?? WALLS[(n * 7 + building.p.length) % WALLS.length]);
+    const barrio = inSantaLucia(building.p[0]);
+    const palette = barrio ? SL_WALLS : WALLS;
+    const wall = new THREE.Color(building.editorColor ?? TINTS[n] ?? palette[(n * 7 + building.p.length) % palette.length]);
     // Un poco más claro o más oscuro de uno a otro, para que no se repitan tanto.
-    if (!building.editorColor && !TINTS[n]) wall.multiplyScalar(0.9 + (((n * 37) % 11) / 10) * 0.17);
+    if (!building.editorColor && !TINTS[n]) wall.multiplyScalar(barrio ? 0.95 + (((n * 37) % 11) / 10) * 0.07 : 0.9 + (((n * 37) % 11) / 10) * 0.17);
     const trim = wall.clone().lerp(WHITE, 0.55);
     const real = roofTable.get(n);
-    const roof = real ? roofColor(real[2], n) : new THREE.Color(ROOFS[(n * 3) % ROOFS.length]);
-    const central = Math.hypot(building.p[0][0], building.p[0][1]) < 550;
+    // Las azoteas de Santa Lucía son claras (baldosa y pintura impermeable).
+    const roof = real && !(barrio && real[1] === FLAT) ? roofColor(real[2], n) : new THREE.Color(barrio ? ['#d6d1c6', '#cbc4b6', '#dcd8cf'][n % 3] : ROOFS[(n * 3) % ROOFS.length]);
+    const central = Math.hypot(building.p[0][0], building.p[0][1]) < 550 || barrio;
     for (const ring of [building.p, ...(building.holes ?? [])]) {
       const outer = ring === building.p;
       let u = n % 4 / 4;

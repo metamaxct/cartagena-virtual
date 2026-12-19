@@ -97,7 +97,9 @@ import { buildDiqueSeco, prepareDiqueSeco } from './dique-seco.js';
 import { buildMurallaMar, prepareMurallaMar } from './muralla-mar.js';
 import { buildEquipamientos, equipamientosBuildings } from './equipamientos.js';
 import { buildHoteles, hotelesBuildings } from './hoteles.js';
+import { buildEducacionPolicia, educacionBuildings } from './educacion-policia.js';
 import { buildTeatroExcavaciones } from './teatro-excavaciones.js';
+import { buildRambla } from './rambla.js';
 import { buildFuenteAlameda, inFuenteAlameda } from './fuente-alameda.js';
 import { buildAuditorioTorres, inAuditorioTorres } from './auditorio-torres.js';
 import { buildMuelleAlfonso, galeriaBuildings, inMuelleAlfonso } from './muelle-alfonso.js';
@@ -343,7 +345,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...educacionBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -448,7 +450,7 @@ async function start() {
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildTeatroExcavaciones(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildEducacionPolicia(world), buildTeatroExcavaciones(world), buildRambla(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), reyCourt);
   // El LOD de la pintura cambia la visibilidad, no la transformación.
   for (const root of [markings, streetObjects, roadside]) root.traverse(object => {
     object.updateMatrix();

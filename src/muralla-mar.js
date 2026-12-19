@@ -130,6 +130,100 @@ export function inMurallaMar(world, x, z) {
   return !!near && near.dist < 3.5;
 }
 
+// Texturas propias de la muralla (las de landmarks-kit son casi lisas). Sillería: hiladas de 0,45 m con sillares
+// de 0,55 a 1,1 m, cada uno de un tono (arenisca dorada, caliza gris), aristas gastadas, juntas hundidas, poros
+// y chorreones de la lluvia. Ladrillo: piezas de tonos distintos con llaga ancha de mortero claro. Casi blancas:
+// el color de fondo lo pone cada vértice. A ojo, de las fotos de la muralla de Carlos III (solo miradas).
+let murallaMaps;
+export function murallaTextures() {
+  if (typeof document === 'undefined') return null;
+  if (murallaMaps) return murallaMaps;
+  let seed = 23;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const make = (size, draw) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const g = canvas.getContext('2d');
+    draw(g, size);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+  };
+  const speckle = (g, x, y, w, h, n, dark) => {
+    for (let k = 0; k < n; k++) {
+      g.fillStyle = dark ? `rgba(90,80,65,${0.08 + rnd() * 0.14})` : `rgba(255,252,240,${0.1 + rnd() * 0.2})`;
+      g.fillRect(x + rnd() * w, y + rnd() * h, 1 + rnd() * 2.5, 1 + rnd() * 2.5);
+    }
+  };
+  const ashlar = make(512, (g, S) => {
+    // 1 repetición = 1,8 m (mesher(1.8)): cuatro hiladas de 128 px.
+    g.fillStyle = 'rgb(150,140,124)';
+    g.fillRect(0, 0, S, S);
+    for (let row = 0; row < 4; row++) {
+      let x = -rnd() * 120;
+      while (x < S) {
+        const w = 150 + rnd() * 160;
+        const y = row * 128;
+        const warm = rnd();
+        const v = 222 + rnd() * 30;
+        const tone = warm > 0.35 ? [v, v - 10 - rnd() * 8, v - 26 - rnd() * 14] : [v - 6, v - 7, v - 9];
+        const draw = (ox) => {
+          g.fillStyle = `rgb(${tone.map(Math.round).join(',')})`;
+          g.fillRect(x + ox + 4, y + 4, w - 8, 120);
+          // Aristas: arriba más claras, abajo más oscuras; borde algo roto.
+          g.fillStyle = 'rgba(255,250,235,0.35)';
+          g.fillRect(x + ox + 4, y + 4, w - 8, 5);
+          g.fillStyle = 'rgba(70,60,45,0.22)';
+          g.fillRect(x + ox + 4, y + 117, w - 8, 7);
+          g.fillRect(x + ox + w - 10, y + 4, 6, 120);
+          speckle(g, x + ox + 6, y + 8, w - 12, 108, 70, true);
+          speckle(g, x + ox + 6, y + 8, w - 12, 108, 40, false);
+          // Desconchones en alguna esquina.
+          if (rnd() < 0.3) {
+            g.fillStyle = 'rgba(120,108,90,0.35)';
+            g.beginPath();
+            g.ellipse(x + ox + 10 + rnd() * (w - 20), y + 12 + rnd() * 100, 6 + rnd() * 12, 4 + rnd() * 8, rnd() * 3, 0, Math.PI * 2);
+            g.fill();
+          }
+        };
+        draw(0);
+        if (x + w > S) draw(-S);
+        x += w;
+      }
+    }
+    // Chorreones verticales de la lluvia, más marcados arriba.
+    for (let k = 0; k < 26; k++) {
+      const x = rnd() * S, w = 3 + rnd() * 10, len = 80 + rnd() * 300;
+      const grad = g.createLinearGradient(0, 0, 0, len);
+      grad.addColorStop(0, 'rgba(80,72,60,0.16)');
+      grad.addColorStop(1, 'rgba(80,72,60,0)');
+      g.fillStyle = grad;
+      g.fillRect(x, 0, w, len);
+    }
+  });
+  const brick = make(256, (g, S) => {
+    // 1 repetición = 1,2 m (mesher(1.2)): 16 hiladas de 7,5 cm y piezas de 30 cm a soga.
+    g.fillStyle = 'rgb(246,240,228)';
+    g.fillRect(0, 0, S, S);
+    for (let row = 0; row < 16; row++) {
+      for (let k = -1; k < 5; k++) {
+        const v = 200 + rnd() * 50;
+        const tone = [v + 8, v - 22 - rnd() * 18, v - 40 - rnd() * 20].map((c) => Math.max(0, Math.min(255, Math.round(c))));
+        g.fillStyle = `rgb(${tone.join(',')})`;
+        const x = k * 64 + (row % 2) * 32 + 3, y = row * 16 + 3;
+        g.fillRect(x, y, 58, 11);
+        g.fillStyle = 'rgba(60,30,20,0.18)';
+        g.fillRect(x, y + 9, 58, 2);
+        speckle(g, x, y, 58, 11, 10, true);
+      }
+    }
+  });
+  murallaMaps = { ashlar, brick };
+  return murallaMaps;
+}
+
 export function buildMurallaMar(world, skip = () => false) {
   const runs = world.data.murallaMar;
   // Sillería con su textura de hiladas para el talud, cordón y albardilla; ladrillo aparejado en el parapeto.
@@ -173,7 +267,7 @@ export function buildMurallaMar(world, skip = () => false) {
       }
     }
   }
-  const maps = textures();
+  const maps = murallaTextures() ?? textures();
   const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, map: maps.ashlar ?? null, side: THREE.DoubleSide }));
   mesh.name = 'Muralla del Mar sobre el paseo';
   mesh.userData.pieces = pieces;

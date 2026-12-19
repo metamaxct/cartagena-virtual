@@ -6,7 +6,7 @@
 // - Plaza Juan XXIII: el recinto redondo junto a la calle del Parque salía como un hoyo con mar. Es un
 //   estanque bajo en la mitad sur y, al norte, un patio cerrado por un muro de piedra con arcos.
 import * as THREE from '../vendor/three.module.js';
-import { box, frame, mesher, quad, noise } from './landmarks-kit.js';
+import { box, frame, inset, mesher, quad, noise } from './landmarks-kit.js';
 import { pointInRing } from './world.js';
 
 // ---------- Museo Naval ----------
@@ -51,11 +51,26 @@ const inRound = (x, z) => x > -214 && x < -182 && z > -525 && z < -489 && pointI
 // Ajusta las muestras del relieve antes de crear el mundo (el MDT se pinta con ellas).
 // ---------- rambla de Benipila ----------
 // El MDT05 da el cauce encauzado con fondo plano (el láser no ve el lecho: 3-4 m justos) y, con celdas de 5 m,
-// convierte los taludes en rampas de 10-15 m. Comparado con Street View desde el Puente del Cartagonova, el
-// cauce real es más hondo y de taludes más empinados: dentro de su polígono de OSM el fondo baja hasta
-// RAMBLA.extra y los taludes caen a 45° desde el borde. Las calzadas con perfil propio (no los puentes, que
-// pasan por encima) conservan el terreno que pisan. Profundidad aproximada.
-export const RAMBLA = { extra: 2.5, slope: 1, floor: 0.6, keep: 4 };
+// convierte los muros en rampas de 10-15 m. En la realidad (Street View desde la pasarela junto a la Comisaría
+// y foto esférica dentro del cauce junto al Cartagonova, solo miradas) el cauce va entre muros verticales de
+// hormigón y el fondo es de tierra con matorral. Dentro de su polígono de OSM: una franja de RAMBLA.wall m
+// junto al borde queda a la cota de la orilla (ahí se levanta el muro, rambla.js) y, más adentro, el fondo
+// baja RAMBLA.extra. Las calzadas con perfil propio (no los puentes, que pasan por encima) conservan el
+// terreno que pisan. Profundidad aproximada.
+export const RAMBLA = { extra: 2.5, floor: 0.6, keep: 4, wall: 2.5 };
+let surface = null;
+
+// Cota exacta en las celdas que corta la línea de los muros (misma partición en triángulos que la malla).
+export function ramblaField(rs, field, x, z) {
+  const gx = (x - rs.x0) / rs.step, gz = (z - rs.z0) / rs.step;
+  const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz, w = rs.nx;
+  const a = field[iz * w + ix], b = field[iz * w + ix + 1], c = field[(iz + 1) * w + ix], d = field[(iz + 1) * w + ix + 1];
+  return fx + fz <= 1 ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1 - fx) + (b - d) * (1 - fz);
+}
+export function ramblaHoleAt(rs, x, z) {
+  const ix = Math.floor((x - rs.x0) / rs.step), iz = Math.floor((z - rs.z0) / rs.step);
+  return rs.holes.has(iz * rs.nx + ix);
+}
 
 export function ramblaRing(map) {
   return map.areas.find((a) => a.k === 'water' && a.p.length > 100 && (() => {
@@ -104,20 +119,67 @@ function deepenRambla(map) {
     const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
     return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < (r.w ?? 6) / 2 + RAMBLA.keep;
   }));
-  for (let iz = Math.max(0, Math.floor((Math.min(...zs) - z0) / step)); iz <= Math.min(nz - 1, Math.ceil((Math.max(...zs) - z0) / step)); iz++) {
-    for (let ix = Math.max(0, Math.floor((Math.min(...xs) - x0) / step)); ix <= Math.min(nx - 1, Math.ceil((Math.max(...xs) - x0) / step)); ix++) {
-      const x = x0 + ix * step, z = z0 + iz * step;
-      if (!pointInRing(x, z, ring) || nearKept(x, z)) continue;
-      const k = iz * nx + ix;
+  // Dos campos por vértice: la cota de la calle junto al cauce (top) y la del fondo (bed). El relieve toma
+  // el fondo dentro de la línea de los muros (inner) y la calle fuera. Las celdas que la línea corta no se
+  // pintan (city.js, world.terrainHoles): rambla.js las rellena con la cota exacta de cada lado y levanta
+  // el muro vertical en la línea, que así no queda tapado por las rampas de la rejilla de 5 m.
+  const inner = inset(ring, RAMBLA.wall);
+  const ix0 = Math.max(0, Math.floor((Math.min(...xs) - x0) / step) - 2), ix1 = Math.min(nx - 1, Math.ceil((Math.max(...xs) - x0) / step) + 2);
+  const iz0 = Math.max(0, Math.floor((Math.min(...zs) - z0) / step) - 2), iz1 = Math.min(nz - 1, Math.ceil((Math.max(...zs) - z0) / step) + 2);
+  const top = new Float32Array(nx * nz).fill(NaN), bed = new Float32Array(nx * nz).fill(NaN);
+  const state = new Uint8Array(nx * nz); // 1 calle, 2 fondo, 3 calzada que cruza a nivel
+  for (let iz = iz0; iz <= iz1; iz++) {
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const x = x0 + ix * step, z = z0 + iz * step, k = iz * nx + ix;
       const here = original[k] / 10;
-      const { d, p } = edge(x, z);
-      const bank = ground(...p) - d * RAMBLA.slope;
-      const bed = Math.max(here - RAMBLA.extra, RAMBLA.floor);
-      const y = Math.min(here, Math.max(bed, bank));
-      h[k] = Math.round(y * 10);
-      lining[k] = y > bed + 0.15 ? 1 : 2;
+      if (nearKept(x, z)) { top[k] = bed[k] = here; state[k] = 3; continue; }
+      const inOuter = pointInRing(x, z, ring);
+      top[k] = inOuter ? Math.max(here, ...(() => { const { d, p } = edge(x, z); const o = d > 0.01 ? [(p[0] - x) / d, (p[1] - z) / d] : [0, 0]; return [ground(...p), ground(p[0] + o[0] * 3, p[1] + o[1] * 3)]; })()) : here;
+      if (pointInRing(x, z, inner)) { bed[k] = Math.max(here - RAMBLA.extra, RAMBLA.floor); state[k] = 2; } else state[k] = 1;
     }
   }
+  // Fondo llano: el MDT deja lomas de tierra dentro del cauce; cada vértice baja a la cota más baja de su entorno.
+  const flat = bed.slice();
+  for (let iz = iz0; iz <= iz1; iz++) {
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const k = iz * nx + ix;
+      if (state[k] !== 2) continue;
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+        const q = (iz + j) * nx + ix + i;
+        if (state[q] === 2 && bed[q] < flat[k]) flat[k] = bed[q];
+      }
+    }
+  }
+  bed.set(flat);
+  // El fondo de los vértices de fuera es el de sus vecinos de dentro (para que el fondo junto al muro sea llano).
+  for (let iz = iz0; iz <= iz1; iz++) {
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const k = iz * nx + ix;
+      if (!Number.isNaN(bed[k])) continue;
+      let best = Infinity;
+      for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+        const q = (iz + j) * nx + ix + i;
+        if (state[q] === 2 && bed[q] < best) best = bed[q];
+      }
+      bed[k] = best < Infinity ? best : Math.max(top[k] - RAMBLA.extra, RAMBLA.floor);
+    }
+  }
+  const holes = new Set();
+  for (let iz = iz0; iz < iz1; iz++) {
+    for (let ix = ix0; ix < ix1; ix++) {
+      const k = iz * nx + ix, corners = [k, k + 1, k + nx, k + nx + 1].map((q) => state[q]);
+      if (corners.includes(3) || corners.includes(0)) continue;
+      if (corners.includes(1) && corners.includes(2)) holes.add(k);
+    }
+  }
+  for (let iz = iz0; iz <= iz1; iz++) {
+    for (let ix = ix0; ix <= ix1; ix++) {
+      const k = iz * nx + ix;
+      if (state[k] === 2) { h[k] = Math.round(bed[k] * 10); lining[k] = 2; }
+      else if (state[k] === 1 && pointInRing(x0 + ix * step, z0 + iz * step, ring)) { h[k] = Math.round(top[k] * 10); lining[k] = 1; }
+    }
+  }
+  map.terrain.rambla = surface = { inner, holes, top, bed, x0, z0, step, nx, nz };
   // La coronación del talud, justo fuera del cauce, también es de hormigón: así el talud entero sale gris.
   for (let iz = Math.max(0, Math.floor((Math.min(...zs) - z0) / step) - 2); iz <= Math.min(nz - 1, Math.ceil((Math.max(...zs) - z0) / step) + 2); iz++) {
     for (let ix = Math.max(0, Math.floor((Math.min(...xs) - x0) / step) - 2); ix <= Math.min(nx - 1, Math.ceil((Math.max(...xs) - x0) / step) + 2); ix++) {
@@ -192,6 +254,9 @@ export function fixesGround(x, z, ground) {
     if (inNavalStrip(s, t) && t >= NAVAL.back && t < NAVAL.edge) return Math.max(ground, NAVAL.top);
   }
   if (inRound(x, z)) return Math.max(ground, plazaLevel(z));
+  if (surface && x > -1320 && x < -690 && ramblaHoleAt(surface, x, z)) {
+    return ramblaField(surface, pointInRing(x, z, surface.inner) ? surface.bed : surface.top, x, z);
+  }
   return ground;
 }
 

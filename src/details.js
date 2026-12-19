@@ -5,7 +5,7 @@ import { STATUE_IDS } from './statues.js';
 import { MEMORIAL_IDS } from './memorials.js';
 import { monumentTurn } from './map-edits.js';
 import { inEscalinata } from './escalinata.js';
-import { inMurallaMar } from './muralla-mar.js';
+import { inMurallaMar, murallaTextures } from './muralla-mar.js';
 import { textures } from './landmarks-kit.js';
 
 // Lo que queda al oeste de esta x es el Arsenal y lo dibuja arsenal.js.
@@ -102,7 +102,7 @@ function collector(texture = 0) {
         }
       }
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, map: textures().ashlar ?? null, side: THREE.DoubleSide }));
+      return new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ vertexColors: true, map: (murallaTextures() ?? textures()).ashlar ?? null, side: THREE.DoubleSide }));
     },
   };
 }

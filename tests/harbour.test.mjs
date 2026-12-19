@@ -44,8 +44,9 @@ test('el transatlántico flota al sur del muelle de Elcano, con cuatro amarras a
   for (const [, [x, y, z]] of liner.lines) assert.ok(y > world.heightAt(x, z) && world.heightAt(x, z) > SEA_LIMIT);
   // Marina, logística de La Curra y patrulleros; el buque de Navantia solo flota con el relieve del Espalmador.
   assert.ok(harbour.children.length >= 4 && harbour.children.length <= 5);
-  // Con los arrastreros, los varaderos, la marina del Espalmador y los patrulleros, unos 41 000 triángulos.
-  assert.ok(harbour.children.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0) < 46_000);
+  // Con los arrastreros, los varaderos, la marina del Espalmador, los patrulleros y los pantalanes del Real
+  // Club y del Yacht Port llenos (unos 400 barcos aligerados), unos 76 000 triángulos.
+  assert.ok(harbour.children.reduce((sum, mesh) => sum + mesh.geometry.attributes.position.count / 3, 0) < 82_000);
 });
 
 test('el Ysabel y El Camino Español quedan amarrados al cantil interior de La Curra', () => {
@@ -75,4 +76,20 @@ test('el dron puede sobrevolar las embarcaciones pero el casco y las chimeneas s
   assert.equal(airBlocked(world, x, z, 29), 'objeto');
   assert.equal(surface(world, x, z, 36), 32.7);
   assert.equal(airBlocked(world, x, z, 36), null);
+});
+
+test('los pantalanes del Real Club y del Yacht Port van llenos, con fingers y tomas de agua y luz', () => {
+  const { fingers, pedestals } = harbour.userData.plan;
+  const boats = ships.filter((ship) => ship.lean);
+  assert.ok(boats.length > 300, `${boats.length} barcos`);
+  assert.ok(boats.filter(({ x }) => x < 220).length > 120 && boats.filter(({ x }) => x > 290).length > 150);
+  // Casi todos los cascos son claros, como en la vista aérea.
+  assert.ok(boats.filter(({ color }) => /^#(f2f1ec|ecebe4|e6e2d6)$/.test(color)).length > boats.length * 0.6);
+  // Fingers solo en el Yacht Port y tomas en los dos.
+  assert.ok(fingers.length > 100 && fingers.every(({ pier }) => pier.at(pier.length / 2, 0)[0] > 290));
+  assert.ok(pedestals.length > 100);
+  // Ningún casco pisa a otro.
+  for (const [i, a] of boats.entries()) {
+    for (const b of boats.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > Math.min(a.beam, b.beam) * 0.9);
+  }
 });

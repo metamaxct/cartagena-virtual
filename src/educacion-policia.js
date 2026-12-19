@@ -1,0 +1,287 @@
+// Comisaría de la Policía Nacional, institutos y edificios de la Universidad Politécnica (UPCT) que el mapa
+// solo traía como cajas genéricas.
+//
+// Plantas e ids de OpenStreetMap (los edificios que caen dentro de cada recinto escolar o universitario y no
+// tenían modelo propio). El aspecto (colores, plantas, huecos, bandas y remates) se ha tomado de Street View,
+// de la vista aérea y de las fotos de Google Maps, solo miradas; ninguna imagen pasa al juego. Medidas a ojo.
+// Quedan fuera los edificios del campus de San José y de algunos institutos cuyo uso no se ha podido
+// comprobar en la vista aérea.
+import * as THREE from '../vendor/three.module.js';
+import { box, cap, inset, mesher, quad } from './landmarks-kit.js';
+import { faces, walls } from './bahia-edificios.js';
+import { facing, signboard } from './centros-comerciales.js';
+
+const VIDRIO = '#34434c';
+const MARCO = '#f3f1ea';
+const PERSIANA = '#8b8577';
+const TEJA = '#a9573a';
+
+export const EDUCACION_POLICIA = {
+  // Comisaría de Policía Nacional (calle Menéndez Pelayo, junto a la rambla de Benipila): bloque de cinco
+  // plantas, crema pálido con la fachada de la calle en verde lima con acanaladuras horizontales, zócalo gris,
+  // ventanas cuadradas con persiana exterior y el rótulo azul oscuro sobre la entrada. La fachada a la calle
+  // es el lado largo del este de la planta (el que va del vértice 2 al 3).
+  w342057980: { kind: 'comisaria', h: 15.5, ground: 3.6, floors: 4, street: 2 },
+  // UPCT, campus Muralla del Mar. Edificio I+D+i y los dos de Laboratorios de Investigación: volúmenes
+  // modernos de paneles grises con bandas corridas de vidrio oscuro.
+  w83250586: { kind: 'moderno', h: 9.5, floors: 3 },
+  w133150631: { kind: 'moderno', h: 9.5, floors: 3 },
+  w133150634: { kind: 'moderno', h: 9.5, floors: 3 },
+  // Casa del Estudiante (calle Ángel): ladrillo rojo con ventanas altas de marco blanco y bajo de piedra.
+  w226851248: { kind: 'ladrillo', h: 12.5, floors: 4, brick: '#9c4f36', tall: true },
+  // UPCT, campus Alfonso XIII (el antiguo cuartel): aularios de dos y tres plantas en blanco con zócalo,
+  // impostas y cornisa de ladrillo asalmonado; el ala baja del sur, con cubierta de teja.
+  w224276007: { kind: 'campus', h: 9.5, floors: 3 },
+  w224276009: { kind: 'campus', h: 9.5, floors: 3 },
+  w279399524: { kind: 'campus', h: 6.5, floors: 2 },
+  w224276013: { kind: 'campus', h: 6.5, floors: 2, roof: 'teja' },
+  w502654053: { kind: 'campus', h: 3.5, floors: 1 },
+  // IES Isaac Peral (paseo Alfonso XIII): tres plantas de ladrillo claro con bandas blancas corridas de ventanas.
+  w224989637: { kind: 'bandas', h: 10, floors: 3 },
+  w224989644: { kind: 'bandas', h: 10, floors: 3 },
+  // IES Jiménez de la Espada (paseo Alfonso XIII): edificio racionalista ocre de dos plantas con zócalo
+  // rosado y persianas en las ventanas.
+  w225751463: { kind: 'racionalista', h: 8.5, floors: 2 },
+  w1455802825: { kind: 'racionalista', h: 4.5, floors: 1 },
+  // CIFP Carlos III: crema con paños de ladrillo rojo entre las calles de ventanas, cuatro plantas.
+  w225751470: { kind: 'cifp', h: 13, floors: 4 },
+  // Escuela de Hostelería y Turismo y el CEA (Centro de Educación de Adultos) junto al IES Antonio Arévalo:
+  // ladrillo rojo con ventanas en hilera.
+  w77213500: { kind: 'ladrillo', h: 10, floors: 3, brick: '#a2583d' },
+  w225741933: { kind: 'ladrillo', h: 9.5, floors: 3, brick: '#a2583d' },
+  // IES Ben Arabí: pabellones bajos claros con cubierta de teja.
+  w224554824: { kind: 'campus', h: 6.5, floors: 2, roof: 'teja', wall: '#efe9dc', trim: '#c9b9a0' },
+};
+
+export function educacionBuildings(world) {
+  return world.data.buildings.flatMap((b, i) => (EDUCACION_POLICIA[b.id] ? [i] : []));
+}
+
+// Una fachada pegada a otro edificio (medianera) no lleva huecos.
+function medianera(world, self, f, len) {
+  for (const s of [len * 0.3, len * 0.7]) {
+    const [x, , z] = f.at(s, 0, 1.2);
+    const other = world.buildingAt?.(x, z);
+    if (other && other !== self) return true;
+  }
+  return false;
+}
+
+function ventana(m, f, s0, s1, y0, y1, marco = MARCO) {
+  box(m, f, s0 - 0.1, s1 + 0.1, y0 - 0.1, y1 + 0.1, 0, 0.05, marco);
+  box(m, f, s0, s1, y0, y1, 0, 0.08, VIDRIO);
+}
+
+// Calles de ventanas repartidas a lo largo de una fachada.
+function calles(len, every, margin = 1) {
+  const n = Math.max(1, Math.floor((len - 2 * margin) / every));
+  const step = (len - 2 * margin) / n;
+  return Array.from({ length: n }, (_, k) => margin + step * (k + 0.5));
+}
+
+// Cubierta de teja a cuatro aguas sobre la planta (faldones hasta el anillo interior y cumbrera plana).
+function tejado(m, ring, y, rise = 1.8, depth = 3) {
+  const inner = inset(ring, depth);
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], c = inner[(i + 1) % ring.length], d = inner[i];
+    quad(m, [a[0], y, a[1]], [b[0], y, b[1]], [c[0], y + rise, c[1]], [d[0], y + rise, d[1]], TEJA);
+  }
+  cap(m, inner, y + rise, '#9a4f35');
+}
+
+function comisaria(m, world, b, base, spec, group) {
+  const ring = b.p;
+  const top = base + spec.h + 0.3;
+  const CREMA = '#ece8c4';
+  const LIMA = '#b9c43f';
+  walls(m, ring, base, top, CREMA);
+  faces(ring).forEach(({ len, f }, i) => {
+    if (len < 1.5) return;
+    const street = i === spec.street;
+    // Zócalo gris de piedra.
+    box(m, f, 0, len, base, base + 1.1, 0, 0.1, '#a7a6a0');
+    if (street) {
+      // Paño verde lima con acanaladuras cada 0,6 m hasta la tercera planta.
+      const limTop = base + spec.ground + 2 * 3;
+      box(m, f, 0, len, base + 1.1, limTop, 0, 0.12, LIMA);
+      for (let y = base + 1.7; y < limTop; y += 0.6) box(m, f, 0, len, y, y + 0.04, 0.12, 0.13, '#a2ad33');
+      // Entrada acristalada retranqueada, cerca del extremo norte, con el rótulo encima.
+      const e = Math.min(len - 4, len * 0.22);
+      box(m, f, e - 1.6, e + 1.6, base, base + 3.1, -0.02, 0.14, '#2a3238');
+      box(m, f, e - 1.4, e + 1.4, base + 0.05, base + 2.9, 0.14, 0.16, '#55707c');
+      box(m, f, e - 1.75, e + 1.75, base + 3.1, base + 3.3, 0, 0.5, '#d9d7cf');
+      signboard(group, { text: 'COMISARÍA DE POLICÍA', at: f.at(e + 4.2, base + 3.75, 0.17), angle: facing(f.out), width: 7.5, height: 0.7, fg: '#1f2f6b', font: '800' });
+    }
+    if (medianera(world, b, f, len)) return;
+    // Ventanas cuadradas con persiana exterior medio bajada.
+    for (const c of calles(len, 3.2, 1.2)) {
+      for (let p = 0; p <= spec.floors; p++) {
+        const y = base + (p ? spec.ground + (p - 1) * 3 : 0);
+        if (!p && street) continue;
+        const y0 = y + (p ? 0.9 : 1.3), y1 = y + (p ? 2.3 : 2.7);
+        box(m, f, c - 0.75, c + 0.75, y0, y1, 0, 0.13, VIDRIO);
+        box(m, f, c - 0.75, c + 0.75, y0 + (y1 - y0) * 0.45, y1, 0, 0.15, PERSIANA);
+        for (let s = y0 + (y1 - y0) * 0.45; s < y1; s += 0.12) box(m, f, c - 0.75, c + 0.75, s, s + 0.02, 0.15, 0.16, '#6d685d');
+        if (p && !street) box(m, f, c - 0.85, c + 0.85, y0 - 0.12, y0, 0, 0.18, '#d8d5c8');
+      }
+    }
+    // Pretil de remate.
+    box(m, f, -0.05, len + 0.05, top - 0.4, top + 0.6, 0, 0.16, street ? '#e3dfba' : CREMA);
+  });
+  cap(m, ring, top, '#a9a7a0');
+  // Mástiles con banderas en el extremo sur (vértice 3, la esquina del sur de la fachada a la calle).
+  const s = faces(ring)[spec.street];
+  for (let k = 0; k < 3; k++) {
+    const [x, , z] = s.f.at(s.len - 1.2 - k * 1.1, 0, 1.6);
+    box(m, { at: (u, y, t) => [x + u, y, z + t] }, -0.04, 0.04, base, base + 8.5, -0.04, 0.04, '#d7d9db');
+    const flag = ['#c60b1e', '#c60b1e', '#1d3f94'][k];
+    box(m, { at: (u, y, t) => [x + s.f.along[0] * u, y, z + s.f.along[1] * u] }, 0.05, 1.3, base + 7.4, base + 8.3, 0, 0.02, flag);
+    if (k < 2) box(m, { at: (u, y, t) => [x + s.f.along[0] * u, y, z + s.f.along[1] * u] }, 0.05, 1.3, base + 7.7, base + 8.0, 0.02, 0.03, '#ffc400');
+  }
+  return top;
+}
+
+function moderno(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  walls(m, ring, base, top, '#a3a6a6');
+  for (const { len, f } of faces(ring)) {
+    if (len < 2 || medianera(world, b, f, len)) continue;
+    const storey = spec.h / spec.floors;
+    for (let p = 0; p < spec.floors; p++) {
+      const y = base + p * storey;
+      box(m, f, 0.6, len - 0.6, y + 0.9, y + storey - 0.5, 0, 0.08, '#2c3940');
+      for (let s = 0.6; s < len - 0.6; s += 1.5) box(m, f, s, s + 0.07, y + 0.9, y + storey - 0.5, 0, 0.11, '#c4c7c7');
+      box(m, f, 0, len, y + storey - 0.5, y + storey, 0, 0.14, '#b8bbbb');
+    }
+    box(m, f, -0.1, len + 0.1, top - 0.2, top + 0.7, 0, 0.18, '#8e9292');
+  }
+  cap(m, ring, top, '#9a9d9c');
+  return top;
+}
+
+function ladrillo(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  const storey = (spec.h - 0.8) / spec.floors;
+  walls(m, ring, base, top, spec.brick);
+  for (const { len, f } of faces(ring)) {
+    if (len < 2) continue;
+    box(m, f, 0, len, base, base + 1, 0, 0.1, '#c3bba9');
+    if (medianera(world, b, f, len)) continue;
+    for (const c of calles(len, spec.tall ? 2.4 : 2.8)) {
+      for (let p = 0; p < spec.floors; p++) {
+        const y = base + 0.3 + p * storey;
+        if (spec.tall) ventana(m, f, c - 0.55, c + 0.55, y + 0.8, y + storey - 0.4);
+        else ventana(m, f, c - 0.9, c + 0.9, y + 1, y + storey - 0.6);
+      }
+    }
+    for (let p = 1; p < spec.floors; p++) box(m, f, 0, len, base + 0.3 + p * storey - 0.15, base + 0.3 + p * storey, 0, 0.12, '#e7e2d6');
+    box(m, f, -0.1, len + 0.1, top - 0.5, top + 0.4, 0, 0.18, '#e7e2d6');
+  }
+  cap(m, ring, top, '#a8a49b');
+  return top;
+}
+
+function campus(m, world, b, base, spec) {
+  const ring = b.p, wall = spec.wall ?? '#f2efe8', trim = spec.trim ?? '#c9805f';
+  const top = base + spec.h + (spec.roof ? -1.2 : 0);
+  const storey = (top - base - 0.5) / spec.floors;
+  walls(m, ring, base, top, wall);
+  for (const { len, f } of faces(ring)) {
+    if (len < 2) continue;
+    box(m, f, 0, len, base, base + 0.9, 0, 0.1, trim);
+    if (medianera(world, b, f, len)) continue;
+    for (const c of calles(len, 3)) {
+      for (let p = 0; p < spec.floors; p++) {
+        const y = base + 0.5 + p * storey;
+        ventana(m, f, c - 0.6, c + 0.6, y + 0.8, y + storey - 0.5, '#ffffff');
+      }
+    }
+    for (let p = 1; p < spec.floors; p++) box(m, f, 0, len, base + 0.5 + p * storey - 0.2, base + 0.5 + p * storey, 0, 0.1, trim);
+    if (!spec.roof) box(m, f, -0.12, len + 0.12, top - 0.45, top + 0.35, 0, 0.2, trim);
+    else box(m, f, -0.3, len + 0.3, top - 0.18, top, 0, 0.35, wall);
+  }
+  if (spec.roof) tejado(m, ring, top, 1.6, 3);
+  else cap(m, ring, top, '#b3aca1');
+  return top;
+}
+
+function bandas(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  const storey = (spec.h - 0.6) / spec.floors;
+  walls(m, ring, base, top, '#cf9877');
+  for (const { len, f } of faces(ring)) {
+    if (len < 2 || medianera(world, b, f, len)) continue;
+    for (let p = 0; p < spec.floors; p++) {
+      const y = base + 0.3 + p * storey;
+      // Banda blanca de hormigón con la hilera de ventanas.
+      box(m, f, 0.5, len - 0.5, y + 0.75, y + storey - 0.35, 0, 0.1, '#f1efe9');
+      for (const c of calles(len, 2.2, 0.8)) box(m, f, c - 0.85, c + 0.85, y + 0.95, y + storey - 0.55, 0.1, 0.14, VIDRIO);
+    }
+    box(m, f, -0.1, len + 0.1, top - 0.3, top + 0.5, 0, 0.15, '#efe9df');
+  }
+  cap(m, ring, top, '#a8a49b');
+  return top;
+}
+
+function racionalista(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  const storey = (spec.h - 1) / spec.floors;
+  walls(m, ring, base, top, '#dcc496');
+  for (const { len, f } of faces(ring)) {
+    if (len < 2) continue;
+    box(m, f, 0, len, base, base + 1.2, 0, 0.12, '#cf9c8e');
+    if (medianera(world, b, f, len)) continue;
+    for (const c of calles(len, 3.1)) {
+      for (let p = 0; p < spec.floors; p++) {
+        const y = base + 0.6 + p * storey;
+        box(m, f, c - 0.65, c + 0.65, y + 0.9, y + storey - 0.5, 0, 0.1, VIDRIO);
+        box(m, f, c - 0.65, c + 0.65, y + storey - 1.1, y + storey - 0.5, 0, 0.13, '#d6d0c0');
+        box(m, f, c - 0.8, c + 0.8, y + 0.78, y + 0.9, 0, 0.16, '#efe6d2');
+      }
+    }
+    box(m, f, -0.12, len + 0.12, top - 0.5, top + 0.35, 0, 0.2, '#e9dcc0');
+  }
+  cap(m, ring, top, '#b0a898');
+  return top;
+}
+
+function cifp(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  const storey = (spec.h - 0.8) / spec.floors;
+  walls(m, ring, base, top, '#eadcbd');
+  for (const { len, f } of faces(ring)) {
+    if (len < 2 || medianera(world, b, f, len)) continue;
+    const cs = calles(len, 3.4, 0.8);
+    const step = cs.length > 1 ? cs[1] - cs[0] : len;
+    cs.forEach((c, k) => {
+      // Paños de ladrillo rojo cada dos calles, de arriba abajo.
+      if (k % 2 === 1) box(m, f, c - step / 2 + 0.2, c + step / 2 - 0.2, base + 1, top - 0.6, 0, 0.1, '#a3503a');
+      for (let p = 0; p < spec.floors; p++) {
+        const y = base + 0.4 + p * storey;
+        ventana(m, f, c - 1, c + 1, y + 0.9, y + storey - 0.6, '#ffffff');
+      }
+    });
+    box(m, f, -0.1, len + 0.1, top - 0.4, top + 0.4, 0, 0.16, '#efe5cc');
+  }
+  cap(m, ring, top, '#aaa59b');
+  return top;
+}
+
+export function buildEducacionPolicia(world) {
+  const m = mesher(2);
+  const group = new THREE.Group();
+  group.name = 'Comisaría, institutos y universidad';
+  let count = 0;
+  for (const b of world.data.buildings) {
+    const spec = EDUCACION_POLICIA[b.id];
+    if (!spec) continue;
+    count++;
+    const base = Math.min(...b.p.map(([x, z]) => world.heightAt(x, z))) - 0.3;
+    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp })[spec.kind](m, world, b, base, spec, group);
+  }
+  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  mesh.name = 'Comisaría, institutos y universidad';
+  group.add(mesh);
+  group.userData.count = count;
+  return group;
+}
