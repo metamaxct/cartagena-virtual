@@ -75,7 +75,10 @@
   #yesterday figcaption {font-size:.8rem;overflow-wrap:anywhere}
 }
 
-#comparison-pair {max-width:100%;flex:1 1 16rem}
+#yesterday #comparison-pair {max-width:100%;flex:1 1 16rem}
+@media(max-width:600px){
+  #yesterday #comparison-pair {order:1;flex-basis:100%}
+}
 #yesterday .illustrated img {aspect-ratio:4/3;background:#10181a}
 #yesterday .illustrated.wipe {max-width:min(100%,75dvh)}
 #yesterday .illustrated.wipe + .comparison-slider {max-width:75dvh}
