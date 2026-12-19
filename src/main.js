@@ -63,6 +63,8 @@ import { planCalleFronts } from './alzados-calles.js';
 import { buildSkateCarlos3, inSkateCarlos3, prepareSkateCarlos3 } from './skate-carlos3.js';
 import { buildZermeno, inZermeno, zermenoPalms } from './zermeno.js';
 import { alfonsoSidewalkTrees, buildAlfonsoMedian, onAlfonsoMedian, separateAlfonso } from './alfonso-mediana.js';
+import { buildPlazaAlicante, onPlazaAlicante, plazaAlicantePalms } from './plaza-alicante.js';
+import { buildGasolineras, gasolinerasBuildings, prepareGasolineras } from './gasolineras.js';
 import { buildJuan23, juan23ManagesTrees, juan23Trees, prepareJuan23 } from './juan23.js';
 import { buildSeamarks } from './seamarks.js';
 import { buildHarbour } from './harbour.js';
@@ -297,6 +299,7 @@ async function start() {
   prepareCampos(map, parquesCampos);
   prepareSkateCarlos3(map);
   prepareJuan23(map);
+  prepareGasolineras(map);
   prepareRutas(map, rutas);
   applyRoadEdits(map, edits);
   prepareTorreciegaOverpass(map);
@@ -356,7 +359,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...educacionBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...gasolinerasBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...educacionBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -438,7 +441,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildGasolineras(world), buildPlazaAlicante(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),
@@ -450,9 +453,9 @@ async function start() {
   const managesSquares = (x,z) => managesPlazaTrees(x,z) || managesLagoTrees(x,z) || rectoradoManagesTrees(x,z) || plazasNuevasManageTrees(x,z);
   const furniture = buildProps(world, {
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
-      ...streetVegetation(world, streets).filter(({ x, z }) => !inZermeno(x, z) && !onAlfonsoMedian(x, z) && !juan23ManagesTrees(x, z) && !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
-      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms(), ...juan23Trees(), ...alfonsoSidewalkTrees(world)].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
-    manages: (x, z) => inSkateCarlos3(x, z, 1) || inZermeno(x, z) || onAlfonsoMedian(x, z) || juan23ManagesTrees(x, z) || navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || inMuelleAlfonso(x, z, 1) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
+      ...streetVegetation(world, streets).filter(({ x, z }) => !inZermeno(x, z) && !onAlfonsoMedian(x, z) && !onPlazaAlicante(x, z) && !juan23ManagesTrees(x, z) && !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
+      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms(), ...juan23Trees(), ...alfonsoSidewalkTrees(world), ...plazaAlicantePalms()].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
+    manages: (x, z) => inSkateCarlos3(x, z, 1) || inZermeno(x, z) || onAlfonsoMedian(x, z) || onPlazaAlicante(x, z) || juan23ManagesTrees(x, z) || navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || inMuelleAlfonso(x, z, 1) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
     lamps: mobiliario?.lamps ?? [],
   });

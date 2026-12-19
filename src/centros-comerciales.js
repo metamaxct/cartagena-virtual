@@ -3,7 +3,7 @@
 // alturas vistos en la vista aérea y en Street View (2022-2026), sin copiar imágenes. Las medidas que
 // no se ven (alturas exactas, reparto de huecos) son aproximadas. Los rótulos son solo texto.
 import * as THREE from '../vendor/three.module.js';
-import { beam, box, cap, centroid, edgesOf, frame, mesher, quad } from './landmarks-kit.js';
+import { beam, box, cap, centroid, disc, edgesOf, frame, mesher, quad } from './landmarks-kit.js';
 
 export const MALL_IDS = {
   // Las dos marquesinas son las gasolineras Carrefour: el nodo amenity=fuel de OSM cae dentro de cada una
@@ -184,7 +184,25 @@ function carrefourAlfonso(world, m, group) {
   });
   // Banda acristalada alta (ventanas pequeñas) en todos los frentes.
   for (const e of edgesOf(main.p)) {
+    if (e.out[0] > 0.7 && e.len > 15) continue; // la de la calle Grecia es ciega, con respiraderos
     for (let s = 1.5; s + 1.6 < e.len - 1; s += 2.2) box(m, e.f, s, s + 1.6, level + 6.6, level + 8.4, 0.02, 0.08, '#5b6a73');
+  }
+  // Fachada de la calle Grecia (Street View 2026): muro de hormigón con una fila de respiraderos redondos y un
+  // pórtico de pilares con jabalcones que sostiene el borde del aparcamiento de la cubierta. Separaciones a ojo.
+  for (const e of edgesOf(main.p)) {
+    if (!(e.out[0] > 0.7 && e.len > 15)) continue;
+    box(m, e.f, 0, e.len, level + 0.9, top - 1.6, 0.0, 0.06, '#c8c1b2');
+    for (let s = 2; s < e.len - 1.5; s += 3.2) {
+      disc(m, e.f, s, level + 5, 0.78, 0.08, '#dcd6ca', 14);
+      disc(m, e.f, s, level + 5, 0.6, 0.1, '#4b4f52', 14);
+    }
+    for (let s = 3; s < e.len - 2; s += 7) {
+      box(m, e.f, s - 0.3, s + 0.3, level - 0.3, top + 1.4, 3, 3.6, '#e3ded3');
+      beam(m, e.f.at(s, top - 3, 0.1), e.f.at(s, top + 1.2, 3.3), 0.22, '#e3ded3');
+      const [px, , pz] = e.f.at(s, 0, 3.3);
+      world.addObstacle(px, pz, 0.5);
+    }
+    box(m, e.f, 1, e.len - 1, top + 1, top + 1.6, 2.8, 3.8, '#e8e4da');
   }
   // Placas solares en filas sobre la cubierta.
   const xs = main.p.map((p) => p[0]), zs = main.p.map((p) => p[1]);
@@ -211,8 +229,9 @@ function fuelCanopy(world, m, group, ring, road) {
   cap(m, ring, soffit + 0.9, '#f4f5f6');
   for (const e of edgesOf(ring)) {
     if (e.len < 0.3) continue;
-    box(m, e.f, 0, e.len, soffit, soffit + 0.9, -0.02, 0.04, '#f6f7f8');
-    box(m, e.f, 0, e.len, soffit + 0.3, soffit + 0.6, 0.04, 0.07, '#1e4fa3');
+    // Franja azul de la marca en todo el canto (Street View 2026).
+    box(m, e.f, 0, e.len, soffit, soffit + 0.9, -0.02, 0.04, '#1f4fae');
+    box(m, e.f, 0, e.len, soffit + 0.05, soffit + 0.12, 0.04, 0.06, '#f6f7f8');
   }
   // Eje largo de la marquesina: pilares y surtidores van por él.
   const long = edgesOf(ring).reduce((a, b) => (b.len > a.len ? b : a));
@@ -220,9 +239,13 @@ function fuelCanopy(world, m, group, ring, road) {
   const f = frame(o, long.along, long.out);
   const extent = Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * long.along[0] + (z - o[1]) * long.along[1])));
   const depth = Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * long.out[0] + (z - o[1]) * long.out[1])));
-  const posts = Math.max(2, Math.round((extent * 2) / 9));
+  // Caseta blanca de cobro en un extremo, bajo la marquesina.
+  box(m, f, extent - 5.2, extent - 1, base, base + 3, -Math.min(2, depth - 1), Math.min(2, depth - 1), '#f3f3f1');
+  box(m, f, extent - 5.2, extent - 1, base + 3, base + 3.2, -Math.min(2.1, depth - 0.9), Math.min(2.1, depth - 0.9), '#1f4fae');
+  { const [kx, , kz] = f.at(extent - 3, 0, 0); world.addObstacle(kx, kz, 2); }
+  const posts = Math.max(2, Math.round((extent * 2 - 6) / 9));
   for (let i = 0; i < posts; i++) {
-    const s = -extent + 3 + ((2 * extent - 6) * i) / Math.max(1, posts - 1);
+    const s = -extent + 3 + ((2 * extent - 12) * i) / Math.max(1, posts - 1);
     box(m, f, s - 0.3, s + 0.3, base - 0.3, soffit, -0.3, 0.3, '#d7dade');
     // Isleta con dos surtidores a cada lado del pilar.
     box(m, f, s - 2.6, s + 2.6, base, base + 0.2, -0.7, 0.7, '#b9bcbf');
@@ -232,7 +255,7 @@ function fuelCanopy(world, m, group, ring, road) {
     }
   }
   const front = edgeFacing(ring, road);
-  signboard(group, { text: 'Carrefour', at: signOn(front, front.len / 2, soffit + 0.45, 0.1), angle: facing(front.out), width: Math.min(8, front.len * 0.6), height: 0.8, fg: '#1e4fa3' });
+  signboard(group, { text: 'Carrefour', at: signOn(front, front.len / 2, soffit + 0.45, 0.1), angle: facing(front.out), width: Math.min(8, front.len * 0.6), height: 0.8, fg: '#ffffff' });
   return { depth };
 }
 
