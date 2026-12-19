@@ -66,6 +66,7 @@ import { buildWaterfront, prepareWaterfront, waterfrontGround, waterfrontTrees }
 import { planStreets } from './street-plan.js';
 import { buildStreetPaving } from './street-paving.js';
 import { prepareStreetDetail } from './texturas-calles.js';
+import { separateCalleReal } from './calle-real-mediana.js';
 import { buildReyCourt, reyKioskBuildings, reyManagesTrees, reyTrees } from './plaza-rey.js';
 import { buildPlazaSpaces, managesPlazaTrees, mandarachePalms } from './plazas.js';
 import { buildPlazaBuildings, plazaBuildingIndices } from './plaza-buildings.js';
@@ -292,6 +293,7 @@ async function start() {
   prepareRutas(map, rutas);
   applyRoadEdits(map, edits);
   prepareTorreciegaOverpass(map);
+  separateCalleReal(map, marks);
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {

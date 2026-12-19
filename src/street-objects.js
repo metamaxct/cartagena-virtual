@@ -5,6 +5,7 @@ import { AMERICA_MEDIANS } from './america-plan.js';
 import { beam, box, cap, frame, lathe, mesher, noise, quad, xz } from './landmarks-kit.js';
 import { ALFONSO_XIII_PLANTING, isTrafficStreet, STREET_TREES } from './street-plan.js';
 import { byTile } from './tiles.js';
+import { CALLE_REAL_MEDIAN, onCalleRealMedian } from './calle-real-mediana.js';
 import { SEA_LIMIT } from './world.js';
 
 const WHITE = '#eeebe2';
@@ -167,7 +168,8 @@ export function streetVegetation(world, plan) {
     const hit = plan.at(x, z, 5);
     if ((!hit && !plan.managesTrees(x, z)) || inPort(x, z)) continue;
     const axis = hit?.run.axis ?? 'este';
-    const kind = leafStyle(x, z, palm, axis);
+    // En la mediana de la calle Real los alcorques de OSM llevan palmeras datileras (Street View).
+    const kind = axis === 'real' && onCalleRealMedian(x, z) ? 'date' : leafStyle(x, z, palm, axis);
     const size = kind === 'laurel' ? (axis === 'alameda' ? 0.94 : 0.75) : 0.92;
     add(x, z, kind, size);
   }
@@ -297,6 +299,21 @@ export function buildStreetObjects(world, plan, mapped = []) {
       const [x, z] = xz(f.at(s, 0, 0.53));
       if (inCarriageway(world, plan, x, z, 0.35) || world.buildingAt(x, z)) continue;
       foliage(tiles.at(x, z), x, byGround(world, x, z) + 0.38, z, 0.32, Math.abs(x), true);
+    }
+  }
+  // Matas bajas al pie de cada palmera de la mediana de la calle Real, a lo largo del eje.
+  for (const [x, z] of world.data.extras?.trees ?? []) {
+    if (!onCalleRealMedian(x, z)) continue;
+    const median = CALLE_REAL_MEDIAN.find(({ a, b }) => {
+      const dx = b[0] - a[0], dz = b[1] - a[1];
+      return Math.abs((x - a[0]) * dz - (z - a[1]) * dx) / Math.hypot(dx, dz) < 1.6;
+    });
+    const len = Math.hypot(median.b[0] - median.a[0], median.b[1] - median.a[1]);
+    const ux = (median.b[0] - median.a[0]) / len, uz = (median.b[1] - median.a[1]) / len;
+    for (const s of [-1.15, 1.15]) {
+      const px = x + ux * s, pz = z + uz * s;
+      if (inCarriageway(world, plan, px, pz, 0.3) || world.buildingAt(px, pz)) continue;
+      foliage(tiles.at(px, pz), px, byGround(world, px, pz) + 0.3, pz, 0.34, Math.abs(px) + s, true);
     }
   }
   const occupied = [];
