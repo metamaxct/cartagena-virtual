@@ -62,6 +62,8 @@ import { prepareRondas } from './rondas.js';
 import { planCalleFronts } from './alzados-calles.js';
 import { buildSkateCarlos3, inSkateCarlos3, prepareSkateCarlos3 } from './skate-carlos3.js';
 import { buildZermeno, inZermeno, zermenoPalms } from './zermeno.js';
+import { alfonsoMedianTrees, buildAlfonsoMedian, onAlfonsoMedian, separateAlfonso } from './alfonso-mediana.js';
+import { buildJuan23, juan23ManagesTrees, juan23Trees, prepareJuan23 } from './juan23.js';
 import { buildSeamarks } from './seamarks.js';
 import { buildHarbour } from './harbour.js';
 import { buildPortPlaza, portPlazaGround, preparePortPlaza } from './port-plaza.js';
@@ -294,10 +296,12 @@ async function start() {
   if (parquesCampos) map.areas.push(...parquesCampos.areas);
   prepareCampos(map, parquesCampos);
   prepareSkateCarlos3(map);
+  prepareJuan23(map);
   prepareRutas(map, rutas);
   applyRoadEdits(map, edits);
   prepareTorreciegaOverpass(map);
   separateCalleReal(map, marks);
+  separateAlfonso(map, marks);
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
   const world = createWorld({ ...map, extras }, {
@@ -446,9 +450,9 @@ async function start() {
   const managesSquares = (x,z) => managesPlazaTrees(x,z) || managesLagoTrees(x,z) || rectoradoManagesTrees(x,z) || plazasNuevasManageTrees(x,z);
   const furniture = buildProps(world, {
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
-      ...streetVegetation(world, streets).filter(({ x, z }) => !inZermeno(x, z) && !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
-      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms()].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
-    manages: (x, z) => inSkateCarlos3(x, z, 1) || inZermeno(x, z) || navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || inMuelleAlfonso(x, z, 1) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
+      ...streetVegetation(world, streets).filter(({ x, z }) => !inZermeno(x, z) && !onAlfonsoMedian(x, z) && !juan23ManagesTrees(x, z) && !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
+      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms(), ...alfonsoMedianTrees(), ...juan23Trees()].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
+    manages: (x, z) => inSkateCarlos3(x, z, 1) || inZermeno(x, z) || onAlfonsoMedian(x, z) || juan23ManagesTrees(x, z) || navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || inMuelleAlfonso(x, z, 1) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
     lamps: mobiliario?.lamps ?? [],
   });
@@ -462,7 +466,7 @@ async function start() {
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
-  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildEducacionPolicia(world), buildTeatroExcavaciones(world), buildRambla(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), buildSkateCarlos3(world), buildZermeno(world), reyCourt);
+  scene.add(buildStreetPaving(world, streets), streetObjects, buildRailStation(world), buildRailways(world, vias), trains, buildNavantia(world), terminal, buildHitos(world), buildBatel(world), buildEscalinata(world), buildMurallaMar(world, (x, z) => inEscalinata(x, z)), bahiaEdificios, buildEquipamientos(world), buildHoteles(world), buildEducacionPolicia(world), buildTeatroExcavaciones(world), buildRambla(world), buildFuenteAlameda(world), buildAuditorioTorres(world), buildMuelleAlfonso(world), buildNavesNavantia(world), buildDiqueSeco(world), buildBaterias(world), buildBaterias381(world), buildBateriasCosta(world), buildIslotes(world, costaAmpliada?.islands), buildEstacionFeve(world), buildEspalmador(world), buildBocana(world), buildCampos(world, parquesCampos), buildSkateCarlos3(world), buildZermeno(world), buildAlfonsoMedian(world), buildJuan23(world), reyCourt);
   // El LOD de la pintura cambia la visibilidad, no la transformación.
   for (const root of [markings, streetObjects, roadside]) root.traverse(object => {
     object.updateMatrix();

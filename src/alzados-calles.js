@@ -19,6 +19,7 @@ export const CALLES = [
   { key: 'angel', street: 'Calle Ángel Bruna', names: /^(Calle|Prolongación) Ángel Bruna$/, bounds: [-70, 20, -2170, -500], reach: 11, zone: 'ensanche' },
   { key: 'wssel', street: 'Calle Manuel Wssel de Guimbarda', names: /^Calle Manuel Wssel de Guimbarda$/, bounds: [-200, -95, -1760, -630], reach: 10, zone: 'ensanche' },
   { key: 'sanjuan', street: 'Calle San Juan', names: /^Calle San Juan$/, bounds: [-210, 20, -610, -540], reach: 9, zone: 'ensanche' },
+  { key: 'sanvicente', street: 'Calle San Vicente', names: /^Calle San Vicente$/, bounds: [0, 140, -470, -280], reach: 8, zone: 'casco' },
   { key: 'tirso', street: 'Calle Tirso de Molina', names: /^Calle Tirso de Molina$/, bounds: [740, 910, -780, -450], reach: 10, zone: 'ensanche' },
   { key: 'sagasta', street: 'Calle Sagasta (Los Dolores)', names: /^Calle Sagasta$/, bounds: [-1700, -1500, -4700, -4350], reach: 9, zone: 'pueblo' },
 ];

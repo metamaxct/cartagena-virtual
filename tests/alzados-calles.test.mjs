@@ -16,7 +16,7 @@ test('alzados de calles: Real, Carlos III, Juan Fernández y Jabonerías dejan d
   const plan = planCalleFronts(world, singular, []);
   const metres = {};
   for (const { street, front } of plan.facades) metres[street] = (metres[street] ?? 0) + front.length;
-  for (const [street, min] of [['Calle Ángel Bruna', 400], ['Calle Manuel Wssel de Guimbarda', 300], ['Calle San Juan', 100], ['Calle Tirso de Molina', 60]]) {
+  for (const [street, min] of [['Calle Ángel Bruna', 400], ['Calle Manuel Wssel de Guimbarda', 300], ['Calle San Juan', 100], ['Calle Tirso de Molina', 60], ['Calle San Vicente', 150]]) {
     assert.ok(metres[street] > min, `${street}: ${Math.round(metres[street] ?? 0)} m`);
   }
   for (const street of ['Calle Real', 'Calle Carlos III', 'Calle Juan Fernández', 'Calle Jabonerías']) {

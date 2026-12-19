@@ -148,9 +148,9 @@ function sailingPergola(m, fabric, world, { from, to, bays }) {
 
 function leafStyle(x, z, palm, axis) {
   if (palm) return 'fan';
-  // Alfonso XIII: en las tomas de febrero de Street View los árboles están sin hoja (caducifolios, no
-  // laureles); OSM no da la especie, así que se usa la copa ancha genérica.
-  if (axis === 'xiii') return 'broad';
+  // Alfonso XIII: plátanos de sombra altos y frondosos (caducifolios: sin hoja en las tomas de febrero de
+  // Street View, copa tupida en las de verano).
+  if (axis === 'xiii') return 'platano';
   if (axis === 'alameda') return noise(x, z) > 0.30 ? 'laurel' : 'broad';
   return 'broad';
 }
@@ -170,7 +170,7 @@ export function streetVegetation(world, plan) {
     const axis = hit?.run.axis ?? 'este';
     // En la mediana de la calle Real los alcorques de OSM llevan palmeras datileras (Street View).
     const kind = axis === 'real' && onCalleRealMedian(x, z) ? 'date' : leafStyle(x, z, palm, axis);
-    const size = kind === 'laurel' ? (axis === 'alameda' ? 0.94 : 0.75) : 0.92;
+    const size = kind === 'laurel' ? (axis === 'alameda' ? 0.94 : 0.75) : kind === 'platano' ? 1 : 0.92;
     add(x, z, kind, size);
   }
   return out;

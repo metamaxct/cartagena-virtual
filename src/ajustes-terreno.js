@@ -4,7 +4,8 @@
 //   hay una explanada llana que acaba en un muelle vertical con pretil de mampostería, y las doce
 //   piezas de artillería están sobre ese pretil.
 // - Plaza Juan XXIII: el recinto redondo junto a la calle del Parque salía como un hoyo con mar. Es un
-//   estanque bajo en la mitad sur y, al norte, un patio cerrado por un muro de piedra con arcos.
+//   estanque bajo en la mitad sur y, al norte, un patio cerrado por un muro de piedra con arcos. Entre los
+//   dos, el muro de mampostería con ventanas enmarcadas que se ve detrás del estanque en Street View.
 import * as THREE from '../vendor/three.module.js';
 import { box, frame, inset, mesher, quad, noise } from './landmarks-kit.js';
 import { pointInRing } from './world.js';
@@ -369,18 +370,55 @@ function fill(m, ring, y, tone) {
 function juanRound(m, water, world) {
   // Patio norte: suelo terrizo con algo de césped.
   fill(m, COURT, (z) => plazaLevel(z) + 0.06, '#7d7552');
-  // Estanque bajo con bordillo de piedra.
-  const lip = 0.45;
-  fill(water, POND, (z) => plazaLevel(z) + lip - 0.12, '#5f9fb0');
+  // Estanque bajo (Street View desde la calle del Parque): vaso de azulejo azul claro, lámina de agua y bordillo
+  // de bloques de piedra blanca con las juntas marcadas.
+  const lip = 0.5;
+  fill(m, POND, (z) => plazaLevel(z) + 0.02, '#8cc4d0');
+  fill(water, POND, (z) => plazaLevel(z) + lip - 0.14, '#79bccd');
   for (let i = 0; i < POND.length; i++) {
     const a = POND[i], b = POND[(i + 1) % POND.length];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (len < 0.2) continue;
     const f = frame(a, [(b[0] - a[0]) / len, (b[1] - a[1]) / len], [(b[1] - a[1]) / len, -(b[0] - a[0]) / len]);
     const y = plazaLevel(Math.max(a[1], b[1]));
-    box(m, f, 0, len, y - 0.3, y + lip, -0.25, 0.25, CURB);
+    const pieces = Math.max(1, Math.round(len / 1.1));
+    for (let k = 0; k < pieces; k++) {
+      box(m, f, (len * k) / pieces + 0.02, (len * (k + 1)) / pieces - 0.02, y - 0.3, y + lip, -0.3, 0.3, (i + k) % 2 ? '#e8e2d4' : '#dcd5c5');
+    }
   }
   for (let i = 0; i < POND.length; i += 3) world.addObstacle(POND[i][0], POND[i][1], 0.8);
+  // Muro de mampostería entre el estanque y el patio, con ventanas enmarcadas de sillería y reja.
+  const [wa, wb] = [POND[0], [-196, -501.5]];
+  const y0 = plazaLevel(-502) - 0.3;
+  const wall = rubbleWall(m, wa, wb, y0, y0 + 5.6, 0.9, 2);
+  const wlen = Math.hypot(wb[0] - wa[0], wb[1] - wa[1]);
+  for (const c of [wlen * 0.22, wlen * 0.5, wlen * 0.78]) {
+    for (const t of [-0.47, 0.47]) {
+      const o = Math.sign(t) * 0.02;
+      box(m, wall, c - 0.95, c + 0.95, y0 + 2.0, y0 + 2.2, t, t + o, '#e3d6bd');
+      box(m, wall, c - 0.95, c + 0.95, y0 + 3.9, y0 + 4.1, t, t + o, '#e3d6bd');
+      box(m, wall, c - 0.95, c - 0.75, y0 + 2.0, y0 + 4.1, t, t + o, '#e3d6bd');
+      box(m, wall, c + 0.75, c + 0.95, y0 + 2.0, y0 + 4.1, t, t + o, '#e3d6bd');
+      box(m, wall, c - 0.75, c + 0.75, y0 + 2.2, y0 + 3.9, t + o * 0.5, t + o, '#2f3438');
+      for (let g = -0.5; g <= 0.5; g += 0.25) box(m, wall, c + g - 0.02, c + g + 0.02, y0 + 2.2, y0 + 3.9, t + o, t + o * 2, '#55595c');
+    }
+  }
+  for (let s = 0.5; s < wlen; s += 1.5) {
+    const [x, , z] = wall.at(s, 0, 0);
+    world.addObstacle(x, z, 0.6);
+  }
+  // Surtidor: bloque de piedra al pie del muro, con un chorro.
+  const [sx, , sz] = wall.at(wlen * 0.35, 0, -1.3);
+  const sy = plazaLevel(sz);
+  const sf = frame([sx, sz], wall.along, wall.out);
+  box(m, sf, -0.45, 0.45, sy, sy + 1.15, -0.45, 0.45, '#7d7466');
+  box(m, sf, -0.55, 0.55, sy + 1.15, sy + 1.27, -0.55, 0.55, '#d9d0bd');
+  for (let k = 0; k < 6; k++) {
+    const a0 = (k / 6) * Math.PI * 2, a1 = ((k + 1) / 6) * Math.PI * 2;
+    const P = (a, r, y) => [sx + Math.cos(a) * r, y, sz + Math.sin(a) * r];
+    water.tri(P(a0, 0.08, sy + 1.27), P(a1, 0.08, sy + 1.27), P(a1, 0.02, sy + 2.1), '#d6eef4');
+    water.tri(P(a0, 0.08, sy + 1.27), P(a1, 0.02, sy + 2.1), P(a0, 0.02, sy + 2.1), '#d6eef4');
+  }
   arcadeWall(m, world);
 }
 

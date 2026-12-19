@@ -186,6 +186,20 @@ function broadTreeLayers(trees, ground) {
   ];
 }
 
+// Plátano de sombra: tronco alto de corteza clara y copa ancha y tupida de dos masas (Paseo de Alfonso XIII).
+function platanoLayers(trees, ground) {
+  if (!trees.length) return [];
+  const crown = merge([
+    new THREE.IcosahedronGeometry(3.7, 1).scale(1, 0.72, 1),
+    new THREE.IcosahedronGeometry(2.7, 1).scale(1, 0.8, 1).translate(1.5, 1.3, -0.8),
+    new THREE.IcosahedronGeometry(2.4, 1).scale(1, 0.8, 1).translate(-1.6, 1.0, 1.0),
+  ]);
+  return [
+    ...instances(new THREE.CylinderGeometry(0.26, 0.42, 7.6, 7), lambert('#b2a68b'), trees, ground, 3.8),
+    ...instances(crown, lambert('#58833a', { flatShading: true }), trees, ground, 8.9),
+  ];
+}
+
 function addLamps(group, world, lamps, ground) {
   const lampGlass = lambert('#d8caa2', { emissive: '#ffcb72', emissiveIntensity: 0 });
   const poles = instances(merge([
@@ -215,7 +229,8 @@ export function addEditedTreesAndLamps(group, world, trees, lamps) {
 export function buildProps(world, vegetation) {
   const { trees, lamps } = placeFurniture(world, vegetation);
   const ground = (x, z) => world.heightAt(x, z);
-  const broad = trees.filter((t) => !t.palm && t.kind !== 'laurel');
+  const broad = trees.filter((t) => !t.palm && t.kind !== 'laurel' && t.kind !== 'platano');
+  const platanos = trees.filter((t) => t.kind === 'platano');
   const laurels = trees.filter((t) => t.kind === 'laurel');
   const palms = trees.filter((t) => t.palm && !t.kind);
   const date = trees.filter((t) => t.kind === 'date');
@@ -231,7 +246,7 @@ export function buildProps(world, vegetation) {
     instances(new THREE.CylinderGeometry(0.15, 0.29, 7.6, 8), lambert('#86745d'), fan, ground, 3.8),
     instances(palmCrown('fan'), lambert('#657e47', { side: THREE.DoubleSide }), fan, ground, 7.54),
   ];
-  group.add(...broadTreeLayers(broad, ground), ...layers.flat());
+  group.add(...broadTreeLayers(broad, ground), ...platanoLayers(platanos, ground), ...layers.flat());
   addLamps(group, world, lamps, ground);
   return group;
 }

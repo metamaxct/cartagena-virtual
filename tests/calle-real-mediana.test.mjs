@@ -37,5 +37,5 @@ test('calle Real: las calzadas se apartan y dejan libres los alcorques de la med
 test('calle Real: palmeras datileras y matas en la mediana', () => {
   const source = fs.readFileSync(new URL('../src/street-objects.js', import.meta.url), 'utf8');
   assert.match(source, /onCalleRealMedian\(x, z\) \? 'date'/);
-  assert.match(fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), /separateCalleReal\(map, marks\);\s*applyBuildingEdits/);
+  assert.match(fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8'), /separateCalleReal\(map, marks\);\s*separateAlfonso\(map, marks\);\s*applyBuildingEdits/);
 });
