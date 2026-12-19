@@ -127,3 +127,6 @@
 
 #stories-language {padding:9px 16px;color:#f5fbff;border:1px solid #609ca0;background:#12354a;border-radius:10px;font:inherit;margin-top:12px}
 #story-routes .story-film {background:#ffe5a7;margin:5px}
+
+#story-routes .story-chapter {background:transparent;color:#ffe5a7;text-align:left;padding:7px 0;font:inherit;font-weight:600}
+#story-routes .story-chapter:hover {text-decoration:underline}

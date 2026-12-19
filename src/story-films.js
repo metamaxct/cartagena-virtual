@@ -4,6 +4,7 @@ import { chronicles } from './chronicles-data.js';
 import { specials } from './beacon-stories.js';
 import { gallery } from './roman-gallery.js';
 import { modernGallery } from './modern-gallery.js';
+import { maritimeGallery } from './maritime-gallery.js';
 import { militaryGallery } from './military-gallery.js';
 
 // El catálogo referencia los originales para no duplicar ficheros ni créditos.
@@ -24,11 +25,13 @@ export const storyFilms=stories.map(({name,stops},index)=>{
   const [key,en,fr,music]=titles[index];
   return {key,title:name,en,fr,music,stops:stops.map(([site,title,,source])=>{
     const chapter={...chapters[site],site,name:title,source};
-    const set=sets[site];
-    if(set) return {...chapter,photos:set[1],plates:[1,2,3].map(n=>'cronicas/laminas/'+set[0]+'-'+n+'.webp')};
-    const {shots}=gallery[site]??modernGallery[site]??militaryGallery[site];
+    if(chapter.photos) return chapter;
+    if(chapter.id==='per06') return {...chapter,photos:[archive.get('punica1')[0],punic[0],archive.get('punica1')[2]]};
+    const set=sets[site]??(archive.has(site)?[site,archive.get(site)]:null);
+    if(set) return {...chapter,photos:set[1],plates:chapter.plates??[1,2,3].map(n=>'cronicas/laminas/'+set[0]+'-'+n+'.webp')};
+    const {shots}=gallery[site]??modernGallery[site]??militaryGallery[site]??maritimeGallery[site];
     const files=['','-1','-2'].map(s=>site+s+'.webp');
-    return {...chapter,plates:files.map(file=>'time-tour/plates/'+file),
+    return {...chapter,plates:chapter.plates??files.map(file=>'time-tour/plates/'+file),
       photos:shots.map(({author,license,url,caption},i)=>({
         src:'time-tour/photos/'+files[i],by:author,lic:license,url,caption
       }))};

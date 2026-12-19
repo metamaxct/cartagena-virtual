@@ -1,5 +1,11 @@
 // Centro en metros locales y semiancho del recorte. Misma proyección que scripts/ortho.mjs.
 const views = [
+  ["per01", "Plaza de San Francisco · Máiquez", 51, -190, 165, "AMS_1956-1957", "Busca la plaza arbolada y sigue el trazado de las calles que desembocan en ella."],
+  ["per02", "Escultura de Carmen Conde", -311, -377, 165, "AMS_1956-1957", "La calle del Carmen comunica el casco antiguo con el ensanche. Sigue su eje entre las manzanas."],
+  ["per03", "Museo Carmen Conde y Antonio Oliver", 544, -1018, 165, "AMS_1956-1957", "Compara la manzana del Centro Cultural Ramón Alonso Luzzy con las parcelas del antiguo ensanche."],
+  ["per04", "Archivo Municipal · Parque de Artillería", -68, -468, 165, "AMS_1956-1957", "Fíjate en el contorno del antiguo parque y en la forma de sus patios."],
+  ["ley04", "Monumento a Santiago · Santa Lucía", 1003, 294, 165, "AMS_1956-1957", "Sigue la línea del muelle de Santa Lucía junto al monumento a Santiago."],
+  ["ley05", "El Pinacho de Santa Lucía", 958, 94, 165, "AMS_1956-1957", "Localiza el encuentro de las calles del barrio y compara el borde portuario."],
   ["teatro", "Teatro Romano", 70.6, 41.5, 165, "AMS_1956-1957", "El arco de las gradas ocupa hoy el lugar de varias manzanas. Busca primero la ladera del castillo y sigue su borde hasta encontrar el semicírculo."],
   ["palacio", "Palacio Consistorial", -80.3, 120.2, 165, "AMS_1956-1957", "La plaza une la calle Mayor con el puerto. Usa la planta triangular del Ayuntamiento como referencia y compara los tejados que rodean el acceso al teatro."],
   ["cavite", "Monumento a los Héroes de Cavite", -71.2, 198.6, 165, "PNOA2007", "Busca el paseo arbolado delante del puerto. La estatua queda entre las copas. El espacio que separa el monumento de los amarres ayuda a situarlo."],

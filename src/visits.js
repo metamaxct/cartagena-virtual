@@ -104,7 +104,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     closeMenus();
   }
   function archive() {
-    button(page,'Ayer y hoy · 47 balizas',()=>compareHistory(guide.active?.id));
+    button(page,'Ayer y hoy · '+places.size+' balizas',()=>compareHistory(guide.active?.id));
     node(page,'p','Compara las fotografías de archivo con vistas de la simulación desde ángulos aproximados.');
     for (const [file,title,credit,url] of photos) {
       node(page,'h3',title);

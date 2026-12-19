@@ -37,6 +37,8 @@ test('el mapa conserva las balizas reales con categoría, relato y datos de acce
 test('la búsqueda ignora acentos y orden de las palabras y respeta la categoría', () => {
   const keys = (query, category = '') => searchTouristEntries(entries, query, category).map(entry => entry.point.id);
   assert.deepEqual(keys(' ROMANO teatro ', 'arqueologia'), ['anfiteatro', 'teatro']);
+  assert.deepEqual(keys('federico casal'), ['per04']);
+  assert.deepEqual(keys('gonzalez-pola'), ['cavite']);
   assert.deepEqual(keys('punica muralla'), ['punica']);
   assert.deepEqual(keys('catedral inexistente'), []);
   assert.deepEqual(keys('faro navidad', 'defensa'), []);

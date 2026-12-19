@@ -793,7 +793,7 @@ async function start() {
     },
     cancelTravel(){ if(nav.destination?.customRoute) nav.cancel(); }
   });
-  const stories = createStories(guide,routes,id=>visits.watch(id,true));
+  const stories = createStories(guide,routes,visits.watch);
   const yesterday = createYesterday({onView(stop){
     tourist.close();
     document.getElementById('visits').close();

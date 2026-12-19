@@ -156,7 +156,7 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
       const header = node(dialog, 'header');
       node(header, 'h1', 'Cartagena ayer y hoy').id = 'yesterday-title';
       button(header, 'Cerrar', close).autofocus = true;
-      const label = node(dialog, 'label', '47 balizas');
+      const label = node(dialog, 'label', YESTERDAY_STOPS.length+' balizas');
       selector = node(label, 'select');
       for (const stop of YESTERDAY_STOPS) node(selector, 'option', stop.title).value = stop.id;
       selector.addEventListener('change', () => open(selector.value));

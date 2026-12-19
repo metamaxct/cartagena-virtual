@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createYesterday, STREET_VIEWS, YESTERDAY_STOPS } from '../src/yesterday.js';
 
 test('each historical stop has an archived JPEG, a documented modern JPEG and a map view', async () => {
-  assert.equal(YESTERDAY_STOPS.length,47);
+  assert.equal(YESTERDAY_STOPS.length,53);
   assert.deepEqual(STREET_VIEWS.map(stop => stop.id), ['palacio', 'puerto', 'arsenal']);
 
   for (const stop of [...STREET_VIEWS,...YESTERDAY_STOPS]) {

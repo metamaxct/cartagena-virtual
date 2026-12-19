@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bestOrder} from '../src/road-order.js';
 import {stories} from '../src/story-routes.js';
+import {walkups} from '../src/beacons.js';
 import {NARRATIONS} from '../src/guide-text.js';
 
 test('optimiza el recorrido completo incluso si la parada más próxima implica un rodeo',()=>{
@@ -10,9 +11,9 @@ test('optimiza el recorrido completo incluso si la parada más próxima implica 
 });
 test('cada historia enlaza una fuente y una baliza con audioguía',()=>{
   for(const route of stories){
-    assert.equal(route.stops.length,3);
+    assert.equal(route.stops.length,10);
     for(const [id,,text,url] of route.stops){
-      assert.ok(NARRATIONS[id],id);
+      assert.ok(NARRATIONS[id] || walkups.some(s=>s.id===id),id);
       assert.ok(text.length>100);
       assert.equal(new URL(url).protocol,'https:');
     }

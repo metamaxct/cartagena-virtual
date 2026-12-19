@@ -1,4 +1,7 @@
+import { expansion } from './story-expansion.js';
+
 export const chapters = {
+  ...Object.fromEntries(Object.values(expansion).flat().map(s => [s.site, s])),
   "punica": {
     "id": "neptuno",
     "x": 558.96,

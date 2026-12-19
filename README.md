@@ -1,6 +1,6 @@
 # Cartagena Virtual
 
-La audioguía tiene 47 balizas y 60 viajes en el tiempo. Activa las balizas y detente en el círculo. Cambia de idioma con **ES / EN / FR** y pulsa **Viajar en el tiempo**. Algunas balizas reúnen varias historias. El Teatro Romano y el Molinete ofrecen tres cada uno. En las diez rutas ilustradas, pulsa **Siguiente parada** cuando quieras continuar.
+La audioguía tiene 53 balizas y 81 viajes en el tiempo. Activa las balizas y detente en el círculo. Cambia de idioma con **ES / EN / FR** y pulsa **Viajar en el tiempo**. Algunas balizas reúnen varias historias. El Teatro Romano y el Molinete ofrecen tres cada uno. En las diez rutas ilustradas, pulsa **Siguiente parada** cuando quieras continuar.
 
 [Crónicas de Cartagena](docs/cronicas.md) reúne diez rutas con vuelos, imágenes reales y narración en tres idiomas. Abre **Explorar → Rutas y patrimonio → 10 documentales**. En lancha puedes navegar desde Cabo Tiñoso hasta Cabo de Palos.
 
@@ -21,8 +21,8 @@ Desde el menú principal o **Explorar** (P) puedes abrir estas experiencias.
 
 - **Crear ruta**. Busca balizas y pulsa «Añadir a mi ruta». El plano muestra un orden provisional y líneas orientativas. Al iniciar el GPS con entre 2 y 10 paradas, un trabajador web compara las distancias de los itinerarios por calles respetando sus sentidos. Para listas mayores o si el trabajador no está disponible se usa una aproximación por proximidad. La navegación por cada tramo sigue la red vial. Desde un dron, lancha o tuk-tuk se cambia a coche. La ruta se guarda en el navegador.
 - **Mapa turístico → Explorado**. Los tramos próximos al recorrido terrestre aparecen en verde, los pendientes en gris. El porcentaje estima la longitud explorada con celdas de 20 m. Dos calles muy próximas pueden compartir una celda. El vuelo y la navegación marítima no suman calles.
-- **Leyendas, misterios y personajes**. Tres rutas con tres paradas cada una. Elige español, inglés o francés y pulsa «Ver documental» o inicia el GPS y abre «Viajar en el tiempo» al llegar. Cada relato alterna tres ilustraciones con tres fotografías y subtítulos sincronizados. Pulsa «Siguiente parada» para continuar. Puedes retomar una misión pausada desde Misiones y desafíos.
-- **Ayer y hoy**. Compara 47 pares de ortofotos del IGN desde el menú, el mapa o una baliza. Pulsa «Superponer» y mueve la barra para descubrir el cambio. Las vistas adicionales de la plaza del Ayuntamiento, la bocana y el Arsenal se conservan en «Otra vista de archivo». Las fechas y créditos aparecen bajo cada vista. La lectura en castellano utiliza la síntesis de voz del navegador cuando está disponible. El botón del mapa sitúa el dron en un encuadre aproximado. Las fotos no se cargan hasta abrir la comparación.
+- **Leyendas, misterios y personajes**. Tres rutas con diez paradas cada una. Consulta las [fuentes y créditos de los 30 capítulos](docs/historias.md). Pulsa el título para abrir un capítulo suelto. Elige español, inglés o francés y pulsa «Ver documental» o inicia el GPS y abre «Viajar en el tiempo» al llegar. Cada relato alterna tres ilustraciones con tres fotografías y subtítulos sincronizados. Pulsa «Siguiente parada» para continuar. Puedes retomar una misión pausada desde Misiones y desafíos.
+- **Ayer y hoy**. Compara 53 pares de ortofotos del IGN desde el menú, el mapa o una baliza. Pulsa «Superponer» y mueve la barra para descubrir el cambio. Las vistas adicionales de la plaza del Ayuntamiento, la bocana y el Arsenal se conservan en «Otra vista de archivo». Las fechas y créditos aparecen bajo cada vista. La lectura en castellano utiliza la síntesis de voz del navegador cuando está disponible. El botón del mapa sitúa el dron en un encuadre aproximado. Las fotos no se cargan hasta abrir la comparación.
 
 ## Jugar
 

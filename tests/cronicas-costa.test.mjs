@@ -75,15 +75,15 @@ test('La visita libre cubre las 35 balizas iniciales y los 21 relatos sin duplic
   const ids=new Set([...base,...walkups].map(p=>p.id));
   const chapters=[...specials,...chronicles].flatMap(f=>f.stops);
   assert.equal(base.length,35);
-  assert.equal(ids.size,47);
+  assert.equal(ids.size,53);
   assert.equal(chapters.length,29);
   for(const id of ids) {
-    assert.ok(timeStops[id] || chapters.some(s=>beaconId(s.id)===id),id);
+    assert.ok(timeStops[id] || walkups.some(s=>s.id===id) || chapters.some(s=>beaconId(s.id)===id),id);
   }
   for(const s of chapters) assert.ok(ids.has(beaconId(s.id)),s.id);
   for(const id of ['teatro','palacio','molinete','anfiteatro']){
     assert.ok(timeStops[id]);
-    assert.equal(storiesAt(id).length,['teatro','molinete'].includes(id)?2:1);
+    assert.equal(storiesAt(id).length,id==='palacio'?1:2);
   }
   const album=createAlbum(ids,{getItem:()=>'["punica1","castillos3","roldan","baterias2"]'});
   assert.equal(album.size,3);

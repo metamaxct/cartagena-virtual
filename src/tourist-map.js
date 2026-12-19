@@ -7,11 +7,11 @@ import { orderRoute } from './custom-routes.js';
 const ZOOM = { min: 0.006, max: 5 };
 const categories = [
   { id: 'arqueologia', name: 'Arqueología', color: '#b45532', places: 'teatro anfiteatro punica ciega decumano decumanoMerced punica2 punica3' },
-  { id: 'museos', name: 'Museos', color: '#24609a', places: 'museonaval arqua augusteum fortuna refugio molinete' },
+  { id: 'museos', name: 'Museos', color: '#24609a', places: 'museonaval arqua augusteum fortuna refugio molinete per03 per04' },
   { id: 'defensa', name: 'Fortificaciones', color: '#934d76', places: ['castillo', ...FORT_STOPS.map(p => p.id), 'baterias1', 'baterias3'].join(' ') },
   { id: 'modernismo', name: 'Modernismo', color: '#82621b', places: 'palacio aguirre granhotel estacion moreno' },
-  { id: 'mar', name: 'Mar y puerto', color: '#127676', places: 'peral farocurra faronavidad industria2 industria3' },
-  { id: 'memoria', name: 'Monumentos y memoria', color: '#536342', places: 'cavite caridad zulo pasion1 pasion2 pasion3 industria1 memoria3 cine2' },
+  { id: 'mar', name: 'Mar y puerto', color: '#127676', places: 'peral farocurra faronavidad industria2 industria3 ley04 ley05' },
+  { id: 'memoria', name: 'Monumentos y memoria', color: '#536342', places: 'cavite caridad zulo pasion1 pasion2 pasion3 industria1 memoria3 cine2 per01 per02' },
 ];
 const categoryById = new Map(categories.flatMap(category => category.places.split(' ').map(id => [id, category])));
 const defaultCategory = { id: 'otros', name: 'Otros lugares', color: '#506877' };
@@ -27,6 +27,7 @@ export function touristEntries(places) {
     point,
     category: categoryById.get(point.id) ?? defaultCategory,
     history: NARRATIONS[point.id]?.es ? [NARRATIONS[point.id].es] : paragraphs(point),
+    topics: storiesAt(point.id).map(story=>story.name).join(' '),
     related: storiesAt(point.id).filter(story => story.id !== point.id),
   })).sort((a, b) => compareNames(a.point.name, b.point.name));
 }
@@ -35,7 +36,7 @@ export function searchTouristEntries(entries, query, category) {
   const words = normalize(query).trim().split(/\s+/).filter(Boolean);
   return entries.filter(entry => {
     if (category && entry.category.id !== category) return false;
-    const name = normalize(`${entry.point.name} ${entry.category.name}`);
+    const name = normalize(`${entry.point.name} ${entry.category.name} ${entry.topics??''}`);
     return words.every(word => name.includes(word));
   });
 }

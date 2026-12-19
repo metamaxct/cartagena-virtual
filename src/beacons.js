@@ -19,7 +19,8 @@ const access = {
   memoria3:[-183,307], cine2:[28,110],
 };
 export const stories = documentaries.flatMap(film => film.stops);
-export const walkups = stories.filter(s=>access[s.id]).map(s=>{
+export const walkups = stories.filter(s=>access[s.id] || s.place).map(s=>{
+  if(s.place) return {...s,name:s.place};
   const [x,z]=access[s.id];
   return {...s, x,z};
 });

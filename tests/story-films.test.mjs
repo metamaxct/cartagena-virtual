@@ -8,7 +8,7 @@ import {SIGHTS} from '../src/tours.js';
 import {FORT_STOPS, EXTRA_GUIDE_STOPS, NARRATIONS} from '../src/guide-text.js';
 import {YESTERDAY_STOPS} from '../src/yesterday.js';
 
-test('el archivo aéreo cubre las mismas 47 balizas con encuadres emparejados',()=>{
+test('el archivo aéreo cubre las mismas 53 balizas con encuadres emparejados',()=>{
   const base=[...SIGHTS,...FORT_STOPS,...EXTRA_GUIDE_STOPS].filter(p=>NARRATIONS[p.id]);
   assert.deepEqual(new Set(YESTERDAY_STOPS.map(s=>s.id)),new Set([...base,...walkups].map(p=>p.id)));
   const files=new Set();
@@ -18,10 +18,10 @@ test('el archivo aéreo cubre las mismas 47 balizas con encuadres emparejados',(
     assert.notEqual(past.get('LAYERS'),present.get('LAYERS'));
     for(const p of [s.past,s.present])files.add(p.file);
   }
-  assert.equal(files.size,94);
+  assert.equal(files.size,106);
 });
 
-test('las tres rutas temáticas enlazan las nueve balizas con 27 parejas y 27 voces',()=>{
+test('las tres rutas temáticas enlazan 30 balizas con 90 parejas y 90 voces',()=>{
   assert.equal(documentaries.length,10);
   const pictures=new Set(),plates=new Set(),voices=new Set();
   storyFilms.forEach((film,i)=>{
@@ -29,6 +29,9 @@ test('las tres rutas temáticas enlazan las nueve balizas con 27 parejas y 27 vo
     assert.ok(readFileSync('assets/time-tour/music/'+film.music+'.mp3').length);
     for(const s of film.stops){
       assert.ok(storiesAt(s.site).includes(s));
+      assert.ok(YESTERDAY_STOPS.some(p=>p.id===s.site));
+      assert.equal(s.photos.length,3);
+      assert.equal(s.plates.length,3);
       for(const path of s.plates){
         assert.ok(readFileSync('assets/'+path).length>1000);
         plates.add(path);
@@ -48,5 +51,5 @@ test('las tres rutas temáticas enlazan las nueve balizas con 27 parejas y 27 vo
       }
     }
   });
-  assert.deepEqual([pictures.size,plates.size,voices.size],[27,27,27]);
+  assert.deepEqual([pictures.size,plates.size,voices.size],[90,90,90]);
 });
