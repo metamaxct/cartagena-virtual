@@ -280,7 +280,8 @@ function florentina({ world, m: { plain, tile } }) {
   // El borde norte se mete 45 cm: la calle de servicio del mapa lo pisa.
   const ring = buildingOf(world, 'florentina').p.map(([x, z]) => [x, z < -660 ? z + 0.45 : z]);
   const base = baseOf(world, ring);
-  const front = face(ring[3], ring[0], [-240, -660]);
+  // La entrada da al este, a la calle Juan Fernández (Street View); al oeste queda la trasera.
+  const front = face(ring[1], ring[2], [-240, -660]);
   const { f, len } = front;
   const floor = Math.max(...[0.2, 0.5, 0.8].map((t) => ground(world, ...plan(f, len * t, 0.5))));
   const plinth = floor + 1.2;

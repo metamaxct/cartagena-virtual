@@ -1,6 +1,7 @@
 // Comisaría de la Policía Nacional, institutos y edificios de la Universidad Politécnica (UPCT) que el mapa
 // solo traía como cajas genéricas, y los edificios singulares de las calles Juan Fernández y Jabonerías
-// (parroquia de San Fulgencio, Centro de Día «Cartagena III» y dos colegios).
+// (parroquia de San Fulgencio, Centro de Día «Cartagena III» y dos colegios), y de Ángel Bruna y Wssel de
+// Guimbarda (Palacio de Justicia, Hogar de la Infancia y un supermercado).
 //
 // Plantas e ids de OpenStreetMap (los edificios que caen dentro de cada recinto escolar o universitario y no
 // tenían modelo propio). El aspecto (colores, plantas, huecos, bandas y remates) se ha tomado de Street View,
@@ -72,6 +73,16 @@ export const EDUCACION_POLICIA = {
   // CEIP Hermanos San Isidoro y Santa Florentina (Infantil): galería ocre de una planta con pilares,
   // balaustrada calada y zócalo de mampostería.
   w1455335818: { kind: 'galeria', h: 4.2, floors: 1 },
+  // Calle Ángel Bruna, Wssel de Guimbarda y prolongación de Ángel Bruna (Street View y vista aérea):
+  // Palacio de Justicia: bloque alto blanco con bandas corridas de vidrio verdoso, zócalo de piedra y los
+  // mástiles con banderas en la entrada. OSM no da plantas; se cuentan unas ocho en Street View.
+  w48979246: { kind: 'juzgado', h: 27, floors: 8, calle: 'Calle Ángel Bruna' },
+  // Hogar de la Infancia: pabellones bajos de ladrillo con tejado de teja.
+  w224746947: { kind: 'campus', h: 4.5, floors: 1, roof: 'teja', wall: '#b9784f', trim: '#8f5a3f' },
+  w1456297845: { kind: 'campus', h: 7, floors: 2, roof: 'teja', wall: '#b9784f', trim: '#8f5a3f' },
+  // Supermercado de la prolongación de Ángel Bruna: nave de chapa clara acanalada con zócalo de ladrillo y
+  // franja verde bajo el alero (sin rótulo de marca).
+  w221400851: { kind: 'nave', h: 8, floors: 1 },
 };
 
 export function educacionBuildings(world) {
@@ -490,6 +501,52 @@ function galeria(m, world, b, base, spec) {
   return top;
 }
 
+function juzgado(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h, BLANCO = '#ecebe6', CRISTAL = '#6f8a86';
+  const plinth = base + 1.4, storey = (spec.h - 2.2) / spec.floors;
+  walls(m, ring, base, top, BLANCO);
+  for (const { len, f } of faces(ring)) {
+    if (len < 1.5) continue;
+    box(m, f, 0, len, base, plinth, 0, 0.12, '#a69d8c');
+    if (len < 5 || medianera(world, b, f, len)) continue;
+    // Bandas corridas de vidrio con montantes y antepechos blancos.
+    for (let p = 0; p < spec.floors; p++) {
+      const y0 = plinth + 0.3 + p * storey + 0.85, y1 = plinth + 0.3 + (p + 1) * storey - 0.2;
+      box(m, f, 0.6, len - 0.6, y0, y1, 0, 0.06, CRISTAL);
+      for (let s = 0.6; s <= len - 0.6; s += 1.6) box(m, f, s - 0.05, s + 0.05, y0, y1, 0.06, 0.1, '#d9dbd6');
+    }
+    box(m, f, -0.1, len + 0.1, top - 0.6, top, 0, 0.18, '#dcdbd5');
+  }
+  cap(m, ring, top, '#a9a7a0');
+  const front = fachadaCalle(world, ring, spec.calle);
+  if (front) {
+    const { len, f } = front, mid = len / 2;
+    box(m, f, mid - 2.5, mid + 2.5, base, plinth + 2.6, 0.05, 0.25, '#3d4a4a');
+    for (let k = 0; k < 3; k++) {
+      const s = mid + 4 + k * 1.2;
+      box(m, f, s - 0.04, s + 0.04, base, base + 8.5, 1.4, 1.48, '#d7d9db');
+      const flag = ['#c60b1e', '#8f1f3a', '#1d3f94'][k];
+      box(m, f, s + 0.05, s + 1.3, base + 7.4, base + 8.3, 1.42, 1.45, flag);
+      if (k === 0) box(m, f, s + 0.05, s + 1.3, base + 7.7, base + 8.0, 1.45, 1.46, '#ffc400');
+    }
+  }
+  return top;
+}
+
+function nave(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h, CHAPA = '#dcdedb';
+  walls(m, ring, base, top, CHAPA);
+  for (const { len, f } of faces(ring)) {
+    if (len < 1.5) continue;
+    box(m, f, 0, len, base, base + 1.2, 0, 0.12, '#a5674c');
+    for (let s = 0.4; s < len - 0.2; s += 0.6) box(m, f, s - 0.06, s + 0.06, base + 1.2, top - 1.1, 0, 0.06, '#c8cbc8');
+    box(m, f, -0.05, len + 0.05, top - 1.1, top - 0.35, 0, 0.1, '#3c8a3a');
+    box(m, f, -0.1, len + 0.1, top - 0.35, top, 0, 0.16, '#eef0ee');
+  }
+  cap(m, ring, top, '#b8bab6');
+  return top;
+}
+
 export function buildEducacionPolicia(world) {
   const m = mesher(2);
   const group = new THREE.Group();
@@ -500,7 +557,7 @@ export function buildEducacionPolicia(world) {
     if (!spec) continue;
     count++;
     const base = Math.min(...b.p.map(([x, z]) => world.heightAt(x, z))) - 0.3;
-    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp, escuela, parroquia, hastiales, lamas, galeria })[spec.kind](m, world, b, base, spec, group);
+    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp, escuela, parroquia, hastiales, lamas, galeria, juzgado, nave })[spec.kind](m, world, b, base, spec, group);
   }
   const material = addStreetDetail(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { floor: 0.6 });
   const mesh = new THREE.Mesh(m.geometry(), material);

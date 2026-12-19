@@ -1,5 +1,6 @@
 // Fachadas de los edificios que seguían con la textura genérica en la calle Real, Carlos III, Juan Fernández,
-// Ramón y Cajal, Jabonerías (alt_name «Calle Sagasta» en OSM) y la calle Sagasta de Los Dolores.
+// Ramón y Cajal, Jabonerías (alt_name «Calle Sagasta» en OSM), la calle Sagasta de Los Dolores, Ángel Bruna,
+// Wssel de Guimbarda, San Juan y Tirso de Molina.
 // planCalleFronts(world, skip, previous) busca, al cargar, las aristas de cada huella que dan a esas calles
 // (paralelas al eje, mirando hacia él y sin otro edificio en medio) y les pone un alzado de axis-streets.js:
 // plantas a partir de la altura del edificio, tonos y huecos de una paleta propia de cada zona (casco, ensanche,
@@ -15,6 +16,10 @@ export const CALLES = [
   { key: 'juan', street: 'Calle Juan Fernández', names: /^Calle Juan Fernández$/, bounds: [-520, -180, -2400, -590], reach: 11, zone: 'ensanche' },
   { key: 'ramon', street: 'Calle Ramón y Cajal', names: /^Calle Ramón y Cajal$/, bounds: [-1100, -400, -2800, -700], reach: 11, zone: 'ensanche' },
   { key: 'jabonerias', street: 'Calle Jabonerías', names: /^Calle Jabonerías$/, bounds: [-580, -270, -580, -320], reach: 9, zone: 'casco' },
+  { key: 'angel', street: 'Calle Ángel Bruna', names: /^(Calle|Prolongación) Ángel Bruna$/, bounds: [-70, 20, -2170, -500], reach: 11, zone: 'ensanche' },
+  { key: 'wssel', street: 'Calle Manuel Wssel de Guimbarda', names: /^Calle Manuel Wssel de Guimbarda$/, bounds: [-200, -95, -1760, -630], reach: 10, zone: 'ensanche' },
+  { key: 'sanjuan', street: 'Calle San Juan', names: /^Calle San Juan$/, bounds: [-210, 20, -610, -540], reach: 9, zone: 'ensanche' },
+  { key: 'tirso', street: 'Calle Tirso de Molina', names: /^Calle Tirso de Molina$/, bounds: [740, 910, -780, -450], reach: 10, zone: 'ensanche' },
   { key: 'sagasta', street: 'Calle Sagasta (Los Dolores)', names: /^Calle Sagasta$/, bounds: [-1700, -1500, -4700, -4350], reach: 9, zone: 'pueblo' },
 ];
 
