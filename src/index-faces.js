@@ -44,5 +44,5 @@ export function indexFaces(g) {
     }
     g.setAttribute(name,new THREE.BufferAttribute(dst,size));
   }
-  g.setIndex(new THREE.BufferAttribute(index,1));
+  g.setIndex(new THREE.BufferAttribute(next<65535 && index.BYTES_PER_ELEMENT===4 ? new Uint16Array(index) : index,1));
 }

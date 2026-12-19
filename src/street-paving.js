@@ -83,7 +83,7 @@ function strip(m, world, plan, run, near, far, raised = false, finish = run.fini
     for (const [left, right, color] of bands) {
       const [x, z] = point((s + end) / 2, (left + right) / 2);
       if ((!platform && world.buildingAt(x, z)) || (!historic && inTraffic(world, plan, x, z))) continue;
-      const tone = shade(color, 0.96 + 0.075 * noise(x, z));
+      const tone = shade(color, 0.94 + 0.08 * noise(x, z) + 0.04 * noise(Math.floor(x/9), Math.floor(z/9)));
       const low = Math.min(left, right), high = Math.max(left, right);
       const across = platform || planted ? Math.ceil((high - low) / 1.3) : 1;
       for (let j = 0; j < across; j++) {

@@ -3,6 +3,7 @@ import { FORT_STOPS, NARRATIONS } from './guide-text.js';
 import { createBasemap, fitView, toScreen, zoomAt } from './navmap.js';
 import { SIGHTS } from './tours.js';
 import { orderRoute } from './custom-routes.js';
+import { planTour, TOUR_MINUTES, TOUR_PROFILES } from './tour-planner.js';
 
 const ZOOM = { min: 0.006, max: 5 };
 const categories = [
@@ -54,7 +55,7 @@ export function groupTouristPins(entries, view, width, height, selected) {
   return groups.sort((a, b) => Number(a.selected) - Number(b.selected));
 }
 
-export function createTouristMap({ world, guide, car, travel, compareHistory, routes, discoveries, drawOverlay, onMapClick }) {
+export function createTouristMap({ world, guide, car, travel, compareHistory, routes, discoveries, drawOverlay, onMapClick, onPlanStart }) {
   const doc = document;
   const entries = touristEntries(guide.places);
   const city = entries.filter(entry => centerIds.has(entry.point.id));
@@ -66,12 +67,19 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
     <div class="tm-shell">
       <header class="tm-header">
         <div><p>Cartagena Virtual</p><h2 id="tm-title">Mapa turístico</h2></div>
-        <button type="button" class="tm-close" aria-label="Cerrar mapa">×</button>
+        <div class="tm-header-actions">
+          <button type="button" class="tm-change" hidden>Planificador</button>
+          <button type="button" class="tm-close" aria-label="Cerrar">×</button>
+        </div>
       </header>
       <div class="tm-tools">
         <label><span>Buscar lugares</span><input type="search" placeholder="Ej. Teatro Romano"></label>
         <label><span>Categoría</span><select><option value="">Todas las categorías</option></select></label>
         <p class="tm-count" role="status"></p>
+      </div>
+      <div class="tm-tools tm-plan-tools" hidden>
+        <label><span>Perfil</span><select class="tm-profile"></select></label>
+        <label><span>Tiempo disponible</span><select class="tm-minutes"></select></label>
       </div>
       <div class="tm-body">
         <figure class="tm-map">
@@ -114,6 +122,14 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
             </div>
           </details>
         </section>
+        <section class="tm-plan" aria-labelledby="tm-plan-title" hidden>
+          <h3 id="tm-plan-title">Tu itinerario</h3>
+          <p class="tm-plan-description"></p>
+          <p class="tm-plan-summary" role="status"></p>
+          <ol class="tm-plan-list"></ol>
+          <p class="tm-plan-help">El cálculo parte de tu posición e incluye las narraciones. Las líneas del mapa son orientativas. Al iniciar, el GPS traza cada tramo por la red de calles.</p>
+          <button type="button" class="tm-go tm-plan-go">Iniciar ruta con GPS <span aria-hidden="true">→</span></button>
+        </section>
       </div>
     </div>`;
   doc.body.append(dialog);
@@ -132,6 +148,16 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
   const routeList = routePanel.querySelector('ol');
   const routeStart = get('.tm-route-go');
   const routeClear = get('.tm-route-clear');
+  const planTools = get('.tm-plan-tools');
+  const planPanel = get('.tm-plan');
+  const planStart = get('.tm-plan-go');
+  const planMinutes = get('.tm-minutes');
+  const planProfile = get('.tm-profile');
+  const changeMode = get('.tm-change');
+  changeMode.hidden = !routes;
+  for (const { id, label } of TOUR_PROFILES) planProfile.add(new Option(label, id));
+  for (const minutes of TOUR_MINUTES) planMinutes.add(new Option(`${minutes} minutos`, minutes));
+  planMinutes.value = '30';
   const pointsById = new Map(entries.map(({ point }) => [point.id, point]));
   const routeOrigin = () => car ?? world.data.start ?? { x: 0, z: 0 };
   let routePoints = [];
@@ -144,6 +170,7 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
   discoveryButton.hidden = !discoveries;
   let showDiscoveries = false;
   let planning = false;
+  let showPlan = false, itinerary;
   let openVersion = 0;
   for (const option of options.sort((a, b) => compareNames(a.name, b.name))) {
     const el = doc.createElement('option');
@@ -190,6 +217,45 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
     routeAdd.setAttribute('aria-pressed', String(included));
   }
 
+  function paintPlan() {
+    const profile = TOUR_PROFILES.find(option => option.id === planProfile.value);
+    itinerary = planTour(guide.places, routeOrigin(), Number(planMinutes.value), profile.id);
+    get('.tm-plan-description').textContent = profile.description;
+    get('.tm-plan-summary').textContent = itinerary
+      ? `${itinerary.estimatedMinutes} min estimados · ${distanceText(itinerary.distance)} · ${itinerary.stops.length} paradas`
+      : 'No cabe un itinerario con este perfil y tiempo desde tu posición. Amplía el tiempo o elige otro perfil.';
+    const stopList = get('.tm-plan-list');
+    stopList.replaceChildren();
+    for (const point of itinerary?.stops ?? []) {
+      const item = appendText(stopList, 'li', '');
+      const button = appendText(item, 'button', point.name);
+      button.type = 'button';
+      button.onclick = () => select(entries.find(entry => entry.point === point), true);
+    }
+    planStart.disabled = !itinerary;
+    const stops = new Set(itinerary?.stops);
+    filtered = entries.filter(entry => stops.has(entry.point));
+    selected = filtered.includes(selected) ? selected : filtered[0];
+    markSelection();
+    fit(itinerary ? [{ point: routeOrigin() }, ...filtered] : []);
+  }
+
+  function showPlanner(enabled) {
+    openVersion++;
+    showPlan = Boolean(enabled && routes);
+    get('.tm-tools').hidden = showPlan;
+    get('.tm-locations').hidden = showPlan;
+    planTools.hidden = planPanel.hidden = !showPlan;
+    get('#tm-title').textContent = showPlan ? 'Planificador turístico' : 'Mapa turístico';
+    changeMode.textContent = showPlan ? 'Mapa turístico' : 'Planificador';
+    get('.tm-overview').textContent = showPlan ? 'Ver itinerario' : 'Ver balizas';
+    if (showPlan) paintPlan();
+    else {
+      paintRoute();
+      updateFilters(!search.value && !category.value && city.length ? city : undefined);
+    }
+  }
+
   function paintDetails() {
     paintRoute(false);
     details.replaceChildren();
@@ -215,6 +281,13 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
   }
 
   function markSelection() {
+    if (showPlan) {
+      const index = itinerary?.stops.indexOf(selected?.point);
+      [...get('.tm-plan-list').querySelectorAll('button')].forEach((button, position) => {
+        button.setAttribute('aria-pressed', String(index === position));
+      });
+      return;
+    }
     for (const [entry, button] of rows) button.setAttribute('aria-pressed', String(entry === selected));
     paintDetails();
   }
@@ -323,7 +396,8 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
         ctx.restore();
       }
     }
-    if (routePoints.length) {
+    const activePoints = showPlan ? itinerary?.stops ?? [] : routePoints;
+    if (activePoints.length) {
       ctx.save();
       ctx.strokeStyle = '#92380d';
       ctx.lineWidth = 3;
@@ -331,7 +405,7 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
       ctx.beginPath();
       const start = routeOrigin();
       ctx.moveTo(...project(start.x, start.z));
-      for (const point of routePoints) ctx.lineTo(...project(point.x, point.z));
+      for (const point of activePoints) ctx.lineTo(...project(point.x, point.z));
       ctx.stroke();
       ctx.restore();
     }
@@ -362,7 +436,7 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
     for (const pin of pins) {
       const { x, y, entries } = pin;
       const cluster = entries.length > 1;
-      const order = cluster ? -1 : routePoints.indexOf(entries[0].point);
+      const order = cluster ? -1 : activePoints.indexOf(entries[0].point);
       ctx.fillStyle = pin.selected ? '#f5ba66' : cluster ? '#21394d' : entries[0].category.color;
       ctx.strokeStyle = pin.selected ? '#21394d' : '#fffaf0';
       ctx.lineWidth = pin.selected ? 3 : 2;
@@ -385,11 +459,14 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
     if (frame === undefined) frame = requestAnimationFrame(draw);
   }
 
-  function updateFilters() {
+  function updateFilters(overview) {
     filtered = searchTouristEntries(entries, search.value, category.value);
-    if (!filtered.includes(selected)) selected = filtered[0];
+    const query=normalize(search.value.trim());
+    const match=query && filtered.find(entry=>normalize(entry.point.name).startsWith(query));
+    if(match) selected=match;
+    else if (!filtered.includes(selected)) selected = filtered[0];
     makeList();
-    fit(filtered.length ? filtered : entries);
+    fit(overview ?? (filtered.length ? filtered : entries));
   }
 
   function hitAt(x, y) {
@@ -492,6 +569,17 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
       paintRoute();
     }
   };
+  changeMode.onclick = () => showPlanner(!showPlan);
+  planProfile.onchange = planMinutes.onchange = paintPlan;
+  planStart.onclick = () => {
+    if (!itinerary || onPlanStart?.(itinerary) === false) return;
+    const { profile, minutes, stops } = itinerary;
+    close();
+    routes.startPreset({
+      name: `${profile.label} · ${minutes} min`,
+      stops: stops.map(point => ({ point, mode: profile.mode, narration: true })),
+    });
+  };
   discoveryButton.onclick = () => {
     showDiscoveries = !showDiscoveries;
     discoveryButton.setAttribute('aria-pressed', String(showDiscoveries));
@@ -500,8 +588,8 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
       : 'Arrastra o usa las flechas para mover el mapa. Pulsa un número para acercarte a ese grupo de balizas.';
     queueDraw();
   };
-  search.oninput = category.onchange = updateFilters;
-  get('.tm-overview').onclick = () => fit(filtered.length ? filtered : entries);
+  search.oninput = category.onchange = () => updateFilters();
+  get('.tm-overview').onclick = () => fit(showPlan ? [{ point: routeOrigin() }, ...filtered] : filtered.length ? filtered : entries);
   cityButton.onclick = () => fit(city);
   carButton.onclick = () => {
     framing = null;
@@ -513,17 +601,17 @@ export function createTouristMap({ world, guide, car, travel, compareHistory, ro
   resize.observe(canvas);
 
   return {
-    open(plan=false) {
-      if (dialog.open) return;
-      routePanel.open = plan;
-      paintRoute();
-      makeList();
+    open(plan = false) {
+      if (dialog.open) {
+        showPlanner(plan);
+        return;
+      }
       dialog.showModal();
-      showSelectedRow();
-      closeButton.focus();
       width = Math.max(1, canvas.clientWidth);
       height = Math.max(1, canvas.clientHeight);
-      fit(!search.value && !category.value && city.length ? city : filtered.length ? filtered : entries);
+      showPlanner(plan);
+      if (showPlan) planProfile.focus();
+      else closeButton.focus();
       showSelectedRow();
     },
     close,

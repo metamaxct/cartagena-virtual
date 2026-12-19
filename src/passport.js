@@ -1,4 +1,7 @@
+import { collectionProgress, secrets, showCollection } from './passport-collection.js';
+
 const key='cartagena-pasaporte-v1', galleryKey='cartagena-fotos-v1';
+const secretIds=new Set(secrets.map(({id})=>id));
 function read(storage,name){
   try{return JSON.parse(storage.getItem(name));}catch{return null;}
 }
@@ -13,10 +16,11 @@ export function createPassport(storage,stories){
   const valid=ids=>Array.isArray(ids)?ids.filter(known):[];
   const seen=new Set(valid(data?.seen)), solved=new Set(valid(data?.solved).filter(id=>seen.has(id)));
   const shots=new Set(valid(data?.shots)), trail=data?.resume;
+  const foundSecrets=new Set(Array.isArray(data?.secrets)?data.secrets.filter(id=>secretIds.has(id)):[]);
   let resume=Array.isArray(trail?.ids)&&trail.ids.every(known)&&Number.isInteger(trail.i)&&trail.ids[trail.i]?trail:null;
   let temporary=!storage, photos;
   function save(){
-    temporary=!write(storage,key,{seen:[...seen],solved:[...solved],shots:[...shots],resume});
+    temporary=!write(storage,key,{seen:[...seen],solved:[...solved],shots:[...shots],resume,secrets:[...foundSecrets]});
   }
   function gallery(){
     if(!photos){
@@ -32,7 +36,7 @@ export function createPassport(storage,stories){
     }
   }
   return {
-    seen,solved,shots,gallery,
+    seen,solved,shots,gallery,secrets:foundSecrets,
     get temporary(){return temporary;},
     get resume(){return resume;},
     remember(ids,i){
@@ -41,6 +45,12 @@ export function createPassport(storage,stories){
     },
     finish(id){if(known(id)&&!seen.has(id)){seen.add(id);save();}},
     answer(id){if(seen.has(id)){solved.add(id);save();}},
+    discover(id){
+      if (!secretIds.has(id) || foundSecrets.has(id)) return false;
+      foundSecrets.add(id);
+      save();
+      return true;
+    },
     photo({src,ids}){
       for(const id of valid(ids))shots.add(id);
       save();
@@ -52,7 +62,7 @@ export function createPassport(storage,stories){
   };
 }
 
-function diploma(name,places,count){
+function diploma(name,places,count,routes){
   const canvas=document.createElement('canvas');
   canvas.width=1600;canvas.height=1100;
   const ctx=canvas.getContext('2d');
@@ -67,15 +77,16 @@ function diploma(name,places,count){
   line('Diploma de exploración',345,104);
   line('Se concede a',458,44);
   line(name.trim()||'Visitante de Cartagena',590,94,'#966b24');
-  line('por descubrir los '+places+' lugares del pasaporte turístico',736,45);
-  line('y completar los '+count+' viajes en el tiempo.',802,45);
+  line('por explorar el patrimonio de Cartagena',736,45);
+  line(`${places} lugares · ${count} historias · ${routes} rutas`,802,38);
   line(new Date().toLocaleDateString('es-ES',{dateStyle:'long'}),950,34);
   const link=document.createElement('a');
   link.href=canvas.toDataURL();link.download='Diploma Cartagena Virtual.png';link.click();
 }
 
-export function showPassport({page,node,button,book,places,album,stories,groups,follow,open,quiz}){
+export function showPassport({page,node,button,book,places,album,stories,groups,trails,discoveries,follow,open,quiz}){
   const total=Object.keys(stories).length;
+  const progress=collectionProgress({places,album,book,trails});
   node(page,'h3','Pasaporte de Cartagena');
   if(book.temporary)node(page,'p','El navegador no permite guardar todos los recuerdos. Algunos solo estarán disponibles durante esta sesión.');
   const summary=node(page,'section');
@@ -85,16 +96,17 @@ export function showPassport({page,node,button,book,places,album,stories,groups,
     node(block,'span',text);node(block,'strong',n+' / '+max);
     const progress=node(block,'progress');progress.max=max;progress.value=n;progress.ariaLabel=text;
   }
-  const done=book.seen.size===total&&album.size===places.size;
+  const done=progress.eligible || book.seen.size===total&&album.size===places.size;
   if(done){
     const form=node(page,'div'), name=node(form,'input');
     name.placeholder='Tu nombre en el diploma';name.maxLength=50;name.ariaLabel=name.placeholder;
-    button(form,'Descargar diploma',()=>diploma(name.value,places.size,total)).id='passport-diploma';
-  } else node(page,'p','Descubre todos los lugares y termina las historias para descargar tu diploma. Las preguntas y los retos son opcionales.');
+    button(form,'Descargar diploma',()=>diploma(name.value,album.size,book.seen.size,progress.completedRoutes)).id='passport-diploma';
+  } else node(page,'p','Completa una ruta de patrimonio y desbloquea cuatro fotografías del álbum de monumentos para descargar tu diploma.');
   if(book.resume){
     const {ids,i}=book.resume;
     button(page,'Continuar ruta · '+stories[ids[i]]+' ('+(i+1)+'/'+ids.length+')',()=>follow(ids,i)).id='passport-resume';
   }
+  showCollection({page,node,button,book,places,album,stories,follow,open,discoveries,progress});
   const section=label=>{
     const d=node(page,'details');node(d,'summary',label);return d;
   };

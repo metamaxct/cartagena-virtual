@@ -354,7 +354,7 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
     warning = reason;
     info.textContent = [limit && limit + ' km/h', redTime ? 'Semáforo en rojo' : reason, 'Infracciones ' + violations].filter(Boolean).join(' · ');
   }
-  return { open, loadGame, hasSave() {
+  return { open, walk, loadGame, hasSave() {
       try { return !!localStorage.getItem(slot); } catch { return false; }
     }, moveTo, visitBeacon, leaveModes, stepWalk, walkView, toggleView, capture, check, view, flyCamera, stopWalking,
     get paused() { return panel.open; }, get photo() { return photo; },

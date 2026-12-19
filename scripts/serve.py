@@ -12,6 +12,7 @@ from http.client import HTTPConnection, HTTPException
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+import editor_management
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -109,6 +110,9 @@ def valid_map_edits(edits):
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path in ('/api/editor-management', '/api/editor-management/duplicates'):
+            self.editor_management_get()
+            return
         # Chrome necesita peticiones parciales para mover el cursor de la audioguía.
         path = Path(self.translate_path(self.path))
         request = re.fullmatch(r'bytes=(\d{0,16})-(\d{0,16})', self.headers.get('Range', ''))
@@ -140,6 +144,9 @@ class Handler(SimpleHTTPRequestHandler):
                 left -= len(data)
 
     def do_POST(self):
+        if self.path == '/api/editor-management':
+            self.editor_management_post()
+            return
         if self.path == '/save/map-edits':
             self.save_map_edits()
             return
@@ -156,11 +163,77 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
 
-    def save_map_edits(self):
+    def local_editor_request(self, write=False):
         port = self.server.server_port
-        origin = self.headers.get('Origin')
         host = self.headers.get('Host')
-        if host not in (f'127.0.0.1:{port}', f'localhost:{port}') or origin != f'http://{host}':
+        origin = self.headers.get('Origin')
+        return (host in (f'127.0.0.1:{port}', f'localhost:{port}')
+                and (origin == f'http://{host}' if write else not origin or origin == f'http://{host}')
+                and self.headers.get('Sec-Fetch-Site') in (None, 'same-origin', 'none'))
+
+    def editor_management_get(self):
+        if not self.local_editor_request():
+            self.send_error(403)
+            return
+        try:
+            if self.path.endswith('/duplicates'):
+                data = editor_management.duplicates(ROOT)
+            else:
+                data = editor_management.read_draft(ROOT)
+                data['assets'] = editor_management.asset_inventory(ROOT)
+            self.editor_json(200, data)
+        except (OSError, ValueError, RecursionError):
+            self.editor_json(500, {'error': 'No se pudo leer el inventario local.'})
+
+    def editor_management_post(self):
+        if not self.local_editor_request(write=True):
+            self.send_error(403)
+            return
+        if self.headers.get_content_type() != 'application/json':
+            self.send_error(415)
+            return
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+            if not 0 < size <= 100_000:
+                self.send_error(413)
+                return
+            data = json.loads(self.rfile.read(size).decode('utf-8'))
+            keys = {'revision', 'section', 'id', 'action'}
+            if not isinstance(data, dict) or type(data.get('revision')) is not int:
+                raise ValueError('Revisión inválida')
+            section, key = data.get('section'), data.get('id')
+            if not isinstance(section, str) or not isinstance(key, str):
+                raise ValueError('Referencia inválida')
+            if data['action'] == 'save' and data.keys() == keys | {'record'}:
+                if not editor_management.record_valid(ROOT, section, key, data['record']):
+                    raise ValueError('Revisa los campos y las rutas de archivos locales')
+            elif data['action'] != 'publish' or data.keys() != keys or section not in editor_management.PUBLISHABLE:
+                raise ValueError('Operación inválida')
+            with lock_map_edits():
+                state = editor_management.read_draft(ROOT)
+                if state['revision'] != data['revision']:
+                    self.editor_json(409, {'error': 'Gestión cambió en otra ventana. Vuelve a abrir el panel.'})
+                    return
+                if data['action'] == 'save':
+                    editor_management.save(ROOT, state, data)
+                else:
+                    editor_management.publish(ROOT, section, key, state['groups'].get(section, {}).get(key))
+            self.editor_json(200, state)
+        except (ValueError, KeyError, TypeError, RecursionError, IndexError) as error:
+            self.editor_json(400, {'error': str(error) or 'Cambio inválido'})
+        except OSError:
+            self.editor_json(500, {'error': 'No se pudo escribir el archivo local.'})
+
+    def editor_json(self, status, data):
+        body = editor_management.formatted(data).encode('utf-8')
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def save_map_edits(self):
+        if not self.local_editor_request(write=True):
             self.send_error(403)
             return
         if self.headers.get_content_type() != 'application/json':

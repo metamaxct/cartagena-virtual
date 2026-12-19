@@ -712,7 +712,7 @@ async function start() {
   }
   const radioOn = () => !sound.muted && !explorer.walking && vehicle !== 'bici' && vehicle !== 'dron' && !museumView && !visits.paused && !welcome?.visible;
   // La radio baja mientras habla la audioguía o la voz sintetizada de «Ayer y hoy».
-  const narrating = () => !!guide?.playing || !!globalThis.speechSynthesis?.speaking;
+  const narrating = () => routes.narrating || !!guide?.playing || !!globalThis.speechSynthesis?.speaking;
   radioButton.addEventListener('click', () => { nextStation(); radioButton.blur(); });
   showRadio();
   guide = createGuide({scene, world, car, sound, auto, tours, current:()=>vehicle});
@@ -760,7 +760,8 @@ async function start() {
       camera.quaternion.copy(savedRotation);
     }
   }
-  const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory:id=>yesterday.open(id) });
+  const discoveries = createDiscoveries(world.data.roads);
+  const visits = createVisits({ discoveries, guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory:id=>yesterday.open(id) });
   const gameOptions = document.getElementById('options');
   function enterExperience(keepVehicle=false) {
     keys.clear();
@@ -799,18 +800,19 @@ async function start() {
       else explorer.open();
     }
   });
-  const discoveries = createDiscoveries(world.data.roads);
   addEventListener('pagehide',discoveries.flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) discoveries.flush();});
   const routes = createCustomRoutes({car,watch:id=>visits.watch(id),
     optimizeOrder: points=>optimizeRoads(nav,car,points),
-    travelRoute(point) {
+    travelRoute(point,stop) {
       enterExperience();
       challenges.pause();
       auto.stop();
       guide.cancel();
       tours.stop();
       if(car.air || car.spec.water || vehicle==='tuktuk') choose('coche');
+      if(stop?.mode==='bike' && (vehicle!=='bici'||explorer.walking)) choose('bici');
+      if(stop?.mode==='walk' && !explorer.walking) explorer.walk();
       if(!nav.go({...point,customRoute:true,onArrival:goal=>routes.update(goal,true)},car)) return false;
       const {x,z}=nav.route.goal;
       return {x,z,radius:22};
@@ -826,7 +828,9 @@ async function start() {
     challenges.pause();
     explorer.moveTo({...stop,y:world.groundAt(stop.x,stop.z)+stop.altitude},'dron');
   }});
-  const tourist = createTouristMap({world,car,guide,routes,discoveries,compareHistory:id=>yesterday.open(id),travel(place) {
+  const tourist = createTouristMap({world,car,guide,routes,discoveries,
+    onPlanStart(plan) { if(plan.profile.id==='nocturna') daylight.setHour(21.5); },
+    compareHistory:id=>yesterday.open(id),travel(place) {
     routes.cancel();
     enterExperience();
     explorer.visitBeacon(place);
@@ -1112,7 +1116,7 @@ async function start() {
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
     visits.update();
     nav.update(dt, car, car.spec.top);
-    ambient.update(dt, car);
+    ambient.update(dt, car, daylight.hour, narrating());
     explorer.check(dt);
     if (explorer.walking) {
       const y = ground(car.x,car.z);
@@ -1168,7 +1172,10 @@ async function start() {
     const elapsed = Math.max(0, (now - last) / 1000);
     last = now;
     const browsing=stories.visible || yesterday.visible || cinematic.visible || tourist.visible || challenges.visible;
-    guide.pause(browsing || cinematic.active || welcome.visible || visits.paused || nav.open || explorer.paused || explorer.photo || museumView || document.hidden);
+    const modal=browsing || welcome.visible || visits.paused || nav.open || explorer.paused || document.hidden;
+    if(modal && routes.narrating)routes.pauseNarration();
+    ambient.pause(modal);
+    guide.pause(routes.narrating || modal || cinematic.active || explorer.photo || museumView);
     if (browsing) {
       keys.clear();
       requestAnimationFrame(frame);

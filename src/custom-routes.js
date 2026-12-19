@@ -1,3 +1,5 @@
+import { NARRATIONS } from './guide-text.js';
+
 const STORAGE_KEY = 'cartagena-custom-routes-v1';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const validPoint = point => typeof point?.name === 'string' && Number.isFinite(point.x) && Number.isFinite(point.z);
@@ -47,10 +49,17 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
   hud.className = 'custom-route-hud';
   hud.setAttribute('aria-label', 'Itinerario');
   hud.hidden = true;
-  hud.innerHTML = '<div role="status"><strong></strong><p></p></div><div class="custom-route-actions"><button type="button" class="custom-route-watch" hidden>Viajar en el tiempo</button><button type="button" class="custom-route-next"></button><button type="button" class="custom-route-cancel"></button></div>';
+  hud.innerHTML = '<div role="status"><strong></strong><p></p></div><audio controls preload="none" aria-label="Narración de la baliza" hidden></audio><div class="custom-route-actions"><button type="button" class="custom-route-watch" hidden>Viajar en el tiempo</button><button type="button" class="custom-route-next"></button><button type="button" class="custom-route-cancel"></button></div>';
   document.body.append(hud);
   const title = hud.querySelector('strong');
   const message = hud.querySelector('p');
+  const audio = hud.querySelector('audio');
+  let audioPath, audioEnd;
+  audio.ontimeupdate = () => {
+    if (audioEnd === undefined || audio.currentTime < audioEnd) return;
+    audio.pause();
+    audio.currentTime = 0;
+  };
   const movie = hud.querySelector('.custom-route-watch');
   movie.onclick=()=>watch?.(itinerary.stops[itinerary.index].chapter);
   const next = hud.querySelector('.custom-route-next');
@@ -61,12 +70,33 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
     catch { /* The route remains usable in this session. */ }
   }
 
+  function paintNarration(stop) {
+    const preference = document.getElementById?.('language')?.value;
+    const lang = ['es', 'en', 'fr'].includes(preference) ? preference : 'es';
+    const voice = lang === 'es' && document.getElementById?.('voice')?.value === 'cercana' ? 'es-cercana' : lang;
+    const cues = stop?.point.cues?.[lang];
+    const id = stop?.point.id;
+    const script = NARRATIONS[id]?.[lang] ?? cues?.[0]?.[1];
+    const path = script ? cues ? `cronicas/${id}-${lang}` : `guide/${voice}/${id}` : undefined;
+    if (path !== audioPath) {
+      audio.pause();
+      if (path) audio.src = new URL(`../assets/${path}.mp3`, import.meta.url);
+      else { audio.removeAttribute('src'); audio.load?.(); }
+      audioPath = path;
+    }
+    audioEnd = cues?.[1]?.[0];
+    audio.hidden = !path;
+    return script;
+  }
+
   function paint() {
     const stop = itinerary?.stops[itinerary.index];
+    const arrived = itinerary?.arrived;
+    const narration = paintNarration(arrived && stop?.narration ? stop : undefined);
     hud.hidden = !stop && !notice;
-    title.textContent = stop ? itinerary.name : notice ?? '';
+    title.textContent = stop ? arrived && stop.narration ? stop.point.name : itinerary.name : notice ?? '';
     message.textContent = stop ? failed ? 'No se pudo calcular el GPS para esta parada.' :
-      itinerary.arrived ? stop.text : (itinerary.index + 1) + '/' + itinerary.stops.length + ' · ' + stop.point.name : '';
+      arrived ? narration ?? stop.text ?? stop.point.name : (itinerary.index + 1) + '/' + itinerary.stops.length + ' · ' + stop.point.name : '';
     movie.hidden = !(itinerary?.arrived && stop?.chapter && watch);
     next.hidden = !stop || (!itinerary.arrived && !failed);
     next.textContent = failed ? 'Reintentar GPS' : itinerary?.index === itinerary?.stops.length - 1 ? 'Terminar' : 'Siguiente parada';
@@ -104,6 +134,7 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
 
   function start(name, stops, consumeDraft = false) {
     if (!stops.length || !stops.every(stop => validPoint(stop?.point))) return false;
+    if (target) cancelTravel();
     itinerary = { name, stops, index: 0, arrived: false };
     if (consumeDraft) draft = [];
     target = notice = undefined;
@@ -124,6 +155,8 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
   return {
     get travelling() { return Boolean(target); },
     get active() { return Boolean(itinerary); },
+    get narrating() { return Boolean(audioPath && !audio.paused && !audio.ended); },
+    pauseNarration() { if (audioPath) audio.pause(); },
     get draft() { return [...draft]; },
     toggle(id) {
       draft = draft.includes(id) ? draft.filter(item => item !== id) : [...draft, id];
@@ -153,7 +186,7 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
     update(position = car, arrived = false) {
       if (!target || (!arrived && distance(position, target) > target.radius)) return;
       const stop = itinerary.stops[itinerary.index];
-      if (!stop.text) { advance(); return; }
+      if (!stop.text && !stop.narration) { advance(); return; }
       itinerary.arrived = true;
       target = undefined;
       save();

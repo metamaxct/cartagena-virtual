@@ -1,15 +1,50 @@
 const KEY = 'cartagena-descubrimientos-v1';
 const cell = (x,z) => Math.floor(x/20)+','+Math.floor(z/20);
 
+// Sectores de exploración del mapa virtual, en metros locales.
+export const neighbourhoods = [
+  ['Casco Antiguo', [-360, 620, -570, 175]],
+  ['Puerto y paseo marítimo', [-560, 700, 175, 570]],
+  ['Ensanche', [-520, 730, -1480, -570]],
+  ['San Antón y Alameda', [-1470, -520, -1770, -550]],
+  ['Santa Lucía', [730, 1270, -65, 570]],
+  ['Barrio de la Concepción', [-1170, -560, -550, 190]],
+  ['Los Dolores', [-2370, -1030, -5150, -3990]],
+];
+
+function indexNeighbourhoods(roads, districts) {
+  const areas = districts.map(([name, bounds]) => ({ name, bounds, lengths: new Map(), total: 0 }));
+  for (const { p } of roads) {
+    if (!Array.isArray(p)) continue;
+    for (let i=1; i<p.length; i++) {
+      const [x,z]=p[i-1], [u,v]=p[i];
+      const candidates=areas.filter(({bounds:[left,right,top,bottom]})=>
+        Math.max(x,u)>=left && Math.min(x,u)<right && Math.max(z,v)>=top && Math.min(z,v)<bottom);
+      if (!candidates.length) continue;
+      const dx=u-x, dz=v-z, length=Math.hypot(dx,dz);
+      const steps=Math.ceil(length/10), step=length/steps;
+      for (let j=0; j<steps; j++) {
+        const t=(j+.5)/steps, px=x+dx*t, pz=z+dz*t;
+        const area=candidates.find(({bounds:[left,right,top,bottom]})=>px>=left && px<right && pz>=top && pz<bottom);
+        if (!area) continue;
+        const key=cell(px,pz);
+        area.lengths.set(key,(area.lengths.get(key)??0)+step);
+        area.total+=step;
+      }
+    }
+  }
+  return areas;
+}
+
 // El recorrido solo registra celdas. La longitud y los trazos se calculan al abrir el plano.
-export function createDiscoveries(roads, storage) {
+export function createDiscoveries(roads, storage, districts=neighbourhoods) {
   const cells = new Set();
   try {
     if (storage === undefined) storage = globalThis.localStorage;
     const saved = JSON.parse(storage?.getItem(KEY) ?? '[]');
     if (Array.isArray(saved)) for(const key of saved) if(typeof key==='string') cells.add(key);
   } catch { /* El juego también funciona con el almacenamiento bloqueado. */ }
-  let pending=false, timer, lastX=Infinity, lastZ=Infinity, cache;
+  let pending=false, timer, lastX=Infinity, lastZ=Infinity, cache, districtIndex;
   function flush() {
     clearTimeout(timer);
     timer=undefined;
@@ -71,5 +106,13 @@ export function createDiscoveries(roads, storage) {
     });
     ctx.restore();
   }
-  return {mark,flush,render,get percentage(){return measure().percentage;},get visitedCells(){return cells.size;}};
+  function byNeighbourhood() {
+    districtIndex ??= indexNeighbourhoods(roads, districts);
+    return districtIndex.filter(({total})=>total>0).map(({name,lengths,total})=>{
+      let covered=0;
+      for (const [key,length] of lengths) if (cells.has(key)) covered+=length;
+      return {name, percentage:Math.min(100,covered/total*100)};
+    });
+  }
+  return {mark,flush,render,byNeighbourhood,get percentage(){return measure().percentage;},get visitedCells(){return cells.size;}};
 }

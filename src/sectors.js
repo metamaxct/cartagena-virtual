@@ -44,6 +44,8 @@ export function citySectors(scene,city){
   const frustum=new THREE.Frustum(), vp=new THREE.Matrix4(), local=new THREE.Matrix4();
   const localFrustum=new THREE.Frustum(),eye=new THREE.Vector3();
   const envelope=new THREE.Frustum(),inverse=new THREE.Matrix4();
+  const walls=new Set();
+  city.addEventListener('childremoved',event=>walls.delete(event.child));
   let stamp=0,frame=0,wall=null,multi=false,enabled=false;
   const previous=scene.onBeforeRender;
   scene.onBeforeRender=function(renderer,s,camera,...args){
@@ -57,7 +59,7 @@ export function citySectors(scene,city){
     eye.setFromMatrixPosition(camera.matrixWorld);
     const oldWall=wall;
     wall=enabled && city.visible && camera.layers.test(city.layers) && city.matrixWorld.equals(identity) && !scene.overrideMaterial
-      ? nearbyWalls(city,eye,frustum) : null;
+      ? nearbyWalls(city,eye,frustum,walls) : null;
     // Una pantalla opaca depende del ojo exacto. Los demás intervalos se
     // reutilizan solo mientras el nuevo campo visual quepa en la envolvente.
     if(!stamp || oldWall || wall || !containsView(envelope,inverse.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse))){
@@ -102,7 +104,7 @@ export function citySectors(scene,city){
     }
     if(state.stamp!==stamp || !fixed){
       state.stamp=fixed?stamp:0;
-      state.span=collectRanges(ranges,mask,chunk.buildings?0:768);
+      state.span=collectRanges(ranges,mask,0);
     }
     const span=state.span;
     if(multi && ranges.length>1)this.cityRanges=ranges;
@@ -125,7 +127,10 @@ export function citySectors(scene,city){
   }
   function block(meshes){
     const sector=meshes[0]?.citySector;
-    if(!sector || sector.center)return;
+    if(!sector)return;
+    const base=sector.meshes.find(m=>m.cityLayer===0);
+    if(base)walls.add(base);
+    if(sector.center)return;
     let boxes=null;
     for(const mesh of sector.meshes){
       const g=mesh.geometry;
@@ -134,7 +139,9 @@ export function citySectors(scene,city){
     }
     const chunk={boxes,mask:new Uint8Array(sector.ends[0].length),buildings:true};
     sector.cells=new Map();
+    sector.maxEye=-Infinity;
     for(const wall of sector.screens){
+      sector.maxEye=Math.max(sector.maxEye,wall[5]+4);
       const id=Math.floor((wall[0]+wall[2])/80)*65536+Math.floor((wall[1]+wall[3])/80);
       if(!sector.cells.has(id))sector.cells.set(id,[]);
       sector.cells.get(id).push(wall);

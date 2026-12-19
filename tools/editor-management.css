@@ -1,0 +1,12 @@
+#management{width:min(980px,94vw);max-height:92dvh;background:#f4f8fa;color:#133343;border:0;border-radius:16px;padding:18px}
+#management::backdrop{background:#071d2bbb}
+#management .management-header,#management-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#management h2,#management p{margin:6px 0}
+#management button,#management input,#management select,#management textarea{width:auto;max-width:100%;margin:3px;padding:8px;font:inherit;white-space:normal;height:auto;color:#163f50;background:white;border:1px solid #87a6b0;border-radius:7px}
+#management button{cursor:pointer}
+#management-nav button,#management button:hover{background:#0d505e;color:white}
+#management-body{max-height:60dvh;overflow:auto;padding:8px}
+#management label{display:block;color:#264955;margin-top:8px}
+#management label input,#management textarea{display:block;width:96%}
+#management textarea{min-height:110px}
+#management img{display:block;max-height:200px;max-width:100%}

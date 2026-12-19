@@ -130,6 +130,7 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer,
   let saving = false;
   let orthophoto = false;
   let showGeneric = false;
+  let qualityCells = [];
   let movingObject;
   let activeRoads = new Map();
   const undo = [], redo = [];
@@ -352,6 +353,7 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer,
       ctx.stroke();
     }
     drawGrid();
+    for (const { cell, fill, stroke } of qualityCells) paintCells([cell], fill, stroke);
     if (showGeneric) {
       ctx.save();
       ctx.translate(w / 2, h / 2);
@@ -1064,6 +1066,27 @@ function setup(data, detail, fileEdits, facades, heights, modelled, localServer,
     $('search').value = destination.name;
     visit(destination);
   }
+  const management = $('management-open');
+  management.disabled = false;
+  let panel;
+  management.addEventListener('click', async () => {
+    management.disabled = true;
+    try {
+      const { createManagement } = await import('./editor-management.js');
+      panel ??= createManagement({
+        buildings, monuments, data, world, localServer, visit, edits: () => edits,
+        showQuality(cells) { qualityCells = cells; invalidate(); },
+        showCell([x, z, step]) {
+          setMode('cells');
+          showSelection([], undefined, [[x, z, step]]);
+          focusOn([{ x, z }, { x: x + step, z: z + step }]);
+        },
+      });
+      await panel.open();
+    } catch (error) {
+      status(`No se pudo abrir Gestión. ${error.message}`, true);
+    } finally { management.disabled = false; }
+  });
   status(draftProblem ? 'El borrador local no se pudo leer. Se abrió el archivo del proyecto.' : 'Mapa listo', draftProblem);
 }
 

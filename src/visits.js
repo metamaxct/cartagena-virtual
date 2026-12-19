@@ -1,5 +1,6 @@
 import { specials } from './beacon-stories.js';
 import { createPassport,showPassport } from './passport.js';
+import { secretAt, secrets } from './passport-collection.js';
 import { beaconId, storiesAt, documentaries as chronicles } from './beacons.js';
 import { createDocumentary } from './documentary.js';
 export const trails = [
@@ -44,7 +45,7 @@ export function createAlbum(ids, storage) {
   };
 }
 
-export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory }) {
+export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory, discoveries }) {
   const el = id => document.getElementById(id);
   const dialog = el('visits'), room = el('room'), page = el('visit-page'), options = el('options');
   const next = el('visit-next'), enter = el('visit-enter'), message = el('visit-message');
@@ -58,6 +59,21 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   const groups=[...films.map((ids,i)=>[trails[i][0],ids]),
     ...chronicles.map(f=>[f.title,f.stops.map(s=>s.id)]),['Otros monumentos',specials.map(f=>f.stops[0].id)]];
   const book=createPassport(storage,stories);
+  const notice=node(document.body,'div');
+  notice.id='passport-discovery';
+  notice.setAttribute('role','status');
+  let nextSecretCheck=0, noticeTimer;
+  function checkSecret() {
+    if (book.secrets.size===secrets.length || car.air || car.spec.water || car.tunnel || Math.abs(car.speed)>1.5 || auto.active) return;
+    const now=performance.now();
+    if (now<nextSecretCheck) return;
+    nextSecretCheck=now+350;
+    const secret=secretAt(car.x,car.z,book.secrets);
+    if (!secret || !book.discover(secret.id)) return;
+    notice.textContent=`Secreto descubierto · ${secret.title}`;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>{notice.textContent='';},4200);
+  }
   addEventListener('cartagena-photo',e=>book.photo(e.detail));
   let standalone, pendingQuiz;
   const journeyAlbum = {
@@ -209,7 +225,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       }
     }
     if (tab === 'album') {
-      showPassport({page,node,button,book,places,album,stories,groups,follow,open:openRoom,quiz});
+      showPassport({page,node,button,book,places,album,stories,groups,trails,discoveries,follow,open:openRoom,quiz});
     }
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -349,6 +365,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     renderer.render(interior.scene,cam);
   }
   function update() {
+    checkSecret();
     const active = guide.active?.id;
     if (active) album.add(active);
     enter.hidden = !rooms.includes(active);

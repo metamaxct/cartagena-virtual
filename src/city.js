@@ -490,12 +490,35 @@ const rect = (g, color, x, y, w, h) => {
   g.fillRect(x, y, w, h);
 };
 
+// Sombras de contacto precalculadas en los cuatro vanos compartidos.
+function recess(g,x,y,w,h,opacity=.3,reverse=false) {
+  if (!g.createLinearGradient) return;
+  const shade=g.createLinearGradient(x,y,x,y+h);
+  shade.addColorStop(reverse?1:0,'rgba(39,29,25,'+opacity+')');
+  shade.addColorStop(reverse?0:1,'rgba(39,29,25,0)');
+  rect(g,shade,x,y,w,h);
+}
+
+function patina(g,bay) {
+  let seed=119+bay;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let n=0;n<150;n++){
+    rect(g,'rgba(97,75,47,.055)',Math.floor(random()*126),random()*126,1+random(),random()*3);
+  }
+  recess(g,0,0,128,15,.19);
+}
+
 // Planta alta: hueco con recerco, carpintería y, según el vano, contraventanas o persiana.
 function upperFloor(g, bay) {
+  patina(g,bay);
+  recess(g,19,10,90,18,.18);
   rect(g, '#e4ddd2', 0, 120, 128, 8);
   rect(g, '#f7f3ea', 34, 14, 60, 100);
   rect(g, '#d8cfc0', 30, 10, 68, 7);
   rect(g, '#43545f', 40, 22, 48, 90);
+  rect(g,'rgba(167,196,210,.25)',40,22,48,31);
+  recess(g,40,22,48,30,.6);
+  rect(g,'rgba(20,25,31,.38)',40,22,4,90);
   rect(g, '#c9d0d3', 62, 22, 4, 90);
   rect(g, '#8a989f', 40, 52, 48, 3);
   if (bay === 1) {
@@ -515,12 +538,16 @@ function upperFloor(g, bay) {
 
 // Planta baja: escaparates con toldo, portal y persiana de local.
 function groundFloor(g, bay) {
+  patina(g,bay);
   rect(g, '#9d9488', 0, 112, 128, 16);
   rect(g, '#d9d2c4', 0, 0, 128, 9);
   if (bay === 0 || bay === 2) {
     rect(g, '#3a3f44', 12, 34, 104, 80);
     rect(g, '#7f9aa6', 18, 42, 44, 66);
     rect(g, '#7f9aa6', 68, 42, 42, 66);
+    recess(g,12,46,104,34,.55);
+    rect(g,'rgba(236,245,248,.18)',24,51,7,55);
+    rect(g,'rgba(236,245,248,.18)',72,51,4,55);
     const awning = bay === 0 ? '#8f3b36' : '#2f5d50';
     rect(g, awning, 8, 24, 112, 22);
     for (let x = 8; x < 120; x += 16) rect(g, 'rgba(255,255,255,.35)', x, 24, 8, 22);
@@ -528,6 +555,7 @@ function groundFloor(g, bay) {
   } else if (bay === 1) {
     rect(g, '#cfc6b4', 28, 18, 72, 96);
     rect(g, '#4a3526', 36, 28, 56, 86);
+    recess(g,36,28,56,52,.65);
     rect(g, '#2e2118', 63, 28, 3, 86);
     rect(g, '#d8b45a', 56, 72, 4, 4);
     rect(g, '#d8b45a', 70, 72, 4, 4);
@@ -535,6 +563,8 @@ function groundFloor(g, bay) {
     rect(g, '#8d9094', 16, 30, 96, 84);
     for (let y = 36; y < 112; y += 7) rect(g, '#6f7276', 16, y, 96, 2);
   }
+  recess(g,0,9,128,13,.22);
+  recess(g,0,100,128,28,.39,true);
 }
 
 // Balcón con losa y barandilla; mira hacia +z.
@@ -803,6 +833,12 @@ export function streamBlocks(blocks, build, group) {
   // cámara no se ve el mar por un hueco del suelo.
   function update(pos, radius, budget = 1, ms = Infinity, near = 0) {
     if (lastRadius !== radius || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
+      // Tras un salto no hay trayectoria fiable. Se mantiene la prioridad
+      // de todo el radio visible y se anticipan hasta 110 m fuera de él.
+      const dx=pos.x-lastX, dz=pos.z-lastZ, travel=Math.hypot(dx,dz);
+      const predict=travel>0 && travel<150;
+      const aheadX=predict?pos.x+110*dx/travel:pos.x;
+      const aheadZ=predict?pos.z+110*dz/travel:pos.z;
       lastRadius = radius;
       lastX = pos.x;
       lastZ = pos.z;
@@ -821,6 +857,10 @@ export function streamBlocks(blocks, build, group) {
         }
         if (block.meshes) continue;
         if (block.distance < loadDistance) { block.order = block.distance; queue.push(block); }
+        else if (predict && (block.x-aheadX)**2+(block.z-aheadZ)**2 < loadDistance) {
+          block.order=loadDistance+block.distance*.25;
+          queue.push(block);
+        }
         else if (block.pinned) { block.order = loadDistance + block.distance; queue.push(block); }
       }
       queue.sort((a,b) => b.order-a.order);

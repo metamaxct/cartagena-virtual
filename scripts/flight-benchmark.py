@@ -75,7 +75,7 @@ FLIGHT = """async ([quality, frames, photos, suite, verify])=>{
    if(tour)d.auto.stop();
    const memory={...r.info.memory,heap:performance.memory?.usedJSHeapSize};
    const slow=times.slice().sort((a,b)=>b-a).slice(0,Math.ceil(frames*.01));
-   results.push({name,memory,fps:1000*frames/times.reduce((a,b)=>a+b),low1:1000*slow.length/slow.reduce((a,b)=>a+b),triangles:Math.round(triangles/frames),calls:Math.round(calls/frames),hash,times});
+   results.push({name,x,z,memory,fps:1000*frames/times.reduce((a,b)=>a+b),low1:1000*slow.length/slow.reduce((a,b)=>a+b),triangles:Math.round(triangles/frames),calls:Math.round(calls/frames),hash,times});
    await tick();
  }
  return results;
@@ -104,7 +104,7 @@ def main():
             p=Path(super().translate_path(path))
             if p==serve.ROOT:
                 p=p/'index.html'
-            if p.parent==serve.ROOT/'src' or p.parent==serve.ROOT/'vendor' or p==serve.ROOT/'index.html':
+            if p.parent==serve.ROOT/'assets'/'models' or p.parent==serve.ROOT/'src' or p.parent==serve.ROOT/'vendor' or p==serve.ROOT/'index.html':
                 alt=args.root/p.relative_to(serve.ROOT)
                 if alt.is_file():
                     return str(alt)

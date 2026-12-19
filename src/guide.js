@@ -53,7 +53,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   const language = byId('guide-lang'), replay = byId('guide-replay'), skip = byId('guide-skip'), tour = byId('guide-tour');
   const places = [...tours.sights,...FORT_STOPS,...EXTRA_GUIDE_STOPS].filter(p => NARRATIONS[p.id])
     .map(p => ({...p,...GUIDE_APPROACHES[p.id]}));
-  places.push(...walkups);
+  places.push(...walkups.map(p=>({...p,...GUIDE_APPROACHES[p.id]})));
   // Al detenerse se oye la introducción. El botón abre el relato ilustrado completo.
   const brief = (point) => point.cues?.[select.value][1][0];
   const group = markers(scene,world,places);

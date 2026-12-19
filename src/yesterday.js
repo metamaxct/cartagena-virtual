@@ -1,3 +1,10 @@
+import { storiesAt } from './beacons.js';
+import { specials } from './beacon-stories.js';
+import { gallery } from './roman-gallery.js';
+import { modernGallery } from './modern-gallery.js';
+import { militaryGallery } from './military-gallery.js';
+import { maritimeGallery } from './maritime-gallery.js';
+
 import { airArchive } from './air-archive.js';
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 const LICENSE = 'https://creativecommons.org/';
@@ -26,6 +33,26 @@ export const STREET_VIEWS = [
     present: photo('arsenal-hoy.jpg', 'Arsenal_from_Atalaya_Mount.jpg', '2016', 'P4K1T0', 'CC BY-SA 4.0', LICENSE + 'licenses/by-sa/4.0/', 'Panorámica del Arsenal y del puerto desde el monte de la Atalaya'),
   },
 ];
+
+// Las dos ortofotos y la captura cenital usan el mismo recuadro. Los dibujos
+// históricos se comparan por tema sin atribuirles precisión cartográfica.
+export function comparisons(site) {
+  const virtual={file:'virtual/'+site.id+'.webp',alt:site.title+' en 3D',date:'Simulación 3D',author:'Cartagena Virtual'};
+  const pairs=[['Ayer y hoy',site.past,site.present],['Hoy y ciudad 3D',site.present,virtual],['Ayer y ciudad 3D',site.past,virtual]];
+  const shots=(gallery[site.id]??modernGallery[site.id]??militaryGallery[site.id]??maritimeGallery[site.id])?.shots;
+  const stories=[...specials.flatMap(f=>f.stops).filter(s=>s.id===site.id),...storiesAt(site.id)];
+  function add(name,n,plate,photo){
+    const alt=photo.caption?.es||name+' ('+(n+1)+')';
+    pairs.push([name+' / '+(n+1),{asset:plate,date:'Recreación artística',alt,author:'Cartagena Virtual'},
+      {asset:photo.src,date:alt,alt,author:photo.by,license:photo.lic,terms:photo.licenseUrl,source:photo.url}]);
+  }
+  shots?.forEach((p,i)=>{
+    const file=site.id+['','-1','-2'][i]+'.webp';
+    add(site.title,i,'time-tour/plates/'+file,{...p,src:'time-tour/photos/'+file,by:p.author,lic:p.license});
+  });
+  for(const s of stories)s.photos.forEach((p,i)=>add(s.name,i,s.plates?.[i]??'cronicas/laminas/'+s.id+'-'+(i+1)+'.webp',p));
+  return pairs;
+}
 
 export function createYesterday({ onView, doc = globalThis.document } = {}) {
   let dialog;
@@ -73,12 +100,13 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
   function picture(parent, image, era) {
     const figure = node(parent, 'figure');
     const element = node(figure, 'img');
-    element.src = './assets/history/' + image.file;
+    element.src = './assets/' + (image.asset ?? 'history/' + image.file);
     element.alt = image.alt;
     element.decoding = 'async';
     const caption = node(figure, 'figcaption');
     node(caption, 'strong', era + ' · ' + image.date);
     const credit = node(caption, 'small');
+    if(!image.source){credit.textContent=image.author;return;}
     link(credit, image.author + ' ↗', image.source);
     credit.append(' · ');
     if (image.terms) link(credit, image.license, image.terms);
@@ -114,7 +142,21 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
       });
       if(doc.defaultView.matchMedia('(max-width: 600px)').matches) toggle.click();
       else control.hidden=true;
-      node(options,'small','Norte ↑ · '+site.span+' m de lado');
+      const pairs=comparisons(site);
+      const picker=node(options,'select');
+      picker.id='comparison-pair';
+      picker.ariaLabel='Comparar fotografías, ciudad 3D o ilustraciones';
+      pairs.forEach(([label],i)=>{node(picker,'option',label).value=i;});
+      const note=node(options,'small','Norte ↑ · '+site.span+' m de lado');
+      picker.onchange=()=>{
+        const i=Number(picker.value),[title,a,b]=pairs[i];
+        images.replaceChildren();
+        picture(images,a,i>=3?'Ilustración':i===1?'Hoy':'Ayer');
+        picture(images,b,i>=3?'Documento':i?'Modelo':'Hoy');
+        images.classList.toggle('illustrated',i>=3);
+        slider.ariaLabel='Deslizar · '+title;
+        note.textContent=i>=3?'Comparación temática. Las perspectivas pueden variar.':'Norte ↑ · '+site.span+' m de lado';
+      };
     }
     node(exhibit, 'p', selected.description);
     const actions = node(exhibit, 'div');

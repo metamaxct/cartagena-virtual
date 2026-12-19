@@ -147,3 +147,23 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
 #visit-page input {padding:10px;max-width:100%;box-sizing:border-box;border-radius:8px;margin:4px}
 #visits #roman-route,#visits #roman-walk,#visits #passport-diploma {background:#ffe0a2;color:#332312}
 #visit-page button:disabled {opacity:.55}
+#visit-page .passport-cards {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:10px;
+  margin:12px 0 0; padding:0; list-style:none;
+}
+#visit-page .passport-cards li {
+  display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0;
+  padding:12px; border:1px solid #355361; border-radius:12px; background:#102d3e; color:#eef9ff;
+}
+#visit-page .passport-cards .passport-earned {border-color:#a7804e;background:#292d32}
+#visit-page .passport-cards p {margin:0}
+#visit-page .passport-cards img {width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#071e2e;margin:0}
+#visit-page .passport-cards a {font-size:12px;margin:0}
+#visit-page .passport-cards button {margin-top:auto;text-align:left}
+#visit-page .passport-cards progress {width:100%;height:10px;accent-color:#74ebcf}
+#passport-discovery {
+  position:fixed; z-index:8; top:62px; left:50%; transform:translateX(-50%); pointer-events:none;
+  max-width:min(90vw,420px); padding:10px 16px; border-radius:10px; background:#0c2333;
+  border:1px solid #ffdfaa; color:#ffdfaa; font:600 14px system-ui; text-align:center;
+}
+#passport-discovery:empty, body.clean #passport-discovery {display:none}

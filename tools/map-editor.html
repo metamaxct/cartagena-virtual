@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Editor del mapa · Cartagena Virtual</title>
   <link rel="stylesheet" href="./map-editor.css">
+  <link rel="stylesheet" href="./editor-management.css">
   <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
 </head>
 <body>
@@ -21,6 +22,7 @@
       <button id="import" type="button" disabled>Importar JSON</button>
       <input id="import-file" type="file" accept=".json,application/json" hidden>
       <button id="export" type="button" disabled>Exportar JSON</button>
+      <button id="management-open" type="button" disabled>Gestión</button>
       <a class="button" href="../">Jugar en 3D</a>
       <button class="primary" id="save" type="button" disabled>Guardar cambios</button>
     </div>
@@ -155,6 +157,14 @@
       <button id="reset3" hidden>Restaurar</button><button id="remove3" hidden>Eliminar</button>
     </div>
     <p class="hint">Arrastra el fondo para girar la cámara, botón derecho para desplazar y rueda para acercar. Tras aplicar, pulsa Guardar cambios en el mapa.</p>
+  </dialog>
+  <dialog id="management" aria-labelledby="management-title">
+    <header class="management-header">
+      <div><h2 id="management-title">Gestión del mapa</h2><p id="management-status" class="hint" role="status"></p></div>
+      <form method="dialog"><button>Cerrar</button></form>
+    </header>
+    <nav id="management-nav" aria-label="Secciones de gestión"></nav>
+    <section id="management-body"></section>
   </dialog>
   <script>
     {

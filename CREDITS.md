@@ -470,3 +470,9 @@ Solo se miraron para dibujar las formas; ninguna va en el juego.
 - [Plaza de la Merced, arbolado](https://www.turismoregiondemurcia.es/en/interesting_place/plaza-de-la-merced-7971/), Turismo de la Región de Murcia.
 - [Edificio del Rectorado](https://www.upct.es/saladeprensa/imagenes_detalle.php?id=7), UPCT, y [portada de la Casa de Misericordia](https://www.cartagena.es/detalle_noticias.asp?id=83953), Ayuntamiento de Cartagena.
 - [Confitería Davó](https://cartagenadespierta.es/negocios/ramon-garcia-davo/), Cartagena Despierta, para ubicar la fachada hacia la que mira la Inmaculada.
+
+## Compresión de monumentos y ambiente
+
+Los cinco GLB de monumentos usan EXT_meshopt_compression sin cuantización adicional. Se han conservado los créditos y las licencias de los originales en [el manifiesto](assets/models/manifest.json). El [decodificador de meshoptimizer 0.22](https://github.com/zeux/meshoptimizer) de Arseny Kapoulkine se distribuye con su [licencia MIT](vendor/meshoptimizer-LICENSE.md).
+
+Las cuatro voces ambientales de mercado, terraza y estación son frases ficticias sintetizadas con Piper y la voz es_ES-sharvard-medium. Las vistas aéreas 3D del comparador son capturas de Cartagena Virtual. Las fotografías del IGN y los documentos conservan sus créditos individuales en el comparador.

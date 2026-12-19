@@ -1,0 +1,298 @@
+{
+  "Ordenador · antes": [
+    {
+      "name": "Calle Mayor",
+      "x": -90,
+      "z": 16,
+      "fps": 166.09,
+      "low1": 21.62,
+      "triangles": 2043661,
+      "calls": 401
+    },
+    {
+      "name": "Plaza de España",
+      "x": -570,
+      "z": -640,
+      "fps": 202.57,
+      "low1": 30.86,
+      "triangles": 3212490,
+      "calls": 576
+    },
+    {
+      "name": "Puerto",
+      "x": 37,
+      "z": 364,
+      "fps": 239.71,
+      "low1": 152.67,
+      "triangles": 2475463,
+      "calls": 513
+    },
+    {
+      "name": "Cala Cortina",
+      "x": 800,
+      "z": 1990,
+      "fps": 482.51,
+      "low1": 145.99,
+      "triangles": 196481,
+      "calls": 107
+    },
+    {
+      "name": "Dron 300 km/h",
+      "x": -180,
+      "z": 1100,
+      "fps": 335.48,
+      "low1": 227.27,
+      "triangles": 1306240,
+      "calls": 244
+    },
+    {
+      "name": "Noche",
+      "x": -65,
+      "z": 240,
+      "fps": 230.19,
+      "low1": 100,
+      "triangles": 3286277,
+      "calls": 603
+    },
+    {
+      "name": "Lluvia",
+      "x": 300,
+      "z": 715,
+      "fps": 238.14,
+      "low1": 162.6,
+      "triangles": 2789530,
+      "calls": 546
+    },
+    {
+      "name": "Ruta turística",
+      "x": -65.7,
+      "z": 241.1,
+      "fps": 231.26,
+      "low1": 91.32,
+      "triangles": 1203410,
+      "calls": 351
+    }
+  ],
+  "Ordenador · después": [
+    {
+      "name": "Calle Mayor",
+      "x": -90,
+      "z": 16,
+      "fps": 173.99,
+      "low1": 16.98,
+      "triangles": 2038064,
+      "calls": 401
+    },
+    {
+      "name": "Plaza de España",
+      "x": -570,
+      "z": -640,
+      "fps": 207.72,
+      "low1": 32.41,
+      "triangles": 3204981,
+      "calls": 576
+    },
+    {
+      "name": "Puerto",
+      "x": 37,
+      "z": 364,
+      "fps": 239.19,
+      "low1": 178.57,
+      "triangles": 2469871,
+      "calls": 513
+    },
+    {
+      "name": "Cala Cortina",
+      "x": 800,
+      "z": 1990,
+      "fps": 487.01,
+      "low1": 150.38,
+      "triangles": 196190,
+      "calls": 107
+    },
+    {
+      "name": "Dron 300 km/h",
+      "x": -180,
+      "z": 1100,
+      "fps": 336.32,
+      "low1": 215.05,
+      "triangles": 1300903,
+      "calls": 244
+    },
+    {
+      "name": "Noche",
+      "x": -65,
+      "z": 240,
+      "fps": 231.35,
+      "low1": 88.11,
+      "triangles": 3280293,
+      "calls": 603
+    },
+    {
+      "name": "Lluvia",
+      "x": 300,
+      "z": 715,
+      "fps": 258.79,
+      "low1": 188.68,
+      "triangles": 2783595,
+      "calls": 546
+    },
+    {
+      "name": "Ruta turística",
+      "x": -65.7,
+      "z": 241.1,
+      "fps": 281.43,
+      "low1": 139.86,
+      "triangles": 1199423,
+      "calls": 351
+    }
+  ],
+  "Móvil emulado · antes": [
+    {
+      "name": "Calle Mayor",
+      "x": -90,
+      "z": 16,
+      "fps": 174.24,
+      "low1": 24.21,
+      "triangles": 1041190,
+      "calls": 190
+    },
+    {
+      "name": "Plaza de España",
+      "x": -570,
+      "z": -640,
+      "fps": 373.13,
+      "low1": 208.33,
+      "triangles": 955629,
+      "calls": 182
+    },
+    {
+      "name": "Puerto",
+      "x": 37,
+      "z": 364,
+      "fps": 339.27,
+      "low1": 215.05,
+      "triangles": 1132725,
+      "calls": 236
+    },
+    {
+      "name": "Cala Cortina",
+      "x": 800,
+      "z": 1990,
+      "fps": 564.44,
+      "low1": 298.51,
+      "triangles": 115665,
+      "calls": 78
+    },
+    {
+      "name": "Dron 300 km/h",
+      "x": -180,
+      "z": 1100,
+      "fps": 510.2,
+      "low1": 240.96,
+      "triangles": 346758,
+      "calls": 82
+    },
+    {
+      "name": "Noche",
+      "x": -65,
+      "z": 240,
+      "fps": 320.51,
+      "low1": 212.77,
+      "triangles": 1632959,
+      "calls": 274
+    },
+    {
+      "name": "Lluvia",
+      "x": 300,
+      "z": 715,
+      "fps": 329.22,
+      "low1": 210.53,
+      "triangles": 1055756,
+      "calls": 246
+    },
+    {
+      "name": "Ruta turística",
+      "x": -65.7,
+      "z": 241.1,
+      "fps": 389.11,
+      "low1": 227.27,
+      "triangles": 449369,
+      "calls": 177
+    }
+  ],
+  "Móvil emulado · después": [
+    {
+      "name": "Calle Mayor",
+      "x": -90,
+      "z": 16,
+      "fps": 177.83,
+      "low1": 25.09,
+      "triangles": 1035991,
+      "calls": 190
+    },
+    {
+      "name": "Plaza de España",
+      "x": -570,
+      "z": -640,
+      "fps": 372.32,
+      "low1": 217.39,
+      "triangles": 950537,
+      "calls": 182
+    },
+    {
+      "name": "Puerto",
+      "x": 37,
+      "z": 364,
+      "fps": 339.08,
+      "low1": 217.39,
+      "triangles": 1125939,
+      "calls": 236
+    },
+    {
+      "name": "Cala Cortina",
+      "x": 800,
+      "z": 1990,
+      "fps": 572.52,
+      "low1": 312.5,
+      "triangles": 114916,
+      "calls": 78
+    },
+    {
+      "name": "Dron 300 km/h",
+      "x": -180,
+      "z": 1100,
+      "fps": 475.25,
+      "low1": 232.56,
+      "triangles": 343588,
+      "calls": 82
+    },
+    {
+      "name": "Noche",
+      "x": -65,
+      "z": 240,
+      "fps": 280.31,
+      "low1": 183.49,
+      "triangles": 1627097,
+      "calls": 274
+    },
+    {
+      "name": "Lluvia",
+      "x": 300,
+      "z": 715,
+      "fps": 338.31,
+      "low1": 183.49,
+      "triangles": 1047861,
+      "calls": 246
+    },
+    {
+      "name": "Ruta turística",
+      "x": -65.7,
+      "z": 241.1,
+      "fps": 396.69,
+      "low1": 222.22,
+      "triangles": 445398,
+      "calls": 177
+    }
+  ]
+}

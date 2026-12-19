@@ -33,13 +33,13 @@ export function behind(planes,boxes,j) {
   return true;
 }
 
-export function nearbyWalls(city,eye,frustum) {
+export function nearbyWalls(city,eye,frustum,blocks=city.children) {
   let score=0, best=null;
   const near=frustum.planes[5];
-  for(const mesh of city.children){
+  for(const mesh of blocks){
     if(mesh.cityLayer!==0)continue;
     const {cells,meshes,center}=mesh.citySector;
-    if(!center || Math.abs(center.x-eye.x)>240 || Math.abs(center.z-eye.z)>240 ||
+    if(!center || eye.y>mesh.citySector.maxEye || Math.abs(center.x-eye.x)>240 || Math.abs(center.z-eye.z)>240 ||
        !meshes.every(m=>m.visible && m.parent===city && !m.material.transparent && m.material.visible &&
        !m.material.wireframe && !m.material.alphaTest && m.material.depthWrite && m.material.colorWrite &&
        m.layers.test(city.layers) && m.geometry.drawRange.count===Infinity))continue;

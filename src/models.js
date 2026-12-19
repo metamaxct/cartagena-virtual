@@ -28,7 +28,8 @@ export function fit(object, slot) {
 
 async function downloadModel(url) {
   const { GLTFLoader } = await import('../vendor/loaders/GLTFLoader.js');
-  return new GLTFLoader().loadAsync(url);
+  const { MeshoptDecoder } = await import('../vendor/meshopt_decoder.module.js');
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
 }
 
 export function createModelStreaming(world, monuments, manifest, { load = downloadModel, onLoaded = () => {} } = {}) {

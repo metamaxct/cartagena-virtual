@@ -1,6 +1,7 @@
 // Sonido de ambiente sintetizado con Web Audio, sin archivos: rumor de ciudad en las calles y, cerca
 // del puerto y del mar, agua que chapotea y alguna gaviota. Se conecta a la salida general de
 // sound.js, así que obedece al mismo silencio, a la pulsación que desbloquea y a la pausa de pestaña.
+import { localSound } from './spatial-audio.js';
 import { SEA_LIMIT, segmentDistance } from './world.js';
 
 const STEP = 20; // m: paso de la rejilla de distancias al mar
@@ -137,7 +138,7 @@ function noiseBuffer(context, seconds, smooth, random) {
 export function createAmbient(world, sound, { random = Math.random } = {}) {
   const shore = createShore(world);
   const roads = ambientRoads(world);
-  let nodes = null;
+  let nodes = null, paused=false;
   let mix = ambientMix();
   let measure = 0;
   let gullIn = 2;
@@ -175,7 +176,9 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
     // El chapoteo es ruido cuyo volumen suben y bajan dos olas lentas desacompasadas.
     const water = gain(0, out);
     const swell = gain(0.6, water);
-    loop(noiseBuffer(context, 3, 0.8, random), filter('lowpass', 900, swell));
+    const surf=filter('lowpass',900,swell);
+    const noise=loop(noiseBuffer(context,3,0.8,random),surf);
+    const spatial=localSound(context,out,sound.nodes,noise);
     for (const [rate, depth] of [[0.17, 0.28], [0.43, 0.2]]) {
       const wave = context.createOscillator();
       const amount = context.createGain();
@@ -198,7 +201,7 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
 
     const sky = filter('bandpass', 2000, out);
     sky.Q.value = 1.2;
-    nodes = { out, city, water, plaza, commerce, harbour, sky };
+    nodes = { spatial, surf, out, city, water, plaza, commerce, harbour, sky };
   }
 
   // Una gaviota: dos a cuatro chillidos que suben deprisa y caen.
@@ -229,7 +232,12 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
     get nodes() { return nodes; },
     get mix() { return mix; },
     shore,
-    update(dt, car) {
+    pause(value) {
+      if(paused===value)return;
+      paused=value;
+      if(nodes)nodes.out.gain.setTargetAtTime(value?0:1,nodes.out.context.currentTime,.065);
+    },
+    update(dt, car, hour=12, quiet=false) {
       if (!sound.nodes) return;
       if (!nodes) build();
       measure -= dt;
@@ -240,7 +248,10 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
           plazaDistance: roads.plaza(car.x, car.z), commerceDistance: roads.commerce(car.x, car.z), harbourDistance: Math.min(Math.hypot(car.x - 315, car.z - 420), Math.hypot(car.x - 530, car.z - 1115)), inTunnel: Boolean(car.tunnel), speed: car.speed });
         const { currentTime } = sound.context;
         nodes.city.gain.setTargetAtTime(mix.city, currentTime, 0.5);
-        nodes.water.gain.setTargetAtTime(mix.water, currentTime, 0.5);
+        const openSea=car.z>1550 || car.x>770;
+        nodes.surf.frequency.setTargetAtTime?.(openSea?1420:680,currentTime,.6);
+        nodes.water.gain.setTargetAtTime(mix.water*(openSea?1:.74),currentTime,.5);
+        nodes.spatial?.(car,hour,road?.d<10 && ['pedestrian','living_street','residential'].includes(road.road.k),quiet||sound.muted);
         nodes.plaza.gain.setTargetAtTime(mix.plaza, currentTime, 0.7);
         nodes.commerce.gain.setTargetAtTime(mix.commerce, currentTime, 0.7);
         nodes.harbour.gain.setTargetAtTime(mix.harbour, currentTime, 0.7);
