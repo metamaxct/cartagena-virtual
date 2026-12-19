@@ -689,6 +689,8 @@ async function start() {
     try { localStorage.setItem('emisora', String(radio.station)); } catch { /* sin almacenamiento */ }
   }
   const radioOn = () => !sound.muted && !explorer.walking && vehicle !== 'bici' && vehicle !== 'dron' && !museumView && !visits.paused && !welcome?.visible;
+  // La radio baja mientras habla la audioguía o la voz sintetizada de «Ayer y hoy».
+  const narrating = () => !!guide?.playing || !!globalThis.speechSynthesis?.speaking;
   radioButton.addEventListener('click', () => { nextStation(); radioButton.blur(); });
   showRadio();
   guide = createGuide({scene, world, car, sound, auto, tours, current:()=>vehicle});
@@ -1084,7 +1086,7 @@ async function start() {
     performancePanel.trafficEnd();
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
     // La radio suena dentro de un vehículo de motor, no a pie ni en bici ni con el dron.
-    radio.update(radioOn(),guide.playing);
+    radio.update(radioOn(),narrating());
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
     visits.update();
     nav.update(dt, car, car.spec.top);
@@ -1163,7 +1165,7 @@ async function start() {
     if (nav.open || explorer.paused) {
       if (nav.open) pad.read();
       sound.update(car.air ? 'dron' : vehicle, 0, 0, car.spec.top);
-      radio.update(radioOn(),guide.playing);
+      radio.update(radioOn(),narrating());
       requestAnimationFrame(frame);
       return;
     }
