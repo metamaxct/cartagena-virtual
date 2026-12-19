@@ -62,7 +62,7 @@ import { prepareRondas } from './rondas.js';
 import { planCalleFronts } from './alzados-calles.js';
 import { buildSkateCarlos3, inSkateCarlos3, prepareSkateCarlos3 } from './skate-carlos3.js';
 import { buildZermeno, inZermeno, zermenoPalms } from './zermeno.js';
-import { alfonsoMedianTrees, buildAlfonsoMedian, onAlfonsoMedian, separateAlfonso } from './alfonso-mediana.js';
+import { alfonsoSidewalkTrees, buildAlfonsoMedian, onAlfonsoMedian, separateAlfonso } from './alfonso-mediana.js';
 import { buildJuan23, juan23ManagesTrees, juan23Trees, prepareJuan23 } from './juan23.js';
 import { buildSeamarks } from './seamarks.js';
 import { buildHarbour } from './harbour.js';
@@ -451,7 +451,7 @@ async function start() {
   const furniture = buildProps(world, {
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
       ...streetVegetation(world, streets).filter(({ x, z }) => !inZermeno(x, z) && !onAlfonsoMedian(x, z) && !juan23ManagesTrees(x, z) && !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
-      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms(), ...alfonsoMedianTrees(), ...juan23Trees()].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
+      ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms(), ...juan23Trees(), ...alfonsoSidewalkTrees(world)].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
     manages: (x, z) => inSkateCarlos3(x, z, 1) || inZermeno(x, z) || onAlfonsoMedian(x, z) || juan23ManagesTrees(x, z) || navalManagesTrees(x, z) || inEscalinata(x, z) || inFuenteAlameda(x, z, 1.5) || inAuditorioTorres(x, z, 2) || inMuelleAlfonso(x, z, 1) || portTrees.manages(x, z) || streets.managesTrees(x, z) || stationIslandsManageTrees(x, z) || reyManagesTrees(x, z) || managesSquares(x,z),
     halfLane: streets.halfLane,
     lamps: mobiliario?.lamps ?? [],

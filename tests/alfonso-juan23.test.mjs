@@ -1,25 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { alfonsoMedian, alfonsoMedianTrees, buildAlfonsoMedian, separateAlfonso } from '../src/alfonso-mediana.js';
+import { alfonsoMedian, buildAlfonsoMedian, onAlfonsoMedian, separateAlfonso } from '../src/alfonso-mediana.js';
 import { buildJuan23, juan23Trees, prepareJuan23 } from '../src/juan23.js';
 import { createWorld } from '../src/world.js';
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../data/${file}.json`, import.meta.url), 'utf8'));
 
-test('Alfonso XIII: calzadas separadas con mediana de plátanos', () => {
+test('Alfonso XIII: calzadas separadas por una mediana estrecha sin árboles', () => {
   const map = read('cartagena');
   const marks = read('marks');
   const stats = separateAlfonso(map, marks);
   assert.ok(stats.vertices > 30, JSON.stringify(stats));
   const metres = alfonsoMedian().reduce((s, run) => s + (run.length - 1) * 2, 0);
   assert.ok(metres > 400, `mediana: ${metres} m`);
-  const trees = alfonsoMedianTrees();
-  assert.ok(trees.length > 40 && trees.every((t) => t.kind === 'platano'));
-  // Junto a x = -100 los ejes de las dos calzadas quedan a unos 10 m.
+  // Los árboles de OSM están en las aceras: ninguno cae en la mediana.
+  for (const [x, z] of read('extras').trees) assert.ok(!onAlfonsoMedian(x, z), `${x},${z}`);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(main, /alfonsoMedianTrees/);
+  // Junto a x = -100 los ejes de las dos calzadas quedan a unos 8 m.
   const z = map.roads.filter((r) => r.n === 'Paseo de Alfonso XIII' && r.p.some(([x]) => x > -112 && x < -86))
     .flatMap((r) => r.p.filter(([x]) => x > -112 && x < -86).map((p) => p[1]));
-  assert.ok(Math.max(...z) - Math.min(...z) > 9, JSON.stringify(z));
+  assert.ok(Math.max(...z) - Math.min(...z) > 8, JSON.stringify(z));
   const world = createWorld(map);
   const mesh = buildAlfonsoMedian(world);
   assert.ok(mesh.geometry.getAttribute('position').count > 5000);
