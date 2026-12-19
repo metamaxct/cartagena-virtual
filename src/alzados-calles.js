@@ -11,6 +11,7 @@ import { buildingSpan } from './city.js';
 import { edgesOf } from './landmarks-kit.js';
 
 export const CALLES = [
+  { key: 'balcones', street: 'Calle Balcones Azules', names: /^Calle Balcones Azules$/, bounds: [-90, 20, -250, -195], reach: 8, zone: 'casco' },
   { key: 'real', street: 'Calle Real', names: /^Calle Real$/, bounds: [-700, -140, -520, 180], reach: 16, zone: 'casco' },
   { key: 'carlos', street: 'Calle Carlos III', names: /^Calle Carlos III$/, bounds: [-520, 900, -700, -590], reach: 10, zone: 'ensanche' },
   { key: 'juan', street: 'Calle Juan Fernández', names: /^Calle Juan Fernández$/, bounds: [-520, -180, -2400, -590], reach: 11, zone: 'ensanche' },

@@ -64,6 +64,7 @@ import { buildSkateCarlos3, inSkateCarlos3, prepareSkateCarlos3 } from './skate-
 import { buildZermeno, inZermeno, zermenoPalms } from './zermeno.js';
 import { alfonsoSidewalkTrees, buildAlfonsoMedian, onAlfonsoMedian, separateAlfonso } from './alfonso-mediana.js';
 import { buildPlazaAlicante, onPlazaAlicante, plazaAlicantePalms } from './plaza-alicante.js';
+import { balconesBuildings, buildBalconesAzules } from './balcones-azules.js';
 import { buildGasolineras, gasolinerasBuildings, prepareGasolineras } from './gasolineras.js';
 import { buildJuan23, juan23ManagesTrees, juan23Trees, prepareJuan23 } from './juan23.js';
 import { buildSeamarks } from './seamarks.js';
@@ -359,7 +360,7 @@ async function start() {
   const rectoradoLandmarks = rectoradoBuildingIndices(world);
   const customBuildings = [
     ...landmarkBuildings(world), ...placeBuildings(world), ...fortBuildings(world), ...civicBuildings(world),
-    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...gasolinerasBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...educacionBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
+    ...ancientBuildings(world), ...outerBuildings(world), ...castleBuildings(world), ...monteSacroBuildings(world), ...mallBuildings(world), ...gasolinerasBuildings(world), ...balconesBuildings(world), ...algamecaBuildings(world), ...hitosBuildings(world), ...bateriasBuildings(world), ...baterias381Buildings(world), ...bateriasCostaBuildings(world), ...feveBuildings(world), ...espalmadorBuildings(world), ...bocanaBuildings(world), ...bahiaBuildings(world), ...equipamientosBuildings(world), ...hotelesBuildings(world), ...educacionBuildings(world), ...galeriaBuildings(world), ...navesBuildings(world), ...historicBuildings(world), ...sportsBuildings(world, sports),
     ...nostromo, ...railFacilities, ...reyKiosks, ...sanFrancisco, ...alamedaLandmarks, ...paseoLandmarks,
     ...ensancheLandmarks, ...districtLandmarks, ...plazaLandmarks, ...rectoradoLandmarks,
   ];
@@ -441,7 +442,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildGasolineras(world), buildPlazaAlicante(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildGasolineras(world), buildPlazaAlicante(world), buildBalconesAzules(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),

@@ -6,6 +6,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { mesher, quad, edgesOf, inset, centroid, wall, box, slab, opening, cap, lathe, noise, textures, beam, arch } from './landmarks-kit.js';
 import { pointInRing, isDrivable, segmentIndex } from './world.js';
+import { SLAT_TONES } from './balcones-azules.js';
 
 export const ANCIENT_IDS = {
   castle: 'w992924060', // recinto del Castillo de la Concepción
@@ -61,7 +62,7 @@ const RUINS = [ // muros romanos a cielo abierto
 const FENCES = [
   [[19.8, -357.7], [20.7, -352.6], [20.5, -347.6], [19.4, -342.6], [16.9, -336.4], [13.9, -332.8], [11.8, -320.6], [16.7, -313.5], [21.6, -306.4], [50.3, -323.5], [64.7, -307.7], [63.6, -300.6], [65.1, -298.2], [72.3, -287], [1.7, -254.5], [-1.1, -253.3], [2.9, -244.1], [-6.6, -240.2], [-19, -235.1]],
   [[26.2, -225.6], [16.6, -254.6], [42.9, -266.2], [47.9, -251.6]],
-  [[-39.1, -218.2], [-2.4, -233.7]],
+  // [[-39.1, -218.2], [-2.4, -233.7]]: valla de OSM en la acera sur de Balcones Azules que no se ve en Street View (2026).
   [[-105.5, -181], [-95.7, -180.9]],
   [[-105.4, -197.2], [-95.4, -197.2]],
 ];
@@ -125,7 +126,8 @@ const KINDS = {
   park: { lines: PARK_WALLS, half: 0.35, above: 0.8, reach: 1.5, mesh: 'rubble', tones: ['#b3a184', '#a8957a', '#bcab8d'], top: '#cdbd9d' },
   terrace: { lines: TERRACES, half: 0.45, above: 0.9, reach: 1.5, mesh: 'rubble', tones: ['#b0a38b', '#9f927b', '#bcae93', '#a89a82'], top: '#8f8570' },
   ruin: { lines: RUINS, half: 0.32, above: 0.7, reach: 0.5, ragged: 0.9, mesh: 'rubble', tones: ['#a9906f', '#9a8266', '#b59d7a', '#8f7a62'], top: '#c1ab88' },
-  fence: { lines: FENCES, half: 0.07, above: 1.15, reach: 0, mesh: 'plain', tones: ['#8a6440', '#7c5937', '#936d48'], top: '#8a6440', slats: true },
+  // Valla del foro: lamas verticales verdes y amarillas, como en Honda y Balcones Azules (Street View 2026).
+  fence: { lines: FENCES, half: 0.07, above: 2.1, reach: 0, mesh: 'plain', tones: SLAT_TONES, top: '#7fb23c', slats: true },
 };
 
 // Trozos rectos de los lienzos: los que no se acercan a una calzada, no pisan un edificio ni cortan
@@ -235,10 +237,10 @@ function lines(world, meshes) {
     const m = meshes[k.mesh];
     const f = frameOf(a, b);
     if (k.slats) {
-      // Valla de listones de madera.
-      for (let s = 0.1; s < len; s += 0.4) {
+      // Valla de lamas.
+      for (let s = 0.1; s < len; s += 0.34) {
         const ground = world.heightAt(...mix(a, b, s / len));
-        box(m, f, s - 0.1, s + 0.1, ground - 0.5, ground + k.above, -0.04, 0.04, pick(k.tones, seed, s));
+        box(m, f, s - 0.12, s + 0.12, ground - 0.5, ground + k.above, -0.04, 0.04, k.tones[Math.floor(noise(seed, s * 4.7) * k.tones.length) % k.tones.length]);
       }
       continue;
     }
@@ -438,12 +440,12 @@ function forum(world, { rubble, plain, ashlar }, ring) {
     }
   }
 
-  // Pantallas de listones de madera en el perímetro.
+  // Valla de lamas verticales verdes y amarillas en el perímetro (Street View 2026, calles Honda y Balcones Azules).
   for (const e of edgesOf(inset(ring, 0.15))) {
-    for (let s = 0.2; s < e.len - 0.1; s += 0.55) {
+    for (let s = 0.1; s < e.len - 0.05; s += 0.34) {
       const q = e.f.at(s, 0);
       const y = world.heightAt(q[0], q[2]);
-      box(plain, e.f, s - 0.15, s + 0.15, y - 1, y + 1.35 + noise(e.i, Math.floor(s / 4)) * 0.5, -0.06, 0.04, pick(['#8b6440', '#7a5636', '#94704a'], e.i, s));
+      box(plain, e.f, s - 0.12, s + 0.12, y - 1, y + 2.1 + noise(e.i, Math.floor(s / 3)) * 0.25, -0.06, 0.04, SLAT_TONES[Math.floor(noise(e.i * 3.1, s * 4.7) * SLAT_TONES.length) % SLAT_TONES.length]);
     }
   }
 

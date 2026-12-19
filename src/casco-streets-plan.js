@@ -6,7 +6,8 @@ export const CASCO_BUILDINGS = {
   w226853371: { name: 'La Casa de las Flores', street: 'Honda', height: 13.7, kind: 'flores', fronts: [[7, 2], [8, 3]] },
   w56061902: { name: 'Gran Hotel', street: 'Jara', kind: 'hotel' },
   w224971167: { name: 'Palacio de Molina', street: 'Jara', height: 10.1, kind: 'molina' },
-  w224982124: { name: 'Casa Doggio', street: 'Honda', height: 13.2, tone: 'ocre', floors: 4, fronts: [[0, 5], [1, 9], [2, 1], [3, 8]] },
+  // Bajo de sillería y azotea de baldosa roja (Street View y vista aérea 2026).
+  w224982124: { name: 'Casa Doggio', street: 'Honda', height: 13.2, tone: 'ocre', floors: 4, stoneBase: '#c19a62', roof: '#a8604c', fronts: [[0, 5], [1, 9], [2, 1], [3, 8]] },
   w236048709: { name: 'Casa Alessón', street: 'Jara', height: 15.1, kind: 'alesson', fronts: [[1, 5], [0, 5]] },
   w236048698: { name: 'Sede de los Marrajos', street: 'Bretau', height: 15.2, kind: 'marrajos', fronts: [[1, 4], [2, 3], [3, 2]] },
   w261676930: { name: 'Casa Clares', street: 'Jara', kind: 'clares', height: 13.2, floors: 3, fronts: [[0, 3], [1, 2], [2, 3]] },

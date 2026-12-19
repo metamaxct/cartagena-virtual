@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { buildingSpan } from './city.js';
 import { ashlar, balcony, carvedCrest, gallery, moulding, windowFrame } from './facade-kit.js';
-import { box, cap, edgesOf, frame, mesher, shade, slab, wall } from './landmarks-kit.js';
+import { box, cap, edgesOf, frame, mesher, noise, shade, slab, wall } from './landmarks-kit.js';
 import { CASCO_BUILDINGS } from './casco-streets-plan.js';
 import { CENTRAL_BUILDINGS } from './casco-central-plan.js';
 import { CENTRAL_FRONTS } from './casco-central-facades.js';
@@ -116,6 +116,29 @@ function historicFront(m, { f, len }, y, top, count, floors, colors, style) {
   }
 }
 
+// Bajo de sillería: hiladas de piedra en los machones entre los huecos de la planta baja de historicFront.
+function stonePiers(m, { f, len }, y, top, count, floors, col) {
+  const base = y + Math.min(3.55, (top - y) / floors);
+  const bay = len / count;
+  const open = Math.min(bay * 0.75, 2.45);
+  const piers = [];
+  for (let i = 0; i <= count; i++) {
+    const a = i === 0 ? 0 : (i - 0.5) * bay + open / 2 + 0.12;
+    const b = i === count ? len : (i + 0.5) * bay - open / 2 - 0.12;
+    if (b - a > 0.1) piers.push([a, b]);
+  }
+  for (const [a, b] of piers) {
+    for (let row = 0, h = 0.49; y - 0.16 + row * h < base; row++) {
+      const low = y - 0.16 + row * h, high = Math.min(base, low + h) - 0.015;
+      const shift = row % 2 ? 0.55 : 0;
+      for (let s = a - shift; s < b; s += 1.1) {
+        const s0 = Math.max(a, s) + 0.012, s1 = Math.min(b, s + 1.1) - 0.012;
+        if (s1 - s0 > 0.05) wall(m, f, s0, s1, low, high, shade(col, 0.9 + noise(row, Math.floor(s * 3)) * 0.18), 0.095);
+      }
+    }
+  }
+}
+
 export function planCascoBuildings(world) {
   const buildings = new Map();
   for (const [i, building] of world.data.buildings.entries()) {
@@ -141,7 +164,8 @@ export function prepareCascoBuildings(plan) {
 function drawBuilding(m, world, { building, style, edges }, index, sign) {
   const kind = style.kind;
   const colors = specialShell[kind] ?? FACADES[kind] ?? FACADES[style.tone];
-  const [stone, , , roof] = colors;
+  const [stone] = colors;
+  const roof = style.roof ?? colors[3];
   const { low, top } = buildingSpan(world, building);
   const eaves = kind === 'flores' ? top - 2.15 : top;
   const shell = world.axisShells?.get(index);
@@ -170,7 +194,8 @@ function drawBuilding(m, world, { building, style, edges }, index, sign) {
     if (!edge || edge.len < 1.05) continue;
     const y = world.heightAt(...edge.mid);
     if (kind === 'pabellon') foroPavilion(m, edge, y, top);
-    else historicFront(m, edge, y, heightAt(edge.mid), bays, style.floors ?? (kind === 'flores' ? 3 : 4), colors, kind);
+    else if (style.stoneBase) stonePiers(m, edge, y, heightAt(edge.mid), bays, style.floors ?? 4, style.stoneBase);
+    if (kind !== 'pabellon') historicFront(m, edge, y, heightAt(edge.mid), bays, style.floors ?? (kind === 'flores' ? 3 : 4), colors, kind);
     if (kind === 'marrajos' && i === 1) {
       sign(edge.f, edge.len * 0.5, y + 2.81, 3.2, 0.34, 0.25, 'COFRADÍA MARRAJA', '#eeeadf', '#594364');
     }

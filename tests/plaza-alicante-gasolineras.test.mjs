@@ -41,3 +41,18 @@ test('Gasolineras: cada marquesina existe en los datos y contiene su nodo; tiend
   assert.match(main, /gasolinerasBuildings\(world\)/);
   assert.match(main, /buildPlazaAlicante\(world\)/);
 });
+
+test('Balcones Azules: el pabellón del nº 19 no se levanta como bloque y la calle lleva cipreses y enlosado', async () => {
+  const { BALCONES_PAVILION, balconesBuildings, balconesCypresses } = await import('../src/balcones-azules.js');
+  const { createWorld } = await import('../src/world.js');
+  const world = createWorld(read('cartagena'));
+  const skip = balconesBuildings(world);
+  assert.equal(skip.size, 1);
+  assert.equal(world.data.buildings[[...skip][0]].id, BALCONES_PAVILION);
+  assert.ok(balconesCypresses(world).length >= 8);
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /balconesBuildings\(world\)/);
+  assert.match(main, /buildBalconesAzules\(world\)/);
+  const plan = readFileSync(new URL('../src/casco-streets-plan.js', import.meta.url), 'utf8');
+  assert.match(plan, /w224982124: \{[^}]*stoneBase/);
+});
