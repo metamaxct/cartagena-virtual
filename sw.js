@@ -34,7 +34,13 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE).catch(() => null);
     try {
-      const response = await fetch(request);
+      let response = await fetch(request);
+      // En un primer arranque no hay copia local. Un 503 en un solo módulo
+      // invalida toda la importación, así que reintentamos antes de entregarlo.
+      if ([502, 503, 504].includes(response.status) && url.pathname.endsWith('.js')) {
+        await new Promise(resolve => setTimeout(resolve, 650));
+        response = await fetch(request, {cache:'reload'});
+      }
       if (response.status >= 500) {
         const cached = await cache?.match(request).catch(() => null);
         if (cached) return cached;
