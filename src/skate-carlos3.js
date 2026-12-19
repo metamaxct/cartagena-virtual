@@ -2,7 +2,7 @@
 // Planta de OSM (way 343086353, leisure=track, sport=skateboard, hormigón). La disposición se ha mirado en
 // la vista aérea de Google Maps (solo mirada; ninguna imagen pasa al juego): losa de hormigón en dos
 // niveles con un escalón corrido de rampas y bancos en medio, el murete con grafitis al norte y al oeste,
-// cajones, barandillas y una escalera al este. Al sur, el paseo de baldosa con su fila de palmeras; al este,
+// cajones, barandillas y una escalera al este. Al sur queda el bulevar de Pedro Martín Zermeño (zermeno.js); al este,
 // el parque infantil entre los árboles de OSM. Medidas a ojo.
 // prepareSkateCarlos3(map) añade las zonas verdes de OSM que faltaban (ways 1460881112 y 251138763).
 import * as THREE from '../vendor/three.module.js';
@@ -16,8 +16,6 @@ const PARQUES = [
   [[608.1, -572.1], [525.3, -588.7], [520.8, -621.5], [626.5, -626.0], [636.6, -529.7], [637.2, -523.8]],
   [[637.2, -523.8], [619.7, -521.9], [607.4, -520.9], [608.1, -572.1]],
 ];
-// Paseo de Pedro Martín Zermeño (OSM way 352350293), tramo frente al skatepark.
-const PASEO = [[506.8, -627.3], [625.8, -633.4]];
 // Parque infantil, en el parque de OSM 341499661 (al este del skatepark).
 const INFANTIL = [606, -652];
 
@@ -32,19 +30,6 @@ export function inSkateCarlos3(x, z, pad = 0) {
 
 export function prepareSkateCarlos3(map) {
   for (const p of PARQUES) map.areas.push({ k: 'park', p });
-}
-
-// Palmeras del paseo, al sur del skatepark (cada 6,5 m, en el borde sur de la banda de baldosa).
-export function skateCarlos3Palms() {
-  const [a, b] = PASEO;
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-  const south = [-u[1], u[0]][1] > 0 ? [-u[1], u[0]] : [u[1], -u[0]];
-  const out = [];
-  for (let s = 4; s < len - 2; s += 6.5) {
-    out.push({ x: a[0] + u[0] * s + south[0] * 3.6, z: a[1] + u[1] * s + south[1] * 3.6, kind: 'fan', palm: true, scale: 0.9 });
-  }
-  return out;
 }
 
 const hash = (n) => {
