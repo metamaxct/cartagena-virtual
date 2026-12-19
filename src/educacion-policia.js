@@ -7,7 +7,8 @@
 // Quedan fuera los edificios del campus de San José y de algunos institutos cuyo uso no se ha podido
 // comprobar en la vista aérea.
 import * as THREE from '../vendor/three.module.js';
-import { box, cap, inset, mesher, quad } from './landmarks-kit.js';
+import { box, cap, inset, mesher, noise, quad } from './landmarks-kit.js';
+import { addStreetDetail } from './texturas-calles.js';
 import { faces, walls } from './bahia-edificios.js';
 import { facing, signboard } from './centros-comerciales.js';
 
@@ -51,6 +52,12 @@ export const EDUCACION_POLICIA = {
   w225741933: { kind: 'ladrillo', h: 9.5, floors: 3, brick: '#a2583d' },
   // IES Ben Arabí: pabellones bajos claros con cubierta de teja.
   w224554824: { kind: 'campus', h: 6.5, floors: 2, roof: 'teja', wall: '#efe9dc', trim: '#c9b9a0' },
+  // Escuela Técnica de la Sociedad Española de Construcción Naval (calle Real con avenida Pío XII, frente al
+  // muro del Arsenal): crema con zócalo alto de mampostería, pilastras, ventanas altas de carpintería verde
+  // y cornisa con pretil. Las plantas son las de OSM (building:levels); las alturas, a ojo.
+  w1453410054: { kind: 'escuela', h: 11.5, floors: 3 },
+  w1453410055: { kind: 'escuela', h: 8, floors: 2 },
+  w1453410056: { kind: 'escuela', h: 11.5, floors: 3 },
 };
 
 export function educacionBuildings(world) {
@@ -267,6 +274,66 @@ function cifp(m, world, b, base, spec) {
   return top;
 }
 
+// Zócalo de mampostería: hiladas de piedras de largo y tono distintos, con la junta clara entre ellas.
+function mamposteria(m, f, len, y0, y1) {
+  box(m, f, 0, len, y0, y1, 0, 0.1, '#bdb2a0');
+  let row = 0;
+  for (let y = y0 + 0.04; y < y1 - 0.08; y += 0.34, row++) {
+    let s = 0.05 + (row % 2) * 0.22;
+    while (s < len - 0.1) {
+      const w = 0.35 + 0.45 * noise(s * 3.1 + row, y * 7.3);
+      const e = Math.min(len - 0.05, s + w);
+      const n = noise(s * 5.7, row * 1.9);
+      const tone = ['#8f8574', '#a69a83', '#7e7566', '#b0a48c', '#978b76'][Math.floor(n * 5) % 5];
+      box(m, f, s, e - 0.04, y, Math.min(y1 - 0.04, y + 0.3), 0.1, 0.15 + 0.03 * n, tone);
+      s = e;
+    }
+  }
+  box(m, f, -0.05, len + 0.05, y1 - 0.06, y1 + 0.08, 0, 0.2, '#d8d1c2');
+}
+
+function escuela(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  const CREMA = '#ece3cf', PILASTRA = '#f5efe2', CARPINTERIA = '#3e5b47';
+  const plinth = base + 1.5;
+  const storey = (spec.h - 2.3) / spec.floors;
+  walls(m, ring, base, top, CREMA);
+  for (const { len, f } of faces(ring)) {
+    if (len < 1.5) continue;
+    mamposteria(m, f, len, base, plinth);
+    if (medianera(world, b, f, len)) {
+      box(m, f, -0.05, len + 0.05, top - 0.5, top + 0.5, 0, 0.12, CREMA);
+      continue;
+    }
+    const cs = calles(len, 3.6, 1.1);
+    const step = cs.length > 1 ? cs[1] - cs[0] : len;
+    for (const c of [...cs.map((v) => v - step / 2), cs.at(-1) + step / 2]) {
+      if (c < 0.3 || c > len - 0.3) continue;
+      box(m, f, c - 0.3, c + 0.3, plinth, top - 0.7, 0, 0.14, PILASTRA);
+    }
+    for (const c of cs) {
+      for (let p = 0; p < spec.floors; p++) {
+        const y = plinth + 0.2 + p * storey;
+        const y0 = y + (p ? 0.6 : 0.3), y1 = y + storey - 0.45;
+        // Recerco claro, vidrio, carpintería verde con travesaño y montante, y alféizar.
+        box(m, f, c - 0.78, c + 0.78, y0 - 0.12, y1 + 0.15, 0, 0.06, PILASTRA);
+        box(m, f, c - 0.62, c + 0.62, y0, y1, 0, 0.08, VIDRIO);
+        box(m, f, c - 0.62, c + 0.62, y1 - 0.55, y1 - 0.49, 0.08, 0.11, CARPINTERIA);
+        box(m, f, c - 0.03, c + 0.03, y0, y1, 0.08, 0.11, CARPINTERIA);
+        for (const e of [-0.62, 0.58]) box(m, f, c + e, c + e + 0.04, y0, y1, 0.08, 0.11, CARPINTERIA);
+        box(m, f, c - 0.8, c + 0.8, y0 - 0.16, y0 - 0.04, 0, 0.18, '#d9d0bd');
+      }
+    }
+    for (let p = 1; p < spec.floors; p++) box(m, f, 0, len, plinth + 0.2 + p * storey - 0.12, plinth + 0.2 + p * storey + 0.02, 0, 0.16, PILASTRA);
+    // Cornisa volada y pretil.
+    box(m, f, -0.15, len + 0.15, top - 0.75, top - 0.5, 0, 0.32, '#dcd3c0');
+    box(m, f, -0.05, len + 0.05, top - 0.5, top + 0.55, 0, 0.14, CREMA);
+    box(m, f, -0.1, len + 0.1, top + 0.55, top + 0.65, 0, 0.18, '#d6cdb9');
+  }
+  cap(m, ring, top, '#a9a397');
+  return top;
+}
+
 export function buildEducacionPolicia(world) {
   const m = mesher(2);
   const group = new THREE.Group();
@@ -277,9 +344,10 @@ export function buildEducacionPolicia(world) {
     if (!spec) continue;
     count++;
     const base = Math.min(...b.p.map(([x, z]) => world.heightAt(x, z))) - 0.3;
-    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp })[spec.kind](m, world, b, base, spec, group);
+    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp, escuela })[spec.kind](m, world, b, base, spec, group);
   }
-  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const material = addStreetDetail(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { floor: 0.6 });
+  const mesh = new THREE.Mesh(m.geometry(), material);
   mesh.name = 'Comisaría, institutos y universidad';
   group.add(mesh);
   group.userData.count = count;

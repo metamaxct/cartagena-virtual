@@ -6,6 +6,7 @@ import { byTile, tileKey, TILE } from './tiles.js';
 import { prioritaria } from './zonas.js';
 import { roofGeometry, FLAT } from './roofs.js';
 import { shellEdge, shellRoof } from './axis-shells.js';
+import { addStreetDetail } from './texturas-calles.js';
 
 const WALLS = ['#d9b98c', '#e8d9bd', '#c98f6b', '#e0c27a', '#cfd3cf', '#b9735a', '#f0e6d2', '#d6a99a'];
 // Color propio de algunos edificios: el de su fachada de verdad, para los lados que no llevan foto.
@@ -213,6 +214,8 @@ function terrainMesh(world) {
       '#ifdef USE_FOG\n vFogDepth = length(position.xz - cameraPosition.xz);\n#endif');
   };
   material.userData.terrain = true;
+  // Terrizos, alcorques y jardines de las cuatro calles con detalle (texturas-calles.js).
+  addStreetDetail(material, { wall: 0.5, floor: 0.8 });
   const meshesOf = (shared, list) => list.map(({ index, box }) => {
     const geometry = new THREE.BufferGeometry();
     for (const name of ['position', 'color', 'normal']) geometry.setAttribute(name, shared.getAttribute(name));
@@ -369,7 +372,7 @@ function hangsInTunnel(tunnels, [p, q, r]) {
 // Las calles se reparten por cuadros (por el punto de arranque de cada tramo); build dibuja las de un cuadro.
 function roadMeshes(world, replacesRoad, halfLane) {
   // El asfalto usa color de vértice, sin mapas de textura.
-  const material = new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x000000 });
+  const material = addStreetDetail(new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x000000 }), { wall: 0.5, floor: 0.7 });
   const tiles = new Map();
   const theatre = world.data.extras?.theatre;
   for (const road of world.data.roads) {
@@ -717,8 +720,9 @@ function buildingMeshes(world, group) {
   const rail = balconyGeometry();
   const iron = new THREE.MeshLambertMaterial({ color: '#2c3033' });
   const facade = (map) => new THREE.MeshLambertMaterial({ vertexColors: true, map, side: THREE.DoubleSide });
-  const ground = facade(stripTexture(groundFloor));
-  const upper = facade(stripTexture(upperFloor));
+  // Los escaparates y las ventanas pintadas llevan el detalle más suave que un muro liso.
+  const ground = addStreetDetail(facade(stripTexture(groundFloor)), { wall: 0.55, floor: 0.6 });
+  const upper = addStreetDetail(facade(stripTexture(upperFloor)), { wall: 0.8, floor: 0.6 });
   upper.emissive.set('#ffbb65');
   upper.emissiveIntensity = 0;
   upper.emissiveMap = stripTexture((g, bay) => {

@@ -147,7 +147,10 @@ function sailingPergola(m, fabric, world, { from, to, bays }) {
 
 function leafStyle(x, z, palm, axis) {
   if (palm) return 'fan';
-  if (axis === 'alameda' || axis === 'xiii') return noise(x, z) > 0.30 ? 'laurel' : 'broad';
+  // Alfonso XIII: en las tomas de febrero de Street View los árboles están sin hoja (caducifolios, no
+  // laureles); OSM no da la especie, así que se usa la copa ancha genérica.
+  if (axis === 'xiii') return 'broad';
+  if (axis === 'alameda') return noise(x, z) > 0.30 ? 'laurel' : 'broad';
   return 'broad';
 }
 

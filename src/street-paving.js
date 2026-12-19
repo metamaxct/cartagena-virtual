@@ -7,6 +7,7 @@ import { CAPITANIA_WALK, CUARTEL_PINK, CUARTEL_SQUARE, REY_SQUARE, REY_WAVE } fr
 import { fan, mesher, noise, quad, shade } from './landmarks-kit.js';
 import { portStoneTexture } from './port-plaza.js';
 import { ALAMEDA_MEDIAN, ALFONSO_XIII_PLANTING, RIPOLL_MEDIAN, isTrafficStreet } from './street-plan.js';
+import { addStreetDetail } from './texturas-calles.js';
 import { byTile } from './tiles.js';
 import { pointInRing, segmentDistance } from './world.js';
 
@@ -274,7 +275,7 @@ export function buildStreetPaving(world, plan) {
   for (const [a, b] of ALFONSO_XIII_PLANTING) plantedWalk(at(...a, 'xiii'), world, plan, [a, b], 1.15, 'terrizo');
   for (const [a, b] of RIPOLL_MEDIAN) plantedWalk(at(...a, 'este'), world, plan, [a, b], 0.75, 'median');
 
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, map: portStoneTexture(), side: THREE.DoubleSide });
+  const material = addStreetDetail(new THREE.MeshLambertMaterial({ vertexColors: true, map: portStoneTexture(), side: THREE.DoubleSide }), { wall: 0.6 });
   for (const tile of tiles.values()) {
     for (const [name, m] of tile) {
       if (m.triangles() === 0) continue;

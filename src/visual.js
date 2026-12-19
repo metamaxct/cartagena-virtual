@@ -1,6 +1,7 @@
 import { createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildElevations } from './elevations.js';
+import { addStreetDetail } from './texturas-calles.js';
 
 // Las fachadas detalladas se superponen a los volúmenes base de city.js.
 function collectTileResources(root, resources = new Set()) {
@@ -21,7 +22,7 @@ export function disposeTileResources(root, retained = new Set()) {
 
 export function facadeDistricts(world, plans, { maxTiles, buildTile = buildElevations } = {}) {
   const tiles = new Map();
-  const facadeMaterial = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const facadeMaterial = addStreetDetail(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}), { floor: 0.6 });
   const group = new THREE.Group();
   group.name = 'Fachadas por barrios';
   if (!Number.isFinite(maxTiles)) {

@@ -65,6 +65,7 @@ import { buildPortPlaza, portPlazaGround, preparePortPlaza } from './port-plaza.
 import { buildWaterfront, prepareWaterfront, waterfrontGround, waterfrontTrees } from './waterfront.js';
 import { planStreets } from './street-plan.js';
 import { buildStreetPaving } from './street-paving.js';
+import { prepareStreetDetail } from './texturas-calles.js';
 import { buildReyCourt, reyKioskBuildings, reyManagesTrees, reyTrees } from './plaza-rey.js';
 import { buildPlazaSpaces, managesPlazaTrees, mandarachePalms } from './plazas.js';
 import { buildPlazaBuildings, plazaBuildingIndices } from './plaza-buildings.js';
@@ -409,6 +410,7 @@ async function start() {
   const reyCourt = buildReyCourt(world);
   const plazaSpaces = buildPlazaSpaces(world);
   const elLago = buildLago(world);
+  prepareStreetDetail(world.data);
   const streets = planStreets(world.data);
   const portRoad = waterfront.userData.replacesRoad;
   const replacesRoad = (road, x, z) => portRoad(road, x, z) || streets.replacesRoad(road, x, z) ||

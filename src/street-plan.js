@@ -21,6 +21,7 @@ const SANTA_FLORENTINA = { x: [-279, -172], z: [-494, -322] };
 const MOLINETE_NORTE = { x: [-183, 166], z: [-515, -263] };
 const BATEL_GROVE = { x: [686, 707], z: [-164, 12] };
 const RIPOLL_GARDEN = { x: [601, 635], z: [-670, -528] };
+const REINA_VICTORIA = { x: [-700, 330], z: [-1125, -955] };
 
 // Los anchos son semianchos de pavimento o anchuras de acera, en metros.
 const streets = [
@@ -56,6 +57,8 @@ const streets = [
   { names: /^(Paseo de Alfonso XII|Plaza de la Isla|Cuesta del Batel|Calle Trovero Marín|Plaza de las Puertas de San José|Calle Capitanes Ripoll)$/, bounds: EAST, finish: 'avenue', width: 2.9, axis: 'este' },
   { names: /^Avenida de América$/, bounds: AMERICA, finish: 'america', width: 12.4, axis: 'este', side: 1 },
   { names: /^Paseo de Alfonso XIII$/, bounds: AVENUE, finish: 'avenue', width: 3.4, axis: 'xiii' },
+  // Avenida Reina Victoria Eugenia: aceras de baldosa a los dos lados (ancho aproximado, a ojo).
+  { names: /^Avenida Reina Victoria Eugenia$/, bounds: REINA_VICTORIA, finish: 'avenue', width: 3.0, axis: 'reina' },
   { names: /^(Calle Real|Calle Joaquín Navarro Coromina|Calle Licenciado Cascales|Calle Tolosa Latour)$/, bounds: REAL, finish: 'real', width: 3.1, axis: 'real' },
 ];
 

@@ -35,6 +35,7 @@ test('el pavimento cubre las tres arterias y las aceras no sustituyen las calzad
     [-199, -741, 'Paseo de Alfonso XIII'],
     [-524, -393, 'Calle Real'],
     [-557, -744, 'Plaza de España'],
+    [-401.7, -1089.4, 'Avenida Reina Victoria Eugenia'],
   ];
   for (const [x, z, name] of samples) assert.equal(plan.at(x, z)?.run.road.n, name);
   assert.ok(plan.replacesRoad({ k: 'pedestrian' }, -111, -6));
@@ -42,7 +43,7 @@ test('el pavimento cubre las tres arterias y las aceras no sustituyen las calzad
   assert.equal(plan.replacesRoad({ k: 'secondary' }, -524, -393), false);
   const paving = buildStreetPaving(world, plan);
   assert.deepEqual(new Set(paving.children.map(({ name }) => name)),
-    new Set(['casco', 'alameda', 'espana', 'este', 'xiii', 'real']));
+    new Set(['casco', 'alameda', 'espana', 'este', 'xiii', 'real', 'reina']));
   const centre = paving.children
     .filter(({ name }) => name === 'alameda')
     .map(({ geometry }) => geometry.attributes.position);
