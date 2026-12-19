@@ -1,3 +1,8 @@
+import { createCustomRoutes } from './custom-routes.js';
+import { createDiscoveries } from './discoveries.js';
+import { createYesterday } from './yesterday.js';
+import { createStories } from './story-routes.js';
+import { optimizeRoads } from './road-order.js';
 import { createCinematic } from './cinematic.js';
 import { createTouristMap } from './tourist-map.js';
 import { createChallenges } from './challenges.js';
@@ -770,11 +775,38 @@ async function start() {
       else explorer.open();
     }
   });
-  const tourist = createTouristMap({world,car,guide,travel(place) {
+  const discoveries = createDiscoveries(world.data.roads);
+  addEventListener('pagehide',discoveries.flush);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) discoveries.flush();});
+  const routes = createCustomRoutes({car,
+    optimizeOrder: points=>optimizeRoads(nav,car,points),
+    travelRoute(point) {
+      enterExperience();
+      challenges.pause();
+      auto.stop();
+      guide.cancel();
+      tours.stop();
+      if(car.air || car.spec.water || vehicle==='tuktuk') choose('coche');
+      if(!nav.go({...point,customRoute:true,onArrival:goal=>routes.update(goal,true)},car)) return false;
+      const {x,z}=nav.route.goal;
+      return {x,z,radius:22};
+    },
+    cancelTravel(){ if(nav.destination?.customRoute) nav.cancel(); }
+  });
+  const stories = createStories(guide,routes);
+  const yesterday = createYesterday({onView(stop){
+    enterExperience(true);
+    routes.cancel();
+    challenges.pause();
+    explorer.moveTo({...stop,y:world.groundAt(stop.x,stop.z)+stop.altitude},'dron');
+  }});
+  const tourist = createTouristMap({world,car,guide,routes,discoveries,travel(place) {
+    routes.cancel();
     enterExperience();
     explorer.visitBeacon(place);
   }});
   const challenges = createChallenges({world,car,guide,nav,onStart() {
+    routes.cancel();
     enterExperience();
     if (car.air || car.spec.water) choose('coche');
     auto.stop();
@@ -782,7 +814,9 @@ async function start() {
     tours.stop();
   }});
   addEventListener('cartagena-photo',e=>challenges.photo(e.detail.ids));
-  const experiences={cinema:cinematic,tourist,missions:challenges};
+  const experiences={cinema:cinematic,tourist,missions:challenges,stories,yesterday,
+    planner:{open:()=>tourist.open(true)}};
+  let restoreRoute=true, discoveryTime=0;
   for(const button of document.querySelectorAll('[data-mode]')) {
     if(experiences[button.dataset.mode])button.onclick=()=>experiences[button.dataset.mode].open();
   }
@@ -972,17 +1006,20 @@ async function start() {
   }
 
   function drawHud() {
-    speedEl.textContent = Math.round(Math.abs(car.speed) * 3.6);
+    const speed = String(Math.round(Math.abs(car.speed) * 3.6));
+    if(speedEl.textContent!==speed) speedEl.textContent=speed;
     // Altitud sobre lo que tenga debajo (suelo, mar o azotea); solo se ve con el dron.
     if (car.air) altEl.textContent = Math.round(car.air.agl);
     const near = car.spec.water ? null : world.nearestRoad(car.x, car.z, 2);
-    streetEl.textContent = car.spec.water ? 'Bahía de Cartagena' : car.tunnel ? car.tunnel.n : near && near.d < 12 ? near.road.n ?? '' : '';
+    const street = car.spec.water ? 'Bahía de Cartagena' : car.tunnel ? car.tunnel.n : near && near.d < 12 ? near.road.n ?? '' : '';
+    if(streetEl.textContent!==street) streetEl.textContent=street;
     let mark;
     for (const m of world.data.landmarks) {
-      const d = Math.hypot(m.x - car.x, m.z - car.z);
+      const d = (m.x - car.x)**2 + (m.z - car.z)**2;
       if (!mark || d < mark.d) mark = { m, d };
     }
-    placeEl.textContent = mark ? `${mark.m.n} · ${Math.round(mark.d)} m` : '';
+    const place = mark ? `${mark.m.n} · ${Math.round(Math.sqrt(mark.d))} m` : '';
+    if(placeEl.textContent!==place) placeEl.textContent=place;
     drawClock();
   }
 
@@ -1008,7 +1045,8 @@ async function start() {
   }
 
   let last = performance.now();
-  let frames = 0;
+  let frames = 0, pausedFlightAt=-Infinity;
+  addEventListener('resize',()=>{pausedFlightAt=-Infinity;});
   function update(dt, visualDt = dt) {
     daylight.update(visualDt);
     sea.update(visualDt);
@@ -1103,7 +1141,7 @@ async function start() {
   function frame(now) {
     const elapsed = Math.max(0, (now - last) / 1000);
     last = now;
-    const browsing=cinematic.visible || tourist.visible || challenges.visible;
+    const browsing=stories.visible || yesterday.visible || cinematic.visible || tourist.visible || challenges.visible;
     guide.pause(browsing || cinematic.active || welcome.visible || visits.paused || nav.open || explorer.paused || explorer.photo || museumView || document.hidden);
     if (browsing) {
       keys.clear();
@@ -1127,6 +1165,11 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
+    // No redibujar el mismo vuelo en pausa a la frecuencia del monitor.
+    if(cinematic.active && cinematic.paused && !districts.hasPending){
+      if(now-pausedFlightAt<250){ requestAnimationFrame(frame); return; }
+      pausedFlightAt=now;
+    } else pausedFlightAt=-Infinity;
     performancePanel.begin();
     const visualDt = Math.min(0.25, elapsed);
     if (cinematic.active) {
@@ -1157,6 +1200,16 @@ async function start() {
       const steps = Math.max(1, Math.ceil(visualDt / 0.04));
       for (let i = 0; i < steps; i++) update(visualDt / steps);
       updateNight(visualDt);
+      if(restoreRoute){ restoreRoute=false; routes.resume(); }
+      if(routes.active){
+        if(routes.travelling && !nav.destination?.customRoute) routes.cancel();
+        else routes.update();
+      }
+      discoveryTime+=visualDt;
+      if(discoveryTime>=.12){
+        discoveryTime=0;
+        if(!car.air && !car.spec.water) discoveries.mark(car.x,car.z);
+      }
       challenges.update();
       visual.update(visualDt, car);
     }
@@ -1196,7 +1249,7 @@ async function start() {
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
-  Object.assign(window.__debug,{cinematic,tourist,challenges,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{cinematic,tourist,challenges,stories,routes,yesterday,discoveries,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

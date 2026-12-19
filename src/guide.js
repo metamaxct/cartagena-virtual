@@ -106,6 +106,11 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
         .then(bytes=>sound.context.decodeAudioData(bytes))
         .catch(e=>{if (cache.get(key) === data) cache.delete(key);throw e;});
       cache.set(key,data);
+      // Los documentales completos pueden ocupar decenas de MB una vez decodificados.
+      // El reproductor mantiene su propia referencia durante la escucha.
+      data.then(buffer=>{
+        if(buffer.length*buffer.numberOfChannels*4 > 12*1024*1024 && cache.get(key)===data) cache.delete(key);
+      },()=>{});
     }
     return cache.get(key);
   }
@@ -157,15 +162,17 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       anchor ??= {x,y,z};
       settled += dt;
     }
-    let near, distance = Infinity;
+    let near, nearestSquared = Infinity;
+    const reach=car.air?550:210, altitude=car.air?.agl||0;
     places.forEach((p,i)=>{
-      const d = Math.hypot(car.x-p.x,car.z-p.z);
+      const squared = (car.x-p.x)**2+(car.z-p.z)**2;
       const marker = group.children[i];
       if (destination && destination.id !== p.id) { marker.visible = false; return; }
-      marker.visible = d < (car.air ? 550:210);
-      if (marker.visible) marker.children[0].scale.setScalar(Math.min(9,1.55+Math.hypot(d,car.air?.agl||0)*0.03));
-      if (d < distance) {distance=d;near=p;}
+      marker.visible = squared < reach*reach;
+      if (marker.visible) marker.children[0].scale.setScalar(Math.min(9,1.55+Math.sqrt(squared+altitude*altitude)*0.03));
+      if (squared < nearestSquared) {nearestSquared=squared;near=p;}
     });
+    const distance=Math.sqrt(nearestSquared);
     const inZone = enable.checked && !car.tunnel && distance<=radius;
     const point = guided ? auto.current : (inZone && settled>0.6 ? near : null);
     if (track && track.id!==point?.id) cancel();
@@ -183,7 +190,8 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       if (elapsed>=(brief(track)??27)) completed=true;
     }
     delay=Math.max(0,delay-dt);
-    panel.hidden = hidden || !(tuk || inZone || track || destination);
+    const hidePanel = hidden || !(tuk || inZone || track || destination);
+    if(panel.hidden!==hidePanel) panel.hidden=hidePanel;
     if (panel.hidden) return;
     const lang=select.value, msg=prompts[lang];
     const focus = track || (guided ? auto.target : destination || (inZone ? near : null));
@@ -211,7 +219,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     ctx.save();
     for(const p of places) {
       const x=(p.x-car.x)*scale,z=(p.z-car.z)*scale;
-      if(Math.hypot(x,z)>width/2-5)continue;
+      if(x*x+z*z>(width/2-5)**2)continue;
       ctx.strokeStyle='#1ce5c0';ctx.fillStyle='#063c49';
       ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(width/2+x,height/2+z,radius*scale,0,2*Math.PI);ctx.stroke();

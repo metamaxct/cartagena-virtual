@@ -45,3 +45,19 @@ python scripts/flight-benchmark.py --frames 120 --photos --live --out vuelo.json
 ```
 
 Para comparar con otra versión se puede añadir `--root` con un directorio que contenga su index.html, src y vendor, manteniendo los datos del mapa comunes. El argumento `--images capturas` guarda los PNG. La prueba separa las semillas de los identificadores de Three.js y de la simulación para reproducir los mismos vehículos y peatones. Las 26 capturas coincidieron con la revisión de referencia. También se compara el búfer RGBA con y sin recorte en cada parada.
+
+## Cartagena Virtual 3.0 frente a bb2abe1
+
+Chrome sin ventana, sin audio, con las mismas semillas. Escritorio de 1200 × 720 en calidad media y perfil táctil de 390 × 780 en calidad baja, ambos en el mismo ordenador. El perfil táctil no mide un teléfono físico.
+
+| Medida | Escritorio antes | Escritorio 3.0 | Táctil antes | Táctil 3.0 |
+|---|---:|---:|---:|---:|
+| Conducción, FPS en 1800 intervalos | 180,0 | 180,0 | 180,0 | 180,0 |
+| Conducción, percentil 95 en ms | 5,6 | 5,6 | 5,6 | 5,6 |
+| Vuelo sin esperar al refresco, fotogramas procesados/s | 258,8 | 266,8 | 336,1 | 345,3 |
+
+Las 26 huellas de imagen coincidieron. Se midieron 13 tramos de 120 fotogramas por perfil. La prueba corta de conducción de 240 intervalos dio 177,1 FPS en escritorio y 180,0 en el perfil táctil en la versión nueva. Para reducir la variación se repitió la conducción con ambos perfiles y versiones en contextos nuevos y 1800 intervalos. Estas cifras no demuestran una ganancia sostenida en otros dispositivos.
+
+Se puede repetir el recorrido con `python scripts/flight-benchmark.py --frames 120 --photos --live --live-frames 1800 --out vuelo.json`. El parámetro `--root` permite cambiar de revisión y `--compare` comprueba las huellas de la referencia.
+
+Se conserva el radio de visibilidad y la prioridad de las fachadas. Durante el desplazamiento se busca la siguiente manzana sin ordenar la cola completa. La caché del minimapa admite 24 losetas en táctil y 40 en escritorio, frente a las 64 anteriores. Las fotos de archivo se solicitan al abrir cada vista y se retiran al cerrar. Las locuciones decodificadas mayores de 12 MiB no se retienen en la caché de la guía. No se han recomprimido imágenes ni reducido texturas. El orden de hasta diez paradas se calcula en un trabajador temporal que se cierra al terminar.

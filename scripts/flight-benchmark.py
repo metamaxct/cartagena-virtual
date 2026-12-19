@@ -87,6 +87,7 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--frames',type=int,default=48)
     parser.add_argument('--photos',action='store_true')
+    parser.add_argument('--live-frames',type=int,default=240,help='Intervalos de conducción para medir con --live')
     parser.add_argument('--live',action='store_true',help='Medir también la partida con refresco del navegador')
     parser.add_argument('--images',type=Path)
     parser.add_argument('--suite',action='store_true',help='Ocho escenarios, con lluvia, noche y recorrido turístico')
@@ -94,6 +95,7 @@ def main():
     parser.add_argument('--compare',type=Path,help='Comparar FPS y fotogramas con el JSON de referencia generado con --images')
     args=parser.parse_args()
     reference=json.loads(args.compare.read_text(encoding='utf8')) if args.compare else None
+    if args.live_frames<1: parser.error('live-frames debe ser positivo')
     if args.frames<1: parser.error('frames debe ser positivo')
     class Handler(serve.Handler):
         def log_message(self,*a):
@@ -166,12 +168,12 @@ def main():
                 }""",quality)
                 p.keyboard.down('ArrowUp')
                 p.wait_for_function('__debug.frames()>80',timeout=30000)
-                live=p.evaluate("""async()=>{
+                live=p.evaluate("""async n=>{
                   const ts=[],{renderer,car}=__debug,start=[car.x,car.z];
-                  for(let i=0;i<241;i++)ts.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
+                  for(let i=0;i<=n;i++)ts.push(await new Promise(resolve=>requestAnimationFrame(resolve)));
                   const dt=ts.slice(1).map((t,i)=>t-ts[i]).sort((a,b)=>a-b);
-                  return {fps:240000/(ts[240]-ts[0]), p95:dt[228], distance:Math.hypot(car.x-start[0],car.z-start[1])};
-                }""")
+                  return {fps:1000*n/(ts[n]-ts[0]), p95:dt[Math.floor(.95*n)], distance:Math.hypot(car.x-start[0],car.z-start[1])};
+                }""",args.live_frames)
                 p.keyboard.up('ArrowUp')
                 print('live',profile,live,flush=True)
                 data[profile+'Live']=live

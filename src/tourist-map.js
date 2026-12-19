@@ -2,6 +2,7 @@ import { storiesAt } from './beacons.js';
 import { FORT_STOPS, NARRATIONS } from './guide-text.js';
 import { createBasemap, fitView, toScreen, zoomAt } from './navmap.js';
 import { SIGHTS } from './tours.js';
+import { orderRoute } from './custom-routes.js';
 
 const ZOOM = { min: 0.006, max: 5 };
 const categories = [
@@ -52,7 +53,7 @@ export function groupTouristPins(entries, view, width, height, selected) {
   return groups.sort((a, b) => Number(a.selected) - Number(b.selected));
 }
 
-export function createTouristMap({ world, guide, car, travel }) {
+export function createTouristMap({ world, guide, car, travel, routes, discoveries, drawOverlay, onMapClick }) {
   const doc = document;
   const entries = touristEntries(guide.places);
   const city = entries.filter(entry => centerIds.has(entry.point.id));
@@ -88,6 +89,7 @@ export function createTouristMap({ world, guide, car, travel }) {
               <button type="button" class="tm-overview">Ver balizas</button>
               <button type="button" class="tm-center">Casco histórico</button>
               <button type="button" class="tm-car">Mi posición</button>
+              <button type="button" class="tm-discoveries" aria-pressed="false" hidden></button>
             </div>
             <small id="tm-map-help">Arrastra o usa las flechas para mover el mapa. Pulsa un número para acercarte a ese grupo de balizas.</small>
           </figcaption>
@@ -99,7 +101,17 @@ export function createTouristMap({ world, guide, car, travel }) {
           <div class="tm-info">
             <article class="tm-details" aria-labelledby="tm-place"></article>
             <button type="button" class="tm-go" hidden>Ir a esta baliza <span aria-hidden="true">→</span></button>
+            <button type="button" class="tm-route-add" hidden></button>
           </div>
+          <details class="tm-route" hidden>
+            <summary>Mi ruta <span></span></summary>
+            <ol aria-label="Orden de las paradas"></ol>
+            <p class="tm-route-empty"></p>
+            <div class="tm-route-actions">
+              <button type="button" class="tm-route-clear">Vaciar</button>
+              <button type="button" class="tm-route-go">Iniciar GPS</button>
+            </div>
+          </details>
         </section>
       </div>
     </div>`;
@@ -114,10 +126,24 @@ export function createTouristMap({ world, guide, car, travel }) {
   const details = get('.tm-details');
   const info = get('.tm-info');
   const go = get('.tm-go');
+  const routePanel = get('.tm-route');
+  const routeAdd = get('.tm-route-add');
+  const routeList = routePanel.querySelector('ol');
+  const routeStart = get('.tm-route-go');
+  const routeClear = get('.tm-route-clear');
+  const pointsById = new Map(entries.map(({ point }) => [point.id, point]));
+  const routeOrigin = () => car ?? world.data.start ?? { x: 0, z: 0 };
+  let routePoints = [];
+  routePanel.hidden = !routes;
   const scale = get('.tm-scale');
   const closeButton = get('.tm-close');
   const cityButton = get('.tm-center');
   const carButton = get('.tm-car');
+  const discoveryButton = get('.tm-discoveries');
+  discoveryButton.hidden = !discoveries;
+  let showDiscoveries = false;
+  let planning = false;
+  let openVersion = 0;
   for (const option of options.sort((a, b) => compareNames(a.name, b.name))) {
     const el = doc.createElement('option');
     el.value = option.id;
@@ -131,7 +157,11 @@ export function createTouristMap({ world, guide, car, travel }) {
   let selected = entries.find(entry => entry.point.id === 'teatro') ?? entries[0];
   let view, framing, pins = [], width = 1, height = 1, drawBasemap, frame, drag;
   const rows = new Map();
-  const close = () => dialog.close();
+  const close = () => {
+    openVersion++;
+    dialog.close();
+  };
+  dialog.addEventListener('cancel', () => { openVersion++; });
 
   function appendText(parent, tag, content, className) {
     const el = doc.createElement(tag);
@@ -141,7 +171,26 @@ export function createTouristMap({ world, guide, car, travel }) {
     return el;
   }
 
+  function paintRoute(updateOrder = true) {
+    if (!routes) return;
+    if (updateOrder) {
+      routePoints = orderRoute(routeOrigin(), routes.draft.map(id => pointsById.get(id)).filter(Boolean));
+      routePanel.querySelector('summary span').textContent = '(' + routePoints.length + ')';
+      routeList.replaceChildren();
+      for (const point of routePoints) appendText(routeList, 'li', point.name);
+      get('.tm-route-empty').textContent = routePoints.length < 2 ? 'Añade al menos dos balizas.' :
+        routePoints.length <= 10 ? 'Orden provisional. El GPS lo ajustará a la red de calles.' : 'Orden aproximado por proximidad.';
+      routeStart.disabled = planning || routePoints.length < 2;
+      routeClear.disabled = planning || !routePoints.length;
+    }
+    const included = routePoints.includes(selected?.point);
+    routeAdd.hidden = !selected;
+    routeAdd.textContent = included ? 'Quitar de mi ruta' : 'Añadir a mi ruta';
+    routeAdd.setAttribute('aria-pressed', String(included));
+  }
+
   function paintDetails() {
+    paintRoute(false);
     details.replaceChildren();
     info.hidden = !selected;
     go.hidden = !selected || !travel;
@@ -254,6 +303,32 @@ export function createTouristMap({ world, guide, car, travel }) {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     drawBasemap ??= createBasemap(doc, world);
     drawBasemap(ctx, view, width, height);
+    const project = (x, z) => toScreen(view, width, height, x, z);
+    if (drawOverlay) {
+      ctx.save();
+      drawOverlay({ ctx, view, width, height, toScreen: project });
+      ctx.restore();
+    }
+    if (discoveries) {
+      discoveryButton.textContent = `Explorado ${discoveries.percentage.toLocaleString('es-ES',{maximumFractionDigits:2})} %`;
+      if (showDiscoveries) {
+        ctx.save();
+        discoveries.render({ ctx, view, width, height, toScreen: project });
+        ctx.restore();
+      }
+    }
+    if (routePoints.length) {
+      ctx.save();
+      ctx.strokeStyle = '#92380d';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      const start = routeOrigin();
+      ctx.moveTo(...project(start.x, start.z));
+      for (const point of routePoints) ctx.lineTo(...project(point.x, point.z));
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (car) {
       const [x, y] = toScreen(view, width, height, car.x, car.z);
@@ -281,16 +356,17 @@ export function createTouristMap({ world, guide, car, travel }) {
     for (const pin of pins) {
       const { x, y, entries } = pin;
       const cluster = entries.length > 1;
+      const order = cluster ? -1 : routePoints.indexOf(entries[0].point);
       ctx.fillStyle = pin.selected ? '#f5ba66' : cluster ? '#21394d' : entries[0].category.color;
       ctx.strokeStyle = pin.selected ? '#21394d' : '#fffaf0';
       ctx.lineWidth = pin.selected ? 3 : 2;
       ctx.beginPath();
-      ctx.arc(x, y, cluster ? 12 : pin.selected ? 9 : 7, 0, 2 * Math.PI);
+      ctx.arc(x, y, cluster || order >= 0 ? 12 : pin.selected ? 9 : 7, 0, 2 * Math.PI);
       ctx.fill();
       ctx.stroke();
-      if (cluster) {
+      if (cluster || order >= 0) {
         ctx.fillStyle = pin.selected ? '#172f43' : '#fffaf0';
-        ctx.fillText(entries.length, x, y);
+        ctx.fillText(cluster ? entries.length : order + 1, x, y);
       }
     }
     const power = 10 ** Math.floor(Math.log10(85 / view.k));
@@ -342,6 +418,7 @@ export function createTouristMap({ world, guide, car, travel }) {
     const bounds = canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (onMapClick?.({ x, y, view, width, height, toScreen: (x, z) => toScreen(view, width, height, x, z) })) return;
     const hit = hitAt(x, y);
     if (!hit) return;
     if (hit.entries.length === 1 || view.k >= ZOOM.max) {
@@ -379,6 +456,44 @@ export function createTouristMap({ world, guide, car, travel }) {
     close();
     travel(point);
   };
+  routeAdd.onclick = () => {
+    if (!selected) return;
+    routes.toggle(selected.point.id);
+    routePanel.open = true;
+    paintRoute();
+    queueDraw();
+  };
+  routeClear.onclick = () => {
+    routes.clearDraft();
+    paintRoute();
+    queueDraw();
+    routePanel.querySelector('summary').focus();
+  };
+  routeStart.onclick = async () => {
+    if (planning) return;
+    const version = openVersion;
+    planning = routeStart.disabled = routeClear.disabled = routeAdd.disabled = true;
+    routeStart.textContent = 'Calculando…';
+    try {
+      await routes.startDraft([...pointsById.values()], () => {
+        if (!dialog.open || version !== openVersion) return false;
+        close();
+        return true;
+      });
+    } finally {
+      planning = routeAdd.disabled = false;
+      routeStart.textContent = 'Iniciar GPS';
+      paintRoute();
+    }
+  };
+  discoveryButton.onclick = () => {
+    showDiscoveries = !showDiscoveries;
+    discoveryButton.setAttribute('aria-pressed', String(showDiscoveries));
+    get('#tm-map-help').textContent=showDiscoveries
+      ? 'Verde · calles exploradas. Gris · tramos pendientes. Porcentaje estimado por longitud.'
+      : 'Arrastra o usa las flechas para mover el mapa. Pulsa un número para acercarte a ese grupo de balizas.';
+    queueDraw();
+  };
   search.oninput = category.onchange = updateFilters;
   get('.tm-overview').onclick = () => fit(filtered.length ? filtered : entries);
   cityButton.onclick = () => fit(city);
@@ -392,8 +507,10 @@ export function createTouristMap({ world, guide, car, travel }) {
   resize.observe(canvas);
 
   return {
-    open() {
+    open(plan=false) {
       if (dialog.open) return;
+      routePanel.open = plan;
+      paintRoute();
       makeList();
       dialog.showModal();
       showSelectedRow();
@@ -404,6 +521,7 @@ export function createTouristMap({ world, guide, car, travel }) {
       showSelectedRow();
     },
     close,
+    refresh: queueDraw,
     get visible() { return dialog.open; },
   };
 }

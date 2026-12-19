@@ -356,7 +356,7 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
   }
   return { open, loadGame, hasSave() {
       try { return !!localStorage.getItem(slot); } catch { return false; }
-    }, visitBeacon, leaveModes, stepWalk, walkView, toggleView, capture, check, view, flyCamera, stopWalking,
+    }, moveTo, visitBeacon, leaveModes, stepWalk, walkView, toggleView, capture, check, view, flyCamera, stopWalking,
     get paused() { return panel.open; }, get photo() { return photo; },
     get walking() { return walking; }, get interior() { return interior; },
     exitPhoto: () => setPhoto(false) };

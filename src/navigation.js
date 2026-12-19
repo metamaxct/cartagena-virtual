@@ -868,8 +868,10 @@ export function createNavigation(world, { detail, doc = globalThis.document, gui
     seg = here.seg;
     along = here.s;
     if (route.distance - along < ARRIVED && Math.hypot(car.x - route.goal.x, car.z - route.goal.z) < ARRIVED + 10) {
-      const name = dest.name;
+      const {name,onArrival} = dest;
+      const goal=route.goal;
       cancel(`Has llegado: ${name}.`);
+      onArrival?.(goal);
       return;
     }
     if (chevrons) showAhead();
@@ -912,6 +914,7 @@ export function createNavigation(world, { detail, doc = globalThis.document, gui
   }
 
   const api = {
+    networkFor: car => graphFor(navigationMode(car)),
     group, graph, pois, streets, cats: CATS, update, drawMinimap, preview, go, cancel, fmtDistance, fmtTime,
     // Punto de la red para un clic cualquiera sobre el mapa, con el nombre de su calle.
     snap(x, z, within = Infinity) {

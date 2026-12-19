@@ -369,7 +369,9 @@ test('si el coche se sale de la ruta más de 25 m se recalcula, como mucho una v
 test('al llegar se limpia la ruta con un aviso, y se puede cancelar antes', () => {
   const n = createNavigation(world, { detail, doc: null });
   const car = carAt(...PLACES.centro);
-  n.go({ name: 'Estadio Cartagonova', x: PLACES.cartagonova[0], z: PLACES.cartagonova[1] }, car);
+  const arrivals = [];
+  const onArrival = goal => arrivals.push(goal);
+  n.go({ onArrival, name: 'Estadio Cartagonova', x: PLACES.cartagonova[0], z: PLACES.cartagonova[1] }, car);
   const route = n.route;
   n.update(0.1, alongRoute(route, route.distance - 150), 33);
   assert.equal(n.active, true);
@@ -378,12 +380,14 @@ test('al llegar se limpia la ruta con un aviso, y se puede cancelar antes', () =
   assert.equal(n.route, null);
   assert.ok(!n.ribbon.visible && !n.beacon.visible);
   assert.match(n.message.title, /Has llegado/);
+  assert.deepEqual(arrivals,[route.goal]);
   for (let i = 0; i < 80; i++) n.update(0.1, car, 33);
   assert.equal(n.message, null);
 
-  n.go({ name: 'Museo Naval', x: PLACES.museo[0], z: PLACES.museo[1] }, car);
+  n.go({ onArrival, name: 'Museo Naval', x: PLACES.museo[0], z: PLACES.museo[1] }, car);
   assert.equal(n.active, true);
   n.cancel();
+  assert.deepEqual(arrivals,[route.goal]);
   assert.equal(n.active, false);
   assert.ok(!n.ribbon.visible && !n.beacon.visible);
   assert.equal(n.message, null);

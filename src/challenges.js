@@ -263,5 +263,12 @@ export function createChallenges({ car, guide, nav, onStart, doc = globalThis.do
     if (ids.includes(mission.places[checkpoint].id)) advance();
   }
 
-  return { open, update, photo, close, get visible() { return Boolean(dialog?.open); } };
+  function pause() {
+    clearMissionRoute();
+    running=false;
+    message='';
+    refreshHud();
+  }
+
+  return { open, update, photo, close, pause, get visible() { return Boolean(dialog?.open); } };
 }

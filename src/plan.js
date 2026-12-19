@@ -37,6 +37,7 @@ export function createPlan(world, scale, doc = document) {
   const limits = world.data.limits ?? [[world.data.bounds.minX, world.data.bounds.maxX, world.data.bounds.minZ, world.data.bounds.maxZ]];
   const index = planIndex(world.data);
   const cache = new Map();
+  const limit = doc.defaultView?.matchMedia?.('(pointer:coarse)').matches ? 24 : 40;
   const side = Math.ceil(PLAN_TILE * scale);
 
   function paint(tx, tz) {
@@ -97,8 +98,12 @@ export function createPlan(world, scale, doc = document) {
         for (let tx = Math.floor((x - halfX) / PLAN_TILE); tx <= Math.floor((x + halfX) / PLAN_TILE); tx++) {
           const k = key(tx, tz);
           if (!cache.has(k)) {
-            // Se guardan las últimas 64 losetas (unos 13 MB de lienzo).
-            if (cache.size >= 64) cache.delete(cache.keys().next().value);
+            // Al expulsar una loseta, devolver su superficie al navegador.
+            if (cache.size >= limit) {
+              const oldest=cache.keys().next().value;
+              cache.get(oldest).width=0;
+              cache.delete(oldest);
+            }
             cache.set(k, paint(tx, tz));
           }
           g.drawImage(cache.get(k), (tx * PLAN_TILE - x) * scale, (tz * PLAN_TILE - z) * scale);

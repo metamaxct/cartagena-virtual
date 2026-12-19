@@ -106,3 +106,21 @@
   #preview {height:15vh}
   #settings {gap:10px;padding:14px}
 }
+
+#story-routes {box-sizing:border-box;width:min(620px,96vw);max-height:90dvh;padding:0 20px 20px;border:1px solid #396676;border-radius:20px;background:#082135;color:#f5fbff;font:15px/1.45 system-ui}
+#story-routes::backdrop {background:#00131ed9}
+#story-routes header {display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:#082135;padding:14px 0}
+#story-routes h2,#story-routes h3,#story-routes p {margin:0}
+#story-routes h3,#story-routes a {color:#72f3d9}
+#story-routes a {font-size:13px;white-space:nowrap}
+#story-routes section {background:#12354a;padding:16px;border-radius:14px;margin-top:12px}
+#story-routes ol {padding-left:22px}
+#story-routes li {margin-bottom:6px}
+#story-routes button {cursor:pointer;background:#72f3d9;color:#052636;border:0;border-radius:10px;font-weight:700;padding:12px}
+
+@media (max-width:560px) and (min-height:601px){
+  #departure {padding:12px 4vw;gap:12px}
+  #welcome-title {margin-bottom:1vh}
+  #preview {height:13vh}
+  #settings {gap:9px;padding:12px 16px}
+}

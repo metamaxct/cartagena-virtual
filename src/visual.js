@@ -37,40 +37,43 @@ export function facadeDistricts(world, plans, { maxTiles, buildTile = buildEleva
       tiles.get(key).entries.push(entry);
     }
   }
-  let lastX, lastZ;
+  let lastX, lastZ, residentCount=0;
   function update(position, radius, initial = false) {
-    const queue = [];
-    for (const tile of tiles.values()) {
-      tile.distance = Math.hypot(tile.x - position.x, tile.z - position.z);
-      if (tile.mesh) tile.mesh.visible = tile.distance < radius + 160;
-      else if (tile.distance < radius + 120) queue.push(tile);
-    }
-    // Adelantar los bloques hacia los que se desplaza el dron sin cambiar
-    // el radio de carga ni retrasar la calle inmediatamente bajo la cámara.
+    let nextTile, queued=0;
     const dx = position.x-lastX, dz = position.z-lastZ;
     lastX = position.x;
     lastZ = position.z;
     const length = Math.hypot(dx,dz);
-    for (const tile of queue) {
+    const queue=initial ? [] : null;
+    for (const tile of tiles.values()) {
+      tile.distance = Math.hypot(tile.x - position.x, tile.z - position.z);
+      if (tile.mesh) { tile.mesh.visible = tile.distance < radius + 160; continue; }
+      if (tile.distance >= radius + 120) continue;
+      // Tras el arranque solo se construye una manzana por fotograma.
+      // Buscar directamente la mejor candidata evita ordenar todas las pendientes.
       tile.priority = tile.distance;
       if (length>1 && tile.distance>200) {
         const ahead = ((tile.x-lastX)*dx+(tile.z-lastZ)*dz)/(length*tile.distance);
         tile.priority -= Math.max(0,ahead)*Math.min(80,tile.distance-200);
       }
+      queued++;
+      if(initial) queue.push(tile);
+      else if(!nextTile || tile.priority<nextTile.priority) nextTile=tile;
     }
-    queue.sort((a,b) => a.priority - b.priority);
-    for (const tile of queue) {
+    function loadTile(tile) {
       tile.mesh = buildTile(world, tile.entries, { tileSize: 112, facadeMaterial });
       if (buildTile === buildElevations) tile.mesh.traverse(o => {
         o.updateMatrix();
         o.matrixAutoUpdate=false;
       });
       group.add(tile.mesh);
-      if (!initial) break;
+      residentCount++;
     }
-    pending = !initial && queue.length > 1;
-    const resident = [...tiles.values()].filter((tile) => tile.mesh);
-    if (resident.length > maxTiles) {
+    if(initial) queue.sort((a,b)=>a.priority-b.priority).forEach(loadTile);
+    else if(nextTile) loadTile(nextTile);
+    pending = !initial && queued > 1;
+    if (residentCount > maxTiles) {
+      const resident = [...tiles.values()].filter((tile) => tile.mesh);
       const candidates = resident.filter((tile) => tile.distance > radius + 160).sort((a, b) => b.distance - a.distance);
       const evicted = [];
       while (resident.length - evicted.length > maxTiles && candidates.length) evicted.push(candidates.shift());
@@ -85,6 +88,7 @@ export function facadeDistricts(world, plans, { maxTiles, buildTile = buildEleva
         for (const tile of evicted) {
           group.remove(tile.mesh);
           tile.mesh = undefined;
+          residentCount--;
         }
         for (const resource of released) if (!retained.has(resource)) resource.dispose?.();
       }

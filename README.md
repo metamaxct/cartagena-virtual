@@ -15,9 +15,18 @@ En **Rutas y patrimonio → Interiores → Pasear por Carthago Nova** puedes cam
 
 La ocupación de bancos y terrazas depende del reloj simulado y del día de la semana local. Busca a los camareros en el centro, las persianas en la galería del muelle y los barcos en la bahía. El viento mueve las copas. La lluvia deja reflejos de cielo y farolas que desaparecen gradualmente. Los reflejos y las habitaciones tras el vidrio son efectos simulados para evitar una segunda pasada de renderizado.
 
+## Novedades de Cartagena Virtual 3.0
+
+Desde el menú principal o **Explorar** (P) puedes abrir estas experiencias.
+
+- **Crear ruta**. Busca balizas y pulsa «Añadir a mi ruta». El plano muestra un orden provisional y líneas orientativas. Al iniciar el GPS con entre 2 y 10 paradas, un trabajador web compara las distancias de los itinerarios por calles respetando sus sentidos. Para listas mayores o si el trabajador no está disponible se usa una aproximación por proximidad. La navegación por cada tramo sigue la red vial. Desde un dron, lancha o tuk-tuk se cambia a coche. La ruta se guarda en el navegador.
+- **Mapa turístico → Explorado**. Los tramos próximos al recorrido terrestre aparecen en verde, los pendientes en gris. El porcentaje estima la longitud explorada con celdas de 20 m. Dos calles muy próximas pueden compartir una celda. El vuelo y la navegación marítima no suman calles.
+- **Leyendas, misterios y personajes**. Tres rutas con tres paradas cada una. Consulta las fuentes desde el selector y lee el relato de cada parada al llegar. Pulsa «Siguiente parada» para continuar. Puedes retomar una misión pausada desde Misiones y desafíos.
+- **Ayer y hoy**. Compara fotografías documentadas de la plaza del Ayuntamiento, la bocana y el Arsenal. Las fechas y créditos aparecen bajo cada vista. La lectura en castellano utiliza la síntesis de voz del navegador cuando está disponible. El botón del mapa sitúa el dron en un encuadre aproximado. Las fotos no se cargan hasta abrir la comparación.
+
 ## Jugar
 
-En la versión 2.1, el menú inicial permite elegir vehículo, idioma
+En la versión 3.0, el menú inicial permite elegir vehículo, idioma
 del menú y de la audioguía, hora, clima, calidad gráfica y sonido. Usa las flechas
 izquierda y derecha o la cruceta del mando para cambiar de vehículo. Pulsa Intro
 con el botón de inicio seleccionado o A en el mando para empezar.
