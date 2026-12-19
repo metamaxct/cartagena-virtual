@@ -80,13 +80,13 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       captionParts=Array.from({length:total},(_,k)=>parts.slice(Math.round(k*parts.length/total),Math.round((k+1)*parts.length/total)).join(' '));
       const p=stop.photos[j];
       plate.alt=stop.name+' · '+labels[0]+' '+(j+1);
-      plate.src=new URL('../assets/cronicas/laminas/'+stop.id+'-'+(j+1)+'.webp',import.meta.url);
+      plate.src=new URL('../assets/'+(stop.plates?.[j]??'cronicas/laminas/'+stop.id+'-'+(j+1)+'.webp'),import.meta.url);
       el('roman-before').textContent=labels[0]+' · '+(j+1)+' / 3';
       image.src=new URL('../assets/'+p.src,import.meta.url);
-      image.alt=stop.name+' · '+(j+1);
+      image.alt=p.caption?.[lang]??(stop[lang]||stop.name)+' · '+(j+1);
       credit.href=p.url;
       credit.textContent=p.by+' · '+p.lic+' ↗';
-      el('roman-subject').textContent=labels[4]+' · Wikimedia Commons';
+      el('roman-subject').textContent=(p.caption?.[lang]??labels[4])+' · Wikimedia Commons';
     }
     const fraction=(elapsed-lines[j][0])/(lines[j+1][0]-lines[j][0]);
     const text=captionParts[Math.min(captionParts.length-1,Math.floor(captionParts.length*fraction))];
@@ -112,7 +112,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     voice.preload=silent?'none':'auto';
     voice.src=new URL('../assets/cronicas/'+stop.id+'-'+lang+'.mp3',import.meta.url).href;
     seek.max=duration;seek.ariaLabel=stop.name;
-    el('room-name').textContent=film.title+' · '+stop.name;
+    el('room-name').textContent=(film[lang]||film.title)+' · '+(stop[lang]||stop.name);
     el('time-duration').textContent=clock(duration);
     el('film-count').textContent=(i+1)+' / '+film.stops.length;
     back.disabled=i===0;

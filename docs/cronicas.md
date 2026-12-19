@@ -1,6 +1,23 @@
 # Crónicas de Cartagena Virtual
 
-Desde **Explorar → Rutas y patrimonio → 7 documentales** se puede iniciar cada recorrido o verlo completo. Las fotografías y los documentos gráficos se han reencuadrado y convertido para la web. Las vistas aéreas proceden de la simulación. Cada parada incluye tres ilustraciones generadas con IA. Son interpretaciones artísticas con detalles aproximados de arquitectura, indumentaria y ambientación. El botón de comparación permite ver cada imagen por separado. Narración sintetizada con Piper en español, inglés y francés. La música se ha recortado y mezclado con la voz.
+Desde **Explorar → Rutas y patrimonio → 10 documentales** se puede iniciar cada recorrido o verlo completo. Las fotografías y los documentos gráficos se han reencuadrado y convertido para la web. Los vuelos de introducción proceden de la simulación. Cada parada incluye tres ilustraciones generadas con IA. Son interpretaciones artísticas con detalles aproximados de arquitectura, indumentaria y ambientación. El botón de comparación permite ver cada imagen por separado. Narración sintetizada con Piper en español, inglés y francés. La música se ha recortado y mezclado con la voz.
+
+## Leyendas, misterios y personajes ilustres
+
+Nueve guiones originales con voz en español, inglés y francés. Los créditos de cada fotografía se conservan en el reproductor. Se han seleccionado 27 láminas y 27 fotografías del archivo del juego. En Torre Ciega la segunda vista es una comparación de la mampostería con la de Portus, en Italia.
+
+- **Leyendas** reúne el sueño de Escipión en la Muralla Púnica, el temporal de 1723 en la Caridad y la leyenda de doña Sol en el Castillo de la Concepción.
+- **Misterios** explora el hallazgo del Teatro Romano, los palacios de Asdrúbal en el Molinete y la inscripción de la Torre Ciega.
+- **Personajes ilustres** sigue a Isaac Peral en el Museo Naval, Tomás Rico en el Gran Hotel y Víctor Beltrí en el Palacio de Aguirre.
+
+Las referencias históricas de cada parada están enlazadas en el selector de rutas. Las leyendas se presentan como relatos de tradición popular.
+
+## Ayer y hoy
+
+Las 94 fotografías aéreas son recortes de los servicios del [IGN de ortofotos históricas](https://www.ign.es/wms/pnoa-historico?service=WMS&request=GetCapabilities) y [PNOA de máxima actualidad](https://www.ign.es/wms-inspire/pnoa-ma?service=WMS&request=GetCapabilities), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han usado 33 vistas del vuelo americano serie B de 1956–1957, 8 del SIGPAC de 1997–2003 y 6 del PNOA de 2007. Las 47 vistas de comparación corresponden a la capa de máxima actualidad disponible al descargarla. No son imágenes en directo. Algunas zonas navales aparecen difuminadas en la fuente.
+
+El módulo air-archive.js conserva para cada par el centro, la extensión y el enlace de descarga original. El encuadre es común a ambos años. Hay pequeños desplazamientos por la perspectiva de los edificios y la precisión del vuelo antiguo.
+
 
 La ampliación del litoral usa el [MDT05 del IGN](https://centrodedescargas.cnig.es/CentroDescargas/modelo-digital-terreno-mdt05), muestreado a 10 m. El archivo se reproduce con `scripts/palos.py`.
 

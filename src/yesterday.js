@@ -1,10 +1,12 @@
+import { airArchive } from './air-archive.js';
 const COMMONS = 'https://commons.wikimedia.org/wiki/File:';
 const LICENSE = 'https://creativecommons.org/';
 const photo = (file, source, date, author, license, terms, alt) => ({
   file, source: COMMONS + source, date, author, license, terms, alt,
 });
 
-export const YESTERDAY_STOPS = [
+export const YESTERDAY_STOPS = airArchive;
+export const STREET_VIEWS = [
   {
     id: 'palacio', title: 'Plaza del Ayuntamiento', x: -55, z: 153, heading: -2.49, altitude: 6,
     description: 'En la foto antigua aparece el Ayuntamiento anterior, con su torre y sus balcones. El Palacio Consistorial modernista ocupa hoy el mismo emplazamiento. Busca el remate de las dos fachadas y compara cómo se abren a la plaza.',
@@ -29,7 +31,8 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
   let dialog;
   let selector;
   let exhibit;
-  let selected = YESTERDAY_STOPS[0];
+  let selected = airArchive.find(s=>s.id==='teatro');
+  const originals=new Map(['palacio','navidad','industria1'].map((id,i)=>[id,STREET_VIEWS[i]]));
   let speech;
 
   const synth = doc?.defaultView?.speechSynthesis;
@@ -82,14 +85,37 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
     else credit.append(image.license);
   }
 
-  function render() {
+  function render(extra=false) {
+    const site=airArchive.find(s=>s.id===selector.value);
+    selected=extra?originals.get(site.id):site;
     stopSpeech();
     exhibit.replaceChildren();
     node(exhibit, 'h2', selected.title);
+    const options=node(exhibit,'div');
+    options.className='yesterday-actions';
+    if(originals.has(site.id))button(options,extra?'Volver a la vista aérea':'Otra vista de archivo',()=>render(!extra));
     const images = node(exhibit, 'div');
     images.className = 'yesterday-pictures';
     picture(images, selected.past, 'Ayer');
     picture(images, selected.present, 'Hoy');
+    if(!extra){
+      images.classList.add('aerial');
+      const control=node(exhibit,'div');
+      control.className='comparison-slider';
+      const slider=node(control,'input');
+      slider.type='range'; slider.min=0; slider.max=100; slider.value=50;
+      slider.ariaLabel='Deslizar entre ayer y hoy';
+      const move=()=>images.style.setProperty('--split',slider.value+'%');
+      slider.oninput=move; move();
+      const toggle=button(options,'Superponer',()=>{
+        const wipe=images.classList.toggle('wipe');
+        control.hidden=!wipe;
+        toggle.textContent=wipe?'En paralelo':'Superponer';
+      });
+      if(doc.defaultView.matchMedia('(max-width: 600px)').matches) toggle.click();
+      else control.hidden=true;
+      node(options,'small','Norte ↑ · '+site.span+' m de lado');
+    }
     node(exhibit, 'p', selected.description);
     const actions = node(exhibit, 'div');
     actions.className = 'yesterday-actions';
@@ -112,7 +138,7 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
         synth.speak(narration);
       });
     }
-    if (onView) button(actions, 'Ver encuadre aproximado en el mapa', () => {
+    if (onView) button(actions, extra?'Ver encuadre aproximado en el mapa':'Sobrevolar en dron', () => {
       close();
       onView(selected);
     });
@@ -120,7 +146,7 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
 
   function open(id) {
     if (!doc) return;
-    selected = YESTERDAY_STOPS.find(stop => stop.id === id) || selected;
+    const site = airArchive.find(stop=>stop.id===id) ?? airArchive.find(stop=>stop.id===selector?.value) ?? selected;
     if (!dialog) {
       dialog = node(doc.body, 'dialog');
       dialog.id = 'yesterday';
@@ -130,14 +156,15 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
       const header = node(dialog, 'header');
       node(header, 'h1', 'Cartagena ayer y hoy').id = 'yesterday-title';
       button(header, 'Cerrar', close).autofocus = true;
-      const label = node(dialog, 'label', 'Lugar');
+      const label = node(dialog, 'label', '47 balizas');
       selector = node(label, 'select');
       for (const stop of YESTERDAY_STOPS) node(selector, 'option', stop.title).value = stop.id;
       selector.addEventListener('change', () => open(selector.value));
       exhibit = node(dialog, 'article');
       exhibit.setAttribute('aria-live', 'polite');
     }
-    selector.value = selected.id;
+    selector.value = site.id;
+    dialog.scrollTop=0;
     render();
     if (!dialog.open) dialog.showModal();
   }

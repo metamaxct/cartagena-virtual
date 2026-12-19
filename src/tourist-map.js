@@ -53,7 +53,7 @@ export function groupTouristPins(entries, view, width, height, selected) {
   return groups.sort((a, b) => Number(a.selected) - Number(b.selected));
 }
 
-export function createTouristMap({ world, guide, car, travel, routes, discoveries, drawOverlay, onMapClick }) {
+export function createTouristMap({ world, guide, car, travel, compareHistory, routes, discoveries, drawOverlay, onMapClick }) {
   const doc = document;
   const entries = touristEntries(guide.places);
   const city = entries.filter(entry => centerIds.has(entry.point.id));
@@ -198,6 +198,11 @@ export function createTouristMap({ world, guide, car, travel, routes, discoverie
     const { point, category, history, related } = selected;
     appendText(details, 'p', category.name, 'tm-category').style.setProperty('--pin', category.color);
     appendText(details, 'h4', point.name).id = 'tm-place';
+    if(compareHistory){
+      const historyLink=appendText(details,'button','Ayer y hoy ↗','tm-history');
+      historyLink.type='button';
+      historyLink.onclick=()=>compareHistory(point.id);
+    }
     for (const line of history.length ? history : [point.fact].filter(Boolean)) appendText(details, 'p', line);
     for (const story of related) {
       const reading = doc.createElement('details');

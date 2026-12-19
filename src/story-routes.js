@@ -1,3 +1,4 @@
+import { chapters } from './story-cues.js';
 export const stories = [
   {name:'Leyendas',intro:'Un dios, un amor prohibido y una tormenta',stops:[
     ['punica','El sueño de Escipión','Según la tradición que recoge Polibio, Escipión contó que Neptuno le había prometido ayuda en sueños. La maniobra fue bien terrenal. Sus soldados cruzaron la laguna y sorprendieron a los defensores por un flanco desguarnecido.','https://aespa.revistas.csic.es/index.php/aespa/article/download/167/166#page=14'],
@@ -16,15 +17,25 @@ export const stories = [
   ]}
 ];
 
-export function createStories(guide,routes) {
+export function createStories(guide,routes,watch) {
   let dialog;
   function open(){
     if(!dialog){
       dialog=document.createElement('dialog');
       dialog.id='story-routes';
       dialog.setAttribute('aria-labelledby','story-title');
-      dialog.innerHTML='<header><h2 id="story-title">Historias de Cartagena</h2><button autofocus>Cerrar</button></header><p>Al llegar a cada parada podrás leer el relato y decidir cuándo continuar. Iniciar un recorrido sustituye la ruta activa.</p>';
+      dialog.innerHTML='<header><h2 id="story-title">Historias de Cartagena</h2><button autofocus>Cerrar</button></header><p>Elige el idioma de la narración o visita cada parada con el GPS. Iniciar un recorrido sustituye la ruta activa.</p>';
       dialog.querySelector('button').onclick=()=>dialog.close();
+      const lang=document.createElement('select');
+      lang.id='stories-language';
+      lang.ariaLabel='Idioma de la narración';
+      lang.innerHTML='<option value="es">Español</option><option value="en">English</option><option value="fr">Français</option>';
+      lang.onchange=()=>{
+        const settings=document.getElementById(document.getElementById('welcome').open?'start-language':'language');
+        settings.value=lang.value;
+        settings.dispatchEvent(new Event('change'));
+      };
+      dialog.append(lang);
       for(const {name,intro,stops} of stories){
         const section=document.createElement('section');
         const steps=stops.map(([id,title,text,url])=>({point:guide.places.find(p=>p.id===id),title,text,url}));
@@ -39,12 +50,18 @@ export function createStories(guide,routes) {
         }
         section.querySelector('button').onclick=()=>{
           dialog.close();
-          routes.startPreset({name,stops:steps.map(({point,title,text})=>({point,text:title+' · '+text}))});
+          routes.startPreset({name,stops:steps.map(({point,title,text})=>({point,chapter:chapters[point.id].id,text:title+' · '+text}))});
         };
+        const film=document.createElement('button');
+        film.className='story-film';
+        film.textContent='Ver documental';
+        film.onclick=()=>{dialog.close();watch(chapters[stops[0][0]].id);};
+        section.append(film);
         dialog.append(section);
       }
       document.body.append(dialog);
     }
+    dialog.querySelector('select').value=document.getElementById(document.getElementById('welcome').open?'start-language':'language').value;
     dialog.showModal();
   }
   return {open,get visible(){return Boolean(dialog?.open);}};

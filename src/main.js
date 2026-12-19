@@ -736,7 +736,7 @@ async function start() {
       camera.quaternion.copy(savedRotation);
     }
   }
-  const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly });
+  const visits = createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory:id=>yesterday.open(id) });
   const gameOptions = document.getElementById('options');
   function enterExperience(keepVehicle=false) {
     keys.clear();
@@ -778,7 +778,7 @@ async function start() {
   const discoveries = createDiscoveries(world.data.roads);
   addEventListener('pagehide',discoveries.flush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) discoveries.flush();});
-  const routes = createCustomRoutes({car,
+  const routes = createCustomRoutes({car,watch:id=>visits.watch(id),
     optimizeOrder: points=>optimizeRoads(nav,car,points),
     travelRoute(point) {
       enterExperience();
@@ -793,14 +793,16 @@ async function start() {
     },
     cancelTravel(){ if(nav.destination?.customRoute) nav.cancel(); }
   });
-  const stories = createStories(guide,routes);
+  const stories = createStories(guide,routes,id=>visits.watch(id,true));
   const yesterday = createYesterday({onView(stop){
+    tourist.close();
+    document.getElementById('visits').close();
     enterExperience(true);
     routes.cancel();
     challenges.pause();
     explorer.moveTo({...stop,y:world.groundAt(stop.x,stop.z)+stop.altitude},'dron');
   }});
-  const tourist = createTouristMap({world,car,guide,routes,discoveries,travel(place) {
+  const tourist = createTouristMap({world,car,guide,routes,discoveries,compareHistory:id=>yesterday.open(id),travel(place) {
     routes.cancel();
     enterExperience();
     explorer.visitBeacon(place);

@@ -1,10 +1,13 @@
 import { chronicles } from './chronicles-data.js';
+import { storyFilms } from './story-films.js';
+export const documentaries = [...chronicles,...storyFilms];
 
 // Una baliza física por lugar. Varias historias pueden compartir la misma entrada.
 const shared = {
   punica1:'punica', castillos1:'atalaya', castillos2:'galeras', castillos3:'sanjulian',
   baterias2:'roldan', memoria1:'palacio', memoria2:'anfiteatro', cine1:'teatro', cine3:'molinete',
 };
+for(const film of storyFilms) for(const stop of film.stops) shared[stop.id]=stop.site;
 export const beaconId = id => shared[id] ?? id;
 
 // Puntos de escucha en el exterior, independientes del objetivo del vuelo.
@@ -15,7 +18,7 @@ const access = {
   baterias1:[-11898,6584], baterias3:[14348,2255],
   memoria3:[-183,307], cine2:[28,110],
 };
-export const stories = chronicles.flatMap(film => film.stops);
+export const stories = documentaries.flatMap(film => film.stops);
 export const walkups = stories.filter(s=>access[s.id]).map(s=>{
   const [x,z]=access[s.id];
   return {...s, x,z};

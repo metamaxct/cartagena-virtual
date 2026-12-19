@@ -1,18 +1,19 @@
 import { readFile } from 'node:fs/promises';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { createYesterday, YESTERDAY_STOPS } from '../src/yesterday.js';
+import { createYesterday, STREET_VIEWS, YESTERDAY_STOPS } from '../src/yesterday.js';
 
 test('each historical stop has an archived JPEG, a documented modern JPEG and a map view', async () => {
-  assert.deepEqual(YESTERDAY_STOPS.map(stop => stop.id), ['palacio', 'puerto', 'arsenal']);
+  assert.equal(YESTERDAY_STOPS.length,47);
+  assert.deepEqual(STREET_VIEWS.map(stop => stop.id), ['palacio', 'puerto', 'arsenal']);
 
-  for (const stop of YESTERDAY_STOPS) {
+  for (const stop of [...STREET_VIEWS,...YESTERDAY_STOPS]) {
     for (const coordinate of [stop.x, stop.z, stop.heading, stop.altitude]) {
       assert.ok(Number.isFinite(coordinate), stop.id);
     }
     assert.ok(stop.description);
     for (const picture of [stop.past, stop.present]) {
-      assert.match(picture.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      assert.match(picture.source, /^https:\/\/(commons\.wikimedia\.org\/wiki\/File:|www\.ign\.es\/wms)/);
       assert.ok(picture.author && picture.license && picture.alt && picture.date, picture.file);
       const data = await readFile(new URL('../assets/history/' + picture.file, import.meta.url));
       assert.equal(data.readUInt16BE(), 0xffd8, picture.file);

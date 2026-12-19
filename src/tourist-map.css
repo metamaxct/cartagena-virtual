@@ -462,3 +462,5 @@ body.flight-playing .custom-route-hud, body.clean .custom-route-hud { display: n
   .tm-route button, .tm-route-add { min-height: 42px; }
   .custom-route-hud { top: 66px; width: min(390px, calc(100vw - 14px)); }
 }
+
+.tm-details .tm-history {border:0;background:transparent;color:#185e61;cursor:pointer;text-decoration:underline;font:600 .85rem system-ui;padding:.45rem 0}

@@ -83,7 +83,7 @@ test('La visita libre cubre las 35 balizas iniciales y los 21 relatos sin duplic
   for(const s of chapters) assert.ok(ids.has(beaconId(s.id)),s.id);
   for(const id of ['teatro','palacio','molinete','anfiteatro']){
     assert.ok(timeStops[id]);
-    assert.equal(storiesAt(id).length,1);
+    assert.equal(storiesAt(id).length,['teatro','molinete'].includes(id)?2:1);
   }
   const album=createAlbum(ids,{getItem:()=>'["punica1","castillos3","roldan","baterias2"]'});
   assert.equal(album.size,3);

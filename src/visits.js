@@ -1,7 +1,6 @@
 import { specials } from './beacon-stories.js';
 import { createPassport,showPassport } from './passport.js';
-import { beaconId, storiesAt } from './beacons.js';
-import { chronicles } from './chronicles-data.js';
+import { beaconId, storiesAt, documentaries as chronicles } from './beacons.js';
 import { createDocumentary } from './documentary.js';
 export const trails = [
   ['Romana','Del teatro a las termas del foro',['teatro','augusteum','fortuna','decumanoMerced','molinete']],
@@ -45,7 +44,7 @@ export function createAlbum(ids, storage) {
   };
 }
 
-export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly }) {
+export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory }) {
   const el = id => document.getElementById(id);
   const dialog = el('visits'), room = el('room'), page = el('visit-page'), options = el('options');
   const next = el('visit-next'), enter = el('visit-enter'), message = el('visit-message');
@@ -105,6 +104,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     closeMenus();
   }
   function archive() {
+    button(page,'Ayer y hoy · 47 balizas',()=>compareHistory(guide.active?.id));
     node(page,'p','Compara las fotografías de archivo con vistas de la simulación desde ángulos aproximados.');
     for (const [file,title,credit,url] of photos) {
       node(page,'h3',title);
@@ -233,6 +233,8 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     const ids=itinerary(picker.value);
     followButton.hidden=!!route || auto.active || ids.indexOf(picker.value)+1>=ids.length;
   }
+  const history=el('beacon-history');
+  history.onclick=()=>{if(guide.active) compareHistory(guide.active.id);};
   const chosenBySite=new Map();
   picker.onchange=()=>{
     if(guide.active)chosenBySite.set(guide.active.id,picker.value);
@@ -249,13 +251,15 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     lastChoice=state;
     districtButton.hidden=!films[0].includes(active);
     picker.replaceChildren();
+    history.hidden=!active;
+    history.textContent={es:'Ayer y hoy',en:'Then and now',fr:'Hier et aujourd’hui'}[lang];
     if(active) {
       if(Object.hasOwn(timeStops,active))node(picker,'option',timeStops[active]).value=active;
       const chapters=storiesAt(active);
-      if(byStory.has(active) && !chapters.length)
+      if(byStory.has(active) && !chapters.some(s=>s.id===active))
         node(picker,'option',byStory.get(active).stops[0].name).value=active;
       for(const s of chapters)
-        node(picker,'option',byStory.get(s.id).title+' · '+s.name).value=s.id;
+        node(picker,'option',(byStory.get(s.id)[lang]||byStory.get(s.id).title)+' · '+(s[lang]||s.name)).value=s.id;
       if(chosenBySite.has(active))picker.value=chosenBySite.get(active);
       if(route && beaconId(route[index])===active &&
          (byStory.has(route[index]) || Object.hasOwn(timeStops,route[index])))picker.value=route[index];
@@ -270,15 +274,16 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   travel.onclick = () => {
     if (picker.value && guide.active?.id===beaconId(picker.value)) openRoom(picker.value,true);
   };
-  async function openRoom(id,historical=false,ids=null,district=false) {
+  async function openRoom(id,historical=false,ids=null,district=false,external=false) {
     const token = ++request;
     try {
       const film=historical && byStory.get(id);
       const module = district ? await import('./roman-district.js') : film ? await import('./chronicles.js') : historical ? await import('./time-tour.js') : await import('./interiors.js');
-      if (token !== request || (!dialog.open && (district?!films[0].includes(guide.active?.id):guide.active?.id!==beaconId(id)))) return;
+      if (token !== request || (!external && !dialog.open && (district?!films[0].includes(guide.active?.id):guide.active?.id!==beaconId(id)))) return;
       el('room-name').textContent = district?'Carthago Nova · siglo I':places.get(beaconId(id)).name;
       el('room-exit').textContent = 'Salir';
-      const lang=el('language').value, voice=el('voice').value;
+      const home=el('welcome').open;
+      const lang=el(home?'start-language':'language').value, voice=el('voice').value;
       standalone=historical&&!film&&!ids?id:null;
       pendingQuiz=null;
       if(district)interior=module.createRomanDistrict(lang,sound.muted);
@@ -286,7 +291,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
         const story=film.stops.find(s=>s.id===id);
         // Desde una baliza se reproduce solo su capítulo, sin saltar al siguiente lugar.
         const selection=ids ? film : {...film,stops:[story]};
-        interior=module.createChronicle(selection,0,lang,sound.muted,fly,journeyAlbum);
+        interior=module.createChronicle(selection,0,lang,home?!el('start-sound').checked:sound.muted,fly,journeyAlbum);
       }
       else if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
         createTimeTour:module.createTimeTour,fly,album:journeyAlbum,room});
@@ -378,5 +383,9 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(-7,-8);ctx.lineTo(-4,0);ctx.lineTo(-7,8);ctx.closePath();
     ctx.fillStyle='#ffdc63';ctx.strokeStyle='#152a3a';ctx.lineWidth=2;ctx.fill();ctx.stroke();ctx.restore();
   }
-  return { update, render, minimap, album, get paused() { return dialog.open || room.open; }, get target() { return target(); } };
+  function watch(id,whole=false){
+    const film=byStory.get(id);
+    if(film && !room.open) return openRoom(id,true,whole?film.stops.map(s=>s.id):null,false,true);
+  }
+  return { update, render, minimap, album, watch, get paused() { return dialog.open || room.open; }, get target() { return target(); } };
 }

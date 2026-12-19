@@ -31,7 +31,7 @@ export function orderRoute(start, points) {
   return ordered;
 }
 
-export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrder }) {
+export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrder, watch }) {
   let itinerary, target, failed, notice;
   let draft = [];
   try {
@@ -47,10 +47,12 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
   hud.className = 'custom-route-hud';
   hud.setAttribute('aria-label', 'Itinerario');
   hud.hidden = true;
-  hud.innerHTML = '<div role="status"><strong></strong><p></p></div><div class="custom-route-actions"><button type="button" class="custom-route-next"></button><button type="button" class="custom-route-cancel"></button></div>';
+  hud.innerHTML = '<div role="status"><strong></strong><p></p></div><div class="custom-route-actions"><button type="button" class="custom-route-watch" hidden>Viajar en el tiempo</button><button type="button" class="custom-route-next"></button><button type="button" class="custom-route-cancel"></button></div>';
   document.body.append(hud);
   const title = hud.querySelector('strong');
   const message = hud.querySelector('p');
+  const movie = hud.querySelector('.custom-route-watch');
+  movie.onclick=()=>watch?.(itinerary.stops[itinerary.index].chapter);
   const next = hud.querySelector('.custom-route-next');
   const cancelButton = hud.querySelector('.custom-route-cancel');
 
@@ -65,6 +67,7 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
     title.textContent = stop ? itinerary.name : notice ?? '';
     message.textContent = stop ? failed ? 'No se pudo calcular el GPS para esta parada.' :
       itinerary.arrived ? stop.text : (itinerary.index + 1) + '/' + itinerary.stops.length + ' · ' + stop.point.name : '';
+    movie.hidden = !(itinerary?.arrived && stop?.chapter && watch);
     next.hidden = !stop || (!itinerary.arrived && !failed);
     next.textContent = failed ? 'Reintentar GPS' : itinerary?.index === itinerary?.stops.length - 1 ? 'Terminar' : 'Siguiente parada';
     cancelButton.textContent = stop ? 'Cancelar ruta' : 'Cerrar';
