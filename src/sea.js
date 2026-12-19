@@ -373,12 +373,12 @@ export function createSea(world, daylight) {
   mesh.frustumCulled = false;
   const full = mesh.geometry;
   let compact, wind = 1, quality = 2;
-  let coast;
+  let coast, cloudCover;
   const reflect = makeReflection(mesh, uniforms);
   mesh.onBeforeRender = (renderer, scene, camera) => {
     uniforms.origin.value.set(Math.round(camera.position.x/3)*3,Math.round(camera.position.z/3)*3);
     if (scene.fog) uniforms.visibility.value.set(scene.fog.near, scene.fog.far);
-    reflect(renderer,scene,camera,quality,coast);
+    reflect(renderer,scene,camera,quality,coast,cloudCover);
   };
   const centre = terrain;
   const centralCells = cells;
@@ -386,6 +386,7 @@ export function createSea(world, daylight) {
     mesh,
     setCoast(city,port,boats,sky) {
       coast = reflectionCoast(city,port,boats,sky);
+      cloudCover = sky?.material?.uniforms?.cloudCover;
     },
     setQuality(level) {
       quality = level;
@@ -482,7 +483,7 @@ function makeReflection(mesh, uniforms) {
   const orientation = new THREE.Quaternion();
   const periods = [.28, .22, .14, .09];
   const sizes = [192,288,448,448];
-  return (renderer, scene, camera, quality, coast) => {
+  return (renderer, scene, camera, quality, coast, cloudCover) => {
     const pos = camera.position;
     uniforms.reflectScene.value = false;
     if (!camera.isPerspectiveCamera || pos.y < .1 || renderer.getRenderTarget()) return;
@@ -531,8 +532,11 @@ function makeReflection(mesh, uniforms) {
     const shadows = renderer.shadowMap.autoUpdate;
     const view = reduced ? coast(scene.fog,uniforms.day.value) : scene;
     const autoUpdate = view.matrixWorldAutoUpdate;
+    // Ambas vistas comparten el cielo. Ocultar las nubes solo al dibujar el reflejo.
+    const clouds = cloudCover?.value;
     mesh.visible = false;
     try {
+      if (cloudCover) cloudCover.value = 0;
       renderer.shadowMap.autoUpdate = false;
       renderer.setRenderTarget(target);
       // La pasada principal ya ha actualizado las matrices del mundo.
@@ -544,6 +548,7 @@ function makeReflection(mesh, uniforms) {
       uniforms.reflectScene.value = true;
       last = time;
     } finally {
+      if (cloudCover) cloudCover.value = clouds;
       view.matrixWorldAutoUpdate = autoUpdate;
       renderer.setRenderTarget(null);
       renderer.shadowMap.autoUpdate = shadows;

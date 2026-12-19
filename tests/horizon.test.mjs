@@ -24,7 +24,10 @@ test('El reflejo se mantiene al cruzar 85 m en todas las calidades y reutiliza l
   const terrain = {nx:3,nz:3,step:5,x0:0,z0:0,h:Array(9).fill(-10)};
   const sea = createSea({data:{terrain}},{day:1});
   const city = new THREE.Group(), scene = new THREE.Scene();
-  sea.setCoast(city,new THREE.Group(),new THREE.Group());
+  const cloudCover = {value:.72};
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(),new THREE.ShaderMaterial({uniforms:{cloudCover}}));
+  scene.add(sky);
+  sea.setCoast(city,new THREE.Group(),new THREE.Group(),sky);
   const tile = new THREE.Mesh();
   tile.material.userData.terrain = true;
   city.addEventListener('childadded',e=>assert.equal(e.child,tile));
@@ -33,7 +36,11 @@ test('El reflejo se mantiene al cruzar 85 m en todas las calidades y reutiliza l
   scene.fog = new THREE.Fog(0,200,3200);
   let renders = 0, mirror;
   const renderer = {shadowMap:{autoUpdate:true},getRenderTarget:()=>null,setRenderTarget(){},
-    render(view){ renders++; mirror = view; }};
+    render(view){
+      assert.equal(view.children.find(o=>o.geometry===sky.geometry).material.uniforms.cloudCover.value,0);
+      renders++;
+      mirror = view;
+    }};
   const u = sea.mesh.material.uniforms;
   for (const q of [0,1,2,3]) {
     sea.setQuality(q);
@@ -43,6 +50,7 @@ test('El reflejo se mantiene al cruzar 85 m en todas las calidades y reutiliza l
       camera.lookAt(0,0,0);
       sea.mesh.onBeforeRender(renderer,scene,camera);
       assert.ok(u.reflectScene.value);
+      assert.equal(cloudCover.value,.72);
       assert.ok(u.mirrorRange.value > range);
       range = u.mirrorRange.value;
       assert.equal(u.reflectionMap.value.image.width,[192,288,448,448][q]);
@@ -61,6 +69,7 @@ test('El reflejo se mantiene al cruzar 85 m en todas las calidades y reutiliza l
   camera.position.y = 25;
   renderer.render = () => { throw new Error('interrupted'); };
   assert.throws(()=>sea.mesh.onBeforeRender(renderer,scene,camera),/interrupted/);
+  assert.equal(cloudCover.value,.72);
   assert.equal(scene.matrixWorldAutoUpdate,true);
   assert.equal(renderer.shadowMap.autoUpdate,true);
   assert.equal(sea.mesh.visible,true);
