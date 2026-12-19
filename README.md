@@ -486,9 +486,15 @@ parque Rafael de la Cerda, en Tentegorra.
 
 ## Licencias
 
-El código propio no tiene licencia de uso libre: todos los derechos reservados. Los datos, las
-fotografías, los modelos 3D y Three.js son de terceros y conservan su licencia, detallada en
-[CREDITS.md](CREDITS.md).
+Copyright (C) 2026 metamaxct.
+
+El código propio se publica bajo la licencia [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0). Puedes usarlo, estudiarlo, modificarlo y redistribuirlo, siempre que mantengas la autoría
+y publiques el código fuente de tus cambios con la misma licencia. Esto incluye ofrecer el juego
+modificado a otros a través de una web o de un servidor.
+
+Los datos, las fotografías, los modelos 3D y Three.js son de terceros y conservan su propia
+licencia, detallada en [CREDITS.md](CREDITS.md).
 
 ## Estatuas y sitios grandes
 
