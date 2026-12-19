@@ -3,10 +3,18 @@ import * as THREE from '../vendor/three.module.js';
 import { mergeParts } from './traffic.js';
 import { SEA_LIMIT } from './world.js';
 
+const FLEET = [
+  ['velero',10,2.8,'#345b70'],
+  ['crucero',70,12,'#273b50'],
+  ['pesquero',12,3.2,'#397e77'],
+];
+const halfLength = Math.max(...FLEET.map(s=>s[1]))/2;
+const halfBeam = Math.max(...FLEET.map(s=>s[2]))/2;
+
 // Vuelta desde fuera de la bocana, entre los faros, hasta el muelle y de regreso por otro carril.
 const ROUTES = [[
   [100, 1950], [100, 1700], [100, 1500], [100, 1300], [80, 1150], [0, 950],
-  [-50, 800], [-80, 650], [-92, 548], [120, 548], [350, 548], [580, 548],
+  [-50, 800], [-80, 650], [-92, 530], [120, 636], [350, 621], [580, 606],
   [700, 600], [760, 700], [750, 800], [650, 900], [500, 1000], [350, 1050],
   [200, 1100], [100, 1200], [100, 1300], [250, 1400], [300, 1600], [400, 1800], [500, 1940],
 ]];
@@ -41,7 +49,27 @@ function routeMetrics(path) {
   return { lengths, cumulative, total: cumulative.at(-1) };
 }
 
-function safeRoute(world, points) {
+// Proyectar el barrido del casco completo sobre los ejes de cada barco amarrado.
+// Se calcula solo al preparar el puerto, sin búsquedas de colisión por fotograma.
+function clearBerths(ships, x, z, ux, uz, length) {
+  const reach = halfLength + length / 2;
+  for (const ship of ships) {
+    const gap = ship.kind === 'transatlantico' ? 60 : 12;
+    const dx = x-ship.x, dz = z-ship.z;
+    const limit = reach + halfBeam + ship.extent + gap;
+    if (Math.abs(dx)>limit || Math.abs(dz)>limit) continue;
+    const [fx,fz] = ship.forward;
+    const along = Math.abs(fx*ux+fz*uz), across = Math.abs(fz*ux-fx*uz);
+    if (Math.abs(dx*fx+dz*fz) > ship.length/2 + reach*along + halfBeam*across + gap) continue;
+    if (Math.abs(dx*fz-dz*fx) > ship.beam/2 + reach*across + halfBeam*along + gap) continue;
+    if (Math.abs(dx*ux+dz*uz) > reach + ship.length/2*along + ship.beam/2*across + gap) continue;
+    if (Math.abs(dx*uz-dz*ux) > halfBeam + ship.length/2*across + ship.beam/2*along + gap) continue;
+    return false;
+  }
+  return true;
+}
+
+function safeRoute(world, points, ships) {
   const path = smoothRoute(points);
   const metrics = routeMetrics(path);
   // Comprueba una franja alrededor del casco sobre el terreno preparado y sus overlays.
@@ -49,9 +77,10 @@ function safeRoute(world, points) {
     const [ax, az] = path[i], [bx, bz] = path[(i + 1) % path.length];
     const length = metrics.lengths[i], count = Math.max(1, Math.ceil(length / 3));
     const ux = (bx - ax) / (length || 1), uz = (bz - az) / (length || 1);
+    if (!clearBerths(ships,(ax+bx)/2,(az+bz)/2,ux,uz,length)) return false;
     for (let j = 0; j <= count; j++) {
       const t = j / count, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-      for (const ahead of [-4, 0, 4]) for (const side of [-2, 0, 2]) {
+      for (const ahead of [-halfLength, 0, halfLength]) for (const side of [-halfBeam, 0, halfBeam]) {
         const px = x + ux * ahead - uz * side, pz = z + uz * ahead + ux * side;
         if (world.groundAt(px, pz, null) >= SEA_LIMIT || world.onRoad(px, pz) ||
             world.buildingAt(px, pz) || world.obstacleAt(px, pz)) return false;
@@ -196,20 +225,20 @@ function gullModel() {
   return group;
 }
 
-export function createHarbourLife(world, sea) {
+export function createHarbourLife(world, sea, plan = {}) {
   const group = new THREE.Group();
   group.name = 'vida-del-puerto';
-  const routes = ROUTES.map((path) => safeRoute(world, path)).filter(Boolean);
+  const ships = Object.values(plan).flat().filter(ship=>ship.beam && ship.forward);
+  const routes = ROUTES.map((path) => safeRoute(world, path, ships)).filter(Boolean);
   const metrics = routes.map(routeMetrics);
   const boats = [];
   if (routes.length) {
-    for (let i = 0; i < 3; i++) {
-      const [kind,length,beam,color]=[['velero',10,2.8,'#345b70'],['crucero',70,12,'#273b50'],['pesquero',12,3.2,'#397e77']][i];
+    for (const [i,[kind,length,beam,color]] of FLEET.entries()) {
       const boat = makeBoat(color,length,beam,kind);
       const wake = outfit(boat,kind,length,beam);
       group.add(boat);
       const routeIndex = i % routes.length;
-      boats.push({ object: boat, wake, route: routes[routeIndex], metrics: metrics[routeIndex], phase: i / 3 });
+      boats.push({ object: boat, wake, route: routes[routeIndex], metrics: metrics[routeIndex], phase: i / FLEET.length });
     }
   }
   const gulls = [];

@@ -5,6 +5,7 @@ import { createWorld, SEA_LIMIT } from '../src/world.js';
 import { prepareCoast, coastGround } from '../src/costa.js';
 import { preparePortPlaza, portPlazaGround } from '../src/port-plaza.js';
 import { prepareWaterfront, waterfrontGround } from '../src/waterfront.js';
+import { buildHarbour } from '../src/harbour.js';
 import { createHarbourLife } from '../src/harbour-life.js';
 
 const data = JSON.parse(readFileSync(new URL('../data/cartagena.json', import.meta.url), 'utf8'));
@@ -17,7 +18,10 @@ const world = createWorld({ ...data, extras }, {
 });
 
 test('barcos de paso siguen rutas navegables y animan sin salir del agua', () => {
-  const life = createHarbourLife(world);
+  const plan=buildHarbour(world).userData.plan;
+  const liner=plan.ships.find(s=>s.kind==='transatlantico');
+  assert.ok(liner);
+  const life = createHarbourLife(world,undefined,plan);
   assert.ok(life.userData.routes.length > 0, 'hay al menos una ruta navegable en el mapa real');
   assert.equal(life.userData.boatCount, 3);
   assert.equal(new Set(life.userData.routes.map((route) => JSON.stringify(route))).size, life.userData.routes.length,
@@ -33,8 +37,12 @@ test('barcos de paso siguen rutas navegables y animan sin salir del agua', () =>
         const t = j / steps, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
         const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
         const ux = (b[0] - a[0]) / length, uz = (b[1] - a[1]) / length;
-        for (const ahead of [-4, 0, 4]) for (const side of [-2, 0, 2]) {
+        for (const ahead of [-35, -17.5, 0, 17.5, 35]) for (const side of [-6, 0, 6]) {
           const px = x + ux * ahead - uz * side, pz = z + uz * ahead + ux * side;
+          const dx=px-liner.x, dz=pz-liner.z;
+          const along=Math.abs(dx*liner.forward[0]+dz*liner.forward[1])-liner.length/2;
+          const sideGap=Math.abs(dx*liner.right[0]+dz*liner.right[1])-liner.beam/2;
+          assert.ok(Math.hypot(Math.max(0,along),Math.max(0,sideGap))>=60, 'resguardo del transatlántico');
           assert.ok(world.groundAt(px, pz, null) < SEA_LIMIT, `tierra bajo el casco en ${px.toFixed(1)},${pz.toFixed(1)}`);
           assert.equal(world.onRoad(px, pz), false);
           assert.equal(Boolean(world.buildingAt(px, pz)), false);
@@ -49,6 +57,9 @@ test('barcos de paso siguen rutas navegables y animan sin salir del agua', () =>
     }
     assert.ok(sharpestTurn < 0.3, `viraje brusco: ${sharpestTurn}`);
   }
+  const blocked = {...liner,x:300,z:625};
+  assert.equal(createHarbourLife(world,undefined,{ships:[blocked]}).userData.routes.length,0,
+    'el validador rechaza un atraque que invada la derrota');
   const before = life.group.children.slice(0, life.userData.boatCount).map(({ position }) => [position.x, position.z]);
   life.update(1);
   const after = life.group.children.slice(0, life.userData.boatCount).map(({ position }) => [position.x, position.z]);

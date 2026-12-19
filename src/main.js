@@ -496,7 +496,7 @@ async function start() {
   const people = createPedestrians(world);
   const streetlife = createStreetLife(world, { marks, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
   const walkers = [...people.walkers, ...streetlife.walkers];
-  const harbour = createHarbourLife(world,sea);
+  const harbour = createHarbourLife(world,sea,portModels.userData.plan);
   sea.setCoast(city,portModels,harbour.group,scene.getObjectByName('Cielo, sol y luna'));
   const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
   scene.add(streetlife.group, harbour.group);

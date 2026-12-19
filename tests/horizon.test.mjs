@@ -53,6 +53,8 @@ test('El reflejo se mantiene al cruzar 85 m en todas las calidades y reutiliza l
       assert.equal(cloudCover.value,.72);
       assert.ok(u.mirrorRange.value > range);
       range = u.mirrorRange.value;
+      assert.equal(u.reflectionMap.value.generateMipmaps,true);
+      assert.equal(u.reflectionMap.value.minFilter,THREE.LinearMipmapLinearFilter);
       assert.equal(u.reflectionMap.value.image.width,[192,288,448,448][q]);
       assert.equal(mirror===scene,q>=2);
       const count = renders;

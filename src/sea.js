@@ -192,21 +192,27 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   float fresnel = 0.02 + 0.98 * pow(1.0 - nv, 5.0);
   vec3 reflected = reflect(-view, normal);
   reflected.y = abs(reflected.y);
-  vec3 water = mix(body, skyColor(reflected) * 0.92, fresnel);
+  // El agua del puerto conserva su color incluso a ras de las olas.
+  vec3 water = mix(body, skyColor(reflected) * 0.85, fresnel * 0.68);
 
   if (reflectScene && distanceToEye < mirrorRange) {
-    vec2 st = vMirror.xy / max(.001,vMirror.z) * .5 + .5 + normal.xz * vec2(.09,.27);
+    // Suavizar las siluetas y amortiguar el desplazamiento del reflejo lejano.
+    vec2 ripple = normal.xz * vec2(.048,.115) * mix(.42,1.0,detail);
+    vec2 st = vMirror.xy / max(.001,vMirror.z) * .5 + .5 + ripple;
     vec2 edge = min(st,1.0-st);
     float weight = smoothstep(0.0,.055,min(edge.x,edge.y)) * (1.0-smoothstep(.52*mirrorRange,mirrorRange,distanceToEye));
-    water = mix(water, texture2D(reflectionMap, st).rgb, weight * (.20+.62*fresnel));
+    vec3 mirror = textureLod(reflectionMap, st, 1.65 - .65*detail).rgb;
+    // Evitar que las superficies blancas y luces del muelle deslumbren.
+    mirror = mirror / (1.0 + mirror * .85);
+    water = mix(water, mirror, weight * (.045+.23*fresnel));
   }
   float sunUp = smoothstep(0.005, 0.13, sunDirection.y);
   float glint = pow(max(0.0, dot(reflected, sunDirection)), 220.0) * 6.0
     + pow(max(0.0, dot(reflected, sunDirection)), 28.0) * 0.32;
   float moonGlint = pow(max(0.0, dot(reflected, moonDirection)), 60.0) * moonlight;
   vec3 sunTint = mix(vec3(1.0, 0.9, 0.7), vec3(1.0, 0.45, 0.18), twilight);
-  water += sunTint * glint * sunUp * (0.35 + 0.65 * fresnel);
-  water += vec3(0.34, 0.50, 0.84) * moonGlint * 0.45;
+  water += sunTint * (glint / (1.0 + glint)) * sunUp * (0.24 + 0.44 * fresnel);
+  water += vec3(0.34, 0.50, 0.84) * moonGlint * 0.22;
 
   // Espuma: donde la cresta se comprime (solo mar abierto) y en la orilla de las playas.
   // Los restos de dos crestas anteriores se desplazan a sotavento y se disipan.
@@ -505,7 +511,9 @@ function makeReflection(mesh, uniforms) {
       return;
     }
     const width = sizes[quality], height = width * 9 / 16;
-    target ??= new THREE.WebGLRenderTarget(width,height);
+    target ??= new THREE.WebGLRenderTarget(width,height,{
+      generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter
+    });
     if (target.width !== width) target.setSize(width,height);
     // Copiar sólo los parámetros ópticos, nunca los hijos de la cámara.
     eye.copy(camera, false);
