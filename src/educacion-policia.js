@@ -1,5 +1,6 @@
 // Comisaría de la Policía Nacional, institutos y edificios de la Universidad Politécnica (UPCT) que el mapa
-// solo traía como cajas genéricas.
+// solo traía como cajas genéricas, y los edificios singulares de las calles Juan Fernández y Jabonerías
+// (parroquia de San Fulgencio, Centro de Día «Cartagena III» y dos colegios).
 //
 // Plantas e ids de OpenStreetMap (los edificios que caen dentro de cada recinto escolar o universitario y no
 // tenían modelo propio). El aspecto (colores, plantas, huecos, bandas y remates) se ha tomado de Street View,
@@ -58,6 +59,19 @@ export const EDUCACION_POLICIA = {
   w1453410054: { kind: 'escuela', h: 11.5, floors: 3 },
   w1453410055: { kind: 'escuela', h: 8, floors: 2 },
   w1453410056: { kind: 'escuela', h: 11.5, floors: 3 },
+  // Calle Juan Fernández y calle Jabonerías (mirados en Street View, medidas a ojo):
+  // Parroquia de San Fulgencio: nave de una altura enlucida en crema, con zócalo y recercados de ladrillo y
+  // frontón con cruz hacia la calle.
+  w224024709: { kind: 'parroquia', h: 6.5, floors: 1, calle: 'Calle Juan Fernández' },
+  // Centro de Día para personas mayores «Cartagena III»: ladrillo rojo, tres alturas de ventanas y dos
+  // hastiales apuntados sobre la entrada.
+  w224543053: { kind: 'hastiales', h: 9.5, floors: 3, calle: 'Calle Juan Fernández' },
+  // Colegio de la calle Juan Fernández: zócalo alto de mampostería, enlucido rosado y bandas corridas de
+  // ventanas con lamas blancas.
+  w248271386: { kind: 'lamas', h: 10, floors: 2 },
+  // CEIP Hermanos San Isidoro y Santa Florentina (Infantil): galería ocre de una planta con pilares,
+  // balaustrada calada y zócalo de mampostería.
+  w1455335818: { kind: 'galeria', h: 4.2, floors: 1 },
 };
 
 export function educacionBuildings(world) {
@@ -334,6 +348,148 @@ function escuela(m, world, b, base, spec) {
   return top;
 }
 
+// La fachada de la calle: la cara más cercana a la calle `name` (o a cualquier calzada si no se da).
+function fachadaCalle(world, ring, name) {
+  const segments = name ? world.data.roads.filter((r) => r.n === name).flatMap((r) => r.p.slice(1).map((b, i) => [r.p[i], b])) : [];
+  const distance = (x, z) => segments.length
+    ? Math.min(...segments.map(([a, b]) => {
+      const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz;
+      const t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0;
+      return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+    }))
+    : world.nearestRoad?.(x, z, 2)?.d ?? Infinity;
+  let best = null;
+  for (const face of faces(ring)) {
+    if (face.len < 4) continue;
+    const [x, , z] = face.f.at(face.len / 2, 0, 3);
+    const d = distance(x, z);
+    if (!best || d < best.d) best = { ...face, d };
+  }
+  return best;
+}
+
+function parroquia(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h;
+  const CREMA = '#e8dcc2', LADRILLO = '#a8573c';
+  walls(m, ring, base, top, CREMA);
+  for (const { len, f } of faces(ring)) {
+    if (len < 1.2) continue;
+    box(m, f, 0, len, base, base + 0.9, 0, 0.08, LADRILLO);
+    box(m, f, -0.05, len + 0.05, top - 0.35, top, 0, 0.12, LADRILLO);
+    if (len < 5 || medianera(world, b, f, len)) continue;
+    for (const c of calles(len, 6, 1.5)) {
+      box(m, f, c - 0.75, c + 0.75, base + 1.6, base + 3.4, 0, 0.06, LADRILLO);
+      box(m, f, c - 0.55, c + 0.55, base + 1.75, base + 3.25, 0, 0.09, '#d9d3c4');
+      for (let k = -2; k <= 2; k++) box(m, f, c + k * 0.22 - 0.02, c + k * 0.22 + 0.02, base + 1.75, base + 3.25, 0.09, 0.12, '#4b4a46');
+    }
+  }
+  cap(m, ring, top, '#b9ad98');
+  // Frontón hacia la calle con recerco de ladrillo, óculo y cruz.
+  const front = fachadaCalle(world, ring, spec.calle);
+  if (front) {
+    const { len, f } = front, w = Math.min(14, len * 0.8), s0 = (len - w) / 2, s1 = s0 + w, rise = 3.2;
+    const at = (s, y, t = 0) => f.at(s, y, t);
+    quad(m, at(s0, top), at(s1, top), at((s0 + s1) / 2, top + rise), at((s0 + s1) / 2, top + rise), CREMA);
+    for (const [a, c] of [[s0, (s0 + s1) / 2], [(s0 + s1) / 2, s1]]) {
+      const ya = a === s0 ? top : top + rise, yc = c === s1 ? top : top + rise;
+      quad(m, at(a, ya, 0.02), at(c, yc, 0.02), at(c, yc + 0.35, 0.02), at(a, ya + 0.35, 0.02), LADRILLO);
+    }
+    for (const s of [s0, s1]) box(m, f, s - 0.4, s + 0.4, base, top, 0, 0.1, LADRILLO);
+    const mid = (s0 + s1) / 2;
+    box(m, f, mid - 0.6, mid + 0.6, top + 0.6, top + 1.8, 0, 0.08, '#6f5a4a');
+    box(m, f, mid - 0.09, mid + 0.09, top + rise + 0.3, top + rise + 2.0, 0, 0.18, '#3f3b36');
+    box(m, f, mid - 0.55, mid + 0.55, top + rise + 1.3, top + rise + 1.48, 0, 0.18, '#3f3b36');
+    box(m, f, mid - 1.1, mid + 1.1, base, base + 3.2, 0, 0.12, '#5b4535');
+  }
+  return top;
+}
+
+function hastiales(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h, BRICK = '#a5573f';
+  const storey = (spec.h - 0.6) / spec.floors;
+  walls(m, ring, base, top, BRICK);
+  for (const { len, f } of faces(ring)) {
+    if (len < 2) continue;
+    box(m, f, 0, len, base, base + 0.6, 0, 0.1, '#8d4a36');
+    box(m, f, -0.05, len + 0.05, top - 0.3, top, 0, 0.12, '#93503a');
+    if (medianera(world, b, f, len)) continue;
+    for (const c of calles(len, 3.2, 1.2)) {
+      for (let p = 0; p < spec.floors; p++) {
+        const y = base + 0.6 + p * storey;
+        ventana(m, f, c - 0.45, c + 0.45, y + 0.8, y + storey - 0.5, '#e9e4d9');
+      }
+    }
+  }
+  cap(m, ring, top, '#a39d92');
+  const front = fachadaCalle(world, ring, spec.calle);
+  if (front) {
+    const { len, f } = front, w = Math.min(7, len / 3), mid = len / 2;
+    for (const c of [mid - w * 0.55, mid + w * 0.55]) {
+      const a = c - w / 2, e = c + w / 2, rise = w * 0.75;
+      quad(m, f.at(a, top, 0.15), f.at(e, top, 0.15), f.at(c, top + rise, 0.15), f.at(c, top + rise, 0.15), BRICK);
+      box(m, f, a, e, base, top, 0, 0.15, BRICK);
+      for (let p = 1; p < spec.floors; p++) {
+        const y0 = base + 0.6 + p * storey + 0.6, y1 = base + 0.6 + (p + 1) * storey - 0.4;
+        for (const d of [-0.75, 0.75]) {
+          box(m, f, c + d - 0.45, c + d + 0.45, y0 - 0.1, y1 + 0.1, 0.15, 0.2, '#e9e4d9');
+          box(m, f, c + d - 0.35, c + d + 0.35, y0, y1, 0.15, 0.23, VIDRIO);
+        }
+      }
+    }
+    box(m, f, mid - 1.6, mid + 1.6, base, base + 2.8, 0.05, 0.2, '#2f2a27');
+  }
+  return top;
+}
+
+function lamas(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h, ROSA = '#c58a7d', BLANCO = '#efede6';
+  const plinth = base + 1.9, storey = (spec.h - 2.4) / spec.floors;
+  walls(m, ring, base, top, ROSA);
+  for (const { len, f } of faces(ring)) {
+    if (len < 1.5) continue;
+    mamposteria(m, f, len, base, plinth);
+    box(m, f, -0.05, len + 0.05, top - 0.4, top, 0, 0.12, '#b77b6f');
+    if (len < 4 || medianera(world, b, f, len)) continue;
+    for (let p = 0; p < spec.floors; p++) {
+      const y0 = plinth + 0.5 + p * storey, y1 = y0 + storey - 1.1;
+      for (const c of calles(len, 2.2, 0.8)) {
+        box(m, f, c - 0.95, c + 0.95, y0, y1, 0, 0.07, BLANCO);
+        for (let y = y0 + 0.12; y < y1 - 0.05; y += 0.16) box(m, f, c - 0.9, c + 0.9, y, y + 0.05, 0.07, 0.12, '#d6d3ca');
+      }
+    }
+  }
+  cap(m, ring, top, '#a9a397');
+  return top;
+}
+
+function galeria(m, world, b, base, spec) {
+  const ring = b.p, top = base + spec.h, OCRE = '#d6b475', CLARO = '#ead7a8';
+  const plinth = base + 1.2;
+  walls(m, ring, base, top, OCRE);
+  for (const { len, f } of faces(ring)) {
+    if (len < 1.5) continue;
+    mamposteria(m, f, len, base, plinth);
+    if (medianera(world, b, f, len)) continue;
+    const cs = calles(len, 3.1, 0.2);
+    const step = cs.length > 1 ? cs[1] - cs[0] : len;
+    // Hueco de la galería, pilares con capitel, imposta y antepecho calado.
+    box(m, f, 0.2, len - 0.2, plinth, top - 1.1, -0.6, 0.02, '#6d5f4c');
+    for (const c of [...cs.map((v) => v - step / 2), cs.at(-1) + step / 2]) {
+      if (c < 0 || c > len) continue;
+      box(m, f, c - 0.32, c + 0.32, plinth, top - 1.1, 0, 0.3, OCRE);
+      box(m, f, c - 0.45, c + 0.45, top - 1.35, top - 1.1, 0, 0.38, CLARO);
+    }
+    box(m, f, -0.05, len + 0.05, top - 1.1, top - 0.85, 0, 0.35, CLARO);
+    for (const c of cs) {
+      box(m, f, c - step / 2 + 0.4, c + step / 2 - 0.4, top - 0.8, top - 0.15, 0.1, 0.2, CLARO);
+      for (const d of [-0.6, 0, 0.6]) box(m, f, c + d - 0.18, c + d + 0.18, top - 0.72, top - 0.23, 0.2, 0.26, '#c9a463');
+    }
+    box(m, f, -0.1, len + 0.1, top - 0.15, top + 0.05, 0, 0.32, CLARO);
+  }
+  cap(m, ring, top, '#a9a397');
+  return top;
+}
+
 export function buildEducacionPolicia(world) {
   const m = mesher(2);
   const group = new THREE.Group();
@@ -344,7 +500,7 @@ export function buildEducacionPolicia(world) {
     if (!spec) continue;
     count++;
     const base = Math.min(...b.p.map(([x, z]) => world.heightAt(x, z))) - 0.3;
-    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp, escuela })[spec.kind](m, world, b, base, spec, group);
+    ({ comisaria, moderno, ladrillo, campus, bandas, racionalista, cifp, escuela, parroquia, hastiales, lamas, galeria })[spec.kind](m, world, b, base, spec, group);
   }
   const material = addStreetDetail(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { floor: 0.6 });
   const mesh = new THREE.Mesh(m.geometry(), material);

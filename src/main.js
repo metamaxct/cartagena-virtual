@@ -59,6 +59,7 @@ import { extendMap } from './map-extension.js';
 import { buildDetailedCoast, coastGround, coastTrees, prepareCoast } from './costa.js';
 import { buildDistricts, districtBuildings, SALA_PERAL } from './distritos.js';
 import { prepareRondas } from './rondas.js';
+import { planCalleFronts } from './alzados-calles.js';
 import { buildSeamarks } from './seamarks.js';
 import { buildHarbour } from './harbour.js';
 import { buildPortPlaza, portPlazaGround, preparePortPlaza } from './port-plaza.js';
@@ -377,6 +378,10 @@ async function start() {
   const axes = [axis, alameda, paseo, reina, salida, plazas, lago, shopfronts(world, ownShells), planCaballero(world, ownShells)];
   const rondas = prepareRondas(world, rondasPlan, ownShells, axes);
   axes.push(rondas);
+  // Los edificios con alzado fotográfico (facades.json) se quedan con él: dos fachadas en la misma arista parpadean.
+  const photoBuildings = facades.filter((f) => !unused.has(f.building)).map((f) => f.building);
+  world.calleFronts = planCalleFronts(world, new Set([...ownShells, ...photoBuildings]), axes);
+  axes.push(world.calleFronts);
   const replacedFacades = new Set(axes.flatMap(({ replaced }) => [...replaced]));
   for (const key of world.photoEdges) {
     const i = Number(key.split(':')[0]);
