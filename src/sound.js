@@ -69,6 +69,14 @@ export function rollingSound(surface, speed) {
 export function createSound({ makeContext = () => new AudioContext(), muted = false } = {}) {
   let context;
   let nodes;
+  let narrating = false;
+
+  // La guía va directamente al destino. Este canal reúne motor, radio y ambiente.
+  function mixWorld() {
+    if (!nodes) return;
+    const silent = muted || narrating;
+    nodes.master.gain.setTargetAtTime(silent ? 0 : 1, context.currentTime, silent ? 0.003 : 0.06);
+  }
 
   function build() {
     const gain = (value, to) => {
@@ -90,7 +98,7 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
       return node;
     };
 
-    const master = gain(muted ? 0 : 1, context.destination);
+    const master = gain(muted || narrating ? 0 : 1, context.destination);
     const level = gain(0, master);
     const tremolo = gain(1, level);
     const body = filter(tremolo);
@@ -142,7 +150,12 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
     },
     setMuted(value) {
       muted = value;
-      nodes?.master.gain.setTargetAtTime(muted ? 0 : 1, context.currentTime, 0.02);
+      mixWorld();
+    },
+    setNarrating(value) {
+      if (narrating === value) return;
+      narrating = value;
+      mixWorld();
     },
     update(id, speed, throttle, top, alt = 0, surface = 'asphalt') {
       if (!nodes || muted) return;

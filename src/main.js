@@ -750,8 +750,7 @@ async function start() {
     try { localStorage.setItem('emisora', String(radio.station)); } catch { /* sin almacenamiento */ }
   }
   const radioOn = () => !sound.muted && !explorer.walking && vehicle !== 'bici' && vehicle !== 'dron' && !museumView && !visits.paused && !welcome?.visible;
-  // La radio baja mientras habla la audioguía o la voz sintetizada de «Ayer y hoy».
-  const narrating = () => routes.narrating || !!guide?.playing || !!globalThis.speechSynthesis?.speaking;
+  const narrating = () => routes.narrating || !!guide?.playing || cinematic.narrating || !!globalThis.speechSynthesis?.speaking;
   radioButton.addEventListener('click', () => { nextStation(); radioButton.blur(); });
   showRadio();
   guide = createGuide({scene, world, car, sound, auto, tours, current:()=>vehicle});
@@ -1239,6 +1238,7 @@ async function start() {
     if(modal && routes.narrating)routes.pauseNarration();
     ambient.pause(modal);
     guide.pause(routes.narrating || modal || cinematic.active || explorer.photo || museumView);
+    sound.setNarrating(narrating());
     if (browsing) {
       keys.clear();
       requestAnimationFrame(frame);

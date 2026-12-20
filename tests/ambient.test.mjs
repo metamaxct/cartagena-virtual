@@ -141,6 +141,31 @@ test('no crea nada hasta la pulsación y todo sale por la salida general de soun
   assert.equal(context.made.length, total);
 });
 
+test('la narración silencia el mundo de cualquier vehículo y respeta el silencio manual', () => {
+  const context = fakeContext();
+  const sound = createSound({ makeContext: () => context });
+  sound.setNarrating(true);
+  sound.unlock();
+  const volume = sound.nodes.master.gain;
+  assert.equal(volume.value, 0);
+  assert.equal(sound.muted, false);
+  for (const [id, spec] of Object.entries(VEHICLES)) {
+    sound.update(id, 0, 0, spec.top);
+    sound.setNarrating(true);
+    assert.equal(volume.value, 0, id);
+  }
+  assert.equal(volume.events.length, 0);
+  sound.setNarrating(false);
+  assert.equal(volume.value, 1);
+  sound.setNarrating(true);
+  assert.equal(volume.value, 0);
+  sound.setMuted(true);
+  sound.setNarrating(false);
+  assert.equal(volume.value, 0);
+  sound.setMuted(false);
+  assert.equal(volume.value, 1);
+});
+
 test('las gaviotas graznan junto al mar, acaban solas y callan con el sonido quitado', () => {
   const context = fakeContext();
   const sound = createSound({ makeContext: () => context });

@@ -127,6 +127,8 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       startedAt = sound.context.currentTime - elapsed;
       const end = brief(track) ?? data.duration;
       clip.start(0, Math.min(elapsed,end), Math.max(0,end-elapsed));
+      // La descarga puede terminar entre dos fotogramas, incluso en un móvil lento.
+      sound.setNarrating(true);
       clip.onended = () => {
         if (token !== generation) return;
         completed = true;

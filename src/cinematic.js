@@ -138,5 +138,6 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     if(title&&title.textContent!==label)title.textContent=label;
     if(progress)progress.hidden=!stops.length;
   }
-  return {open,start,startIntro,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;}};
+  return {open,start,startIntro,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;},
+    get narrating(){return !!audio && !audio.paused && !audio.ended;}};
 }
