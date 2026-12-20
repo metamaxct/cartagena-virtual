@@ -86,8 +86,13 @@ function kit() {
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
     },
     wheel(r, width, x, z) {
-      add(new THREE.CylinderGeometry(r, r, width, 20).rotateZ(Math.PI / 2), '#17181a', x, r, z);
-      add(new THREE.CylinderGeometry(r * 0.58, r * 0.58, width + 0.02, 14).rotateZ(Math.PI / 2), '#b8bec4', x, r, z);
+      const tyre = add(new THREE.CylinderGeometry(r, r, width, 20).rotateZ(Math.PI / 2), '#17181a');
+      const hub = add(new THREE.CylinderGeometry(r * 0.58, r * 0.58, width + 0.02, 14).rotateZ(Math.PI / 2), '#b8bec4');
+      const axle = new THREE.Group();
+      axle.position.set(x, r, z);
+      axle.userData.radius = r;
+      axle.add(tyre, hub);
+      group.add(axle);
     },
     // Perfil lateral [z, y] extruido a lo ancho.
     side(points, width, color, round = 0.08) {
@@ -97,6 +102,17 @@ function kit() {
       return add(geometry, color);
     },
   };
+}
+
+function riderPivot(group, first, y, z) {
+  const pivot = new THREE.Object3D();
+  pivot.position.set(0, y, z);
+  for (const piece of group.children.slice(first)) {
+    piece.position.sub(pivot.position);
+    pivot.add(piece);
+  }
+  group.add(pivot);
+  group.userData.rider = pivot;
 }
 
 // Descapotable deportivo de dos plazas: morro largo y bajo, tomas de aire en los costados, habitáculo
@@ -227,11 +243,13 @@ function moto() {
     rod([s, 0.98, -0.2], [s * 1.3, 0.95, 0.26], 0.085, '#34405a');
     rod([s * 1.3, 0.95, 0.26], [s * 1.3, 0.42, 0.38], 0.07, '#34405a');
   }
+  const riderStart = group.children.length;
   rod([0, 0.98, -0.2], [0, 1.5, -0.08], 0.17, '#e8e8e4');
   box(0.38, 0.4, 0.22, orange, 0, 1.42, -0.3);
   for (const s of [-0.2, 0.2]) rod([s, 1.43, -0.08], [s * 1.5, 1.14, 0.6], 0.055, '#e8e8e4');
   ball(0.17, '#f1f1f1', 0, 1.68, -0.02);
   box(0.24, 0.08, 0.06, '#2b3844', 0, 1.68, 0.14);
+  riderPivot(group, riderStart, 0.98, -0.2);
   for (const z of [-0.66, 0.72]) wheel(0.27, 0.13, 0, z);
   return group;
 }
@@ -336,6 +354,7 @@ function bici() {
     box(.036,.024,.065,'#f6a836',0,.34,z+.23);
     const wheel = new THREE.Group();
     wheel.position.set(0,.34,z);
+    wheel.userData.radius = .34;
     group.add(wheel);
     for (const piece of group.children.slice(start,-1)) wheel.attach(piece);
     wheels.push(wheel);
@@ -383,10 +402,12 @@ function bici() {
     for (const leg of legs) leg(distance/1.26);
   };
   group.animate(0,0);
+  const riderStart = group.children.length;
   rod([0, 0.96, -0.24], [0, 1.46, -0.02], 0.14, '#2f8f5b');
   for (const s of [-0.17, 0.17]) rod([s, 1.39, -0.03], [s * 1.35, 1.08, 0.28], 0.045, '#2f8f5b');
   ball(0.13, '#d9a77c', 0, 1.65, 0.05);
   ball(0.15, '#f1f1f1', 0, 1.72, 0.04, 1, 0.65, 1.2);
+  riderPivot(group, riderStart, 0.96, -0.24);
   return group;
 }
 
@@ -482,6 +503,26 @@ function lancha() {
 
 const MODELS = { coche, tuktuk, moto, tesla, bici, dron, lancha };
 
+// Posición de los intermitentes en el morro y la zaga de cada carrocería.
+const SIGNAL_MOUNTS = {
+  coche: [0.83, 0.66, 2.12, 0.75, -2.17],
+  tuktuk: [0.55, 0.91, 1.38, 0.75, -1.44],
+  moto: [0.31, 1.10, 0.72, 1.03, -1.13],
+  tesla: [0.90, 0.72, 2.29, 0.83, -2.42],
+  bici: [0.25, 1.06, 0.33, 0.72, -0.77],
+};
+
+function indicatorMeshes(model, [width, frontY, frontZ, rearY, rearZ]) {
+  const material = new THREE.MeshBasicMaterial({ color: '#ffc34b' });
+  const geometry = new THREE.BoxGeometry(width * 0.22, 0.06, 0.028);
+  return [-1, 1].map(side => [new THREE.Mesh(geometry, material), new THREE.Mesh(geometry, material)].map((mesh, i) => {
+    mesh.position.set(side * width, i ? rearY : frontY, i ? rearZ : frontZ);
+    mesh.visible = false;
+    model.add(mesh);
+    return mesh;
+  }));
+}
+
 export function vehicleModel(id) {
   const model = MODELS[id]();
   model.rotation.order = 'YXZ';
@@ -495,14 +536,33 @@ export function vehicleModel(id) {
     model.userData.headlights = origin;
   }
   model.userData.lamps = lamps;
+  model.userData.wheels = model.children.filter(part => part.userData.radius);
+  if (SIGNAL_MOUNTS[id]) model.userData.indicators = indicatorMeshes(model, SIGNAL_MOUNTS[id]);
   return model;
 }
 
-export function lightVehicle(model, beam, night) {
+export function animateRide(model, pose) {
+  for (const wheel of model.userData.wheels) {
+    wheel.position.y = wheel.userData.radius - pose.heave
+      + wheel.position.z * pose.squat - wheel.position.x * pose.sway;
+  }
+  const rider = model.userData.rider;
+  if (rider) {
+    rider.rotation.z = pose.lean * 0.21;
+    rider.rotation.x = pose.squat * 0.8;
+  }
+}
+
+export function lightVehicle(model, beam, night, brake = false, direction = 0, blink = false) {
   const source = model.userData.headlights;
   beam.intensity = source ? night * 180 : 0;
   for (const mesh of model.userData.lamps) {
-    mesh.material.emissiveIntensity = night * (mesh.userData.lens === 'front' ? 1.75 : 0.8);
+    mesh.material.emissiveIntensity = mesh.userData.lens === 'front' ? night * 1.75 : brake ? 2.1 : night * 0.8;
+  }
+  const indicators = model.userData.indicators;
+  if (indicators) {
+    for (const lamp of indicators[0]) lamp.visible = blink && (direction === -1 || direction === 2);
+    for (const lamp of indicators[1]) lamp.visible = blink && direction > 0;
   }
   if (source && night > 0) {
     model.localToWorld(beam.position.copy(source));

@@ -7,6 +7,7 @@ import { prioritaria } from './zonas.js';
 import { roofGeometry, FLAT } from './roofs.js';
 import { shellEdge, shellRoof } from './axis-shells.js';
 import { addStreetDetail } from './texturas-calles.js';
+import { allowsPrefetch } from './resources.js';
 
 const WALLS = ['#d9b98c', '#e8d9bd', '#c98f6b', '#e0c27a', '#cfd3cf', '#b9735a', '#f0e6d2', '#d6a99a'];
 // Color propio de algunos edificios: el de su fachada de verdad, para los lados que no llevan foto.
@@ -813,9 +814,9 @@ function buildingMeshes(world, group) {
 // Conservamos los materiales y la barandilla compartida al liberar las mallas.
 // Los bloques con pinned (la zona prioritaria: puerto y centro) se levantan aunque estén lejos, después de los
 // cercanos, y no se liberan nunca: al volver a ellos no hay que esperar a que aparezcan.
-export function streamBlocks(blocks, build, group) {
+export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch } = {}) {
   const queue = [];
-  let lastX = Infinity, lastZ = Infinity, lastRadius;
+  let lastX = Infinity, lastZ = Infinity, lastRadius, lastPrefetch;
   function load(block) {
     block.meshes = build(block.ids);
     for (const mesh of block.meshes) {
@@ -832,14 +833,16 @@ export function streamBlocks(blocks, build, group) {
   // Los que quedan a menos de near (m) de la cámara se levantan aunque se pase el tiempo: tras un salto de la
   // cámara no se ve el mar por un hueco del suelo.
   function update(pos, radius, budget = 1, ms = Infinity, near = 0) {
-    if (lastRadius !== radius || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
+    const anticipate = prefetch();
+    if (lastRadius !== radius || lastPrefetch !== anticipate || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
       // Tras un salto no hay trayectoria fiable. Se mantiene la prioridad
       // de todo el radio visible y se anticipan hasta 110 m fuera de él.
       const dx=pos.x-lastX, dz=pos.z-lastZ, travel=Math.hypot(dx,dz);
-      const predict=travel>0 && travel<150;
+      const predict=anticipate && travel>0 && travel<150;
       const aheadX=predict?pos.x+110*dx/travel:pos.x;
       const aheadZ=predict?pos.z+110*dz/travel:pos.z;
       lastRadius = radius;
+      lastPrefetch = anticipate;
       lastX = pos.x;
       lastZ = pos.z;
       queue.length = 0;

@@ -1,6 +1,10 @@
 const DEFAULT_TIMEOUT_MS = 20_000;
 const DEFAULT_RETRIES = 2;
 
+export function allowsPrefetch() {
+  return globalThis.navigator?.connection?.saveData !== true;
+}
+
 /** Parse large JSON strings away from the rendering thread when module workers exist. */
 export function parseJson(text, { useWorker = false, signal, workerUrl = new URL('./json-worker.js', import.meta.url) } = {}) {
   if (!useWorker || typeof Worker === 'undefined') return Promise.resolve().then(() => JSON.parse(text));

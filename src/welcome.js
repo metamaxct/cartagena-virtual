@@ -97,6 +97,7 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     index = ids.indexOf(pickVehicle(current()));
     translate();
     sound.context?.suspend();
+    dialog.classList.add('landing');
     dialog.showModal();
   }
   function play(load, keepVehicle = false) {
@@ -142,14 +143,20 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     }
   };
   function poll() {
+
     let pads;
     try { pads = navigator.getGamepads?.(); } catch { return; }
     if (!pads) return;
     const pad = Array.from(pads).find(p => p?.mapping === 'standard');
-    if (!pad) return;
+    if (!pad || document.querySelector('dialog[open]:not(#welcome)')) return;
     const action = pad.buttons[14]?.pressed ? -1 : pad.buttons[15]?.pressed ? 1 : pad.buttons[0]?.pressed ? 2 : 0;
     if (action && held === 0) {
-      if (action === 2) el('departure').requestSubmit();
+      if(dialog.classList.contains('landing')){
+        const stops=[...el('portal').querySelectorAll('button:not([hidden]),a')];
+        const i=Math.max(0,stops.indexOf(document.activeElement));
+        if(action===2)stops[i].click();
+        else stops[(i+action+stops.length)%stops.length].focus();
+      }else if (action === 2) el('departure').requestSubmit();
       else select(index + action);
     }
     held = action;

@@ -313,6 +313,9 @@ function carGeometry(type = 'turismo') {
   const emissive = new Float32Array(geometry.attributes.color.array.length);
   emissive.set(geometry.attributes.color.array.subarray(lightStart * 3), lightStart * 3);
   geometry.setAttribute('lampEmission', new THREE.BufferAttribute(emissive, 3));
+  const rear = new Float32Array(geometry.attributes.position.count);
+  rear.fill(1, lightStart + lights[0][0].attributes.position.count * 2);
+  geometry.setAttribute('rearLamp', new THREE.BufferAttribute(rear, 1));
   return geometry;
 }
 
@@ -322,7 +325,9 @@ export const typeOf = (i) => CAR_TYPE_IDS[i % CAR_TYPE_IDS.length];
 function fleet(geometryOf, count) {
   const n = CAR_TYPE_IDS.length;
   const meshes = CAR_TYPE_IDS.map((type) => {
-    const m = instances(geometryOf(type), Math.max(1, Math.ceil(count / n)));
+    const capacity = Math.max(1, Math.ceil(count / n));
+    const m = instances(geometryOf(type), capacity);
+    m.geometry.setAttribute('brakeLamp', new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage));
     m.name = `tráfico: ${type}`;
     return m;
   });
@@ -349,6 +354,13 @@ function fleet(geometryOf, count) {
       dirty[k] = 1;
     },
     getMatrixAt: (i, matrix) => meshes[i % n].getMatrixAt(Math.floor(i / n), matrix),
+    setBrakeAt(i, braking) {
+      const brake = meshes[i % n].geometry.attributes.brakeLamp;
+      const slot = Math.floor(i / n);
+      if (brake.getX(slot) === braking) return;
+      brake.setX(slot, braking);
+      brake.needsUpdate = true;
+    },
     setColorAt(i, colour) {
       const m = meshes[i % n];
       m.setColorAt(Math.floor(i / n), colour);
@@ -381,6 +393,7 @@ function signalControls(world, graph, marks, group) {
   const transform = new THREE.Object3D();
   const drawAt = {};
   const next = {};
+  const junctions = [];
 
   for (const { p: [x, z], across } of locations) {
     let best;
@@ -403,6 +416,12 @@ function signalControls(world, graph, marks, group) {
     }
     if (!best) continue;
     const { edge, s, dx, dz } = best;
+    // Los cruces peatonales del mismo cruce comparten el reloj de las dos fases.
+    let junction = junctions.find(j => (j.x - x) ** 2 + (j.z - z) ** 2 < 24 ** 2);
+    if (!junction) {
+      junction = { x, z, offset: (Math.floor(x / 160) * 7 + Math.floor(z / 160) * 11) % 46 };
+      junctions.push(junction);
+    }
     for (const dir of edge.oneway ? [1] : [1, -1]) {
       const progress = dir > 0 ? s : edge.len - s;
       // Coloca la línea unos metros antes del paso o del nudo semaforizado.
@@ -430,7 +449,7 @@ function signalControls(world, graph, marks, group) {
         batch.bulbs.push([part.applyMatrix4(transform.matrix), dark]);
       }
       const axis = Math.abs(dx) >= Math.abs(dz) ? 0 : 1;
-      const offset = (Math.floor(x / 160) * 7 + Math.floor(z / 160) * 11) % 46 + axis * 23;
+      const offset = junction.offset + axis * 23;
       const carLine = lanePoint(edge, dir, stopAt, 0, {});
       const control = { edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, first, state: -1 };
       batch.controls.push(control);
@@ -764,10 +783,10 @@ export function createTraffic(world, options = {}) {
   const lamps = { value: 0 };
   mesh.material.onBeforeCompile = (shader) => {
     shader.uniforms.nightLamps = lamps;
-    shader.vertexShader = 'attribute vec3 lampEmission; varying vec3 vLampEmission;\n' +
-      shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvLampEmission = lampEmission;');
-    shader.fragmentShader = 'uniform float nightLamps; varying vec3 vLampEmission;\n' +
-      shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += nightLamps * vLampEmission;');
+    shader.vertexShader = 'attribute vec3 lampEmission; attribute float rearLamp; attribute float brakeLamp; varying vec3 vLampEmission; varying float vBrake;\n' +
+      shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvLampEmission = lampEmission; vBrake = brakeLamp * rearLamp;');
+    shader.fragmentShader = 'uniform float nightLamps; varying vec3 vLampEmission; varying float vBrake;\n' +
+      shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += (nightLamps + 1.65 * vBrake) * vLampEmission;');
   };
   group.add(...mesh.meshes);
   const dummy = new THREE.Object3D();
@@ -956,6 +975,7 @@ export function createTraffic(world, options = {}) {
   function remove(car) {
     car.active = false;
     clearIndicator(car.id);
+    mesh.setBrakeAt(car.id, 0);
     // Quien esperaba detrás vuelve a tener paciencia: si no, la cola entera se esfumaría con él.
     for (const other of cars) {
       if (other.blocker !== car) continue;
@@ -1156,7 +1176,8 @@ export function createTraffic(world, options = {}) {
 
   // Cruces y confluencias de uno en uno: quien llega primero se lo queda hasta haberlo dejado atrás.
   const owners = new Array(graph.exits.length).fill(null);
-  const priority = (road) => road.r ? 8 : ['living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'].indexOf(road.k);
+  const roadPriority = ['living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'];
+  const priority = (road) => road.r ? 8 : roadPriority.indexOf(road.k.replace('_link', '')) - (road.k.endsWith('_link') ? 0.5 : 0);
   const destination = (car) => car.dir > 0 ? car.edge.b : car.edge.a;
 
   function signalLimit(car) {
@@ -1177,7 +1198,7 @@ export function createTraffic(world, options = {}) {
     if (car.holds >= 0 && car.s > car.prevR + 4 && car.holds !== (car.dir > 0 ? car.edge.b : car.edge.a)) car.holds = -1;
     const node = car.dir > 0 ? car.edge.b : car.edge.a;
     const dist = car.edge.len - car.s;
-    if (car.holds === node || dist > 14 || graph.exits[node].length < 3) return Infinity;
+    if (car.redWait || car.holds === node || dist > 14 || graph.exits[node].length < 3) return Infinity;
     const owner = owners[node];
     // Un dueño que ya no está, o que se ha quedado parado, no cuenta.
     if (!owner || owner === car || !owner.active || owner.holds !== node || owner.stuck > 4) {
@@ -1240,7 +1261,7 @@ export function createTraffic(world, options = {}) {
     if (car.s < car.prevR) target = Math.min(target, car.prevCorner);
     if (!car.next.edge) target = Math.min(target, Math.sqrt(5 * Math.max(0, car.edge.len - 0.5 - car.s)));
     if (gap !== Infinity) target = Math.min(target, Math.sqrt(8 * Math.max(0, gap - 1.3)));
-    target = Math.min(target, signalLimit(car));
+    target = Math.min(target, car.signalTarget);
     target = Math.min(target, giveWay(car));
     // Pasando junto a un peatón que no se quitaba: al paso.
     if (car.patience > 0) target = Math.min(target, 1.5);
@@ -1298,8 +1319,12 @@ export function createTraffic(world, options = {}) {
   function redViolation(player) {
     const prev = lastSignalPosition;
     lastSignalPosition = { x: player.x, z: player.z };
-    if (!prev || player.air || player.spec?.water || player.tunnel || Math.hypot(player.x - prev.x, player.z - prev.z) > 8) return false;
+    if (!prev || player.air || player.spec?.water || player.tunnel) return false;
+    const dx = player.x - prev.x, dz = player.z - prev.z;
+    const length = Math.hypot(dx, dz);
+    if (length === 0 || length > 8) return false;
     return signals.all.some((s) => s.state === 0 && Math.abs(player.x - s.x) < 10 && Math.abs(player.z - s.z) < 10
+      && dx * s.dx + dz * s.dz > length * 0.62
       && (player.x - s.x) * s.dx + (player.z - s.z) * s.dz >= 0
       && (prev.x - s.x) * s.dx + (prev.z - s.z) * s.dz < 0
       && Math.abs((player.x - s.x) * -s.dz + (player.z - s.z) * s.dx) <= s.edge.road.w / 2);
@@ -1340,12 +1365,16 @@ export function createTraffic(world, options = {}) {
     first = false;
     let matrixDirty = false;
     const blink = Math.floor(clock * 2.8) % 2 === 0;
+    for (const car of cars) if (car.active) car.signalTarget = signalLimit(car);
     for (const car of cars) {
       if (!car.active) continue;
       const away = Math.hypot(car.x - player.x, car.z - player.z);
       if (away > drop) { remove(car); continue; }
+      const previousSpeed = car.v;
       drive(car, dt, walkers);
       if (!car.active) continue;
+      mesh.setBrakeAt(car.id, Number(previousSpeed - car.v > dt * 1.4
+        || (car.v < 0.3 && (car.redWait || Boolean(car.blocker)))));
       car.stuck = car.v < 0.3 ? car.stuck + dt : 0;
       // Un peatón que no se quita: tras unos segundos arranca despacio y él se aparta (pedestrians.js).
       car.patience -= dt;

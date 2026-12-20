@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cartagena Virtual</title>
   <link rel="preload" href="./assets/puerto-cartagena.webp" as="image">
   <link rel="preload" href="./data/cartagena.json" as="fetch" crossorigin>
   <link rel="modulepreload" href="./vendor/three.module.js">
   <link rel="stylesheet" href="./src/explore.css">
   <link rel="stylesheet" href="./src/welcome.css">
+  <link rel="stylesheet" href="./src/portal.css">
   <link rel="stylesheet" href="./src/visits.css">
   <link rel="stylesheet" href="./src/yesterday.css">
   <link rel="stylesheet" href="./src/cinematic.css">
@@ -81,6 +82,8 @@
       #minimap { width: 130px; height: 130px; }
     }
     #touch button { position: fixed; width: 64px; height: 64px; border: 0; border-radius: 50%; background: rgba(12, 22, 32, .6); color: #fff; font-size: 24px; touch-action: none; user-select: none; }
+    #touch [data-indicator] { width: 48px; height: 48px; bottom: 116px; color: #ffd26b; font-size: 20px; }
+    #touch [data-indicator][aria-pressed="true"] { background: #624519; }
     @media (pointer: coarse) {
       #touch { display: block; }
       #dash { bottom: 180px; }
@@ -95,6 +98,7 @@
     body[data-mode="lancha"] #boat-hint { display: block; }
     body[data-mode="lancha"] #boat-actions { display: block; margin-top: 6px; }
     body[data-mode="dron"] #touch .air { display: block; }
+    body[data-mode="dron"] #touch [data-indicator], body[data-mode="lancha"] #touch [data-indicator] { display: none; }
     /* Los botones de subir y bajar van sobre las flechas de girar: el panel de la ruta se aparta. */
     @media (pointer: coarse) { #air-hint, #boat-hint { display: none !important; } body[data-mode="dron"] #nav { bottom: 190px; } }
     /* Mapa con destinos y ruta (src/navigation.js, src/navmap.js). */
@@ -160,9 +164,28 @@
 <body class="simple">
   <button id="explore" aria-haspopup="dialog">Explorar</button>
   <dialog id="welcome" aria-labelledby="welcome-title">
+    <section id="portal" aria-label="Inicio">
+      <small>CARTAGENA VIRTUAL　 /　 4.0</small>
+      <h2>Descubre Cartagena</h2>
+      <button id="open-target" hidden></button>
+      <div class="portal-grid">
+        <button id="prepare">Explorar libremente<small>Vehículos, hora y clima</small></button>
+        <button data-hub="epocas">Viajar en el tiempo<small>Ocho épocas de la ciudad</small></button>
+        <button id="quick-tour">Visita guiada<small>Recorrido automático en tuk-tuk</small></button>
+        <button id="missions4" data-mode="missions">Misiones y desafíos<small>Repartos, tesoros y fotografía</small></button>
+        <button id="docs4">Documentales<small>Crónicas ilustradas</small></button>
+      </div>
+      <nav aria-label="Más experiencias">
+        <button id="intro-flight">▶ Primera visita · 3 min</button><button id="routes4">Rutas e interiores</button>
+        <button data-hub="guias">Guías históricos</button><button data-hub="aventuras">Aventuras</button>
+        <button data-hub="album">Mi álbum</button><button data-hub="share">Compartir y QR</button>
+        <button data-hub="access">Accesibilidad</button><a href="./gps.html">Estoy en Cartagena · GPS</a>
+      </nav>
+    </section>
     <form id="departure">
+      <button type="button" id="back-portal">‹ Inicio</button>
       <section>
-        <h1 id="welcome-title">Cartagena <em>Virtual</em> <small>3.0</small></h1>
+        <h1 id="welcome-title">Cartagena <em>Virtual</em> <small>4.0</small></h1>
         <div id="showcase">
           <button type="button" id="previous">‹</button>
           <img id="preview" alt="">
@@ -193,8 +216,20 @@
       </div>
     </form>
   </dialog>
+  <dialog id="access4" class="portal-dialog">
+    <form method="dialog"><button class="dismiss">Cerrar</button></form>
+    <h2>Accesibilidad</h2>
+    <label><input type="checkbox" name="large"> Ampliar menús y textos</label>
+    <label><input type="checkbox" name="contrast"> Alto contraste</label>
+    <label><input type="checkbox" name="left"> Intercambiar manos en pantalla táctil</label>
+    <label><input type="checkbox" name="assist"> Conducción con una pulsación</label>
+    <p>En este modo toca acelerar una vez para mantener la marcha. Toca otra vez o frena para soltar el acelerador.</p>
+    <p>Para visitar sin conducir, elige la visita guiada o los documentales desde Inicio.</p>
+  </dialog>
   <dialog id="options" aria-labelledby="options-title">
     <header><h2 id="options-title">Cartagena Virtual</h2><button id="return-game">Volver</button></header>
+    <div class="pair"><button data-hub="epocas">Épocas y aventuras</button><button data-hub="album">Mi álbum</button></div>
+    <div class="pair"><button data-hub="share">Compartir y QR</button><button data-hub="access">Accesibilidad</button></div>
     <div class="pair"><button id="visit-open">Rutas y patrimonio</button><button id="collection-open">Pasaporte</button></div>
     <div class="pair"><button data-mode="tourist">Mapa turístico</button><button data-mode="missions">Misiones y desafíos</button></div>
     <div class="pair"><button data-mode="planner">Crear ruta</button><button data-mode="stories">Leyendas, misterios y personajes</button></div>
@@ -257,7 +292,7 @@
       <button id="visit-enter" hidden>Entrar</button>
       <button id="beacon-history" hidden>Ayer y hoy</button><button id="beacon-follow" hidden>Seguir ruta</button><button id="time-enter" hidden>Viajar en el tiempo</button></div>
   </aside>
-  <div id="camera-buttons"><button id="switch-view" title="Primera o tercera persona (V)">Vista · V</button><button id="snap" hidden>Foto · F</button></div>
+  <div id="camera-buttons"><button id="switch-view" title="Primera o tercera persona (V)">Vista · V</button><button type="button" id="drive-camera" title="Alternar cámara cercana, lejana y automática (C)" aria-label="Cámara cerca. Cambiar modo (C)">Cerca</button><button id="snap" hidden>Foto · F</button></div>
   <div id="dashboard" hidden><canvas id="mirror" width="360" height="90"></canvas><div id="instruments"></div></div>
   <button type="button" id="ui-toggle" aria-label="Ayuda: mostrar u ocultar los controles (O)" aria-pressed="false" title="Ayuda: mostrar u ocultar los controles (O)">👁</button>
   <div class="panel" id="title">
@@ -277,6 +312,7 @@
       <span id="load-year"></span>
       <p id="load-fact"></p>
       <div id="load-info"><span id="load-stage" role="status">Preparando el juego…</span><span id="load-percent" aria-hidden="true">0 %</span></div>
+      <a href="./gps.html" style="color:#9ffde7;pointer-events:auto">Visita a pie · Abrir sin mapa 3D</a>
       <progress id="load-bar" aria-label="Carga del juego" max="100" value="0"></progress>
     </div>
   </div>
@@ -322,6 +358,8 @@
     <button data-key="ArrowRight" style="left:96px;bottom:44px" aria-label="Derecha">▶</button>
     <button data-key="ArrowUp" style="right:16px;bottom:108px" aria-label="Acelerar">▲</button>
     <button data-key="ArrowDown" style="right:16px;bottom:36px" aria-label="Frenar">▼</button>
+    <button type="button" data-indicator="1" style="left:16px" aria-label="Intermitente izquierdo (J)" aria-pressed="false">←</button>
+    <button type="button" data-indicator="-1" style="left:104px" aria-label="Intermitente derecho (L)" aria-pressed="false">→</button>
     <button class="air" data-key="Space" style="left:16px;bottom:116px" aria-label="Subir">⇧</button>
     <button class="air" data-key="ShiftLeft" style="left:96px;bottom:116px" aria-label="Bajar">⇩</button>
   </div>

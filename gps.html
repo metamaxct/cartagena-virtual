@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102433" />
+    <title>Ruta GPS · Cartagena Virtual</title>
+    <link rel="stylesheet" href="./src/gps.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="./index.html">← Volver a Cartagena Virtual</a
+        ><label
+          >Idioma
+          <select id="lang">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select></label
+        >
+      </header>
+      <h1 id="title-page">Ruta a pie · Cartagena</h1>
+      <p id="privacy">
+        La ubicación solo se usa en este dispositivo para esta ruta. GPS apagado hasta que pulses Iniciar.
+      </p>
+      <section class="controls">
+        <button id="start">Iniciar GPS</button><button id="stop" disabled>Detener</button
+        ><button id="manual">Elegir lugar cercano</button
+        ><button id="offline">Descargar ruta para usar sin conexión</button>
+      </section>
+      <p id="status" role="status" aria-live="polite">Elige una ruta o activa el GPS.</p>
+      <section>
+        <label
+          >Ruta
+          <select id="route"></select
+        ></label>
+        <div id="stops" class="stops"></div>
+      </section>
+      <article id="place" hidden>
+        <h2></h2>
+        <p></p>
+        <img id="past" alt="Vista aérea histórica" /><img id="present" alt="Vista aérea actual" />
+        <p id="credit"></p>
+        <audio id="audio" controls preload="none"></audio><button id="play">Escuchar audioguía</button
+        ><button id="stamp">Conseguir sello aquí</button>
+      </article>
+      <section>
+        <h2 id="offline-title">Uso sin conexión</h2>
+        <button id="recover">Recuperar ruta descargada</button>
+        <p id="offline-status"></p>
+      </section>
+      <footer>
+        El GPS requiere permiso del dispositivo y normalmente una conexión HTTPS. Las distancias son
+        aproximadas y la recepción puede variar. No guardamos ni enviamos tu ubicación.
+        <a href="./index.html">Volver al juego</a>
+      </footer>
+    </main>
+    <script type="module" src="./src/gps.js"></script>
+  </body>
+</html>

@@ -15,7 +15,7 @@ import { buildTunnels } from './tunnels.js';
 import { buildBridges } from './bridges.js';
 import { buildGisbert } from './gisbert.js';
 import { buildLiftArea, solidLiftArea } from './lift-area.js';
-import { VEHICLES, TURBO_DRONE, createVehicleShortcuts, vehicleModel, pickVehicle, spinRotors, airShadow, lightVehicle } from './vehicles.js';
+import { VEHICLES, TURBO_DRONE, createVehicleShortcuts, vehicleModel, pickVehicle, spinRotors, airShadow, animateRide, lightVehicle } from './vehicles.js';
 import { buildCity } from './city.js';
 import { bocanaBuildings, buildBocana, prepareBocana } from './bocana.js';
 import { buildEspalmador, espalmadorBuildings, espalmadorGround, prepareEspalmador, solidEspalmador } from './espalmador.js';
@@ -31,6 +31,8 @@ import { buildRooftops } from './rooftops.js';
 import { americaBuildings, buildNostromo, buildRipoll, nostromoBuildings, ripollBuildings } from './nostromo.js';
 import { planFacades } from './frontage.js';
 import { createExplorer } from './explore.js';
+import { setupPortal } from './portal.js';
+import { trackDistance } from './travel-album.js';
 import { createWelcome } from './welcome.js';
 import { applyPlacements } from './map-edits.js';
 import { createVisits } from './visits.js';
@@ -151,7 +153,8 @@ import { createPedestrians } from './pedestrians.js';
 import { buildMarkings } from './markings.js';
 import { createPad, mergeInput, flightInput } from './gamepad.js';
 import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from './drone.js';
-import { prepareNavigation, launchBoat, stepBoat, createBoatWake } from './boat.js';
+import { prepareNavigation, launchBoat, stepBoat, createBoatRide, createBoatWake } from './boat.js';
+import { createRideCamera, createRideMotion } from './ride-motion.js';
 import { createMarine } from './marine.js';
 import { createSound } from './sound.js';
 import { createRadio } from './radio.js';
@@ -313,6 +316,7 @@ async function start() {
   });
   const sea = createSea(world, daylight.state);
   const wake = createBoatWake(sea.heightAt);
+  const boatRide = createBoatRide(sea.heightAt);
   scene.add(sea.mesh, wake.mesh);
   clockEl.addEventListener('click', () => {
     daylight.next();
@@ -538,6 +542,18 @@ async function start() {
   headlights.name = 'Faros del jugador';
   scene.add(headlights, headlights.target);
   let beaconTime = 0;
+  const rideMotion = createRideMotion(world, streets, ground);
+  let brakeLights = false, direction = 0, signalTime = 0, signalTurn = 0;
+  const signalButtons = document.querySelectorAll('[data-indicator]');
+  function setIndicator(value) {
+    direction = value === direction ? 0 : value;
+    signalTime = beaconTime;
+    signalTurn = 0;
+    for (const button of signalButtons) button.setAttribute('aria-pressed', Number(button.dataset.indicator) === direction);
+  }
+  for (const button of signalButtons) button.addEventListener('click', () => {
+    if (!explorer.walking && !car.air && !car.spec.water) setIndicator(Number(button.dataset.indicator));
+  });
   const vehicleModels = new Map();
   // Mancha en el suelo bajo el dron (la escena no usa mapas de sombras) y lo que ven el tráfico
   // y los peatones mientras vuela: un coche muy por encima de la calle.
@@ -594,6 +610,10 @@ async function start() {
     const turbo = id === TURBO_DRONE.id;
     if (id === vehicle && id === 'tuktuk') { startTour(); return; }
     if ((!turbo && !Object.hasOwn(VEHICLES, id)) || id === vehicle) return;
+    rideMotion.reset();
+    boatRide.reset();
+    brakeLights = false;
+    setIndicator(0);
     if (museumView) visitPeral(false);
     if (car.spec.water) {
       berth = { x: car.x, z: car.z, heading: car.heading };
@@ -644,6 +664,8 @@ async function start() {
   }
   function toggleTeslaFlight() {
     if (vehicle !== 'tesla' || explorer.walking || auto.active) return;
+    rideMotion.reset();
+    setIndicator(0);
     if (car.air) {
       land(world, car);
       car.spec = VEHICLES.tesla;
@@ -661,10 +683,13 @@ async function start() {
     explorer?.leaveModes();
     auto.stop();
     guide?.cancel();
+    rideMotion.reset();
+    boatRide.reset();
+    setIndicator(0);
+    first = true;
     if (car.spec.water) {
       launchBoat(world, car);
       wake.reset();
-      first = true;
       return;
     }
     resetCar(world, car);
@@ -689,7 +714,21 @@ async function start() {
   const plan = createPlan(world, SCALE);
 
   const keys = new Set();
-  let farCamera = false;
+  const rideCamera = createRideCamera(world);
+  const cameraButton = document.getElementById('drive-camera');
+  const cameraModes = ['Cerca', 'Lejos', 'Auto'];
+  let cameraMode = 0;
+  function cycleCamera() {
+    cameraMode = (cameraMode + 1) % cameraModes.length;
+    const name = cameraModes[cameraMode];
+    cameraButton.textContent = name;
+    cameraButton.setAttribute('aria-label', `Cámara ${name.toLowerCase()}. Cambiar modo (C)`);
+    rideCamera.reset();
+  }
+  cameraButton.addEventListener('click', (event) => {
+    cycleCamera();
+    event.currentTarget.blur();
+  });
 
   let silent = false;
   try { silent = localStorage.getItem('silencio') === 'si'; } catch { /* sin almacenamiento */ }
@@ -761,7 +800,7 @@ async function start() {
     }
   }
   const discoveries = createDiscoveries(world.data.roads);
-  const visits = createVisits({ discoveries, guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory:id=>yesterday.open(id) });
+  const visits = createVisits({ beginTravel:()=>enterExperience(true), discoveries, guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory:id=>yesterday.open(id) });
   const gameOptions = document.getElementById('options');
   function enterExperience(keepVehicle=false) {
     keys.clear();
@@ -846,7 +885,7 @@ async function start() {
   addEventListener('cartagena-photo',e=>challenges.photo(e.detail.ids));
   const experiences={cinema:cinematic,tourist,missions:challenges,stories,yesterday,
     planner:{open:()=>tourist.open(true)}};
-  let restoreRoute=true, discoveryTime=0;
+  let restoreRoute=true, discoveryTime=0, tripTime=0, tripDistance=0, tripMode;
   for(const button of document.querySelectorAll('[data-mode]')) {
     if(experiences[button.dataset.mode])button.onclick=()=>experiences[button.dataset.mode].open();
   }
@@ -895,7 +934,12 @@ async function start() {
     if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
     keys.add(event.code);
     if (event.code === 'KeyR') reset();
-    if (event.code === 'KeyC') farCamera = !farCamera;
+    if (event.code === 'KeyC' && !event.repeat) cycleCamera();
+    if (!event.repeat && !car.air && !car.spec.water && !explorer.walking) {
+      if (event.code === 'KeyJ') setIndicator(1);
+      if (event.code === 'KeyK') setIndicator(2);
+      if (event.code === 'KeyL') setIndicator(-1);
+    }
     if (event.code === 'KeyM' && !event.repeat) toggleSound();
     if (event.code === 'KeyB' && !event.repeat) nextStation();
     if (event.code === 'KeyH' && !event.repeat) ring();
@@ -909,9 +953,13 @@ async function start() {
     button.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       button.setPointerCapture(e.pointerId);
-      keys.add(code);
+      if(code==='ArrowDown')keys.delete('ArrowUp');
+      if(code==='ArrowUp' && document.body.classList.contains('cv-assist') && keys.has(code))keys.delete(code);
+      else keys.add(code);
     });
-    for (const type of ['pointerup', 'lostpointercapture', 'pointercancel']) button.addEventListener(type, () => keys.delete(code));
+    for (const type of ['pointerup', 'lostpointercapture', 'pointercancel']) button.addEventListener(type, () => {
+      if(code!=='ArrowUp'||type==='pointercancel'||!document.body.classList.contains('cv-assist'))keys.delete(code);
+    });
   }
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -922,7 +970,7 @@ async function start() {
   const held = (...codes) => (codes.some((c) => keys.has(c)) ? 1 : 0);
   const pad = createPad({
     onFirstPerson: explorer.toggleView, onPhoto: explorer.capture,
-    onCamera: () => { farCamera = !farCamera; },
+    onCamera: cycleCamera,
     onReset: reset,
     onVehicle: cycle,
     onHorn: ring,
@@ -941,14 +989,30 @@ async function start() {
     return flightInput({ ...keyboard, rise: held('Space', 'KeyE'), fall: held('ShiftLeft', 'ShiftRight', 'KeyQ') }, pad.read());
   };
 
-  const ground = (x, z) => Math.max(world.groundAt(x, z, car.tunnel, car.level), SEA_LIMIT) + 0.22;
+  function ground(x, z) {
+    return Math.max(world.groundAt(x, z, car.tunnel, car.level), SEA_LIMIT) + 0.22;
+  }
   const eye = new THREE.Vector3();
   const target = new THREE.Vector3();
+
+  function placeAutoCamera(dt, y) {
+    if (cameraMode !== 2 || explorer.walking || !rideCamera.update(car, y, dt, eye)) return false;
+    if (first) camera.position.copy(eye);
+    else {
+      camera.position.lerp(eye, 1 - Math.exp(-4.6 * dt));
+      if (!rideCamera.clear(car, y, camera.position)) camera.position.copy(eye);
+    }
+    first = false;
+    target.set(car.x + Math.sin(car.heading) * 1.8, y + 1.25, car.z + Math.cos(car.heading) * 1.8);
+    camera.lookAt(target);
+    return true;
+  }
 
   // Cámara del dron: más lejos y más alta, y no atraviesa edificios ni terreno.
   const airEye = { x: 0, y: 0, z: 0 };
   function placeDroneCamera(dt) {
-    const [back, up] = farCamera ? [26, 14] : car.spec.camera;
+    if (placeAutoCamera(dt, car.air.y)) return;
+    const [back, up] = cameraMode === 1 ? [26, 14] : car.spec.camera;
     droneCamera(world, car, back, up, airEye);
     eye.set(airEye.x, airEye.y, airEye.z);
     if (first) camera.position.copy(eye);
@@ -978,9 +1042,10 @@ async function start() {
       first=true;
       return;
     }
+    if (placeAutoCamera(dt, y)) return;
     // La bajada entre muros no tiene techo: allí la cámara lejana sigue valiendo hasta cerca de la boca.
     const roofed = car.tunnel && tunnelFrame(car.tunnel, car.x, car.z).s > car.tunnel.open - 25;
-    const far = farCamera && !roofed;
+    const far = cameraMode === 1 && !roofed;
     const [back, up] = far ? [22, 16] : car.spec.camera;
     const fx = Math.sin(car.heading);
     const fz = Math.cos(car.heading);
@@ -1071,11 +1136,12 @@ async function start() {
     seamarks.userData.setNight(level, beaconTime);
     traffic.setNight(level);
     heritage.update(camera.position, level);
-    lightVehicle(model, headlights, level);
+    lightVehicle(model, headlights, level, brakeLights, direction, (beaconTime - signalTime) % 0.72 < 0.36);
   }
 
   let last = performance.now();
   let frames = 0, pausedFlightAt=-Infinity;
+  const neutral = { throttle: 0, handbrake: false };
   addEventListener('resize',()=>{pausedFlightAt=-Infinity;});
   function update(dt, visualDt = dt) {
     daylight.update(visualDt);
@@ -1110,7 +1176,16 @@ async function start() {
     people.update(dt, seen, streetVehicles);
     contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
     performancePanel.trafficEnd();
-    sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top, car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0);
+    const driving = !explorer.walking && !car.air && !car.spec.water;
+    const pose = driving ? rideMotion.update(car, auto.active ? neutral : drive, dt) : null;
+    brakeLights = pose?.braking ?? false;
+    if (!driving && direction) setIndicator(0);
+    if (driving && Math.abs(direction) === 1) {
+      signalTurn = Math.max(0, signalTurn + car.turning * direction * dt);
+      if (signalTurn > 0.38 && Math.abs(car.turning) < 0.13) setIndicator(0);
+    }
+    sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top,
+      car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0, pose?.surface);
     // La radio suena dentro de un vehículo de motor, no a pie ni en bici ni con el dron.
     radio.update(radioOn(),narrating());
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
@@ -1124,8 +1199,6 @@ async function start() {
       if (!explorer.interior) placeCamera(dt,y);
       return;
     }
-    const fx = Math.sin(car.heading);
-    const fz = Math.cos(car.heading);
     if (car.air) {
       // El dron: inclinado al avanzar, con las hélices girando y su mancha en el suelo.
       const { y: height, agl, pitch, roll } = car.air;
@@ -1143,12 +1216,7 @@ async function start() {
     shadow.visible = false;
     model.animate?.(dt,car.speed,car.turning);
     if (car.spec.water) {
-      const y = sea.heightAt(car.x, car.z);
-      const front = sea.heightAt(car.x + fx * 1.8, car.z + fz * 1.8);
-      const rear = sea.heightAt(car.x - fx * 1.8, car.z - fz * 1.8);
-      const pitch = (rear - front) / 3.6 - Math.max(0, car.speed) * 0.003;
-      const lateral = (sea.heightAt(car.x + fz, car.z - fx) - sea.heightAt(car.x - fz, car.z + fx)) / 2;
-      const roll = THREE.MathUtils.clamp(lateral - car.turning * car.speed * 0.015, -0.23, 0.23);
+      const { y, pitch, roll } = boatRide.update(car, visualDt);
       model.position.set(car.x, y, car.z);
       model.rotation.set(pitch, car.heading, roll, 'YXZ');
       wake.update(car, visualDt);
@@ -1156,15 +1224,10 @@ async function start() {
       else placeCamera(dt, y);
       return;
     }
-    const front = ground(car.x + fx * 1.5, car.z + fz * 1.5);
-    const rear = ground(car.x - fx * 1.5, car.z - fz * 1.5);
-    const left = ground(car.x + fz * 0.9, car.z - fx * 0.9);
-    const right = ground(car.x - fz * 0.9, car.z + fx * 0.9);
-    const y = (front + rear) / 2;
+    const { y, pitch, roll } = pose;
     model.position.set(car.x, y, car.z);
-    // La moto se tumba hacia el lado de la curva.
-    const lean = -Math.max(-0.5, Math.min(0.5, car.turning * car.speed * car.spec.lean));
-    model.rotation.set(-Math.atan2(front - rear, 3), car.heading, Math.atan2(left - right, 1.8) + lean);
+    model.rotation.set(pitch, car.heading, roll);
+    animateRide(model, pose);
     if (explorer.interior) explorer.view(y);
     else placeCamera(dt, y);
   }
@@ -1238,6 +1301,11 @@ async function start() {
         if(routes.travelling && !nav.destination?.customRoute) routes.cancel();
         else routes.update();
       }
+      const mode=explorer.walking?'a-pie':vehicle;
+      if(mode!==tripMode){tripMode=mode;tripDistance=tripTime=0;}
+      tripDistance+=Math.abs(car.speed)*visualDt;
+      tripTime+=visualDt;
+      if(tripTime>=.6){trackDistance(mode,tripDistance);tripDistance=tripTime=0;}
       discoveryTime+=visualDt;
       if(discoveryTime>=.12){
         discoveryTime=0;
@@ -1269,6 +1337,10 @@ async function start() {
   await paintStage(100, 'Listo');
   status.remove();
   welcome.open();
+  setupPortal({guide,visits,cinematic,archive:id=>yesterday.open(id),
+    drive(id){ enterExperience(true); choose(id); },
+    go(place){ routes.cancel(); enterExperience(true); explorer.visitBeacon(place); }
+  });
   last = performance.now();
   requestAnimationFrame(frame);
 

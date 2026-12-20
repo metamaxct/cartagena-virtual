@@ -476,3 +476,7 @@ Solo se miraron para dibujar las formas; ninguna va en el juego.
 Los cinco GLB de monumentos usan EXT_meshopt_compression sin cuantización adicional. Se han conservado los créditos y las licencias de los originales en [el manifiesto](assets/models/manifest.json). El [decodificador de meshoptimizer 0.22](https://github.com/zeux/meshoptimizer) de Arseny Kapoulkine se distribuye con su [licencia MIT](vendor/meshoptimizer-LICENSE.md).
 
 Las cuatro voces ambientales de mercado, terraza y estación son frases ficticias sintetizadas con Piper y la voz es_ES-sharvard-medium. Las vistas aéreas 3D del comparador son capturas de Cartagena Virtual. Las fotografías del IGN y los documentos conservan sus créditos individuales en el comparador.
+
+## Códigos QR
+
+`vendor/qr.js` adapta los módulos de QRCode for JavaScript, © 2009 Kazuhiko Arase, con licencia MIT. Se han agrupado los módulos vendorizados por qrcode-terminal para usarlos como módulo ES sin servidor externo. Se incluyen los avisos originales y la [licencia de la distribución](vendor/qr-LICENSE.txt).

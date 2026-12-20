@@ -1,7 +1,7 @@
 // Bump this value whenever the shell or its install-time assets change.
-const CACHE = 'cartagena-virtual-v16';
+const CACHE = 'cartagena-virtual-v17';
 const SCOPE_URL = new URL(self.registration.scope);
-const SHELL = ['index.html', 'src/explore.css', 'src/welcome.css', 'src/cinematic.css', 'src/challenges.css', 'src/tourist-map.css', 'src/visits.css', 'src/hud.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
+const SHELL = ['index.html', 'src/explore.css', 'src/welcome.css', 'src/portal.css', 'src/cinematic.css', 'src/challenges.css', 'src/tourist-map.css', 'src/visits.css', 'src/hud.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -29,9 +29,32 @@ function mayCache(request, url) {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  // Los reproductores de audio solicitan intervalos incluso sin conexión.
+  if(url.origin===SCOPE_URL.origin && url.href.startsWith(SCOPE_URL.href+'assets/') &&
+     /\/(cronicas|time-tour|history)\//.test(url.pathname) && /\.(mp3|webp|jpg)$/i.test(url.pathname) && request.method==='GET'){
+    event.respondWith((async()=>{
+      const saved=await caches.match(url.href,{cacheName:'cv-films-v1'}).catch(()=>null);
+      if(saved){
+        const range=request.headers.get('range');
+        if(!range)return saved;
+        const m=/^bytes=(\d+)-(\d*)$/.exec(range);
+        if(m){
+          const blob=await saved.blob(),start=Number(m[1]),end=m[2]?Math.min(+m[2],blob.size-1):blob.size-1;
+          if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});
+          return new Response(blob.slice(start,end+1),{status:206,headers:{
+            'Content-Range':'bytes '+start+'-'+end+'/'+blob.size,'Accept-Ranges':'bytes',
+            'Content-Length':String(end-start+1),'Content-Type':blob.type}});
+        }
+      }
+      return network();
+    })());
+    return;
+  }
   if (!mayCache(request, url)) return;
+  event.respondWith(network());
+  async function network(){
+    if(!mayCache(request,url))return fetch(request);
 
-  event.respondWith((async () => {
     const cache = await caches.open(CACHE).catch(() => null);
     try {
       let response = await fetch(request);
@@ -51,11 +74,13 @@ self.addEventListener('fetch', (event) => {
     } catch (error) {
       const cached = await cache?.match(request).catch(() => null);
       if (cached) return cached;
+      const walk = await caches.open('cv-walk-v1').then(c=>c.match(request,{ignoreSearch:true})).catch(()=>null);
+      if(walk)return walk;
       if (request.mode === 'navigate') {
         const shell = await cache?.match(new URL('index.html', SCOPE_URL)).catch(() => null);
         if (shell) return shell;
       }
       throw error;
     }
-  })());
+  }
 });

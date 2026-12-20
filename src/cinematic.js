@@ -10,6 +10,24 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
 export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=()=>{}}) {
   let active=false, visible=false, paused=false, elapsed=0, index=0, subject, aim, level;
+  // Six 30-second orbits. The last seconds move to the next stop.
+  const introStops=[['El Zulo',-106,265,90,52,'zulo'],['Palacio Consistorial',-80,122,78,56,'palacio'],
+    ['Teatro Romano',70,50,100,66,'teatro'],['Castillo de la Concepción',247,-32,120,87,'castillo'],
+    ['Museo Naval',-197,242,100,57,'museonaval'],['Faro de Navidad',67,1718,145,85,'faronavidad']];
+  const tips=['Usa Explorar para cambiar de vehículo o caminar.','Compara la plaza de ayer y hoy en el archivo aéreo.','Detente en una baliza para viajar en el tiempo.','En Aventuras encontrarás pistas y preguntas.','Reúne sellos y postales en tu álbum.','Recorre la bahía en lancha o en dron.'];
+  let intro=false, audio, lastStop=-1, nextButton;
+  function endIntro(){
+    intro=false;
+    if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null;}
+    if(nextButton)nextButton.textContent='Siguiente ruta';
+  }
+  function startIntro(sound){
+    if(!visible)return;
+    intro=true;lastStop=-1;
+    if(sound)audio=new Audio();
+    nextButton.textContent='Siguiente parada';
+    start(0);
+  }
   let picker, controls, title, pause, progress;
   const height=(x,z)=>Math.max(0,world.heightAt(x,z));
   function select(i) {
@@ -43,8 +61,14 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
       progress=controls.querySelector('progress');
       const buttons=controls.querySelectorAll('button');
       pause=buttons[0];
-      pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Continuar':'Pausar';};
-      buttons[1].onclick=()=>select((index+1)%flights.length);
+      pause.onclick=()=>{paused=!paused;if(audio){if(paused)audio.pause();else audio.play().catch(()=>{});}pause.textContent=paused?'Continuar':'Pausar';};
+      nextButton=buttons[1];
+      nextButton.onclick=()=>{
+        if(!intro)return select((index+1)%flights.length);
+        elapsed=(Math.floor(elapsed/30)+1)*30;
+        if(elapsed>=180)return close();
+        paused=false;pause.textContent='Pausar';update(0);
+      };
       buttons[2].onclick=close;
       controls.oncancel=e=>{e.preventDefault();close();};
       document.body.append(picker,controls);
@@ -61,6 +85,7 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     update(0);
   }
   function close(){
+    endIntro();
     const playing=active;
     active=visible=false;
     controls?.close();picker?.close();
@@ -70,19 +95,29 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     if(!active||paused||!Number.isFinite(dt)||dt<0)return;
     dt=Math.min(.1,dt);
     elapsed+=dt;
-    const {stops,name}=flights[index];
+    if(intro && elapsed>=180){close();return;}
+    const {stops,name}=intro?{stops:introStops}:flights[index];
+    const duration=intro?30:26;
     const angle=elapsed*Math.PI/30;
     let x,z,y,radius,altitude,label;
     if(stops.length){
-      const segment=Math.floor(elapsed/26)%stops.length;
+      const segment=Math.floor(elapsed/duration)%stops.length;
+      if(intro && segment!==lastStop){
+        lastStop=segment;
+        if(audio){
+          const lang=document.getElementById('language').value;
+          audio.src=new URL('../assets/guide/'+lang+'/'+stops[segment][5]+'.mp3',import.meta.url);
+          audio.play().catch(()=>{});
+        }
+      }
       const a=stops[segment],b=stops[(segment+1)%stops.length];
-      const t=ease(Math.max(0,elapsed%26-14)/12);
+      const t=ease(Math.max(0,elapsed%duration-(duration-12))/12);
       x=mix(a[1],b[1],t);z=mix(a[2],b[2],t);
       y=mix(height(a[1],a[2]),height(b[1],b[2]),t)+7;
       radius=mix(a[3],b[3],t);
       altitude=mix(a[4],b[4],t)+Math.sin(Math.PI*t)*42;
       label=t>0?a[0]+' → '+b[0]:a[0];
-      if(progress)progress.value=(elapsed/26%stops.length)/stops.length;
+      if(progress)progress.value=(elapsed/duration%stops.length)/stops.length;
     }else{
       if(!subject?.active||Math.abs(subject.v)<.3){
         subject=traffic.cars.find(c=>c.active&&c.v>3) || traffic.cars.find(c=>c.active) || car;
@@ -98,8 +133,9 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     level=Math.max(height(cx,cz)+37,mix(level??target,target,1-Math.exp(-dt*3)));
     camera.position.set(cx,level,cz);
     camera.lookAt(x,y,z);
+    if(intro && document.getElementById('language').value==='es' && elapsed%30>23)label=tips[Math.floor(elapsed/30)];
     if(title&&title.textContent!==label)title.textContent=label;
     if(progress)progress.hidden=!stops.length;
   }
-  return {open,start,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;}};
+  return {open,start,startIntro,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;}};
 }

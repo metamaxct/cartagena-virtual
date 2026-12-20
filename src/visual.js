@@ -2,6 +2,7 @@ import { createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.j
 import * as THREE from '../vendor/three.module.js';
 import { buildElevations } from './elevations.js';
 import { addStreetDetail } from './texturas-calles.js';
+import { allowsPrefetch } from './resources.js';
 
 // Las fachadas detalladas se superponen a los volúmenes base de city.js.
 function collectTileResources(root, resources = new Set()) {
@@ -20,14 +21,33 @@ export function disposeTileResources(root, retained = new Set()) {
   for (const resource of collectTileResources(root)) if (!retained.has(resource)) resource.dispose?.();
 }
 
-export function facadeDistricts(world, plans, { maxTiles, buildTile = buildElevations } = {}) {
+function geometryBytes(resource) {
+  if (!resource.isBufferGeometry) return 0;
+  // Los atributos intercalados comparten memoria con sus vecinos.
+  const buffers = new Set();
+  for (const attribute of [resource.index, ...Object.values(resource.attributes)]) {
+    const buffer = (attribute?.data ?? attribute)?.array?.buffer;
+    if (buffer) buffers.add(buffer);
+  }
+  let bytes = 0;
+  for (const buffer of buffers) bytes += buffer.byteLength;
+  return bytes;
+}
+
+export function facadeDistricts(world, plans, {
+  maxTiles, maxGeometryBytes, buildTile = buildElevations, prefetch = allowsPrefetch,
+} = {}) {
   const tiles = new Map();
   const facadeMaterial = addStreetDetail(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}), { floor: 0.6 });
   const group = new THREE.Group();
   group.name = 'Fachadas por barrios';
+  const smallMemory = (globalThis.navigator?.deviceMemory ?? Infinity) <= 4;
+  const handheld = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   if (!Number.isFinite(maxTiles)) {
-    maxTiles = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches ? 32 : 72;
+    maxTiles = smallMemory || handheld ? 32 : 72;
   }
+  maxGeometryBytes ??= (smallMemory || handheld ? 24 : 64) * 1024 ** 2;
+  const resources = new Map();
   let pending = false;
   for (const plan of plans) {
     for (const entry of plan) {
@@ -38,61 +58,86 @@ export function facadeDistricts(world, plans, { maxTiles, buildTile = buildEleva
       tiles.get(key).entries.push(entry);
     }
   }
-  let lastX, lastZ, residentCount=0;
+  let lastX, lastZ, sampleX, sampleZ, fx = 0, fz = 0, motionAt = -Infinity;
+  let residentCount = 0, residentBytes = 0;
+
+  function loadTile(tile) {
+    tile.mesh = buildTile(world, tile.entries, { tileSize: 112, facadeMaterial });
+    if (buildTile === buildElevations) tile.mesh.traverse(o => {
+      o.updateMatrix();
+      o.matrixAutoUpdate = false;
+    });
+    tile.resources = collectTileResources(tile.mesh);
+    for (const resource of tile.resources) {
+      const current = resources.get(resource);
+      if (current) current.count++;
+      else {
+        const bytes = geometryBytes(resource);
+        resources.set(resource, { count: 1, bytes });
+        residentBytes += bytes;
+      }
+    }
+    group.add(tile.mesh);
+    residentCount++;
+  }
+
+  function evict(tile) {
+    group.remove(tile.mesh);
+    for (const resource of tile.resources) {
+      const entry = resources.get(resource);
+      if (--entry.count > 0) continue;
+      resources.delete(resource);
+      residentBytes -= entry.bytes;
+      if (resource !== facadeMaterial) resource.dispose?.();
+    }
+    tile.mesh = tile.resources = undefined;
+    residentCount--;
+  }
+
   function update(position, radius, initial = false) {
+    const { x, z } = position;
     let nextTile, queued=0;
-    const dx = position.x-lastX, dz = position.z-lastZ;
-    lastX = position.x;
-    lastZ = position.z;
-    const length = Math.hypot(dx,dz);
+    const now = performance.now();
+    const step = Math.hypot(x - lastX, z - lastZ);
+    if (initial || !prefetch() || step > 120 || now - motionAt > 750) {
+      fx = fz = 0;
+      sampleX = x;
+      sampleZ = z;
+    }
+    if (initial || step > 0.04) motionAt = now;
+    const travel = Math.hypot(x - sampleX, z - sampleZ);
+    if (travel >= 8) {
+      fx = (x - sampleX) / travel;
+      fz = (z - sampleZ) / travel;
+      sampleX = x;
+      sampleZ = z;
+    }
+    lastX = x;
+    lastZ = z;
     const queue=initial ? [] : null;
     for (const tile of tiles.values()) {
-      tile.distance = Math.hypot(tile.x - position.x, tile.z - position.z);
+      tile.distance = Math.hypot(tile.x - x, tile.z - z);
       if (tile.mesh) { tile.mesh.visible = tile.distance < radius + 160; continue; }
       if (tile.distance >= radius + 120) continue;
       // Tras el arranque solo se construye una manzana por fotograma.
       // Buscar directamente la mejor candidata evita ordenar todas las pendientes.
       tile.priority = tile.distance;
-      if (length>1 && tile.distance>200) {
-        const ahead = ((tile.x-lastX)*dx+(tile.z-lastZ)*dz)/(length*tile.distance);
+      if (tile.distance>200) {
+        const ahead = ((tile.x - x) * fx + (tile.z - z) * fz) / tile.distance;
         tile.priority -= Math.max(0,ahead)*Math.min(80,tile.distance-200);
       }
       queued++;
       if(initial) queue.push(tile);
       else if(!nextTile || tile.priority<nextTile.priority) nextTile=tile;
     }
-    function loadTile(tile) {
-      tile.mesh = buildTile(world, tile.entries, { tileSize: 112, facadeMaterial });
-      if (buildTile === buildElevations) tile.mesh.traverse(o => {
-        o.updateMatrix();
-        o.matrixAutoUpdate=false;
-      });
-      group.add(tile.mesh);
-      residentCount++;
-    }
     if(initial) queue.sort((a,b)=>a.priority-b.priority).forEach(loadTile);
     else if(nextTile) loadTile(nextTile);
     pending = !initial && queued > 1;
-    if (residentCount > maxTiles) {
-      const resident = [...tiles.values()].filter((tile) => tile.mesh);
-      const candidates = resident.filter((tile) => tile.distance > radius + 160).sort((a, b) => b.distance - a.distance);
-      const evicted = [];
-      while (resident.length - evicted.length > maxTiles && candidates.length) evicted.push(candidates.shift());
-      if (evicted.length) {
-        const victims = new Set(evicted);
-        const retained = new Set();
-        const released = new Set();
-        for (const tile of resident) {
-          if (victims.has(tile)) collectTileResources(tile.mesh, released);
-          else collectTileResources(tile.mesh, retained);
-        }
-        for (const tile of evicted) {
-          group.remove(tile.mesh);
-          tile.mesh = undefined;
-          residentCount--;
-        }
-        for (const resource of released) if (!retained.has(resource)) resource.dispose?.();
-      }
+    if (residentCount > maxTiles || residentBytes > maxGeometryBytes) {
+      const candidates = [];
+      for (const tile of tiles.values()) if (tile.mesh && tile.distance >= radius + 160) candidates.push(tile);
+      candidates.sort((a, b) => a.distance - b.distance);
+      while (candidates.length && (residentCount > maxTiles || residentBytes > maxGeometryBytes)) evict(candidates.pop());
     }
   }
   update(world.data.start, 180, true);

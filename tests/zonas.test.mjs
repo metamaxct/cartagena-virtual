@@ -40,6 +40,23 @@ test('los cuadros fijos se levantan tras los cercanos y no se liberan al alejars
   assert.equal(s2.pending, 1);
 });
 
+test('el ahorro de datos quita la anticipación de la cola y mantiene los bloques del radio normal', () => {
+  const built = [];
+  let allow = true;
+  const blocks = [{ x: 230, z: 0, ids: ['cercano'] }, { x: 340, z: 0, ids: ['anticipado'] }];
+  const stream = streamBlocks(blocks, ([id]) => { built.push(id); return []; }, new THREE.Group(), {
+    prefetch: () => allow,
+  });
+  stream.update({ x: 0, z: 0 }, 50, 0);
+  stream.update({ x: 40, z: 0 }, 50, 0);
+  assert.equal(stream.pending, 2);
+  allow = false;
+  stream.update({ x: 40, z: 0 }, 50, 2);
+  assert.deepEqual(built, ['cercano']);
+  stream.update({ x: 100, z: 0 }, 50);
+  assert.deepEqual(built, ['cercano', 'anticipado']);
+});
+
 test('Espalmador: explanada a la cota del terraplén, bloque y nave macizos', () => {
   const map = read('cartagena.json');
   prepareEspalmador(map);

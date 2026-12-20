@@ -66,6 +66,34 @@ export function stepBoat(world, car, { throttle, steer, handbrake }, dt) {
   }
 }
 
+export function createBoatRide(heightAt) {
+  const pose = { y: 0, pitch: 0, roll: 0 };
+  let x, z;
+  return {
+    reset() { x = z = undefined; },
+    update(car, dt) {
+      const fx = Math.sin(car.heading), fz = Math.cos(car.heading);
+      const bow = heightAt(car.x + fx * 2.2, car.z + fz * 2.2);
+      const stern = heightAt(car.x - fx * 2.2, car.z - fz * 2.2);
+      const port = heightAt(car.x + fz, car.z - fx);
+      const starboard = heightAt(car.x - fz, car.z + fx);
+      const middle = heightAt(car.x, car.z);
+      const planing = Math.max(0, Math.min(1, (car.speed - 2) / 11));
+      const y = middle * 0.4 + (bow + stern + port + starboard) * 0.15 + 0.16 * planing;
+      const pitch = THREE.MathUtils.clamp(Math.atan2(stern - bow, 4.4) - 0.082 * planing, -0.22, 0.22);
+      const roll = THREE.MathUtils.clamp(Math.atan2(port - starboard, 2) - car.turning * car.speed * 0.023, -0.31, 0.31);
+      const reset = x === undefined || Math.hypot(car.x - x, car.z - z) > 8;
+      const mix = reset ? 1 : 1 - Math.exp(-7 * dt);
+      pose.y = THREE.MathUtils.clamp(THREE.MathUtils.lerp(pose.y, y, mix), middle - 0.24, middle + 0.35);
+      pose.pitch += (pitch - pose.pitch) * mix;
+      pose.roll += (roll - pose.roll) * mix;
+      x = car.x;
+      z = car.z;
+      return pose;
+    },
+  };
+}
+
 export function createBoatWake(waterHeight) {
   const capacity = 40;
   const verticesPerStep = 12;

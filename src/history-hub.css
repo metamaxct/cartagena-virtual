@@ -1,0 +1,86 @@
+.history-hub {
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  width: min(960px, 94vw);
+  max-height: 88vh;
+  color: #f7f3e8;
+  background: #182b32;
+  box-shadow: 0 20px 70px #0009;
+}
+.history-hub::backdrop {
+  background: #071318c9;
+}
+.hh-shell {
+  padding: 1.2rem 1.4rem 1.5rem;
+}
+.hh-shell h2 {
+  margin: 0.2rem 0 1rem;
+  font-size: 1.6rem;
+}
+.hh-close {
+  float: right;
+}
+.history-hub nav {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ffffff35;
+  padding-bottom: 0.8rem;
+}
+.history-hub button {
+  border: 1px solid #d5b875;
+  background: #25434a;
+  color: inherit;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+.history-hub button:hover,
+.history-hub button[aria-current='page'] {
+  background: #d5b875;
+  color: #142329;
+}
+.hh-content {
+  overflow: auto;
+  max-height: 65vh;
+  padding-top: 1rem;
+}
+.hh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+.hh-grid article {
+  background: #ffffff0c;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.hh-grid img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.hh-grid h3 {
+  margin: 0.65rem 0 0.35rem;
+}
+.hh-grid p {
+  line-height: 1.5;
+}
+.history-hub button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .hh-shell {
+    padding: 1rem;
+  }
+  .history-hub {
+    max-height: 94vh;
+  }
+  .hh-content {
+    max-height: 72vh;
+  }
+}

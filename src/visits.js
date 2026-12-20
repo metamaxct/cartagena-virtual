@@ -45,7 +45,7 @@ export function createAlbum(ids, storage) {
   };
 }
 
-export function createVisits({ guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory, discoveries }) {
+export function createVisits({ beginTravel, guide, nav, auto, car, keys, renderer, sound, explorer, fly, compareHistory, discoveries }) {
   const el = id => document.getElementById(id);
   const dialog = el('visits'), room = el('room'), page = el('visit-page'), options = el('options');
   const next = el('visit-next'), enter = el('visit-enter'), message = el('visit-message');
@@ -107,6 +107,7 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
     next.hidden = true;
   }
   function follow(ids, i) {
+    if(el("welcome").open)beginTravel?.();
     stop();
     auto.stop();
     guide.cancel();
@@ -148,6 +149,17 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       show('quiz');
       question({page,node,button,book,stories,id,lang:el('language').value,back:()=>show('album')});
     }catch{show('album');message.textContent='No se pudo cargar la pregunta.';}
+  }
+  function downloadButton(card,film) {
+    const download=button(card,'Guardar multimedia en este dispositivo',async()=>{
+      const home=el('welcome').open;
+      let lang=el(home?'start-language':'language').value;
+      if(Array.isArray(film)&&lang==='es'&&el(home?'start-voice':'voice').value==='cercana')lang='es-cercana';
+      try{
+        const {cacheFilm}=await import('./film-download.js');
+        await cacheFilm(film,lang,download);
+      }catch{download.textContent='No hay conexión · Reintentar';}
+    });
   }
   function show(tab) {
     request++;
@@ -198,17 +210,19 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
         ids.forEach((id,i)=>button(node(list,'li'),places.get(id).name,()=>follow(ids,i)));
         button(card,'Empezar ruta →',()=>follow(ids,0));
         const film=films[i];
+        downloadButton(card,film);
         button(card,filmLabel+' · '+film.length,()=>openRoom(film[0],true,film)).className='film-route';
       }
     }
     if (tab === 'chronicles') {
-      const language=el('language').value;
+      const language=el(el('welcome').open?'start-language':'language').value;
       const watch={es:'Ver documental',en:'Watch documentary',fr:'Voir le documentaire'}[language];
       node(page,'p','Elige un documental o sigue las balizas de cada ruta. Para los montes y las baterías recomendamos el dron.');
       for(const film of chronicles){
         const ids=film.stops.map(s=>s.id);
         const card=node(page,'article');
         node(card,'h3',film.title);
+        downloadButton(card,film);
         const list=node(card,'ol');
         film.stops.forEach((s,i)=>button(node(list,'li'),s.name,()=>follow(ids,i)));
         button(card,watch,()=>openRoom(ids[0],true,ids)).className='film-route';
@@ -299,7 +313,8 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
       el('room-name').textContent = district?'Carthago Nova · siglo I':places.get(beaconId(id)).name;
       el('room-exit').textContent = 'Salir';
       const home=el('welcome').open;
-      const lang=el(home?'start-language':'language').value, voice=el('voice').value;
+      const lang=el(home?'start-language':'language').value, voice=el(home?'start-voice':'voice').value;
+      const muted=home?!el('start-sound').checked:sound.muted;
       standalone=historical&&!film&&!ids?id:null;
       pendingQuiz=null;
       if(district)interior=module.createRomanDistrict(lang,sound.muted);
@@ -309,9 +324,9 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
         const selection=ids ? film : {...film,stops:[story]};
         interior=module.createChronicle(selection,0,lang,home?!el('start-sound').checked:sound.muted,fly,journeyAlbum);
       }
-      else if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted:sound.muted,
+      else if(ids) interior=createDocumentary({ids,places,titles:timeStops,lang,voice,muted,
         createTimeTour:module.createTimeTour,fly,album:journeyAlbum,room});
-      else interior=historical ? module.createTimeTour(lang,voice,sound.muted,id,timeStops[id]) : module.createInterior(id);
+      else interior=historical ? module.createTimeTour(lang,voice,muted,id,timeStops[id]) : module.createInterior(id);
     } catch {
       if (!dialog.open) show('rooms');
       message.textContent = 'No se pudo cargar la visita. Comprueba la conexión y vuelve a intentarlo.';
@@ -402,7 +417,9 @@ export function createVisits({ guide, nav, auto, car, keys, renderer, sound, exp
   }
   function watch(id,whole=false){
     const film=byStory.get(id);
-    if(film && !room.open) return openRoom(id,true,whole?film.stops.map(s=>s.id):null,false,true);
+    if(room.open || (!film && !Object.hasOwn(timeStops,id)))return;
+    const ids=whole ? (film?.stops.map(s=>s.id) ?? films.find(list=>list.includes(id))) : null;
+    return openRoom(id,true,ids,false,true);
   }
-  return { update, render, minimap, album, watch, get paused() { return dialog.open || room.open; }, get target() { return target(); } };
+  return { update, render, minimap, album, show, watch, get paused() { return dialog.open || room.open; }, get target() { return target(); } };
 }

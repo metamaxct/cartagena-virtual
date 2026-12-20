@@ -192,6 +192,48 @@ test('el viaje prioriza las fachadas por delante sin omitir las cercanas', () =>
   assert.deepEqual(built,[160,320,-320]);
 });
 
+test('acumula desplazamientos de cada fotograma y desactiva la anticipación en ahorro de datos', () => {
+  const plans = [[-480, 320].map(x => ({ building: { p: [[x, 0]] } }))];
+  for (const allow of [true, false]) {
+    const built = [];
+    const districts = facadeDistricts({ data: { start: { x: -30, z: 80 } } }, plans, {
+      prefetch: () => allow,
+      buildTile(_, entries) {
+        built.push(entries[0].building.p[0][0]);
+        return new THREE.Group();
+      },
+    });
+    for (let x = -29; x < -2; x += 0.5) districts.update({ x, z: 80 }, 100);
+    districts.update({ x: -2, z: 80 }, 500);
+    assert.deepEqual(built, [allow ? 320 : -480]);
+  }
+});
+
+test('el presupuesto de geometría libera teselas fuera de vista y respeta los recursos compartidos', () => {
+  const material = new THREE.MeshLambertMaterial();
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  let released = 0;
+  geometry.addEventListener('dispose', () => { released++; });
+  const plans = [[0, 160, 1600].map(x => ({ building: { p: [[x, 0]] } }))];
+  const districts = facadeDistricts({ data: { start: { x: 0, z: 80 } } }, plans, {
+    maxTiles: 100,
+    maxGeometryBytes: 1,
+    buildTile(_, entries) {
+      const distant = entries[0].building.p[0][0] === 1600;
+      return new THREE.Group().add(new THREE.Mesh(distant ? new THREE.BoxGeometry() : geometry, material));
+    },
+  });
+  assert.equal(districts.group.children.length, 2, 'se preservan las dos fachadas visibles a pesar del presupuesto');
+  districts.update({ x: 210, z: 80 }, 15);
+  assert.equal(districts.group.children.length, 2);
+  districts.update({ x: 250, z: 80 }, 5);
+  assert.equal(districts.group.children.length, 1);
+  assert.equal(released, 0, 'la fachada cercana aún usa la geometría');
+  districts.update({ x: 1600, z: 80 }, 1);
+  assert.equal(districts.group.children.length, 1);
+  assert.equal(released, 1, 'se libera una sola vez cuando sale la última fachada que la usa');
+});
+
 test('la caja estática descarta el espacio vacío y deja de usarse si se mueve la malla', () => {
   const view = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4());
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(100,1,1).translate(0,4,0));

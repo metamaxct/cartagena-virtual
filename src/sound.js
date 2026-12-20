@@ -47,6 +47,24 @@ export function engineSound(id, speed, throttle, top, alt = 0) {
   }
 }
 
+// La banda de las juntas y gravilla se suma al ruido continuo de los neumáticos.
+const ROAD_NOISE = {
+  stone: { gain: 0.058, cutoff: 1420, band: 540, spacing: 0.64 },
+  setts: { gain: 0.088, cutoff: 1130, band: 320, spacing: 0.32 },
+  gravel: { gain: 0.072, cutoff: 2420, band: 1260, spacing: 0.43 },
+};
+
+export function rollingSound(surface, speed) {
+  const profile = Object.hasOwn(ROAD_NOISE, surface) ? ROAD_NOISE[surface] : null;
+  const motion = clamp(Math.abs(speed) / 12);
+  return {
+    level: profile ? profile.gain * motion ** 1.4 : 0,
+    band: profile?.band ?? 800,
+    cutoff: profile?.cutoff,
+    pulse: profile ? 4 + Math.min(42, Math.abs(speed) / profile.spacing) : 1,
+  };
+}
+
 // El navegador solo deja sonar después de una pulsación: hasta unlock() no se crea nada.
 export function createSound({ makeContext = () => new AudioContext(), muted = false } = {}) {
   let context;
@@ -96,7 +114,19 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
     source.connect(road);
     source.start();
 
-    nodes = { master, level, tremolo, body, main, second, pulse, depth, hiss, road };
+    const textureLevel = gain(0, master);
+    const textureMod = gain(0.65, textureLevel);
+    const texture = context.createBiquadFilter();
+    texture.type = 'bandpass';
+    texture.Q.value = 0.85;
+    texture.connect(textureMod);
+    source.connect(texture);
+    const textureDepth = context.createGain();
+    textureDepth.gain.value = 0.34;
+    textureDepth.connect(textureMod.gain);
+    const texturePulse = tone(textureDepth);
+
+    nodes = { master, level, tremolo, body, main, second, pulse, depth, hiss, road, texture, textureLevel, texturePulse };
   }
 
   return {
@@ -114,9 +144,10 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
       muted = value;
       nodes?.master.gain.setTargetAtTime(muted ? 0 : 1, context.currentTime, 0.02);
     },
-    update(id, speed, throttle, top, alt = 0) {
-      if (!nodes) return;
+    update(id, speed, throttle, top, alt = 0, surface = 'asphalt') {
+      if (!nodes || muted) return;
       const s = engineSound(id, speed, throttle, top, alt);
+      const rolling = rollingSound(surface, speed);
       const to = (param, value) => param.setTargetAtTime(value, context.currentTime, 0.05);
       nodes.main.type = s.wave;
       nodes.second.type = s.wave;
@@ -124,11 +155,14 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
       to(nodes.second.frequency, s.freq * s.sub);
       to(nodes.pulse.frequency, s.pulse);
       to(nodes.body.frequency, s.cutoff);
-      to(nodes.road.frequency, s.hissCutoff);
+      to(nodes.road.frequency, rolling.cutoff ?? s.hissCutoff);
       to(nodes.tremolo.gain, 1 - s.depth / 2);
       to(nodes.depth.gain, s.depth / 2);
       to(nodes.level.gain, s.level);
       to(nodes.hiss.gain, s.hiss);
+      to(nodes.textureLevel.gain, rolling.level);
+      to(nodes.texture.frequency, rolling.band);
+      to(nodes.texturePulse.frequency, rolling.pulse);
     },
     // Timbre de bicicleta: dos campanadas.
     bell() {
