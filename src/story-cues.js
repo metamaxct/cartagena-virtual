@@ -386,22 +386,23 @@ export const chapters = {
     "z": 241.9,
     "en": "Isaac Peral",
     "fr": "Isaac Peral",
+    "captionBreaks": {"es": [[3.3, 6.73, 10.08, 14.26], [22.44, 26.08, 30.36], [37.52, 40.36, 44.0, 47.48]]},
     "cues": {
       "es": [
         [
-          0.0,
+          0,
           "En la fotografía antigua, el submarino de Isaac Peral todavía parece una aventura por estrenar. En mil ochocientos ochenta y ocho lo botaron en La Carraca, en Cádiz. El inventor cartagenero tenía que resolver un problema muy concreto. ¿Cómo mover una nave sin consumir el aire de sus tripulantes?"
         ],
         [
-          19.889,
+          17.41,
           "La respuesta viajaba dentro del casco. Las baterías suministraban electricidad a los motores. Imagina ahora el espacio disponible después de colocar los equipos, los instrumentos y el tubo lanzatorpedos. Cada decisión sobre el peso afectaba a la manera de sumergirse."
         ],
         [
-          37.409,
+          33.72,
           "Desde fuera solo vemos una pequeña torreta. Desde dentro había que mantener el rumbo y controlar la profundidad sin la referencia del horizonte. En Cartagena puedes rodear el submarino original. Cuenta los pasos que tardas en recorrerlo e imagina una guardia entera dentro de ese espacio."
         ],
         [
-          55.882,
+          50.64,
           ""
         ]
       ],
@@ -449,22 +450,23 @@ export const chapters = {
     "z": -165.19,
     "en": "Tomás Rico",
     "fr": "Tomás Rico",
+    "captionBreaks": {"es": [[2.16, 5.7, 9.14, 12.6], [20.34, 23.82, 26.64, 30.06], [36.54, 41.16, 43.74]]},
     "cues": {
       "es": [
         [
-          0.0,
+          0,
           "Mira la esquina del Gran Hotel desde la calle Jara. Para Tomás Rico el reto consistía en hacer que dos fachadas se leyeran como un solo edificio. El encargo llegó en mil novecientos siete. Cinco años después murió el arquitecto y las obras seguían abiertas."
         ],
         [
-          16.58,
+          16.453,
           "Víctor Beltrí recogió el testigo. Sigue la línea de los balcones con la vista. Las barandillas dibujan sombras sobre la fachada y permiten que los huéspedes se asomen a la calle. Desde abajo cuesta decidir dónde termina la obra de uno y empieza la del otro."
         ],
         [
-          33.172,
+          32.43,
           "Y ahora baja la mirada hasta los tiradores. Antes de conocer el vestíbulo, cada viajero tocaba una pieza diseñada para recibirlo. Esa distancia entre el perfil de la esquina y el tamaño de una mano explica buena parte del atractivo del Gran Hotel."
         ],
         [
-          49.218,
+          47.28,
           ""
         ]
       ],
@@ -512,22 +514,23 @@ export const chapters = {
     "z": -335.81,
     "en": "Víctor Beltrí",
     "fr": "Víctor Beltrí",
+    "captionBreaks": {"es": [[2.12, 5.08, 8.36, 11.3], [17.74, 20.78, 23.76], [31.78, 35.44, 38.7]]},
     "cues": {
       "es": [
         [
-          0.0,
+          0,
           "En la plaza del Lago, la familia de Camilo Aguirre quiso que su casa se reconociera desde lejos. El arquitecto Víctor Beltrí aprovechó el encuentro de dos calles. Al doblar la esquina, la torre se convierte en el punto de referencia de toda la fachada."
         ],
         [
-          16.754,
+          13.76,
           "Busca las formas vegetales que enmarcan los huecos. En un dibujo, una hoja se resuelve con unas líneas. En la fachada hubo que darle relieve para que el sol proyectara la sombra adecuada. El resultado cambia a medida que avanza la tarde."
         ],
         [
-          32.87,
+          27.33,
           "El mosaico plantea el problema contrario. Sus piezas diminutas deben formar una imagen que se entienda desde la plaza. Retrocede unos pasos y compara la torre con la del Gran Hotel. Beltrí trabajó en ambos edificios, pero aquí la esquina anuncia una vivienda familiar."
         ],
         [
-          50.262,
+          42.72,
           ""
         ]
       ],

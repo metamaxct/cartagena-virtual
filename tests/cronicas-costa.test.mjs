@@ -24,7 +24,7 @@ test('Siete crónicas con fotos, música y pistas completas en tres idiomas',()=
         for(let i=1;i<4;i++)assert.ok(cues[i][0]>cues[i-1][0]);
         const bytes=readFileSync('assets/cronicas/'+stop.id+'-'+lang+'.mp3').length;
         assert.ok(bytes>30000);
-        if(lang==='es' && ['punica','pasion','castillos','baterias'].includes(film.key)){
+        if(lang==='es'){
           assert.ok(Math.abs(bytes/8000-cues[3][0])<.3,stop.id);
           for(let j=0;j<3;j++){
             const breaks=stop.captionBreaks.es[j];

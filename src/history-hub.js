@@ -2,6 +2,7 @@ import { storyFilms } from './story-films.js';
 import { documentaries, beaconId } from './beacons.js';
 import { timeStops } from './visits.js';
 import { specials } from './beacon-stories.js';
+import { createNarrator } from './narrator.js';
 import { voiceFile } from './voice-file.js';
 
 export function stageVoice(quest, step) {
@@ -312,43 +313,10 @@ export function openHistory(tab = 'epocas', api = {}) {
     el.append(image, hh, p);
     return el;
   }
-  let playingStage;
+  const narrator = createNarrator();
   function silence() {
-    if (playingStage) {
-      const { audio, button } = playingStage;
-      playingStage = undefined;
-      audio.pause();
-      button.textContent = 'Escuchar etapa';
-    }
-    globalThis.speechSynthesis?.cancel();
+    narrator.stop();
     for (const audio of d.querySelectorAll('audio')) audio.pause();
-  }
-  function playStage(button, url, text) {
-    const stopping = playingStage?.button === button;
-    silence();
-    if (stopping) return;
-    const audio = new Audio(url);
-    playingStage = { audio, button };
-    button.textContent = 'Detener locución';
-    const finish = () => {
-      if (playingStage?.audio !== audio) return;
-      playingStage = undefined;
-      button.textContent = 'Escuchar etapa';
-    };
-    audio.onended = finish;
-    audio.play().catch(() => {
-      // Puede haber cambiado de etapa mientras se descargaba la voz.
-      if (playingStage?.audio !== audio) return;
-      try {
-        const speech = new SpeechSynthesisUtterance(text);
-        speech.lang = 'es-ES';
-        speech.onend = speech.onerror = finish;
-        globalThis.speechSynthesis.speak(speech);
-      } catch {
-        finish();
-        button.textContent = 'Reintentar locución';
-      }
-    });
   }
   function render() {
     silence();
@@ -416,21 +384,7 @@ export function openHistory(tab = 'epocas', api = {}) {
         p.textContent = guide.text || `Historia de ${guide.site}.`;
         const listen = document.createElement('button');
         listen.textContent = 'Escuchar narración';
-        listen.onclick = () => {
-          const synth = globalThis.speechSynthesis;
-          if (!synth || typeof globalThis.SpeechSynthesisUtterance !== 'function') {
-            listen.textContent = 'Voz no disponible en este dispositivo';
-            return;
-          }
-          try {
-            synth.cancel();
-            const u = new SpeechSynthesisUtterance(guide.text);
-            u.lang = 'es-ES';
-            synth.speak(u);
-          } catch {
-            p.textContent = 'No se pudo iniciar la locución.';
-          }
-        };
+        listen.onclick = () => narrator.toggle(listen, voiceFile('personajes/'+guide.id+'-es.mp3'), guide.text);
         c.append(image, heading, p, listen);
         if (guide.music) {
           const music = document.createElement('button');
@@ -471,7 +425,7 @@ export function openHistory(tab = 'epocas', api = {}) {
           p.textContent = `Etapa ${j + 1}: ${narr}`;
           const speak = document.createElement('button');
           speak.textContent = 'Escuchar etapa';
-          speak.onclick = () => playStage(speak, stageVoice(i, j), `${narr} ${question}`);
+          speak.onclick = () => narrator.toggle(speak, stageVoice(i, j), `${narr} ${question}`);
           const ask = document.createElement('fieldset');
           const legend = document.createElement('legend');
           legend.textContent = question;

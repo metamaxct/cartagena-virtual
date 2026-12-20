@@ -1,3 +1,5 @@
+import { createNarrator } from './narrator.js';
+import { voiceFile } from './voice-file.js';
 import { storiesAt } from './beacons.js';
 import { specials } from './beacon-stories.js';
 import { gallery } from './roman-gallery.js';
@@ -60,10 +62,7 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
   let exhibit;
   let selected = airArchive.find(s=>s.id==='teatro');
   const originals=new Map(['palacio','navidad','industria1'].map((id,i)=>[id,STREET_VIEWS[i]]));
-  let speech;
-
-  const synth = doc?.defaultView?.speechSynthesis;
-  const Utterance = doc?.defaultView?.SpeechSynthesisUtterance;
+  const narrator = createNarrator(doc?.defaultView);
 
   function node(parent, tag, content) {
     const element = doc.createElement(tag);
@@ -86,11 +85,7 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
     element.rel = 'noopener noreferrer';
   }
 
-  function stopSpeech() {
-    if (!speech) return;
-    speech = undefined;
-    synth.cancel();
-  }
+  const stopSpeech = narrator.stop;
 
   function close() {
     stopSpeech();
@@ -161,25 +156,10 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
     node(exhibit, 'p', selected.description);
     const actions = node(exhibit, 'div');
     actions.className = 'yesterday-actions';
-    if (synth && Utterance) {
-      const speak = button(actions, 'Escuchar relato', () => {
-        if (speech) {
-          stopSpeech();
-          speak.textContent = 'Escuchar relato';
-          return;
-        }
-        const narration = new Utterance(selected.title + '. ' + selected.description);
-        narration.lang = 'es-ES';
-        speech = narration;
-        speak.textContent = 'Detener relato';
-        narration.onend = narration.onerror = () => {
-          if (speech !== narration) return;
-          speech = undefined;
-          speak.textContent = 'Escuchar relato';
-        };
-        synth.speak(narration);
-      });
-    }
+    const speak = button(actions, 'Escuchar relato', () => {
+      const file = (extra ? 'calle-' : 'aerea-') + selected.id + '-es.mp3';
+      narrator.toggle(speak, voiceFile('ayer/' + file), selected.title + '. ' + selected.description);
+    });
     if (onView) button(actions, extra?'Ver encuadre aproximado en el mapa':'Sobrevolar en dron', () => {
       close();
       onView(selected);
@@ -211,5 +191,5 @@ export function createYesterday({ onView, doc = globalThis.document } = {}) {
     if (!dialog.open) dialog.showModal();
   }
 
-  return { open, close, get visible() { return Boolean(dialog?.open); } };
+  return { open, close, get narrating() { return narrator.playing; }, get visible() { return Boolean(dialog?.open); } };
 }

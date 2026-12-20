@@ -1228,22 +1228,23 @@ export const expansion = {
         "cronicas/laminas/per01-2.webp",
         "cronicas/laminas/per01-3.webp"
       ],
+      "captionBreaks": {"es": [[3.89, 8.24, 11.62], [20.86, 25.7, 29.48], [36.92, 41.86, 45.8]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "Isidoro Máiquez nació en Cartagena en mil setecientos sesenta y ocho, en una familia vinculada al teatro. Desde joven conoció el oficio entre bambalinas y convirtió la observación de la vida cotidiana en una herramienta para construir personajes creíbles."
           ],
           [
-            16.719,
+            16.04,
             "Como actor y director, defendió una interpretación más natural y una escena organizada con rigor. Sus propuestas contribuyeron a dignificar la profesión teatral y a transformar la manera de representar obras en los escenarios españoles de finales del siglo dieciocho."
           ],
           [
-            34.263,
+            33.315,
             "Cartagena conserva su memoria en una estatua de la plaza de San Francisco, instalada en mil novecientos veintisiete. Desde el centro urbano, su figura enlaza la historia local con una renovación teatral que tuvo eco mucho más allá de la ciudad."
           ],
           [
-            50.297,
+            49.04,
             ""
           ]
         ],
@@ -1339,22 +1340,23 @@ export const expansion = {
         "cronicas/laminas/per02-2.webp",
         "cronicas/laminas/per02-3.webp"
       ],
+      "captionBreaks": {"es": [[3.76, 7.72, 12.6], [21.92, 26.48, 30.88], [39.62, 43.24, 48.58]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "Carmen Conde nació en Cartagena en mil novecientos siete y pasó aquí parte de su infancia. La ciudad portuaria dejó huella en su sensibilidad literaria; antes de consolidarse como escritora, trabajó como calquista de planos en la construcción naval local."
           ],
           [
-            16.789,
+            16.33,
             "Poeta, narradora y ensayista, publicó desde muy joven y desarrolló una obra extensa. Junto con Antonio Oliver fundó la Universidad Popular de Cartagena, proyecto que acercó libros, conferencias y actividades culturales a trabajadores y a numerosos barrios del municipio."
           ],
           [
-            35.087,
+            35.5,
             "En mil novecientos setenta y ocho fue elegida académica de número de la Real Academia Española, la primera mujer en lograrlo. Su trayectoria une creación literaria, educación pública y una relación persistente con Cartagena, que la nombró hija predilecta."
           ],
           [
-            51.899,
+            53.36,
             ""
           ]
         ],
@@ -1450,22 +1452,23 @@ export const expansion = {
         "cronicas/laminas/per03-2.webp",
         "cronicas/laminas/per03-3.webp"
       ],
+      "captionBreaks": {"es": [[4.51, 7.5, 12.31], [20.44, 25.14, 29.36], [36.85, 41.34, 45.18]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "Antonio Oliver Belmás nació en Cartagena en mil novecientos tres. La ciudad fue su punto de partida y también el escenario de una intensa actividad cultural, desarrollada junto a escritores, docentes y asociaciones que buscaban ampliar el acceso al conocimiento."
           ],
           [
-            17.892,
+            17.01,
             "Su poesía dialogó con las corrientes de vanguardia y con la Generación del veintisiete. Además de poeta, ejerció como crítico e historiador, mientras mantenía una curiosidad intelectual que conectó la literatura española con debates y autores de su tiempo."
           ],
           [
-            34.1,
+            32.95,
             "En mil novecientos treinta y uno se casó con Carmen Conde. Juntos fundaron la Universidad Popular de Cartagena para llevar cultura a los barrios y a la clase trabajadora; aquel proyecto convirtió la educación compartida en una parte central de su legado local."
           ],
           [
-            51.261,
+            48.96,
             ""
           ]
         ],
@@ -1561,22 +1564,23 @@ export const expansion = {
         "cronicas/laminas/per04-2.webp",
         "cronicas/laminas/per04-3.webp"
       ],
+      "captionBreaks": {"es": [[3.4, 8.67, 12.58], [19.54, 23.56, 27.02], [34.86, 39.44, 41.88]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "Federico Casal Martínez consagró buena parte de su vida a investigar Cartagena. Como archivero municipal y cronista oficial, reunió documentos, noticias y recuerdos que permiten reconstruir la evolución urbana y social de la ciudad a lo largo de varios siglos."
           ],
           [
-            17.613,
+            15.3,
             "Sus escritos recorren calles, tradiciones y episodios de la historia local. La obra Historia de las calles de Cartagena destaca por su documentación y continúa siendo una referencia para quienes desean comprender cómo cambiaron los espacios y la vida cotidiana."
           ],
           [
-            34.646,
+            31.01,
             "El archivo municipal conserva y difunde sus textos, acercando la investigación histórica a nuevos lectores. En un frente marítimo transformado por el tiempo, su trabajo invita a mirar la ciudad con atención y a distinguir los rastros del pasado."
           ],
           [
-            51.621,
+            45.36,
             ""
           ]
         ],
@@ -1633,22 +1637,23 @@ export const expansion = {
         "cronicas/laminas/per05-2.webp",
         "cronicas/laminas/per05-3.webp"
       ],
+      "captionBreaks": {"es": [[3.26, 6.64, 10.26], [15.94, 19.14, 22.82], [28.92, 32.22, 36.0]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "Hacia doscientos veintinueve antes de nuestra era, Asdrúbal el Bello estableció Qart Hadast en una península rodeada de colinas y una bahía resguardada. La posición ofrecía abrigo para los barcos y acceso a los recursos mineros del territorio."
           ],
           [
-            15.547,
+            13.25,
             "La nueva ciudad se convirtió en base cartaginesa en Iberia y en un núcleo de comercio y administración. Su trazado aprovechaba las defensas naturales, mientras las murallas protegían el istmo que conectaba la península con tierra firme."
           ],
           [
-            30.873,
+            25.59,
             "Hoy, las excavaciones y la muralla púnica ayudan a imaginar aquel paisaje urbano. Desde esta zona se entiende cómo la geografía de Cartagena favoreció una fundación estratégica, cuyo nombre antiguo, Qart Hadast, significa Ciudad Nueva en lengua púnica."
           ],
           [
-            47.673,
+            40.32,
             ""
           ]
         ],
@@ -1705,22 +1710,23 @@ export const expansion = {
         "cronicas/laminas/per06-2.webp",
         "cronicas/laminas/per06-3.webp"
       ],
+      "captionBreaks": {"es": [[3.36, 7.32, 10.76], [17.78, 20.62, 24.18], [30.42, 34.6, 37.68]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "En doscientos nueve antes de nuestra era, el general romano Publio Cornelio Escipión atacó Qart Hadast durante la segunda guerra púnica. La ciudad era clave por su puerto, sus defensas y la riqueza minera que sostenía el poder cartaginés."
           ],
           [
-            15.616,
+            14.615,
             "Escipión aprovechó la estrechez del istmo y la laguna que protegía parte de la ciudad, según narran las fuentes antiguas. Tras el asedio, las tropas romanas tomaron el enclave y lo incorporaron a su dominio en Hispania."
           ],
           [
-            30.281,
+            26.96,
             "La conquista transformó el destino de Cartagena, que pasó a llamarse Carthago Nova. Desde las calles actuales puede imaginarse la antigua línea costera y comprender por qué el control de este puerto cambió el equilibrio de fuerzas mediterráneo."
           ],
           [
-            45.723,
+            41.12,
             ""
           ]
         ],
@@ -1777,22 +1783,23 @@ export const expansion = {
         "cronicas/laminas/per07-2.webp",
         "cronicas/laminas/per07-3.webp"
       ],
+      "captionBreaks": {"es": [[4.24, 6.58, 9.56, 12.34], [19.74, 23.78, 28.36], [35.48, 38.58, 42.4, 45.94]]},
       "cues": {
         "es": [
           [
-            0.0,
+            0,
             "Julio González-Pola, escultor nacido en Oviedo, recibió el encargo de crear el monumento a los Héroes de Cavite y Santiago de Cuba. La obra se levantó en el puerto de Cartagena para recordar a los marinos y soldados muertos en la guerra de mil ochocientos noventa y ocho."
           ],
           [
-            17.265,
+            15.503,
             "El conjunto monumental, de quince metros de altura, fue inaugurado el nueve de noviembre de mil novecientos veintitrés. Su diseño combina piedra, mármol y bronce, con figuras alegóricas y símbolos navales que convierten el homenaje en una presencia visible frente al muelle."
           ],
           [
-            35.586,
+            31.93,
             "La elección de Cartagena tuvo sentido histórico: desde este puerto había partido la escuadra destinada a Cuba y salieron tropas hacia ultramar. González-Pola dejó aquí una de sus obras públicas más conocidas, integrada desde hace más de un siglo en la memoria marítima de la ciudad."
           ],
           [
-            53.792,
+            48.48,
             ""
           ]
         ],

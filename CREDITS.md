@@ -475,7 +475,22 @@ Solo se miraron para dibujar las formas; ninguna va en el juego.
 
 Los cinco GLB de monumentos usan EXT_meshopt_compression sin cuantización adicional. Se han conservado los créditos y las licencias de los originales en [el manifiesto](assets/models/manifest.json). El [decodificador de meshoptimizer 0.22](https://github.com/zeux/meshoptimizer) de Arseny Kapoulkine se distribuye con su [licencia MIT](vendor/meshoptimizer-LICENSE.md).
 
-Las narraciones en español de las 53 balizas, de las 18 etapas de Aventuras y de los documentales de las rutas Romana, Modernista, Militar, Marítima, Cartagena púnica, Semana Santa, Castillos y miradores, Baterías de costa, Leyendas y Misterios usan la voz Cora de ElevenLabs. Los dos últimos reutilizan las grabaciones de los minidocumentales.
+Las narraciones españolas de las balizas, Aventuras, Cartagena ayer y hoy y los documentales generales usan la voz Cora de ElevenLabs. Leyendas y Misterios reutilizan las grabaciones de los minidocumentales.
+
+Los capítulos de Personajes ilustres y sus guías en primera persona son recreaciones con voces sintéticas de ElevenLabs. Los textos en primera persona se escribieron para Cartagena Virtual.
+
+| Personaje | Voz del catálogo español |
+|---|---|
+| Isaac Peral | Isaac PRO |
+| Tomás Rico | Alfonso – Smooth and Assured |
+| Víctor Beltrí | José – The Gentle Spanish Voice |
+| Isidoro Máiquez | Arcano – The Storyteller |
+| Carmen Conde | Elena – elderly |
+| Antonio Oliver Belmás | Aldaci – Narrador cálido y sereno |
+| Federico Casal | Salva – Spanish Documentary Narrator |
+| Asdrúbal | Sebastian – Calm, Rich & Trustworthy |
+| Publio Cornelio Escipión | Rafa |
+| Julio González-Pola | David – Español Nativo – Narración |
 
 Las cuatro voces ambientales de mercado, terraza y estación son frases ficticias sintetizadas con Piper y la voz es_ES-sharvard-medium. Las vistas aéreas 3D del comparador son capturas de Cartagena Virtual. Las fotografías del IGN y los documentos conservan sus créditos individuales en el comparador.
 

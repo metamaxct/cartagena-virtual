@@ -31,22 +31,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.95, 7.9, 11.3, 16.56], [25.25, 29.28, 32.66, 36.36, 40.34], [47.26, 51.0, 54.3, 59.56, 65.39]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En esta rotonda hay una pregunta que divide a muchos visitantes. ¿Cómo puede estar aquí el submarino de Isaac Peral si acabamos de verlo en el Museo Naval? La pista está en un lugar inesperado. Un aula de formación profesional. Fueron alumnos del Instituto Politécnico de Cartagena quienes construyeron la réplica que tienes delante."
             ],
             [
-              21.375,
+              21.34,
               "Durante años estuvo en el campus del paseo de Alfonso Trece. En septiembre de dos mil dieciséis cambió de dirección. Hubo que preparar la glorieta donde se encuentran el paseo y Capitanes Ripoll. En las imágenes de archivo vemos al original en otra de sus antiguas ubicaciones. Fíjate en las hélices y en lo poco que sobresale la torreta."
             ],
             [
-              43.249,
+              43.41,
               "El auténtico se botó en La Carraca el ocho de septiembre de mil ochocientos ochenta y ocho. Para distinguirlo del que acabas de ver, busca las columnas de la antigua fundición del Arsenal. Allí está protegido de la intemperie. Dos generaciones de estudiantes podrían contar esta historia. Una aprendió cómo funcionaba aquel invento. Otra tuvo que descubrir cómo volver a construir su silueta."
             ],
             [
-              67.677,
+              69.52,
               ""
             ]
           ],
@@ -122,22 +123,23 @@ export const specials = [
             "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
           }
         ],
+        "captionBreaks": {"es": [[3.24, 8.06, 11.65, 14.32, 18.38], [26.76, 30.6, 34.52, 38.48], [45.7, 49.52, 52.44, 56.52, 59.46]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "La historia de la patrona de Cartagena tiene una travesía por mar. En mil setecientos veintitrés, Francisco Irsino viajó a Nápoles para conseguir una imagen de la Virgen de la Caridad. El destino de la talla era la capilla de un hospital. Piensa en la diferencia entre el pequeño espacio que pudo recibirla entonces y el templo que hoy la rodea."
             ],
             [
-              22.164,
+              21.93,
               "Desde la calle es difícil adivinar la forma del interior. La basílica inaugurada en mil ochocientos noventa y tres se organiza alrededor de un espacio circular. La cúpula y su anillo de ventanas recuerdan una idea muy antigua, la de reunir a todos bajo un mismo techo, como en el Panteón de Roma."
             ],
             [
-              41.577,
+              42.15,
               "Ahora sigue la luz desde las ventanas hasta el altar. María sostiene a su hijo en el regazo. Cuando la imagen sale a la calle, la escena cambia de escala. Basta mirar una fotografía de las celebraciones para ver cómo una obra que cruzó el Mediterráneo para llegar a un hospital acabó reuniendo a una ciudad entera."
             ],
             [
-              61.118,
+              63.28,
               ""
             ]
           ],
@@ -213,22 +215,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         ],
+        "captionBreaks": {"es": [[3.04, 6.52, 10.76, 15.32, 19.02], [25.84, 29.6, 34.2, 38.59], [47.04, 51.04, 55.68, 60.24, 63.5]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En la esquina de Caballero con Caridad, da unos pasos hacia atrás. La Casa Moreno se entiende mejor si miras sus dos alas. Hacia mil ochocientos setenta y siete, Carlos Mancha proyectó una residencia para Brígida Moreno. La minería estaba transformando la ciudad, y una parte de esa prosperidad se veía en la piedra y el hierro de las viviendas."
             ],
             [
-              23.012,
+              21.96,
               "En mil ochocientos noventa y cuatro, Tomás Rico proyectó una ampliación para Federico Moreno. Busca la fachada de la calle Caballero. ¿Dónde dirías que termina una intervención y empieza la otra? La casa guarda también una historia mucho más reciente. Aquí tiene su sede la Federación de Tropas y Legiones."
             ],
             [
-              43.551,
+              42.08,
               "Imagina una mesa cubierta de telas, escudos y bocetos. La ilustración recrea los preparativos de las fiestas de Cartagineses y Romanos. En septiembre, las antiguas rivalidades vuelven a las calles convertidas en desfiles. En esta esquina se cruzan tres épocas. La de las guerras púnicas, la de las casas burguesas y la de los vecinos que siguen contando ambas historias."
             ],
             [
-              68.571,
+              67.36,
               ""
             ]
           ],
@@ -304,22 +307,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.5, 7.36, 10.68, 15.79], [23.92, 28.14, 31.82, 36.24], [43.74, 47.62, 50.96, 54.34, 58.5]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Desde los Moros, busca el antiguo Hospital y el paso de las Puertas de San José. La ciudad queda tan cerca que cuesta entender por qué se levantó una fortaleza separada de la muralla. Precisamente esa cercanía era el problema. Quien dominara el cerro tendría a sus pies buena parte de la entrada oriental."
             ],
             [
-              18.786,
+              19.63,
               "En tiempos de Carlos Tercero, los ingenieros adaptaron la fortificación a una cresta alargada. En la vista general, intenta seguir el muro de un extremo al otro. La silueta cambia con cada quiebro del terreno. Aquí una planta cuadrada habría dejado fuera buena parte de la loma que se quería proteger."
             ],
             [
-              38.431,
+              39.17,
               "Quedaba un problema cotidiano. ¿Cómo llegar desde la ciudad sin quedar a la vista? La respuesta era un camino cubierto que partía de la Puerta del Socorro. El nombre puede llevar a engaño. Para proteger al caminante no hacía falta un tejado. Bastaba que el paso discurriera hundido, con tierra a un lado que lo ocultase de las miradas."
             ],
             [
-              59.318,
+              61.36,
               ""
             ]
           ],
@@ -395,22 +399,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.34, 7.0, 11.08, 14.64], [23.4, 27.64, 32.6, 36.52], [43.54, 47.76, 51.16, 54.78, 58.68]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Visto desde el agua, el Fuerte de Navidad parece salir de la misma roca. En el siglo diecisiete ya había aquí una batería. Para comprender la elección del lugar, mira hacia la orilla contraria. Un barco que deja atrás la amplitud del Mediterráneo tiene que pasar por ese estrechamiento antes de encontrar abrigo."
             ],
             [
-              19.9,
+              19.18,
               "La construcción que reconocemos hoy tomó forma en el siglo diecinueve. En la maqueta se aprecian dos niveles. Arriba, una terraza abierta. Debajo, una sucesión de espacios protegidos llamados casamatas. La pendiente de la montaña obligó a encajar el edificio en una franja muy estrecha junto al mar."
             ],
             [
-              40.648,
+              39.72,
               "Entra con la mirada en una de las bóvedas. Desde fuera solo veíamos una abertura en el muro. Desde dentro, el mismo hueco se convierte en una ventana que recorta un pedazo de bahía. Imagina el ruido de un disparo bajo la piedra y el humo buscando salida. Hoy se puede visitar el fuerte y mirar el puerto desde la altura de quienes lo vigilaban."
             ],
             [
-              62.279,
+              62.16,
               ""
             ]
           ],
@@ -486,22 +491,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[2.52, 5.14, 8.56, 12.1, 15.76], [23.16, 27.42, 31.92, 35.5], [43.82, 47.52, 51.46, 56.58]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Si llegas por el lado de la Curra, es fácil que te llame antes la atención el faro que la batería de San Leandro. La batería está mucho más próxima a la ladera. Sus muros bajos se confunden con el terreno. En el siglo dieciocho, desde este lado de la bahía se vigilaba el paso hacia la ciudad."
             ],
             [
-              18.333,
+              18.59,
               "En los planos antiguos cuesta encontrar el puerto que conocemos. Los grandes diques cambiaron la línea del agua. La ilustración imagina el trabajo de colocar bloques junto al mar. Cada ampliación obligaba a los marinos a aprender una nueva referencia para calcular por dónde entrar y cuánto espacio quedaba para maniobrar."
             ],
             [
-              38.013,
+              39.89,
               "Mira ahora hacia el otro lado de la bocana. Allí queda Navidad. La distancia que en el mapa se cubre con un dedo exigía dar un gran rodeo por tierra. Por eso, para entender estas construcciones, conviene mirarlas desde una lancha. En pocos minutos verás las dos orillas que se vigilaban mutuamente."
             ],
             [
-              56.52,
+              60.64,
               ""
             ]
           ],
@@ -577,22 +583,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[4.16, 8.54, 13.2, 17.54], [26.28, 30.52, 34.42, 37.7], [45.72, 49.2, 53.46, 56.72, 61.42]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Desde el mar, las baterías de Fajardo parecen escalones gigantes tallados al sur de Galeras. Busca primero la línea más baja. Después sube la mirada sin cambiar de dirección. Cada terraza gana una vista diferente sobre las ensenadas de Cartagena y Escombreras. Desde algunos puntos se alcanzan a distinguir también las Algamecas."
             ],
             [
-              21.561,
+              22.18,
               "El cuartel explica lo que el paisaje esconde. Para mantener aquellas posiciones había que alojar a quienes las atendían, almacenar provisiones y llevar agua hasta la ladera. Fíjate en la repetición de los huecos de la fachada. Es un edificio pensado para que muchas personas pudieran compartir una misma rutina."
             ],
             [
-              41.333,
+              42.18,
               "En la fotografía interior se han perdido los objetos que darían escala a la sala. La ilustración los imagina de nuevo. Una cama, una manta, un rincón donde dejar las botas. Cuando vuelvas a mirar las terrazas desde el puerto, intenta distinguir el cuartel. Allí transcurría la mayor parte del tiempo entre una guardia y la siguiente."
             ],
             [
-              62.975,
+              64.48,
               ""
             ]
           ],
@@ -668,22 +675,23 @@ export const specials = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[2.88, 7.16, 11.06, 13.78, 17.58], [24.64, 30.62, 33.84, 37.72], [46.32, 49.84, 53.74, 57.54, 61.48]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "La punta de la Podadera avanza hacia el mar en el lado occidental del puerto. Desde una embarcación, el perfil de este saliente cambia con cada metro. Para un vigía era un buen lugar donde reconocer velas en el horizonte. Para el piloto que volvía a Cartagena, la misma roca era una referencia en la entrada a la bahía."
             ],
             [
-              19.912,
+              20.62,
               "A finales del siglo diecinueve los barcos de vapor y los cascos protegidos estaban cambiando la defensa costera. La batería se modernizó. En una obra de este tipo no bastaba con llevar el cañón hasta la punta. Había que preparar un apoyo capaz de sostenerlo y permitir que se orientase hacia distintos puntos del agua."
             ],
             [
-              40.556,
+              42.01,
               "Busca el antiguo faro en la vista de conjunto. En muy poco espacio convivían dos maneras de relacionarse con los barcos. Una ayudaba a los navegantes a reconocer la costa. La otra permitía a la guarnición vigilar su llegada. Hoy puedes rodear la punta en la simulación y ver cómo desaparece el puerto al cambiar de rumbo."
             ],
             [
-              60.769,
+              64.56,
               ""
             ]
           ],

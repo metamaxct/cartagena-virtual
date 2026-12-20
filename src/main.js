@@ -750,7 +750,7 @@ async function start() {
     try { localStorage.setItem('emisora', String(radio.station)); } catch { /* sin almacenamiento */ }
   }
   const radioOn = () => !sound.muted && !explorer.walking && vehicle !== 'bici' && vehicle !== 'dron' && !museumView && !visits.paused && !welcome?.visible;
-  const narrating = () => routes.narrating || !!guide?.playing || cinematic.narrating || !!globalThis.speechSynthesis?.speaking;
+  const narrating = () => routes.narrating || !!guide?.playing || cinematic.narrating || yesterday.narrating || !!globalThis.speechSynthesis?.speaking;
   radioButton.addEventListener('click', () => { nextStation(); radioButton.blur(); });
   showRadio();
   guide = createGuide({scene, world, car, sound, auto, tours, current:()=>vehicle});

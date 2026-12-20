@@ -565,22 +565,23 @@ export const chronicles = [
             "licenseUrl": ""
           }
         ],
+        "captionBreaks": {"es": [[3.55, 7.38, 11.68, 14.48, 18.14], [25.02, 30.44, 34.7, 38.14, 41.32], [52.26, 55.36, 60.8, 65.16, 69.46]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "A un lado de la calle Real, la ciudad. Al otro, tras el reloj del Arsenal, otra ciudad con sus propios talleres y una enorme plaza de agua. Un carpintero de ribera podía entrar aquí por la mañana y pasar el día trabajando en una parte del barco que casi ningún pasajero llegaría a ver. La que quedaba por debajo de la línea de flotación."
             ],
             [
-              21.897,
+              21.69,
               "Sigue con la vista el contorno de la dársena en el plano antiguo. Esos entrantes estrechos permitían hacer algo asombroso. Se introducía un navío flotando, se cerraba el paso al mar y se sacaba el agua hasta dejar el casco apoyado. Había que acertar con los soportes antes de vaciar el dique. Después, mover un barco entero resultaba bastante más complicado."
             ],
             [
-              44.758,
+              46.8,
               "Durante años, achicar el agua exigió un esfuerzo humano agotador. En los documentos de la época apareció una expresión que hoy suena extraña. Bombas de fuego. Eran máquinas de vapor destinadas a hacer ese trabajo. En mil setecientos ochenta y siete entraron en funcionamiento dos de ellas. El vapor empezaba a transformar la vida del Arsenal incluso antes de que desaparecieran los grandes veleros."
             ],
             [
-              71.613,
+              73.92,
               ""
             ]
           ],
@@ -650,22 +651,23 @@ export const chronicles = [
             "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
           }
         ],
+        "captionBreaks": {"es": [[3.2, 7.2, 11.58, 15.26, 20.2], [28.42, 32.2, 36.54, 40.96, 45.24], [53.18, 56.88, 60.9, 64.44, 69.02]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "El barco más famoso de Cartagena tocó el agua por primera vez en Cádiz. Ocurrió en el Arsenal de La Carraca, en mil ochocientos ochenta y ocho. Su inventor, el cartagenero Isaac Peral, había diseñado una nave que a primera vista parecía incompleta. No se veía una sola vela, ni una chimenea por la que pudiera salir el humo de una caldera."
             ],
             [
-              21.921,
+              22.73,
               "La respuesta estaba dentro del casco. Una batería de acumuladores alimentaba los motores eléctricos. Piensa en la última vez que miraste cuánta carga le quedaba a tu teléfono. Ahora imagina que de esa reserva dependiera el regreso de toda la tripulación. Ahorrar electricidad, saber dónde estaba el barco y mantenerlo a la profundidad deseada eran problemas que había que resolver a la vez."
             ],
             [
-              46.511,
+              48.85,
               "Acércate a la torreta. Las pequeñas aberturas dan una idea de lo poco que se veía desde dentro. Durante años, los cartageneros pudieron rodear el submarino al aire libre, junto al mar. Hoy se conserva bajo cubierta en la antigua nave de fundición del Arsenal. Para verlo entero quizá tengas que retroceder unos pasos. Para imaginar la vida a bordo, vuelve a acercarte."
             ],
             [
-              70.139,
+              73.28,
               ""
             ]
           ],
@@ -735,22 +737,23 @@ export const chronicles = [
             "licenseUrl": ""
           }
         ],
+        "captionBreaks": {"es": [[3.54, 8.4, 11.62, 15.92, 19.68], [27.51, 31.42, 34.6, 38.84, 42.52], [49.18, 54.26, 58.3, 62.84, 67.2]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En Portmán hay un edificio al que llamaban lavadero, aunque nadie traía aquí la ropa. Era el lavadero Roberto. La roca de la sierra llegaba para ser triturada y tratada hasta separar los minerales de interés. Fíjate en cómo descienden las instalaciones por la ladera. La pendiente ayudaba a mover el material de una fase del proceso a la siguiente."
             ],
             [
-              21.642,
+              22.81,
               "Imagina dos fotografías tomadas desde el mismo balcón con treinta años de diferencia. En la primera, el mar llega hasta el muelle. En la segunda, entre el muelle y el mar hay una gran explanada. Durante décadas se vertieron en la bahía los residuos del tratamiento del mineral. La orilla se alejó tanto que el antiguo puerto acabó tierra adentro."
             ],
             [
-              42.994,
+              46.46,
               "El treinta y uno de marzo de mil novecientos noventa cesó la actividad del lavadero. El paisaje mantuvo el registro de lo sucedido. Busca el punto donde terminan las laderas y comienza la superficie casi horizontal. Esa línea ayuda a imaginar la bahía anterior a los vertidos. Aquí, para encontrar la historia del mar, también hay que aprender a mirar el suelo."
             ],
             [
-              66.098,
+              70.32,
               ""
             ]
           ],
@@ -1359,22 +1362,23 @@ export const chronicles = [
             "licenseUrl": ""
           }
         ],
+        "captionBreaks": {"es": [[4.11, 7.5, 12.92, 15.34, 19.94], [29.7, 32.78, 36.48, 41.54, 45.96], [55.06, 60.42, 63.94, 68.46, 72.02]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Para encontrar el antiguo Ayuntamiento, busca primero lo que falta. No hay cúpulas de zinc, ni una gran fachada de mármol. La fotografía conserva las antiguas casas consistoriales, con una escala mucho más próxima a la de las viviendas de la plaza. Imagina que llevas años entrando por esa puerta y que, una mañana, empiezan a desmontar el edificio que conoces."
             ],
             [
-              24.103,
+              24.28,
               "En mil novecientos siete se inauguró el Palacio Consistorial. El mármol de la fachada y el brillo de las cubiertas daban la bienvenida a quienes llegaban por el puerto. Pero una de las partes más interesantes estaba escondida. Para apoyar el edificio en terrenos ganados al mar se habían utilizado pilotes de madera. Con el tiempo, los problemas de cimentación obligarían a una profunda intervención."
             ],
             [
-              48.671,
+              51.05,
               "Desde el aire se entiende una rareza que a pie cuesta apreciar. El palacio tiene planta triangular. Prueba a rodearlo empezando por la plaza, sal hacia el puerto y regresa por la calle del otro lado. En cada giro aparece un frente distinto. Cuando vuelvas al punto de partida, compara la esquina que acabas de doblar con la modesta fachada de la primera fotografía."
             ],
             [
-              70.859,
+              75.92,
               ""
             ]
           ],
@@ -1443,22 +1447,23 @@ export const chronicles = [
             "licenseUrl": ""
           }
         ],
+        "captionBreaks": {"es": [[3.3, 6.78, 11.24, 14.25, 18.28], [26.27, 31.23, 35.92, 40.52, 43.8], [52.06, 55.64, 60.14, 64.8, 68.82]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En mil ochocientos cincuenta y cuatro se levantó una plaza de toros en la ladera del cerro de la Concepción. Si le preguntas a un cartagenero de otra generación qué había aquí, quizá te hable de los tendidos y de las tardes de corrida. Un romano habría reconocido la costumbre de acudir a un espectáculo en este lugar, aunque le habría extrañado la forma del ruedo."
             ],
             [
-              22.536,
+              22.19,
               "Bajo la plaza se encontraba el anfiteatro de la antigua Carthago Nova. Al construir, se aprovecharon las estructuras romanas como apoyo. Ahí está la paradoja. El edificio que ocultó los restos también dejó parte de ellos incorporados en su propia fábrica. En la ilustración hemos abierto la pared como si fuera una maqueta para que puedas seguir el encuentro entre las dos construcciones."
             ],
             [
-              46.767,
+              47.2,
               "Busca ahora el círculo en la vista aérea. Si trazaras con el dedo la arena de un anfiteatro romano, dibujarías una elipse. Si siguieras el ruedo de la plaza, cerrarías una circunferencia. Entre esas dos líneas, que se acercan y vuelven a separarse, hay espacio para investigar cómo se adaptó un lugar de espectáculos a otro casi dos mil años después."
             ],
             [
-              69.674,
+              72.88,
               ""
             ]
           ],
@@ -1527,22 +1532,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         ],
+        "captionBreaks": {"es": [[3.2, 8.37, 13.06, 16.48, 20.02], [27.14, 31.1, 35.1, 39.1, 42.98], [51.18, 55.32, 59.64, 64.82, 68.68]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Hay un truco para orientarse en una fotografía antigua del puerto. Olvida de momento las casas, los barcos y las grúas. Empieza por la silueta de las montañas. Sigue cada pendiente hasta el agua y busca después la misma línea en la bahía de hoy. Con el horizonte en su sitio, los cambios de la orilla empiezan a saltar a la vista."
             ],
             [
-              21.015,
+              22.9,
               "El antiguo Club de Regatas parecía un barco que nunca terminaba de zarpar. Una pasarela unía el pabellón con el muelle y, desde sus galerías, se podía mirar directamente al agua. En febrero de dos mil uno, un incendio destruyó el edificio. Quien recuerde haberlo visto muchos años después tiene buenas razones para poner en duda esta historia."
             ],
             [
-              43.098,
+              47.03,
               "La explicación está en la reconstrucción. En dos mil seis se inauguró una réplica que devolvió al puerto aquella silueta familiar. Mira las galerías y sigue la línea del tejado. Resulta difícil fechar una fotografía utilizando solo la apariencia del pabellón. A veces es más útil mirar los barcos amarrados delante o la ropa de quienes pasean por el muelle."
             ],
             [
-              65.831,
+              71.92,
               ""
             ]
           ],
@@ -1620,22 +1626,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.88, 6.84, 10.7, 14.2, 18.32], [26.78, 30.36, 34.94, 39.38, 43.6], [52.36, 56.08, 60.08, 64.18, 67.92]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Un edificio puede cambiar el guion de una película. Le ocurrió a Álex de la Iglesia cuando incorporó el Teatro Romano de Cartagena a La chispa de la vida. El director contó que tuvo que adaptar la historia al lugar. Al mirar las gradas desde la escena se entiende la tentación. El arquitecto romano ya había decidido dónde iban a concentrarse todas las miradas."
             ],
             [
-              23.024,
+              23.25,
               "Vamos a elegir una posición para la cámara. Si la ponemos cerca del suelo y apuntamos hacia las columnas, el escenario parece enorme. Basta inclinarla un poco más para que desaparezcan las casas modernas que asoman por encima. La ilustración imagina esa prueba de encuadre. En la fotografía puedes buscar los elementos que dejarías dentro y los que preferirías ocultar."
             ],
             [
-              46.674,
+              47.78,
               "Ahora sube hasta la última fila. Desde aquí, una persona en el centro de la escena parece diminuta. En la película, un accidente atrae la atención de las cámaras y convierte la desgracia de un hombre en espectáculo. Hay cierta ironía en que una historia sobre la curiosidad del público encontrara su lugar en un edificio pensado precisamente para reunir espectadores."
             ],
             [
-              69.825,
+              72.72,
               ""
             ]
           ],
@@ -1705,22 +1712,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.96, 7.8, 12.3, 16.96, 21.04], [28.62, 33.32, 36.84, 40.76, 44.4], [51.52, 55.26, 59.44, 64.32, 67.7]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En dos mil dieciséis, durante unas horas, la Catedral Antigua de Cartagena hizo de templo de Jerusalén. El equipo de Jesús de Nazaret encontró aquí algo que habría costado mucho reproducir en un estudio. Muros antiguos, grandes arcos y una luz que entraba desde arriba porque faltaba la cubierta. En la lámina imaginamos la visita previa de un equipo de localizaciones."
             ],
             [
-              23.291,
+              25.03,
               "Para preparar la escena de los mercaderes, el espacio se llenó de mesas, monedas, jaulas y paja. Imagina el contraste al salir un momento del rodaje. A un lado quedaba el decorado de Jerusalén. Al otro aparecían las gradas de un teatro romano y, unos metros más allá, los balcones de una ciudad española del siglo veintiuno."
             ],
             [
-              44.549,
+              48.165,
               "En la pantalla de una cámara, el borde del arco puede convertirse en el límite de toda una ciudad. Fuera de ese rectángulo caben un técnico, un cable y hasta una calle moderna. Al terminar el trabajo se retiraron los objetos del decorado. La parte más grande del escenario se quedó aquí, a la vista de cualquiera que vuelva a pasear por las ruinas."
             ],
             [
-              66.644,
+              70.96,
               ""
             ]
           ],
@@ -1787,22 +1795,23 @@ export const chronicles = [
             "url": "https://commons.wikimedia.org/wiki/File:Cartagena_-_Termas_Romanas.jpg"
           }
         ],
+        "captionBreaks": {"es": [[2.9, 7.88, 12.1, 15.28, 20.7], [28.54, 32.18, 35.74, 39.9, 43.8], [52.44, 56.5, 60.56, 65.22, 69.28]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En dos mil quince, el equipo de la película Megan Leavey trabajó en Cartagena. Entre las localizaciones figuraban el monte Sacro y el cerro del Molinete. Para este último recorrido vamos a hacer un ejercicio de búsqueda de escenarios. Las fotografías muestran el barrio arqueológico. Las ilustraciones imaginan el trabajo de elegir un plano. No son imágenes del rodaje."
             ],
             [
-              23.801,
+              24.6,
               "En el suelo aparece un fragmento de mármol tallado con forma de cuerno de la abundancia. Una cámara muy cerca de la piedra puede mostrar los surcos de la talla sin revelar dónde estamos. Si nos alejamos, entran en la imagen los muros y los pavimentos. Un paso más y la cubierta moderna del parque arqueológico cambia por completo la época que sugiere el plano."
             ],
             [
-              46.906,
+              47.99,
               "Terminamos junto a las termas. En un solo paseo hemos visto cómo Cartagena puede interpretarse a sí misma, prestar sus arcos a Jerusalén o servir de escenario para una historia que transcurre a miles de kilómetros. Ahora te toca elegir. Si tuvieras que contar la ciudad en un único plano, ¿empezarías aquí, entre las piedras, o levantarías la cámara hasta descubrir el puerto?"
             ],
             [
-              71.706,
+              73.2,
               ""
             ]
           ],
