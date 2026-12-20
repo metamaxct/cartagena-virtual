@@ -1,3 +1,4 @@
+import { voiceFile } from './voice-file.js';
 import { airArchive } from './air-archive.js';
 const $ = (id) => document.getElementById(id),
   routes = {
@@ -71,10 +72,11 @@ const extended = new Set(
     ' ',
   ),
 );
-export const audioPath = (id, lang) =>
-  extended.has(id)
-    ? './assets/cronicas/' + id + '-' + lang + '.mp3'
-    : './assets/guide/' + lang + '/' + id + '.mp3';
+const audioFile = (id, lang) =>
+  lang !== 'es' && extended.has(id)
+    ? 'cronicas/' + id + '-' + lang + '.mp3'
+    : 'guide/' + lang + '/' + id + '.mp3';
+export const audioPath = (id, lang) => './assets/' + audioFile(id, lang);
 const byId = new Map(points.map((p) => [p.id, p]));
 const images = (p) => [p.past, p.present].map((a) => './assets/history/' + a.file);
 export const nearEnough = (pos, p) =>
@@ -171,7 +173,7 @@ export function createGps({ geo = navigator.geolocation, cacheApi = globalThis.c
       .map((a) => [a.date, a.author, a.license].join(' · '))
       .join(' / ');
     if (!automatic) card.scrollIntoView({ block: 'start' });
-    const url = audioPath(p.id, lang);
+    const url = voiceFile(audioFile(p.id, lang));
     const cached = await cacheApi?.match(url, { cacheName: 'cv-walk-v1' }).catch(() => null);
     const blob = cached && (await cached.blob());
     if (token !== version) return;
@@ -242,9 +244,10 @@ export function createGps({ geo = navigator.geolocation, cacheApi = globalThis.c
     const urls = [
       './gps.html',
       './src/gps.js',
+      './src/voice-file.js',
       './src/gps.css',
       './src/air-archive.js',
-      ...ids.flatMap((id) => [audioPath(id, language), ...images(byId.get(id))]),
+      ...ids.flatMap((id) => [voiceFile(audioFile(id, language)), ...images(byId.get(id))]),
     ];
     $('offline').disabled = true;
     try {

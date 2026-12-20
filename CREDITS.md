@@ -475,6 +475,8 @@ Solo se miraron para dibujar las formas; ninguna va en el juego.
 
 Los cinco GLB de monumentos usan EXT_meshopt_compression sin cuantización adicional. Se han conservado los créditos y las licencias de los originales en [el manifiesto](assets/models/manifest.json). El [decodificador de meshoptimizer 0.22](https://github.com/zeux/meshoptimizer) de Arseny Kapoulkine se distribuye con su [licencia MIT](vendor/meshoptimizer-LICENSE.md).
 
+Las narraciones en español de las 53 balizas, de las 18 etapas de Aventuras y de los documentales de las rutas Romana, Modernista, Militar, Marítima, Cartagena púnica, Semana Santa, Castillos y miradores, Baterías de costa, Leyendas y Misterios usan la voz Cora de ElevenLabs. Los dos últimos reutilizan las grabaciones de los minidocumentales.
+
 Las cuatro voces ambientales de mercado, terraza y estación son frases ficticias sintetizadas con Piper y la voz es_ES-sharvard-medium. Las vistas aéreas 3D del comparador son capturas de Cartagena Virtual. Las fotografías del IGN y los documentos conservan sus créditos individuales en el comparador.
 
 ## Códigos QR

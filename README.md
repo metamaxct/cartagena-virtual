@@ -419,7 +419,9 @@ con una vista de la simulación. Los encuadres son aproximados.
 El tráfico cambia con el reloj. Consulta las [líneas urbanas y fuentes](docs/transit.md)
 para los recorridos y las franjas de servicio representados.
 
-Las voces se generaron localmente con Piper a partir de [SHARVARD](https://datashare.ed.ac.uk/handle/10283/574)
+Las 53 balizas, las 18 etapas de Aventuras y las rutas Romana, Modernista, Militar, Marítima, Cartagena púnica, Semana Santa, Castillos y miradores, Baterías de costa, Leyendas y Misterios usan Cora de ElevenLabs en español. Se conserva la alternativa A · Cercana donde estaba disponible.
+
+Las voces anteriores se generaron localmente con Piper a partir de [SHARVARD](https://datashare.ed.ac.uk/handle/10283/574)
 (español, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)),
 [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) (inglés) y
 [SIWIS](https://datashare.ed.ac.uk/handle/10283/2353) (francés,

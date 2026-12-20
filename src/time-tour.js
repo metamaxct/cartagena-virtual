@@ -1,3 +1,4 @@
+import { voiceFile } from './voice-file.js';
 import { gallery } from './roman-gallery.js';
 import { modernGallery } from './modern-gallery.js';
 import { cues as modernCues } from './modern-cues.js';
@@ -18,9 +19,9 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   const view = illustratedOnly ? null : theatre ? createTheatre() : createRomanStop(id);
   const audio = new Audio();
   audio.preload=muted?'none':'auto';
-  audio.src=new URL('../assets/time-tour/'+(theatre?'':id+'/')+key+'.mp3',import.meta.url).href;
+  audio.src=voiceFile('time-tour/'+(theatre?'':id+'/')+key+'.mp3');
   // Las marcas del guion siguen en segundos del audio original.
-  const rate=1.25;
+  const rate=key==='es' ? 1 : 1.25;
   audio.defaultPlaybackRate=audio.playbackRate=rate;
   audio.preservesPitch=true;
   // La música es independiente de las cuatro locuciones. Un error de la
@@ -28,6 +29,7 @@ export function createTimeTour(lang,voice,muted,id='teatro',title='Teatro Romano
   const music=new Audio();
   music.preload='none';
   music.src=new URL('../assets/time-tour/music/'+id+'.mp3',import.meta.url).href;
+  music.loop=true;
   music.volume=.29;
   const pauseBoth=()=>{audio.pause();music.pause();};
   const el = id=>document.getElementById(id);

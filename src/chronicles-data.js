@@ -33,22 +33,23 @@ export const chronicles = [
             "licenseUrl": ""
           }
         ],
+        "captionBreaks": {"es": [[3.16, 7.46, 12.88, 17.2, 21.34], [32.48, 36.3, 40.12, 44.04, 48.74], [56.98, 60.8, 65.48, 70.85, 74.5]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Imagina que llegas por mar hace más de dos mil doscientos años. La costa parece cerrada hasta que se abre un paso entre montañas. Dentro te espera otra sorpresa. Al fondo de la bahía, una ciudad con agua también a su espalda. Aquí fundó Asdrúbal, hacia el año doscientos veintinueve antes de Cristo, una ciudad cuyo nombre significaba Ciudad Nueva. Hoy la llamamos Cartagena."
             ],
             [
-              24.359,
+              27.8,
               "Quien llegaba a pie encontraba una entrada mucho menos acogedora. Entre los cerros de San José y Despeñaperros se levantaba la muralla. Si vas al museo, fíjate en el espacio entre las dos hileras de sillares. Parece un pasillo hasta que descubres los tabiques. Los constructores habían aprovechado el grosor de la defensa para encajar dentro una sucesión de habitaciones."
             ],
             [
-              47.568,
+              53.17,
               "Una cara pequeña puede contar algo que se les escapa a las grandes murallas. Observa el peinado, la forma de los ojos y el cuidado de cada rasgo. La ilustración imagina el trabajo de un artesano. La pieza fotografiada nos deja una pregunta. ¿Qué habríamos visto al otro lado de aquella puerta, en los talleres y las casas de la gente que vivía aquí?"
             ],
             [
-              69.848,
+              77.68,
               ""
             ]
           ],
@@ -118,22 +119,23 @@ export const chronicles = [
             "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
           }
         ],
+        "captionBreaks": {"es": [[4.54, 8.14, 12.64, 16.54, 20.8], [29.58, 32.87, 38.38, 41.77, 46.24], [55.42, 58.74, 63.02, 68.06, 71.96]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En la fotografía cabe un tesoro que, en realidad, podrías sostener entre dos dedos. Mira el perfil de la moneda y dale la vuelta con la imaginación. El caballo aparece una y otra vez en las acuñaciones cartaginesas. Para alguien que no sabía leer, reconocer una figura familiar podía ser mucho más fácil que descifrar el nombre de quien garantizaba el valor de la plata."
             ],
             [
-              23.5,
+              24.34,
               "Ahora sigue el camino de esa plata en sentido contrario. Al este del puerto, en la sierra de Cartagena y La Unión, una hendidura enorme parte el cerro. Se llama Cabezo Rajao. Desde lejos parece la marca de un solo golpe de hacha. Acércate y verás la huella de generaciones de mineros que siguieron la veta, unas veces a cielo abierto y otras bajo tierra."
             ],
             [
-              46.558,
+              50.77,
               "En una galería, la luz viajaba con el minero. Imagina tener que elegir dónde colocar la lámpara para que tu propio brazo no te haga sombra al golpear. Después había que sacar la roca, triturarla y separar el metal. Las instalaciones de la foto son mucho más recientes. Entre ellas y la pequeña moneda del principio median siglos de trabajo en la misma sierra."
             ],
             [
-              69.756,
+              76.48,
               ""
             ]
           ],
@@ -203,22 +205,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[4.22, 7.84, 12.12, 16.89, 21.84], [29.53, 33.34, 36.98, 41.74, 46.14], [53.02, 56.92, 60.34, 65.7, 69.92]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Al norte de Cartagena había una laguna, el Almarjal. En el año doscientos nueve antes de Cristo, el general romano Escipión tenía un problema. La entrada por tierra era estrecha y los defensores podían concentrarse allí. Según cuenta Polibio, unos pescadores conocían otro camino. Bajo ciertas condiciones se podía avanzar a pie por parte de aquella extensión de agua."
             ],
             [
-              24.161,
+              25.34,
               "Aquí viene el detalle que convirtió la maniobra en leyenda. El general presentó a los soldados la ayuda del dios del mar. Las dos versiones de la historia se llevan bastante bien. Los pescadores sabían dónde había poco fondo. Los hombres que entraban en el agua cargados con escudos y escaleras necesitaban también valor para fiarse de lo que no podían ver."
             ],
             [
-              46.279,
+              49.5,
               "Mientras se combatía en el frente de tierra, el grupo que atravesó la laguna alcanzó un tramo de muralla menos vigilado. Desde lo alto pudieron ayudar a abrir el paso a sus compañeros. Mira ahora la ciudad extendida hacia el norte. Resulta extraño pensar que, para imaginar a aquellos soldados caminando por el agua, hoy tengamos que mirar hacia el interior de Cartagena."
             ],
             [
-              69.268,
+              73.76,
               ""
             ]
           ],
@@ -296,22 +299,23 @@ export const chronicles = [
             "licenseUrl": ""
           }
         ],
+        "captionBreaks": {"es": [[2.62, 6.84, 10.56, 14.36, 18.78], [27.06, 31.01, 36.34, 41.12, 45.44], [55.8, 58.92, 62.1, 66.22, 71.58]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En la calle del Aire hay un momento en que casi todo el mundo mira hacia arriba. Un trono iluminado se acerca a la puerta de Santa María de Gracia. Desde lejos parece que la figura más alta va a rozar el arco. Desde abajo cuesta ver cuánto espacio queda. Los que llevan el peso dependen de las indicaciones que les llegan desde fuera."
             ],
             [
-              20.191,
+              22.66,
               "El trono sale y cambia la manera de mirar. En el grupo del Ósculo, Judas se acerca para besar a Jesús. En un museo podríamos rodear las esculturas. Aquí son ellas las que pasan ante nosotros. Primero vemos una espalda, luego aparecen los dos rostros y, en unos segundos, el gesto que permite reconocer toda la escena empieza a perderse calle abajo."
             ],
             [
-              43.632,
+              50.1,
               "Es Miércoles Santo y los californios representan el Prendimiento. Si estás en una esquina, espera a que pase el trono y mira a los penitentes. Quienes van por dentro de la curva apenas tienen que moverse. Por fuera hay que recorrer varios pasos. El público ve dos líneas que doblan juntas. Cada participante ha tenido que caminar una distancia distinta para conseguirlo."
             ],
             [
-              67.399,
+              76.32,
               ""
             ]
           ],
@@ -381,22 +385,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         ],
+        "captionBreaks": {"es": [[3.6, 6.88, 11.82, 17.08, 21.12], [28.9, 32.6, 36.66, 39.38, 43.7], [51.38, 55.92, 59.44, 63.42, 67.12]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En la madrugada del Viernes Santo, una familia puede salir de casa para ver al Nazareno y otra para acompañar a la Dolorosa. Aunque las dos esperen el mismo acontecimiento, es muy posible que empiecen caminando en direcciones contrarias. Los marrajos han repartido la historia por la ciudad. La Verónica, con el rostro impreso en el paño, nos da una pista de lo que se acerca."
             ],
             [
-              24.103,
+              24.08,
               "El Nazareno viene de la Pescadería. Si has visto salir los tronos de Santa María, entenderás la singularidad de este comienzo junto al puerto. En la oscuridad se puede saber que el cortejo está cerca antes de distinguir la imagen. Se oye la música, se iluminan las fachadas y empiezan a girarse las cabezas de quienes llevan rato esperando."
             ],
             [
-              46.256,
+              47.39,
               "Los caminos convergen en la plaza de la Merced, que muchos cartageneros llaman el Lago. Allí tiene lugar el Encuentro entre el Nazareno y su madre. Fíjate en las caras de los espectadores. Para ver a las dos imágenes hay que mirar primero hacia una calle y luego hacia otra. Cuando por fin quedan frente a frente, la plaza entera mira al mismo lugar."
             ],
             [
-              68.386,
+              71.6,
               ""
             ]
           ],
@@ -466,22 +471,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.34, 7.12, 11.48, 15.38, 19.06], [26.64, 31.62, 35.28, 38.68, 43.02], [50.38, 54.36, 58.08, 62.7, 66.48]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Después de tantas escenas a la luz de los faroles, el domingo nos obliga a cambiar de mirada. En la Aparición a María Magdalena, las flores, los pliegues de los vestidos y hasta las sombras de las manos se ven a pleno sol. Intenta seguir la dirección de los ojos de las dos figuras. Antes de que suene una palabra ya se ha producido el reconocimiento."
             ],
             [
-              22.002,
+              22.99,
               "En Cartagena se puede escuchar una procesión con los ojos cerrados. Prueba después lo contrario. Mira un instante el tercio sin prestar atención a la música. La distancia entre dos filas y el movimiento de los hombros te permitirán adivinar el ritmo. Cuando asoma la imagen del Resucitado, el blanco de las túnicas devuelve la luz a toda la calle."
             ],
             [
-              44.004,
+              46.23,
               "Llegamos a la plaza del Ayuntamiento. En los cristales de los balcones se refleja un cortejo que dura apenas unos minutos en pasar. Para quien ha seguido la Semana Santa desde el Viernes de Dolores han pasado diez días. La próxima vez que cruces la calle del Aire, busca la puerta de Santa María vacía. ¿Te parece ahora posible que por allí haya salido todo esto?"
             ],
             [
-              66.923,
+              70.64,
               ""
             ]
           ],
@@ -822,22 +828,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.48, 7.2, 11.5, 14.72, 19.0], [27.21, 31.25, 35.96, 39.46, 43.58], [51.1, 55.42, 58.68, 62.0, 65.7]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "A la Atalaya le ocurre algo curioso. Desde las calles de Cartagena cuesta separar la piedra del castillo de la piedra del monte. En cambio, desde arriba se distinguen los caminos que entran en la ciudad, el puerto y las alturas vecinas. Antes de que existiera la fortaleza, el propio nombre del lugar ya explicaba para qué servía subir hasta aquí."
             ],
             [
-              22.849,
+              22.64,
               "En mil setecientos setenta y siete quedó terminado el castillo. Imagina el último viaje de una mula cargada con piedras, agua o herramientas. La senda va dando vueltas y, a cada curva, parece que la fortaleza ha cambiado de forma. Es el efecto de los baluartes. Cada esquina sobresale para que desde ella pueda verse el pie del muro siguiente."
             ],
             [
-              45.13,
+              46.82,
               "Al llegar al patio, busca una forma redonda entre tantas líneas rectas. Es la boca del aljibe. Pensemos en una guardia de verano, con la ciudad allá abajo y el sol cayendo sobre el patio de armas. El agua de lluvia que se había conseguido recoger y guardar meses antes era tan necesaria para sostener la posición como sus gruesos muros."
             ],
             [
-              67.213,
+              70.0,
               ""
             ]
           ],
@@ -907,22 +914,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         ],
+        "captionBreaks": {"es": [[4.4, 8.2, 12.46, 16.06, 21.1], [28.74, 33.16, 37.4, 42.86, 46.38], [55.24, 58.88, 63.66, 67.46, 70.42]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En Galeras, al visitante le esperan dos subidas. Primero hay que vencer la cuesta del monte. Después, a unos pasos de la puerta, el terreno desaparece bajo los pies. Un foso separa el camino de la entrada. Observa el puente de la fotografía. Quien controlaba aquel pequeño tramo de madera podía interrumpir el acceso sin mover una sola piedra de la fortaleza."
             ],
             [
-              22.907,
+              24.59,
               "El doce de julio de mil ochocientos setenta y tres hubo en Cartagena muchos ojos pendientes de esta cumbre. En el castillo se izó una bandera roja y sonó un cañonazo. Era la señal de la insurrección cantonal. Desde tanta distancia nadie habría podido entender las palabras de un hombre que gritase desde la muralla. El mensaje de una bandera podía llegar a toda la ciudad."
             ],
             [
-              46.57,
+              50.69,
               "Mira ahora hacia el reloj del Arsenal. Ahí abajo estaban los talleres, los diques y los barcos que explican por qué se había fortificado esta montaña. La flota tuvo un papel decisivo durante los meses del Cantón. La próxima vez que pases por la calle Real, levanta la vista por encima de la puerta. Desde allí se entiende el alcance de aquella señal."
             ],
             [
-              68.989,
+              74.72,
               ""
             ]
           ],
@@ -992,22 +1000,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
           }
         ],
+        "captionBreaks": {"es": [[3.1, 6.68, 11.69, 15.42, 19.38], [28.52, 31.9, 35.78, 39.5, 43.28], [51.88, 56.1, 60.68, 64.96, 68.7]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En San Julián hay una torre que parece haberse equivocado de castillo. Es redonda, mientras que los muros que la rodean forman ángulos. La explicación está en el calendario. En mil setecientos seis, durante la Guerra de Sucesión, los ingleses levantaron una torre en esta altura. La fortaleza que terminó por envolverla tardaría mucho más en adquirir su forma definitiva."
             ],
             [
-              24.138,
+              23.72,
               "Debajo aparece Cala Cortina. Desde la playa, la pared de roca parece tan difícil de subir que uno se pregunta por qué hacía falta un fuerte. Cambia ahora de punto de vista. Desde la cima, una embarcación que se aproxime al puerto queda a la vista durante mucho tiempo. Si otro ocupaba la altura, la ventaja cambiaba de manos con ella."
             ],
             [
-              45.792,
+              46.87,
               "Al girar hacia el este aparece Escombreras. Al oeste se abre la bahía de Cartagena. En la ilustración imaginamos cómo un vigía podía transmitir una noticia con señales. Hoy las antenas de la cima se reconocen desde muy lejos. Curiosamente, el lugar donde durante siglos se instalaban hombres para divisar barcos sigue siendo un buen sitio para enviar información a distancia."
             ],
             [
-              69.883,
+              72.72,
               ""
             ]
           ],
@@ -1085,22 +1094,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[3.56, 8.6, 12.44, 16.36, 19.36], [27.42, 30.92, 35.7, 40.34, 43.98], [52.34, 55.91, 61.09, 65.36, 69.58]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Si alguien te enseñara solamente la puerta, ¿en qué siglo colocarías Castillitos? Las torres, los remates y las almenas invitan a pensar en un castillo medieval. Basta rodear la entrada para encontrarse con el siglo veinte. En los años treinta, los ingenieros de Cabo Tiñoso dieron a una instalación de artillería el aspecto de una fortaleza de cuento."
             ],
             [
-              23.256,
+              23.41,
               "Al lado del cañón, una persona sirve de regla. Los dos grandes Vickers tenían un calibre de trescientos ochenta y un milímetros. Esa cifra mide el diámetro interior del tubo. Su alcance rondaba los treinta y cinco kilómetros. Una distancia tan grande que, en un día de bruma, la vista del visitante se acaba mucho antes que el posible recorrido del proyectil."
             ],
             [
-              47.231,
+              47.75,
               "Para mí, una de las mejores historias de Castillitos ocurrió antes de montar los cañones. Hubo que preparar un muelle en La Azohía y resolver cómo transportar hasta la cima unas cargas extraordinarias. Ahora mira el camino que serpentea por la montaña. La próxima vez que llegues a una curva cerrada, intenta imaginar qué pasaba cuando el extremo de la pieza aún estaba en la anterior."
             ],
             [
-              71.474,
+              72.88,
               ""
             ]
           ],
@@ -1170,22 +1180,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
           }
         ],
+        "captionBreaks": {"es": [[3.79, 8.42, 12.35, 16.92, 20.84], [28.0, 32.16, 36.28, 40.02, 44.58], [53.38, 57.04, 62.42, 67.58, 70.76]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "En Roldán, el visitante puede contar los cañones que faltan. Quedan cuatro emplazamientos circulares, alineados en la altura. En los años treinta se instalaron aquí cuatro piezas antiaéreas de ciento cinco milímetros. Después de ver los gigantes de Castillitos, quizá te sorprenda el tamaño. La explicación aparece al levantar los ojos del horizonte y mirar hacia el cielo."
             ],
             [
-              24.022,
+              23.99,
               "Desde casi quinientos metros de altura se distingue la costa de Fatares. En la ilustración, unas mulas nos ayudan a imaginar el esfuerzo de subir hasta la batería. En una fotografía de paisaje es fácil olvidarse de algo tan sencillo como el desayuno. El agua, la comida y los repuestos tenían que llegar aquí incluso los días en que no ocurría absolutamente nada."
             ],
             [
-              47.382,
+              48.95,
               "La última fotografía nos lleva a otra posición, la batería de Fajardo. Compárala con Roldán y busca la entrada de la bahía. Sobre un mapa, dos baterías pueden parecer vecinas. A pie, entre una y otra se interponen barrancos enteros. Esa diferencia entre la corta distancia que recorre la mirada y el tiempo que cuesta andar es una de las claves de estas montañas."
             ],
             [
-              71.903,
+              74.48,
               ""
             ]
           ],
@@ -1255,22 +1266,23 @@ export const chronicles = [
             "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
           }
         ],
+        "captionBreaks": {"es": [[2.55, 6.74, 9.76, 14.72, 19.4], [27.7, 30.38, 35.26, 38.98, 42.44], [51.2, 54.32, 60.22, 65.48, 69.6]]},
         "cues": {
           "es": [
             [
-              0.0,
+              0,
               "Al final de la subida al monte de las Cenizas te espera una puerta que parece llegada de otro continente. Mira las dos figuras que enmarcan el paso y busca sus cabezas junto al suelo. Son serpientes. La portada se inspiró en la arquitectura maya. A pocos kilómetros de Cartagena, un paseo por el monte termina con un recuerdo del antiguo México."
             ],
             [
-              22.408,
+              22.87,
               "Al cruzar la puerta volvemos a encontrar un viejo conocido. Es el mismo modelo de cañón de trescientos ochenta y un milímetros que vimos en Castillitos. Ahora prueba a seguir el borde de la plataforma circular. La mayor parte de las fotografías se concentran en el tubo, pero el círculo que queda bajo los pies explica cómo podía girar semejante masa de acero."
             ],
             [
-              44.956,
+              46.9,
               "Si miras hacia poniente, los salientes de la costa se superponen hasta perderse en la bruma. En el otro extremo del recorrido queda Cabo Tiñoso. Imagina que alguien intercambiara dos fotografías de los cañones y te pidiera identificar cada batería. Podría costarte bastante. Ahora prueba con las puertas. Entre las almenas y las serpientes, ya sabes en qué extremo de la costa te encuentras."
             ],
             [
-              70.545,
+              73.52,
               ""
             ]
           ],

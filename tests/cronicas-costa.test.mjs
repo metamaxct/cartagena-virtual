@@ -22,7 +22,17 @@ test('Siete crónicas con fotos, música y pistas completas en tres idiomas',()=
         assert.equal(cues.length,4);
         assert.equal(cues[0][0],0);
         for(let i=1;i<4;i++)assert.ok(cues[i][0]>cues[i-1][0]);
-        assert.ok(readFileSync('assets/cronicas/'+stop.id+'-'+lang+'.mp3').length>30000);
+        const bytes=readFileSync('assets/cronicas/'+stop.id+'-'+lang+'.mp3').length;
+        assert.ok(bytes>30000);
+        if(lang==='es' && ['punica','pasion','castillos','baterias'].includes(film.key)){
+          assert.ok(Math.abs(bytes/8000-cues[3][0])<.3,stop.id);
+          for(let j=0;j<3;j++){
+            const breaks=stop.captionBreaks.es[j];
+            assert.equal(breaks.length+1,Math.ceil(cues[j][1].split(' ').length/11));
+            const times=[cues[j][0],...breaks,cues[j+1][0]];
+            assert.ok(times.slice(1).every((t,k)=>t>times[k]), stop.id);
+          }
+        }
       }
     }
   }

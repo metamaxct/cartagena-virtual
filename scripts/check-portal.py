@@ -41,7 +41,12 @@ with sync_playwright() as pw:
    p.get_by_text('Guardar multimedia en este dispositivo',exact=True).first.click()
    p.wait_for_selector('button:has-text("Multimedia guardada")')
    assert p.evaluate("caches.open('cv-films-v1').then(c=>c.keys()).then(k=>k.length)")>=20
-   assert p.evaluate("fetch('assets/cronicas/punica1-es.mp3',{headers:{Range:'bytes=0-31'}}).then(r=>r.status)") == 206
+   assert p.evaluate("""async () => {
+    const {voiceFile} = await import('./src/voice-file.js');
+    const audio = voiceFile('cronicas/punica1-es.mp3');
+    if (!await caches.match(audio,{cacheName:'cv-films-v1'})) return false;
+    return (await fetch(audio,{headers:{Range:'bytes=0-31'}})).status === 206;
+   }""")
   print(button,'ok',flush=True)
   p.keyboard.press('Escape');p.wait_for_timeout(350)
  p.click('#portal [data-hub=epocas]')

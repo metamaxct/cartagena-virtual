@@ -15,15 +15,15 @@ export const chapters = {
           "Desde aquí se entiende el problema de Escipión. En el año doscientos nueve antes de Cristo tenía ante sí una ciudad rodeada casi por completo de agua. La puerta de tierra parecía el único camino. ¿Y si el agua podía abrirle otra puerta?"
         ],
         [
-          15.465,
+          15.0,
           "Cuenta Polibio que el general prometió a sus hombres la ayuda de Neptuno, que se le había aparecido en sueños. Los soldados entraron en la laguna con sus armas en alto. A cada paso, la ciudad que parecía inalcanzable estaba un poco más cerca."
         ],
         [
-          31.059,
+          30.833,
           "Los defensores vigilaban el frente de tierra. Por el lado de la laguna los romanos pudieron acercar las escalas a la muralla. ¿Fue el favor de un dios o el conocimiento de los bajíos? La leyenda y la estrategia comparten aquí el mismo paisaje."
         ],
         [
-          46.803,
+          46.867,
           ""
         ]
       ],
@@ -78,15 +78,15 @@ export const chapters = {
           "En el muelle se descargaban barriles, fardos y cajas. Una de aquellas cajas traía desde Nápoles una imagen destinada al Hospital de la Caridad. El siete de abril de mil setecientos veintitrés, los marineros que la entregaron tenían una historia que contar."
         ],
         [
-          17.033,
+          16.633,
           "Durante la travesía los sorprendió un temporal. Según los hombres del barco, la Virgen que llevaban a bordo había evitado el naufragio. Imagina cómo corrió la noticia de boca en boca desde el puerto hasta las salas del hospital."
         ],
         [
-          31.244,
+          31.1,
           "Levanta ahora la mirada hacia la cúpula de la basílica. El edificio que ves llegó mucho después de aquella travesía. Bajo su luz se venera todavía la imagen de María que sostiene a su hijo. Para los marineros, ella había sostenido también su barco."
         ],
         [
-          47.232,
+          47.767,
           ""
         ]
       ],
@@ -141,15 +141,15 @@ export const chapters = {
           "La torre de la Concepción guarda una historia de amor y engaño. Según la leyenda, doña Sol prometió esperar a don Mendo, un caballero sin fortuna. Él marchó a la guerra. Mientras tanto, la familia de Sol la casó con el capitán del castillo."
         ],
         [
-          16.29,
+          16.267,
           "Un cautivo trajo noticias de Mendo. Seguía vivo, prisionero en una galera. Sol ofreció a cambio de su libertad los planos de los pasadizos del castillo. Tenía pensado entregar dibujos falsos, pero su marido descubrió el trato y la condenó a morir emparedada."
         ],
         [
-          33.009,
+          33.6,
           "Mira el rostro de piedra que asoma en la torre. En la leyenda, el rostro decisivo se ocultaba bajo una capucha. Cuando el fraile que debía confesar a Sol se descubrió, ella reconoció a don Mendo. Había recuperado la libertad y, creyéndola perdida, había tomado los hábitos."
         ],
         [
-          51.516,
+          52.0,
           ""
         ]
       ],
@@ -204,15 +204,15 @@ export const chapters = {
           "¿Cómo se esconde un teatro en medio de una ciudad? En Cartagena bastó con seguir viviendo encima. Imagina que, generación tras generación, cada familia aprovecha un muro, rellena un desnivel o levanta una casa donde antes se abría un pasillo."
         ],
         [
-          16.185,
+          15.767,
           "En octubre de mil novecientos ochenta y ocho comenzó una excavación en el solar. Para reconocer el edificio hubo que relacionar hallazgos separados. Sigue con la mirada la curva de las gradas. Un escalón aislado dice poco. Muchos escalones concéntricos dibujan un teatro."
         ],
         [
-          34.217,
+          33.533,
           "Ahora busca los capiteles. La talla de una hoja cabe en la palma de la mano, pero repetida a lo largo de las columnas permite imaginar la escala del frente escénico. En la fotografía aérea antigua, prueba a localizar la curva que ahora parece imposible perder de vista."
         ],
         [
-          51.505,
+          50.567,
           ""
         ]
       ],
@@ -267,15 +267,15 @@ export const chapters = {
           "Polibio dejó una pista tentadora. En una de las colinas de Cartagena, Asdrúbal había levantado magníficos palacios. Estamos en el Molinete. ¿Bastaría con excavar aquí y elegir el edificio más lujoso para resolver el misterio?"
         ],
         [
-          15.419,
+          15.367,
           "Mira el cuerno de la abundancia y la decoración del barrio romano. Son indicios de riqueza, pero nos separan del fundador cartaginés varias generaciones. Para atribuir una habitación importa tanto lo que aparece dentro como la capa de tierra que la cubría."
         ],
         [
-          31.906,
+          30.5,
           "Fíjate en esos pequeños pilares. Sostenían un suelo por debajo del cual circulaba aire caliente. Son una magnífica pista para reconocer unas termas. La cuestión del palacio sigue abierta. A veces la mejor respuesta de una excavación es descubrir que habíamos formulado otra pregunta."
         ],
         [
-          51.214,
+          48.833,
           ""
         ]
       ],
@@ -330,15 +330,15 @@ export const chapters = {
           "A la salida de la ciudad, junto al camino, se alza una torre sin ventanas. De ahí viene el nombre de Torre Ciega. Si era imposible mirar desde ella, ¿qué sentido tenía colocarla donde la viera todo el que llegaba?"
         ],
         [
-          14.119,
+          13.333,
           "Acércate a la superficie. Las pequeñas piezas de piedra forman una red de rombos. La segunda fotografía muestra la misma técnica en otra construcción romana, en Italia. Comparar aparejos permite reconocer una tradición constructiva incluso cuando ya se ha perdido el remate de un edificio."
         ],
         [
-          33.404,
+          30.933,
           "La respuesta está en el hueco de la inscripción funeraria. Hoy apenas se distingue el texto. Gracias a quienes lo copiaron hace siglos podemos recuperar un nombre, Tito Didio, hijo de Publio. La torre se levantó para que los viajeros recordaran a un muerto."
         ],
         [
-          49.775,
+          47.267,
           ""
         ]
       ],

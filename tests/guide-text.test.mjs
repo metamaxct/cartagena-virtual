@@ -30,11 +30,11 @@ test('cada parada tiene un relato de duración parecida en español, inglés y f
     for (const [language, narration] of Object.entries(translations)) {
       const words = narration.split(/\s+/).length;
       assert.ok(words >= 49 && words <= 61, `${id} ${language}: ${words} palabras`);
-      // MP3 a 64 kb/s constantes, 20–30 segundos más cabeceras.
+      // MP3 a 64 kb/s constantes, Cora conserva su duración natural.
       const file = new URL(`../assets/guide/${language}/${id}.mp3`,import.meta.url);
       const bytes = readFileSync(file);
       assert.equal(bytes.toString('ascii',0,3),'ID3',file.pathname);
-      assert.ok(bytes.length >= 160000 && bytes.length < 242000,file.pathname);
+      assert.ok(bytes.length >= (language==='es'?136000:160000) && bytes.length < 242000,file.pathname);
     }
   }
 });

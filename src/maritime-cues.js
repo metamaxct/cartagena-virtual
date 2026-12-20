@@ -2,55 +2,55 @@ export const cues = {
   "zulo": {
     "es": [
       [
-        0.0,
+        0,
         "Para empezar este paseo junto al mar, te propongo que mires el espacio que hay alrededor de una escultura."
       ],
       [
-        8.345,
+        6.04,
         "A un lado se abre el puerto. Al otro, una explanada por la que se puede caminar en cualquier dirección."
       ],
       [
-        17.043,
+        13.0,
         "Y en mitad de todo ese aire, la figura de bronce parece ocupar el menor espacio posible. Acerca las rodillas al pecho y baja la cabeza."
       ],
       [
-        28.908,
+        23.28,
         "Es El Zulo, una obra de Víctor Ochoa que Cartagena dedicó a las víctimas del terrorismo en abril de dos mil nueve."
       ],
       [
-        39.057,
+        31.633,
         "Mira las manos. Si sigues con los ojos la curva de los brazos, acabarás otra vez en el punto de partida."
       ],
       [
-        48.219,
+        38.55,
         "El escultor ha conseguido que imaginemos las paredes de un lugar cerrado sin levantar una sola pared en la plaza."
       ],
       [
-        57.451,
+        46.09,
         "Hay otro detalle que cuesta adivinar desde fuera. A pesar de la sensación de peso que transmite, el bronce está hueco."
       ],
       [
-        67.388,
+        54.73,
         "La figura sentada alcanza casi cinco metros de altura. Para hacerse una idea de su tamaño basta con esperar a que alguien pase a su lado."
       ],
       [
-        79.183,
+        63.43,
         "En el dibujo hemos dejado una flor blanca junto a la base. Es nuestra manera de recordar a quienes está dedicado este lugar."
       ],
       [
-        89.95,
+        71.66,
         "El día de la presentación de la escultura también se izó una gran bandera española en la explanada del puerto."
       ],
       [
-        98.887,
+        78.55,
         "En las fotos de la plaza verás cómo las palmeras y el mástil trazan líneas verticales. La figura, en cambio, se repliega sobre sí misma."
       ],
       [
-        110.851,
+        88.22,
         "Antes de seguir hacia el monumento de Cavite, deja que los sonidos del muelle vuelvan poco a poco al primer plano."
       ],
       [
-        120,
+        95.28,
         ""
       ]
     ],
@@ -220,55 +220,55 @@ export const cues = {
   "cavite": {
     "es": [
       [
-        0.0,
+        0,
         "Busca el monumento al fondo del paseo, entre las palmeras. Desde lejos, el obelisco parece unir la plaza con el cielo."
       ],
       [
-        9.649,
+        8.21,
         "Dos nombres que están muy lejos de Cartagena se encuentran aquí. Cavite, en Filipinas, y Santiago de Cuba, en el Caribe."
       ],
       [
-        19.362,
+        16.95,
         "El monumento recuerda a quienes perdieron la vida en los combates navales de mil ochocientos noventa y ocho."
       ],
       [
-        27.357,
+        23.747,
         "Cuando Alfonso trece lo inauguró, el nueve de noviembre de mil novecientos veintitrés, había pasado un cuarto de siglo."
       ],
       [
-        36.736,
+        31.7,
         "Ahora baja la mirada hasta las figuras del pedestal. El escultor asturiano Julio González Pola fue el encargado de dar forma al conjunto."
       ],
       [
-        47.121,
+        41.08,
         "Imagina que pudieras dibujar sobre un mapa todos los lugares desde los que llegó ayuda para levantarlo."
       ],
       [
-        54.573,
+        47.67,
         "La iniciativa se financió por suscripción popular. A ella se sumaron ciudades de España, de América y de Filipinas."
       ],
       [
-        64.247,
+        55.79,
         "El jurista Rafael Altamira presidió la comisión. Mucho antes de reunirse en esta plaza, el monumento ya había unido a personas separadas por océanos."
       ],
       [
-        76.611,
+        66.41,
         "Al rodear la piedra clara, busca el relieve de bronce. Cambia unos pasos de posición y verás cómo la sombra perfila el dibujo."
       ],
       [
-        86.802,
+        75.56,
         "Una curiosidad. Los grupos alegóricos que hoy ves en la plaza son réplicas de bronce instaladas en la restauración de mil novecientos ochenta y dos."
       ],
       [
-        98.169,
+        85.428,
         "Los originales se conservaron en el Arsenal de Cartagena. Y para la restauración se volvió a contar con aportaciones públicas y privadas."
       ],
       [
-        108.683,
+        94.5,
         "Mira de nuevo desde el paseo. En esa silueta que parece tan sencilla hay dos historias de colaboración separadas por casi sesenta años."
       ],
       [
-        120,
+        104.8,
         ""
       ]
     ],
@@ -438,55 +438,55 @@ export const cues = {
   "arqua": {
     "es": [
       [
-        0.0,
+        0,
         "¿Puede un edificio viajar a Nueva York antes de abrir sus puertas en Cartagena? Al museo que tienes delante le ocurrió algo parecido."
       ],
       [
-        9.573,
+        8.49,
         "En dos mil seis, el Museo de Arte Moderno de Nueva York incluyó el proyecto de Guillermo Vázquez Consuegra en una exposición sobre arquitectura española."
       ],
       [
-        21.712,
+        17.66,
         "Dos años después abrió aquí la nueva sede del Museo Nacional de Arqueología Subacuática, en el muelle de Alfonso doce."
       ],
       [
-        30.838,
+        25.63,
         "Sigue la curva del cristal. Con el reflejo del cielo y del agua, hay días en que parece que la plaza continúa dentro del museo."
       ],
       [
-        41.491,
+        34.38,
         "Ahora imagina que dejamos el muelle y nos sumergimos frente a la playa de la Isla, en Mazarrón."
       ],
       [
-        49.341,
+        40.59,
         "En mil novecientos ochenta y ocho, un equipo del museo localizó allí los restos de una embarcación fenicia conocida como Mazarrón uno."
       ],
       [
-        59.914,
+        49.645,
         "Lo que queda del barco parece poca cosa. Pero sus maderas permiten reconstruir un pequeño paisaje mediterráneo."
       ],
       [
-        68.803,
+        57.06,
         "Para la quilla eligieron ciprés. Las tablas eran de pino carrasco, las piezas curvas de higuera y las pequeñas clavijas de olivo."
       ],
       [
-        79.759,
+        66.49,
         "De la madera pasamos a la plata. La fotografía muestra las dos caras de una moneda acuñada en mil ochocientos tres."
       ],
       [
-        89.082,
+        74.483,
         "Formaba parte del cargamento de la fragata Nuestra Señora de las Mercedes, hundida al año siguiente."
       ],
       [
-        97.288,
+        80.68,
         "El conjunto era tan voluminoso que las monedas viajaban al laboratorio por lotes y con escolta policial. Allí había que estudiarlas y conservarlas una a una."
       ],
       [
-        109.255,
+        92.16,
         "Al salir, mira el agua junto al museo. Una tabla y una moneda nos han llevado a dos viajes separados por más de dos mil años."
       ],
       [
-        120,
+        101.44,
         ""
       ]
     ],
@@ -656,55 +656,55 @@ export const cues = {
   "farocurra": {
     "es": [
       [
-        0.0,
+        0,
         "Desde el agua, el faro de la Curra parece una pieza blanca y verde colocada sobre un enorme plato de piedra."
       ],
       [
-        9.033,
+        7.03,
         "Antes de mirar la torre, fíjate en el mar que la rodea. Bajo la superficie había un problema que preocupaba a los navegantes."
       ],
       [
-        19.086,
+        15.46,
         "Una elevación de roca, conocida como la laja del puerto, había hecho peligroso el paso de las embarcaciones."
       ],
       [
-        28.284,
+        22.43,
         "Al pie del monte de San Julián empezó a crecer una escollera. La obra avanzaba sobre el agua y necesitaba una luz en el extremo."
       ],
       [
-        39.481,
+        31.27,
         "Acércate en la ilustración a la puerta verde. A su lado se aprecia lo estrecha que es la torre."
       ],
       [
-        47.564,
+        37.76,
         "De un lado al otro mide poco más de dos metros. En altura alcanza los catorce. Imagina la sombra tan larga que proyecta al amanecer."
       ],
       [
-        58.622,
+        47.33,
         "En los documentos de la obra hay una pequeña historia. Antes de decidir cómo sería el faro definitivo, ya se había previsto una luz provisional."
       ],
       [
-        70.933,
+        57.06,
         "El proyecto del ingeniero Félix Martínez para el extremo del dique lleva fecha del veintiocho de mayo de mil ochocientos noventa y tres."
       ],
       [
-        82.544,
+        65.62,
         "Ahora busca el otro faro en la fotografía. Parece diminuto, pero es la distancia la que juega con nuestros ojos."
       ],
       [
-        91.577,
+        73.67,
         "Los dos diques estrecharon la entrada de la bahía. Juntos ayudaron a suavizar el oleaje que levantaba el viento de lebeche."
       ],
       [
-        100.775,
+        81.95,
         "En Cartagena se oye llamar a este lugar el faro verde. Basta con mirar la parte alta de la torre para entender el apodo."
       ],
       [
-        110.373,
+        89.97,
         "Conserva esa mancha de color en la memoria. Vamos a cruzar la bocana para mirar el puerto desde el lado rojo."
       ],
       [
-        120,
+        97.2,
         ""
       ]
     ],
@@ -874,55 +874,55 @@ export const cues = {
   "faronavidad": {
     "es": [
       [
-        0.0,
+        0,
         "¿Te has preguntado alguna vez por qué se llama Navidad este faro? La respuesta está en tierra, un poco más atrás."
       ],
       [
-        9.164,
+        7.64,
         "La torre tomó el nombre de la cercana batería de Navidad. Y en el habla cotidiana de Cartagena tiene otro nombre mucho más corto."
       ],
       [
-        19.094,
+        16.53,
         "Es el faro rojo. Hasta en una fotografía tomada desde lejos se distingue la franja de color que corona el cuerpo blanco."
       ],
       [
-        28.5,
+        24.92,
         "Para situar el comienzo de esta historia hay que volver al siglo diecinueve, cuando se estaban transformando los bordes del puerto."
       ],
       [
-        39.319,
+        32.96,
         "Mira el dique desde arriba. Delante de la torre, los bloques que reciben las olas parecen piezas de un rompecabezas desordenado."
       ],
       [
-        49.518,
+        41.43,
         "La obra partió de la punta de Navidad. Desde allí, la piedra fue dibujando en el agua una prolongación de la costa."
       ],
       [
-        58.763,
+        49.64,
         "Prueba a seguir una ola en la ilustración. Al llegar a los bloques se deshace en espuma blanca, mientras al otro lado queda el agua más tranquila."
       ],
       [
-        69.674,
+        59.35,
         "Desde el paseo solo vemos una parte del conjunto. Esta vista desde el aire permite entender cuánto ocupa la escollera frente a la pequeña torre."
       ],
       [
-        81.393,
+        69.36,
         "Imagina ahora que cae la tarde. Un velero cruza por delante del dique y el rojo empieza a reflejarse sobre el agua."
       ],
       [
-        90.356,
+        77.96,
         "Hay una pareja de faros anterior a la que hemos visitado. Sus nombres eran la Podadera y la isla de Escombreras."
       ],
       [
-        99.103,
+        85.7,
         "Así que una persona que hubiese vuelto a Cartagena después de muchos años en el mar habría encontrado cambiadas hasta las luces de bienvenida."
       ],
       [
-        109.249,
+        94.8,
         "Aquí termina nuestro paseo. Al volver hacia el muelle, busca primero las dos torres y después las palmeras junto a las que empezamos."
       ],
       [
-        120,
+        103.76,
         ""
       ]
     ],

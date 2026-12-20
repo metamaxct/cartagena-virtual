@@ -1,67 +1,67 @@
 export const cues = {
   "es": [
     [
-      0.0,
+      0,
       "Antes de que salga el primer actor, busca tres filas de asientos que dibujan un semicírculo casi al pie del escenario."
     ],
     [
-      8.318,
+      7.14,
       "¿Te sentarías ahí? En la Cartagena de Augusto tendrías que convencer a las autoridades de que te cedieran su sitio."
     ],
     [
-      16.232,
+      14.25,
       "Eran las plazas de honor. Desde ellas se veía el espectáculo, y desde el resto del teatro se veía muy bien quién las ocupaba."
     ],
     [
-      25.37,
+      22.9,
       "Ahora sube con la mirada hasta la última fila. Aquí cabían unas siete mil personas."
     ],
     [
-      32.172,
+      29.44,
       "¿Cómo sostener todo ese peso? Los constructores aprovecharon la montaña."
     ],
     [
-      38.324,
+      34.82,
       "Tallaron en la roca la parte central del graderío. A los lados, donde faltaba ladera, levantaron galerías con bóvedas."
     ],
     [
-      47.094,
+      42.84,
       "Fíjate en las escaleras. En el sector inferior puedes contar cinco. Más arriba necesitarás contar hasta siete."
     ],
     [
-      56.073,
+      51.245,
       "Abajo, el escenario de madera medía casi cuarenta y cuatro metros de largo."
     ],
     [
-      63.022,
+      56.28,
       "Detrás se alzaban dos pisos de columnas rosadas, con capiteles blancos sobre un fondo de piedra y color."
     ],
     [
-      70.985,
+      63.09,
       "Pero para fechar el teatro hubo que mirar en un sitio donde los espectadores jamás habrían buscado."
     ],
     [
-      77.883,
+      69.89,
       "En el foso bajo el escenario apareció un altar. Una inscripción mencionaba a Cayo César, nieto de Augusto, como futuro cónsul."
     ],
     [
-      87.608,
+      79.25,
       "Ese pequeño detalle de su carrera, unido a las dedicatorias de las entradas, permitió acotar la inauguración entre los años cinco y uno antes de Cristo."
     ],
     [
-      99.011,
+      89.706,
       "Imagina ahora que empieza a llover. Bajo tus pies hay canales que conducen el agua hacia un colector abovedado."
     ],
     [
-      106.57,
+      96.71,
       "Y detrás del escenario, dos galerías porticadas ofrecen un buen lugar donde esperar a que escampe."
     ],
     [
-      113.566,
+      102.61,
       "Cuando vuelvas a las ruinas, busca las tres primeras filas. Ya sabes a quién mirar."
     ],
     [
-      120,
+      108.4,
       ""
     ]
   ],

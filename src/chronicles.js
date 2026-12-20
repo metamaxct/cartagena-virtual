@@ -1,3 +1,4 @@
+import { voiceFile } from './voice-file.js';
 // Crónicas ilustradas. El vuelo y las fotos usan el mismo reloj que la voz.
 export function createChronicle(film, start, lang, muted, fly, album) {
   const el=id=>document.getElementById(id);
@@ -34,7 +35,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   plates.replaceChildren(plate);
   photos.replaceChildren(image);
   let i,stop,lines,voice,duration,elapsed,paused=false,silent=muted,failed=false,closed=false;
-  let previous, active=-1, captionParts, inFlight;
+  let previous, active=-1, captionParts, captionBreaks, inFlight;
   const counter=el('time-clock'), caption=el('time-caption');
   room.classList.add('chronicle');
   el('room-exit').textContent=words[8];
@@ -78,6 +79,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       const parts=lines[j][1].split(' ');
       const total=Math.ceil(parts.length/11);
       captionParts=Array.from({length:total},(_,k)=>parts.slice(Math.round(k*parts.length/total),Math.round((k+1)*parts.length/total)).join(' '));
+      captionBreaks=stop.captionBreaks?.[lang]?.[j];
       const p=stop.photos[j];
       plate.alt=stop.name+' · '+labels[0]+' '+(j+1);
       plate.src=new URL('../assets/'+(stop.plates?.[j]??'cronicas/laminas/'+stop.id+'-'+(j+1)+'.webp'),import.meta.url);
@@ -89,7 +91,10 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       el('roman-subject').textContent=(p.caption?.[lang]??labels[4])+' · Wikimedia Commons';
     }
     const fraction=(elapsed-lines[j][0])/(lines[j+1][0]-lines[j][0]);
-    const text=captionParts[Math.min(captionParts.length-1,Math.floor(captionParts.length*fraction))];
+    const part=captionBreaks?.length===captionParts.length-1
+      ? captionBreaks.findLastIndex(t=>t<=elapsed)+1
+      : Math.min(captionParts.length-1,Math.floor(captionParts.length*fraction));
+    const text=captionParts[part];
     if(caption.textContent!==text)caption.textContent=text;
     if(active===0&&elapsed===0||Math.abs(Number(seek.value)-elapsed)>=.1)seek.value=elapsed;
     const time=clock(elapsed);
@@ -110,7 +115,7 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     elapsed=0;active=-1;paused=false;failed=false;
     voice=new Audio();
     voice.preload=silent?'none':'auto';
-    voice.src=new URL('../assets/cronicas/'+stop.id+'-'+lang+'.mp3',import.meta.url).href;
+    voice.src=voiceFile('cronicas/'+stop.id+'-'+lang+'.mp3');
     seek.max=duration;seek.ariaLabel=stop.name;
     el('room-name').textContent=(film[lang]||film.title)+' · '+(stop[lang]||stop.name);
     el('time-duration').textContent=clock(duration);

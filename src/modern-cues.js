@@ -2,55 +2,55 @@ export const cues = {
   "estacion": {
     "es": [
       [
-        0.0,
+        0,
         "Imagina que acabas de bajar del tren. Antes de buscar un coche de caballos, vuelve la cabeza hacia la estación."
       ],
       [
-        8.983,
+        6.61,
         "¿Dirías que estrenaron este edificio el día que llegó el primer tren a Cartagena? Pues el tren se adelantó muchos años."
       ],
       [
-        18.572,
+        14.46,
         "Los viajeros ya iban y venían por una estación bastante más modesta cuando abrió esta, en mil novecientos siete."
       ],
       [
-        28.527,
+        21.898,
         "Mira el gran semicírculo sobre las puertas. Es una ventana enorme. La luz que entra por ahí acompaña al viajero hasta la calle."
       ],
       [
-        40.202,
+        30.76,
         "A sus lados se reparten las cerámicas de Daniel Zuloaga. Hasta en una fachada de ladrillo había sitio para el color."
       ],
       [
-        49.734,
+        38.3,
         "Acércate ahora a la marquesina. Desde lejos parece que la sostienen unas cuantas líneas dibujadas en el aire."
       ],
       [
-        58.943,
+        45.38,
         "Sigue una con la vista. Sale del muro, se curva y termina sujetando la cubierta sobre tu cabeza."
       ],
       [
-        67.602,
+        52.76,
         "Imagínate aquí un día de lluvia. Entre el ruido del agua y los mozos llamando a los viajeros, alguien te pregunta la hora."
       ],
       [
-        78.164,
+        60.92,
         "Fíjate en el reloj del andén. Tiene dos juegos de números. Los pequeños, en rojo, resuelven un problema muy práctico."
       ],
       [
-        88.964,
+        69.59,
         "Busca el dos y mira hacia dentro. También puedes leer catorce. ¿A cuál de las dos horas sale tu tren?"
       ],
       [
-        97.638,
+        76.79,
         "El reloj de la fachada se distingue desde la plaza. Este otro está pensado para consultarlo cuando ya estás junto a las vías."
       ],
       [
-        108.156,
+        85.0,
         "Ahora sí, sal a la avenida de América. Para muchos visitantes, la primera obra modernista de Cartagena estaba justo a su espalda."
       ],
       [
-        120,
+        93.92,
         ""
       ]
     ],
@@ -220,55 +220,55 @@ export const cues = {
   "aguirre": {
     "es": [
       [
-        0.0,
+        0,
         "En la plaza de la Merced hay una casa que parece tener dos caras. Prueba a seguir con la mirada la línea de los balcones."
       ],
       [
-        9.529,
+        7.57,
         "Justo donde esperarías encontrar una esquina, Víctor Beltrí levantó una torre. Desde aquí se ven las dos fachadas a la vez."
       ],
       [
-        19.613,
+        16.08,
         "En mil novecientos uno, el industrial Camilo Aguirre estrenaba una residencia en un solar que antes había ocupado un convento."
       ],
       [
-        29.684,
+        25.02,
         "La cúpula brillante invita a mirar muy arriba. Pero para descubrir algo sobre el dueño, baja un poco la vista."
       ],
       [
-        39.404,
+        32.87,
         "Entre los adornos de la torre se esconde un animal diminuto. Tiene alas y vive en comunidad. ¿Lo reconoces?"
       ],
       [
-        48.649,
+        40.84,
         "Son abejas. En una época de grandes fortunas mineras, representaban la prosperidad que se atribuía al trabajo constante."
       ],
       [
-        58.801,
+        49.43,
         "Piensa en el efecto de ese mensaje. Quien pasaba por la plaza podía leerlo sin que la familia escribiera una palabra."
       ],
       [
-        68.168,
+        56.88,
         "Ahora mira las piezas de colores junto a la ventana. Desde la acera, las juntas casi desaparecen y parece una pintura."
       ],
       [
-        78.809,
+        65.54,
         "Imagínate al artesano sobre el andamio. Para que el dibujo continuara al doblar la esquina, cada pieza tenía que ocupar su sitio."
       ],
       [
-        88.933,
+        73.78,
         "Dentro de la casa también había que levantar la cabeza. En el salón de baile, Cecilio Pla pintó la primavera en el techo."
       ],
       [
-        98.937,
+        82.14,
         "Mientras los invitados giraban al compás de la música, sobre ellos quedaba suspendida para siempre la misma estación del año."
       ],
       [
-        108.858,
+        90.16,
         "Hoy el palacio forma parte del Museo Regional de Arte Moderno. Cuando vuelvas a la plaza, busca las abejas antes que la cúpula."
       ],
       [
-        120,
+        98.72,
         ""
       ]
     ],
@@ -438,55 +438,55 @@ export const cues = {
   "granhotel": {
     "es": [
       [
-        0.0,
+        0,
         "¿En qué fecha abrirías un hotel si quisieras que su aniversario fuese difícil de celebrar? En Cartagena eligieron un veintinueve de febrero."
       ],
       [
-        10.366,
+        9.21,
         "Fue en mil novecientos dieciséis. Hasta el siguiente cumpleaños con la fecha exacta tuvieron que pasar cuatro años."
       ],
       [
-        19.845,
+        16.86,
         "La obra había comenzado en mil novecientos siete con Tomás Rico. Tras su muerte, Víctor Beltrí se encargó de terminar el edificio."
       ],
       [
-        30.17,
+        26.01,
         "Mira cómo se redondea la esquina. Si caminas por la calle Jara, los balcones van apareciendo unos detrás de otros."
       ],
       [
-        40.349,
+        33.91,
         "Detente en uno de ellos. El hierro oscuro parece una cinta doblada sobre sí misma, con pequeños tallos entre las curvas."
       ],
       [
-        50.258,
+        42.22,
         "Imagina que abres la ventana desde dentro. Con apenas dar un paso, ya puedes ver quién llega al hotel."
       ],
       [
-        58.26,
+        49.34,
         "Las fotografías de época muestran algo que para un huésped podía resultar tan atractivo como las vistas. Un ascensor eléctrico."
       ],
       [
-        68.666,
+        58.35,
         "En una postal del vestíbulo, el ascensor merecía incluso una mención en el título. Hoy probablemente ni saldría en la foto."
       ],
       [
-        79.772,
+        66.99,
         "Volvamos a la puerta. Observa los dos tiradores. Cuando las hojas se cierran, las líneas de un lado continúan en el otro."
       ],
       [
-        89.506,
+        75.37,
         "Imagina el primer contacto de un viajero con el hotel. Antes de ver su habitación, ya tenía el modernismo en la mano."
       ],
       [
-        98.448,
+        82.97,
         "Había setenta habitaciones y cuatro suites. Para llegar a cualquiera de ellas, bastaba con cruzar el vestíbulo y pedir que te subieran."
       ],
       [
-        109.391,
+        91.65,
         "Al alejarte, compara la curva de esos tiradores con la de la esquina. La misma idea cabe en una mano y en una calle entera."
       ],
       [
-        120,
+        100.16,
         ""
       ]
     ],
@@ -656,55 +656,55 @@ export const cues = {
   "palacio": {
     "es": [
       [
-        0.0,
+        0,
         "Frente al puerto, intenta contar las fachadas del Ayuntamiento. Tendrás que rodearlo para comprobar que la planta forma un triángulo."
       ],
       [
-        10.509,
+        8.17,
         "Tomás Rico diseñó un palacio que ofrecía una cara distinta a quien llegaba desde el muelle o desde la calle Mayor."
       ],
       [
-        19.002,
+        15.59,
         "Cuando Alfonso trece lo inauguró en mil novecientos siete, todavía faltaba algo que hoy parece inseparable del edificio. El reloj."
       ],
       [
-        29.391,
+        24.94,
         "Lo instalaron en octubre, seis meses después. Y en los primeros planos, en vez de ocupar la torre, iba a estar en la fachada principal."
       ],
       [
-        41.251,
+        33.52,
         "Ahora cruza el pórtico y detente al pie de la escalera. Desde aquí parece que solo hay un camino para subir."
       ],
       [
-        49.837,
+        41.14,
         "En el descansillo tienes que elegir. La escalera imperial se abre en dos brazos que regresan hacia los lados del vestíbulo."
       ],
       [
-        58.944,
+        49.52,
         "Mira la luz sobre el mármol. Arriba, entre los cristales de colores, se distingue el escudo de Cartagena."
       ],
       [
-        67.37,
+        56.73,
         "Imagina una recepción municipal. Desde la galería se podía ver entrar a los invitados mucho antes de que llegasen a saludar."
       ],
       [
-        77.854,
+        65.05,
         "En el despacho de la alcaldía hay un objeto que ya tenía historia cuando se puso la primera piedra del palacio."
       ],
       [
-        86.56,
+        72.02,
         "Es una escribanía de plata. Isabel segunda la regaló al Ayuntamiento durante su visita a Cartagena en octubre de mil ochocientos sesenta y dos."
       ],
       [
-        98.379,
+        81.442,
         "Entre aquel regalo y la inauguración del edificio pasaron casi cuarenta y cinco años. La escribanía conoció otra casa antes que esta."
       ],
       [
-        109.583,
+        91.42,
         "Al salir, busca de nuevo el reloj. Qué curioso que el objeto más pequeño de nuestra visita llegara tanto antes que el que da la hora."
       ],
       [
-        120,
+        100.4,
         ""
       ]
     ],

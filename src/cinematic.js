@@ -1,3 +1,4 @@
+import { voiceFile } from './voice-file.js';
 // Cada punto es el centro de una órbita, con radio y altura sobre el terreno.
 export const flights = [
   {name:'Bahía y puerto', stops:[['El Zulo',-106,265,115,66],['Puerto deportivo',195,415,185,92],['La Curra',144,1212,155,83],['Faro de Navidad',67,1718,145,85]]},
@@ -106,7 +107,7 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
         lastStop=segment;
         if(audio){
           const lang=document.getElementById('language').value;
-          audio.src=new URL('../assets/guide/'+lang+'/'+stops[segment][5]+'.mp3',import.meta.url);
+          audio.src=voiceFile('guide/'+lang+'/'+stops[segment][5]+'.mp3');
           audio.play().catch(()=>{});
         }
       }

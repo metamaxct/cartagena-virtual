@@ -2,55 +2,55 @@ export const cues = {
   "sanjose": {
     "es": [
       [
-        0.0,
+        0,
         "Antes de mirar la ilustración, busca el tranvía en el borde derecho de la fotografía. Parece que acaba de entrar en escena."
       ],
       [
-        9.558,
+        7.52,
         "Ahora fíjate en el carro de la izquierda. Durante un instante, dos maneras de viajar compartieron la misma plaza de Cartagena."
       ],
       [
-        19.613,
+        16.27,
         "La cámara nos ha dejado una pista que hoy resulta difícil imaginar entre los coches. Aquí había una puerta monumental con dos grandes arcos."
       ],
       [
-        31.115,
+        26.43,
         "Los vecinos la llamaban en plural. Las Puertas de San José marcaban la llegada a la ciudad por el este."
       ],
       [
-        40.045,
+        33.61,
         "Intenta calcular el grosor de aquella fachada. Un viajero que cruzaba el arco tardaba unos pasos en volver a ver el sol."
       ],
       [
-        49.603,
+        41.89,
         "La imagen de la oficina de turismo permite entenderlo. Mira la curva que continúa hacia dentro, por encima de los cristales."
       ],
       [
-        59.711,
+        49.92,
         "Dos de las antiguas bóvedas quedaron incorporadas al edificio. Es una parte de las puertas que todavía puedes ver en la plaza."
       ],
       [
-        69.766,
+        58.05,
         "Imagina el cambio de sonido al pasar bajo ellas. Las ruedas sobre la piedra, las voces de los vendedores y otra vez el aire libre."
       ],
       [
-        80.827,
+        67.71,
         "Cuando derribaron las puertas, alguien tuvo la precaución de numerar los bloques de piedra. Y aquellos números dieron pie a una idea."
       ],
       [
-        90.6,
+        76.28,
         "Según recoge el archivo municipal, años después se propuso reconstruirlas aprovechando que se conservaban los sillares numerados."
       ],
       [
-        101.003,
+        84.6,
         "La propuesta quedó en espera. Tal vez por eso resulta tan tentador reunir mentalmente las piezas sobre la plaza de hoy."
       ],
       [
-        110.601,
+        93.36,
         "Cuando vuelvas a pasar, busca la oficina de turismo. Aún se viene aquí a preguntar por dónde entrar en Cartagena."
       ],
       [
-        120,
+        100.8,
         ""
       ]
     ],
@@ -220,55 +220,55 @@ export const cues = {
   "despenaperros": {
     "es": [
       [
-        0.0,
+        0,
         "¿Te suena el nombre de Hefesto? Cuesta pensar en un dios griego al mirar esta colina de Cartagena."
       ],
       [
-        7.468,
+        6.35,
         "Sin embargo, cuando el historiador Polibio describió la ciudad antigua, dio ese nombre a la más oriental de sus cinco colinas."
       ],
       [
-        17.655,
+        14.56,
         "Los romanos llamaban Vulcano al dios de los artesanos que trabajaban el metal. Hoy conocemos el cerro como Despeñaperros."
       ],
       [
-        27.299,
+        22.565,
         "La vista desde abajo engaña. Entre el nivel del mar y lo alto del cerro hay unos cincuenta y cinco metros."
       ],
       [
-        37.236,
+        30.31,
         "Mira dónde acaba la roca y comienza el muro. Si entrecierras los ojos, casi parece que la montaña hubiera crecido en líneas rectas."
       ],
       [
-        47.755,
+        39.43,
         "Abajo hay grietas y salientes irregulares. Un poco más arriba, las piedras empiezan a formar hileras."
       ],
       [
-        56.735,
+        46.66,
         "El fuerte que vemos pertenece a la segunda mitad del siglo diecinueve. En cambio, la muralla de Carlos tercero que vimos abajo es anterior."
       ],
       [
-        68.077,
+        55.83,
         "Imagina al dibujante que intentara retratar el conjunto con un solo lápiz. ¿En qué punto cambiaría el trazo de la roca por el de la obra?"
       ],
       [
-        78.996,
+        65.18,
         "Ahora retrocede con la mirada hasta los tejados. Muy cerca están el antiguo Hospital de Marina y el cuartel de Antiguones."
       ],
       [
-        88.626,
+        73.76,
         "En otros tiempos se cruzaban por estas calles marineros, enfermos y personal del hospital. Hoy es corriente ver a estudiantes con sus carpetas."
       ],
       [
-        100.566,
+        83.48,
         "Los dos edificios pasaron a formar parte del campus universitario. Han cambiado las conversaciones que se oyen al salir de sus puertas."
       ],
       [
-        111.735,
+        91.67,
         "Y al fondo sigue el mismo cerro al que un escritor griego puso nombre hace más de dos mil años."
       ],
       [
-        120,
+        98.8,
         ""
       ]
     ],
@@ -438,55 +438,55 @@ export const cues = {
   "refugio": {
     "es": [
       [
-        0.0,
+        0,
         "En la calle Gisbert hay un momento en que la ciudad parece abrirse en dos. A un lado se levanta una pared de roca."
       ],
       [
-        9.202,
+        7.66,
         "Ese corte se hizo para comunicar el centro con el mar. La calle se abrió en mil ochocientos setenta y ocho."
       ],
       [
-        18.123,
+        15.098,
         "Casi sesenta años después, en plena Guerra Civil, comenzó otra obra en la misma piedra. Esta vez el camino entraba en la montaña."
       ],
       [
-        28.319,
+        24.47,
         "En mil novecientos treinta y siete empezaron a excavarse aquí las galerías que hoy recorre el museo."
       ],
       [
-        37.429,
+        31.1,
         "Ante la proyección, mira las manos de quienes caminan. ¿Qué llevarías contigo si tuvieras que dejar tu casa sin saber cuándo ibas a volver?"
       ],
       [
-        48.459,
+        40.53,
         "Una manta, unos papeles, una maleta. Son detalles que ayudan a pensar en las personas que hay detrás de las fechas."
       ],
       [
-        58.024,
+        49.07,
         "En Cartagena, las asociaciones de vecinos y los sindicatos se implicaron en la creación de refugios junto a las instituciones."
       ],
       [
-        67.925,
+        57.21,
         "El de Gisbert fue uno de los pocos que recibieron ayuda económica del Gobierno central. El Ayuntamiento no podía asumir por sí solo todos los gastos."
       ],
       [
-        80.582,
+        66.97,
         "Detente un momento ante la fotografía que se expone en la galería. Mira hacia dónde dirige la vista la figura del primer plano."
       ],
       [
-        90.148,
+        75.73,
         "Es fácil poner una fecha al comienzo de una obra. Contar cuánto duraba una espera para cada familia es mucho más difícil."
       ],
       [
-        100.25,
+        84.31,
         "Al terminar la guerra estas galerías seguían sin acabarse. La propia piedra conserva la huella de aquel trabajo interrumpido."
       ],
       [
-        110.165,
+        93.01,
         "Al volver a la calle, tómate unos segundos para escuchar los ruidos cotidianos de Cartagena antes de seguir el paseo."
       ],
       [
-        120,
+        100.32,
         ""
       ]
     ],
@@ -656,55 +656,55 @@ export const cues = {
   "castillo": {
     "es": [
       [
-        0.0,
+        0,
         "Empecemos por una pregunta. ¿Qué parte del castillo de la Concepción podría ser más antigua que el propio castillo?"
       ],
       [
-        9.231,
+        7.61,
         "Mira los grandes bloques de la torre. Los arqueólogos sitúan el proyecto de la torre del homenaje a finales del siglo trece."
       ],
       [
-        18.663,
+        15.835,
         "En aquel proyecto había otras tres localidades que quizá conozcas. Lorca, Aledo y Moratalla compartieron con Cartagena aquel impulso constructor."
       ],
       [
-        30.745,
+        26.07,
         "Pero para resolver el enigma tenemos que acercarnos a la entrada. El viaje más largo de esta visita lo hizo una piedra."
       ],
       [
-        40.767,
+        34.66,
         "Sobre la puerta se reutilizó una pieza de mármol blanco dedicada a un romano llamado Lucio Emilio Recto."
       ],
       [
-        49.316,
+        42.91,
         "La piedra que un día sirvió para recordar un nombre acabó haciendo de dintel. Durante siglos se pasó por debajo de una dedicatoria romana."
       ],
       [
-        59.993,
+        52.38,
         "Y tenemos otra pista. En una reconstrucción del siglo catorce se aprovecharon también grandes bloques procedentes del anfiteatro."
       ],
       [
-        70.549,
+        61.03,
         "Imagina la paciencia de quien tuviera que distinguir, piedra por piedra, los restos del mundo romano en una obra medieval."
       ],
       [
-        80.758,
+        69.39,
         "Ahora busca una cara con corona. Está tallada en una ménsula, una pieza de piedra que sobresale del muro."
       ],
       [
-        89.16,
+        77.43,
         "Hay quien ha querido ver en ella al emperador Carlomagno. La identificación es una propuesta, así que puedes mirarla sin dar por resuelto el misterio."
       ],
       [
-        100.666,
+        86.93,
         "En la ilustración hemos imaginado el instante en que el artesano retira el polvo y descubre la expresión que ha dejado en la piedra."
       ],
       [
-        110.714,
+        95.09,
         "Al salir, mira de nuevo la torre. En un mismo paseo has encontrado un nombre romano y una cara medieval."
       ],
       [
-        120,
+        103.12,
         ""
       ]
     ],
@@ -874,55 +874,55 @@ export const cues = {
   "museonaval": {
     "es": [
       [
-        0.0,
+        0,
         "Desde el agua, sigue con la vista la larga fila de ventanas. ¿Cuántas vidas puede tener un edificio antes de convertirse en museo?"
       ],
       [
-        10.309,
+        8.51,
         "El ingeniero Mateo Vodopich levantó este gran edificio junto al mar en mil setecientos ochenta y seis."
       ],
       [
-        19.124,
+        15.435,
         "Su primer nombre nos obliga a detenernos. Era el Cuartel de Presidiarios y Esclavos. Aquí vivieron personas privadas de libertad."
       ],
       [
-        29.33,
+        24.34,
         "En la estampa del puerto hemos imaginado las barcas y el movimiento del muelle. Las ventanas del fondo cuentan otra parte de esa historia."
       ],
       [
-        40.438,
+        32.89,
         "Pasemos al patio. Al recorrer su perímetro, fíjate en la repetición de los arcos y en la sombra que dejan sobre el suelo."
       ],
       [
-        49.459,
+        40.66,
         "En el siglo diecinueve el edificio siguió teniendo usos penitenciarios. Más adelante fue cuartel de instrucción de marinería."
       ],
       [
-        59.163,
+        48.66,
         "Hoy alguien puede decir que viene aquí a clase y otra persona que viene a visitar el museo. Las dos llegan a la dirección correcta."
       ],
       [
-        68.313,
+        57.3,
         "La Universidad Politécnica de Cartagena comparte este conjunto con el Museo Naval. El patio de la foto pertenece a la Facultad de Ciencias de la Empresa."
       ],
       [
-        80.386,
+        66.62,
         "Pero el museo nació en otra casa. Fíjate en esa pequeña fachada blanca rodeada de árboles. ¿Te recuerda a una escuela?"
       ],
       [
-        90.103,
+        74.6,
         "Lo era. El arquitecto cartagenero Lorenzo Ros Costa diseñó el edificio para una escuela de aprendices de construcción naval en mil novecientos veintiséis."
       ],
       [
-        101.493,
+        84.52,
         "Sesenta años después, en mil novecientos ochenta y seis, el Museo Naval abrió allí sus puertas."
       ],
       [
-        110.038,
+        90.94,
         "Y así termina nuestro recorrido. Un museo que empezó en una escuela comparte ahora su casa junto al mar con una universidad."
       ],
       [
-        120,
+        99.2,
         ""
       ]
     ],

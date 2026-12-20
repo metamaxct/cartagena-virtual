@@ -1,3 +1,4 @@
+import { voiceFile } from './voice-file.js';
 import { NARRATIONS } from './guide-text.js';
 
 const STORAGE_KEY = 'cartagena-custom-routes-v1';
@@ -77,14 +78,14 @@ export function createCustomRoutes({ car, travelRoute, cancelTravel, optimizeOrd
     const cues = stop?.point.cues?.[lang];
     const id = stop?.point.id;
     const script = NARRATIONS[id]?.[lang] ?? cues?.[0]?.[1];
-    const path = script ? cues ? `cronicas/${id}-${lang}` : `guide/${voice}/${id}` : undefined;
+    const path = script ? cues ? (lang === 'es' ? 'guide/es/'+id : 'cronicas/'+id+'-'+lang) : `guide/${voice}/${id}` : undefined;
     if (path !== audioPath) {
       audio.pause();
-      if (path) audio.src = new URL(`../assets/${path}.mp3`, import.meta.url);
+      if (path) audio.src = voiceFile(path+'.mp3');
       else { audio.removeAttribute('src'); audio.load?.(); }
       audioPath = path;
     }
-    audioEnd = cues?.[1]?.[0];
+    audioEnd = lang === 'es' ? undefined : cues?.[1]?.[0];
     audio.hidden = !path;
     return script;
   }

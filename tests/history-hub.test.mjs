@@ -1,15 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { quests, eras } from '../src/history-hub.js';
+import { quests, eras, stageVoice } from '../src/history-hub.js';
 import { dramas } from '../src/guide-dramas.js';
 import { storyFilms } from '../src/story-films.js';
 import { destinations, resolveLink } from '../src/portal.js';
 import { beaconId } from '../src/beacons.js';
 import { airArchive } from '../src/air-archive.js';
 import { audioPath, nearEnough, toLatLon } from '../src/gps.js';
+import { voiceFile } from '../src/voice-file.js';
+
+test('las 53 balizas en español usan una pista breve propia de Cora', () => {
+  const paths = airArchive.map(({id}) => audioPath(id, 'es'));
+  assert.equal(new Set(paths).size, 53);
+  for (const path of paths) {
+    assert.match(path, /^\.\/assets\/guide\/es\//);
+    assert.ok(new URL(voiceFile(path.slice('./assets/'.length))).searchParams.has('voz'));
+  }
+  assert.equal(audioPath('ley04','fr'), './assets/cronicas/ley04-fr.mp3');
+  assert.equal(new URL(voiceFile('time-tour/es-cercana.mp3')).search, '');
+});
 import QR from '../vendor/qr.js';
 const links = destinations(airArchive);
+test('cada etapa tiene una locución propia en español', () => {
+  const files = quests.flatMap((quest, i) => quest.steps.map((_, j) => stageVoice(i, j)));
+  assert.equal(new Set(files).size, 18);
+  for (const file of files) assert.ok(existsSync(new URL(file)), file);
+});
 const known = new Set(links.filter((l) => l.action === 'story').map((l) => l.id));
 test('8 épocas y 18 etapas reproducibles y visitables', () => {
   assert.equal(eras.length, 8);

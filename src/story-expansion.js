@@ -22,15 +22,15 @@ export const expansion = {
             "En esta costa se cuenta que don Luis Garre amó a Leonor, prometida de otro hombre. Los celos y una acusación de origen morisco desencadenaron una persecución que convirtió la historia en leyenda. No hay documentos que prueben que ocurriera así."
           ],
           [
-            16.011,
+            16.3,
             "La narración lleva a los amantes por la falda del monte Sicilia, hoy asociado al castillo de la Atalaya, hasta la Algameca. En el relato, el mar no es paisaje quieto: guarda secretos, separa destinos y devuelve recuerdos."
           ],
           [
-            31.744,
+            32.9,
             "La versión más conocida dice que, cada quince de agosto al amanecer, una nave surge entre la bruma y desaparece tras un estruendo. Es una imagen legendaria transmitida en relatos locales; la fecha y el barco pertenecen a la tradición."
           ],
           [
-            47.824,
+            49.433,
             ""
           ]
         ],
@@ -94,15 +94,15 @@ export const expansion = {
             "La madrugada de Semana Santa recuerda un vínculo marinero: según la tradición, unos pescadores capturaron un marrajo en La Azohía y vendieron su carne en Cartagena. La historia explica un sobrenombre, aunque no fija con certeza el origen de la cofradía."
           ],
           [
-            16.928,
+            17.0,
             "El dinero de aquella venta, cuenta la leyenda, se entregó para sufragar la salida procesional de Jesús Nazareno. El relato une la vida del puerto con la devoción popular y convierte una captura cotidiana en memoria compartida."
           ],
           [
-            31.744,
+            32.1,
             "Desde aquí, imagina cómo una noticia de pescadores pudo pasar de boca en boca hasta quedar ligada a una procesión. La tradición ofrece una explicación simbólica; los archivos confirman la historia cofrade, pero no certifican cada detalle del tiburón."
           ],
           [
-            49.101,
+            49.267,
             ""
           ]
         ],
@@ -204,15 +204,15 @@ export const expansion = {
             "El faro de la Curra señala la entrada del puerto, pero su nombre también alimenta una historia. Una crónica local recoge la tradición de que Curra procede de Scurra, voz latina asociada a un liberto o personaje popular."
           ],
           [
-            14.583,
+            15.9,
             "Según ese relato, un antiguo esclavo llamado Scurra habría vivido en la punta rocosa o habría sido enterrado allí. No existe prueba histórica concluyente para esa biografía; conviene escucharla como una explicación popular del topónimo."
           ],
           [
-            30.699,
+            31.967,
             "Mira hacia el dique y piensa en los nombres que sobreviven a quienes los pronunciaron primero. La luz portuaria tiene una historia técnica documentada; la vida de Scurra permanece en el terreno de la tradición local."
           ],
           [
-            44.713,
+            45.8,
             ""
           ]
         ],
@@ -319,11 +319,11 @@ export const expansion = {
             "La afirmación fue discutida por estudiosos y no está demostrada como hecho histórico. Sin embargo, los registros municipales muestran que la ciudad ya celebraba esta tradición en el siglo dieciséis, transmitida de generación en generación."
           ],
           [
-            32.928,
+            30.767,
             "Al mirar el puerto desde este barrio, imagina la llegada que cuenta la memoria local. La playa es real y la inscripción también; el desembarco apostólico pertenece a la fe y a la tradición, no a una certeza documental."
           ],
           [
-            48.01,
+            45.3,
             ""
           ]
         ],
@@ -426,15 +426,15 @@ export const expansion = {
             "La tradición del barrio recuerda a unos marineros napolitanos sorprendidos por una fuerte tormenta en el año mil quinientos cincuenta y cinco. Hallaron refugio en el puerto y, agradecidos por sobrevivir, prometieron levantar una ermita dedicada a Santa Lucía."
           ],
           [
-            17.056,
+            16.8,
             "La historia municipal recoge este relato como leyenda, no como una intervención sobrenatural demostrada. La ermita junto al mar y la devoción a la santa forman parte de la memoria del barrio, donde generaciones de pescadores vivieron mirando al agua."
           ],
           [
-            33.334,
+            33.0,
             "Desde la altura, piensa en la bahía como refugio frente al temporal. La promesa de los marineros da voz a la esperanza de quienes dependían del mar; su carácter legendario recuerda cómo nacen las devociones locales."
           ],
           [
-            47.244,
+            47.167,
             ""
           ]
         ],
@@ -498,15 +498,15 @@ export const expansion = {
             "Cuenta la tradición que un pescador de apellido Ros encontró en el agua una imagen de la Virgen y la llevó a Cartagena. El pueblo la llamó Rosell en recuerdo de quien, según la leyenda, la rescató del mar."
           ],
           [
-            13.051,
+            13.567,
             "La imagen medieval existe y su culto está documentado desde hace siglos; la historia de su hallazgo flotando pertenece a la tradición popular. La propia cofradía recuerda ambas cosas y distingue el relato del origen histórico de la talla."
           ],
           [
-            28.528,
+            29.067,
             "En Santa María de Gracia, la Virgen sostiene una rosa. Algunos relacionan ese atributo con otro origen posible del nombre: Roser, palabra asociada al rosal o al rosario. Las explicaciones conviven; ninguna convierte el relato del pescador en certeza histórica."
           ],
           [
-            46.652,
+            47.667,
             ""
           ]
         ],
@@ -608,15 +608,15 @@ export const expansion = {
             "La tradición cuenta que Manuel Colón, hijo pequeño del duque de Veragua, estaba gravemente enfermo. En marzo de mil seiscientos ochenta y nueve, su familia pidió ayuda al Cristo venerado en la antigua iglesia mayor de Cartagena."
           ],
           [
-            15.837,
+            14.7,
             "Según el relato devocional, después de una procesión de rogativa el niño sanó. Su padre atribuyó la recuperación a la imagen y promovió una cofradía en agradecimiento. La curación milagrosa pertenece a la fe; la fundación posterior está documentada."
           ],
           [
-            32.429,
+            32.133,
             "La hermandad del Cristo del Socorro quedó fundada en mil seiscientos noventa y uno. Cada año, su vía crucis recorre las calles antiguas antes del amanecer. Aquí, la tradición enlaza una historia familiar con una celebración pública que sigue viva."
           ],
           [
-            49.334,
+            49.3,
             ""
           ]
         ],
@@ -715,15 +715,15 @@ export const expansion = {
             "Mira hacia la plaza de toros: bajo sus muros se conserva parte del anfiteatro romano, levantado en el siglo primero después de Cristo. La arena quedó oculta por nuevas construcciones, y durante generaciones la ciudad convivió con un monumento que apenas recordaba."
           ],
           [
-            17.068,
+            17.433,
             "Las excavaciones documentaron además restos de un anfiteatro más antiguo, construido con adobe y asociado al asentamiento de tropas en Carthago Nova. Su cronología y función se investigan todavía. ¿Qué necesidad pudo llevar a construir un recinto de espectáculos antes del gran edificio de piedra?"
           ],
           [
-            36.051,
+            36.767,
             "La respuesta prudente es que aquí hubo dos fases monumentales, no una historia completamente resuelta. La topografía de la ladera condicionó ambas obras; siglos después, la plaza de toros se apoyó directamente sobre la romana. Las capas permiten leer cambios de uso y memoria urbana."
           ],
           [
-            54.756,
+            56.5,
             ""
           ]
         ],
@@ -782,15 +782,15 @@ export const expansion = {
             "Estás cerca del foro, en un conjunto dedicado al culto de Octavio Augusto. Los suelos de mármol conservados hablan de una decoración costosa. Aquí la religión tenía un lugar público, visible para quienes transitaban por el centro de la colonia romana."
           ],
           [
-            16.348,
+            15.933,
             "La institución describe ceremonias con pompa y puestas en escena dirigidas por sacerdotes. No eran actos privados: el culto al emperador difundía ideas sobre autoridad y pertenencia. ¿Qué sentiría un habitante al contemplar una ceremonia que mezclaba rito, espectáculo y poder?"
           ],
           [
-            35.261,
+            35.0,
             "El nombre Augusteum señala su vínculo con Augusto, pero los restos no cuentan cada detalle de las ceremonias. La lectura más sólida combina culto imperial, arquitectura prestigiosa y proximidad al foro. El misterio está en cómo cada espectador interpretaba ese mensaje compartido."
           ],
           [
-            54.291,
+            54.467,
             ""
           ]
         ],
@@ -854,15 +854,15 @@ export const expansion = {
             "Esta vivienda romana ocupaba más de doscientos metros cuadrados en una zona céntrica. Tenía una entrada principal y otra posterior, además de un atrio que distribuía la circulación. La casa perteneció a una familia acomodada, quizá comerciantes o libertos enriquecidos."
           ],
           [
-            18.763,
+            17.5,
             "En los pavimentos aparecen rombos, flores, granadas, esvásticas antiguas y un cisne que identifica la casa. El término esvástica aquí nombra un motivo geométrico decorativo, muy anterior a sus asociaciones modernas. ¿Qué historias mitológicas o aspiraciones domésticas expresaban estos diseños?"
           ],
           [
-            38.663,
+            37.733,
             "Los objetos personales, la vajilla, las lucernas, las pinturas y los mosaicos permiten reconstruir gustos, no identificar con certeza a cada residente. La respuesta permanece abierta: la decoración conecta la casa con símbolos compartidos del mundo romano, mientras la identidad familiar se nos escapa."
           ],
           [
-            59.376,
+            58.0,
             ""
           ]
         ],
@@ -921,15 +921,15 @@ export const expansion = {
             "Cartagena fue un punto estratégico durante la Guerra Civil y sufrió bombardeos aéreos. Desde octubre de mil novecientos treinta y seis, habitantes buscaron protección bajo tierra. El refugio de la calle Gisbert formaba parte de una red construida para reducir el peligro."
           ],
           [
-            17.962,
+            16.6,
             "El museo permite recorrer una parte de aquellos espacios, pero cada refugio tenía límites de capacidad, ventilación y acceso. Imagina una alarma nocturna: familias, trabajadores y niños bajan mientras la ciudad intenta seguir funcionando. ¿Qué objetos llevarías si solo hubiera unos minutos?"
           ],
           [
-            37.583,
+            36.4,
             "La evidencia local confirma la amenaza y la construcción de refugios; no permite reconstruir cada experiencia personal. La respuesta histórica está en la infraestructura colectiva y en los testimonios que sobreviven. Bajo la colina, la protección fue una práctica cotidiana, tensa y compartida."
           ],
           [
-            57.554,
+            55.0,
             ""
           ]
         ],
@@ -988,15 +988,15 @@ export const expansion = {
             "El Fuerte de Navidad ocupa una posición junto a la entrada de la bahía. Su función defensiva se entiende al relacionarlo con otras baterías que cruzaban sus fuegos para proteger la bocana. Desde aquí, el puerto era paisaje y objetivo estratégico."
           ],
           [
-            15.883,
+            15.333,
             "Los avances de armamento dejaron obsoleta su función bélica. A comienzos del siglo veinte, el fuerte pasó a ser batería de salvas, y la última dotación se marchó en mil novecientos cuarenta y uno. ¿Qué significa que un cañón anuncie en vez de combatir?"
           ],
           [
-            33.09,
+            30.633,
             "La fortaleza no desapareció cuando cambió la tecnología: cambió su papel público. Las salvas marcaban ceremonias portuarias hasta el fin de su dotación. Ese giro documentado revela cómo una infraestructura militar puede pasar de defender la ciudad a representar su vida marítima."
           ],
           [
-            51.342,
+            48.333,
             ""
           ]
         ],
@@ -1055,15 +1055,15 @@ export const expansion = {
             "La punta de la Podadera se adentra en el mar por el lado occidental del puerto. Desde una embarcación, su perfil cambia al rodearla. Para quien volvía a Cartagena, la roca servía de referencia; para el vigía, era un puesto avanzado desde el que reconocer velas."
           ],
           [
-            16.754,
+            16.133,
             "Busca el antiguo faro en la vista general. A finales del siglo diecinueve, la batería fue reformada para instalar dos cañones de acero Krupp de doscientos sesenta milímetros. El faro ayudaba a los barcos a reconocer la costa; los cañones podían amenazar su aproximación."
           ],
           [
-            35.227,
+            34.067,
             "El enigma se resuelve al leer juntas ambas obras: no eran señales contradictorias, sino funciones distintas en el mismo paso marítimo. Una guiaba al navegante amigo; la otra preparaba la defensa. La punta era a la vez referencia para entrar y posición desde la que vigilar."
           ],
           [
-            53.223,
+            53.967,
             ""
           ]
         ],
@@ -1122,15 +1122,15 @@ export const expansion = {
             "Desde el mar, las baterías de Fajardo parecen escalones tallados en la ladera al sur de Galeras. Sigue con la mirada la línea baja y sube por las terrazas: cada nivel abre una vista diferente sobre Cartagena y Escombreras; desde algunos puntos se distinguen las Algamecas."
           ],
           [
-            17.59,
+            18.2,
             "Ahora busca el cuartel defensivo. Las baterías no podían sostenerse solo con piezas de artillería: quienes las servían necesitaban alojamiento, provisiones y agua subida hasta la ladera. Los huecos repetidos de la fachada pertenecen a un edificio pensado para una rutina colectiva."
           ],
           [
-            35.935,
+            36.567,
             "La respuesta es el cuartel: completa el sistema al explicar dónde vivía la guarnición entre guardias. El conjunto de Fajardo reunía tres baterías y alojamiento para tropas que atendían varias posiciones del frente derecho. La vigilancia de la bahía dependía también de esas tareas diarias."
           ],
           [
-            54.883,
+            55.467,
             ""
           ]
         ],

@@ -1,8 +1,9 @@
+import { voiceFile } from './voice-file.js';
 export function filmFiles(film, lang) {
   if(Array.isArray(film))return film.flatMap(id=>[
     'music/'+id+'.mp3',(id==='teatro'?'':id+'/')+lang+'.mp3',
     ...['plates','photos'].flatMap(folder=>['','-1','-2'].map(n=>folder+'/'+id+n+'.webp'))
-  ]).map(path=>new URL('../assets/time-tour/'+path,import.meta.url).href);
+  ]).map(path=>voiceFile('time-tour/'+path));
   return [
     ...new Set([
       'time-tour/music/' + film.music + '.mp3',
@@ -14,7 +15,7 @@ export function filmFiles(film, lang) {
         ]),
       ]),
     ]),
-  ].map((path) => new URL('../assets/' + path, import.meta.url).href);
+  ].map((path) => voiceFile(path));
 }
 export async function cacheFilm(film, lang, button) {
   if (!globalThis.caches || !navigator.serviceWorker?.controller) {

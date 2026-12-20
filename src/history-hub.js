@@ -2,6 +2,11 @@ import { storyFilms } from './story-films.js';
 import { documentaries, beaconId } from './beacons.js';
 import { timeStops } from './visits.js';
 import { specials } from './beacon-stories.js';
+import { voiceFile } from './voice-file.js';
+
+export function stageVoice(quest, step) {
+  return voiceFile(`aventuras/aventura-${quest + 1}-${step + 1}-es.mp3`);
+}
 
 export const eras = [
   [
@@ -307,9 +312,43 @@ export function openHistory(tab = 'epocas', api = {}) {
     el.append(image, hh, p);
     return el;
   }
+  let playingStage;
   function silence() {
+    if (playingStage) {
+      const { audio, button } = playingStage;
+      playingStage = undefined;
+      audio.pause();
+      button.textContent = 'Escuchar etapa';
+    }
     globalThis.speechSynthesis?.cancel();
     for (const audio of d.querySelectorAll('audio')) audio.pause();
+  }
+  function playStage(button, url, text) {
+    const stopping = playingStage?.button === button;
+    silence();
+    if (stopping) return;
+    const audio = new Audio(url);
+    playingStage = { audio, button };
+    button.textContent = 'Detener locución';
+    const finish = () => {
+      if (playingStage?.audio !== audio) return;
+      playingStage = undefined;
+      button.textContent = 'Escuchar etapa';
+    };
+    audio.onended = finish;
+    audio.play().catch(() => {
+      // Puede haber cambiado de etapa mientras se descargaba la voz.
+      if (playingStage?.audio !== audio) return;
+      try {
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = 'es-ES';
+        speech.onend = speech.onerror = finish;
+        globalThis.speechSynthesis.speak(speech);
+      } catch {
+        finish();
+        button.textContent = 'Reintentar locución';
+      }
+    });
   }
   function render() {
     silence();
@@ -432,20 +471,7 @@ export function openHistory(tab = 'epocas', api = {}) {
           p.textContent = `Etapa ${j + 1}: ${narr}`;
           const speak = document.createElement('button');
           speak.textContent = 'Escuchar etapa';
-          speak.onclick = () => {
-            if (!globalThis.speechSynthesis || typeof globalThis.SpeechSynthesisUtterance !== 'function') {
-              listen.textContent = 'Voz no disponible en este dispositivo';
-              return;
-            }
-            try {
-              const u = new SpeechSynthesisUtterance(`${narr} ${question}`);
-              u.lang = 'es-ES';
-              globalThis.speechSynthesis.cancel();
-              globalThis.speechSynthesis.speak(u);
-            } catch {
-              p.textContent = 'No se pudo iniciar la locución.';
-            }
-          };
+          speak.onclick = () => playStage(speak, stageVoice(i, j), `${narr} ${question}`);
           const ask = document.createElement('fieldset');
           const legend = document.createElement('legend');
           legend.textContent = question;

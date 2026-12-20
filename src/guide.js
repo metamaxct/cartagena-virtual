@@ -1,3 +1,4 @@
+import { voiceFile } from './voice-file.js';
 import { walkups } from './beacons.js';
 import * as THREE from '../vendor/three.module.js';
 import { cercanaText } from './guide-cercana.js';
@@ -55,7 +56,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     .map(p => ({...p,...GUIDE_APPROACHES[p.id]}));
   places.push(...walkups.map(p=>({...p,...GUIDE_APPROACHES[p.id]})));
   // Al detenerse se oye la introducción. El botón abre el relato ilustrado completo.
-  const brief = (point) => point.cues?.[select.value][1][0];
+  const brief = (point) => select.value === 'es' ? undefined : point.cues?.[select.value][1][0];
   const group = markers(scene,world,places);
   let clip, track, elapsed = 0, settled = 0, anchor, completed = false, suspended = false, loading = false;
   let generation = 0, delay = 0, startedAt = 0;
@@ -97,11 +98,11 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   skip.onclick = () => { cancel(); auto.skip(); };
 
   async function buffer({id,cues}) {
-    const key = cues ? 'cronicas/'+id+'-'+select.value :
-      'guide/'+(useCercana() ? 'es-cercana' : select.value) + '/' + id;
+    const key = cues && select.value !== 'es' ? 'cronicas/'+id+'-'+select.value :
+      'guide/'+(!cues && useCercana() ? 'es-cercana' : select.value) + '/' + id;
     if (!cache.has(key)) {
       if (cache.size >= cacheLimit) cache.delete(cache.keys().next().value);
-      const data = fetch(new URL('../assets/'+key+'.mp3',import.meta.url),{signal:AbortSignal.timeout?.(12000)})
+      const data = fetch(voiceFile(key+'.mp3'),{signal:AbortSignal.timeout?.(12000)})
         .then(r=>{ if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
         .then(bytes=>sound.context.decodeAudioData(bytes))
         .catch(e=>{if (cache.get(key) === data) cache.delete(key);throw e;});
@@ -187,7 +188,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       if (!sound.muted && sound.context && !clip && !loading && delay<=0) {delay=3; speak();}
       if (clip) elapsed = sound.context.currentTime - startedAt;
       else if (!loading) elapsed+=dt;
-      if (elapsed>=(brief(track)??27)) completed=true;
+      if (elapsed>=(brief(track)??clip?.buffer.duration??27)) completed=true;
     }
     delay=Math.max(0,delay-dt);
     const hidePanel = hidden || !(tuk || inZone || track || destination);

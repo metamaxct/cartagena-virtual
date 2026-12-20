@@ -2,63 +2,63 @@ export const cues = {
   "fortuna": {
     "es": [
       [
-        0.0,
+        0,
         "Hoy vamos a entrar en una casa romana por la puerta de atrás. Tengo un motivo para elegir esta entrada."
       ],
       [
-        7.541,
+        6.36,
         "Mira el suelo del pasillo. Dos palabras en latín reciben a quien llega por aquí. Fortuna propitia."
       ],
       [
-        15.543,
+        13.74,
         "Es un deseo de buena suerte. Y estaba orientado precisamente para que lo leyera quien cruzaba la puerta de servicio."
       ],
       [
-        24.363,
+        20.61,
         "Esa pequeña bienvenida nos ha dado el nombre con el que hoy conocemos toda la casa."
       ],
       [
-        31.43,
+        25.92,
         "Estamos en un barrio residencial de Cartagena. La familia disponía de más de doscientos metros cuadrados y de dos entradas a la calle."
       ],
       [
-        42.109,
+        34.32,
         "Imagina que han encendido las lámparas y que nos llaman a cenar. En el comedor, los invitados se acomodan recostados."
       ],
       [
-        51.443,
+        41.65,
         "Entre las guirnaldas de las paredes asoman unos rostros. Los pintores utilizaron incluso plumas de pavo real para enmarcar retratos."
       ],
       [
-        62.36,
+        50.31,
         "¿Has encontrado el cisne? En esta recreación lo hemos llevado al suelo para que puedas verlo de cerca."
       ],
       [
-        70.469,
+        56.45,
         "En la casa excavada, los cisnes con las alas abiertas pertenecían a las pinturas de la sala donde se recibía a las visitas."
       ],
       [
-        80.344,
+        64.31,
         "Por allí también había pequeños pájaros posados sobre candelabros pintados."
       ],
       [
-        86.711,
+        69.18,
         "Del trabajo cotidiano nos hablan otras piezas. Aparecieron pesas de telar, objetos de adorno y vajilla."
       ],
       [
-        95.662,
+        76.39,
         "Y al salir a la calle nos espera quizá el ejemplo más ingenioso de toda la visita."
       ],
       [
-        103.218,
+        81.65,
         "En el alcantarillado se conservan restos de un ánfora que alguien aprovechó para conducir el agua."
       ],
       [
-        111.009,
+        87.69,
         "Piensa en el viaje de esa vasija. Una vez vacío su contenido, todavía le quedaba una vida entera bajo la calzada."
       ],
       [
-        120,
+        95.6,
         ""
       ]
     ],
@@ -252,67 +252,67 @@ export const cues = {
   "augusteum": {
     "es": [
       [
-        0.0,
+        0,
         "En la calle Caballero, a comienzos de los años noventa, se proyectó construir un aparcamiento."
       ],
       [
-        7.124,
+        5.9,
         "Al excavar aparecieron dos edificios romanos. Vamos a entrar en uno de ellos, el Augusteum."
       ],
       [
-        14.489,
+        13.03,
         "Cruzamos un patio rodeado de columnas. Al fondo se abre la sala donde se cree que se levantaba la imagen del emperador."
       ],
       [
-        22.983,
+        21.15,
         "La figura de Augusto que tienes delante es una interpretación. De otras partes del edificio sí nos han llegado detalles sorprendentes."
       ],
       [
-        33.605,
+        30.19,
         "Por ejemplo, ¿dónde buscarías una máscara de teatro en un recinto dedicado al culto imperial?"
       ],
       [
-        40.369,
+        36.69,
         "Prueba a mirar hacia los tejados del patio. Los extremos de las tejas se adornaban con placas de barro cocido, llamadas antefijas."
       ],
       [
-        49.68,
+        45.38,
         "Algunas representaban máscaras que los investigadores relacionan con el dios Apolo."
       ],
       [
-        56.023,
+        50.88,
         "En otras, una Victoria alada aparece entre dos capricornios. Se ha visto en ellas un recuerdo del triunfo de Octavio en la batalla de Accio."
       ],
       [
-        66.657,
+        60.49,
         "Hasta el borde de un tejado podía contar una historia política."
       ],
       [
-        71.75,
+        64.96,
         "Bajemos la mirada. Para revestir las paredes y el suelo se trajeron mármoles de canteras muy alejadas entre sí."
       ],
       [
-        79.836,
+        72.57,
         "Intenta imaginar el trabajo de elegir cada pieza, embarcarla, descargarla en el puerto y ajustarla a su vecina."
       ],
       [
-        88.486,
+        81.01,
         "A los lados de la sala había dos espacios que pudieron albergar fuentes."
       ],
       [
-        94.674,
+        85.8,
         "Y muy cerca funcionaban dos tiendas con acceso independiente. Mientras unos asistían a una ceremonia, otros podían seguir atendiendo a sus clientes."
       ],
       [
-        105.379,
+        96.12,
         "Cuando salgas a la plaza de San Francisco, recuerda que estás en el entorno del antiguo foro."
       ],
       [
-        112.383,
+        102.03,
         "Aquí se reunían quienes gobernaban la ciudad, y también quienes querían dejar en ella memoria de su nombre."
       ],
       [
-        120,
+        108.88,
         ""
       ]
     ],
@@ -518,67 +518,67 @@ export const cues = {
   "molinete": {
     "es": [
       [
-        0.0,
+        0,
         "Te propongo resolver un pequeño misterio antes de entrar en las termas del puerto."
       ],
       [
-        6.196,
+        4.74,
         "En este patio apareció una cesta de frutas tallada en mármol. La cesta remataba un cuerno de la abundancia."
       ],
       [
-        15.025,
+        12.58,
         "El mármol procedía de Carrara, en Italia. Del resto de la estatua que sostenía el cuerno no se ha recuperado nada."
       ],
       [
-        23.879,
+        19.92,
         "¿A quién representarías tú con ese atributo? Para los antiguos vecinos de Cartagena, evocaba la prosperidad que prometía la paz de Augusto."
       ],
       [
-        34.792,
+        28.84,
         "Mira ahora el suelo del patio. En el yacimiento todavía se distingue cómo colocaron los ladrillos, girando uno respecto al siguiente."
       ],
       [
-        44.912,
+        37.85,
         "El dibujo recuerda a la espina de un pez. Los romanos lo llamaban opus spicatum."
       ],
       [
-        51.351,
+        44.22,
         "Imagina la sombra de las columnas avanzando sobre ese pavimento a lo largo de la tarde."
       ],
       [
-        58.467,
+        50.16,
         "Podías quedar aquí con alguien, hacer ejercicio o aprovechar un encuentro para cerrar un negocio."
       ],
       [
-        66.172,
+        56.28,
         "Cuando llegaba la hora del baño, la primera sala tenía una doble función."
       ],
       [
-        71.985,
+        61.03,
         "Allí te cambiabas de ropa y también podías tomar un baño frío."
       ],
       [
-        77.325,
+        65.16,
         "Después venía la sala templada. Bajo su suelo circulaba el aire caliente que llegaba desde los hornos."
       ],
       [
-        85.297,
+        72.34,
         "Para encontrar la sala de mayor temperatura tendrías que mirar hoy bajo la calle moderna."
       ],
       [
-        92.811,
+        77.73,
         "El conjunto incluía además otra pequeña estancia templada y un espacio que funcionaba como sauna."
       ],
       [
-        100.579,
+        84.12,
         "Antes de marcharte, vuelve un instante al patio. Aquí apareció también una pintura con un cazador."
       ],
       [
-        108.474,
+        91.51,
         "Entre aquel cazador y la cesta de frutas, dos fragmentos muy distintos nos permiten imaginar lo que contemplaba un bañista mientras esperaba a sus amigos."
       ],
       [
-        120,
+        101.28,
         ""
       ]
     ],
@@ -784,63 +784,63 @@ export const cues = {
   "decumano": {
     "es": [
       [
-        0.0,
+        0,
         "Si pasas hoy por la plaza de los Tres Reyes, imagina por un momento que el suelo se vuelve transparente."
       ],
       [
-        8.554,
+        7.0,
         "Bajo la plaza discurre una calle de la Cartagena romana. Junto a ella se trabajaba para que los vecinos pudieran disfrutar de un baño caliente."
       ],
       [
-        19.773,
+        16.35,
         "En mil novecientos sesenta y ocho, al derribar el cuartel de la Guardia Civil, salieron a la luz la calzada y los hornos."
       ],
       [
-        30.268,
+        24.42,
         "Acércate al arco de ladrillo. Imagina el calor en la cara y el olor de la leña."
       ],
       [
-        37.417,
+        30.63,
         "Al otro lado del muro, los bañistas descansaban en las salas templada y caliente de las termas del puerto."
       ],
       [
-        46.172,
+        37.7,
         "Aquí fuera alguien tenía que alimentar el fuego. El aire caliente circulaba por un espacio bajo el pavimento de aquellas salas."
       ],
       [
-        56.159,
+        46.26,
         "Pero hay una historia escondida en el propio muro que merece una pausa."
       ],
       [
-        62.383,
+        51.23,
         "Entre los materiales de construcción apareció una inscripción dedicada a un hombre llamado Numisio Leto, de una familia poderosa de la ciudad."
       ],
       [
-        73.911,
+        60.51,
         "Los investigadores creen que en su primera vida la piedra habría estado expuesta en el foro."
       ],
       [
-        81.447,
+        66.79,
         "Piensa en la diferencia. En la plaza pública se habría colocado para que todo el mundo pudiera leer el nombre."
       ],
       [
-        89.773,
+        74.14,
         "Siglos después, al reformar las instalaciones, lo que interesó a los constructores fue que la piedra encajaba en la pared."
       ],
       [
-        99.492,
+        81.87,
         "Cerca de los hornos también se descubrió una galería porticada con tiendas."
       ],
       [
-        106.548,
+        87.33,
         "En apenas unos pasos podías pasar del bullicio de los comercios al calor de las termas."
       ],
       [
-        113.977,
+        93.42,
         "Y en medio, un antiguo homenaje se había convertido en material de obra."
       ],
       [
-        120,
+        98.48,
         ""
       ]
     ],
@@ -1034,63 +1034,63 @@ export const cues = {
   "decumanoMerced": {
     "es": [
       [
-        0.0,
+        0,
         "¿Reconoces la plaza del Lago? Para orientarnos, vamos a recorrerla desde el lado norte hacia el sur."
       ],
       [
-        8.293,
+        6.69,
         "En la parte norte de la plaza de la Merced se conserva un tramo del Decumano Máximo."
       ],
       [
-        15.472,
+        12.1,
         "Imagina que avanzas por el centro de la calzada. De un borde al otro hay unos seis metros."
       ],
       [
-        23.115,
+        17.97,
         "El tramo documentado mide treinta y un metros de largo. Prueba a recorrer esa distancia la próxima vez que vengas a la plaza."
       ],
       [
-        33.905,
+        25.9,
         "Hemos imaginado los puestos, los toldos y las conversaciones de los mercaderes para dar vida a esta calle."
       ],
       [
-        42.264,
+        32.96,
         "Pero el hallazgo más inesperado nos espera algo más al sur. Allí apareció un conjunto dedicado al agua."
       ],
       [
-        50.73,
+        40.77,
         "Había una piscina y una fuente monumental. La fachada de la fuente se curvaba formando un ábside."
       ],
       [
-        59.024,
+        47.73,
         "A sus pies corría un estanque alargado. Placas de mármol recubrían la construcción y al menos una escultura representaba a una ninfa."
       ],
       [
-        70.212,
+        57.1,
         "Intenta imaginar cómo cambiaría el aspecto de la piedra al mojarse y cómo sonaría el agua entre las fachadas."
       ],
       [
-        79.036,
+        64.57,
         "Ahora vamos a bajar un poco más, porque en esta plaza también se puede viajar en el tiempo en vertical."
       ],
       [
-        86.985,
+        71.79,
         "Por debajo de las construcciones romanas se conserva una casa de la ciudad púnica."
       ],
       [
-        93.579,
+        76.89,
         "Sus restos muestran señales de una destrucción violenta que los arqueólogos relacionan con la conquista romana de Cartagena."
       ],
       [
-        103.586,
+        85.0,
         "En un mismo lugar podemos seguir la historia de una vivienda, una gran calle y una fuente pública."
       ],
       [
-        111.76,
+        91.82,
         "La próxima vez que alguien te cite en el Lago, pregúntale en cuál de todas esas ciudades quiere quedar."
       ],
       [
-        120,
+        98.56,
         ""
       ]
     ],
@@ -1284,67 +1284,67 @@ export const cues = {
   "ciega": {
     "es": [
       [
-        0.0,
+        0,
         "Vamos a salir de Cartagena por el camino que llevaba hacia el norte. A los lados se levantan monumentos funerarios."
       ],
       [
-        8.717,
+        7.06,
         "Entre ellos hay uno que todavía puedes visitar, la Torre Ciega. Rodéala con la mirada. ¿Dónde dirías que está la puerta?"
       ],
       [
-        17.732,
+        16.04,
         "La pista está en el nombre. El cuerpo de la torre es macizo. No hay una habitación esperando tras esos muros."
       ],
       [
-        26.657,
+        24.24,
         "Acércate a una esquina y observa cómo cambia la manera de colocar las piedras."
       ],
       [
-        34.043,
+        29.26,
         "En las caras de la torre, cada pequeño cuadrado descansa sobre una punta. Las juntas se cruzan dibujando una red."
       ],
       [
-        43.109,
+        37.27,
         "De ahí viene el nombre latino de esta técnica, opus reticulatum."
       ],
       [
-        48.515,
+        41.86,
         "En las esquinas, los constructores cambiaron de solución y utilizaron bloques rectangulares para rematar las aristas."
       ],
       [
-        57.62,
+        49.23,
         "Una de las piedras empleadas aquí es la andesita, una roca de origen volcánico."
       ],
       [
-        64.825,
+        54.79,
         "Ahora busca el recuadro claro de la fachada. Allí hubo una inscripción."
       ],
       [
-        70.683,
+        60.07,
         "Lo curioso es que, para intentar leerla hoy, resulta más útil abrir un libro antiguo que acercar los ojos a la piedra."
       ],
       [
-        80.177,
+        68.15,
         "Los autores que visitaron la torre hace siglos copiaron algunas letras que después se perdieron."
       ],
       [
-        87.549,
+        73.93,
         "Sus versiones no coinciden del todo. Por eso conviene tomar con cautela cualquier nombre que atribuyamos a la tumba."
       ],
       [
-        96.901,
+        81.42,
         "Tampoco sabemos exactamente cómo terminaba por arriba. La cubierta que ves es una de las maneras de imaginarla."
       ],
       [
-        106.188,
+        89.31,
         "Vuelve a mirar el camino. Quien levantó este monumento eligió un lugar donde cada viajero podía detenerse a leer."
       ],
       [
-        114.401,
+        96.67,
         "Dos mil años más tarde, acabamos de hacer precisamente eso."
       ],
       [
-        120,
+        101.28,
         ""
       ]
     ],
@@ -1550,67 +1550,67 @@ export const cues = {
   "anfiteatro": {
     "es": [
       [
-        0.0,
+        0,
         "Antes de que se llenen las gradas, fíjate en el centro de la arena. ¿Ves esas tablas?"
       ],
       [
-        6.588,
+        5.28,
         "Bajo ellas hemos representado una fosa que permitía preparar parte del espectáculo fuera de la vista del público."
       ],
       [
-        15.33,
+        12.6,
         "Estamos en el anfiteatro de Cartagena. Aquí las gradas rodean la arena por completo."
       ],
       [
-        22.15,
+        19.18,
         "En su época monumental pudo reunir entre diez mil y once mil espectadores."
       ],
       [
-        29.281,
+        24.53,
         "Para encontrar el primer gran secreto de este edificio hay que bajar todavía más."
       ],
       [
-        35.701,
+        30.62,
         "Debajo de la construcción de piedra se han documentado restos de un anfiteatro anterior, hecho de adobe."
       ],
       [
-        43.462,
+        37.03,
         "Se ha relacionado con la presencia de tropas romanas en la ciudad."
       ],
       [
-        49.019,
+        40.79,
         "Siglos después, en mil setecientos treinta y ocho, un sacerdote quiso levantar aquí una ermita dedicada a los mártires de Cartagena."
       ],
       [
-        60.07,
+        49.89,
         "La ermita nunca llegó a construirse. Sin embargo, al excavar para aquel proyecto, aparecieron varias dependencias en el extremo sur."
       ],
       [
-        70.605,
+        58.33,
         "Imagina ahora una tormenta sobre toda esta superficie. ¿Cómo vaciarías la arena sin convertirla en un estanque?"
       ],
       [
-        79.914,
+        66.97,
         "Bajo una de las estancias centrales se han encontrado dos conductos superpuestos que aprovechaban la pendiente hacia el mar."
       ],
       [
-        88.914,
+        74.55,
         "Por dentro medían más de metro y medio de alto. Una persona podía entrar para limpiarlos."
       ],
       [
-        96.857,
+        80.68,
         "Mira las puertas que se abren al nivel de la arena y las escaleras que dividen las gradas."
       ],
       [
-        103.767,
+        86.52,
         "Por unas circulaba el personal del espectáculo. Por las otras, miles de vecinos buscaban su asiento."
       ],
       [
-        112.032,
+        93.15,
         "Y bajo todos ellos, oculto incluso cuando el anfiteatro estaba vacío, quedaba el camino del agua."
       ],
       [
-        120,
+        100.24,
         ""
       ]
     ],
