@@ -56,3 +56,24 @@ test('Balcones Azules: el pabellón del nº 19 no se levanta como bloque y la ca
   const plan = readFileSync(new URL('../src/casco-streets-plan.js', import.meta.url), 'utf8');
   assert.match(plan, /w224982124: \{[^}]*stoneBase/);
 });
+
+test('Gasolineras: las isletas quedan bajo la marquesina y fuera de las calzadas, y la solera sigue el terreno', async () => {
+  const { buildGasolineras, islands } = await import('../src/gasolineras.js');
+  const { centroid, edgesOf, frame } = await import('../src/landmarks-kit.js');
+  const { createWorld } = await import('../src/world.js');
+  const world = createWorld(read('cartagena'));
+  let total = 0;
+  for (const [id, , , , canopy] of STATIONS) {
+    const ring = world.data.buildings.find((b) => b.id === canopy)?.p;
+    if (!ring) continue;
+    const long = edgesOf(ring).reduce((a, b) => (b.len > a.len ? b : a)), o = centroid(ring);
+    const f = frame(o, long.along, long.out);
+    for (const [s, t] of islands(world, ring, f, o)) {
+      total++;
+      for (const k of [-2.6, 0, 2.6]) { const [x, , z] = f.at(s + k, 0, t); assert.ok(!world.onRoad(x, z), id); }
+    }
+  }
+  assert.ok(total > 60, `isletas: ${total}`);
+  const p = buildGasolineras(world).getObjectByName('gasolineras').geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) assert.ok(p.getY(i) > world.heightAt(p.getX(i), p.getZ(i)) - 1.6, `enterrado en ${p.getX(i)},${p.getZ(i)}`);
+});

@@ -303,12 +303,13 @@ export function buildContainerTerminal(world) {
   let count = 0;
   const stacks = [];
   // Norte: bloques de pilas de 1 a 5 alturas; cada bloque son 6 filas de contenedores en t.
+  const offRoad = (s, t) => !world.onRoad(...xzAt(QUAY, s, t)); // las vías de servicio quedan libres
   for (let blockS = 30; blockS < 200; blockS += 20) {
     for (let blockT = 46; blockT < 190; blockT += 30) {
       for (let lane = 0; lane < 6; lane++) {
         const s = blockS + lane * 2.6;
         const t = blockT;
-        if (![[-1.3, -6.2], [1.3, -6.2], [-1.3, 6.2], [1.3, 6.2]].every(([ds, dt]) => inside(s + ds, t + dt))) continue;
+        if (![[-1.3, -6.2], [1.3, -6.2], [-1.3, 6.2], [1.3, 6.2]].every(([ds, dt]) => inside(s + ds, t + dt) && offRoad(s + ds, t + dt))) continue;
         const [x, , z] = QUAY.at(s, 0, t);
         const y = floor(world, x, z) + 0.02;
         const high = 1 + Math.floor(noise(s * 0.37, t * 0.21) * 5);
@@ -328,7 +329,7 @@ export function buildContainerTerminal(world) {
   for (let s = 215; s < 372; s += 9) {
     for (let t = 60; t < 240; t += 16) {
       if (noise(s * 0.5, t * 0.5) < 0.3) continue;
-      if (![[-1.3, -6.2], [1.3, -6.2], [-1.3, 6.2], [1.3, 6.2]].every(([ds, dt]) => inside(s + ds, t + dt))) continue;
+      if (![[-1.3, -6.2], [1.3, -6.2], [-1.3, 6.2], [1.3, 6.2]].every(([ds, dt]) => inside(s + ds, t + dt) && offRoad(s + ds, t + dt))) continue;
       const [x, , z] = QUAY.at(s, 0, t);
       container(m, QUAY, s, t, floor(world, x, z) + 0.02, COLOURS[Math.floor(noise(s, t) * COLOURS.length) % COLOURS.length]);
       count++;

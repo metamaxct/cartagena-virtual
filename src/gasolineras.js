@@ -6,6 +6,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { box, cap, centroid, edgesOf, frame, inset, mesher, quad } from './landmarks-kit.js';
 import { facing, signboard } from './centros-comerciales.js';
+import { pavedForecourt } from './street-paving.js';
 
 const STYLE = {
   Repsol: { fascia: '#f6f6f4', stripes: ['#f39200', '#e30613'], pump: '#f39200', text: '#e05a00' },
@@ -76,12 +77,51 @@ function syntheticRing(world, x, z) {
   return [[-8, -4.5], [8, -4.5], [8, 4.5], [-8, 4.5]].map(([s, t]) => [x + u[0] * s + v[0] * t, z + u[1] * s + v[1] * t]);
 }
 
+const clearOfRoads = (world, x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => !world.onRoad(x + dx, z + dz));
+
+// Sitio libre más cercano al deseado para una isleta de 5,2 m: bajo la marquesina, fuera de las vías de servicio
+// que la cruzan y sin montarse en otra isleta.
+export function islandSpot(world, ring, f, s0, t0, placed) {
+  let best = null;
+  for (let ds = -8; ds <= 8; ds += 0.5) {
+    for (let dt = -8; dt <= 8; dt += 0.5) {
+      const s = s0 + ds, t = t0 + dt, d = Math.hypot(ds, dt);
+      if (best && d >= best.d) continue;
+      if (placed.some(([a, b]) => Math.abs(a - s) < 6.2 && Math.abs(b - t) < 3.5)) continue;
+      if (![-2.6, -1.3, 0, 1.3, 2.6].every((k) => [-0.7, 0.7].every((e) => {
+        const [x, , z] = f.at(s + k, 0, t + e);
+        return insideRing(ring, x, z) && !world.onRoad(x, z);
+      }))) continue;
+      best = { d, spot: [s, t] };
+    }
+  }
+  return best?.spot ?? null;
+}
+
+// Reparto de isletas [s, t] en el sistema f: una fila, o dos si la marquesina es ancha.
+export function islands(world, ring, f, o) {
+  const reach = (d) => Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * d[0] + (z - o[1]) * d[1])));
+  const extent = reach(f.along), depth = reach(f.out);
+  const rows = depth > 9 ? [-depth / 2.2, depth / 2.2] : [0];
+  const posts = Math.max(2, Math.round((extent * 2) / 9));
+  const placed = [];
+  for (const t of rows) {
+    for (let i = 0; i < posts; i++) {
+      const spot = islandSpot(world, ring, f, -extent + 3 + ((2 * extent - 6) * i) / (posts - 1), t, placed);
+      if (spot) placed.push(spot);
+    }
+  }
+  return placed;
+}
+
 function canopy(world, m, group, ring, name, opts = {}) {
   const style = STYLE[name] ?? STYLE.otra;
-  const base = Math.min(...ring.map(([x, z]) => world.heightAt(x, z)));
-  const soffit = base + 5.2, top = soffit + 1;
-  // Solera de hormigón algo mayor que la marquesina.
-  cap(m, inset(ring, -1.5), base + 0.05, '#c3c0b8');
+  // La altura libre se cuenta desde el punto más alto del suelo: hay huellas con un metro de desnivel.
+  const soffit = Math.max(...ring.map(([x, z]) => world.heightAt(x, z))) + 5, top = soffit + 1;
+  // Solera de hormigón algo mayor que la marquesina, pegada al terreno.
+  const pad = inset(ring, -1.5);
+  const o = centroid(ring);
+  pavedForecourt(m, world, pad, o, 0, (i, j) => ((i + j) & 1 ? '#c3c0b8' : '#bdbab2'), () => false, 0.1);
   cap(m, ring, soffit, '#e9ebee');
   cap(m, ring, top, '#dcdedf');
   for (const e of edgesOf(ring)) {
@@ -99,28 +139,28 @@ function canopy(world, m, group, ring, name, opts = {}) {
       }
     }
   }
-  // Pilares e isletas a lo largo del eje largo.
+  // Pilares e isletas a lo largo del eje largo; atravesados si una vía de servicio no deja sitio.
   const long = edgesOf(ring).reduce((a, b) => (b.len > a.len ? b : a));
-  const o = centroid(ring);
-  const f = frame(o, long.along, long.out);
-  const extent = Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * long.along[0] + (z - o[1]) * long.along[1])));
-  const depth = Math.max(...ring.map(([x, z]) => Math.abs((x - o[0]) * long.out[0] + (z - o[1]) * long.out[1])));
-  const rows = depth > 9 ? [-depth / 2.2, depth / 2.2] : [0];
-  const posts = Math.max(2, Math.round((extent * 2) / 9));
-  for (const t of rows) {
-    for (let i = 0; i < posts; i++) {
-      const s = -extent + 3 + ((2 * extent - 6) * i) / Math.max(1, posts - 1);
-      const [px, , pz] = f.at(s, 0, t);
-      if (!insideRing(ring, px, pz)) continue;
-      box(m, f, s - 0.28, s + 0.28, base - 0.3, soffit, t - 0.28, t + 0.28, '#d7dade');
-      box(m, f, s - 2.6, s + 2.6, base, base + 0.2, t - 0.7, t + 0.7, '#b9bcbf');
-      for (const k of [-1.6, 1.6]) {
-        box(m, f, s + k - 0.4, s + k + 0.4, base + 0.2, base + 2, t - 0.3, t + 0.3, '#f2f3f4');
-        box(m, f, s + k - 0.42, s + k + 0.42, base + 1.3, base + 1.7, t - 0.32, t + 0.32, style.pump);
-        box(m, f, s + k - 0.3, s + k + 0.3, base + 1.75, base + 1.95, t - 0.33, t + 0.33, '#2b3036');
-      }
-      world.addObstacle(px, pz, 1.2);
+  let f = frame(o, long.along, long.out);
+  let placed = islands(world, ring, f, o);
+  if (!placed.length) placed = islands(world, ring, f = frame(o, long.out, long.along), o);
+  if (!placed.length) {
+    for (const [x, z] of inset(ring, 0.6)) if (clearOfRoads(world, x, z, 0.3)) {
+      box(m, frame([x, z], long.along, long.out), -0.2, 0.2, world.heightAt(x, z) - 0.3, soffit, -0.2, 0.2, '#d7dade');
+      world.addObstacle(x, z, 0.5);
     }
+  }
+  for (const [s, t] of placed) {
+    const ys = [-2.6, 0, 2.6].map((d) => { const q = f.at(s + d, 0, t); return world.heightAt(q[0], q[2]); });
+    const base = Math.max(...ys) + 0.1, low = Math.min(...ys) - 0.3;
+    box(m, f, s - 0.28, s + 0.28, low, soffit, t - 0.28, t + 0.28, '#d7dade');
+    box(m, f, s - 2.6, s + 2.6, low, base + 0.15, t - 0.7, t + 0.7, '#b9bcbf');
+    for (const k of [-1.6, 1.6]) {
+      box(m, f, s + k - 0.4, s + k + 0.4, base + 0.15, base + 2, t - 0.3, t + 0.3, '#f2f3f4');
+      box(m, f, s + k - 0.42, s + k + 0.42, base + 1.3, base + 1.7, t - 0.32, t + 0.32, style.pump);
+      box(m, f, s + k - 0.3, s + k + 0.3, base + 1.75, base + 1.95, t - 0.33, t + 0.33, '#2b3036');
+    }
+    for (const d of [-1.7, 0, 1.7]) { const q = f.at(s + d, 0, t); world.addObstacle(q[0], q[2], 0.9); }
   }
   // Rótulo en el frente que da a la calle y tótem de precios en la esquina.
   const road = nearestRoad(world, o[0], o[1]);
@@ -129,7 +169,10 @@ function canopy(world, m, group, ring, name, opts = {}) {
     .sort((a, b) => Math.hypot(a.mid[0] - target[0], a.mid[1] - target[1]) - Math.hypot(b.mid[0] - target[0], b.mid[1] - target[1]))[0];
   if (front) {
     signboard(group, { text: name, at: front.f.at(front.len / 2, soffit + 0.55, 0.12), angle: facing(front.out), width: Math.min(7, front.len * 0.55), height: 0.75, fg: style.text });
-    totem(world, m, group, front.f.at(-1.5, 0, 3), front, name, style);
+    // Junto a la marquesina y fuera de las calzadas.
+    const at = [[-1.5, 3], [front.len + 1.5, 3], [-1.5, 1.5], [front.len + 1.5, 1.5], [-2, -2], [front.len + 2, -2]]
+      .map(([s, t]) => front.f.at(s, 0, t)).find(([x, , z]) => clearOfRoads(world, x, z, 1) && !world.buildingAt(x, z));
+    if (at) totem(world, m, group, at, front, name, style);
   }
 }
 
