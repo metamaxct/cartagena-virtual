@@ -33,7 +33,7 @@
 }
 .portal-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
 }
 #portal :is(button, a),
@@ -48,7 +48,9 @@
   cursor: pointer;
   text-decoration: none;
 }
-#portal .portal-grid button {
+#portal .portal-grid :is(button, a) {
+  box-sizing: border-box;
+  padding: 12px clamp(9px, 1vw, 16px);
   background:
     linear-gradient(0deg, #05192c 5%, #061a2da3 55%, #05172808),
     var(--cover) center/cover;
@@ -72,6 +74,9 @@
 }
 #portal [data-hub='epocas'] {
   --cover: url('../assets/time-tour/plates/teatro.webp');
+}
+#four-cities {
+  --cover: url('../assets/cronicas/laminas/punica1-1.webp');
 }
 #quick-tour {
   --cover: url('../assets/time-tour/plates/zulo.webp');
@@ -160,6 +165,14 @@
   text-shadow: none !important;
   border-color: white !important;
 }
+@media (min-width: 821px) and (max-width: 1150px) {
+  .portal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #portal .portal-grid :is(button, a) {
+    min-height: 145px;
+  }
+}
 @media (max-width: 820px) {
   #portal {
     padding: 22px 0;
@@ -172,13 +185,10 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
-  #portal .portal-grid button {
+  #portal .portal-grid :is(button, a) {
     min-height: 123px;
     padding: 11px;
-  }
-  #portal #prepare {
-    grid-column: 1/-1;
-    min-height: 104px;
+    overflow-wrap: anywhere;
   }
   #portal nav > * {
     flex: 1 0 38%;

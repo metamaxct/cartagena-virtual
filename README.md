@@ -1,8 +1,16 @@
 # Cartagena Virtual
 
+## Cuatro Cartagenas · Maquetas en estudio
+
+En cada época puedes alternar entre el corte y la restitución del tramo púnico, el teatro y las termas, Gomera y la alcazaba, o la Casa Cervantes aislada y su calle. Consulta [cómo se han reconstruido estos sectores y qué falta por contrastar](docs/sectores-epocas.md).
+
+Abre `cuatro-cartagenas.cmd` o entra en **Cuatro Cartagenas** desde el menú de inicio. También está en **Viajar en el tiempo → Épocas**. [El visor](epocas.html) se carga por separado y solo mantiene una maqueta a la vez. Pulsa **N ↑** para superponer el contorno actual en planta. Activa **Mismo lugar** en el teatro y cambia a **Andalusí** para comparar la ladera sin mover la cámara. Si cambias a un sector lejano, pulsa **Conjunto** para volver a centrarlo.
+
+Pulsa **Bahía** y cambia de época para seguir la evolución del litoral. **Costa histórica** alterna la interpretación con la costa del juego. En **Andalusí**, pulsa **Muros excavados** para pasar del ensayo de casas completas a los trazos identificables en la lámina arqueológica. El relieve y los contornos azules proceden del mapa contemporáneo. Las cuatro maquetas son interpretaciones parciales. Consulta el [registro del litoral y de Gomera](docs/litoral-epocas.md), el [atlas](docs/atlas-cartagena.html), los [criterios de reconstrucción](docs/cuatro-cartagenas.md) y las [referencias de 1899](docs/planos-1899.md). Regenera el recorte con `python scripts/epocas-base.py` y comprueba el visor con `python scripts/check-cuatro-epocas.py`.
+
 ## Versión 4.0 · Inicio y visitas
 
-Elige una de las cinco experiencias o pulsa **Primera visita** para recorrer seis puntos en tres minutos. Las narraciones del vuelo usan el idioma del menú de salida y respetan el sonido elegido al iniciar el recorrido. Desde **Viajar en el tiempo** puedes abrir ocho épocas, diez guías dramatizados y seis aventuras de tres etapas. Las intervenciones originales en español son recreaciones, con la voz del navegador si está disponible.
+Elige una de las seis experiencias o pulsa **Primera visita** para recorrer seis puntos en tres minutos. Las narraciones del vuelo usan el idioma del menú de salida y respetan el sonido elegido al iniciar el recorrido. Desde **Viajar en el tiempo** puedes abrir ocho épocas, diez guías dramatizados y seis aventuras de tres etapas. Las intervenciones originales en español son recreaciones, con la voz del navegador si está disponible.
 
 - **Compartir y QR** ofrece enlaces a 53 lugares, 81 historias, 14 rutas y siete vehículos. Ejemplos relativos del sitio son `?historia=teatro-romano`, `?leyenda=dona-sol`, `?ruta=misterios` y `?vehiculo=lancha`. El visitante toca el botón destacado para iniciar la experiencia. Los enlaces generados en un servidor local solo sirven donde ese servidor sea accesible.
 - **[Estoy en Cartagena](gps.html)** abre una página ligera independiente del motor 3D. Usa la ubicación solo tras consentimiento. Los centros de las ortofotos son aproximados y no indican necesariamente la entrada pública. Puedes consultar los sitios sin GPS. En HTTPS permite descargar la ruta a pie y sus audioguías. Las indicaciones de Google Maps necesitan conexión. En los documentales, guardar multimedia conserva los audios y las imágenes del idioma seleccionado. Esta descarga no incluye el mapa 3D completo.

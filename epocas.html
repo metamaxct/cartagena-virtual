@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cuatro Cartagenas · Cartagena Virtual</title>
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./src/epocas.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./index.html">‹ Cartagena Virtual</a><b>Cuatro Cartagenas</b
+      ><a href="./docs/atlas-cartagena.html" target="_blank" rel="noopener">Atlas ↗</a>
+    </header>
+    <nav aria-label="Cambiar de época">
+      <button data-era="punica">Púnica<small>210 a. C.</small></button>
+      <button data-era="romana">Romana<small>90 d. C.</small></button>
+      <button data-era="medieval">Andalusí<small>1200</small></button>
+      <button data-era="1899">Portuaria<small>1899</small></button>
+    </nav>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="Maqueta 3D. Arrastra para girar, usa la rueda para acercarte y las flechas para desplazarte."
+      ></canvas>
+      <div id="status" role="status">Preparando el relieve de la bahía…</div>
+      <div id="layers">
+        <button id="shore" aria-pressed="true">Costa histórica</button>
+        <button id="sector"></button>
+        <button id="walls" aria-pressed="false" hidden>Muros excavados</button>
+      </div>
+      <aside>
+        <button id="plus" aria-label="Acercar">+</button><button id="minus" aria-label="Alejar">−</button
+        ><button id="north" aria-label="Vista en planta con el norte arriba">N ↑</button>
+      </aside>
+      <div id="metric"></div>
+    </main>
+    <footer>
+      <div>
+        <span>ESTUDIO 3D · SECTORES HISTÓRICOS</span>
+        <h1></h1>
+        <p id="note"></p>
+      </div>
+      <div id="tools">
+        <button id="reset">Conjunto</button><button id="detail">Detalle</button><button id="bay">Bahía</button
+        ><button id="compare">Mismo lugar</button>
+      </div>
+      <small id="help"
+        >Arrastra para girar · Pellizco o rueda para acercar · Flechas para desplazar · N ↑ para ver el plano
+        ·
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> ·
+        <a id="source" target="_blank" rel="noopener">Fuente ↗</a> ·
+        <a
+          href="https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Spain-Portugal/Cartagena-Cerezo2017.pdf#page=20"
+          target="_blank"
+          rel="noopener"
+          >Litoral ↗</a
+        ></small
+      >
+    </footer>
+    <script type="module" src="./src/epocas.js"></script>
+  </body>
+</html>

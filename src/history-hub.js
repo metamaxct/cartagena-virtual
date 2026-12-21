@@ -336,6 +336,15 @@ export function openHistory(tab = 'epocas', api = {}) {
       nav.append(b);
     }
     content.replaceChildren();
+    if (section === 'epocas') {
+      const atlas = document.createElement('a');
+      atlas.className = 'hh-epocas';
+      atlas.href = './epocas.html';
+      atlas.textContent = 'Cuatro Cartagenas · Explorar las primeras maquetas 3D ↗';
+      atlas.target = '_blank';
+      atlas.rel = 'noopener';
+      content.append(atlas);
+    }
     const grid = document.createElement('div');
     grid.className = 'hh-grid';
     if (section === 'epocas')

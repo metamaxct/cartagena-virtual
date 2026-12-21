@@ -1,3 +1,11 @@
+.hh-epocas {
+  display: block;
+  padding: 0.8rem;
+  margin-bottom: 0.8rem;
+  color: #ffda92;
+  background: #25434a;
+  border-radius: 10px;
+}
 .history-hub {
   border: 0;
   border-radius: 18px;

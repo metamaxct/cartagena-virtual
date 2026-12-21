@@ -336,5 +336,7 @@ def run(port, page=None):
 
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8794
-    page = '/tools/map-editor.html' if '--editor' in sys.argv[2:] else '/' if '--jugar' in sys.argv[2:] else None
+    page = next((path for flag, path in (
+        ('--editor', '/tools/map-editor.html'), ('--epocas', '/epocas.html'), ('--jugar', '/')
+    ) if flag in sys.argv[2:]), None)
     run(port, page)

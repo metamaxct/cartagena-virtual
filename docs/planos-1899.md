@@ -1,0 +1,13 @@
+# Planos para georreferenciar Cartagena, 1887–1899
+
+## Fuente principal: plano de 1887
+
+El plano de José de Exea y Pozuelo, *Plano general de la ciudad de Cartagena con su división en cuarteles*, está catalogado por la [Biblioteca Virtual de Defensa](https://bibliotecavirtual.defensa.gob.es/BVMDefensa/es/consulta/registro.do?id=8535), con escala declarada 1:2.000, tamaño de hoja 65,5 × 84 cm, orientación cardinal y reproducción digital. La ficha atribuye la grabación a F. Noriega y la fecha a 1887; indica rotos en pliegues. La copia se ofrece bajo CC BY 4.0, con atribución a Archivo General Militar de Segovia / Biblioteca Virtual de Defensa. Es una base urbana valiosa, pero representa 1887, no el estado exacto de 1899; las alteraciones de los doce años intermedios deben contrastarse.
+
+Si la descarga o el visor de Defensa falla, usar la reproducción del plano en la [conferencia sobre el Molinete (lámina de 1887)](https://www.icaproyectos.com/media/uploaded_pdf/conferencia_Molinete_WEB_ica.pdf#page=8) como copia de consulta, no como sustituto de resolución ni prueba de escala. El [estudio de UPCT](https://repositorio.upct.es/bitstreams/d1744601-7c89-4701-b169-3640255958dc/download#page=27) confirma la referencia archivística y describe además el plano de ensanche de 1896 conservado en el Archivo Municipal. La [comparación de planos portuarios de 1890 y 1900](https://repositorio.upct.es/bitstreams/b19a1e21-7de7-43bb-84b4-a91c0d4a235e/download#page=16) ayuda a interpretar cambios del frente de bahía, pero no debe tomarse como plano parcelario de 1899.
+
+## Registro y control
+
+Digitalizar la hoja completa sin deformarla; comprobar la escala gráfica contra la escala nominal antes de ajustar. Registrar primero una transformación afín y comparar con una proyectiva solo si la deformación del papel lo exige. Puntos candidatos estables, distribuidos por la hoja: esquinas de fortificaciones y trazas de muralla conservadas, vértices reconocibles de grandes edificios históricos y cruces de calles cuya continuidad pueda verificarse en cartografía actual. No usar litoral, muelles, rellenos, puertas demolidas ni esquinas de manzana remodeladas como controles fijos. Reservar varios puntos para validación independiente y publicar residuales en metros; no atribuir precisión topográfica a una litografía plegada.
+
+Para 1899, contrastar calle Mayor y puertas con fotografías fechadas y planos de 1896/1900. La escala 1:2.000 describe el plano original, no garantiza el tamaño o fidelidad de cualquier imagen web. No se ha localizado aquí un plano urbano fechado exactamente en 1899; esa fecha requiere reconstrucción por capas y fuentes contemporáneas.
