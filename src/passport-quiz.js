@@ -11,7 +11,7 @@ for(const s of [...stories,...specials.flatMap(f=>f.stops)])cues[s.id]=s.cues;
 
 export function challenge(id,lang){
   // La respuesta se extrae de la misma pista que oyó el visitante.
-  const text=cues[id][lang][1][1];
+  const text=(cues[id][lang] ?? cues[id].es)[1][1];
   const quote=text.match(/^.{42,260}?[.!?](?= |$)/u)?.[0]??text;
   const pool=Object.keys(cues).filter(k=>k!==id);
   const choices=[id];

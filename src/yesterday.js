@@ -52,7 +52,10 @@ export function comparisons(site) {
     const file=site.id+['','-1','-2'][i]+'.webp';
     add(site.title,i,'time-tour/plates/'+file,{...p,src:'time-tour/photos/'+file,by:p.author,lic:p.license});
   });
-  for(const s of stories)s.photos.forEach((p,i)=>add(s.name,i,s.plates?.[i]??'cronicas/laminas/'+s.id+'-'+(i+1)+'.webp',p));
+  for(const s of stories)s.photos.forEach((p,i)=>{
+    if(s.archiveFrames && !s.archiveFrames.includes(i))return;
+    add(s.name,i,s.plates?.[i]??'cronicas/laminas/'+s.id+'-'+(i+1)+'.webp',p);
+  });
   return pairs;
 }
 

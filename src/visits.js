@@ -1,7 +1,7 @@
 import { specials } from './beacon-stories.js';
 import { createPassport,showPassport } from './passport.js';
 import { secretAt, secrets } from './passport-collection.js';
-import { beaconId, storiesAt, documentaries as chronicles } from './beacons.js';
+import { additions, beaconId, storiesAt, documentaries as chronicles } from './beacons.js';
 import { createDocumentary } from './documentary.js';
 export const trails = [
   ['Romana','Del teatro a las termas del foro',['teatro','augusteum','fortuna','decumanoMerced','molinete']],
@@ -214,17 +214,25 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
         button(card,filmLabel+' · '+film.length,()=>openRoom(film[0],true,film)).className='film-route';
       }
     }
-    if (tab === 'chronicles') {
+    if (tab === 'routes' || tab === 'chronicles') {
       const language=el(el('welcome').open?'start-language':'language').value;
       const watch={es:'Ver documental',en:'Watch documentary',fr:'Voir le documentaire'}[language];
-      node(page,'p','Elige un documental o sigue las balizas de cada ruta. Para los montes y las baterías recomendamos el dron.');
-      for(const film of chronicles){
+      if(tab==='chronicles') node(page,'p','Elige un documental o sigue las balizas de cada ruta. Para los montes y las baterías recomendamos el dron.');
+      for(const film of (tab==='routes' ? additions : [...additions, ...chronicles.filter(f=>!additions.includes(f))])){
         const ids=film.stops.map(s=>s.id);
         const card=node(page,'article');
         node(card,'h3',film.title);
+        if(film.intro){
+          node(card,'p',film.intro+' · Audio y texto en español.');
+          const link=node(card,'a','Fuente histórica ↗');
+          link.href=film.source;
+          link.target='_blank';
+          link.rel='noopener';
+          link.style.color='inherit';
+        }
         downloadButton(card,film);
         const list=node(card,'ol');
-        film.stops.forEach((s,i)=>button(node(list,'li'),s.name,()=>follow(ids,i)));
+        film.stops.forEach((s,i)=>button(node(list,'li'),film.intro ? s.name+' · '+places.get(beaconId(s.id)).name : s.name,()=>follow(ids,i)));
         button(card,watch,()=>openRoom(ids[0],true,ids)).className='film-route';
         button(card,'Empezar ruta →',()=>follow(ids,0));
       }

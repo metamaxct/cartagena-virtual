@@ -1,5 +1,6 @@
 import { voiceFile } from './voice-file.js';
 export function filmFiles(film, lang) {
+  lang = film.language ?? lang;
   if(Array.isArray(film))return film.flatMap(id=>[
     'music/'+id+'.mp3',(id==='teatro'?'':id+'/')+lang+'.mp3',
     ...['plates','photos'].flatMap(folder=>['','-1','-2'].map(n=>folder+'/'+id+n+'.webp'))

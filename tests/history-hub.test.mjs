@@ -53,7 +53,7 @@ test('10 intervenciones originales con imágenes y música locales', () => {
   assert.ok(existsSync('assets/time-tour/music/' + storyFilms[2].music + '.mp3'));
 });
 test('enlaces y QR del catálogo completo y alias de YouTube', () => {
-  assert.equal(known.size, 81);
+  assert.equal(known.size, 99);
   for (const l of links) {
     const query = '?' + l.type + '=' + l.id;
     assert.equal(resolveLink(query, links), l);
@@ -82,7 +82,7 @@ test('GPS real solo admite posiciones recientes y precisas; fuentes locales disp
 import {filmFiles} from '../src/film-download.js';
 import {films} from '../src/visits.js';
 import {documentaries} from '../src/beacons.js';
-test('los catorce documentales tienen sus recursos descargables en cada idioma',()=>{
+test('los 17 itinerarios ofrecen descarga en su idioma disponible',()=>{
   const files=new Set();
   for(const lang of ['es','en','fr','es-cercana']){
     for(const film of lang==='es-cercana'?films:[...films,...documentaries]){

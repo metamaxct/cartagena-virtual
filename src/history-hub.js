@@ -1,5 +1,5 @@
 import { storyFilms } from './story-films.js';
-import { documentaries, beaconId } from './beacons.js';
+import { documentaries, beaconId, additions } from './beacons.js';
 import { timeStops } from './visits.js';
 import { specials } from './beacon-stories.js';
 import { createNarrator } from './narrator.js';
@@ -57,6 +57,11 @@ const guides = storyFilms[2].stops.map((stop) => ({
   text: dramas[stop.id],
   music: storyFilms[2].music,
 }));
+const voices = additions.find(film => film.key === 'voces-canton');
+for (const stop of voices.stops) {
+  guides.push({...stop, text:stop.cues.es.map(cue => cue[1]).join(' ').trim(),
+    recording:'cronicas/'+stop.id+'-es.mp3', music:voices.music});
+}
 export const quests = [
   {
     title: 'Tras la huella de Escipión',
@@ -386,14 +391,14 @@ export function openHistory(tab = 'epocas', api = {}) {
         const c = document.createElement('article');
         const image = document.createElement('img');
         image.src = new URL(`../assets/${guide.plates[0]}`, import.meta.url);
-        image.alt = `Lámina de ${guide.name}`;
+        image.alt = `Escena vinculada a ${guide.name}`;
         const heading = document.createElement('h3');
         heading.textContent = guide.name + ' · Recreación en primera persona';
         const p = document.createElement('p');
         p.textContent = guide.text || `Historia de ${guide.site}.`;
         const listen = document.createElement('button');
         listen.textContent = 'Escuchar narración';
-        listen.onclick = () => narrator.toggle(listen, voiceFile('personajes/'+guide.id+'-es.mp3'), guide.text);
+        listen.onclick = () => narrator.toggle(listen, voiceFile(guide.recording ?? 'personajes/'+guide.id+'-es.mp3'), guide.text);
         c.append(image, heading, p, listen);
         if (guide.music) {
           const music = document.createElement('button');

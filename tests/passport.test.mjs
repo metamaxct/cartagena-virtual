@@ -7,8 +7,8 @@ import {specials} from '../src/beacon-stories.js';
 import {timeStops} from '../src/visits.js';
 
 const titles={...timeStops,...Object.fromEntries([...stories,...specials.flatMap(f=>f.stops)].map(s=>[s.id,s.name]))};
-test('Las 81 historias tienen preguntas en tres lenguas con una sola respuesta válida',()=>{
-  assert.equal(Object.keys(titles).length,81);
+test('Las 99 historias ofrecen una respuesta válida en los tres ajustes de idioma',()=>{
+  assert.equal(Object.keys(titles).length,99);
   for(const id of Object.keys(titles))for(const lang of ['es','fr','en']){
     const {quote,choices}=challenge(id,lang);
     assert.ok(quote.length>8,id+' '+lang);

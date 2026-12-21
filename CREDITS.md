@@ -497,3 +497,44 @@ Las cuatro voces ambientales de mercado, terraza y estación son frases ficticia
 ## Códigos QR
 
 `vendor/qr.js` adapta los módulos de QRCode for JavaScript, © 2009 Kazuhiko Arase, con licencia MIT. Se han agrupado los módulos vendorizados por qrcode-terminal para usarlos como módulo ES sin servidor externo. Se incluyen los avisos originales y la [licencia de la distribución](vendor/qr-LICENSE.txt).
+
+## Sabores de Cartagena y la Revolución Cantonal
+
+Los guiones sobre el caldero, los salazones, los michirones y las pelotas galileas se basan en [Turismo de Cartagena](https://turismo.cartagena.es/gastronomia.asp). La historia del cristal del asiático se apoya en [Turismo de la Región de Murcia](https://blog.turismoregiondemurcia.es/es/turismo/el-caf%C3%A9-asi%C3%A1tico-tradici%C3%B3n-identidad-y-sabor-de-cartagena).
+
+Para el Cantón se consultaron [el Archivo Municipal](https://archivo.cartagena.es/gestion/documentos/19752.pdf), [Región de Murcia Digital](https://www.regmurcia.com/servlet/s.Sl?r=ReP-25356-DETALLE_REPORTAJES&sit=c%2C373%2Cm%2C1915) y [el Instituto de Historia y Cultura Naval](https://publicaciones.defensa.gob.es/media/downloadable/files/links/c/u/cuaderno_mono_ihcn_78_la_revoluci_n_cantonal_y_la_marina.pdf).
+
+Las ilustraciones de assets/cronicas/rutas son interpretaciones generadas con IA. Las fotos y los grabados conservan los créditos, enlaces y licencias del catálogo original. Cora narra las dos rutas. Aldaci interpreta a Gálvez, Alfonso a Contreras y Arcano a Barcia. Las voces se generaron con ElevenLabs. Las intervenciones en primera persona son dramatizaciones escritas para Cartagena Virtual.
+
+### Fotografías y documentos de los dos montajes
+
+Versiones WebP redimensionadas para la web. El detalle de las pelotas está recortado. Las adaptaciones mantienen la licencia indicada de cada original.
+
+- [Arroz caldero](https://commons.wikimedia.org/wiki/File:Arroz_caldero_-_Barlovento_(22828000500).jpg) · Fernando Medina · CC BY 2.0
+- [El rojo de la ñora](https://commons.wikimedia.org/wiki/File:Racimo_de_Ñoras-10.jpg) · Tamorlan · CC BY 3.0
+- [El atún curado](https://commons.wikimedia.org/wiki/File:Mojama_de_atún-2009.jpg) · Tamorlan · CC BY 3.0
+- [Láminas de mojama](https://commons.wikimedia.org/wiki/File:Tapa_de_Mojama_de_atún.jpg) · Juan Emilio Prades Bel · CC BY-SA 4.0
+- [Las habas secas](https://commons.wikimedia.org/wiki/File:Michirones.JPG) · Avicentegil · CC BY-SA 4.0
+- [Una cazuela para compartir](https://commons.wikimedia.org/wiki/File:Michirones_murcianos.jpg) · Avicentegil · CC BY-SA 4.0
+- [Las pelotas del cocido murciano](https://commons.wikimedia.org/wiki/File:Cocido_con_pelotas_murciano_IMGP2241.JPG) · Avicentegil · CC BY-SA 4.0
+- [El cocido con pelotas](https://commons.wikimedia.org/wiki/File:Cocido_murciano_con_pelotas.jpg) · Avicentegil · CC BY-SA 4.0
+- [Un bar de Cartagena](https://commons.wikimedia.org/wiki/File:Asiático_(20230404_123639).jpg) · P4K1T0 · CC0
+- [Las capas del asiático](https://commons.wikimedia.org/wiki/File:Asiático_Café.jpg) · Tordo12 · CC BY-SA 4.0
+- [Expedición a Torrevieja](https://commons.wikimedia.org/wiki/File:TILN_The_Civil_War_In_Spain_Insurgents_From_Cartagena_Foraging_At_Torrevieja.jpg) · The Illustrated London News · Dominio público
+- [El Cantón Murciano](https://commons.wikimedia.org/wiki/File:Cab-el-canton-murciano.jpg) · Gobierno del Cantón Murciano · Dominio público
+- [Setiembre de 1873](https://commons.wikimedia.org/wiki/File:DuroCantonalRev.jpg) · JoserronCC · CC BY-SA 4.0
+- [Cinco pesetas](https://commons.wikimedia.org/wiki/File:DuroCantonalANv.jpg) · JoserronCC · CC BY-SA 4.0
+- [La fábrica del Arsenal](https://archivo.cartagena.es/detalle_doc_mes.asp?id=57) · Archivo Municipal de Cartagena · Documento histórico
+- [11 de octubre de 1873](https://commons.wikimedia.org/wiki/File:Naval_combat_before_Cartagena_1873.JPG) · Louis Turgis · Dominio público
+- [El combate de Portmán](https://commons.wikimedia.org/wiki/File:Combate_naval_de_Cartagena_(11_de_octubre_de_1873).jpg) · Joan Font i Vidal · Dominio público
+- [La Numancia](https://commons.wikimedia.org/wiki/File:Spanish_armoured_frigate_Numancia_-_Rafael_Monleón_y_Torres.png) · Rafael Monleón y Torres · Dominio público
+- [La sátira del bombardeo](https://commons.wikimedia.org/wiki/File:Bombardeo_de_las_murallas_de_Cartagena.jpg) · Tomás Padró Pedret · Dominio público
+- [Plaza de San Ginés](https://commons.wikimedia.org/wiki/File:Plaza_de_San_Ginés_(1874).jpg) · José Rodrigo Navarro-Casete · Dominio público
+- [6 de enero de 1874](https://commons.wikimedia.org/wiki/File:Destruction_at_Cartagena.jpg) · Anónimo · Dominio público
+- [La fragata Numancia](https://commons.wikimedia.org/wiki/File:Fragata_Numancia.jpg) · Anónimo · Dominio público
+- [Plaza de la Merced](https://commons.wikimedia.org/wiki/File:Plaza_de_la_Merced_(1874).jpg) · José Rodrigo Navarro-Casete · Dominio público
+- [14 de enero de 1874](https://archivo.cartagena.es/detalle_doc_mes.asp?id=57) · Archivo Municipal de Cartagena · Documento histórico
+
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+[Moneda y bando del 14 de enero](https://archivo.cartagena.es/detalle_doc_mes.asp?id=57) · [Cronología del cerco](https://archivo.cartagena.es/detalle_doc_mes.asp?id=41) · [Combate de Portmán](https://publicaciones.defensa.gob.es/media/downloadable/files/links/r/h/rhn_155.pdf)

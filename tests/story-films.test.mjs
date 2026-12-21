@@ -22,7 +22,7 @@ test('el archivo aéreo cubre las mismas 53 balizas con encuadres emparejados',(
 });
 
 test('las tres rutas temáticas enlazan 30 balizas con 90 parejas y 90 voces',()=>{
-  assert.equal(documentaries.length,10);
+  assert.equal(documentaries.length,13);
   const pictures=new Set(),plates=new Set(),voices=new Set();
   storyFilms.forEach((film,i)=>{
     assert.deepEqual(film.stops.map(s=>beaconId(s.id)),stories[i].stops.map(([id])=>id));

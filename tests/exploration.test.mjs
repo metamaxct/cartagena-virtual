@@ -20,7 +20,7 @@ test('53 encuadres de la ciudad y pares documentales con los dos archivos presen
       assert.ok(existsSync(new URL('../assets/'+file,import.meta.url)),file);
     }
   }
-  assert.equal(details,243);
+  assert.equal(details,249);
 });
 
 test('el audio respeta el horario, el túnel y la orientación del oyente',()=>{

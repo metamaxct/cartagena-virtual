@@ -1,6 +1,7 @@
 import { chronicles } from './chronicles-data.js';
 import { storyFilms } from './story-films.js';
-export const documentaries = [...chronicles,...storyFilms];
+import { portFilms } from './port-films.js';
+const catalogue = [...chronicles,...storyFilms];
 
 // Una baliza física por lugar. Varias historias pueden compartir la misma entrada.
 const shared = {
@@ -18,6 +19,9 @@ const access = {
   baterias1:[-11898,6584], baterias3:[14348,2255],
   memoria3:[-183,307], cine2:[28,110],
 };
+export const additions = portFilms(catalogue, beaconId);
+for(const film of additions) for(const stop of film.stops) shared[stop.id]=stop.site;
+export const documentaries = [...catalogue, ...additions];
 export const stories = documentaries.flatMap(film => film.stops);
 export const walkups = stories.filter(s=>access[s.id] || s.place).map(s=>{
   if(s.place) return {...s,name:s.place};

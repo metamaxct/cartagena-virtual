@@ -1,6 +1,7 @@
 import { voiceFile } from './voice-file.js';
 // Crónicas ilustradas. El vuelo y las fotos usan el mismo reloj que la voz.
 export function createChronicle(film, start, lang, muted, fly, album) {
+  lang = film.language ?? lang;
   const el=id=>document.getElementById(id);
   const room=el('room'), panel=el('time-panel'), controls=el('film-controls');
   const art=el('roman-art'), photos=el('roman-photos'), credit=el('roman-credit');
@@ -25,13 +26,21 @@ export function createChronicle(film, start, lang, muted, fly, album) {
     en:['Artist’s reconstruction','Art only','Photo only','Compare','Photo or archive'],
     fr:['Évocation illustrée','Illustration seule','Photo seule','Comparer','Photo ou archive']
   }[lang];
-  let view=0;
+  const montage = Boolean(film.stops[0].frames);
+  let view=montage ? 3 : 0;
   function showPair(){
+    if(view===3){
+      const isPhoto = Boolean(stop?.frames[active]);
+      drawing.hidden=isPhoto;
+      present.hidden=!isPhoto;
+      compare.textContent='Comparar';
+      return;
+    }
     drawing.hidden=view===2;
     present.hidden=view===1;
-    compare.textContent=labels[view+1];
+    compare.textContent=montage && view===2 ? 'Montaje' : labels[view+1];
   }
-  compare.onclick=()=>{view=(view+1)%3;showPair();};
+  compare.onclick=()=>{view=(view+1)%(montage?4:3);showPair();};
   plates.replaceChildren(plate);
   photos.replaceChildren(image);
   let i,stop,lines,voice,duration,elapsed,paused=false,silent=muted,failed=false,closed=false;
@@ -40,7 +49,6 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   room.classList.add('chronicle');
   el('room-exit').textContent=words[8];
   el('film-pause').hidden=true;
-  showPair();
   controls.hidden=panel.hidden=el('roman-present').hidden=listen.hidden=false;
   replay.textContent=words[2];
   skip.textContent=words[5];
@@ -83,12 +91,13 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       const p=stop.photos[j];
       plate.alt=stop.name+' · '+labels[0]+' '+(j+1);
       plate.src=new URL('../assets/'+(stop.plates?.[j]??'cronicas/laminas/'+stop.id+'-'+(j+1)+'.webp'),import.meta.url);
-      el('roman-before').textContent=labels[0]+' · '+(j+1)+' / 3';
+      el('roman-before').textContent=film.language ? 'Ilustración · '+stop.name : labels[0]+' · '+(j+1)+' / 3';
       image.src=new URL('../assets/'+p.src,import.meta.url);
       image.alt=p.caption?.[lang]??(stop[lang]||stop.name)+' · '+(j+1);
       credit.href=p.url;
       credit.textContent=p.by+' · '+p.lic+' ↗';
-      el('roman-subject').textContent=(p.caption?.[lang]??labels[4])+' · Wikimedia Commons';
+      el('roman-subject').textContent=(p.caption?.[lang]??labels[4])+' · '+(p.collection ?? 'Wikimedia Commons');
+      showPair();
     }
     const fraction=(elapsed-lines[j][0])/(lines[j+1][0]-lines[j][0]);
     const part=captionBreaks?.length===captionParts.length-1
