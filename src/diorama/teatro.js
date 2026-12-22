@@ -4,6 +4,7 @@ import { painted } from './pintura.js';
 import { unpack } from './piezas.js';
 import { dice } from './obra.js';
 import { Bandada, Actor, Camino, materialFigura, PIEL, PELO, TELAS, aplauso as palmas } from './reparto.js';
+import { sonidos } from './teatro-sonido.js';
 import { construir, materiales, tornavoz, rotulos } from './teatro-obra.js';
 import { medidas as M, plazas, macizo, vistas, ficha } from './teatro-datos.js';
 
@@ -114,6 +115,7 @@ export async function crear({ nivel, leer, avisar }) {
   let aplauso = 0, proximo = 0;
   const frustum = new T.Frustum(), mv = new T.Matrix4(), q = new T.Vector3();
   return {
+    sonidos: sonidos(() => aplauso), get tiempo() { return uT.value; },
     escena, vistas, ficha, macizo, techo, actores, bandadas, asientos,
     radio: 62, centro: new T.Vector3(0, 4, 5),
     aplaudir(s = 6) { proximo = max(proximo, uT.value + s); },

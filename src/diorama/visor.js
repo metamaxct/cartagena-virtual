@@ -2,6 +2,7 @@
 import * as T from '../../vendor/three.module.js';
 import { dropBrush } from './pintura.js';
 import { cielo, Acabado } from './taller-luz.js';
+import { Sonido } from './sonido.js';
 
 export const dioramas = { teatro: { epoca: 'romana', cargar: () => import('./teatro.js') } };
 export async function leerPieza(url) {
@@ -29,6 +30,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   try { obra = await (await dioramas[id].cargar()).crear({ nivel, leer: leerPieza, avisar }); }
   catch (e) { acabado.dispose(); ent.dispose(); dropBrush(); r.dispose(); throw e; }
   escena.add(obra.escena);
+  const son = obra.sonidos && Sonido.disponible() ? new Sonido(obra.sonidos) : null;
 
   // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
@@ -59,7 +61,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   }
   let W = 0, H = 0; const escala = { alta: 1.75, media: 1.25, ligera: 1.6 }[nivel]; let ritmo = 1, lentos = 0;
   function ajusta() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const p = Math.min(devicePixelRatio || 1, escala) * ritmo; W = Math.round(w * p); H = Math.round(h * p); r.setSize(W, H, false); acabado.tam(W, H); camara.aspect = w / h; camara.fov = w < h ? 46 : 36; }
-  function cuadro(dt) { camaraEn(dt); fondo.position.copy(camara.position); fondo.material.uniforms.uT.value += dt; obra.actualiza(marcha ? dt : 0, camara); acabado.render(escena, camara); }
+  function cuadro(dt) { camaraEn(dt); fondo.position.copy(camara.position); fondo.material.uniforms.uT.value += dt; obra.actualiza(marcha ? dt : 0, camara); son?.actualiza(camara, obra.tiempo); acabado.render(escena, camara); }
   function bucle(t) {
     raf = 0; if (!viva) return; const dt = Math.min(0.06, antes ? (t - antes) / 1000 : 0.016), real = antes ? t - antes : 16; antes = t;
     // Si el equipo no llega, baja la resolución antes que los personajes.
@@ -77,15 +79,16 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   // Doble toque: acercarse a ese punto.
   on(canvas, 'dblclick', (e) => { const b = canvas.getBoundingClientRect(), q = new T.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), ray = new T.Raycaster(); ray.setFromCamera(q, camara); const p = camara.position.clone(), d = ray.ray.direction; for (let s = 0.5; s < 260; s += Math.max(0.12, s * 0.012)) { p.copy(camara.position).addScaledVector(d, s); if (Math.abs(p.x) < 50 && p.z > -40 && p.z < 51 && p.y < obra.macizo(p.x, p.z) + 0.7) { tocar(); meta.t.copy(p); meta.d = Math.max(3, meta.d * 0.42); return; } } });
   on(canvas, 'keydown', (e) => { const k = { ArrowLeft: () => rota(26, 0), ArrowRight: () => rota(-26, 0), ArrowUp: () => rota(0, 22), ArrowDown: () => rota(0, -22), '+': () => acerca(0.85), '=': () => acerca(0.85), '-': () => acerca(1.18), ' ': () => api.pausa() }[e.key]; if (k) { e.preventDefault(); k(); } });
-  on(document, 'visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else seguir(); });
+  on(document, 'visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; son?.detener(true); } else { son?.detener(!marcha); seguir(); } });
   const ob = new ResizeObserver(ajusta); ob.observe(canvas); ajusta();
   const api = {
     obra, ir, acerca, nivel, camara, acabado, renderer: r, ver, meta,
-    giro(v = !giro) { giro = v; alCambiar({ vista, giro, marcha }); }, pausa(v = !marcha) { marcha = v; alCambiar({ vista, giro, marcha }); },
+    giro(v = !giro) { giro = v; alCambiar({ vista, giro, marcha }); }, pausa(v = !marcha) { marcha = v; son?.detener(!v); alCambiar({ vista, giro, marcha }); },
+    son, sonido: (v) => son?.activar(v, obra.tiempo),
     pincel(v) { acabado.mFin.uniforms.uPincel.value = v ? 1 : 0; }, techo(v) { obra.techo.visible = v; }, aplaudir: () => obra.aplaudir(),
     // Para revisar: dibuja un instante concreto sin esperar al bucle.
     foto(k, { t = 0, w, h } = {}) { cancelAnimationFrame(raf); raf = 0; viva = false; if (w) { r.setSize(w, h, false); acabado.tam(w, h); camara.aspect = w / h; camara.fov = w < h ? 46 : 36; } if (typeof k === 'string') ir(k, true); else { meta.t.set(...k.t); Object.assign(meta, { a: k.a, b: k.b, d: k.d }); ver.t.copy(meta.t); Object.assign(ver, { a: k.a, b: k.b, d: k.d }); ojo = 0; } giro = false; camaraEn(0); fondo.position.copy(camara.position); obra.actualiza(t, camara); acabado.render(escena, camara); return acabado.stat; },
-    cerrar() { viva = false; cancelAnimationFrame(raf); oye.abort(); ob.disconnect(); escena.remove(obra.escena); obra.dispose(); fondo.geometry.dispose(); fondo.material.dispose(); sol.shadow.map?.dispose(); sol.dispose(); ent.dispose(); acabado.dispose(); dropBrush(); const m = { ...r.info.memory }; r.dispose(); return m; },
+    cerrar() { viva = false; son?.cerrar(); cancelAnimationFrame(raf); oye.abort(); ob.disconnect(); escena.remove(obra.escena); obra.dispose(); fondo.geometry.dispose(); fondo.material.dispose(); sol.shadow.map?.dispose(); sol.dispose(); ent.dispose(); acabado.dispose(); dropBrush(); const m = { ...r.info.memory }; r.dispose(); return m; },
   };
   ir('conjunto', true); seguir();
   return api;

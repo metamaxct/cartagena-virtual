@@ -6,6 +6,8 @@
 
 Arrastra para girar, usa la rueda o pellizca para acercarte y toca dos veces un punto para ir hasta él. Con dos dedos, el botón derecho o **Mayús** se desplaza la vista. Con el teclado: flechas, **+**, **−** y **Espacio** para detener las figuras. **Tornavoz** coloca la cubierta de la escena y **Qué es real** abre la ficha con las fuentes. La página respeta el ajuste de movimiento reducido.
 
+**Sonido** (o la tecla **M**) activa y desactiva la música de los tres músicos, el murmullo, los aplausos, el agua del pórtico y la brisa. Siempre empieza apagado, y cada fuente se oye más al acercarse. Todo se sintetiza por código en `src/diorama/sonido.js`, común a los dioramas, y `teatro-sonido.js`; no hay grabaciones. La melodía es nueva, no una reconstrucción.
+
 La calidad se elige sola. Para forzarla: `?calidad=alta`, `media` o `ligera`.
 
 ## Qué está documentado

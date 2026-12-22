@@ -65,6 +65,9 @@ button {
   color: #fff4db;
   background: #2f1c11d9;
 }
+[hidden] {
+  display: none !important;
+}
 button:hover,
 button[aria-pressed='true'],
 button[aria-expanded='true'] {

@@ -31,9 +31,17 @@ async function empezar() {
   $('#pausa').onclick = () => d.pausa();
   $('#aplauso').onclick = () => { d.pausa(true); d.aplaudir(); }; // en pausa no se vería
   $('#techo').onclick = () => { const v = $('#techo').getAttribute('aria-pressed') !== 'true'; d.techo(v); $('#techo').setAttribute('aria-pressed', v); };
+  // Siempre empieza en silencio: el sonido se pide con el botón o con la tecla M.
+  const suena = $('#sonido');
+  suena.hidden = !d.son;
+  suena.onclick = async () => {
+    const v = suena.getAttribute('aria-pressed') !== 'true';
+    suena.setAttribute('aria-pressed', v); if (v) d.pausa(true);
+    try { await d.sonido(v); } catch (e) { console.error(e); suena.setAttribute('aria-pressed', false); suena.disabled = true; suena.textContent = 'Sin sonido'; }
+  };
   const ficha = (v) => { $('#ficha').hidden = !v; $('#ver-ficha').setAttribute('aria-expanded', v); };
   $('#ver-ficha').onclick = () => ficha($('#ficha').hidden);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') ficha(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') ficha(false); if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !suena.hidden) suena.click(); });
   // Al salir se libera la tarjeta gráfica; al volver con «Atrás» se monta de nuevo.
   addEventListener('pagehide', () => d.cerrar(), { once: true });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
