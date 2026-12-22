@@ -8,6 +8,7 @@ export const dioramas = {
   teatro: { epoca: 'romana', nombre: 'Teatro Romano', cargar: () => import('./teatro.js') },
   foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
   termas: { epoca: 'romana', nombre: 'Termas del Puerto', cargar: () => import('./termas.js') },
+  palacio: { epoca: '1899', nombre: 'Palacio Consistorial', cargar: () => import('./palacio.js') },
 };
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
 // Distancia a la que cabe entera una silueta (puntos x, y, z) vista hacia t con giro a e inclinación b
@@ -32,14 +33,17 @@ const limita = T.MathUtils.clamp;
 export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () => {}, alCambiar = () => {}, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; r.info.autoReset = true;
-  const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), fondo = cielo(); escena.add(fondo);
-  const sol = new T.DirectionalLight(0xffd9a6, 3.95); sol.castShadow = true; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
-  escena.add(sol, sol.target, new T.HemisphereLight(0xc3cde0, 0xc98f5c, 0.58));
-  const rebote = new T.DirectionalLight(0xffd2a0, 0.85); rebote.position.set(14, 22, -60); escena.add(rebote); // la escena devuelve luz al público
-  const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = cielo(); ce.add(f2); const ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = 0.5; pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
-  const acabado = new Acabado(r, { nivel });
+  // Cada maqueta puede traer su hora del día (cielo, sol, luz de relleno); sin ella, la tarde romana de siempre.
+  let modulo; try { modulo = await dioramas[id].cargar(); } catch (e) { r.dispose(); throw e; }
+  const luz = { sol: [0xffd9a6, 3.95], cielo: undefined, relleno: [0xc3cde0, 0xc98f5c, 0.58], rebote: [0xffd2a0, 0.85], entorno: 0.5, acabado: {}, ...modulo.luz };
+  const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), fondo = cielo(luz.cielo); escena.add(fondo);
+  const sol = new T.DirectionalLight(...luz.sol); sol.castShadow = true; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
+  escena.add(sol, sol.target, new T.HemisphereLight(...luz.relleno));
+  const rebote = new T.DirectionalLight(...luz.rebote); rebote.position.set(14, 22, -60); escena.add(rebote); // la escena devuelve luz al público
+  const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = cielo(luz.cielo); ce.add(f2); const ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = luz.entorno; pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
+  const acabado = new Acabado(r, { nivel, ...luz.acabado });
   let obra;
-  try { obra = await (await dioramas[id].cargar()).crear({ nivel, leer: leerPieza, avisar }); }
+  try { obra = await modulo.crear({ nivel, leer: leerPieza, avisar }); }
   catch (e) { acabado.dispose(); ent.dispose(); dropBrush(); r.dispose(); throw e; }
   escena.add(obra.escena);
   const lim = { ...LIMITES, ...obra.limites }, bd = lim.borde, solar = (x, z) => x > bd[0] && x < bd[1] && z > bd[2] && z < bd[3], lejania = Math.max(1, obra.radio / 62), salas = Object.entries(obra.salas || {});

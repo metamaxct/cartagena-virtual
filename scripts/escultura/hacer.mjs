@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { gzipSync } from 'node:zlib';
-import { Worker, isMainThread, parentPort } from 'node:worker_threads';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { Pack } from './taller.mjs';
 import { carveFigure } from './tallar.mjs';
 import { crowd, players, statues } from './reparto.mjs';
@@ -18,13 +18,17 @@ const paquetes = {
   foro: [...Object.keys(cast), 'flautista', 'paseante', 'dama', 'aguador', 'vendedor', ...Object.keys(people).map((k) => 'p_' + k), 'c_togado', 'c_manto', 'c_anciano', 'e_musa', 'e_togado', ...Object.keys(marbles).map((k) => 'm_' + k), ...animals, ...reliefs, 'capitel', 'roleo', 'cipres', 'olivo', 'mata'],
   termas: [...Object.keys(bathing), ...Object.keys(bathers), ...Object.keys(goddess), ...baths, 'vendedor', 'aguador', 'porteador', 'paseante', 'dama', 'mercader', 'escriba', 'burro', 'perro', 'p_palio', 'p_obrero', 'p_senora', 'p_viejo', 'c_joven', 'c_manto', 'c_anciano', 'paloma', 'capitel', 'cipres', 'olivo', 'mata'],
 };
+// Los paquetes del Palacio traen sus propios trabajos: cada módulo exporta `trabajos = { nombre: () => pieza }`.
+const propios = { 'palacio-adornos': './palacio-adornos.mjs', 'palacio-figuras': './palacio-figuras.mjs' }, cualEs = isMainThread ? process.argv[2] : workerData;
+const trabajos = propios[cualEs] ? (await import(propios[cualEs])).trabajos : null; if (trabajos) paquetes[cualEs] = Object.keys(trabajos);
+const hilos = Number(process.env.TALLA_HILOS) || Math.max(1, os.cpus().length - 2);
 const V8 = await import('node:v8');
 if (isMainThread) {
   fs.mkdirSync(cache, { recursive: true }); fs.mkdirSync(new URL('assets/dioramas/', root), { recursive: true });
   const [cual, ...asked] = process.argv.slice(2), jobs = paquetes[cual]; if (!jobs) throw Error('Diorama: ' + Object.keys(paquetes).join(', '));
   const todo = jobs.filter((n) => asked.includes('--todo') || asked.includes(n) || !fs.existsSync(new URL(n, cache))), t0 = Date.now();
-  await Promise.all(Array.from({ length: Math.min(todo.length, Math.max(1, os.cpus().length - 2)) }, () => new Promise((done, fail) => {
-    const w = new Worker(new URL(import.meta.url)), next = () => { const n = todo.shift(); if (n) w.postMessage(n); else { w.terminate(); done(); } };
+  await Promise.all(Array.from({ length: Math.min(todo.length, hilos) }, () => new Promise((done, fail) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: cual }), next = () => { const n = todo.shift(); if (n) w.postMessage(n); else { w.terminate(); done(); } };
     w.on('message', next); w.on('error', fail); next();
   })));
   const P = new Pack(); let tris = 0;
@@ -32,7 +36,7 @@ if (isMainThread) {
   const z = gzipSync(P.buffer(), { level: 9 }); fs.writeFileSync(new URL('assets/dioramas/' + cual + '.bin.gz', root), z);
   console.log(jobs.length, 'piezas', tris, 'triángulos', (P.size / 1e6).toFixed(2), 'MB,', (z.length / 1e6).toFixed(2), 'comprimido', ((Date.now() - t0) / 1000).toFixed(0), 's');
 } else parentPort.on('message', (n) => {
-  const r = baths.includes(n) ? carveBath(n) // las piezas de las termas llevan prefijo: la caché va sólo por nombre
+  const r = trabajos?.[n] ? trabajos[n]() : baths.includes(n) ? carveBath(n) // las piezas de las termas llevan prefijo: la caché va sólo por nombre
     : n.startsWith('b_') ? carveFigure(bathers[n], [5200, 3200, 480, 1200, [1500, 260]], 0.0085)
     : n.startsWith('t_') ? carveFigure(bathing[n], [8200, 5000, 850, 2200, [1800, 280]], 0.0075)
     : n.startsWith('g_') ? carveFigure(goddess[n], [9000, 5000, 900, 5200, [2400, 420]])

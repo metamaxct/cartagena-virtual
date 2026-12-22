@@ -103,11 +103,11 @@ function wig(q, o) {
 }
 
 // ---------- manos ----------
-function handFrame(wrist, dir, palm) {
+export function handFrame(wrist, dir, palm) {
   const y = norm(dir), z = norm(sub(palm, y.map((v) => v * dot(palm, y)))), x = cross(y, z);
   return { o: wrist, x, y, z };
 }
-function hand(p, f, side, curl, spread = 0.12) {
+export function hand(p, f, side, curl, spread = 0.12) {
   const r = sub(p, f.o), q = [dot(r, f.x) * side, dot(r, f.y), dot(r, f.z)]; // q.y hacia los dedos, q.z hacia la palma
   if (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] > 0.07) return sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2]) - 0.2;
   let d = roundBox(q, [0, 0.05, 0], [0.036, 0.043, 0.0125], 0.012);

@@ -2,7 +2,9 @@
 import * as T from '../../vendor/three.module.js';
 import { brushTexture } from './pintura.js';
 
-export function cielo() {
+// tonos: horizonte, medio, alto, nube clara, nube en sombra; los de serie son los de las láminas romanas.
+export function cielo({ tonos = [[0.86, 0.7, 0.5], [0.45, 0.62, 0.8], [0.13, 0.3, 0.6], [1.02, 0.95, 0.84], [0.66, 0.66, 0.76]], mesa = [[0.055, 0.034, 0.026], [0.42, 0.29, 0.2]], estrellas = 0 } = {}) {
+  const k = tonos.map((t) => `vec3(${t.map((v) => v.toFixed(3))})`);
   const m = new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false, uniforms: { uTrama: { value: brushTexture() }, uT: { value: 0 } },
     vertexShader: 'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -11,10 +13,11 @@ export function cielo() {
       float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+17.; a*=.5; } return s; }
       void main(){ vec3 d=normalize(v); float h=d.y;
         vec2 uv=vec2(atan(d.x,d.z)*1.6,h*3.2); vec3 t=texture2D(uTrama,uv*.55).rgb-.5, t2=texture2D(uTrama,uv.yx*1.3+.3).rgb-.5; float pin=t.r*.7+t2.r*.4+t.g*.25;
-        vec3 c=mix(vec3(.86,.70,.50),vec3(.45,.62,.80),smoothstep(-.02,.34,h+pin*.07)); c=mix(c,vec3(.13,.30,.60),smoothstep(.25,.95,h+pin*.05));
+        vec3 c=mix(${k[0]},${k[1]},smoothstep(-.02,.34,h+pin*.07)); c=mix(c,${k[2]},smoothstep(.25,.95,h+pin*.05));
         vec2 q=d.xz/(max(h,.03)+.32)*1.9+vec2(uT*.0025,0.); float nube=smoothstep(.5,.74,fbm(q*1.5)+pin*.09)*smoothstep(.03,.2,h);
-        float sombra=smoothstep(.45,.8,fbm(q*1.5+vec2(.17,.12))); c=mix(c,mix(vec3(1.02,.95,.84),vec3(.66,.66,.76),sombra*.75)+pin*.1,nube*.9);
-        vec3 mesa=mix(vec3(.055,.034,.026),vec3(.42,.29,.20),smoothstep(-.85,-.02,h)); c=mix(mesa*(1.+pin*.5),c,smoothstep(-.10,.015,h+pin*.02));
+        float sombra=smoothstep(.45,.8,fbm(q*1.5+vec2(.17,.12))); c=mix(c,mix(${k[3]},${k[4]},sombra*.75)+pin*.1,nube*.9);
+        ${estrellas ? `{ vec2 e=vec2(atan(d.x,d.z)*26.,h*42.), i=floor(e); float s=fract(sin(dot(i,vec2(12.9,78.2)))*43758.5); c+=vec3(1.,.93,.8)*${estrellas.toFixed(2)}*step(.93,s)*(1.-smoothstep(.01,.075,length(fract(e)-.5)))*smoothstep(.12,.5,h)*(1.-nube); }` : ''}
+        vec3 mesa=mix(vec3(${mesa[0]}),vec3(${mesa[1]}),smoothstep(-.85,-.02,h)); c=mix(mesa*(1.+pin*.5),c,smoothstep(-.10,.015,h+pin*.02));
         c*=1.+pin*.12; gl_FragColor=vec4(c,1.); }`,
   });
   const g = new T.SphereGeometry(620, 48, 32), s = new T.Mesh(g, m); s.frustumCulled = false; s.renderOrder = -1; return s;
@@ -23,7 +26,7 @@ export function cielo() {
 const VS = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }';
 const PROF = `uniform sampler2D tProf; uniform vec2 uCam; uniform mat4 uInv; float lin(vec2 p){ float z=texture2D(tProf,p).x*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); }`;
 export class Acabado {
-  constructor(renderer, { nivel }) {
+  constructor(renderer, { nivel, bruma = [0.8, 0.72, 0.62], sombra = [0.3, 0.19, 0.17] }) {
     this.r = renderer; this.nivel = nivel; const alta = nivel !== 'ligera';
     this.rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: alta ? 4 : 2 }); this.rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType);
     this.ao = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }); this.color = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: false });
@@ -40,8 +43,8 @@ export class Acabado {
       bool sana(vec3 c){ float s=c.r+c.g+c.b; return s>=0.&&s<1e4; }
       // Un valor no numérico de un triángulo degenerado mancharía todo el pincel: se toma el vecino.
       vec3 limpio(vec2 p){ vec3 c=texture2D(tCol,p).rgb; if(sana(c)) return c; for(int i=0;i<8;i++){ float t=float(i)*.7854; vec3 q=texture2D(tCol,p+vec2(cos(t),sin(t))*uPxA*2.).rgb; if(sana(q)) return q; } return vec3(.3,.22,.15); }
-      void main(){ vec3 c=limpio(u); float z=lin(u), a=0., w=0.; if(uAo>.5&&z<400.){ for(int x=-2;x<3;x++)for(int y=-2;y<3;y++){ vec2 p=u+vec2(x,y)*uPxA; vec2 s=texture2D(tAo,p).rg; float k=exp(-abs(lin(p)-z)*6./max(.6,z*.06)); a+=s.r*k; w+=k; } a/=max(w,.001); c*=mix(vec3(.30,.19,.17),vec3(1.),a); }
-        if(z<450.) c=mix(c,vec3(.80,.72,.62),1.-exp(-z*uBruma)); gl_FragColor=vec4(c,1.); }`);
+      void main(){ vec3 c=limpio(u); float z=lin(u), a=0., w=0.; if(uAo>.5&&z<400.){ for(int x=-2;x<3;x++)for(int y=-2;y<3;y++){ vec2 p=u+vec2(x,y)*uPxA; vec2 s=texture2D(tAo,p).rg; float k=exp(-abs(lin(p)-z)*6./max(.6,z*.06)); a+=s.r*k; w+=k; } a/=max(w,.001); c*=mix(vec3(${sombra}),vec3(1.),a); }
+        if(z<450.) c=mix(c,vec3(${bruma}),1.-exp(-z*uBruma)); gl_FragColor=vec4(c,1.); }`);
     // Pincel: promedia el cuadrante más uniforme (Kuwahara) con radio pequeño y mezcla con el detalle original.
     this.mFin = base({ tCol: { value: this.color.texture }, tProf: { value: this.rt.depthTexture }, uCam: this.mAo.uniforms.uCam, uPx: { value: new T.Vector2() }, uPincel: { value: 1 }, uFoco: { value: 10 }, uDesen: { value: 0 }, tTrama: { value: brushTexture() }, uAsp: { value: 1 } }, `varying vec2 u; ${PROF.replace('uniform mat4 uInv;', '')} uniform sampler2D tCol, tTrama; uniform vec2 uPx; uniform float uPincel, uFoco, uDesen, uAsp;
       vec3 tono(vec3 x){ x*=1.26; x=max(vec3(0.),x); vec3 y=(x*(2.35*x+.05))/(x*(2.2*x+.62)+.15); float l=dot(y,vec3(.3,.59,.11)); return clamp(mix(vec3(l),y,.97),0.,1.); }

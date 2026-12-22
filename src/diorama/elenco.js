@@ -3,7 +3,7 @@ import * as T from '../../vendor/three.module.js';
 import { Bandada, Actor, PIEL, PELO, TELAS, paraMultitud, materialMultitud } from './reparto.js';
 const { sin, cos, max, min, atan2, exp } = Math, dif = (a, b) => atan2(sin(a - b), cos(a - b));
 export const CORTAS = [0xb5623a, 0xc99b5b, 0x6d7a5a, 0x5d7480, 0xd8c4a0, 0xa8492b];
-const mujeres = /senora|cantaro|dama|mercadera/;
+const mujeres = /senora|cantaro|dama|mercadera|v_mujer/;
 
 export function elenco({ tallas, escena, uT, lod, rnd }) {
   const bandadas = [], actores = [], reloj = [], soltar = [], quietos = {}, andantes = {}, uno = (l) => l[Math.floor(rnd() * l.length * 0.9999)];
@@ -18,7 +18,7 @@ export function elenco({ tallas, escena, uT, lod, rnd }) {
       const F = (s) => new Float32Array(n * s), piel = F(4), pelo = F(3), tela = F(4), manto = F(4), orla = F(4), escalas = [];
       const matrices = lista.map((a, i) => {
         const propio = colores(k, a), t = uno(TELAS[k === 'p_obrero' ? 'summa' : uno(['ima', 'media', 'media'])]), v = () => rnd(0.88, 1.1);
-        c.set(PIEL[Math.floor(rnd() * 5.99)]).multiplyScalar(rnd(0.94, 1.06) * (mujer ? 1.06 : 1)).toArray(piel, i * 4); c.set(/viejo|anciano/.test(k) ? 0xb8b2a6 : PELO[Math.floor(rnd() * 5.2)]).toArray(pelo, i * 3);
+        c.set(propio?.piel ?? PIEL[Math.floor(rnd() * 5.99)]).multiplyScalar(rnd(0.94, 1.06) * (mujer ? 1.06 : 1)).toArray(piel, i * 4); c.set(/viejo|anciano/.test(k) ? 0xb8b2a6 : PELO[Math.floor(rnd() * 5.2)]).toArray(pelo, i * 3);
         c.set(propio?.tela ?? (k === 'p_obrero' ? uno(CORTAS) : t[0])).multiplyScalar(v()).toArray(tela, i * 4); c.set(propio?.manto ?? t[1]).multiplyScalar(v()).toArray(manto, i * 4); c.set(propio?.orla ?? t[2]).toArray(orla, i * 4);
         const mira = a.mira ? dif(atan2(a.mira[0] - a.x, a.mira[1] - a.z), a.giro) : rnd(-0.25, 0.25); piel[i * 4 + 3] = rnd(); orla[i * 4 + 3] = max(-0.6, min(0.6, mira * 0.7));
         const s = rnd(0.95, 1.05) * (mujer ? 0.95 : 1); escalas.push(s); if (mueve) { tela[i * 4 + 3] = a.v; manto[i * 4 + 3] = a.s0 * 4.4; }
