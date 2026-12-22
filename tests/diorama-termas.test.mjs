@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { medidas as M, contorno, dentro, piso, macizo, salas, vistas, ficha, paseos, estorbos, jugadores } from '../src/diorama/termas-datos.js';
+import { medidas as M, contorno, dentro, piso, macizo, salas, vistas, ficha, paseos, estorbos, jugadores, puestos, rutas, calles } from '../src/diorama/termas-datos.js';
 import { sonidos, PASE, PESA, MASAJE, CHAPUZON, PALA } from '../src/diorama/termas-sonido.js';
 import { dice } from '../src/diorama/obra.js';
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
@@ -19,6 +19,11 @@ test('la planta respeta las medidas publicadas y el orden de las salas', () => {
 test('los paseantes esquivan a los jugadores, los corros y la fuente', () => {
   const rutas = paseos(dice(91), 9); assert.equal(rutas.length, 9); for (const [x, z] of jugadores) assert.ok(estorbos.some(([a, b, w, d]) => Math.abs(x - a) < w && Math.abs(z - b) < d));
   for (const r of rutas) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; for (let k = 0; k <= 60; k++) { const x = a[0] + ((b[0] - a[0]) * k) / 60, z = a[2] + ((b[2] - a[2]) * k) / 60; assert.ok(!estorbos.some(([c, e, w, d]) => Math.abs(x - c) < w - 0.1 && Math.abs(z - e) < d - 0.1), `${x.toFixed(1)}, ${z.toFixed(1)}`); } }
+});
+test('las rutas a mano no pasan por encima de nadie', () => {
+  const fijos = Object.entries(puestos).flatMap(([k, v]) => (typeof v[0] === 'number' ? [[k, ...v]] : v.map(([n, x, z]) => [n, x, z]))), cerca = (a, b, n) => { const m = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.1); for (let i = 0; i <= m; i++) { const x = a[0] + ((b[0] - a[0]) * i) / m, z = a[2] + ((b[2] - a[2]) * i) / m; for (const [k, u, v] of fijos) { const r = k.startsWith('corro') ? 1.3 : 0.7; assert.ok(Math.hypot(x - u, z - v) > r, `${n} pisa a ${k} en ${x.toFixed(1)}, ${z.toFixed(1)}`); } } };
+  for (const [n, r] of Object.entries(rutas)) for (let i = 1; i < r.length; i++) cerca(r[i - 1], r[i], n);
+  for (const [z, x0, x1, , , h] of calles) for (const s of [-h, h]) cerca([x0, 0, z + s], [x1, 0, z + s], 'calle ' + z);
 });
 test('ninguna vista nace dentro de un muro', () => {
   for (const [k, v0] of Object.entries(vistas)) for (const v of [v0, { ...v0, ...v0.vertical }]) {

@@ -74,7 +74,7 @@ export const vistas = {
   caldarium: { texto: 'Sala caliente', a: 1.02, b: 0.14, d: 9.4, ancho: 1.15, t: [-25.6, 1.7, 7.6] },
   sudatio: { texto: 'Sauna', a: 0.42, b: 0.1, d: 7.4, ancho: 1.15, t: [-12.4, 1.35, 0.2] },
   masaje: { texto: 'Masaje', a: -0.42, b: 0.34, d: 4.6, ancho: 1.25, t: [-12.3, 0.95, -5.5] },
-  horno: { texto: 'Los hornos', a: 0.26, b: 0.84, d: 9.6, ancho: 1.5, t: [-20.6, -0.4, 14.0] },
+  horno: { texto: 'Los hornos', a: 0.5, b: 0.62, d: 7.6, ancho: 1.4, t: [-20.9, -0.35, 14.2] },
   calle: { texto: 'Entrada', a: 0.42, b: 0.16, d: 13.5, ancho: 1.6, t: [-1.2, 1.5, 16.2] },
 };
 export const ficha = {
@@ -127,3 +127,18 @@ export function paseos(rnd, n) {
   while (out.length < n) { const r = [punto()]; for (let k = 0; k < 500 && r.length < 5; k++) { const p = punto(); if (pasa(r.at(-1), p)) r.push(p); } if (r.length > 2 && pasa(r.at(-1), r[0])) out.push(r.map(([x, z]) => [x, patioY(z), z])); }
   return out;
 }
+// Puestos fijos [x, z] y rutas a mano. Una prueba comprueba que nadie pasa por encima de nadie.
+const D = M.puertas, mitad = ([a, b]) => (a + b) / 2, xf = mitad([F.x1, M.piscina.vaso.x0]);
+export const puestos = {
+  corroN: [3.2, -12.1], corroO: [-5.2, -12.2], estrigilo: [-21.8, -9.7], ropero: [-18.3, -13.7], cubo: [-13.05, 0.35], vendedor: [2.7, 17.4], escriba: [1.85, 12.35], fogonero: [H.boca - 0.2, 15.2],
+  sala: [['b_pie', -20.2, -11.6, 0.9, [-18.6, -10.4]], ['b_toalla', -19.0, -10.7, -1.9, [-20.2, -11.6]], ['b_viejo', -24.4, -9.6, 2.2], ['b_pie', -25.2, -8.6, 0.6], ['b_toalla', -23.6, -13.9, V + 0.2], ['b_viejo', -20.9, -3.3, 2.6], ['b_toalla', -20.2, 9.8, -2.7, [-20.6, 8.3]]],
+  calle: [['p_palio', -4.0, 17.72, V - 0.3], ['p_senora', -2.6, 17.75, V + 0.4], ['p_obrero', 6.3, 17.72, V + 0.2], ['p_viejo', 7.3, 17.75, V - 0.3], ['p_senora', 9.3, 17.45, 1.3], ['p_palio', 10.2, 17.7, 1.3 + V]],
+};
+export const rutas = {
+  entrada: [[0.4, -0.7, 18.9], [0.3, P.sur, 13], [0.35, P.sur, 9.4], [5.95, P.sur, 9.6], [6.2, 0, 6.2], [6.35, 0, -11.3], [5.9, 0, -14.1], [1.9, 0, -14.4], [-9, 0, -14.6], [xf, 0, -14.5], [-17.6, 0, -14.6]],
+  bano: [[-22.4, 0, -12.6], [-23.0, 0, -10.6], [-22.7, 0, -8.7], [mitad(D.ft), 0, -6.6], [mitad(D.ft), 0, -3.7], [-20.4, 0, -1.4], [mitad(D.tc), 0, 1.6], [mitad(D.tc), 0, 5.2], [-21.95, 0, 6.6], [-21.95, 0, 10.6]],
+  sauna: [[-16.8, 0, mitad(D.f2)], [-14.9, 0, mitad(D.f2)], [-14.3, 0, -4.0], [mitad(D.ts), 0, -3.0], [mitad(D.ts), 0, -0.6], [-14.1, 0, -0.3]],
+  recua: [[-32.5, -0.7, 19.4], [11.6, -0.7, 19.4]], dama: [[-31, -0.7, 18.65], [10, -0.7, 18.65]], perro: [[-9, -0.7, 18.7], [-14, -0.7, 19.9], [-6, -0.7, 20.0], [1.2, -0.7, 18.8]],
+  paseante: [[-6.35, 0, -9.6], [-6.35, 0, 6.2], [-5.6, P.sur, 9.9], [4.9, P.sur, 9.9]],
+};
+export const calles = [[18.8, -33.4, 12, -0.7, 6, 0.14], [20.05, 12, -33.4, -0.7, 5, 0.15], [-18.6, -33.4, 12, 1.1, 5, 0.35]]; // eje, desde, hasta, altura, gente, holgura

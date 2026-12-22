@@ -200,11 +200,11 @@ export function figure(o) {
     return smax(d, 0.93 - t[1], 0.01);
   }
   function towel(p, t) {
-    let d = smin(bust(t) - 0.015, skirtCore(p) - 0.008 - skirtFold(p) * 0.8, 0.035); const top = 1.005 + 0.02 * t[0];
-    d += 0.034 * smooth(top - 0.13, top - 0.015, t[1]); // ceñida a la cintura
-    d -= 0.011 * exp(-(((t[1] - top + 0.02) / 0.016) ** 2)) + 0.006 * exp(-(((t[1] - top + 0.055) / 0.01) ** 2)) * (0.6 + 0.4 * sin(t[0] * 50));
+    let d = smin(bust(t) - 0.015, skirtCore(p) - 0.008 - skirtFold(p) * 0.8, 0.035); const top = 1.005 + 0.02 * t[0], h = t[1] - (sit ? 0.3 * smooth(0.06, 0.2, p[2]) : 0); // sentados, los muslos no son cintura
+    d += 0.034 * smooth(top - 0.13, top - 0.015, h); // ceñida a la cintura
+    d -= 0.011 * exp(-(((h - top + 0.02) / 0.016) ** 2)) + 0.006 * exp(-(((h - top + 0.055) / 0.01) ** 2)) * (0.6 + 0.4 * sin(t[0] * 50));
     d = smin(d, max(ellipsoid(t, [0.09, 0.9, 0.125], [0.034, 0.13, 0.02]) - 0.004 * sin(t[0] * 160), 0.0), 0.012); // el pico remetido
-    d = smax(d, t[1] - top, 0.008); return smax(d, tunic.hem - p[1] + 0.05 * p[0] * (sit ? 0 : 1), 0.006);
+    d = smax(d, h - top, 0.008); return smax(d, tunic.hem - p[1] + 0.05 * p[0] * (sit ? 0 : 1), 0.006);
   }
   function dress(p, t) {
     const gather = tunic.belt ? 0.016 * exp(-(((t[1] - belt) / 0.02) ** 2)) - 0.016 * exp(-(((t[1] - belt - 0.055) / 0.04) ** 2)) : 0;
@@ -306,7 +306,7 @@ export function figure(o) {
   part('pies', o.barefoot ? SKIN : RAW, 'legs', mid(hl1, hr1), 0.4, (p) => {
     const f = (a, b, s) => { let d = smin(capsule(p, a, b, 0.036, 0.034), sphere(p, a, 0.038), 0.02); d = smax(d, p[1] - a[1] - 0.03 - 0.5 * max(0, -(p[2] - a[2] - 0.05)), 0.02); return smax(d, a[1] - 0.036 - p[1], 0.006); };
     return min(f(hl0, hl1), f(hr0, hr1));
-  }, { color: o.shoes || [0.42, 0.25, 0.14] });
+  }, { color: o.barefoot ? [1, 1, 1] : o.shoes || [0.42, 0.25, 0.14] });
   if (o.bare) part('torso', SKIN, 'body', world([0, 1.25, 0]), 0.5, (p) => torso(p, trunk(p)));
   part('tunica', TUNIC, 'body', [0, sit ? 0.28 : 0.85, sit ? 0.2 : 0], sit ? 0.85 : 0.98, (p) => (o.bare ? towel : dress)(p, trunk(p)));
   if (m) part('manto', MANTLE, 'mantle', [0, sit ? 0.28 : 0.85, sit ? 0.2 : 0], sit ? 0.85 : 0.98, (p) => cloak(p, trunk(p)));
