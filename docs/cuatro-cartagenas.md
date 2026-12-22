@@ -60,6 +60,8 @@ La [figura 1 de Cerezo, paleotopografía portuaria](https://www.ancientportsanti
 - **B · Frente portuario.** Comparar los planos de 1890 y 1900 del [estudio de logística portuaria de la UPCT, apartado 2 y fig. 2.7](https://repositorio.upct.es/bitstreams/b19a1e21-7de7-43bb-84b4-a91c0d4a235e/download#page=16). Separar rellenos, vías, almacenes, pabellones y atraques. Una instalación visible en 1900 necesita fecha de terminación antes de incorporarla.
 - **C · Vida diaria.** Probar carruajes, carga de mercancías y paseantes en grupos pequeños. Validar trayectos y tipo de tracción antes de introducir tranvías. Evitar copiar la iluminación eléctrica y el mobiliario del siglo XX.
 
+**Diorama hecho.** Las [Puertas del Muelle](diorama-puertas.md) hacia 1899 separan lo que se ve en las fotografías de lo imaginado.
+
 **Primera pieza medible.** Reproducir la perspectiva de Manzanera desde la calle Mayor y cotejar la altura y anchura de las fachadas. Documentar por separado los edificios fuera de campo.
 
 ## Cómo pasar del atlas a la ciudad

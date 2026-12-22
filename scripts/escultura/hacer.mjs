@@ -19,9 +19,9 @@ const paquetes = {
   termas: [...Object.keys(bathing), ...Object.keys(bathers), ...Object.keys(goddess), ...baths, 'vendedor', 'aguador', 'porteador', 'paseante', 'dama', 'mercader', 'escriba', 'burro', 'perro', 'p_palio', 'p_obrero', 'p_senora', 'p_viejo', 'c_joven', 'c_manto', 'c_anciano', 'paloma', 'capitel', 'cipres', 'olivo', 'mata'],
 };
 // Los paquetes del Palacio traen sus propios trabajos: cada módulo exporta `trabajos = { nombre: () => pieza }`.
-const propios = { 'palacio-adornos': './palacio-adornos.mjs', 'palacio-figuras': './palacio-figuras.mjs', muralla: './muralla.mjs', puerto: './puerto.mjs', alcazaba: './alcazaba.mjs' }, cualEs = isMainThread ? process.argv[2] : workerData;
+const propios = { 'palacio-adornos': './palacio-adornos.mjs', 'palacio-figuras': './palacio-figuras.mjs', muralla: './muralla.mjs', puerto: './puerto.mjs', alcazaba: './alcazaba.mjs', puertas: './puertas.mjs' }, cualEs = isMainThread ? process.argv[2] : workerData;
 // Piezas comunes que además lleva un paquete propio.
-const comunes = { muralla: ['burro', 'perro', 'paloma', 'aguador', 'porteador', 'mercader', 'escriba', 'vendedor', 'p_cantaro', 'p_obrero', 'p_viejo', 'p_senora', 'p_palio', 'p_chico', 'cipres', 'olivo', 'mata', 'z_jarra', 'z_ropa'], puerto: ['burro', 'perro', 'paloma', 'mercader', 'escriba', 'vendedor', 'p_cantaro', 'p_obrero', 'p_viejo', 'p_senora', 'p_palio', 'cipres', 'olivo', 'mata'], alcazaba: ['burro', 'perro', 'paloma', 'cipres', 'olivo', 'mata'] };
+const comunes = { puertas: ['burro', 'perro', 'paloma'], muralla: ['burro', 'perro', 'paloma', 'aguador', 'porteador', 'mercader', 'escriba', 'vendedor', 'p_cantaro', 'p_obrero', 'p_viejo', 'p_senora', 'p_palio', 'p_chico', 'cipres', 'olivo', 'mata', 'z_jarra', 'z_ropa'], puerto: ['burro', 'perro', 'paloma', 'mercader', 'escriba', 'vendedor', 'p_cantaro', 'p_obrero', 'p_viejo', 'p_senora', 'p_palio', 'cipres', 'olivo', 'mata'], alcazaba: ['burro', 'perro', 'paloma', 'cipres', 'olivo', 'mata'] };
 const trabajos = propios[cualEs] ? (await import(propios[cualEs])).trabajos : null; if (trabajos) paquetes[cualEs] = [...Object.keys(trabajos), ...(comunes[cualEs] || [])];
 const hilos = Number(process.env.TALLA_HILOS) || Math.max(1, os.cpus().length - 2);
 const V8 = await import('node:v8');

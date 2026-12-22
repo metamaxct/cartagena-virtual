@@ -11,6 +11,7 @@ export const dioramas = {
   foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
   termas: { epoca: 'romana', nombre: 'Termas del Puerto', cargar: () => import('./termas.js') },
   alcazaba: { epoca: 'medieval', nombre: 'Alcazaba', cargar: () => import('./alcazaba.js') },
+  puertas: { epoca: '1899', nombre: 'Puertas del Muelle', cargar: () => import('./puertas.js') },
   palacio: { epoca: '1899', nombre: 'Palacio Consistorial', cargar: () => import('./palacio.js') },
 };
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
