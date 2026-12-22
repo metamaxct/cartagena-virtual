@@ -41,6 +41,11 @@ test('la lancha no despega con buen tiempo y salta sobre las olas del temporal',
   assert.ok(gale.under > -1, 'el casco no se hunde');
 });
 
+test('con lluvia salta menos que con temporal', () => {
+  const rain = voyage({ wind: 1.75, storm: 0 }), gale = voyage({ wind: 2.2, storm: 3.2 });
+  assert.ok(rain.jumps > 3 && rain.air < gale.air / 2, JSON.stringify(rain));
+});
+
 test('los saltos no dependen de los fotogramas por segundo', () => {
   const slow = voyage({ wind: 2.2, storm: 3.2, fps: 25 }), quick = voyage({ wind: 2.2, storm: 3.2, fps: 60 });
   assert.ok(Math.abs(slow.air - quick.air) < 2, `${slow.air} y ${quick.air}`);
@@ -66,6 +71,10 @@ test('la estela sigue el agua, salpica al caer y se borra', () => {
     const above = p.getY(i) - height(p.getX(i), p.getZ(i));
     assert.ok(above > 0.04 && above < 0.3, `a ${above} del agua`);
   }
+  car.x += 900;
+  wake.update(car, 1 / 60);
+  assert.ok(wake.length <= 1, 'un traslado no deja estela');
+  go(60);
   car.aloft = true;
   go(70);
   assert.equal(wake.drops, 0, 'en el aire no salpica');

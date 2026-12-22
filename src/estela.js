@@ -19,7 +19,9 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float lumps(vec2 p) {
   vec2 c = floor(p), t = fract(p); t = t * t * (3. - 2. * t);
   return mix(mix(hash(c), hash(c + vec2(1, 0)), t.x), mix(hash(c + vec2(0, 1)), hash(c + vec2(1, 1)), t.x), t.y);
-}`;
+}
+// Cada escala de ruido va girada: si no, la rejilla común se ve como peldaños a lo largo de la estela.
+vec2 turn(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }`;
 
 export function createBoatWake(waterHeight, water = {}) {
   const plain = { day: 1, twilight: 0, storm: 0, wind: 1, elapsed: 0, horizon: new THREE.Color('#b7ddef'), visibility: new THREE.Vector2(1e4, 2e4) };
@@ -54,7 +56,8 @@ export function createBoatWake(waterHeight, water = {}) {
         float life = 4.8 / (1. + 1.25 * rough);
         float fade = exp(-age / life) * (1. - smoothstep(${(LIFE * 0.7).toFixed(1)}, ${LIFE.toFixed(1)}, age));
         vec2 p = vPlace.xz - vec2(${WIND.join(', ')}) * age * .55 * rough;
-        float big = lumps(p * .55 + 7.), mid = lumps(p * 1.7 + big * 2.), fine = lumps(p * 5.2 - elapsed * .35), grit = lumps(p.yx * 11.3);
+        float big = lumps(turn(p, .5) * .55 + 7.), mid = lumps(turn(p, 1.27) * 1.7 + big * 2.),
+          fine = lumps(turn(p, 2.1) * 4.7 - elapsed * .35), grit = lumps(turn(p, 2.8) * 10.3);
         float froth = big * .24 + mid * .30 + fine * .28 + grit * .18;
         // Agua batida: maciza tras las hélices y, con la edad, encaje cada vez más roto.
         float width = .95 + min(age, 6.) * .42;
@@ -197,6 +200,9 @@ export function createBoatWake(waterHeight, water = {}) {
 
   function lay(car, dt) {
     while (samples.length && time - samples[0].time > LIFE) samples.shift();
+    // Un traslado (volver al puerto, ir a un destino) no deja estela por el camino.
+    const from = samples.at(-1);
+    if (from && Math.hypot(car.x - from.x, car.z - from.z) > 20) samples.length = 0;
     const speed = Math.abs(car.speed), last = samples.at(-1);
     const step = Math.max(1.1, speed * 0.105);
     const power = car.aloft ? 0 : Math.min(1, speed / 9);
