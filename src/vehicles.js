@@ -16,7 +16,7 @@ export const VEHICLES = {
   // Dron: no usa la calzada. Velocidad horizontal máxima 36 m/s, sube a 12 m/s y baja a 10 m/s, entre
   // 1,5 m sobre lo que tenga debajo y 150 m. Lo mueve stepDrone (drone.js).
   dron: { name: 'Dron', fly: true, top: 36, reverse: 18, accel: 9, back: 9, brake: 9, turn: 2, grip: 3, half: [0.65, 0.65], climb: 12, sink: 10, ceiling: 150, floor: 1.5, camera: [10, 3.8], lean: 0 },
-  lancha: { name: 'Lancha', water: true, top: 65 / 3.6, reverse: 3, accel: 4.5, brake: 7.5, turn: 1.45, half: [1.22, 3.1], camera: [10, 4.4] },
+  lancha: { name: 'Lancha', water: true, top: 120 / 3.6, reverse: 4.5, accel: 9.5, brake: 11, turn: 1.45, half: [1.22, 3.1], camera: [10.5, 4] },
 };
 
 // El turbo de pruebas conserva sus velocidades originales.
@@ -514,6 +514,23 @@ function bici() {
   return group;
 }
 
+// Fueraborda: capó redondeado con una franja, cola, aleta y hélice de tres palas. El eje de giro queda en z = 0.
+function outboardGeometry() {
+  const parts = [];
+  const put = (g, color, x, y, z) => parts.push([g.translate(x, y, z), color]);
+  put(new THREE.BoxGeometry(0.2, 0.42, 0.12), '#59636a', 0, 0.42, 0.02);
+  put(new THREE.SphereGeometry(0.22, 14, 10).scale(1, 1.15, 1.02), '#1c2226', 0, 0.98, -0.17);
+  put(new THREE.CylinderGeometry(0.215, 0.17, 0.36, 14).scale(1, 1, 1.02), '#1c2226', 0, 0.8, -0.17);
+  put(new THREE.CylinderGeometry(0.222, 0.222, 0.05, 14).scale(1, 1, 1.02), '#e8ece9', 0, 0.93, -0.17);
+  put(new THREE.CylinderGeometry(0.223, 0.221, 0.03, 14).scale(1, 1, 1.02), '#d7392f', 0, 0.88, -0.17);
+  put(new THREE.BoxGeometry(0.13, 0.95, 0.2), '#2a3237', 0, 0.2, -0.17);
+  put(new THREE.BoxGeometry(0.3, 0.025, 0.36), '#2a3237', 0, -0.12, -0.19);
+  put(new THREE.SphereGeometry(0.075, 10, 8).scale(1, 1, 2.3), '#2a3237', 0, -0.32, -0.15);
+  put(new THREE.BoxGeometry(0.025, 0.2, 0.15), '#2a3237', 0, -0.45, -0.13);
+  for (let k = 0; k < 3; k++) put(new THREE.BoxGeometry(0.075, 0.17, 0.014).rotateY(0.6).translate(0, 0.1, 0).rotateZ((k * Math.PI * 2) / 3), '#b9c1c5', 0, -0.32, -0.335);
+  return mergeParts(parts);
+}
+
 function lancha() {
   const { group, box, rod, add, ball } = kit();
   const hull = mesher();
@@ -553,8 +570,16 @@ function lancha() {
   box(1.18, 0.55, 0.7, white, 0, 0.84, 0.37);
   box(1.25, 0.47, 0.045, '#587b8c', 0, 1.33, 0.71).rotation.x = -0.31;
   box(0.30, 0.16, 0.27, trim, 0.38, 1.09, 0.04);
-  box(0.43, 0.62, 0.44, '#2b3439', 0, 0.28, -2.94);
-  rod([0, 0.42, -3.09], [0, -0.4, -3.17], 0.10, '#29393f');
+  // Tres fueraborda sobre el espejo de popa: giran con el timón, cada uno sobre su eje.
+  const outboard = outboardGeometry();
+  const metal = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const engines = [-0.66, 0, 0.66].map((at) => {
+    const engine = new THREE.Mesh(outboard, metal);
+    engine.name = 'Motor fueraborda';
+    engine.position.set(at, 0, -2.9);
+    group.add(engine);
+    return engine;
+  });
   rod([-0.76, 0.78, -2.36], [-0.76, 1.89, -2.36], 0.025, '#adbfc4');
   lens(box(0.10, 0.09, 0.10, '#fff3d4', -0.76, 1.92, -2.36), false);
   // Patrón sentado a estribor, con chaleco, gorra y ambas manos en el volante.
@@ -598,6 +623,7 @@ function lancha() {
     body.rotation.set(.035+Math.sin(phase)*.029+Math.max(0,speed)*.004,
       .26*steer+.06*Math.sin(phase*.52),-.19*steer);
     for(const arm of arms) arm(steer*.78);
+    for(const engine of engines) engine.rotation.y=-.34*THREE.MathUtils.clamp(steer,-1,1);
   };
   group.animate(0,0);
   group.name = 'Lancha';

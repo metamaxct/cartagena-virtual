@@ -106,7 +106,7 @@ descargado pueden faltar. El navegador puede liberar la caché si se queda sin e
 
 ### Vehículos
 Con 1–7 (o los botones de abajo) se elige vehículo: coche, tuk-tuk turístico, moto de reparto
-(97 km/h), Tesla (180 km/h), bici eléctrica (45 km/h), dron (129,6 km/h) y lancha (65 km/h). La furgoneta
+(97 km/h), Tesla (180 km/h), bici eléctrica (45 km/h), dron (129,6 km/h) y lancha (120 km/h). La furgoneta
 de reparto se ha retirado. El tuk-tuk empieza un circuito turístico automático al seleccionarlo.
 Puedes mirar en tercera persona o cambiar a primera persona con V, Y en el mando o el botón de vista.
 Durante las paradas se ofrece una locución de unos 20–30 segundos. Elige español, inglés o francés
@@ -132,6 +132,9 @@ Al volver a otro vehículo, este se posa donde cabe.
 Lancha (tecla 7). Sale junto al Puerto Deportivo. W o ↑ acelera, S o ↓ frena y da marcha atrás,
 A/D o ←/→ giran, y R o «Volver al puerto» recolocan la lancha. Con mando se usan los mismos
 controles de conducción. Al cambiar de vehículo vuelves al punto de tierra donde estabas.
+Lleva tres fueraborda y alcanza 120 km/h. Con lluvia o temporal, fuera de la bahía salta sobre las olas y
+frena al caer (`createBoatRide`, `src/boat.js`). La estela y los rociones siguen el oleaje, la luz y el
+viento (`src/estela.js`).
 
 La interfaz arranca simplificada: el nombre de la calle arriba a la izquierda, el minimapa arriba a la
 derecha (tócalo para abrir el mapa con destinos), la velocidad abajo a la izquierda y las balizas con su

@@ -154,7 +154,8 @@ import { createPedestrians } from './pedestrians.js';
 import { buildMarkings } from './markings.js';
 import { createPad, mergeInput, flightInput } from './gamepad.js';
 import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from './drone.js';
-import { prepareNavigation, launchBoat, stepBoat, createBoatRide, createBoatWake } from './boat.js';
+import { prepareNavigation, launchBoat, stepBoat, createBoatRide } from './boat.js';
+import { createBoatWake } from './estela.js';
 import { createRideCamera, createRideMotion } from './ride-motion.js';
 import { createMarine } from './marine.js';
 import { createSound } from './sound.js';
@@ -318,7 +319,7 @@ async function start() {
     groundOverlay: (x, z, y) => espalmadorGround(x, z, monteSacroGround(x, z, castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))), map.monteSacroTerrace)),
   });
   const sea = createSea(world, daylight.state);
-  const wake = createBoatWake(sea.heightAt);
+  const wake = createBoatWake(sea.heightAt, sea.mesh.material.uniforms);
   const boatRide = createBoatRide(sea.heightAt);
   scene.add(sea.mesh, wake.mesh);
   clockEl.addEventListener('click', () => {
@@ -1071,7 +1072,7 @@ async function start() {
     }
     const x = car.x - fx * reach;
     const z = car.z - fz * reach;
-    eye.set(x, Math.max(y + up + (back - reach) * 0.35, ground(x, z) + 1.5), z);
+    eye.set(x, Math.max(y + up + (back - reach) * 0.35, (car.spec.water ? sea.heightAt(x, z) : ground(x, z)) + 1.5), z);
     if (car.tunnel) {
       // La cámara no sale del hueco del túnel.
       const { s, side } = tunnelFrame(car.tunnel, x, z);
@@ -1202,7 +1203,7 @@ async function start() {
       if (signalTurn > 0.38 && Math.abs(car.turning) < 0.13) setIndicator(0);
     }
     sound.update(explorer.walking ? 'bici' : car.air ? 'dron' : vehicle, explorer.walking ? 0 : car.speed, drive.throttle, car.spec.top,
-      car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : 0, pose?.surface);
+      car.air ? Math.min(1, car.air.agl / car.spec.ceiling) : car.spec.water && car.aloft ? 1 : 0, pose?.surface);
     // La radio suena dentro de un vehículo de motor, no a pie ni en bici ni con el dron.
     radio.update(radioOn(),narrating());
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
@@ -1233,12 +1234,14 @@ async function start() {
     shadow.visible = false;
     model.animate?.(dt,car.speed,car.turning);
     if (car.spec.water) {
-      const { y, pitch, roll } = boatRide.update(car, visualDt);
+      const ride = boatRide.update(car, visualDt);
+      const { y, pitch, roll } = ride;
+      if (ride.slam > 1.5) sound.splash(Math.min(1, ride.slam / 9));
       model.position.set(car.x, y, car.z);
       model.rotation.set(pitch, car.heading, roll, 'YXZ');
-      wake.update(car, visualDt);
+      wake.update(car, visualDt, ride);
       if (explorer.interior) explorer.view(y);
-      else placeCamera(dt, y);
+      else placeCamera(dt, ride.view);
       return;
     }
     const { y, pitch, roll } = pose;

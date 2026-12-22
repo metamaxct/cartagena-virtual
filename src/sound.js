@@ -32,8 +32,11 @@ export function engineSound(id, speed, throttle, top, alt = 0) {
       const h = clamp(alt);
       return { wave: 'sawtooth', freq: 190 + 150 * v + 120 * h, sub: 2.02, level: 0.04 + 0.03 * v, cutoff: 2200 + 2600 * v + 1200 * h, pulse: 46 + 26 * v, depth: 0.22, hiss: 0.06 * hiss, hissCutoff: 2800 };
     }
-    case 'lancha':
-      return { wave: 'triangle', freq: 52 + 93 * v + 24 * gas, sub: 0.5, level: 0.055 + 0.06 * gas, cutoff: 460 + 1200 * v, pulse: 17 + 27 * v, depth: 0.38, hiss: 0.14 * hiss, hissCutoff: 1900 };
+    case 'lancha': {
+      // Tres motores. En el aire las hélices se embalan (alt = 1).
+      const free = 1 + 0.32 * clamp(alt);
+      return { wave: 'sawtooth', freq: (48 + 88 * v + 22 * gas) * free, sub: 0.5, level: 0.055 + 0.06 * gas, cutoff: 460 + 1200 * v, pulse: (21 + 34 * v) * free, depth: 0.38, hiss: 0.14 * hiss, hissCutoff: 1900 };
+    }
     case 'tesla':
       // Parado no suena nada.
       return { wave: 'sine', freq: 180 + 1100 * v, sub: 2.01, level: v > 0.002 ? 0.02 + 0.03 * gas : 0, cutoff: 5000, pulse: 1, depth: 0, hiss: 0.18 * hiss, hissCutoff: 1100 };
@@ -227,6 +230,19 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
       }
       for (const [{ source, out }, after] of ends) {
         source.stop(t + after);
+        source.onended = () => out.disconnect();
+      }
+    },
+    // Casco contra el agua al caer de una ola. force, de 0 a 1.
+    splash(force) {
+      if (!nodes || muted) return;
+      const t = context.currentTime;
+      for (const [type, frequency, loud, long] of [['lowpass', 170, 0.75, 0.38], ['highpass', 1100, 0.13, 0.85]]) {
+        const { source, out } = voice(type, frequency, 0.5);
+        out.gain.setValueAtTime(0.0001, t);
+        out.gain.exponentialRampToValueAtTime(loud * (0.25 + 0.75 * force), t + 0.03);
+        out.gain.exponentialRampToValueAtTime(0.0001, t + long);
+        source.stop(t + long);
         source.onended = () => out.disconnect();
       }
     },

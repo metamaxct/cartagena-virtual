@@ -201,6 +201,8 @@ const STILL = new THREE.Matrix4();
 export function createDetailCull(meshes, ratio = 260) {
   const list = [];
   for (const mesh of meshes) {
+    // Sin recorte de cámara: su sitio lo ponen las instancias o el sombreador (rociones, humo), no la geometría.
+    if (!mesh.frustumCulled) continue;
     if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
     mesh.updateWorldMatrix(true, false);
     // Lo que tiene posición propia puede moverse (trenes, barcos, grúas): no se toca.

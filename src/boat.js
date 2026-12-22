@@ -37,22 +37,24 @@ export function boatBlocked(world, x, z, heading, [halfWidth, halfLength]) {
 export function launchBoat(world, car, berth = BOAT_LAUNCH) {
   const safe = !boatBlocked(world, berth.x, berth.z, berth.heading, car.spec.half);
   Object.assign(car, safe ? berth : BOAT_LAUNCH, {
-    air: null, level: undefined, tunnel: null, hit: null, vx: 0, vz: 0, speed: 0, turning: 0,
+    air: null, level: undefined, tunnel: null, hit: null, vx: 0, vz: 0, speed: 0, turning: 0, aloft: false,
   });
 }
 
 export function stepBoat(world, car, { throttle, steer, handbrake }, dt) {
   const { top, reverse, accel, brake, turn, half } = car.spec;
-  const target = handbrake ? 0 : throttle * (throttle < 0 ? reverse : top);
+  // En el aire las hélices no empujan ni gobiernan: sólo queda la inercia.
+  const grip = car.aloft ? 0.12 : 1;
+  const target = car.aloft ? car.speed * 0.9 : handbrake ? 0 : throttle * (throttle < 0 ? reverse : top);
   const steps = Math.max(1, Math.ceil(dt * top / 0.65));
   const time = dt / steps;
   car.hit = null;
   for (let i = 0; i < steps; i++) {
     const slowing = Math.abs(target) < Math.abs(car.speed) || car.speed * target < 0;
-    const rate = handbrake || (slowing && throttle) ? brake : slowing ? 1.65 : accel;
+    const rate = car.aloft ? 0.8 : handbrake || (slowing && car.speed * throttle < 0) ? brake : slowing ? 2.4 : accel * (1 - 0.55 * Math.abs(car.speed) / top);
     const change = Math.max(-rate * time, Math.min(rate * time, target - car.speed));
     const speed = car.speed + change;
-    const turning = steer * turn * Math.min(1, Math.abs(speed) / 3.8) * Math.sign(speed) / (1 + Math.abs(speed) / 26);
+    const turning = grip * steer * turn * Math.min(1, Math.abs(speed) / 3.8) * Math.sign(speed) / (1 + Math.abs(speed) / 17);
     const heading = car.heading + turning * time;
     const middle = (car.heading + heading) / 2;
     const x = car.x + Math.sin(middle) * speed * time;
@@ -66,9 +68,15 @@ export function stepBoat(world, car, { throttle, steer, handbrake }, dt) {
   }
 }
 
+// Casco sobre el oleaje: el agua empuja como un muelle amortiguado, pero nunca tira hacia abajo más que el peso. Por
+// eso, si la ola cae más deprisa de lo que cae la lancha, se despega y vuela hasta dar el pantocazo.
+const GRAVITY = 9.81, STIFF = 62, DAMP = 9;
+// Cae algo más deprisa que en la realidad para que el patrón recupere pronto el timón.
+const FALL = 15;
+
 export function createBoatRide(heightAt) {
-  const pose = { y: 0, pitch: 0, roll: 0 };
-  let x, z;
+  const pose = { y: 0, pitch: 0, roll: 0, view: 0, slam: 0, aloft: false, air: 0 };
+  let x, z, lastWater, rise = 0, tip = 0;
   return {
     reset() { x = z = undefined; },
     update(car, dt) {
@@ -78,96 +86,56 @@ export function createBoatRide(heightAt) {
       const port = heightAt(car.x + fz, car.z - fx);
       const starboard = heightAt(car.x - fz, car.z + fx);
       const middle = heightAt(car.x, car.z);
-      const planing = Math.max(0, Math.min(1, (car.speed - 2) / 11));
-      const y = middle * 0.4 + (bow + stern + port + starboard) * 0.15 + 0.16 * planing;
-      const pitch = THREE.MathUtils.clamp(Math.atan2(stern - bow, 4.4) - 0.082 * planing, -0.36, 0.36);
-      const roll = THREE.MathUtils.clamp(Math.atan2(port - starboard, 2) - car.turning * car.speed * 0.023, -0.38, 0.38);
-      const reset = x === undefined || Math.hypot(car.x - x, car.z - z) > 8;
-      const mix = reset ? 1 : 1 - Math.exp(-7 * dt);
-      pose.y = THREE.MathUtils.clamp(THREE.MathUtils.lerp(pose.y, y, mix), middle - 0.24, middle + 0.35);
-      pose.pitch += (pitch - pose.pitch) * mix;
-      pose.roll += (roll - pose.roll) * mix;
+      const planing = Math.max(0, Math.min(1, (car.speed - 2) / 14));
+      const water = middle * 0.4 + (bow + stern + port + starboard) * 0.15 + 0.09 * planing;
+      const slope = (bow - stern) / 4.4;
+      const trim = Math.atan(-slope) - 0.075 * planing;
+      const bank = THREE.MathUtils.clamp(Math.atan2(port - starboard, 2) - car.turning * car.speed * 0.021, -0.42, 0.42);
+      pose.slam = 0;
+      if (x === undefined || Math.hypot(car.x - x, car.z - z) > 8) {
+        Object.assign(pose, { y: water, pitch: trim, roll: bank, view: water, aloft: false, air: 0 });
+        rise = tip = 0;
+      } else if (dt > 0) {
+        const steps = Math.ceil(dt * 120), h = dt / steps, climb = (water - lastWater) / dt;
+        for (let i = 1; i <= steps; i++) {
+          const surface = lastWater + ((water - lastWater) * i) / steps;
+          const depth = surface - pose.y;
+          const flying = depth < -0.14;
+          if (flying) {
+            // Tope de juego: sin él, a toda máquina contra el temporal volaría como un avión.
+            if (!pose.air) rise = Math.min(rise, 4.2);
+            pose.air += h;
+            rise -= FALL * h;
+            // En el aire conserva el giro que llevaba y la proa va cayendo por su peso.
+            tip += (0.34 - tip * 0.5) * h;
+            pose.pitch = THREE.MathUtils.clamp(pose.pitch + tip * h, -0.5, 0.3);
+          } else {
+            if (pose.air > 0.16) {
+              pose.slam = Math.max(pose.slam, climb - rise);
+              car.speed *= 1 - Math.min(0.3, 0.03 * Math.max(0, pose.slam - 1));
+            }
+            pose.air = 0;
+            rise += Math.max(-GRAVITY, STIFF * depth - DAMP * (rise - climb)) * h;
+            tip += ((trim - pose.pitch) * 70 - tip * 11) * h;
+            pose.pitch += tip * h;
+          }
+          pose.y += rise * h;
+          // El casco no se hunde más allá de la borda.
+          if (pose.y < surface - 0.42) { pose.y = surface - 0.42; rise = Math.max(rise, climb); }
+        }
+        pose.aloft = pose.air > 0.05;
+        pose.roll += ((pose.aloft ? pose.roll * 0.9 : bank) - pose.roll) * (1 - Math.exp(-(pose.aloft ? 1 : 7) * dt));
+        // Subir la ola cuesta y bajarla empuja.
+        if (!pose.aloft && Math.abs(car.speed) > 3) car.speed -= 3.4 * THREE.MathUtils.clamp(slope, -0.5, 0.5) * dt;
+        // La cámara sube y baja más despacio que el casco: así se ve el salto.
+        pose.view += (pose.y - pose.view) * (1 - Math.exp(-2.6 * dt));
+        pose.view = THREE.MathUtils.clamp(pose.view, pose.y - 2.4, pose.y + 1.6);
+      }
+      car.aloft = pose.aloft;
+      lastWater = water;
       x = car.x;
       z = car.z;
       return pose;
-    },
-  };
-}
-
-export function createBoatWake(waterHeight) {
-  const capacity = 40;
-  const verticesPerStep = 12;
-  const position = new THREE.BufferAttribute(new Float32Array(capacity * verticesPerStep * 3), 3).setUsage(THREE.DynamicDrawUsage);
-  const color = new THREE.BufferAttribute(new Float32Array(capacity * verticesPerStep * 4), 4).setUsage(THREE.DynamicDrawUsage);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', position);
-  geometry.setAttribute('color', color);
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  }));
-  mesh.name = 'Estela de la lancha';
-  mesh.renderOrder = 21;
-  mesh.frustumCulled = false;
-  mesh.visible = false;
-  const spray = new THREE.BufferGeometry();
-  const drops = new THREE.BufferAttribute(new Float32Array(72 * 3), 3).setUsage(THREE.DynamicDrawUsage);
-  spray.setAttribute('position', drops);
-  const splash = new THREE.Points(spray, new THREE.PointsMaterial({
-    color: 0xe0f9ff, size: .095, transparent: true, opacity: .7, depthWrite: false,
-  }));
-  splash.frustumCulled = false;
-  splash.renderOrder = 22;
-  mesh.add(splash);
-  const trail = [];
-  let time = 0;
-  return {
-    mesh,
-    reset() {
-      trail.length = 0;
-      mesh.visible = false;
-    },
-    update(car, dt) {
-      time += dt;
-      splash.visible = car.speed > 4;
-      if (splash.visible) {
-        const strength = Math.min(1, (car.speed - 4) / 13);
-        splash.position.set(car.x, waterHeight(car.x,car.z), car.z);
-        splash.rotation.y = car.heading;
-        for (let i=0; i<drops.count; i++) {
-          const age = (time * 2.8 + i * .618034) % 1;
-          const seed = (i * .414214) % 1;
-          drops.setXYZ(i, (i%2 ? 1 : -1) * (.58 + age * (.7 + seed) * strength),
-            .06 + 4 * age * (1-age) * strength * (.35 + seed * .65), 2.1 - age * car.speed * .32 - seed * .55);
-        }
-        drops.needsUpdate = true;
-      }
-      while (trail.length && time - trail[0].time > 3.4) trail.shift();
-      const last = trail.at(-1);
-      if (car.speed > 2.4 && (!last || Math.hypot(car.x - last.x, car.z - last.z) > 1.55)) {
-        trail.push({ x: car.x, z: car.z, heading: car.heading, time, speed: car.speed });
-        if (trail.length > capacity) trail.shift();
-      }
-      let n = 0;
-      const vertex = ({ x, z, heading, time: stamp, speed }, side, outer) => {
-        const age = time - stamp;
-        const width = side * (0.53 + age * (0.85 + speed * 0.09) + outer * (0.26 + 0.13 * age));
-        x += Math.cos(heading) * width - Math.sin(heading) * 2.95;
-        z -= Math.sin(heading) * width + Math.cos(heading) * 2.95;
-        position.setXYZ(n, x, waterHeight(x, z) + 0.09, z);
-        const alpha = Math.min(0.8, speed * 0.07) * Math.max(0, 1 - age / 3.4) ** 2 * (outer ? 0.12 : 1);
-        color.setXYZW(n++, 0.72, 0.91, 0.96, alpha);
-      };
-      for (let i = 1; i < trail.length; i++) for (const side of [-1, 1]) {
-        const a = trail[i - 1], b = trail[i];
-        vertex(a, side, 0); vertex(b, side, 0); vertex(b, side, 1);
-        vertex(a, side, 0); vertex(b, side, 1); vertex(a, side, 1);
-      }
-      geometry.setDrawRange(0, n);
-      mesh.visible = n > 0;
-      if (mesh.visible) {
-        position.needsUpdate = true;
-        color.needsUpdate = true;
-      }
     },
   };
 }
