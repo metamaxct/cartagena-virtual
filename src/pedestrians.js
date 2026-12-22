@@ -4,6 +4,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { pointInRing, SEA_LIMIT } from './world.js';
 import { urbanIndex } from './urbano.js';
+import { createUmbrellas, liftArm, umbrellasOpen } from './paraguas.js';
 import { buildGraph, lanePoint, pickNear, mergeParts, instances, HIDDEN } from './traffic.js';
 
 // Cuánto se levanta del terreno lo que pinta city.js en cada senda.
@@ -129,8 +130,11 @@ export function createPedestrians(world, options = {}) {
   const legs = instances(mergeParts([[box(0.13, HIP, 0.15, 0, -HIP / 2, 0), '#ffffff']]), max * 2);
   // Cabeza y tronco usan siempre la misma pose, aunque tengan colores distintos.
   head.instanceMatrix = torso.instanceMatrix;
-  torso.count = head.count = legs.count = 0;
-  group.add(torso, head, legs);
+  const umbrellas = createUmbrellas(max, torso.instanceMatrix);
+  liftArm(torso, umbrellas.reluctance);
+  torso.count = head.count = legs.count = umbrellas.count = 0;
+  umbrellas.visible = false;
+  group.add(torso, head, legs, umbrellas);
 
   const offsetOf = (w, edge) => (Object.hasOwn(FOOT, edge.road.k)
     ? w.jitter * Math.max(0, edge.road.w / 2 - 0.5)
@@ -473,7 +477,8 @@ export function createPedestrians(world, options = {}) {
         w.lastHeading = w.heading;
       }
     }
-    torso.count = head.count = last;
+    torso.count = head.count = umbrellas.count = last;
+    umbrellas.visible = umbrellasOpen() > 0.02;
     legs.count = last * 2;
     if (matrixDirty) {
       torso.instanceMatrix.needsUpdate = true;

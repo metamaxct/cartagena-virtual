@@ -47,6 +47,8 @@ function wheel(x, z, r, arch = TRIM) {
   const out = Math.sign(x), parts = [];
   const disc = (radius, width, at, sides) => new THREE.CylinderGeometry(radius, radius, width, sides).rotateZ(Math.PI / 2).translate(at, r, z);
   parts.push([disc(r + 0.07, 0.1, x - out * 0.035, 18), arch, GLOSS.dull]);
+  // Lo que sigue gira: assemble apunta en cada vértice el radio y el eje.
+  const fixed = parts.length;
   parts.push([disc(r, 0.2, x - out * 0.075, 18), TYRE, GLOSS.dull]);
   parts.push([disc(r * 0.68, 0.02, x + out * 0.022, 16), '#2b2d30', GLOSS.dull]);
   for (let k = 0; k < 5; k++) {
@@ -54,6 +56,7 @@ function wheel(x, z, r, arch = TRIM) {
     parts.push([bar([x + out * 0.036, r, z], [x + out * 0.036, r + Math.cos(a) * r * 0.66, z + Math.sin(a) * r * 0.66], 0.022, r * 0.2), RIM, GLOSS.metal]);
   }
   parts.push([disc(r * 0.17, 0.04, x + out * 0.03, 8), RIM, GLOSS.metal]);
+  for (const part of parts.slice(fixed)) part[3] = [r, z];
   return parts;
 }
 
@@ -186,10 +189,10 @@ export function assemble({ parts, front, rear }) {
   const all = [...parts, ...front, ...rear];
   const total = all.reduce((n, [g]) => n + g.attributes.position.count, 0);
   const position = new Float32Array(total * 3), normal = new Float32Array(total * 3), color = new Float32Array(total * 3);
-  const emission = new Float32Array(total * 3), rearLamp = new Float32Array(total), gloss = new Float32Array(total), index = [];
+  const emission = new Float32Array(total * 3), rearLamp = new Float32Array(total), gloss = new Float32Array(total), axle = new Float32Array(total * 2), index = [];
   const c = new THREE.Color();
   let at = 0;
-  all.forEach(([g, tone, shine], k) => {
+  all.forEach(([g, tone, shine, spin], k) => {
     const count = g.attributes.position.count, lit = k >= parts.length;
     position.set(g.attributes.position.array, at * 3);
     normal.set(g.attributes.normal.array, at * 3);
@@ -198,6 +201,7 @@ export function assemble({ parts, front, rear }) {
       c.toArray(color, (at + i) * 3);
       if (lit) c.toArray(emission, (at + i) * 3);
       gloss[at + i] = shine;
+      if (spin) axle.set(spin, (at + i) * 2);
     }
     if (k >= parts.length + front.length) rearLamp.fill(1, at, at + count);
     if (g.index) for (const i of g.index.array) index.push(at + i);
@@ -212,6 +216,7 @@ export function assemble({ parts, front, rear }) {
   geometry.setAttribute('lampEmission', new THREE.BufferAttribute(emission, 3));
   geometry.setAttribute('rearLamp', new THREE.BufferAttribute(rearLamp, 1));
   geometry.setAttribute('gloss', new THREE.BufferAttribute(gloss, 1));
+  geometry.setAttribute('axle', new THREE.BufferAttribute(axle, 2));
   return geometry;
 }
 
@@ -219,8 +224,11 @@ export function assemble({ parts, front, rear }) {
 export function carPaint(material, lamps) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.nightLamps = lamps;
-    shader.vertexShader = 'attribute vec3 lampEmission; attribute float rearLamp; attribute float brakeLamp; attribute float gloss; varying vec3 vLampEmission; varying float vBrake; varying float vGloss;\n' +
-      shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvLampEmission = lampEmission; vBrake = brakeLamp * rearLamp; vGloss = gloss;\n#ifdef USE_INSTANCING_COLOR\n  if (abs(gloss - .55) > .01) vColor = color;\n#endif');
+    shader.vertexShader = 'attribute vec2 axle; attribute float roll;\n' + 'attribute vec3 lampEmission; attribute float rearLamp; attribute float brakeLamp; attribute float gloss; varying vec3 vLampEmission; varying float vBrake; varying float vGloss;\n' +
+      shader.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvLampEmission = lampEmission; vBrake = brakeLamp * rearLamp; vGloss = gloss;\n#ifdef USE_INSTANCING_COLOR\n  if (abs(gloss - .55) > .01) vColor = color;\n#endif')
+        // Ruedas: cada vértice gira roll radianes sobre su eje (radio y posición en axle).
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat rollC = axle.x > 0. ? cos(roll) : 1., rollS = axle.x > 0. ? sin(roll) : 0.; mat2 rollM = mat2(rollC, rollS, -rollS, rollC); objectNormal.yz = rollM * objectNormal.yz;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (axle.x > 0.) transformed.yz = rollM * (transformed.yz - axle) + axle;');
     shader.fragmentShader = 'uniform float nightLamps; varying vec3 vLampEmission; varying float vBrake; varying float vGloss;\n' +
       shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += (nightLamps + 1.65 * vBrake) * vLampEmission;
@@ -236,6 +244,14 @@ export function carPaint(material, lamps) {
 
 // Autobús urbano de Cartagena: azul vivo, con la banda de lunas y el frontal en negro, a partir de fotos de la flota
 // actual (sólo miradas). 10,1 × 2,42 m. Sin el nombre de la empresa.
+// Un eje suelto del autobús, centrado en el origen para girarlo entero.
+export const BUS_WHEEL = 0.48, BUS_AXLES = [-3.05, 3];
+export function busAxle() {
+  const spin = [-1, 1].flatMap((s) => wheel(s * 1.2, 0, BUS_WHEEL)).filter((part) => part[3]);
+  for (const part of spin) { part[0].translate(0, -BUS_WHEEL, 0); part.length = 3; }
+  return { parts: spin, front: [], rear: [] };
+}
+
 const BLUE = '#1691d0', NAVY = '#123a63', BLACK = '#12171b';
 export function busParts() {
   const parts = [];
@@ -250,7 +266,7 @@ export function busParts() {
     // Trazo azul oscuro de la zaga y perfil inferior.
     add(block(0.015, 0.66, 2.3, s * 1.214, 1.05, -3.75), NAVY, GLOSS.paint);
     add(block(0.015, 0.1, 9.2, s * 1.212, 0.42, 0), '#1d2226');
-    for (const z of [-3.05, 3.0]) parts.push(...wheel(s * 1.2, z, 0.48, '#101214'));
+    for (const z of BUS_AXLES) parts.push(...wheel(s * 1.2, z, BUS_WHEEL, '#101214').filter((part) => !part[3]));
     // Espejos colgados del techo.
     add(bar([s * 1.05, 2.75, 5.02], [s * 1.27, 2.62, 5.2], 0.05), BLACK);
     add(block(0.16, 0.4, 0.1, s * 1.28, 2.38, 5.2), BLACK, GLOSS.metal);

@@ -220,3 +220,48 @@ body.clean .challenge-hud { display: none; }
 @media (pointer: coarse) {
   .challenge-hud .challenge-hud-open { min-height: 36px; }
 }
+
+/* Pruebas contra el reloj (src/pruebas.js). */
+.challenge-section { margin: 26px 0 12px; font-size: 21px; }
+.challenge-card[data-kind="boyas"] { --challenge-route: #6fc3ff; }
+.challenge-card[data-kind="aros"] { --challenge-route: #ffc531; }
+.challenge-card[data-kind="carretera"] { --challenge-route: #ff8f7a; }
+.challenge-card[data-kind="pedales"], .challenge-card[data-kind="balizas"] { --challenge-route: #a6e36f; }
+.trial-hud {
+  position: fixed; z-index: 5; top: 62px; left: 12px; width: min(270px, calc(100vw - 24px)); box-sizing: border-box; padding: 10px 12px;
+  border: 1px solid #4f7180; border-radius: 12px; background: #091c2aeb; color: #f3f8fc; font: 500 14px/1.35 system-ui, sans-serif;
+}
+.trial-hud[hidden], .trial-count[hidden], .trial-pedals[hidden], .trial-stamina[hidden], .trial-arrow[hidden] { display: none; }
+body.clean .trial-hud, body.photograph .trial-hud, body.trial-running .challenge-hud { display: none; }
+body:not(.simple) .trial-hud { top: 144px; }
+.trial-hud p { margin: 0; }
+.trial-main { display: flex; gap: 10px; align-items: center; }
+.trial-arrow { flex: 0 0 38px; height: 38px; display: grid; place-items: center; border: 1px solid #ffc531; border-radius: 50%; color: #ffc531; font: 750 26px/1 system-ui, sans-serif; }
+.trial-title { font-size: 12px; color: #b7c8d6; }
+.trial-time { font-size: 24px; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.trial-gate { font-weight: 650; color: #ffdc95; }
+.trial-note { min-height: 1.35em; font-size: 12.5px; color: #dbe7ef; }
+.trial-stamina { height: 9px; margin: 8px 0 4px; border-radius: 5px; background: #27404f; overflow: hidden; }
+.trial-stamina span { display: block; height: 100%; background: #6fd36f; }
+.trial-stamina[data-state="bajo"] span { background: #ffb13b; }
+.trial-stamina[data-state="agotado"] span { background: #ff5a4d; }
+.trial-actions { display: flex; gap: 8px; margin-top: 6px; }
+.trial-actions button { padding: 5px 11px; min-height: 32px; border: 1px solid #536e80; border-radius: 8px; background: #142a39; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.trial-count { position: fixed; z-index: 5; inset: 24% 0 auto; text-align: center; color: #fff; font: 800 clamp(70px, 16vw, 150px)/1 system-ui, sans-serif; text-shadow: 0 4px 24px #000b; pointer-events: none; }
+.trial-pedals button {
+  position: fixed; z-index: 5; bottom: 44px; width: 92px; height: 92px; border: 3px solid #ffffff66; border-radius: 50%; background: #0c1620c0; color: #fff;
+  font: 800 30px system-ui, sans-serif; touch-action: none; user-select: none; cursor: pointer;
+}
+.trial-pedals .left { left: 20px; }
+.trial-pedals .right { right: 20px; }
+.trial-pedals[data-next="left"] .left, .trial-pedals[data-next="right"] .right, .trial-pedals[data-next="both"] button { border-color: #a6e36f; background: #2c5a2fd0; }
+body.trial-pedalling #touch { display: none; }
+@media (pointer: fine) { .trial-pedals button { bottom: 110px; } }
+@media (max-width: 680px) {
+  .trial-hud { width: min(205px, calc(100vw - 160px)); padding: 8px 9px; }
+  .trial-arrow { flex-basis: 30px; height: 30px; font-size: 20px; }
+  .trial-time { font-size: 19px; }
+}
+@media (pointer: coarse) { body.trial-running #vehicles { display: none; } }
+@media (max-width: 680px) { .trial-count { top: 40%; } }
+@media (pointer: coarse) { body.trial-pedalling #dash { bottom: 150px; } }

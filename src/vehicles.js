@@ -88,10 +88,17 @@ function kit() {
     },
     wheel(r, width, x, z) {
       const tyre = add(new THREE.CylinderGeometry(r, r, width, 20).rotateZ(Math.PI / 2), '#17181a');
-      const hub = add(new THREE.CylinderGeometry(r * 0.58, r * 0.58, width + 0.02, 14).rotateZ(Math.PI / 2), '#b8bec4');
+      // Llanta de cinco radios por cada cara: sin dibujo, una rueda que gira parece parada.
+      const rim = [[new THREE.CylinderGeometry(r * 0.66, r * 0.66, width + 0.012, 18).rotateZ(Math.PI / 2), '#33373b']];
+      for (const s of [-1, 1]) {
+        for (let k = 0; k < 5; k++) rim.push([new THREE.BoxGeometry(0.02, r * 0.62, r * 0.19).translate(s * (width / 2 + 0.01), r * 0.31, 0).rotateX((k / 5) * Math.PI * 2), '#c3c8cd']);
+        rim.push([new THREE.CylinderGeometry(r * 0.16, r * 0.16, 0.03, 10).rotateZ(Math.PI / 2).translate(s * (width / 2 + 0.012), 0, 0), '#d4d8db']);
+      }
+      const hub = new THREE.Mesh(mergeParts(rim), new THREE.MeshLambertMaterial({ vertexColors: true }));
       const axle = new THREE.Group();
       axle.position.set(x, r, z);
       axle.userData.radius = r;
+      axle.rotation.order = 'YXZ';
       axle.add(tyre, hub);
       group.add(axle);
     },
@@ -499,6 +506,7 @@ function bici() {
     };
   });
   let distance = 0;
+  group.userData.ownWheels = true; // giran con los pedales
   group.animate = (dt,speed) => {
     distance += speed*dt;
     for (const wheel of wheels) wheel.rotation.x = distance/.34;
@@ -679,6 +687,18 @@ export function animateRide(model, pose) {
   if (rider) {
     rider.rotation.z = pose.lean * 0.21;
     rider.rotation.x = pose.squat * 0.8;
+  }
+}
+
+// Ruedas de los vehículos propios: ruedan con la velocidad, las de delante giran con el volante y el freno de mano
+// clava las de atrás. El tope por fotograma evita que a mucha velocidad parezca que van al revés.
+export function rollWheels(model, speed, dt, steer = 0, locked = false) {
+  if (model.userData.ownWheels) return;
+  for (const wheel of model.userData.wheels) {
+    const front = wheel.position.z > 0;
+    if (front || !locked) wheel.rotation.x = (wheel.rotation.x + Math.max(-0.5, Math.min(0.5, (speed * dt) / wheel.userData.radius))) % (Math.PI * 2);
+    // Sólo en los coches: en la moto y el tuk-tuk la horquilla es fija.
+    if (front && model.userData.wheels.length > 3) wheel.rotation.y += (steer * 0.42 - wheel.rotation.y) * (1 - Math.exp(-12 * dt));
   }
 }
 

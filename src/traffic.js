@@ -7,7 +7,7 @@ import { driveOffset, laneLayout, travelLanes } from './markings.js';
 import { BUS_ROUTES, OSM_SIGNALS } from './transport-data.js';
 import { ICUE_ROUTES } from './transit-data.js';
 export { CAR_TYPE_IDS } from './coches-trafico.js';
-import { CAR_TYPES, CAR_TYPE_IDS, assemble, busParts, carPaint } from './coches-trafico.js';
+import { CAR_TYPES, CAR_TYPE_IDS, BUS_AXLES, BUS_WHEEL, assemble, busAxle, busParts, carPaint } from './coches-trafico.js';
 import { busInService, DEFAULT_TRAFFIC_HOUR, trafficDensity } from './transit.js';
 
 // Medio ancho y medio largo de los coches de la IA.
@@ -212,17 +212,18 @@ export function instances(geometry, count) {
   return mesh;
 }
 
-const carGeometry = (type = 'turismo') => assemble(CAR_TYPES[type]());
+export const carGeometry = (type = 'turismo') => assemble(CAR_TYPES[type]());
 
 // Varias mallas instanciadas, una por tipo, que se usan como una sola: el coche i va en la del tipo
 // i % tipos, en su hueco floor(i / tipos). Comparten material.
 export const typeOf = (i) => CAR_TYPE_IDS[i % CAR_TYPE_IDS.length];
-function fleet(geometryOf, count) {
+export function fleet(geometryOf, count) {
   const n = CAR_TYPE_IDS.length;
   const meshes = CAR_TYPE_IDS.map((type) => {
     const capacity = Math.max(1, Math.ceil(count / n));
     const m = instances(geometryOf(type), capacity);
     m.geometry.setAttribute('brakeLamp', new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage));
+    m.geometry.setAttribute('roll', new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage));
     m.name = `tráfico: ${type}`;
     return m;
   });
@@ -255,6 +256,12 @@ function fleet(geometryOf, count) {
       if (brake.getX(slot) === braking) return;
       brake.setX(slot, braking);
       brake.needsUpdate = true;
+    },
+    // Avance de las ruedas en radianes. Con cinco radios, más de medio radián por fotograma parecería ir hacia atrás.
+    rollBy(i, angle) {
+      const roll = meshes[i % n].geometry.attributes.roll, slot = Math.floor(i / n);
+      roll.setX(slot, (roll.getX(slot) + Math.max(-0.5, Math.min(0.5, angle))) % (Math.PI * 2));
+      roll.needsUpdate = true;
     },
     setColorAt(i, colour) {
       const m = meshes[i % n];
@@ -461,6 +468,7 @@ function urbanBuses(world, graph, group, lamps) {
   const runs = routes.flatMap((route) => route.runs.map((pts) => transitRun(grids, route, pts)));
   // Todos los urbanos comparten carrocería, material y luces con el tráfico.
   const body = assemble(busParts());
+  const axle = assemble(busAxle());
   const material = carPaint(new THREE.MeshLambertMaterial({ vertexColors: true }), lamps);
   const labels = new Map();
   for (const line of new Set(routes.map((route) => route.line))) {
@@ -485,13 +493,19 @@ function urbanBuses(world, graph, group, lamps) {
     for (const f of fractions) {
       const mesh = new THREE.Mesh(body, material);
       if (labels.has(run.route.line)) mesh.add(new THREE.Mesh(labelGeometry, labels.get(run.route.line)));
+      const axles = BUS_AXLES.map((z) => {
+        const part = new THREE.Mesh(axle, material);
+        part.position.set(0, BUS_WHEEL, z);
+        mesh.add(part);
+        return part;
+      });
       mesh.name = run.route.name;
       if (icue) mesh.scale.set(0.94, 0.93, 0.75);
       mesh.visible = false;
       group.add(mesh);
       const s = run.edge.len * f;
       const nextStop = run.stops.findIndex((at) => at >= s);
-      vehicles.push({ ...run, mesh, s, wait: 0, v: 7, stop: nextStop < 0 ? run.stops.length : nextStop,
+      vehicles.push({ ...run, mesh, axles, s, wait: 0, v: 7, stop: nextStop < 0 ? run.stops.length : nextStop,
         active: false, transit: true, hw: 1.21 * mesh.scale.x, hl: 5.05 * mesh.scale.z });
     }
   }
@@ -609,6 +623,7 @@ function urbanBuses(world, graph, group, lamps) {
         }
       }
       const moved = bus.s !== progress;
+      if (moved) for (const part of bus.axles) part.rotation.x = (part.rotation.x + Math.min(0.5, Math.abs(bus.s - progress) / BUS_WHEEL)) % (Math.PI * 2);
       const surface = moved ? position(bus) : road;
       if (!near || !surface || !onMap(bus.x, bus.z)) {
         bus.active = bus.mesh.visible = false;
@@ -657,6 +672,7 @@ export function createTraffic(world, options = {}) {
   let roadside = [...(buses?.vehicles ?? [])];
   let bodies = [...cars, ...roadside];
   let density = 1;
+  let closed = false; // calles cortadas durante una carrera
   let hour = DEFAULT_TRAFFIC_HOUR;
   let hourlyDensity = 1;
   let nextRetirement = 0;
@@ -1211,8 +1227,8 @@ export function createTraffic(world, options = {}) {
     people = walkers ?? null;
     collide(player);
     readPlayer(player);
-    buses?.update(dt, me, cars, signals.all, walkers, parked, hour);
-    const targetCount = Math.round(max * density * hourlyDensity);
+    if (!closed) buses?.update(dt, me, cars, signals.all, walkers, parked, hour);
+    const targetCount = closed ? 0 : Math.round(max * density * hourlyDensity);
     if (spawn) {
       let activeCount = 0;
       for (const car of cars) if (car.active) activeCount++;
@@ -1248,6 +1264,7 @@ export function createTraffic(world, options = {}) {
       const previousSpeed = car.v;
       drive(car, dt, walkers);
       if (!car.active) continue;
+      if (car.v) mesh.rollBy(car.id, (car.v * dt * (car.back > 0 ? -1 : 1)) / 0.32);
       mesh.setBrakeAt(car.id, Number(previousSpeed - car.v > dt * 1.4
         || (car.v < 0.3 && (car.redWait || Boolean(car.blocker)))));
       car.stuck = car.v < 0.3 ? car.stuck + dt : 0;
@@ -1315,6 +1332,16 @@ export function createTraffic(world, options = {}) {
     group, update, collide, cars, graph, usable, place, remove, parked, buses: buses?.vehicles ?? [],
     signals: signals.all, redViolation,
     setDensity(fraction) { density = Math.max(0, Math.min(1, fraction)); },
+    // Corta las calles: ni coches ni autobuses, sólo los rivales, que cuentan para los choques como los autobuses.
+    setRace(rivals) {
+      closed = Boolean(rivals);
+      if (closed) for (const car of cars) if (car.active) remove(car);
+      for (const bus of buses?.vehicles ?? []) if (closed) bus.active = bus.mesh.visible = false;
+      roadside = [...(buses?.vehicles ?? []), ...(rivals ?? [])];
+      bodies = [...cars, ...roadside];
+    },
+    get closed() { return closed; },
+    lamps, // luz de los pilotos y faros, común con los rivales
     setHour(value) {
       hour = value;
       hourlyDensity = trafficDensity(hour);

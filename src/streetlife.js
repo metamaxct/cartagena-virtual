@@ -4,6 +4,7 @@ import { visitingHours } from './city-life.js';
 import * as THREE from '../vendor/three.module.js';
 import { SEA_LIMIT } from './world.js';
 import { instances, mergeParts, HIDDEN } from './traffic.js';
+import { createUmbrellas, umbrellasOpen } from './paraguas.js';
 
 const SHIRTS = ['#c8463c', '#2f6f9f', '#e0b13a', '#3d8b5f', '#eeeae0', '#7a4f9a', '#d97a2b', '#445064', '#d46a86', '#5aa6a6'];
 const SKIN = ['#f2cfac', '#d9a77c', '#b57c58', '#8e593c', '#603d2e'];
@@ -139,6 +140,10 @@ export function createStreetLife(world, options = {}) {
   // Mantén las instancias estáticas en sus propios buffers: solo suben a GPU al entrar/salir de rango.
   const fixed = makeBody(staticPeople, 'fija');
   const moving = makeBody(walkers, 'cruce');
+  // Los clientes de las terrazas (color >= 100) ya están bajo la sombrilla.
+  const umbrellas = [createUmbrellas(staticPeople.length, fixed.torso.instanceMatrix, (i) => staticPeople[i].color !== undefined),
+    createUmbrellas(walkers.length, moving.torso.instanceMatrix)];
+  group.add(...umbrellas);
   const fixedMeshes = Object.values(fixed), movingMeshes = Object.values(moving);
   const fixedVisible = new Uint8Array(staticPeople.length);
   const dummy = new THREE.Object3D();
@@ -188,6 +193,7 @@ export function createStreetLife(world, options = {}) {
     const {late} = visitingHours(hour,new Date().getDay());
     const capacity = late ? 1 : hour < 7 || hour >= 23.5 ? 0 : hour >= 19 ? 0.62 : 0.86;
     player.x = car.x; player.z = car.z;
+    for (const mesh of umbrellas) mesh.visible = umbrellasOpen() > 0.02;
     if (Math.hypot(car.x - nearbyAt.x, car.z - nearbyAt.z) > 18) {
       nearbyAt = { x: car.x, z: car.z };
       const cx = Math.floor(car.x / 200), cz = Math.floor(car.z / 200);

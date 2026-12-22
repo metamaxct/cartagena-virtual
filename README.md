@@ -85,7 +85,7 @@ monumento y guardar la partida en este navegador. Si guardas a pie, volverás al
 
 - En **Fotografía libre**, arrastra para orientar la cámara, usa WASD para desplazarte y
   Q/E para bajar y subir. Ajusta el zoom y pulsa **Guardar foto** para descargar un PNG.
-- Freno de mano: Espacio, A en el mando o el botón (P) en móvil. En el descapotable y el Tesla, con el
+- Freno de mano: Espacio, RB (o A) en el mando o el botón (P) en móvil. En el descapotable y el Tesla, con el
   volante girado, suelta la zaga; al soltarlo y dar gas el coche se endereza (`stepCar`, `src/derrape.js`).
 - Temporal con rayos: olas de hasta unos 3 m sobre el nivel medio en mar abierto y de unos 0,3 m en la
   bahía (`src/tormenta.js`, `src/sea.js`). Alturas de juego, no un registro real.
@@ -121,6 +121,14 @@ Desde el menú principal y desde **Explorar** (P) se puede elegir entre tres exp
 - **Dron cinematográfico** recorre la bahía y el puerto, el casco histórico, los castillos y murallas o el Arsenal y sus muelles. También puede seguir al tráfico. Cada ruta se repite hasta cambiar de recorrido o salir. La cámara no desplaza tu vehículo.
 - **Mapa turístico** permite buscar las balizas por nombre o categoría, ampliar el plano, consultar la historia de un lugar y viajar hasta él. Si el vehículo no cabe en la zona de escucha, el juego te acerca en dron.
 - **Misiones y desafíos** propone un reparto por el puerto, una búsqueda del tesoro y un recorrido fotográfico. Sigue el indicador de distancia, completa las paradas en orden y usa F o Guardar foto para fotografiar el objetivo. Puedes continuar o cancelar desde el panel de misiones. El progreso se guarda en el navegador.
+- **Pruebas contra el reloj**, en el mismo panel (`src/pruebas.js`, trazados en `src/pruebas-datos.js`): cuatro
+  eslálones en lancha entre boyas rojas y verdes (en la bahía y fuera, con buen tiempo y con temporal), tres vuelos
+  de aros con el dron, dos carreras por calles cortadas contra tres rivales y dos pruebas de bici: resistencia
+  (alternar Q y E, LB y RB o los dos pedales en pantalla) y ruta de balizas con tiempo. Fallar una puerta o un aro
+  suma 5 s. R (B en el mando) devuelve a la última puerta. Son trazados de juego, no competiciones reales.
+- **Salto del Tesla**: E, LB en el mando o ⤴ en móvil. Pasa por encima de varios coches dando una vuelta entera, con
+  chorros de gas (`src/salto.js`). El vuelo libre sigue en G.
+- Las ruedas giran con la velocidad, también las del tráfico, y con lluvia casi todos los peatones abren el paraguas.
 
 Dron (tecla 6): W/S avanzar y retroceder, A/D girar, Espacio o E subir, Shift o Q bajar, C cámara lejana,
 R recoloca. Con mando: stick izquierdo o cruceta, RT sube y LT baja. En pantallas táctiles aparecen los
@@ -150,11 +158,12 @@ Al acercarte en un vehículo de tierra a la Sala Isaac Peral del Museo Naval, ap
 «Ver el submarino Peral». Puedes volver al vehículo con el mismo botón o con Escape.
 
 Con mando (disposición Xbox/PlayStation): stick izquierdo o cruceta para girar, RT acelera,
-LT frena o da marcha atrás, A freno de mano, Y cámara, B o Start recoloca. El navegador solo
+LT frena o da marcha atrás, RB (o A) freno de mano, LB salto en el Tesla o cancelar la ruta en los demás,
+pulsar el stick izquierdo toca el timbre, Y cámara, B o Start recoloca. El navegador solo
 detecta el mando después de pulsar un botón.
 
 Cada vehículo tiene su sonido, generado por el navegador. M o el botón junto al velocímetro lo
-quitan; H (RB en el mando) toca el timbre de la bici. El navegador no deja sonar nada hasta que se
+quitan; H (pulsar el stick izquierdo en el mando) toca el timbre de la bici. El navegador no deja sonar nada hasta que se
 pulsa una tecla o la pantalla: el mando solo no basta.
 
 ## Plaza de San Francisco

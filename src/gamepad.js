@@ -32,12 +32,14 @@ export function flightInput(keyboard, pad) {
 }
 
 // Gatillos para acelerar y frenar, stick izquierdo o cruceta para girar,
-// A freno de mano, X cambia de vehículo, Y vista interior, B o Start recolocar, RB timbre de la bici,
+// RB (o A) freno de mano, X cambia de vehículo, Y vista interior, B o Start recolocar, pulsar stick izquierdo timbre,
 // pulsar stick derecho hace una foto,
-// Select (Back) abre y cierra el mapa con destinos, LB cancela la ruta.
-export function createPad({ onCamera, onFirstPerson, onPhoto, onReset, onVehicle, onHorn, onMap, onRoute, onStatus, source = () => navigator.getGamepads?.() ?? [] }) {
+// Select (Back) abre y cierra el mapa con destinos, LB cancela la ruta. onShoulder(-1 | 1) avisa antes de LB o RB:
+// si devuelve true se queda con la pulsación (salto del Tesla, pedales de la bici) y el botón no hace nada más.
+export function createPad({ onCamera, onFirstPerson, onPhoto, onReset, onVehicle, onHorn, onMap, onRoute, onStatus, onShoulder, source = () => navigator.getGamepads?.() ?? [] }) {
   let previous = [];
   let connected = false;
+  let taken = false; // RB cedido hasta que se suelte
   return {
     read() {
       const pads = [...source()].filter((p) => p && p.connected);
@@ -45,16 +47,18 @@ export function createPad({ onCamera, onFirstPerson, onPhoto, onReset, onVehicle
       if (Boolean(pad) !== connected) {
         connected = Boolean(pad);
         previous = [];
-        onStatus(connected ? 'Mando conectado · RT acelera, LT frena, A freno de mano, X vehículo, Y primera persona, stick derecho foto, B recoloca, Select mapa, LB ruta · dron: stick o cruceta, RT sube, LT baja' : '');
+        onStatus(connected ? 'Mando conectado · RT acelera, LT frena, RB o A freno de mano, LB salto del Tesla o cancelar ruta, X vehículo, Y primera persona, stick izquierdo timbre, stick derecho foto, B recoloca, Select mapa · dron: stick o cruceta, RT sube, LT baja' : '');
       }
       if (!pad) return null;
       const down = (i) => Boolean(pad.buttons[i]?.pressed);
       const value = (i) => pad.buttons[i]?.value ?? 0;
       const pressed = (i) => down(i) && !previous[i];
       if (pressed(2)) onVehicle?.();
-      if (pressed(5)) onHorn?.();
+      if (pressed(10)) onHorn?.();
+      if (!down(5)) taken = false;
+      else if (pressed(5)) taken = Boolean(onShoulder?.(1));
       if (pressed(8)) onMap?.();
-      if (pressed(4)) onRoute?.();
+      if (pressed(4) && !onShoulder?.(-1)) onRoute?.();
       if (pressed(3)) (onFirstPerson ?? onCamera)?.();
       if (pressed(11)) onPhoto?.();
       if (pressed(1) || pressed(9)) onReset();
@@ -63,7 +67,7 @@ export function createPad({ onCamera, onFirstPerson, onPhoto, onReset, onVehicle
       return {
         throttle: value(7) - value(6),
         steer: stronger(-axis(pad.axes[0] ?? 0), cross),
-        handbrake: down(0),
+        handbrake: down(0) || (down(5) && !taken),
         // Solo los usa el dron.
         pitch: stronger(-axis(pad.axes[1] ?? 0), (down(12) ? 1 : 0) - (down(13) ? 1 : 0)),
         rise: value(7),

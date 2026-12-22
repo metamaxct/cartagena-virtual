@@ -402,7 +402,7 @@ export function carBlocked(world, x, z, heading, [w, l] = CAR.half, tunnel = nul
 }
 
 export function createCar(start, spec = CAR) {
-  return { x: start.x, z: start.z, heading: start.heading, vx: 0, vz: 0, speed: 0, hit: null, spec, turning: 0, slide: 0, slip: 0, tunnel: null, level: undefined };
+  return { x: start.x, z: start.z, heading: start.heading, vx: 0, vz: 0, speed: 0, hit: null, spec, turning: 0, slide: 0, slip: 0, hop: null, tunnel: null, level: undefined };
 }
 
 // input: { throttle: -1..1, steer: -1..1 (positivo a la izquierda), handbrake }

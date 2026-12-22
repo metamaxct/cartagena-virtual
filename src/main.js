@@ -15,7 +15,7 @@ import { buildTunnels } from './tunnels.js';
 import { buildBridges } from './bridges.js';
 import { buildGisbert } from './gisbert.js';
 import { buildLiftArea, solidLiftArea } from './lift-area.js';
-import { VEHICLES, TURBO_DRONE, createVehicleShortcuts, vehicleModel, pickVehicle, spinRotors, airShadow, animateRide, lightVehicle } from './vehicles.js';
+import { VEHICLES, TURBO_DRONE, createVehicleShortcuts, vehicleModel, pickVehicle, spinRotors, airShadow, animateRide, rollWheels, lightVehicle } from './vehicles.js';
 import { buildCity } from './city.js';
 import { bocanaBuildings, buildBocana, prepareBocana } from './bocana.js';
 import { buildEspalmador, espalmadorBuildings, espalmadorGround, prepareEspalmador, solidEspalmador } from './espalmador.js';
@@ -149,9 +149,12 @@ import { createHarbourLife } from './harbour-life.js';
 import { createStreetLife } from './streetlife.js';
 import { heritageLights } from './heritage-light.js';
 import { catchShade, createSurroundings, dressStatic, finish, prepareRenderer } from './acabado.js';
-import { createTraffic } from './traffic.js';
+import { createTraffic, overlap } from './traffic.js';
 import { createPedestrians } from './pedestrians.js';
 import { buildMarkings } from './markings.js';
+import { setRain } from './paraguas.js';
+import { createTrials } from './pruebas.js';
+import { canHop, createJets, startHop, stepHop } from './salto.js';
 import { createPad, mergeInput, flightInput } from './gamepad.js';
 import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from './drone.js';
 import { prepareNavigation, launchBoat, stepBoat, createBoatRide } from './boat.js';
@@ -614,7 +617,9 @@ async function start() {
     button.addEventListener('pointerenter',prepare);
     button.addEventListener('focus',prepare);
   }
+  let trials; // pruebas contra el reloj; se crean más abajo
   function choose(id) {
+    if (id !== vehicle) car.hop = null;
     vehicleShortcuts.cancel();
     explorer?.leaveModes();
     auto.stop();
@@ -663,7 +668,7 @@ async function start() {
     }
   }
   function scanRoofs() {
-    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, cityLife.group, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, model].includes(c)));
+    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, cityLife.group, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, trials?.group, model].includes(c)));
   }
   // El Tesla vuela: con G (o el botón «Volar») despega y se maneja como el dron, más rápido y más alto;
   // con G otra vez se posa donde esté.
@@ -676,6 +681,7 @@ async function start() {
   }
   function toggleTeslaFlight() {
     if (vehicle !== 'tesla' || explorer.walking || auto.active) return;
+    car.hop = null;
     rideMotion.reset();
     setIndicator(0);
     if (car.air) {
@@ -692,6 +698,8 @@ async function start() {
   }
   flyButton?.addEventListener('click', (event) => { event.currentTarget.blur(); toggleTeslaFlight(); });
   const reset = () => {
+    car.hop = null;
+    if (trials?.recover()) return;
     explorer?.leaveModes();
     auto.stop();
     guide?.cancel();
@@ -886,7 +894,34 @@ async function start() {
     enterExperience();
     explorer.visitBeacon(place);
   }});
-  const challenges = createChallenges({world,car,guide,nav,onStart() {
+  const trialLabels = [];
+  const weatherSelect = document.getElementById('weather');
+  trials = createTrials({ world, graph: nav.graph, car, sea, traffic, sound, lamps: traffic.lamps, vehicleModel, prepare: catchShade,
+    moveTo: (at, id) => explorer.moveTo(at, id), current: () => vehicle,
+    busy: () => auto.active || explorer.walking,
+    // Devuelve el tiempo que hacía, para dejarlo igual al acabar.
+    setWeather(value) {
+      const before = weatherSelect.value;
+      weatherSelect.value = value;
+      weatherSelect.onchange({ target: weatherSelect });
+      return before;
+    },
+    onStart() {
+      routes.cancel();
+      enterExperience(true);
+      challenges.pause();
+      auto.stop();
+      guide.cancel();
+      tours.stop();
+      nav.cancel();
+      // Los rótulos de los monumentos taparían aros y balizas.
+      for (const child of city.children) if (child.isSprite && child.visible) { trialLabels.push(child); child.visible = false; }
+    },
+    onEnd() { for (const child of trialLabels.splice(0)) child.visible = true; },
+  });
+  scene.add(trials.group);
+  const challenges = createChallenges({world,car,guide,nav,trials,onStart() {
+    trials.stop();
     routes.cancel();
     enterExperience();
     if (car.air || car.spec.water) choose('coche');
@@ -909,6 +944,27 @@ async function start() {
   };
   muteButton.addEventListener('click', () => { toggleSound(); muteButton.blur(); });
   const ring = () => { if (vehicle === 'bici') sound.bell(); };
+  // Salto del Tesla (E, LB o el botón): pasa por encima de varios coches con una vuelta entera y suelta gas.
+  const jets = createJets();
+  scene.add(jets.mesh);
+  const jump = (steer = 0) => {
+    if (vehicle !== 'tesla' || car.air || auto.active || explorer.walking || (trials.active && !trials.running)) return;
+    if (startHop(world, car, steer)) sound.gas(1.3);
+  };
+  // LB (-1) y RB (1) del mando: pedales en la prueba de resistencia; LB salta en el Tesla.
+  const shoulder = (side) => {
+    if (trials.press(side)) return true;
+    if (side > 0 || vehicle !== 'tesla' || car.air || explorer.walking || auto.active) return false;
+    jump(held('KeyA', 'ArrowLeft') - held('KeyD', 'ArrowRight'));
+    return true;
+  };
+  document.getElementById('touch-jump').addEventListener('pointerdown', (event) => { event.preventDefault(); jump(); });
+  // Alto de lo que haya bajo el coche mientras salta: así no cae encima de nadie.
+  function underneath() {
+    const body = { x: car.x, z: car.z, fx: Math.sin(car.heading), fz: Math.cos(car.heading), hw: car.spec.half[0], hl: car.spec.half[1] };
+    const below = (other) => other.active && Math.abs(other.x - car.x) < 9 && Math.abs(other.z - car.z) < 9 && overlap(other, body);
+    return traffic.buses.some(below) ? 3.3 : traffic.cars.some(below) || trials.under(body) ? 1.6 : 0;
+  }
   // El navegador exige una pulsación antes de dejar sonar nada.
   for (const type of ['keydown', 'pointerdown']) addEventListener(type, () => {
     if (!welcome.visible && !visits.paused) sound.unlock();
@@ -952,6 +1008,9 @@ async function start() {
       if (event.code === 'KeyK') setIndicator(2);
       if (event.code === 'KeyL') setIndicator(-1);
     }
+    if (!event.repeat && (event.code === 'KeyQ' || event.code === 'KeyE') && !trials.press(event.code === 'KeyQ' ? -1 : 1) && event.code === 'KeyE') {
+      jump(held('KeyA', 'ArrowLeft') - held('KeyD', 'ArrowRight'));
+    }
     if (event.code === 'KeyM' && !event.repeat) toggleSound();
     if (event.code === 'KeyB' && !event.repeat) nextStation();
     if (event.code === 'KeyH' && !event.repeat) ring();
@@ -986,6 +1045,7 @@ async function start() {
     onReset: reset,
     onVehicle: cycle,
     onHorn: ring,
+    onShoulder: shoulder,
     onMap: () => nav.toggleMap(),
     onRoute: () => nav.cancel('Ruta cancelada.'),
     onStatus: (text) => { padEl.textContent = text; },
@@ -1155,7 +1215,7 @@ async function start() {
 
   let last = performance.now();
   let frames = 0, pausedFlightAt=-Infinity;
-  const neutral = { throttle: 0, handbrake: false };
+  const neutral = { throttle: 0, steer: 0, handbrake: false };
   addEventListener('resize',()=>{pausedFlightAt=-Infinity;});
   function update(dt, visualDt = dt) {
     daylight.update(visualDt);
@@ -1171,18 +1231,27 @@ async function start() {
       camera.lookAt(SALA_PERAL.look[0],y+0.18,SALA_PERAL.look[1]);
       return;
     }
-    const drive = input();
+    const drive = trials.drive(input(), dt);
     if (auto.active) auto.update(car,dt);
     else if (explorer.walking) explorer.stepWalk(drive, dt);
     else if (car.air) stepDrone(world, car, drive, dt);
     else if (car.spec.water) stepBoat(world, car, drive, dt);
-    else stepCar(world, car, drive, dt);
+    else if (car.hop) {
+      // En el aire conserva la inercia: ni gas, ni volante, ni freno. Las fachadas siguen parándolo.
+      const { vx, vz } = car;
+      stepCar(world, car, neutral, dt);
+      if (!car.hit) Object.assign(car, { vx, vz });
+      const fall = stepHop(car, car.level, underneath(), dt);
+      if (fall) sound.gas(0.4);
+    } else stepCar(world, car, drive, dt);
+    trials.step(dt);
     const { wet, storm } = visual.climate;
-    const sliding = !auto.active && !explorer.walking && !car.air && !car.spec.water && !car.hit ? car.slip ?? 0 : 0;
+    setRain(visual.climate.rain);
+    const sliding = !auto.active && !explorer.walking && !car.air && !car.spec.water && !car.hit && !car.hop ? car.slip ?? 0 : 0;
     sound.setSkid(skid.update(car, sliding, dt, { wet, day: daylight.state.day }), wet);
     sound.setStorm(car.tunnel ? storm * 0.2 : storm);
     if (roofScan && !roofScan.done) roofScan.step(4);
-    const seen = car.air || car.spec.water ? Object.assign(ghost, car, { level: 1e4 }) : car;
+    const seen = car.air || car.spec.water || car.hop?.h > 1.2 ? Object.assign(ghost, car, { level: 1e4 }) : car;
     performancePanel.trafficStart();
     traffic.setHour(daylight.hour);
     traffic.update(dt, auto.active ? {...seen} : seen, walkers);
@@ -1195,7 +1264,7 @@ async function start() {
     contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
     performancePanel.trafficEnd();
     const driving = !explorer.walking && !car.air && !car.spec.water;
-    const pose = driving ? rideMotion.update(car, auto.active ? neutral : drive, dt) : null;
+    const pose = driving ? rideMotion.update(car, auto.active || car.hop ? neutral : drive, dt) : null;
     brakeLights = pose?.braking ?? false;
     if (!driving && direction) setIndicator(0);
     if (driving && Math.abs(direction) === 1) {
@@ -1232,7 +1301,9 @@ async function start() {
       return;
     }
     shadow.visible = false;
+    jets.update(car, car.hop ? ground(car.x, car.z) + car.hop.h : 0, dt, { day: daylight.state.day, height: renderer.domElement.height });
     model.animate?.(dt,car.speed,car.turning);
+    if (!car.spec.water) rollWheels(model, car.speed, dt, auto.active ? car.turning ?? 0 : drive.steer, Boolean(drive.handbrake && car.slide > 0));
     if (car.spec.water) {
       const ride = boatRide.update(car, visualDt);
       const { y, pitch, roll } = ride;
@@ -1244,12 +1315,12 @@ async function start() {
       else placeCamera(dt, ride.view);
       return;
     }
-    const { y, pitch, roll } = pose;
-    model.position.set(car.x, y, car.z);
-    model.rotation.set(pitch, car.heading, roll);
+    const { y, pitch, roll } = pose, { hop } = car, lift = hop?.h ?? 0;
+    model.position.set(car.x, y + lift, car.z);
+    model.rotation.set(pitch + (hop?.pitch ?? 0), car.heading + (hop?.yaw ?? 0), roll);
     animateRide(model, pose);
-    if (explorer.interior) explorer.view(y);
-    else placeCamera(dt, y);
+    if (explorer.interior) explorer.view(y + lift);
+    else placeCamera(dt, y + lift * 0.5);
   }
   function frame(now) {
     const elapsed = Math.max(0, (now - last) / 1000);
@@ -1339,6 +1410,7 @@ async function start() {
         if(!car.air && !car.spec.water) discoveries.mark(car.x,car.z);
       }
       challenges.update();
+      trials.update(visualDt);
       visual.update(visualDt, car);
     }
     if (frames++ % 6 === 0 && !cinematic.active) drawHud();
@@ -1381,7 +1453,7 @@ async function start() {
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
-  Object.assign(window.__debug,{cinematic,tourist,challenges,stories,routes,yesterday,discoveries,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

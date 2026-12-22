@@ -246,6 +246,33 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
         source.onended = () => out.disconnect();
       }
     },
+    // Gas a presión del salto del Tesla.
+    gas(long = 0.9) {
+      if (!nodes || muted) return;
+      const t = context.currentTime;
+      for (const [type, frequency, loud] of [['bandpass', 3400, 0.4], ['lowpass', 420, 0.3]]) {
+        const { source, out } = voice(type, frequency, 0.6);
+        out.gain.setValueAtTime(0.0001, t);
+        out.gain.exponentialRampToValueAtTime(loud, t + 0.05);
+        out.gain.exponentialRampToValueAtTime(loud * 0.35, t + long * 0.45);
+        out.gain.exponentialRampToValueAtTime(0.0001, t + long);
+        source.stop(t + long);
+        source.onended = () => out.disconnect();
+      }
+    },
+    // Pitidos de salida y de paso por baliza. high: el último, más agudo.
+    beep(high = false) {
+      if (!nodes || muted) return;
+      const t = context.currentTime, tone = context.createOscillator(), out = context.createGain();
+      tone.frequency.value = high ? 1046 : 587;
+      const long = high ? 0.32 : 0.15;
+      out.gain.setValueAtTime(0.16, t);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + long);
+      tone.connect(out).connect(nodes.master);
+      tone.start(t);
+      tone.stop(t + long);
+      tone.onended = () => out.disconnect();
+    },
     // Timbre de bicicleta: dos campanadas.
     bell() {
       if (!nodes || muted) return;

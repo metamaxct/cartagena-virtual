@@ -92,7 +92,8 @@
     }
     /* Dron (tecla 7): altitud en el velocímetro, ayuda de teclas y botones táctiles de subir y bajar. */
     #altitude, #air-hint, #boat-hint, #boat-actions, #touch .air { display: none; }
-    #touch .drift { display: none; }
+    #touch .drift, #touch .jump { display: none; }
+    body[data-mode="tesla"] #touch .jump { display: block; color: #9fe3ff; }
     body[data-mode="coche"] #touch .drift, body[data-mode="tesla"] #touch .drift { display: block; color: #ff8f7a; font-size: 15px; font-weight: 700; }
     #turbo-mode { color: #ffd966; }
     body[data-mode="dron"] #altitude { display: inline; color: #12e0ff; }
@@ -300,7 +301,7 @@
   <button type="button" id="ui-toggle" aria-label="Ayuda: mostrar u ocultar los controles (O)" aria-pressed="false" title="Ayuda: mostrar u ocultar los controles (O)">👁</button>
   <div class="panel" id="title">
     <h1>Cartagena Virtual</h1>
-    <p>WASD o flechas · Espacio freno de mano (con giro, derrapa) · C distancia · V vista · F foto · R recolocar · 1–7 vehículo · M sonido · B radio · T ruta automática · N mapa · X cancelar ruta · O ayuda</p>
+    <p>WASD o flechas · Espacio freno de mano (con giro, derrapa) · E salto del Tesla · C distancia · V vista · F foto · R recolocar · 1–7 vehículo · M sonido · B radio · T ruta automática · N mapa · X cancelar ruta · O ayuda</p>
     <div id="street"></div>
     <p id="place"></p>
     <p id="pad"></p>
@@ -367,6 +368,7 @@
     <button class="air" data-key="ShiftLeft" style="left:96px;bottom:116px" aria-label="Bajar">⇩</button>
     <!-- Al final: explore.css coloca los demás por su orden. -->
     <button class="drift" data-key="Space" style="right:96px;bottom:36px" aria-label="Freno de mano">(P)</button>
+    <button type="button" id="touch-jump" class="jump" style="right:96px;bottom:108px" aria-label="Salto con propulsores">⤴</button>
   </div>
   <div id="credits">
     Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) ·

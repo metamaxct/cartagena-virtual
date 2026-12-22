@@ -1,6 +1,7 @@
 // Small, local batches of animated visitors and waiters. All distances in metres.
 import * as THREE from '../vendor/three.module.js';
 import { instances, mergeParts } from './traffic.js';
+import { createUmbrellas, umbrellasOpen } from './paraguas.js';
 import { GALERIA_IDS } from './muelle-alfonso.js';
 import { faces } from './bahia-edificios.js';
 import { pointInRing, SEA_LIMIT } from './world.js';
@@ -85,8 +86,10 @@ export function createCityLife(scene,world) {
       shops:mesh(mergeParts(slats),gates.length),
       tourists:mesh(body(false),spots.length),phones:mesh(mergeParts(phone),spots.length),
       waiters:mesh(body(true),staff.length),
+      umbrellas:createUmbrellas(spots.length),
       legs:mesh(mergeParts([cube(0,-.42,0,.17,.84,.19,dark),cube(0,-.8,.051,.18,.1,.3,'#201e1c')]),2*(spots.length+staff.length))
     };
+    group.add(meshes.umbrellas);
     return Object.values(meshes);
   }
   const obj=new THREE.Object3D(), local=new THREE.Object3D();
@@ -108,7 +111,7 @@ export function createCityLife(scene,world) {
     if(car.x < -400 || car.x > 480 || car.z < -480 || car.z > 580)return;
     batches??=build();
     for(const m of batches)m.count=0;
-    const {shops,tourists,phones,waiters,legs}=meshes;
+    const {shops,tourists,phones,waiters,legs,umbrellas}=meshes, raining=umbrellasOpen()>.02;
     const {late,serving}=visitingHours(hour,new Date().getDay());
     const near=(x,z,r=90)=>(x-car.x)**2+(z-car.z)**2<r*r;
     for(const g of gates) {
@@ -121,6 +124,7 @@ export function createCityLife(scene,world) {
       base(p.x,world.groundAt(p.x,p.z)+.065,p.z,p.angle);
       put(tourists);
       put(legs,-.11,.86);put(legs,.11,.86);
+      if(raining){put(umbrellas);if(umbrellasOpen()>.5)continue;}
       const lift=Math.min(1,Math.max(0,.45+1.6*Math.sin(clock*.84+i)));
       put(phones,0,1.2+.33*lift,0,-.24*lift);
     }

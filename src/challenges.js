@@ -27,7 +27,8 @@ const MISSIONS = [
   },
 ];
 
-export function createChallenges({ car, guide, nav, onStart, doc = globalThis.document }) {
+// trials: las pruebas contra el reloj de pruebas.js, que se listan en el mismo diálogo.
+export function createChallenges({ car, guide, nav, onStart, trials, doc = globalThis.document }) {
   const places = new Map(guide.places.map(place => [place.id, place]));
   const missions = MISSIONS.map(mission => ({ ...mission, places: mission.stops.map(id => places.get(id)) }))
     .filter(mission => mission.places.every(place => Number.isFinite(place?.x) && Number.isFinite(place?.z)));
@@ -120,6 +121,22 @@ export function createChallenges({ car, guide, nav, onStart, doc = globalThis.do
       const start = button(actions, 'challenge-start', current ? 'Continuar' : done ? 'Repetir' : 'Empezar', () => begin(item));
       start.disabled = Boolean(mission && !current);
       if (current) button(actions, 'challenge-cancel', 'Cancelar misión', cancel);
+    }
+    if (!trials) return;
+    node(dialog, 'h2', 'challenge-section', 'Pruebas contra el reloj');
+    const list = node(dialog, 'div', 'challenge-cards');
+    for (const item of trials.cards()) {
+      const card = node(list, 'article', 'challenge-card');
+      card.dataset.trial = item.id;
+      card.dataset.kind = item.kind;
+      const header = node(card, 'div', 'challenge-card-header');
+      node(header, 'p', 'challenge-type', item.type);
+      if (item.best) node(header, 'span', 'challenge-status', 'Superada');
+      node(card, 'h2', '', item.title);
+      node(card, 'p', 'challenge-description', item.description);
+      if (item.best) node(card, 'p', 'challenge-count', item.best);
+      const actions = node(card, 'div', 'challenge-actions');
+      button(actions, 'challenge-start', item.best ? 'Repetir' : 'Empezar', () => { close(); trials.begin(item.id); });
     }
   }
 
