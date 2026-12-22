@@ -261,7 +261,8 @@ export function figure(o) {
   function veil(p) {
     if (!o.hood) return 9;
     const q = sub(p, head);
-    let d = ellipsoid(q, [0, 0.03, -0.022], [0.108, 0.112, 0.128]);
+    const g = o.hood === 'amplio' ? 0.018 : 0; // velo holgado: no asoma la coronilla
+    let d = ellipsoid(q, [0, 0.03 + g * 0.6, -0.022], [0.108 + g * 0.5, 0.112 + g, 0.128 + g * 0.6]);
     d = smin(d, capsule(q, [0, -0.03, -0.05], [0, -0.21, -0.03], 0.098, 0.15), 0.07);
     if (d > 0.08) return d;
     d = smax(d, -ellipsoid(q, [0, -0.02, 0.1], [0.079, 0.115, 0.125]), 0.014);
@@ -339,7 +340,8 @@ export function figure(o) {
       const side = smooth(-0.05, 0.05, p[0]);
       for (const [g, a, b, s] of [[L, 7, 8, side], [R, 9, 10, 1 - side]]) { const k = clamp(along(p, g.h, g.k) * 1.3) * k0, f = smooth(-0.12, 0.15, along(p, g.k, g.a)) * (along(p, g.h, g.k) > 0.8 ? 1 : 0); out[0] += s * (1 - k); out[a] += s * k * (1 - f); out[b] += s * k * f; }
     };
-    if (q.bones === 'head') { const k = smooth(-0.17, -0.09, p[1] - head[1]); out[2] = k; out[1] = 1 - k; }
+    if (q.fijo) out[q.fijo] = 1; // herramienta rígida: sigue entera a un solo hueso
+    else if (q.bones === 'head') { const k = smooth(-0.17, -0.09, p[1] - head[1]); out[2] = k; out[1] = 1 - k; }
     else if (q.bones === 'veil') { const k = smooth(-0.2, -0.04, p[1] - head[1]); out[2] = k; out[1] = 1 - k; }
     else if (q.bones === 'armL') armW(SL, EL, WL, 3, 4, 1);
     else if (q.bones === 'armR') armW(SR, ER, WR, 5, 6, 1);
