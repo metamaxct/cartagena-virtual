@@ -5,6 +5,7 @@ import { cielo, Acabado } from './taller-luz.js';
 import { Sonido } from './sonido.js';
 
 export const dioramas = {
+  muralla: { epoca: 'punica', nombre: 'Muralla púnica', cargar: () => import('./muralla.js') },
   teatro: { epoca: 'romana', nombre: 'Teatro Romano', cargar: () => import('./teatro.js') },
   foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
   termas: { epoca: 'romana', nombre: 'Termas del Puerto', cargar: () => import('./termas.js') },
