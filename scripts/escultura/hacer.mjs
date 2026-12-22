@@ -1,5 +1,5 @@
 // Talla las piezas de un diorama y las guarda en assets/dioramas/<diorama>.bin.gz
-//   node scripts/escultura/hacer.mjs foro            todo (lo que ya esté en .talla no se repite)
+//   node scripts/escultura/hacer.mjs foro            (o teatro, termas) todo (lo que ya esté en .talla no se repite)
 //   node scripts/escultura/hacer.mjs foro capitel    sólo esas piezas, sobre el paquete anterior
 //   node scripts/escultura/hacer.mjs foro --todo     todo de nuevo
 import fs from 'node:fs';
@@ -12,9 +12,11 @@ import { crowd, players, statues } from './reparto.mjs';
 import { ornaments, carveOrnament } from './ornamento.mjs';
 const root = new URL('../../', import.meta.url), cache = new URL('.talla/', root);
 import { people, cast, marbles, animals, reliefs, carveBeast, carveRelief } from './foro.mjs';
+import { bathers, bathing, goddess, baths, carveBath } from './termas.mjs';
 const paquetes = {
   teatro: [...Object.keys(players), ...Object.keys(crowd).map((k) => 'c_' + k), ...Object.keys(statues).map((k) => 'e_' + k), ...ornaments],
   foro: [...Object.keys(cast), 'flautista', 'paseante', 'dama', 'aguador', 'vendedor', ...Object.keys(people).map((k) => 'p_' + k), 'c_togado', 'c_manto', 'c_anciano', 'e_musa', 'e_togado', ...Object.keys(marbles).map((k) => 'm_' + k), ...animals, ...reliefs, 'capitel', 'roleo', 'cipres', 'olivo', 'mata'],
+  termas: [...Object.keys(bathing), ...Object.keys(bathers), ...Object.keys(goddess), ...baths, 'vendedor', 'aguador', 'porteador', 'paseante', 'dama', 'mercader', 'escriba', 'burro', 'perro', 'p_palio', 'p_obrero', 'p_senora', 'p_viejo', 'c_joven', 'c_manto', 'c_anciano', 'paloma', 'capitel', 'cipres', 'olivo', 'mata'],
 };
 const V8 = await import('node:v8');
 if (isMainThread) {
@@ -30,7 +32,11 @@ if (isMainThread) {
   const z = gzipSync(P.buffer(), { level: 9 }); fs.writeFileSync(new URL('assets/dioramas/' + cual + '.bin.gz', root), z);
   console.log(jobs.length, 'piezas', tris, 'triángulos', (P.size / 1e6).toFixed(2), 'MB,', (z.length / 1e6).toFixed(2), 'comprimido', ((Date.now() - t0) / 1000).toFixed(0), 's');
 } else parentPort.on('message', (n) => {
-  const r = ornaments.includes(n) ? carveOrnament(n)
+  const r = baths.includes(n) ? carveBath(n) // las piezas de las termas llevan prefijo: la caché va sólo por nombre
+    : n.startsWith('b_') ? carveFigure(bathers[n], [5200, 3200, 480, 1200, [1500, 260]], 0.0085)
+    : n.startsWith('t_') ? carveFigure(bathing[n], [8200, 5000, 850, 2200, [1800, 280]], 0.0075)
+    : n.startsWith('g_') ? carveFigure(goddess[n], [9000, 5000, 900, 5200, [2400, 420]])
+    : ornaments.includes(n) ? carveOrnament(n)
     : reliefs.includes(n) ? carveRelief(n) : animals.includes(n) ? carveBeast(n)
     : n.startsWith('p_') ? carveFigure(people[n.slice(2)], [5200, 3200, 480, 1500, [1500, 260]], 0.009)
     : n.startsWith('m_') ? carveFigure(marbles[n.slice(2)], [7600, 4600, 850, 1500, [1700, 260]])

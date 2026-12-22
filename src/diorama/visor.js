@@ -7,6 +7,7 @@ import { Sonido } from './sonido.js';
 export const dioramas = {
   teatro: { epoca: 'romana', nombre: 'Teatro Romano', cargar: () => import('./teatro.js') },
   foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
+  termas: { epoca: 'romana', nombre: 'Termas del Puerto', cargar: () => import('./termas.js') },
 };
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
 // Distancia a la que cabe entera una silueta (puntos x, y, z) vista hacia t con giro a e inclinación b

@@ -190,6 +190,22 @@ export function figure(o) {
     return f;
   };
   const belt = 1.09;
+  // Bañistas (o.bare): torso y hombros en una sola piel; de cintura abajo, siempre un paño ceñido.
+  function torso(p, t) {
+    const x = abs(t[0]); let d = bust(t) + 0.004;
+    d = smin(d, ellipsoid([x, t[1], t[2]], [0.07, 1.285, 0.088], [0.066, 0.046, 0.03]), 0.028);
+    d = smin(d, ellipsoid([x, t[1], t[2]], [0.082, 1.3, -0.092], [0.052, 0.08, 0.026]), 0.03);
+    d += 0.006 * exp(-((x / 0.011) ** 2)) * smooth(0.02, 0.07, abs(t[2])) + 0.003 * exp(-(((t[1] - 1.185) / 0.012) ** 2)) * smooth(0.04, 0.08, t[2]) * smooth(0.1, 0.06, x);
+    for (const [S, E] of [[SL, EL], [SR, ER]]) { d = smin(d, sphere(p, add(S, [0, -0.012, 0]), 0.058), 0.03); d = smin(d, capsule(p, S, add(S, sub(E, S), 0.6), 0.05, 0.041), 0.03); }
+    return smax(d, 0.93 - t[1], 0.01);
+  }
+  function towel(p, t) {
+    let d = smin(bust(t) - 0.015, skirtCore(p) - 0.008 - skirtFold(p) * 0.8, 0.035); const top = 1.005 + 0.02 * t[0];
+    d += 0.034 * smooth(top - 0.13, top - 0.015, t[1]); // ceñida a la cintura
+    d -= 0.011 * exp(-(((t[1] - top + 0.02) / 0.016) ** 2)) + 0.006 * exp(-(((t[1] - top + 0.055) / 0.01) ** 2)) * (0.6 + 0.4 * sin(t[0] * 50));
+    d = smin(d, max(ellipsoid(t, [0.09, 0.9, 0.125], [0.034, 0.13, 0.02]) - 0.004 * sin(t[0] * 160), 0.0), 0.012); // el pico remetido
+    d = smax(d, t[1] - top, 0.008); return smax(d, tunic.hem - p[1] + 0.05 * p[0] * (sit ? 0 : 1), 0.006);
+  }
   function dress(p, t) {
     const gather = tunic.belt ? 0.016 * exp(-(((t[1] - belt) / 0.02) ** 2)) - 0.016 * exp(-(((t[1] - belt - 0.055) / 0.04) ** 2)) : 0;
     let d = bust(t) - 0.014 - trunkFold(t) + gather;
@@ -287,11 +303,12 @@ export function figure(o) {
     const d = legs(p, 0, 0.001), c = min(capsule(p, add(L.k, [0, -0.13, -0.022]), add(L.k, [0, -0.2, -0.02]), 0.046), capsule(p, add(R.k, [0, -0.13, -0.022]), add(R.k, [0, -0.2, -0.02]), 0.046));
     return smin(d, c, 0.03);
   });
-  part('pies', RAW, 'legs', mid(hl1, hr1), 0.4, (p) => {
+  part('pies', o.barefoot ? SKIN : RAW, 'legs', mid(hl1, hr1), 0.4, (p) => {
     const f = (a, b, s) => { let d = smin(capsule(p, a, b, 0.036, 0.034), sphere(p, a, 0.038), 0.02); d = smax(d, p[1] - a[1] - 0.03 - 0.5 * max(0, -(p[2] - a[2] - 0.05)), 0.02); return smax(d, a[1] - 0.036 - p[1], 0.006); };
     return min(f(hl0, hl1), f(hr0, hr1));
-  }, { color: [0.42, 0.25, 0.14] });
-  part('tunica', TUNIC, 'body', [0, sit ? 0.28 : 0.85, sit ? 0.2 : 0], sit ? 0.85 : 0.98, (p) => dress(p, trunk(p)));
+  }, { color: o.shoes || [0.42, 0.25, 0.14] });
+  if (o.bare) part('torso', SKIN, 'body', world([0, 1.25, 0]), 0.5, (p) => torso(p, trunk(p)));
+  part('tunica', TUNIC, 'body', [0, sit ? 0.28 : 0.85, sit ? 0.2 : 0], sit ? 0.85 : 0.98, (p) => (o.bare ? towel : dress)(p, trunk(p)));
   if (m) part('manto', MANTLE, 'mantle', [0, sit ? 0.28 : 0.85, sit ? 0.2 : 0], sit ? 0.85 : 0.98, (p) => cloak(p, trunk(p)));
   if (fallLen) part('caida', MANTLE, 'armL', add(mid(EL, WL), [0, -fallLen / 2, 0]), fallLen / 2 + 0.3, fallen);
   if (o.hood) part('velo', o.hood === 'capucha' ? MANTLE : MANTLE, 'veil', add(head, [0, -0.06, -0.02]), 0.33, veil);
@@ -336,6 +353,7 @@ export function figure(o) {
         if (k > 0) { for (let i = 0; i < 11; i++) out[i] *= 1 - k; const f = smooth(-0.12, 0.14, along(p, E, V)) * (dist(p, E) < 0.12 || along(p, E, V) > 0 ? 1 : 0); out[a] += k * (1 - f); out[b] += k * f; }
       };
       if (!sit) { near(SL, EL, WL, 3, 4); near(SR, ER, WR, 5, 6); }
+      else if (q.name === 'torso') for (const [S, E, a] of [[SL, EL, 3], [SR, ER, 5]]) { const k = smooth(-0.1, 0.45, along(p, S, E)) * smooth(0.03, -0.004, capsule(p, S, E, 0.05, 0.045)) * smooth(-0.03, 0.03, bust(t)); for (let i = 0; i < 11; i++) out[i] *= 1 - k; out[a] += k; }
       else if (q.tint === TUNIC) for (const [S, E, a] of [[SL, EL, 3], [SR, ER, 5]]) {
         // Sentados solo acompaña la manga: el manto y el regazo se quedan quietos y el brazo asoma de ellos.
         const k = smooth(0.05, 0.6, along(p, S, E)) * smooth(0.035, 0, capsule(p, S, E, 0.062, 0.075)) * smooth(-0.02, 0.04, bust(t)) * smooth(0.04, 0.09, skirtCore(p));
@@ -354,7 +372,7 @@ export function figure(o) {
     if (q.name === 'cara' && o.mask) c.fill(0.35);
     if (q.name === 'tunica') {
       band = min(o.trim ? abs(p[1] - tunic.hem - 0.036) / 0.016 : 9, o.clavus && t[2] > -0.05 ? max(abs(abs(t[0]) - 0.07) / 0.017, smooth(1.0, 0.9, t[1]) * 9) : 9);
-      sash = tunic.belt && abs(t[2]) < 0.17 ? abs(t[1] - belt - (o.sash ? 0.02 : 0)) / (o.sash ? 0.04 : 0.013) : 9;
+      sash = tunic.belt && !o.bare && abs(t[2]) < 0.17 ? abs(t[1] - belt - (o.sash ? 0.02 : 0)) / (o.sash ? 0.04 : 0.013) : 9;
     }
     if ((q.name === 'manto' || q.name === 'caida') && o.border) {
       const e = over(p, t), l = p[1] - (o.mantleHem ?? (sit ? -0.2 : 0.3)) - 0.14 * p[0] * (sit ? 0 : 1);

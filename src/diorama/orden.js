@@ -15,12 +15,13 @@ export function taller(O, piezas, rnd, detalle = 1) {
   const inclina = (x, y, z, ang, fn, eje = 'Z') => { const m = new T.Matrix4()['makeRotation' + eje](ang).setPosition(x, y, z).premultiply(O.stack.at(-1)); O.stack.push(m); O.normals.push(new T.Matrix3().getNormalMatrix(m)); fn(); O.stack.pop(); O.normals.pop(); };
   const tri = (mat, a, b, c, color = 1, ao = 1, uv) => O.quad(mat, a, b, c, c, color, ao, uv && [...uv, uv[2]]);
 
-  function columna(x, z, y, h, d, { mat = 'travertino', base = 'marmol', capitel = true, color = 1, bajo, media } = {}) {
-    const op = media === undefined ? {} : { from: media - H, to: media + H }, n = media === undefined ? seg(26) : seg(16), pl = 0.17 * d, cap = capitel ? 1.12 * d : 0.42 * d, y0 = y + pl + 0.49 * d, hs = h - pl - 0.49 * d - cap, prof = [];
+  function columna(x, z, y, h, d, { mat = 'travertino', base = 'marmol', capitel = true, color = 1, bajo, media, giro = 0 } = {}) {
+    const jonico = capitel === 'jonico', op = media === undefined ? {} : { from: media - H, to: media + H }, n = media === undefined ? seg(26) : seg(16), pl = 0.17 * d, cap = jonico ? 0.42 * d : capitel ? 1.12 * d : 0.42 * d, y0 = y + pl + 0.49 * d, hs = h - pl - 0.49 * d - cap, prof = [];
     O.box(base, x, y, z, d * 1.44, pl, d * 1.44, { bevel: 0.02 }); O.lathe(base, x, y + pl, z, atica, n, { scale: d, ...op });
     const r = (t) => d * 0.5 * (1 - 0.15 * t ** 1.7); for (let i = 0; i <= 8; i++) prof.push([i ? r(i / 8) : d * 0.515, (i / 8) * hs]);
     O.lathe(mat, x, y0, z, prof, n, { color, ...op }); if (bajo) O.lathe(bajo, x, y0, z, [[r(0) + 0.012, 0], [r(0.33) + 0.012, hs * 0.33], [r(0.33), hs * 0.334]], n, op);
-    if (capitel) poner('capitel', x, y + h - cap - 0.004, z, 0, d);
+    if (jonico) poner('z_jonico', x, y + h - cap - 0.004, z, giro, d);
+    else if (capitel) poner('capitel', x, y + h - cap - 0.004, z, 0, d);
     else { O.lathe(base, x, y + h - cap, z, [[r(1), 0], [r(1) + 0.03 * d, 0.02 * d], [r(1), 0.05 * d], [r(1), 0.1 * d], [0.62 * d, 0.27 * d]], n, op); O.box(base, x, y + h - 0.15 * d, z, 1.28 * d, 0.15 * d, 1.28 * d, { bevel: 0.015 }); }
   }
   // Entablamento sobre un camino con la normal hacia fuera. ancho: grueso de la viga.
