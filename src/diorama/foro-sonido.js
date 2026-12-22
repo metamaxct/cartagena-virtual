@@ -33,7 +33,7 @@ export function cascos() {
 export const sonidos = (asno = [-15, 0.5, 50]) => {
   const A = M.augusteum, C = M.curia;
   return [
-    { id: 'gentío', crea: () => murmullo(12, { voces: 34, semilla: 17 }), pos: [0, 1.6, 54], cerca: 62, vol: 0.5, eco: 0.22 },
+    { id: 'gentío', crea: () => murmullo(12, { voces: 34, semilla: 17 }), pos: [0, 1.6, 54], cerca: 105, vol: 0.42, eco: 0.22 },
     { id: 'mercado', crea: () => murmullo(9, { voces: 11, semilla: 27 }), pos: [-4, 1.6, 75], cerca: 11, vol: 0.85, eco: 0.15 },
     { id: 'pregón', crea: pregon, pos: [-8.4, 1.6, 73], cerca: 15, vol: 0.62, eco: 0.35 },
     { id: 'tibia', crea: tibia, pos: [-2.2, 4.8, 7.3], cerca: 17, vol: 0.8, eco: 0.5, compas: true },
@@ -43,6 +43,6 @@ export const sonidos = (asno = [-15, 0.5, 50]) => {
     { id: 'augustales', crea: () => murmullo(11, { voces: 3, semilla: 29 }), pos: [A.x, A.y + 1.6, 119.6], cerca: 8, vol: 0.9, eco: 0.75 },
     { id: 'ninfeo oeste', crea: agua, pos: [A.x - 7.75, 0.8, 113], cerca: 8, vol: 0.9, eco: 0.25 },
     { id: 'ninfeo este', crea: agua, pos: [A.x + 7.75, 0.8, 113], cerca: 8, vol: 0.9, eco: 0.25 },
-    { id: 'brisa', crea: brisa, pos: [12, 24, 40], cerca: 210, vol: 0.4 },
+    { id: 'brisa', crea: brisa, pos: [12, 24, 40], cerca: 260, vol: 0.45 },
   ];
 };

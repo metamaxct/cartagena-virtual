@@ -6,7 +6,7 @@ import { Bandada, Actor, Camino, materialFigura, PIEL, PELO, TELAS, paraMultitud
 import { Humo } from './humo.js';
 import { sonidos } from './foro-sonido.js';
 import { construir, materiales } from './foro-obra.js';
-import { medidas as M, macizo, piso, salas, vistas, ficha, paseos, libre } from './foro-datos.js';
+import { medidas as M, contorno, macizo, piso, salas, vistas, ficha, paseos, libre } from './foro-datos.js';
 
 const { sin, cos, PI, max, min, atan2 } = Math, H = PI / 2, suave = T.MathUtils.smoothstep, mezcla = T.MathUtils.lerp;
 export const recursos = './assets/dioramas/foro.bin.gz';
@@ -38,7 +38,7 @@ export async function crear({ nivel, leer, avisar }) {
   for (const p of puestos) for (let i = 0; i < 3; i++) { if (rnd() > densidad + 0.1) continue; const [x, z] = delante(p, -0.9 + i * 0.9 + rnd(-0.15, 0.15), 1.25 + rnd(0, 0.5)); pon(alguien(), x, 0, z, p.yaw + PI + rnd(-0.4, 0.4)); }
   for (let i = 0; i < 7; i++) if (i !== 3) { const x = -(-17.78 + (i + 0.5) * 5.08); if (rnd() < densidad + 0.2) pon(alguien(), x + 0.8 + rnd(-0.6, 0.6), 0, 82.9, rnd(-0.4, 0.4)); if (rnd() < 0.7) pon('p_obrero', x + 0.6, 0.12, 85.3, PI + rnd(-0.3, 0.3)); }
   // Decuriones sentados y de pie en la curia
-  const C = M.curia, zc = (C.n + C.s) / 2; for (const s of [-1, 1]) for (const f of [0, 1]) for (let i = 0; i < 6; i++) { if (rnd() > densidad * 0.95 + 0.1) continue; const x = C.aula[0] + 6 - 2.05 + i * 0.82; pon(uno(['c_togado', 'c_togado', 'c_anciano', 'c_manto']), x, C.y + 0.49, zc + s * ((C.s - C.n) / 2 - 0.55 - f * 0.95), s > 0 ? PI : 0, { clase: 'proedria', mira: [29.5, zc] }); }
+  const C = M.curia, zc = (C.n + C.s) / 2; for (const s of [-1, 1]) for (const f of [0, 1]) for (let i = 0; i < 6; i++) { if (rnd() > 0.92) continue; const x = C.aula[0] + 6 - 2.05 + i * 0.82; pon(uno(['c_togado', 'c_togado', 'c_anciano', 'c_manto']), x, C.y + 0.49, zc + s * ((C.s - C.n) / 2 - 0.55 - f * 0.95), s > 0 ? PI : 0, { clase: 'proedria', mira: [29.5, zc] }); }
   // Los que van de un lado a otro: el paso lo mueve la tarjeta gráfica y el camino, cada cuadro
   const andantes = {}, anda = (talla, camino, v, s0) => (andantes[talla] ||= []).push({ camino, v, s0, giro: 0, x: 0, y: 0, z: 0 });
   for (const r of paseos(dice(88), Math.round(64 * densidad))) anda(alguien(), new Camino(r, true), rnd(0.62, 1.05), rnd(0, 90));
@@ -107,7 +107,7 @@ export async function crear({ nivel, leer, avisar }) {
   return {
     sonidos: sonidos(asno), get tiempo() { return uT.value; }, escena, vistas, ficha, actores, bandadas, cubiertas, puestos, andantes, libre,
     macizo: (x, z) => macizo(x, z, x > 40 ? abierta.augusteum.abierta : abierta.curia.abierta),
-    salas: abierta, boton: { texto: 'Quitar tejados', quita: true }, limites: { x: [-31, 61], y: [0.3, 24], z: [-40, 129], borde: [-32, 62, -41, 131], lejos: 235 }, radio: 108, centro: new T.Vector3(15, 2, 45),
+    salas: abierta, boton: { texto: 'Quitar tejados', quita: true }, limites: { x: [-31, 61], y: [0.3, 24], z: [-40, 129], borde: [-32, 62, -41, 131], lejos: 235 }, radio: 108, silueta: contorno.flatMap(([x, z]) => [[x, -4, z], [x, 9, z]]), centro: new T.Vector3(15, 2, 45),
     cubre() { for (const [k, g] of Object.entries(cubiertas)) g.visible = !abierta[k].abierta; haz.uniforms.uFuerza.value = abierta.augusteum.abierta ? 0 : 0.17; },
     actualiza(dt, camara) {
       const t = (uT.value += dt); for (const f of reloj) f(t); mv.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse); frustum.setFromProjectionMatrix(mv); const zoom = lod * min(1.6, 40 / camara.fov);

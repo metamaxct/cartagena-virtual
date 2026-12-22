@@ -5,6 +5,8 @@ import { gunzipSync } from 'node:zlib';
 import { medidas as M, contorno, dentro, piso, macizo, salas, vistas, ficha, paseos, libre, estorbos } from '../src/diorama/foro-datos.js';
 import { sonidos, COMPAS, PASO } from '../src/diorama/foro-sonido.js';
 import { dice } from '../src/diorama/obra.js';
+import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
+import { cabe } from '../src/diorama/visor.js';
 import { unpack } from '../src/diorama/piezas.js';
 
 const casi = (a, b, m) => assert.ok(Math.abs(a - b) < 0.02, `${m}: ${a} y no ${b}`);
@@ -29,6 +31,14 @@ test('ninguna vista nace dentro de un muro', () => {
   }
   for (const s of Object.values(salas)) for (let i = 0; i < 3; i++) assert.ok(s.min[i] < s.max[i]);
   for (const [x, z] of [[0, -20], [0, 88], [M.augusteum.x, 120], [25, 7]]) assert.ok(macizo(x, z) > 6, `${x}, ${z}`); assert.ok(macizo(30, 7, true) < 2 && macizo(30, 7) > 9);
+});
+test('al girar, la maqueta entera cabe en la pantalla ancha y en la vertical', () => {
+  const puntos = contorno.flatMap(([x, z]) => [[x, -4, z], [x, 9, z]]);
+  for (const [v, aspecto] of [[vistas.conjunto, 1.7], [{ ...vistas.conjunto, ...vistas.conjunto.vertical }, 0.46]]) for (let a = 0; a < 6.3; a += 0.1) {
+    const d = cabe(puntos, v.t, a, v.b, 36, aspecto), cam = new PerspectiveCamera(36, aspecto, 1, 2000); assert.ok(d > 100 && d + 110 < 900, `${d}`);
+    cam.position.set(v.t[0] + d * Math.sin(a) * Math.cos(v.b), v.t[1] + d * Math.sin(v.b), v.t[2] + d * Math.cos(a) * Math.cos(v.b)); cam.lookAt(...v.t); cam.updateMatrixWorld();
+    for (const p of puntos) { const q = new Vector3(...p).project(cam); assert.ok(Math.abs(q.x) < 0.96 && Math.abs(q.y) < 0.96, `${a}: ${q.x}, ${q.y}`); }
+  }
 });
 test('todo cabe en la peana', () => {
   const A = M.augusteum, B = M.basilica, C = M.curia; for (const [x, z] of [[-M.portico.x1, 60], [M.portico.x1, 60], [C.x1, C.z0], [-26, 15], [A.x + A.muro, A.z0], [A.x + A.muro, A.fin], [B.x0, B.z1], [0, M.alta.z0], [M.tabernas.ancho * 3.5, M.tabernas.z1]]) assert.ok(dentro(x, z), `${x}, ${z}`); assert.ok(!dentro(50, 40) && contorno.length === 10);

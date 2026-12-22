@@ -12,7 +12,7 @@ export const medidas = {
   templo: { x: 6.52, z0: -32.25, z1: -11.1, podio: 2.4, d: 0.9, col: 8.4, cella: -21.6 }, // [N] 13,04 × 21,15 m y fustes de 0,90 m; [H] alzado
   curia: { x0: 14.045, x1: 36.4, z0: 1.35, z1: 13.3, y: 1.11, vest: [15, 25], aula: [25.9, 35.24], n: 2.6, s: 12.07, puerta: 2.7, paso: 2.3, alto: 7.6 }, // [N][C] aula de 9,34 × 9,47 m, 0,60 m bajo la terraza
   portico: { x1: 25.4, z0: 29, col: 5, d: 0.56, paso: 2.96 }, // [P] 7,6 m de fondo; [H] alzado
-  tabernas: { z0: 84, z1: 91.6, ancho: 5.08, n: 7, alto: 4.3 }, // [N] 5,08 × 6,40 m
+  tabernas: { z0: 84, z1: 91.6, ancho: 5.08, n: 7, alto: 4.3 }, // [N] estancias de 5,08 × 6,40 m; [H] siete, y 7,6 m de fondo con muros y acera
   augusteum: { x: 49.2, muro: 9.6, patio: 5.92, z0: 80, frente: 110.3, vest: 115.4, aula: 115.95, fin: 126, ancho: 5.72, y: 0.9, alto: 9.1 }, // [P] patio de 11,84 m (8 pasos) y 19,2 m entre muros
   basilica: { x0: 32.4, x1: 39.0, z0: 110, z1: 126 }, // [P] edificio de columnas rojas al oeste
 };
@@ -77,7 +77,8 @@ export const ficha = {
     'Curia: vestíbulo de unos 10 m, aula de 9,34 × 9,47 m y puerta de 2,70 m. Su suelo combina damero blanco y negro, hexágonos y cuadros con rombos en mármoles de color.',
     'Togado con la cabeza velada, de 1,93 m conservados, hallado sobre el suelo del aula de la curia.',
     'Monumento de 18,20 × 5,85 m, con dos escaleras y forro de mármol gris, en la terraza intermedia.',
-    'Tabernas de 5,08 × 6,40 m al sureste de la plaza.',
+    'Tabernas de 5,08 × 6,40 m al sureste de la plaza. Que fueran siete y su fondo total son suposición.',
+    'Edificio de sillares almohadillados frente a la curia, con puerta lateral.',
     'Augusteum: patio porticado, pórtico de cuatro columnas, vestíbulo en damero, aula de grandes losas blancas veteadas de azul con listones de pórfido rojo, tribuna al fondo y dos ninfeos con ábside.',
     'Antefijas de barro cocido con máscara teatral, asociada a Apolo, y con la Victoria entre dos capricornios.',
     'Columnas de arenisca pintadas de rojo sobre basas de caliza azulada, en el edificio vecino.',
@@ -86,7 +87,8 @@ export const ficha = {
     'La identificación del Augusteum como sede del colegio de los augustales, y la del togado de la curia como Augusto.',
     'El templo: no se ha hallado resto alguno de su alzado. Aquí tiene cuatro columnas al frente, la solución que los arqueólogos ven más verosímil, y fustes de 0,90 m como los reutilizados en Santa María.',
     'El uso del monumento de la terraza intermedia: se ha leído como altar, pedestal o tribuna. Su altura también es hipótesis.',
-    'Las estatuas ecuestres sobre los contrafuertes, propuesta de los excavadores.',
+    'Las estatuas ecuestres sobre los contrafuertes, propuesta de los excavadores. Aquí hay dos; las otras cuatro figuras son inventadas.',
+    'El uso del edificio de sillares almohadillados: se ha propuesto archivo o sede de un colegio.',
     'Los pórticos de la plaza, las alturas de todos los edificios y la escalera entre la plaza y la terraza intermedia.',
     'La posición y las medidas del Augusteum se han tomado sobre el plano publicado en 2006; no hay medidas publicadas de cada sala en las fuentes consultadas.',
     'La curia pudo terminarse ya entrado el siglo II. La maqueta reúne edificios que quizá no se vieron acabados a la vez.',
@@ -94,6 +96,7 @@ export const ficha = {
   imaginado: [
     'La ceremonia, el mercado, la sesión de la curia, los rostros y los vestidos. Las figuras son miniaturas inventadas.',
     'La estatua de Augusto del Augusteum, su techo de casetones, los árboles en macetas, las pinturas de las paredes y las inscripciones de las fachadas.',
+    'El jinete de bronce y las estatuas honoríficas de la plaza, las Victorias doradas y los relieves del templo y del altar.',
     'Las casas, la vegetación y el corte del terreno. El solar entre la plaza y el Augusteum se ha dejado fuera de la maqueta.',
     'La música y los sonidos: composición y síntesis nuevas, no una melodía antigua conservada.',
   ],

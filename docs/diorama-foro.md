@@ -23,8 +23,11 @@
 - La altura y el uso del monumento de la terraza intermedia son hipótesis. Aquí mide 1,60 m y sirve de altar.
 - Las posiciones y medidas del Augusteum, los pórticos y el largo de la plaza se midieron sobre el plano de 2006, porque no hay cotas publicadas en las fuentes consultadas.
 - Son hipótesis todas las alturas, los pórticos de la plaza, la escalera desde ella y las estatuas de los contrafuertes.
+- Las tabernas excavadas medían 5,08 × 6,40 m; que fueran siete y su fondo total son suposición.
+- El edificio de sillares almohadillados frente a la curia se ha interpretado como archivo o sede colegial.
+- Solo dos de las seis estatuas de los contrafuertes son ecuestres; las demás son inventadas.
 - La curia pudo terminarse ya en el siglo II.
-- Son inventados las escenas, los rostros, las inscripciones, las pinturas, la estatua de Augusto y las casas.
+- Son inventados las escenas, los rostros, las inscripciones, las pinturas, la estatua de Augusto, el jinete y las estatuas de la plaza, las Victorias doradas y las casas.
 
 ## Cómo está hecho
 

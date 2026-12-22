@@ -9,6 +9,12 @@ export const dioramas = {
   foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
 };
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
+// Distancia a la que cabe entera una silueta (puntos x, y, z) vista hacia t con giro a e inclinación b
+export function cabe(puntos, t, a, b, fov, aspecto, aire = 0.94) {
+  const v = Math.tan((fov * Math.PI) / 360) * aire, h = v * aspecto, s = Math.sin(a), c = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b); let d = 0;
+  for (const p of puntos) { const x = p[0] - t[0], y = p[1] - t[1], z = p[2] - t[2], f = s * x + c * z; d = Math.max(d, f * cb + y * sb + Math.max(Math.abs(c * x - s * z) / h, Math.abs(y * cb - f * sb) / v)); }
+  return d;
+}
 const LIMITES = { x: [-50, 50], y: [0.3, 19], z: [-40, 52], borde: [-52, 52, -42, 53], lejos: 175 };
 export async function leerPieza(url) {
   const r = await fetch(url); if (!r.ok) throw Error('No se encontró ' + url);
@@ -53,7 +59,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
     meta.t.x += (-dx * c - dy * s * sb) * k; meta.t.z += (dx * s - dy * c * sb) * k; meta.t.y += dy * cb * k; for (const e of ['x', 'y', 'z']) meta.t[e] = limita(meta.t[e], ...lim[e]);
   }
   function camaraEn(dt) {
-    if (giro && marcha) meta.a += dt * 0.045;
+    if (giro && marcha) { meta.a += dt * 0.045; if (obra.silueta) { const v = obra.vistas[vista]; meta.d = Math.max(camara.aspect < 1 ? 0 : v.d, cabe(obra.silueta, meta.t.toArray(), meta.a, meta.b, camara.fov, camara.aspect)); } }
     const k = dt ? 1 - Math.exp(-dt * 5.5) : 1; ver.t.lerp(meta.t, k); ver.a += (meta.a - ver.a) * k; ver.b += (meta.b - ver.b) * k; ver.d *= (meta.d / ver.d) ** k;
     dir.set(Math.sin(ver.a) * Math.cos(ver.b), Math.sin(ver.b), Math.cos(ver.a) * Math.cos(ver.b)); camara.position.copy(ver.t).addScaledVector(dir, ver.d);
     // Nunca dentro de la piedra: la cámara sube con suavidad por encima de lo construido.
