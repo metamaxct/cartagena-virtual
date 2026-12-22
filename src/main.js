@@ -911,6 +911,9 @@ async function start() {
       enterExperience(true);
       challenges.pause();
       auto.stop();
+      // Las carreras son por tierra: si el Tesla va volando, se posa.
+      if (vehicle === 'tesla' && car.air) toggleTeslaFlight();
+      car.hop = null;
       guide.cancel();
       tours.stop();
       nav.cancel();
@@ -963,7 +966,8 @@ async function start() {
   function underneath() {
     const body = { x: car.x, z: car.z, fx: Math.sin(car.heading), fz: Math.cos(car.heading), hw: car.spec.half[0], hl: car.spec.half[1] };
     const below = (other) => other.active && Math.abs(other.x - car.x) < 9 && Math.abs(other.z - car.z) < 9 && overlap(other, body);
-    return traffic.buses.some(below) ? 3.3 : traffic.cars.some(below) || trials.under(body) ? 1.6 : 0;
+    return traffic.buses.some(below) ? 3.3 : traffic.cars.some(below) || trials.under(body) ? 1.6
+      : carBlocked(world, car.x, car.z, car.heading, car.spec.half, car.tunnel, car.level) ? 1.3 : 0; // un banco, una farola…
   }
   // El navegador exige una pulsación antes de dejar sonar nada.
   for (const type of ['keydown', 'pointerdown']) addEventListener(type, () => {
@@ -1242,7 +1246,10 @@ async function start() {
       stepCar(world, car, neutral, dt);
       if (!car.hit) Object.assign(car, { vx, vz });
       const fall = stepHop(car, car.level, underneath(), dt);
-      if (fall) sound.gas(0.4);
+      if (fall) {
+        sound.gas(0.4);
+        if (carBlocked(world, car.x, car.z, car.heading, car.spec.half, car.tunnel, car.level)) resetCar(world, car);
+      }
     } else stepCar(world, car, drive, dt);
     trials.step(dt);
     const { wet, storm } = visual.climate;

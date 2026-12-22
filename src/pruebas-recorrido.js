@@ -131,6 +131,9 @@ export function crossGate(kind, gate, from, to) {
   return Math.abs(side) <= gate.half ? 'dentro' : Math.abs(side) < 90 ? 'fuera' : null;
 }
 
+// Control rebasado sin cruzarlo (por la otra calzada, por fuera de la rotonda): cuenta como fallado, no deja la prueba colgada.
+export const skippedGate = (route, gate, s) => s >= Math.min(gate.s + 25, route.distance - 0.5);
+
 // Rivales que siguen la ruta. Ni atropellan ni atraviesan: si tienen al jugador delante, se abren o frenan.
 export function createRivals(world, course, count, { top, accel, half, pace }) {
   const { route } = course;

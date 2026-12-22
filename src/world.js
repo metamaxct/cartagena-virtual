@@ -375,7 +375,8 @@ export function createWorld(data, { groundOverlay } = {}) {
 // Velocidades en m/s, medio ancho y medio largo en m, cámara [detrás, encima].
 export const CAR = { top: 33, reverse: 9, accel: 11, back: 6, brake: 22, turn: 1.9, grip: 9, half: [0.9, 2.1], camera: [9, 4.2], lean: 0, drift: true };
 
-export function carBlocked(world, x, z, heading, [w, l] = CAR.half, tunnel = null, level, bike = false) {
+// over: el coche va por el aire (salto del Tesla) y pasa por encima del mobiliario; los edificios y el mar siguen contando.
+export function carBlocked(world, x, z, heading, [w, l] = CAR.half, tunnel = null, level, bike = false, over = false) {
   const s = Math.sin(heading);
   const c = Math.cos(heading);
   const points = [[w - 0.05, l - 0.1], [0.05 - w, l - 0.1], [w - 0.05, 0.1 - l], [0.05 - w, 0.1 - l], [0, l], [0, -l], [w, 0], [-w, 0]];
@@ -395,7 +396,7 @@ export function carBlocked(world, x, z, heading, [w, l] = CAR.half, tunnel = nul
       continue;
     }
     const reason = world.blockedAt(px, pz, bike);
-    if (reason) return reason;
+    if (reason && !(over && (reason === 'objeto' || reason === 'senda'))) return reason;
     if (up && here - world.groundAt(px, pz, null, here) > 1.2) return 'pretil';
   }
   return null;
@@ -461,7 +462,7 @@ export function stepCar(world, car, input, dt) {
   const nz = car.z + car.vz * dt;
   const from = [car.x, car.z];
   const tunnelTo = (x, z) => world.tunnelAt(car.tunnel, ...from, x, z);
-  const blocked = (x, z, angle) => carBlocked(world, x, z, angle, spec.half, tunnelTo(x, z), car.level, spec.bike);
+  const blocked = (x, z, angle) => carBlocked(world, x, z, angle, spec.half, tunnelTo(x, z), car.level, spec.bike, car.hop?.h > 1);
   const reason = blocked(nx, nz, heading);
   if (!reason) {
     car.x = nx;

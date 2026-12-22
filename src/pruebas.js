@@ -2,7 +2,7 @@
 // El recorrido y las reglas están en pruebas-recorrido.js y los trazados en pruebas-datos.js; aquí, el juego y lo que se ve.
 import * as THREE from '../vendor/three.module.js';
 import { TRIALS } from './pruebas-datos.js';
-import { buildCourse, createPedals, createRivals, crossGate, progress, smoothPoint, speedProfile, steerAlong } from './pruebas-recorrido.js';
+import { buildCourse, createPedals, createRivals, crossGate, progress, skippedGate, smoothPoint, speedProfile, steerAlong } from './pruebas-recorrido.js';
 import { buildChevrons, chevronRange } from './navigation.js';
 import { HIDDEN, carGeometry, fleet, instances, mergeParts, overlap } from './traffic.js';
 import { carPaint } from './coches-trafico.js';
@@ -364,13 +364,14 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
         // Fuera del trazado no se avanza: atajar no sirve, hay que volver a la calle.
         if (at.d < 30) Object.assign(run, { s: at.s, side: at.side });
       }
-      const hit = crossGate(trial.kind, gates[run.next], from, to);
+      const hit = crossGate(trial.kind, gates[run.next], from, to)
+        ?? (route && trial.kind !== 'balizas' && skippedGate(route, gates[run.next], run.s) ? 'fuera' : null);
       if (hit) {
         run.next++;
         if (hit === 'fuera') {
           run.missed++;
           run.penalty += PENALTY;
-          say(`${trial.kind === 'aros' ? 'Aro' : 'Puerta'} fallad${trial.kind === 'aros' ? 'o' : 'a'}: +${PENALTY} s`);
+          say(`${{ boyas: 'Puerta fallada', aros: 'Aro fallado' }[trial.kind] ?? 'Control fallado'}: +${PENALTY} s`);
         } else sound.beep?.();
         if (trial.kind === 'balizas' && run.next < gates.length) run.left += allowance(course, run.next);
       }

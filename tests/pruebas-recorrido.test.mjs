@@ -9,7 +9,7 @@ import { createNavGraph } from '../src/navigation.js';
 import { VEHICLES } from '../src/vehicles.js';
 import { swellHeight } from '../src/sea.js';
 import { TRIALS } from '../src/pruebas-datos.js';
-import { buildCourse, createPedals, createRivals, crossGate, progress, ringClear, speedProfile, steerAlong } from '../src/pruebas-recorrido.js';
+import { buildCourse, createPedals, createRivals, crossGate, progress, ringClear, skippedGate, smoothPoint, speedProfile, steerAlong } from '../src/pruebas-recorrido.js';
 
 const read = (k) => JSON.parse(readFileSync(new URL(`../data/${k}.json`, import.meta.url)));
 const data = read('cartagena'), coast = read('costa-ampliada'), palos = read('palos');
@@ -131,4 +131,23 @@ for (const course of of('carretera', 'pedales', 'balizas')) test(`se puede compl
   assert.equal(k, gates.length, `puerta ${k} en ${gates[k]?.x | 0}, ${gates[k]?.z | 0}; coche ${car.x | 0}, ${car.z | 0}`);
   assert.ok(hits < 40, `${hits} choques`);
   for (const r of rivals?.list ?? []) assert.ok(r.s > route.distance * 0.85, `rival ${r.id} parado en ${r.s | 0}`);
+});
+
+test('saltarse un control de la calle penaliza, pero deja acabar', () => {
+  const { route, gates } = courses.find((c) => c.trial.id === 'carrera-ensanche');
+  let k = 0, missed = 0;
+  for (let s = 8; s <= route.distance && k < gates.length; s += 0.5) {
+    const at = (v) => { const p = smoothPoint(route, v, k === 4 || k === gates.length - 1 ? 25 : 0); return { x: p.x, z: p.z }; };
+    const hit = crossGate('carretera', gates[k], at(s - 0.5), at(s)) ?? (skippedGate(route, gates[k], s) ? 'fuera' : null);
+    if (hit) k++;
+    if (hit === 'fuera') missed++;
+  }
+  assert.equal(k, gates.length);
+  assert.ok(missed >= 1 && missed <= 2, `${missed}`);
+});
+
+test('en pleno salto se pasa sobre el mobiliario, pero no a través de las casas', () => {
+  const flat = (reason) => ({ groundAt: () => 0, heightAt: () => 0, decks: { at: () => null }, blockedAt: () => reason });
+  const at = (reason, over) => carBlocked(flat(reason), 0, 0, 0, [1, 2], null, 0, false, over);
+  assert.deepEqual([at('objeto', false), at('objeto', true), at('edificio', true), at('mar', true)], ['objeto', null, 'edificio', 'mar']);
 });
