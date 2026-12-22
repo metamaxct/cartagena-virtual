@@ -14,7 +14,7 @@ export const ficha = {
     'Las medidas de la puerta salen de comparar la fotografía con las personas que aparecen en ella. Pueden fallar un 10 o un 15 %.',
     'La dársena estaba al oeste de la puerta, donde hoy está la plaza de Héroes de Cavite. Aquí se ha encogido y se han acercado los edificios para que quepa todo en una maqueta.',
     'La vista del puerto lleva el pie «1902», una fecha dudosa. Se ha usado para los edificios y los barcos, no para fechar la escena.',
-    'El Ayuntamiento viejo no aparece: su torre ya no estaba en 1899 y el edificio actual es de 1907.',
+    'El Ayuntamiento viejo no aparece porque no consta su estado en 1899: un pie de foto dice que desapareció en 1893 y la vista fechada en 1902 aún enseña su torre. El edificio actual es de 1907.',
     'Los barcos siguen el tipo de vela latina del Mediterráneo que se ve en las fotos. Sus medidas son supuestas.',
   ],
   imaginado: [

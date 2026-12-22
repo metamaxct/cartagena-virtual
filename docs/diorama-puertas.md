@@ -23,7 +23,7 @@
 - **Las medidas** salen de comparar la fotografía con las personas que aparecen en ella. Pueden fallar un 10 o un 15 %.
 - **Las distancias** están acortadas. La dársena quedaba al oeste, en la actual plaza de Héroes de Cavite, y era mayor.
 - **La vista del puerto** lleva el pie «1902», dudoso. Sirve para edificios y barcos, no para la fecha.
-- **El Ayuntamiento** no aparece: el actual se terminó en 1907. Tampoco están el Gran Hotel (1916) ni el monumento de Cavite (1923).
+- **El Ayuntamiento** no aparece. El actual se terminó en 1907. Del viejo no consta el estado en 1899: un pie de foto dice que desapareció en 1893 y la vista fechada en 1902 aún enseña su torre. Tampoco están el Gran Hotel (1916) ni el monumento de Cavite (1923).
 
 ## Qué es imaginado
 

@@ -83,7 +83,7 @@ export const vistas = {
   pasos: { texto: 'Los dos pasos', a: 2.8, b: 0.72, d: 20, ancho: 1.5, t: [0, 1.6, -8.6] },
   guardia: { texto: 'Cuerpo de guardia', a: 2.95, b: 0.86, d: 11.5, ancho: 1.6, t: [9.3, 1, -8] },
   adarve: { texto: 'Sobre la muralla', a: -1.05, b: 0.24, d: 13, ancho: 1.4, t: [-14, 6.6, -6.6] },
-  plaza: { texto: 'La plaza por dentro', a: 2.72, b: 0.3, d: 32, ancho: 1.6, t: [0, 2.6, -15.5] },
+  plaza: { texto: 'La plaza por dentro', a: 2.72, b: 0.3, d: 32, ancho: 1.6, t: [0, 2.6, -15.5], vertical: { a: 2.72, b: 0.36, d: 38, t: [0, 1.5, -15] } },
   miradores: { texto: 'Balcones y miradores', a: -0.5, b: 0.1, d: 24, ancho: 1.4, t: [31, 10.6, -16] },
   puesto: { texto: 'El puesto', a: 0.3, b: 0.16, d: 9.4, ancho: 1.4, t: [-9.8, 1.5, -1.8] },
   capitania: { texto: 'Capitanía del Puerto', a: 0.22, b: 0.16, d: 17, ancho: 1.6, t: [-21, 2.4, 0] },
@@ -93,8 +93,8 @@ export const vistas = {
   carro: { texto: 'El carro', a: 0.55, b: 0.24, d: 15, ancho: 1.5, t: [3, 1.4, 3.2] },
   falucho: { texto: 'El velero de cabotaje', a: 0.36, b: 0.2, d: 27, ancho: 1.7, t: [21.4, 3.6, 14.5] },
   grua: { texto: 'La grúa de mano', a: -2.45, b: 0.3, d: 14, ancho: 1.4, t: [22.6, 2.2, 11.4] },
-  quiosco: { texto: 'El quiosco', a: 0.3, b: 0.16, d: 11.5, ancho: 1.4, t: [28.6, 1.9, 3.6] },
-  remos: { texto: 'Desde el agua', a: -0.12, b: 0.1, d: 36, ancho: 1.8, t: [2, 3.6, 4] },
+  quiosco: { texto: 'El quiosco', a: 0.3, b: 0.03, d: 11.5, ancho: 1.4, t: [28.6, 2.1, 3.6] },
+  remos: { texto: 'Desde el agua', a: -0.12, b: 0.1, d: 36, ancho: 1.8, t: [2, 3.6, 4], vertical: { a: -0.12, b: 0.12, d: 44, t: [1, 2.5, 4] } },
 };
 
 // ---------- trabajo en el muelle ----------

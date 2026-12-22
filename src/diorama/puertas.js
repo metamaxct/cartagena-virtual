@@ -30,7 +30,7 @@ export async function crear({ nivel, leer, avisar }) {
   } finally { Obra.sencilla = false; }
   soltar.push(...A.fuera);
   const reparto = (donde) => elenco({ tallas, escena: donde, uT, lod, rnd }), E = reparto(escena), todos = [E], vis = (l) => (ligera ? l.map((v) => v * 0.6) : l);
-  const repite = (e, piezas) => { for (const [k, l] of Object.entries(piezas)) if (tallas.has(k)) e.repetir(k, l, mats[REPETIDAS[k]?.[0] || (k === 'q_escudo' ? 'labrada' : 'tallaLibre')], vis([14, 45]), { radio: 1.2 }); else console.warn('sin talla', k); };
+  const repite = (e, piezas) => { for (const [k, l] of Object.entries(piezas)) if (tallas.has(k)) e.repetir(k, l, mats[REPETIDAS[k]?.[0] || (k === 'q_escudo' ? 'labrada' : 'tallaLibre')], k === 'q_escudo' ? [90, 220] : vis([14, 45]), { radio: 1.2 }); else console.warn('sin talla', k); };
   repite(E, A.piezas); const Ec = elenco({ tallas, escena: A.capa.g, uT, lod, rnd }); todos.push(Ec); repite(Ec, A.capa.piezas); for (const n of naves) { n.E = reparto(n.g); todos.push(n.E); repite(n.E, n.piezas); }
   // Quien va dentro de un grupo que se mueve mide la distancia a la cámara desde el mundo, no desde su grupo
   const camara = { p: new T.Vector3(), zoom: 1 }, w = new T.Vector3(), lejos = (a) => { const d = a.detalle.bind(a); return () => d(a.g.getWorldPosition(w).distanceTo(camara.p) > 17 * camara.zoom ? 1 : 0); }, dato = { carro: [3, 1, 2], barca: [2, 0, 23] };
