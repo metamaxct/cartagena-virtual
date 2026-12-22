@@ -70,13 +70,13 @@ export async function crear({ nivel, leer, avisar }) {
     a.gira('brazoD', -0.5 * alza + 0.12 * habla * osc(t, 1.7), 0.25 * osc(t, 0.8) * habla, 0.32 - 0.62 * alza + 0.06 * osc(t, 1.1)); a.gira('antebrazoD', -0.35 * alza, 0.2 * habla * osc(t, 1.9, 1), -0.2 * alza);
     a.gira('brazoI', -0.12 * alza, 0, 0.06 * osc(t, 0.9)); a.gira('torso', 0.05 * osc(t, 0.6) - 0.1 * alza, 0.22 * osc(t, 0.37) * habla - 0.2 * gira, 0); a.gira('cabeza', -0.16 * alza + 0.05 * habla * osc(t, 2.6), 0.3 * osc(t, 0.43) * habla + 0.35 * gira, 0.05 * osc(t, 1.3));
     const paso = pulso(u, 17, 20, 0.6) + pulso(u, 39, 42, 0.6); a.anda(t * 5, 0.5 * paso, 0.5);
-    a.g.position.set(-1.35 + 1.5 * (suave(u, 17, 20) - suave(u, 39, 42)), y0, -5.35 + 0.35 * osc(t, 0.2)); a.g.rotation.y = 0.18 + 0.5 * gira;
+    a.g.position.set(1.3 + 0.8 * (suave(u, 17, 20) - suave(u, 39, 42)), y0, -5.35 + 0.35 * osc(t, 0.2)); a.g.rotation.y = 0.18 + 0.5 * gira;
   });
   entra('heroina', { pelo: 0x2a1810, tela: 0xf0e4cc, manto: 0x31507c, orla: 0xe0a83c, mujer: 1 }, (a, t) => {
     const u = t % CICLO, habla = pulso(u, 18, 29) + pulso(u, 40, 46), llora = pulso(u, 5, 15, 1.5);
     a.gira('brazoI', -0.45 * habla + 0.1 * osc(t, 1.5) * habla, -0.2 * habla, 0.35 - 0.3 * habla); a.gira('antebrazoI', -0.3 * habla + 0.1 * osc(t, 2), 0, 0); a.gira('brazoD', -0.55 * llora, 0.1 * osc(t, 1), -0.05); a.gira('antebrazoD', -0.5 * llora, 0, 0);
     a.gira('torso', 0.12 * llora + 0.03 * osc(t, 0.7), 0.2 * osc(t, 0.4) * habla, 0.03 * osc(t, 0.5)); a.gira('cabeza', 0.3 * llora - 0.12 * habla, -0.25 * (1 - habla) + 0.2 * osc(t, 0.5) * habla, 0.05 * osc(t, 1.1)); a.anda(0, 0);
-    a.g.position.set(2.3, y0, -6.5 + 0.2 * osc(t, 0.17)); a.g.rotation.y = -0.5 + 0.35 * habla;
+    a.g.position.set(3.65, y0, -6.3 + 0.2 * osc(t, 0.17)); a.g.rotation.y = -0.5 + 0.35 * habla;
   });
   // El mensajero entra por la puerta regia, da la noticia y se retira.
   entra('mensajero', { pelo: 0x6e4526, tela: 0xc99b5b, manto: 0x6c4a2c, orla: 0x8c2f22 }, (a, t) => {

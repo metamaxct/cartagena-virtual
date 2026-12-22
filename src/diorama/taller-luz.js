@@ -44,7 +44,7 @@ export class Acabado {
         if(z<450.) c=mix(c,vec3(.80,.72,.62),1.-exp(-z*uBruma)); gl_FragColor=vec4(c,1.); }`);
     // Pincel: promedia el cuadrante más uniforme (Kuwahara) con radio pequeño y mezcla con el detalle original.
     this.mFin = base({ tCol: { value: this.color.texture }, tProf: { value: this.rt.depthTexture }, uCam: this.mAo.uniforms.uCam, uPx: { value: new T.Vector2() }, uPincel: { value: 1 }, uFoco: { value: 10 }, uDesen: { value: 0 }, tTrama: { value: brushTexture() }, uAsp: { value: 1 } }, `varying vec2 u; ${PROF.replace('uniform mat4 uInv;', '')} uniform sampler2D tCol, tTrama; uniform vec2 uPx; uniform float uPincel, uFoco, uDesen, uAsp;
-      vec3 tono(vec3 x){ x*=1.12; x=max(vec3(0.),x); vec3 y=(x*(2.35*x+.05))/(x*(2.2*x+.62)+.15); float l=dot(y,vec3(.3,.59,.11)); return clamp(mix(vec3(l),y,.97),0.,1.); }
+      vec3 tono(vec3 x){ x*=1.26; x=max(vec3(0.),x); vec3 y=(x*(2.35*x+.05))/(x*(2.2*x+.62)+.15); float l=dot(y,vec3(.3,.59,.11)); return clamp(mix(vec3(l),y,.97),0.,1.); }
       vec3 C(vec2 p){ return min(texture2D(tCol,p).rgb,vec3(6.)); }
       void main(){ vec3 c=C(u);
         float z=lin(u), coc=uDesen*clamp(abs(z-uFoco)/uFoco-.22,0.,1.)*step(z,450.);

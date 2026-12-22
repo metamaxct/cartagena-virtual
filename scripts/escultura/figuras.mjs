@@ -209,6 +209,8 @@ export function figure(o) {
   }
   // Manto: abanico de pliegues que nace del hombro izquierdo, con el borde enrollado sobre el pecho.
   const edge = (x, back) => (m === 'capa' ? 1.5 : mix(back ? 1.2 : 1.03, 1.5, smooth(-0.2, 0.12, x)));
+  // Altura sobre el borde superior del manto. Sentados, el manto cubre también los muslos.
+  const over = (p, t) => t[1] - edge(t[0], t[2] < 0) - (sit ? 0.3 * smooth(0.1, 0.24, p[2]) : 0);
   function cloak(p, t) {
     if (!m) return 9;
     const long = o.mantleHem ?? (sit ? -0.2 : 0.3);
@@ -224,7 +226,7 @@ export function figure(o) {
     let f = mix(0.019 * fan * smooth(0.02, 0.22, r), sit ? skirtFold(p) * 1.25 : 0, low);
     if (!sit) f = mix(f, 0.024 * pleat(a * 6 + p[1] * 2.6 + 0.6 * noise(p[0] * 3, p[1] * 3, 4), 0.7 + 0.6 * noise(p[0] * 5, p[1] * 4, 8)), smooth(0.95, 0.6, t[1]) * 0.65);
     let d = smin(core - 0.01 - f, dress(p, t) - 0.009 - max(f, 0) * 0.6, 0.02);
-    const e = t[1] - edge(t[0], t[2] < 0);
+    const e = over(p, t);
     if (m !== 'capa') {
       d -= 0.026 * exp(-(((e + 0.035) / 0.03) ** 2)) * (1 + 0.25 * sin(t[0] * 60 + t[1] * 40));
       d = smax(d, e * 0.86, 0.012);
@@ -355,7 +357,7 @@ export function figure(o) {
       sash = tunic.belt && abs(t[2]) < 0.17 ? abs(t[1] - belt - (o.sash ? 0.02 : 0)) / (o.sash ? 0.04 : 0.013) : 9;
     }
     if ((q.name === 'manto' || q.name === 'caida') && o.border) {
-      const e = t[1] - edge(t[0], t[2] < 0), l = p[1] - (o.mantleHem ?? (sit ? -0.2 : 0.3)) - 0.14 * p[0] * (sit ? 0 : 1);
+      const e = over(p, t), l = p[1] - (o.mantleHem ?? (sit ? -0.2 : 0.3)) - 0.14 * p[0] * (sit ? 0 : 1);
       band = min(m !== 'capa' && q.name === 'manto' ? abs(e + 0.04) / 0.018 : 9, abs(l - 0.05) / 0.021);
     }
     if (kind < 4) tint[kind] = 1;

@@ -19,7 +19,7 @@ export function materiales(uT) {
     sillar: painted({ color: c(0xcfae80), strokes: 0.5, tone: 0.55, bump: 1.2, grime: 0.75, ...joints(1.3, 0.52, 0.9) }),
     marmol: painted({ color: c(0xd9cbb0), strokes: 0.8, tone: 0.4, bump: 0.7, veins: 0.55, grime: 0.7, rough: 0.52 }),
     gris: painted({ color: c(0x86827f), strokes: 0.7, tone: 0.6, grime: 0.6, bump: 0.6, veins: 1, rough: 0.55 }),
-    travertino: painted({ color: c(0xb4675a), strokes: 0.75, tone: 0.62, grime: 0.45, bump: 0.9, pits: 0.9, rough: 0.6 }),
+    travertino: painted({ color: c(0xbd7567), strokes: 0.75, tone: 0.62, grime: 0.45, bump: 0.9, pits: 0.9, rough: 0.6 }),
     rojo: painted({ color: c(0x84261f), strokes: 0.6, tone: 0.65, grime: 0.6, bump: 0.6, ...uvs, key: 'rojo', fragmentColor: `
       { vec2 q=vec2(abs(fract(vPl.x/2.3)-.5)*2.3, vPl.y); float d=min(abs(q.x-.98),1.); float alto=min(abs(fract(vPl.y/3.1)-.5)*3.1,9.), m1=max(q.x-.98,alto-1.38), g=max(fwidth(vPl.x)+fwidth(vPl.y),.004);
         base*=mix(vec3(1.),vec3(.72,.55,.5),smoothstep(.0,.05,m1)); base=mix(base,vec3(.50,.36,.17),(1.-smoothstep(.018,.028+g,abs(m1)))*.9); base=mix(base,vec3(.46,.24,.08),(1.-smoothstep(.008,.014+g,abs(m1+.14)))*.8); }` }),
@@ -231,7 +231,7 @@ export function construir(mats, group) {
     const c = camino(-L2, L2), a = o.ent * 0.36, f = o.ent * 0.3;
     O.sweep('marmol', c, y2, [[-0.84, 0, 0.6], [0, 0, 0.85], [0, a * 0.27], [0.025, a * 0.29], [0.025, a * 0.56], [0.05, a * 0.58], [0.05, a * 0.84], [0.1, a * 0.92], [0.1, a], [0, a]]);
     O.sweep('friso', c, y2 + a, [[0.0, 0, 0.7], [0.0, f, 0.6]]);
-    O.sweep('marmol', c, y2 + a + f, [[0, 0, 0.55], [0.05, 0.03], [0.09, 0.07], [0.09, 0.19, 0.6], [0.2, 0.21, 0.55], [0.46, 0.225, 0.6], [0.46, 0.31], [0.5, 0.325], [0.58, 0.39], [0.585, o.ent - a - f], [-0.3, o.ent - a - f + 0.02]]);
+    O.sweep('marmol', c, y2 + a + f, [[0, 0, 0.55], [0.05, 0.03], [0.09, 0.07], [0.09, 0.19, 0.6], [0.2, 0.21, 0.85], [0.46, 0.225, 0.9], [0.46, 0.31], [0.5, 0.325], [0.58, 0.39], [0.585, o.ent - a - f], [-0.3, o.ent - a - f + 0.02]]);
     O.sweep('marmol', c.map((p) => ({ ...p, x: p.x - p.nx * 0.84 * p.m, z: p.z - p.nz * 0.84 * p.m, nx: -p.nx, nz: -p.nz })).reverse(), y2, [[0, 0, 0.6], [0, o.ent * 0.8, 0.5]], { color: 0.9 });
     // Repeticiones a lo largo del entablamento
     for (let i = 0; i + 1 < c.length; i++) {

@@ -20,8 +20,8 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; r.info.autoReset = true;
   const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), fondo = cielo(); escena.add(fondo);
-  const sol = new T.DirectionalLight(0xffd9a6, 3.55); sol.castShadow = true; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
-  escena.add(sol, sol.target, new T.HemisphereLight(0xc3cde0, 0xc98f5c, 0.62));
+  const sol = new T.DirectionalLight(0xffd9a6, 3.95); sol.castShadow = true; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
+  escena.add(sol, sol.target, new T.HemisphereLight(0xc3cde0, 0xc98f5c, 0.58));
   const rebote = new T.DirectionalLight(0xffd2a0, 0.85); rebote.position.set(14, 22, -60); escena.add(rebote); // la escena devuelve luz al público
   const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = cielo(); ce.add(f2); const ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = 0.5; pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
   const acabado = new Acabado(r, { nivel });
@@ -34,7 +34,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
   let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0;
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
-  function ir(k, ya) { const v = obra.vistas[k]; vista = k; meta.t.set(...v.t); const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(v.d > 20 ? encaja(v.d) : v.d * Math.min(1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
+  function ir(k, ya) { const v = obra.vistas[k]; vista = k; meta.t.set(...v.t); const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
     giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha }); }
   const tocar = () => { giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
   function rota(dx, dy) { tocar(); meta.a -= dx * 0.0055; meta.b = limita(meta.b + dy * 0.0045, -0.25, 1.5); }

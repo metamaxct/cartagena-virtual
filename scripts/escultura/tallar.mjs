@@ -41,7 +41,12 @@ export function carveFigure(spec, budget, cell = 0.008, fineCell = 0.0042) {
   const finish = (g0, reach) => {
     const g = split(g0), of = (k) => f.parts.filter((q) => (q.tint === 4 ? 1 : 0) === k), nearest = (p, k) => { let b = 9, w = null; for (const q of of(k)) { if (spec.sit && isArm(q)) continue; if (Math.hypot(p[0] - q.c[0], p[1] - q.c[1], p[2] - q.c[2]) - q.r > 0.03) continue; const d = q.sdf(p); if (d < b) { b = d; w = q; } } return w || f.owner(p); };
     const isArm = (q) => q.hand || q.name.startsWith('brazo'), own = spec.sit ? pieceOwner(g, f.parts.filter(isArm)) : () => null;
-    const s = shade(f.field, g, { reach, e: 0.002 }), n = g.pos.length / 3, color = new Float32Array(n * 3), tint = new Float32Array(n * 4), bone = new Uint8Array(n * 4), band = new Float32Array(n * 4), weight = new Float32Array(n * 4);
+    const s = shade(f.field, g, { reach, e: 0.002 });
+    if (spec.sit) { // la tela no guarda la sombra de unos brazos que luego se levantan
+      const q = shade(some(f.parts.filter((x) => !isArm(x))), g, { reach, e: 0.002 });
+      for (let i = 0; i < s.ao.length; i++) if (!own(i)) { s.ao[i] = q.ao[i]; for (let j = 0; j < 3; j++) s.normal[i * 3 + j] = q.normal[i * 3 + j]; }
+    }
+    const n = g.pos.length / 3, color = new Float32Array(n * 3), tint = new Float32Array(n * 4), bone = new Uint8Array(n * 4), band = new Float32Array(n * 4), weight = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
       const p = [g.pos[i * 3], g.pos[i * 3 + 1], g.pos[i * 3 + 2]], q = own(i) || nearest(p, g.kind[i]), k = f.paint(q, p, s.normal.subarray(i * 3, i * 3 + 3)), w = f.weights(q, p);
       color.set(k.c, i * 3); tint.set(k.tint, i * 4); band[i * 4] = k.band; band[i * 4 + 1] = k.sash; if (q.name === 'mascara' || q.name === 'cara') band[i * 4 + 2] = 1; if (q.hand || q.name.startsWith('brazo')) band[i * 4 + 3] = 1;

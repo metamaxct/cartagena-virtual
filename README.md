@@ -6,7 +6,7 @@ En cada época puedes alternar entre el corte y la restitución del tramo púnic
 
 Abre `cuatro-cartagenas.cmd` o entra en **Cuatro Cartagenas** desde el menú de inicio. También está en **Viajar en el tiempo → Épocas**. [El visor](epocas.html) se carga por separado y solo mantiene una maqueta a la vez. Pulsa **N ↑** para superponer el contorno actual en planta. Activa **Mismo lugar** en el teatro y cambia a **Andalusí** para comparar la ladera sin mover la cámara. Si cambias a un sector lejano, pulsa **Conjunto** para volver a centrarlo.
 
-En la época romana, **Diorama animado del Teatro** abre una [maqueta de detalle](diorama.html#teatro) con la función en marcha y 2.000 espectadores. [Datos, interpretación y manejo](docs/diorama-teatro.md).
+En la época romana, **Diorama animado del Teatro** abre una [maqueta de detalle](diorama.html#teatro) con la función en marcha y hasta 2.000 espectadores. [Datos, interpretación y manejo](docs/diorama-teatro.md).
 
 Pulsa **Bahía** y cambia de época para seguir la evolución del litoral. **Costa histórica** alterna la interpretación con la costa del juego. En **Andalusí**, pulsa **Muros excavados** para pasar del ensayo de casas completas a los trazos identificables en la lámina arqueológica. El relieve y los contornos azules proceden del mapa contemporáneo. Las cuatro maquetas son interpretaciones parciales. Consulta el [registro del litoral y de Gomera](docs/litoral-epocas.md), el [atlas](docs/atlas-cartagena.html), los [criterios de reconstrucción](docs/cuatro-cartagenas.md) y las [referencias de 1899](docs/planos-1899.md). Regenera el recorte con `python scripts/epocas-base.py` y comprueba el visor con `python scripts/check-cuatro-epocas.py`.
 

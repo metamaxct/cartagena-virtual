@@ -73,12 +73,12 @@ export function plazas(rnd, lleno = 1) {
 }
 
 export const vistas = {
-  conjunto: { texto: 'Conjunto', a: -0.5, b: 0.62, d: 122, t: [1, 1.5, 4] },
+  conjunto: { texto: 'Conjunto', a: -0.5, b: 0.62, d: 128, t: [3, 0, 5] },
   escena: { texto: 'Escena', a: -0.2, b: 0.16, d: 27, max: 37, t: [0, 7, -9] },
-  actor: { texto: 'Actores', a: -0.36, b: 0.05, d: 5.6, t: [0.5, 2.55, -5.7] },
+  actor: { texto: 'Actores', a: 0.06, b: 0.07, d: 5.4, ancho: 2, t: [2.45, 2.4, -5.8] },
   orquesta: { texto: 'Orquesta', a: 0.5, b: 0.42, d: 15, t: [0, 1.2, 1.4] },
   publico: { texto: 'Público', a: 2.75, b: 0.2, d: 5.2, t: [4.4, 4.7, 16.6] },
-  capitel: { texto: 'Capiteles', a: 0.3, b: 0.02, d: 4.2, t: [6.3, 8.35, -9.8] },
+  capitel: { texto: 'Capiteles', a: 0.3, b: 0.02, d: 4.2, t: [6.3, 7.85, -9.8] },
   ara: { texto: 'Aras', a: -0.12, b: 0.16, d: 2.7, t: [-8.4, 1.95, -4.1] },
   portico: { texto: 'Pórtico', a: 2.75, b: 0.32, d: 34, t: [0, 3, -26] },
 };
