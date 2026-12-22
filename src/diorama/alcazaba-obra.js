@@ -5,7 +5,7 @@ import { painted } from './pintura.js';
 import { materiales as comunes } from './muralla-obra.js';
 import { letrero } from './teatro-obra.js';
 import { taller, col } from './orden.js';
-import { medidas as M, recinto, lados, marco, dentroDe, torres, puerta as PU, PUERTA, cercaBaja, tajo, obra as OB, altoBajo, contorno, suelo, borde, rutas, distancia, aljibe as AL, caja, dentro, rampa } from './alcazaba-datos.js';
+import { medidas as M, recinto, lados, marco, dentroDe, torres, puerta as PU, PUERTA, cercaBaja, tajo, obra as OB, altoBajo, contorno, suelo, borde, rutas, distancia, aljibe as AL, caja, dentro, rampa, enTorre, fuera as fueraDe } from './alcazaba-datos.js';
 const { sin, cos, abs, PI, max, min, round, floor, hypot, atan2, acos, sqrt } = Math, H = PI / 2;
 
 export function materiales(uT) {
@@ -85,7 +85,9 @@ export function muros(mats, group, { nivel }) {
   const sillares = (R, x, z, y0, n, sx = 1) => { for (let i = 0; i < n; i++) R.box('piedraViva', x - sx * (i % 2 ? 0.18 : 0.38), y0 + i * 0.52, z - (i % 2 ? 0.38 : 0.18) , i % 2 ? 0.56 : 1.0, 0.505, i % 2 ? 1.0 : 0.56, { bevel: 0.05, color: piedra(), skip: 'b' }); };
   lados.forEach((f, i) => { const j = i === 4 ? 0.55 : 0, l = i === 5 ? 0.55 : 0, tramos = i === PUERTA ? [[-f.L / 2, -PU.w / 2], [PU.w / 2, f.L / 2]] : [[-f.L / 2 - j, f.L / 2 + l]]; // en el ángulo entrante los dos paños se solapan
     O.at(f.x, 0, f.z, f.yaw, () => { for (const [a, b] of tramos) O.at((a + b) / 2, i * 0.003, 0, 0, () => { const w = b - a, g = M.grueso; O.box('tapia', 0, 4, -g / 2, w, M.ronda - 4, g, { skip: 'bew', foot: 0.8, color: rndo(i) }); zocalo(O, w, 0, 2.4, 5.6);
-        O.quad('enluc', [-w / 2, M.ronda + 0.006, 0], [w / 2, M.ronda + 0.006, 0], [w / 2, M.ronda + 0.006, -g], [-w / 2, M.ronda + 0.006, -g], 0.8); O.box('tapia', 0, M.ronda, -0.25, w, M.pretil - M.ronda, 0.5, { skip: 'bew', bevel: 0.03 }); O.box('enluc', 0, M.pretil, -0.25, w, 0.05, 0.56, { skip: 'bew', bevel: 0.02 }); O.box('enluc', 0, M.ronda, -g + 0.13, w, 0.26, 0.26, { skip: 'bew', bevel: 0.03 }); almenas(O, w, M.pretil + 0.05, { det }); // canalillos de la ronda
+        O.quad('enluc', [-w / 2, M.ronda + 0.006, 0], [w / 2, M.ronda + 0.006, 0], [w / 2, M.ronda + 0.006, -g], [-w / 2, M.ronda + 0.006, -g], 0.8); // El pretil muere en la torre del sur: su cámara se abre y no debe atravesarla.
+        const libreDe = (v) => { let p = a, q = b; const toca = (u) => enTorre(torres.sur, ...fueraDe(f, u, v), -0.25); while (p < q && toca(p)) p += 0.05; while (q > p && toca(q)) q -= 0.05; return [(p + q) / 2 - (a + b) / 2, q - p]; }, [c0, w0] = libreDe(-0.25), [c1, w1] = libreDe(-g + 0.13);
+        O.box('tapia', c0, M.ronda, -0.25, w0, M.pretil - M.ronda, 0.5, { skip: 'bew', bevel: 0.03 }); O.box('enluc', c0, M.pretil, -0.25, w0, 0.05, 0.56, { skip: 'bew', bevel: 0.02 }); O.box('enluc', c1, M.ronda, -g + 0.13, w1, 0.26, 0.26, { skip: 'bew', bevel: 0.03 }); O.at(c0, 0, 0, 0, () => almenas(O, w0, M.pretil + 0.05, { det })); // canalillos de la ronda
         if (det > 0.5) for (let x = -w / 2 + 3; x < w / 2 - 2; x += 5.4) O.box('barro', x, M.ronda + 0.02, 0.16, 0.16, 0.1, 0.62, { bevel: 0.02 }); }); }); });
   function rndo(i) { return [1, 1.04, 0.97, 1.02, 0.99, 1.03, 1][i]; }
   // Escaleras de obra a la ronda, pegadas por dentro

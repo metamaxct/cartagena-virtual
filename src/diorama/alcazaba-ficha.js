@@ -27,10 +27,11 @@ export const ficha = {
     'Los sonidos: síntesis nueva, sin grabaciones. La pieza de laúd se ha compuesto para la maqueta.',
   ],
   fuentes: [
+    ['Catálogo Rey Lobo, p. 96: Cartagena según M. Guillermo Martínez', 'https://museosregiondemurcia.carm.es/documents/443248/519499/Rey%20Lobo%20-%20El%20legado%20de%20Ibn%20Mardanis/8e98ef78-b3cb-8363-99be-54dc1e17e96e?t=1751612134313#page=96'],
     ['Castillo de la Concepción, Puerto de Culturas', 'https://puertodeculturas.cartagena.es/ficha_castillo.asp'],
     ['Qartayannat al-Halfa', 'https://es.wikipedia.org/wiki/Qartayannat_al-Halfa'],
     ['Castillo de la Concepción', 'https://es.wikipedia.org/wiki/Castillo_de_la_Concepci%C3%B3n'],
-    ['Tesis de la UPCT sobre el castillo, con la propuesta de Negueruela', 'https://repositorio.upct.es/bitstream/handle/10317/3832/tfm347.pdf.txt'],
+    ['Trabajo académico de la UPCT sobre el castillo, con la propuesta de Negueruela', 'https://repositorio.upct.es/bitstream/handle/10317/3832/tfm347.pdf.txt'],
     ['Cartagena andalusí, Región de Murcia Digital', 'https://www.regmurcia.com/servlet/s.Sl?sit=a,75,c,373,m,1871&r=ReP-7512-DETALLE_REPORTAJESPADRE'],
     ['J. Navarro y P. Jiménez, La arquitectura de Ibn Mardanîsh', 'https://ifc.dpz.es/recursos/publicaciones/32/53/11navarrojimenez.pdf'],
     ['R. Marco Cano, La poliorcética de los castillos medievales de la Región de Murcia', 'https://www.um.es/cepoat/alejandria/wp-content/uploads/2022/11/marco.pdf'],

@@ -104,13 +104,13 @@ export const blanco = [21.6, 2.6], arqueros = [[11.2, 1.5], [11.4, 3.8]], fragua
 export const palmeras = [[3.4, -4.2, 6.4], [21.4, -5.4, 7.2], [-21.4, -8.6, 5.6]], higuera = [3.2, 6.6];
 export const bancosEsparto = [[-2.9, -7.0, 1.1], [-2.3, -8.5, 0.5], [0.4, -7.2, -1.4]];
 export const huerto = { x0: -5.6, x1: 1.8, z0: 7.9, z1: 11.7 }, pabellon = [-15.4, 0.1, 2.1], ajedrez = [2.6, -16.4], acopios = [[20.2, 11.2], [16, 12]], tinajasObra = [tajo(14.9, 6.5), tajo(14.2, 6.75), tajo(13.5, 6.6)];
-export const estorbos = [[...pabellon.slice(0, 2), 2.4], [...ajedrez, 1.3], ...acopios.map((p) => [...p, 1.5]), ...[0, 1, 2, 3].map((i) => [-4.7 + i * 1.9, 9.8, 2.1]), [...blanco, 1.3], ...arqueros.map((p) => [...p, 0.9]), [...fragua, 1.5], [...yunque, 0.9], [...horno, 1.75], ...palmeras.map(([x, z]) => [x, z, 0.5]), [...higuera, 0.7], ...bancosEsparto.map(([x, z]) => [x, z, 0.75]), [...obra.balsa, 1.5], [...obra.cal, 1], [...obra.tierra, 1.4], [...obra.garrucha, 0.7]];
+export const estorbos = [[...pabellon.slice(0, 2), 3.4], [...ajedrez, 1.3], ...acopios.map((p) => [...p, 1.5]), ...[0, 1, 2, 3].map((i) => [-4.7 + i * 1.9, 9.8, 2.1]), [...blanco, 1.3], ...arqueros.map((p) => [...p, 0.9]), [...fragua, 1.5], [...yunque, 0.9], [...horno, 1.75], ...palmeras.map(([x, z]) => [x, z, 0.5]), [...higuera, 0.7], ...bancosEsparto.map(([x, z]) => [x, z, 0.75]), [...obra.balsa, 1.5], [...obra.cal, 1], [...obra.tierra, 1.4], [...obra.garrucha, 0.7]];
 const R2 = rampa.map(([x, z]) => [x, z]);
 export const rutas = {
   recua: [...R2, [-20.4, 6.6], [-15.2, 6.4], [-12.6, 3.4]],
   gente: [...R2, [-21.2, 3], [-18.6, -4], [-12, -8.6], [-6.4, -9.4]],
   aguadora: [[5.2, -9.4], [3.0, -8.2], [1.4, -2], [0.4, 2.2]],
-  explanada: [[-20.6, -2.4], [-10, -3.2], [-4, -3.4], [5.4, -1.6], [8.8, -3.6], [22, -2.6]],
+  explanada: [[-20.6, -3.5], [-10, -4], [-4, -3.4], [5.4, -1.6], [8.8, -3.6], [22, -2.6]],
   levante: [[8.6, 6.8], [4.8, 1.6], [6.4, -5.6], [20.2, -6.6]],
   capazos: [[...tajo(14.2, 2.4)], [...tajo(13.2, 1.9)]],
   perro: [[-3.4, -4.6], [1.6, -5.6], [5.8, 1.2], [1.6, 5.4], [0.6, 0], [-3.4, -4.6]],

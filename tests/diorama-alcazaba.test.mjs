@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { medidas as M, recinto, torres, puerta, fuera, contorno, dentro, suelo, macizo, borde, distancia, caja, aljibe, huella, salas, vistas, estorbos, rampa, rutas, desvios, mirones, guardias, corros, rondas, lados, libre, obra, tajo } from '../src/diorama/alcazaba-datos.js';
+import { medidas as M, recinto, torres, puerta, fuera, contorno, dentro, suelo, macizo, borde, distancia, caja, aljibe, huella, salas, vistas, estorbos, rampa, rutas, desvios, mirones, guardias, corros, rondas, lados, libre, obra, tajo, pabellon } from '../src/diorama/alcazaba-datos.js';
 import { ficha } from '../src/diorama/alcazaba-ficha.js';
 import { sonidos, PISON, YUNQUE, FLECHA, MAZO, SOGA, PULSO, COPLA } from '../src/diorama/alcazaba-sonido.js';
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
@@ -21,6 +21,7 @@ test('la rampa se puede subir con una recua', () => { for (let i = 1; i < rampa.
 test('quien camina no sale de la maqueta, no choca y no tropieza', () => {
   for (const [n, r] of recorridos) { let y = null; pasos(r, (x, z) => { const h = suelo(x, z), en = `${n} en ${x.toFixed(1)}, ${z.toFixed(1)}`; assert.ok(dentro(x, z), en); if (y !== null) assert.ok(abs(h - y) < 0.3, `${en}: escalón de ${(h - y).toFixed(2)}`); y = h; const enPaso = distancia(x, z, rampa.map(([p, q]) => [p, q])) < 1; if (!enPaso) assert.ok(macizo(x, z) < h + 0.6, en + ' choca'); if (n[0] !== 'c') for (const [u, v, e] of estorbos) assert.ok(hypot(x - u, z - v) > e * 0.85, `${en} pisa el estorbo ${u.toFixed(1)}, ${v.toFixed(1)}`); }); }
 });
+test('los paseantes no cruzan los vientos del pabellón', () => { for (const [n, r] of recorridos) assert.ok(distancia(pabellon[0], pabellon[1], r) > 3.4, n); });
 test('nadie que ande pisa a quien está parado', () => {
   for (const [n, r] of recorridos) { for (const [k, x, z] of quietos) assert.ok(distancia(x, z, r) > 0.55, `${n} pisa a ${k} en ${x.toFixed(1)}, ${z.toFixed(1)}`); for (const [x, z] of corros) assert.ok(distancia(x, z, r) > 1.1, `${n} atraviesa el corro ${x}, ${z}`); }
   quietos.forEach(([a, x, z], i) => { assert.ok(dentro(x, z) && macizo(x, z) < suelo(x, z) + 0.6, a); for (const [b, u, v] of quietos.slice(i + 1)) assert.ok(hypot(x - u, z - v) > 0.55, `${a} y ${b}`); });

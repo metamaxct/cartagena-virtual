@@ -29,8 +29,8 @@
 
 ## Qué es interpretación
 
-- No hay medidas publicadas de la alcazaba de Cartagena entre las fuentes consultadas. La fecha de las torres tampoco es segura. Negueruela propone dos fases, una de los siglos IX a XI y otra del XII o XIII, según una [tesis de la UPCT](https://repositorio.upct.es/bitstream/handle/10317/3832/tfm347.pdf.txt).
-- El trazado de siete lados sigue la hipótesis de Martín Guillermo Martínez que ya usaba el juego. Las alturas son otras: en la escena de la ciudad la fortaleza está simplificada y es más baja.
+- No hay medidas publicadas de la alcazaba de Cartagena entre las fuentes consultadas. La fecha de las torres tampoco es segura. Negueruela propone dos fases, una de los siglos IX a XI y otra del XII o XIII, según un [trabajo académico de la UPCT](https://repositorio.upct.es/bitstream/handle/10317/3832/tfm347.pdf.txt).
+- El trazado de siete lados sigue la hipótesis de Martín Guillermo Martínez ([catálogo Rey Lobo, p. 96](https://museosregiondemurcia.carm.es/documents/443248/519499/Rey%20Lobo%20-%20El%20legado%20de%20Ibn%20Mardanis/8e98ef78-b3cb-8363-99be-54dc1e17e96e?t=1751612134313#page=96)) que ya usaba el juego. Las alturas son otras: en la escena de la ciudad la fortaleza está simplificada y es más baja.
 - Del recinto bajo se ven solo los dos arranques. Uno está en obras para enseñar cómo se apisona el tapial.
 - El interior es inventado: residencia, cuartel, cuadra, aljibe, huerto, fragua, horno y pabellón. También la torre y la forma de la linterna.
 - No se ha puesto mezquita ni oratorio, porque no consta su sitio. Los estandartes y las yeserías no llevan escritura.
