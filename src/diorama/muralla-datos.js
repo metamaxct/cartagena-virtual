@@ -80,12 +80,23 @@ export const estorbos = [
 export const rutas = {
   recua: [[8.5, 23], [8.5, 8], [8.5, -7], [6, -9.6], [0, -10.6], [-7, -11.6], [-13, -12.4], [-20, -10.6], [-24, -8.6]],
   carga: [[-30.4, -7.4], [-26, -6], [-21, -5.4]],
-  camino: [[10.2, 22.6], [10, 9], [9.6, -8], [12.5, -11.4], [22, -12.6], [33, -12.8]],
+  camino: [[9.8, 22.6], [9.4, 9], [9.2, -8], [12.5, -11.4], [22, -12.6], [33, -12.8]],
   aguadora: [[-1, -12.6], [-5, -7], [-5, -4.9]],
   calle: [[-24, -12.9], [-3, -12.9], [5, -12.4], [14, -12.6]],
   fuera: [[-22, 7.2], [-4, 7.4], [6.8, 9.6], [6.9, 22]],
+  perro: [[11.8, -7], [15, -6], [19.4, -6.2], [19.4, -7.4], [12.6, -7.6], [11.8, -7]],
   guardia: [[-1, 9.2], [2, 9.4], [7.4, 8.2], [7.4, -6.6]],
 };
+// Separación lateral de quienes comparten ruta: la usan muralla.js y las pruebas.
+export const desvios = { camino: [0, 0.3], recua: [0, 0.95, -0.8] };
+// Quien está de pie: [figura, x, z, mira hacia x, z]. Los corros llevan centro y figuras alrededor.
+export const mirones = [
+  ['u_ibero', -6.6, 10.6, ...honderos[0]], ['u_lancero', -5.7, 13.9, ...honderos[1]], ['p_obrero', -6.2, 17.2, ...honderos[1]], ['u_ibero', 15.6, 9.0, elefante.x, elefante.z], ['p_palio', 15.4, 11.6, elefante.x, elefante.z], ['p_senora', 14.7, 12.6, elefante.x, elefante.z], ['p_obrero', 15.2, 15.2, elefante.x, elefante.z], ['p_viejo', 25.6, 20.2, elefante.x, elefante.z], ['u_peon', -29.6, 6.8, grua.x, 4], ['u_peon', -36.4, 6.4, grua.x, 4],
+];
+export const guardias = [[5.4, 7.0, 0], [11.4, 7.1, 0], [5.6, -5.5, PI], [11.4, -5.5, PI]]; // x, z, giro
+export const corros = [[-2.4, -8.0, ['u_ibero', 'u_lancero', 'p_obrero']], [15.6, -9.4, ['p_palio', 'mercader', 'u_ibero']], [20.8, -10.2, ['p_senora', 'p_cantaro']], [-17.6, -8.9, ['u_peon', 'p_obrero']], [2.6, 6.0, ['u_ibero', 'u_ibero', 'u_lancero']]];
+export const vendedor = [5.4, -13.9];
+export const distancia = (x, z, r) => { let d = 99; for (let i = 1; i < r.length; i++) { const [a, b] = r[i - 1], [c, e] = r[i], L = (c - a) ** 2 + (e - b) ** 2, t = min(1, max(0, ((x - a) * (c - a) + (z - b) * (e - b)) / (L || 1))); d = min(d, hypot(x - a - t * (c - a), z - b - t * (e - b))); } return d; };
 export const rondas = [['a', -28, -13.6], ['b', -12.4, 2.4], ['c', 24.5, 32.4], ['g', 13.9, 16.6]]; // tramo, desde, hasta: los centinelas no cruzan escalones
 export const libre = (x, z) => dentro(x, z) && !estorbos.some(([a, b, r]) => hypot(x - a, z - b) < r) && macizo(x, z) < suelo(x, z) + 0.1;
 export const ida = (r, s = 0.1) => { const out = []; for (let i = 1; i < r.length; i++) { const [a, b] = [r[i - 1], r[i]], n = ceil(hypot(b[0] - a[0], b[1] - a[1]) / s); for (let k = 0; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } return out; };

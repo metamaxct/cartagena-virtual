@@ -1,6 +1,6 @@
 // Lo que rodea a la muralla y lo que hay dentro: terreno, casas, tajo de obra, adobera, tiro de honda, víveres, armas y camas.
 import { col, peana } from './orden.js';
-import { medidas as M, tramos, celdas, torre as TO, contorno, suelo, casas, hoguera, grua as G, blancos } from './muralla-datos.js';
+import { medidas as M, tramos, celdas, torre as TO, contorno, suelo, casas, hoguera, grua as G, blancos, rutas, mirones, corros, distancia } from './muralla-datos.js';
 const { sin, cos, abs, PI, max, round, hypot } = Math, H = PI / 2;
 const MANTAS = [[0.72, 0.2, 0.15], [0.86, 0.68, 0.36], [0.3, 0.4, 0.5], [0.55, 0.36, 0.24], [0.88, 0.8, 0.64], [0.42, 0.14, 0.26], [0.45, 0.5, 0.3]].map((v) => col(...v));
 
@@ -18,7 +18,7 @@ export function escenario(A) {
   // Rocas y matas
   const talla = (n, x, z, s, sy = s) => poner(n, x, y0(x, z) - 0.08 * s, z, rnd(0, 6), s, sy, s);
   for (const [x, z, s, q] of [[34.2, 8.6, 1.7, 2.2], [34.6, 12.6, 1.5, 1.5], [33.6, 16.5, 1.2, 1.1], [34.8, 20.6, 1.4, 1.5], [31.6, 21.9, 1.2, 0.9], [34.8, 3.4, 1.4, 2.6], [34.6, -1.2, 1.5, 3.0], [34.8, -6.4, 1.2, 1.5], [-38.8, 21.8, 1.3, 1.0], [-27.4, 21.9, 1.4, 1.1], [-14.6, 21.8, 1.2, 0.8], [1.2, 21.4, 1.5, 1.0], [-39, -20.6, 1.2, 0.9], [-29.6, -20.4, 1.3, 1.0], [16.4, 21.8, 1.0, 0.7], [-18.8, 8.6, 0.6, 0.45], [28.6, 7.2, 0.6, 0.4], [1.6, 12.8, 0.7, 0.5]]) talla(rnd() > 0.5 ? 'u_roca' : 'u_roca2', x, z, s, q);
-  const prohibido = (x, z) => abs(x - 8.5) < 3.4 || hypot((x - 23.4) / 8.4, (z - 13.4) / 6.4) < 1 || (x > -26 && x < -6.5 && z > 9.6 && z < 17.6) || (x < -30 && z < 19) || z < 6.4;
+  const prohibido = (x, z) => abs(x - 8.5) < 3.4 || hypot((x - 23.4) / 8.4, (z - 13.4) / 6.4) < 1 || (x > -26 && x < -6.5 && z > 9.6 && z < 17.6) || (x < -30 && z < 19) || z < 6.4 || Object.values(rutas).some((r) => distancia(x, z, r) < 1.3) || mirones.some(([, u, v]) => hypot(x - u, z - v) < 1) || corros.some(([u, v]) => hypot(x - u, z - v) < 1.6);
   for (let i = 0; i < 330; i++) { const x = rnd(-39, 35), z = rnd(6, 23.4); if (prohibido(x, z)) continue; const u = rnd(); talla(u < 0.42 ? 'u_esparto' : u < 0.68 ? 'u_palmito' : 'mata', x, z, u < 0.42 ? rnd(0.8, 1.5) : u < 0.68 ? rnd(0.7, 1.3) : rnd(0.35, 0.8)); }
   for (let i = 0; i < 46; i++) { const x = rnd(-39, 35), z = rnd(-21.6, -14); if (casas.some((c) => abs(x - c.x) < c.w / 2 + 0.7 && abs(z - c.z) < c.d / 2 + 0.7) || abs(x - 8.5) < 3 || (x > -33 && x < -20 && z > -16)) continue; talla(rnd() < 0.5 ? 'mata' : 'u_esparto', x, z, rnd(0.4, 0.8)); }
   for (const [x, z, s] of [[-13.6, -19.6, 1], [-14.2, -16.2, 0.86], [4.9, -20.6, 1.05], [12.2, -20.4, 0.95], [21.6, -20.2, 1.06], [33.6, -19.6, 1], [-24.6, -20.4, 0.9]]) poner('cipres', x, y0(x, z) - 0.1, z, rnd(0, 6), 0.74 * s, 0.9 * s, 0.74 * s);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { medidas as M, tramos, celdas, torre as TO, contorno, dentro, suelo, macizo, salas, descubre, vistas, ficha, grua as G, estorbos, rutas, rondas, vuelta, fila, casas } from '../src/diorama/muralla-datos.js';
+import { medidas as M, tramos, celdas, torre as TO, contorno, dentro, suelo, macizo, salas, descubre, vistas, ficha, grua as G, estorbos, rutas, rondas, vuelta, fila, casas, mirones, guardias, corros, vendedor, desvios, distancia, honderos } from '../src/diorama/muralla-datos.js';
 import { sonidos, MAZA, HONDA, CUERNO, BARRITO, AFILA } from '../src/diorama/muralla-sonido.js';
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
 import { cabe } from '../src/diorama/visor.js';
@@ -18,6 +18,12 @@ test('quien camina no atraviesa muros, casas ni estorbos', () => {
   const pasa = (n, a, b) => { const m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.12)); for (let i = 0; i <= m; i++) { const x = a[0] + ((b[0] - a[0]) * i) / m, z = a[1] + ((b[1] - a[1]) * i) / m; assert.ok(dentro(x, z), `${n} fuera de la peana`); assert.ok(macizo(x, z, {}) < suelo(x, z) + 0.6 || (Math.abs(x - TO.paso.x) < TO.paso.w / 2 && z > TO.z0 - 1 && z < TO.z1 + 1), `${n} choca en ${x.toFixed(1)}, ${z.toFixed(1)}`); for (const [u, v, r] of estorbos) assert.ok(Math.hypot(x - u, z - v) > Math.min(r, 0.5), `${n} pisa el estorbo ${u}, ${v}`); } };
   for (const [n, r] of Object.entries(rutas)) for (let i = 1; i < r.length; i++) pasa(n, r[i - 1], r[i]); const v = vuelta(); for (let i = 0; i < v.length; i++) { const a = v[i], b = v[(i + 1) % v.length]; pasa('elefante', [a[0], a.at(-1)], [b[0], b.at(-1)]); }
   for (const [t, a, b] of rondas) assert.ok(a >= tramos[t].x0 && b <= tramos[t].x1, t); for (const [x, z] of fila) assert.ok(dentro(x, z)); for (const c of casas) assert.ok(dentro(c.x - c.w / 2, c.z - c.d / 2) && dentro(c.x + c.w / 2, c.z + c.d / 2));
+});
+test('nadie que ande pisa a quien está parado ni roza las hojas de la puerta', () => {
+  const quietos = [...mirones.map(([k, x, z]) => [k, x, z, 0.55]), ...guardias.map(([x, z]) => ['guardia', x, z, 0.55]), ...corros.map(([x, z, l]) => ['corro ' + l[0], x, z, 1.15]), ['vendedor', ...vendedor, 0.55], ...fila.map(([x, z]) => ['fila', x, z, 0.55]), ...honderos.map(([x, z]) => ['hondero', x, z, 1.2])];
+  for (const [n, r] of Object.entries(rutas)) for (const dx of desvios[n] || [0]) { const l = r.map(([x, z]) => [x + dx, z]); for (const [k, x, z, m] of quietos) assert.ok(distancia(x, z, l) > m, `${n} ${dx} pisa a ${k} en ${x}, ${z}`);
+    for (const z of [2.6, 4.1, 5.6]) for (const s of [-1, 1]) assert.ok(distancia(TO.paso.x + s * (TO.paso.w / 2 - 0.2), z, l) > 0.45, `${n} ${dx} roza la puerta`); }
+  quietos.forEach(([a, x, z, m], i) => quietos.slice(i + 1).forEach(([b, u, v, q]) => a === 'fila' && b === 'fila' ? 0 : assert.ok(Math.hypot(x - u, z - v) > Math.max(m, q), `${a} y ${b}`)));
 });
 test('al abrir la muralla baja lo que tapa la cámara', () => {
   const t = tramos.a, x = -20, z = 0; assert.ok(macizo(x, z, {}) > t.y + 6 && macizo(x, z, { a: 2 }) < t.y + 3.1); assert.deepEqual(Object.keys(descubre), Object.keys(salas)); for (const s of Object.values(salas)) for (let i = 0; i < 3; i++) assert.ok(s.min[i] < s.max[i]);

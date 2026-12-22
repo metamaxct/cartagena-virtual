@@ -8,7 +8,7 @@ import { Humo } from './humo.js';
 import { muros, materiales } from './muralla-obra.js';
 import { escenario } from './muralla-escena.js';
 import { sonidos, MAZA, HONDA, CUERNO, BARRITO, AFILA } from './muralla-sonido.js';
-import { medidas as M, tramos, celdas, torre as TO, contorno, macizo, suelo, salas, descubre, vistas, ficha, luz, libre, hoguera, grua as G, blancos, honderos, elefante as EL, fila, rutas, rondas, vuelta } from './muralla-datos.js';
+import { medidas as M, tramos, celdas, torre as TO, contorno, macizo, suelo, salas, descubre, vistas, ficha, luz, libre, hoguera, grua as G, blancos, honderos, elefante as EL, fila, rutas, rondas, vuelta, mirones, guardias, corros, vendedor, desvios } from './muralla-datos.js';
 
 export { luz };
 const { sin, cos, PI, max, min, atan2, hypot, exp, floor, round } = Math, H = PI / 2, suave = T.MathUtils.smoothstep, mezcla = T.MathUtils.lerp;
@@ -50,10 +50,9 @@ export async function crear({ nivel, leer, avisar }) {
   const [hx, hz] = hoguera; for (const [k, dx, dz] of [['u_banco', -1.75, -0.05], ['u_banco2', -1.75, 0.85], ['u_banco', -0.4, 1.85], ['u_banco2', 0.35, 1.85], ['u_banco', 0.95, 1.85], ['u_banco2', 1.8, 0.1]]) E.pon(k, hx + dx, y0(hx, hz) + 0.42, hz + dz, atan2(-dx, -dz));
   pon('u_ibero', hx - 2.3, hz + 2.2, 2.3, { mira: hoguera }); pon('p_viejo', hx + 2.6, hz + 1.3, -2, { mira: hoguera }); if (si()) pon('u_peon', hx + 1.7, hz - 2.4, -0.7, { mira: hoguera });
   // Mirones de los honderos, del elefante y de la grúa
-  for (const [k, x, z, m] of [['u_ibero', -6.6, 10.4, honderos[0]], ['u_lancero', -5.7, 13.9, honderos[1]], ['p_obrero', -6.2, 17.2, honderos[1]], ['u_ibero', 16.4, 9.2, [EL.x, EL.z]], ['p_palio', 15.4, 11.6, [EL.x, EL.z]], ['p_senora', 14.7, 12.4, [EL.x, EL.z]], ['p_obrero', 15.2, 15.2, [EL.x, EL.z]], ['p_viejo', 25.6, 20.2, [EL.x, EL.z]], ['u_peon', -29.6, 6.8, [G.x, 4]], ['u_peon', -36.2, 6.4, [G.x, 4]]]) if (si(0.25)) pon(k, x, z, atan2(m[0] - x, m[1] - z), { mira: m });
-  // Puerta: guardias y corrillos de la calle
-  for (const s of [-1, 1]) { pon('u_lancero', 8.5 + s * 2.9, 7.1, 0.05 * s); pon('u_lancero', 8.5 + s * 2.9, -5.5, PI); }
-  const corro = (x, z, l) => { const a0 = rnd(0, 6); l.forEach((g, i) => { const a = a0 + (i * 2 * PI) / l.length, X = x + 0.68 * sin(a), Z = z + 0.68 * cos(a); pon(g, X, Z, a + PI, { mira: [x, z] }); }); }; corro(-2.4, -8.6, ['u_ibero', 'u_lancero', 'p_obrero']); corro(15.6, -9.2, ['p_palio', 'mercader', 'u_ibero']); if (si()) corro(20.8, -14.8 + 4.6, ['p_senora', 'p_cantaro']); corro(-17.6, -9.4, ['u_peon', 'p_obrero']); if (si()) corro(3.2, 8.4, ['u_ibero', 'u_ibero', 'u_lancero']);
+  for (const [k, x, z, ...m] of mirones) if (si(0.25)) pon(k, x, z, atan2(m[0] - x, m[1] - z), { mira: m });
+  for (const [x, z, g] of guardias) pon('u_lancero', x, z, g);
+  corros.forEach(([x, z, l], q) => { if (q > 2 && !si()) return; const g0 = rnd(0, 6); l.forEach((k, i) => { const g = g0 + (i * 2 * PI) / l.length; pon(k, x + 0.68 * sin(g), z + 0.68 * cos(g), g + PI, { mira: [x, z] }); }); });
   // Obra: arriba de la cara escalonada y en los andamios
   for (const [x, y, z, g] of [[-29.9, 9.0, 3.3, -2.2], [-32.1, 6.6, 3.3, 0.4], [-30.1, 7.26, 1.8, 0.2], [-32.6, 4.66, 1.8, 0.4], [-34.7, 2.16, 1.8, 0.2]]) E.pon('u_peon', x, y, z, g, { mira: [G.x, G.carga] });
   // Dentro
@@ -69,7 +68,7 @@ export async function crear({ nivel, leer, avisar }) {
   // Quien va y viene
   const anda = (k, r, v, s, dx = 0) => E.anda(k, new Camino(r.map(([x, z]) => [x + dx, y0(x + dx, z), z])), v, s), via = (r) => { const out = []; for (let i = 1; i < r.length; i++) { const n = max(1, round(hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]) / 1.5)); for (let q = 0; q < n; q++) out.push([mezcla(r[i - 1][0], r[i][0], q / n), mezcla(r[i - 1][1], r[i][1], q / n)]); } out.push(r.at(-1)); return out; };
   const P = Object.fromEntries(Object.entries(rutas).map(([k, r]) => [k, via(r)]));
-  for (let i = 0; i < round(5 * densidad); i++) anda(uno(['p_obrero', 'u_ibero', 'p_palio', 'p_senora']), P.calle, rnd(0.7, 1.05), i * 17); for (let i = 0; i < round(6 * densidad); i++) anda(uno(['p_obrero', 'u_ibero', 'p_viejo', 'p_senora', 'p_cantaro']), P.camino, rnd(0.65, 1), i * 14, 0.3 * (i % 2)); for (let i = 0; i < round(4 * densidad); i++) anda(uno(['u_lancero', 'u_ibero']), P.fuera, 0.95, i * 1.5 + 6); anda('p_cantaro', P.aguadora, 0.7, 0); if (si()) anda('p_cantaro', P.aguadora, 0.62, 9);
+  for (let i = 0; i < round(5 * densidad); i++) anda(uno(['p_obrero', 'u_ibero', 'p_palio', 'p_senora']), P.calle, rnd(0.7, 1.05), i * 17); for (let i = 0; i < round(6 * densidad); i++) anda(uno(['p_obrero', 'u_ibero', 'p_viejo', 'p_senora', 'p_cantaro']), P.camino, rnd(0.65, 1), i * 14, desvios.camino[i % 2]); for (let i = 0; i < round(4 * densidad); i++) anda(uno(['u_lancero', 'u_ibero']), P.fuera, 0.95, i * 1.5 + 6); anda('p_cantaro', P.aguadora, 0.7, 0); if (si()) anda('p_cantaro', P.aguadora, 0.62, 9);
   E.reparte((k) => (k[0] === 'u' ? { tela: uno(k === 'u_peon' ? LINOS : TINTES), orla: uno([0x9b2d27, 0x6a1a3a]) } : null)); for (const e of todos.slice(1)) e.reparte((k) => (k[0] === 'u' ? { tela: uno(TINTES), orla: 0x9b2d27 } : null));
 
   // ---------- personajes ----------
@@ -102,9 +101,9 @@ export async function crear({ nivel, leer, avisar }) {
       const s = max(0, u - 0.5), w = 2 * PI * (1.1 * s + 0.35 * s * s); if (u > 0.5 && u < 2.85) { tira.rotation.set(0.12, w, 0, 'YXZ'); } else { const c = suave(u, 2.85, 3.3); tira.rotation.set(mezcla(0.2, 1.45, c), g, 0, 'YXZ'); }
       const vuelo = (u - 2.8) / 0.52; if (vuelo > 0 && vuelo < 1) { bala.position.set(mezcla(x, b[0] + 0.3, vuelo), mezcla(y + 1.95, y0(...b) + 1.05, vuelo) + 1.1 * vuelo * (1 - vuelo), mezcla(z, b[1], vuelo)); bala.scale.setScalar(1.6); } else if (u >= 0.5 && u <= 2.8) { bala.position.set(0, 0.0, 0.84).applyQuaternion(tira.quaternion).add(mano); bala.scale.setScalar(1); } else { bala.position.set(b[0] + 0.35, y0(...b) + 0.06, b[1] + 0.1); bala.scale.setScalar(vuelo > 9 || u < 0.5 ? 0.001 : 1.3); } }, [x, y, z, g]); void a; });
   // Recua con provisiones, aguador, porteador, perro
-  const r3 = (r, dx = 0) => new Camino(r.map(([x, z]) => [x + dx, y0(x + dx, z), z])), recua = r3(P.recua); for (let i = 0; i < 3; i++) caminar('burro', {}, recua, 0.62, 12 + i * 2.6, { animal: 1 }); caminar('aguador', { pelo: PELO[4], piel: PIEL[4], tela: 0xc8a06a }, r3(P.recua, 0.95), 0.62, 16.6, { brazos: 0, falda: 1 }); caminar('porteador', { pelo: PELO[0], piel: PIEL[2], tela: 0xa9673c, cinto: 0x4a3020 }, r3(P.recua, -0.8), 0.62, 9.4, { brazos: 0, falda: 1 });
-  caminar('perro', {}, new Camino([[-15.4, -11.2], [-13.8, -7.6], [-8.6, -7.4], [-7.6, -10.6], [-10.6, -12.4]].map(([x, z]) => [x, y0(x, z), z]), true), 1.05, 3, { animal: 1 });
-  caminar('u_ibero', { pelo: PELO[1], tela: 0xf0e6d0, orla: 0x6a1a3a, cinto: cuero }, r3(P.guardia), 0.8, 4, { brazos: 0, falda: 0.9 }); entra('vendedor', { pelo: PELO[1], tela: 0x9b2d27, cinto: 0xe8d8b0 }, (a, t) => { alma(a, t, 4, 0.8); a.gira('torso', 0, 0.3 * osc(t, 0.45), 0); }, en(5.6, -11.2, -0.5));
+  const r3 = (r, dx = 0) => new Camino(r.map(([x, z]) => [x + dx, y0(x + dx, z), z])), recua = r3(P.recua); for (let i = 0; i < 3; i++) caminar('burro', {}, recua, 0.62, 12 + i * 2.6, { animal: 1 }); caminar('aguador', { pelo: PELO[4], piel: PIEL[4], tela: 0xc8a06a }, r3(P.recua, desvios.recua[1]), 0.62, 16.6, { brazos: 0, falda: 1 }); caminar('porteador', { pelo: PELO[0], piel: PIEL[2], tela: 0xa9673c, cinto: 0x4a3020 }, r3(P.recua, desvios.recua[2]), 0.62, 9.4, { brazos: 0, falda: 1 });
+  caminar('perro', {}, r3(P.perro), 1.05, 3, { animal: 1 });
+  caminar('u_ibero', { pelo: PELO[1], tela: 0xf0e6d0, orla: 0x6a1a3a, cinto: cuero }, r3(P.guardia), 0.8, 4, { brazos: 0, falda: 0.9 }); entra('vendedor', { pelo: PELO[1], tela: 0x9b2d27, cinto: 0xe8d8b0 }, (a, t) => { alma(a, t, 4, 0.8); a.gira('torso', 0, 0.3 * osc(t, 0.45), 0); }, en(...vendedor, 0.3));
   // Vigilantes de la ronda: cada uno en su tramo
   for (const [t, a, b] of rondas) { const y = tramos[t].y + M.ronda, e = t === 'g' ? E : EC[t][1]; e.caminar('u_lancero', { pelo: PELO[2], piel: PIEL[round(b) & 3], tela: 0xb0452e, orla: 0xe8d3a0, cinto: cuero }, new Camino([[a, y, -1.5], [b, y, -1.5]]), 0.7, a * 3 + 90, { brazos: 0, falda: 0.95 }); }
   // Torre: el cuerno y dos vigías
