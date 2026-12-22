@@ -158,6 +158,7 @@ import { prepareNavigation, launchBoat, stepBoat, createBoatRide, createBoatWake
 import { createRideCamera, createRideMotion } from './ride-motion.js';
 import { createMarine } from './marine.js';
 import { createSound } from './sound.js';
+import { createSkid } from './derrape.js';
 import { createRadio } from './radio.js';
 
 const padEl = document.getElementById('pad');
@@ -520,7 +521,7 @@ async function start() {
     if (visit && !peralNearby()) return;
     museumView = visit;
     car.speed = 0;
-    if (visit) sound.update(vehicle, 0, 0, car.spec.top);
+    if (visit) { sound.update(vehicle, 0, 0, car.spec.top); sound.setSkid(0); }
     peralButton.textContent = visit ? 'Volver a la calle' : 'Ver el submarino Peral';
   }
   peralButton.addEventListener('click', () => visitPeral(!museumView));
@@ -538,7 +539,7 @@ async function start() {
   const streetVehicles = [...traffic.cars, ...traffic.buses];
   const cityLife = createCityLife(scene,world);
   const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps);
-  const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects,
+  const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects, thunder: (distance) => sound.thunder(distance),
     surroundings: createSurroundings(world, furniture.userData.lamps, (b) => world.heightAt(...b.p[0]) + (b.h || 6)) });
   scene.add(catchShade(traffic.group), catchShade(people.group));
   // Después de todo lo sólido: las paradas se comprueban contra los obstáculos.
@@ -835,6 +836,7 @@ async function start() {
       document.body.classList.add('flight-playing');
       radio.update(false,false);
       sound.update(vehicle,0,0,car.spec.top);
+      sound.setSkid(0);
     },
     onEnd() {
       document.body.classList.remove('flight-playing');
@@ -1001,6 +1003,8 @@ async function start() {
   function ground(x, z) {
     return Math.max(world.groundAt(x, z, car.tunnel, car.level), SEA_LIMIT) + 0.22;
   }
+  const skid = createSkid(ground);
+  scene.add(skid.group);
   const eye = new THREE.Vector3();
   const target = new THREE.Vector3();
 
@@ -1172,6 +1176,10 @@ async function start() {
     else if (car.air) stepDrone(world, car, drive, dt);
     else if (car.spec.water) stepBoat(world, car, drive, dt);
     else stepCar(world, car, drive, dt);
+    const { wet, storm } = visual.climate;
+    const sliding = !auto.active && !explorer.walking && !car.air && !car.spec.water && !car.hit ? car.slip ?? 0 : 0;
+    sound.setSkid(skid.update(car, sliding, dt, { wet, day: daylight.state.day }), wet);
+    sound.setStorm(car.tunnel ? storm * 0.2 : storm);
     if (roofScan && !roofScan.done) roofScan.step(4);
     const seen = car.air || car.spec.water ? Object.assign(ghost, car, { level: 1e4 }) : car;
     performancePanel.trafficStart();
@@ -1272,6 +1280,7 @@ async function start() {
     if (nav.open || explorer.paused) {
       if (nav.open) pad.read();
       sound.update(car.air ? 'dron' : vehicle, 0, 0, car.spec.top);
+      sound.setSkid(0);
       radio.update(radioOn(),narrating());
       requestAnimationFrame(frame);
       return;

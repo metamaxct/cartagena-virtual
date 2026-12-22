@@ -17,7 +17,7 @@ const copy = {
     play:'Play', tour:'Start guided tour', back:'Continue', load:'Load saved game', error:'Could not read the saved game.',
     previous:'Previous vehicle', next:'Next vehicle',
     names:['Convertible','Tuk-tuk · Guided tour','Delivery scooter','Tesla','E-bike','Drone','Speedboat'],
-    clear:'Clear', cloud:'Cloudy', rain:'Rain', fog:'Fog', auto:'Automatic', low:'Power saving', medium:'Medium', high:'High with shadows', max:'Maximum (far view)',
+    clear:'Clear', cloud:'Cloudy', rain:'Rain', storm:'Thunderstorm', fog:'Fog', auto:'Automatic', low:'Power saving', medium:'Medium', high:'High with shadows', max:'Maximum (far view)',
   },
   fr: {
     planner:'Créer un parcours', stories:'Légendes et portraits', yesterday:'Hier et aujourd’hui',
@@ -26,7 +26,7 @@ const copy = {
     play:'Jouer', tour:'Commencer la visite', back:'Continuer', load:'Charger la partie', error:'Impossible de lire la sauvegarde.',
     previous:'Véhicule précédent', next:'Véhicule suivant',
     names:['Cabriolet','Tuk-tuk · Visite guidée','Scooter de livraison','Tesla','Vélo électrique','Drone','Bateau à moteur'],
-    clear:'Ciel dégagé', cloud:'Nuageux', rain:'Pluie', fog:'Brouillard', auto:'Automatique', low:'Économie', medium:'Moyenne', high:'Avec ombres', max:'Maximale (vue lointaine)',
+    clear:'Ciel dégagé', cloud:'Nuageux', rain:'Pluie', storm:'Tempête et éclairs', fog:'Brouillard', auto:'Automatique', low:'Économie', medium:'Moyenne', high:'Avec ombres', max:'Maximale (vue lointaine)',
   },
 };
 

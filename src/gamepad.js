@@ -45,7 +45,7 @@ export function createPad({ onCamera, onFirstPerson, onPhoto, onReset, onVehicle
       if (Boolean(pad) !== connected) {
         connected = Boolean(pad);
         previous = [];
-        onStatus(connected ? 'Mando conectado · RT acelera, LT frena, A freno, X vehículo, Y primera persona, stick derecho foto, B recoloca, Select mapa, LB ruta · dron: stick o cruceta, RT sube, LT baja' : '');
+        onStatus(connected ? 'Mando conectado · RT acelera, LT frena, A freno de mano, X vehículo, Y primera persona, stick derecho foto, B recoloca, Select mapa, LB ruta · dron: stick o cruceta, RT sube, LT baja' : '');
       }
       if (!pad) return null;
       const down = (i) => Boolean(pad.buttons[i]?.pressed);

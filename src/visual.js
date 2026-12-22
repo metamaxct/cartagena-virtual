@@ -1,3 +1,4 @@
+import { createStorm } from './tormenta.js';
 import { createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildElevations } from './elevations.js';
@@ -215,7 +216,7 @@ export function createDetailCull(meshes, ratio = 260) {
   };
 }
 
-export function createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, surroundings, smallObjects = [] }) {
+export function createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, surroundings, smallObjects = [], thunder }) {
   const rain = rainfall();
   scene.add(rain.mesh);
   const sun = scene.children.find(obj => obj.isDirectionalLight);
@@ -234,6 +235,9 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     tree.castShadow = true;
   }
   const cullDetail = createDetailCull(smallObjects);
+  const skyLight = scene.children.find((obj) => obj.isHemisphereLight);
+  const lightning = createStorm(scene, { thunder, calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
+  const STORM_SKY = new THREE.Color('#39434a'), FLASH = new THREE.Color('#cfdcff');
   const fogColor = new THREE.Color('#a2afb5');
   const seaSky = scene.getObjectByName('Cielo, sol y luna');
   const roads = city.userData.roads;
@@ -339,20 +343,32 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
     surroundings?.(pos);
     windows.emissiveIntensity = 1.15 * (1 - daylight.state.day);
-    const {cloud,fog,rain:drops,wet}=climate.update(dt,weather);
-    sway(dt,cloud,drops);
+    const {cloud,fog,rain:drops,wet,storm}=climate.update(dt,weather);
+    sway(dt,cloud,drops,storm);
     const mix=THREE.MathUtils.lerp;
     scene.fog.near=mix(mix(distance*(level === 3 ? .4 : .23),90,cloud),12,fog);
-    scene.fog.far=mix(distance*(1-.35*cloud),205,fog);
+    scene.fog.far=mix(distance*(1-.35*cloud-.1*storm),205,fog);
     const sky=seaSky.material.uniforms;
-    sky.cloudCover.value=.3+.34*cloud+.27*Math.max(fog,drops);
+    sky.cloudCover.value=.3+.34*cloud+.27*Math.max(fog,drops)+.06*storm;
     sky.cloudWhite.value=1-cloud;
-    sky.cloudTime.value+=dt;
+    sky.cloudTime.value+=dt*(1+5*storm);
     if (cloud>0) {
       sun.intensity *= 1-.58*cloud;
       daylight.state.horizon.lerp(fogColor,.48*cloud*daylight.state.day);
       daylight.state.zenith.lerp(fogColor,.58*cloud*daylight.state.day);
       scene.fog.color.copy(daylight.state.horizon);
+    }
+    const flash = lightning.update(dt, storm, pos, camera.far, Boolean(car.tunnel));
+    if (storm > 0 || flash > 0) {
+      const { horizon: low, zenith: high, day: light } = daylight.state;
+      // Cielo de plomo, y casi toda la luz del sol perdida.
+      low.lerp(STORM_SKY, .74*storm*light);
+      high.lerp(STORM_SKY, .8*storm*light).multiplyScalar(1-.4*storm);
+      sun.intensity *= 1-.72*storm;
+      if (skyLight) skyLight.intensity = skyLight.intensity*(1-.3*storm) + 1.9*flash;
+      low.lerp(FLASH, .5*flash);
+      high.lerp(FLASH, .62*flash);
+      scene.fog.color.copy(low);
     }
     surface(wet,daylight.state.horizon);
     const { sunDirection, horizon, day } = daylight.state;
@@ -364,7 +380,9 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     // Con poca luz el ojo abre: algo más de exposición al anochecer y con el cielo cubierto.
     renderer.toneMappingExposure = 1 + 0.22 * (1 - day) + 0.1 * cloud * day;
     rain.mesh.visible=drops>.005 && !car.tunnel;
-    rain.mesh.material.opacity=.42*drops;
+    rain.mesh.material.opacity=.42*drops+.16*storm;
+    // El viento tumba la lluvia.
+    rain.mesh.rotation.z=.42*storm;
     if (rain.mesh.visible) rain.fall(dt, pos);
   }
   function updateShadows(dt, paused = false) {
@@ -405,5 +423,5 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       shadowCastersChanged = false;
     }
   }
-  return { climate:climate.state, update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
+  return { climate:climate.state, lightning, update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
 }

@@ -78,6 +78,21 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
     nodes.master.gain.setTargetAtTime(silent ? 0 : 1, context.currentTime, silent ? 0.003 : 0.06);
   }
 
+  // Voces que sólo existen si hacen falta: el chirrido de las ruedas y el vendaval.
+  let skid, gale;
+  function voice(type, frequency, q) {
+    const noise = context.createBufferSource(), band = context.createBiquadFilter(), out = context.createGain();
+    noise.buffer = nodes.noise;
+    noise.loop = true;
+    band.type = type;
+    band.frequency.value = frequency;
+    band.Q.value = q;
+    out.gain.value = 0;
+    noise.connect(band).connect(out).connect(nodes.master);
+    noise.start();
+    return { source: noise, band, out };
+  }
+
   function build() {
     const gain = (value, to) => {
       const node = context.createGain();
@@ -134,7 +149,7 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
     textureDepth.connect(textureMod.gain);
     const texturePulse = tone(textureDepth);
 
-    nodes = { master, level, tremolo, body, main, second, pulse, depth, hiss, road, texture, textureLevel, texturePulse };
+    nodes = { noise, master, level, tremolo, body, main, second, pulse, depth, hiss, road, texture, textureLevel, texturePulse };
   }
 
   return {
@@ -176,6 +191,44 @@ export function createSound({ makeContext = () => new AudioContext(), muted = fa
       to(nodes.textureLevel.gain, rolling.level);
       to(nodes.texture.frequency, rolling.band);
       to(nodes.texturePulse.frequency, rolling.pulse);
+    },
+    // Goma contra el asfalto: 0 agarra, 1 derrape a fondo. En mojado suena más a agua.
+    setSkid(amount, wet = 0) {
+      if (!nodes || muted || (!skid && amount <= 0)) return;
+      skid ??= voice('bandpass', 1100, 7);
+      skid.out.gain.setTargetAtTime(amount * (0.34 - 0.2 * wet), context.currentTime, 0.04);
+      skid.band.frequency.setTargetAtTime(820 + 420 * amount + 700 * wet, context.currentTime, 0.06);
+    },
+    // Viento y lluvia del temporal, de 0 a 1.
+    setStorm(amount) {
+      if (!nodes || muted || (!gale && amount <= 0.01)) return;
+      gale ??= voice('lowpass', 420, 0.8);
+      const t = context.currentTime, gust = 0.7 + 0.3 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1);
+      gale.out.gain.setTargetAtTime(0.11 * amount * gust, t, 0.3);
+      gale.band.frequency.setTargetAtTime(260 + 420 * gust, t, 0.4);
+    },
+    // Trueno: cerca, un chasquido y el retumbo; lejos, sólo el retumbo, más grave y más largo.
+    thunder(distance) {
+      if (!nodes || muted) return;
+      const near = clamp(1 - distance / 1800), t = context.currentTime, long = 3.2 + 2.6 * (1 - near);
+      const rumble = voice('lowpass', 90 + 260 * near, 0.6);
+      const g = rumble.out.gain, loud = 0.16 + 0.62 * near * near;
+      g.setValueAtTime(0.0001, t);
+      g.exponentialRampToValueAtTime(loud, t + 0.05 + 0.4 * (1 - near));
+      g.exponentialRampToValueAtTime(loud * 0.35, t + 0.9);
+      g.exponentialRampToValueAtTime(loud * 0.6, t + 1.3);
+      g.exponentialRampToValueAtTime(0.0001, t + long);
+      const ends = [[rumble, long]];
+      if (near > 0.55) {
+        const crack = voice('highpass', 1400, 0.4);
+        crack.out.gain.setValueAtTime(0.3 * near, t);
+        crack.out.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        ends.push([crack, 0.35]);
+      }
+      for (const [{ source, out }, after] of ends) {
+        source.stop(t + after);
+        source.onended = () => out.disconnect();
+      }
     },
     // Timbre de bicicleta: dos campanadas.
     bell() {

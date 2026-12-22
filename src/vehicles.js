@@ -3,13 +3,14 @@
 import * as THREE from '../vendor/three.module.js';
 import { CAR } from './world.js';
 import { mesher, quad } from './landmarks-kit.js';
+import { mergeParts } from './traffic.js';
 
 export const VEHICLES = {
   coche: { name: 'Descapotable', ...CAR },
   tuktuk: { name: 'Tuk-tuk', top: 12.5, reverse: 4, accel: 4.5, back: 3, brake: 14, turn: 2.3, grip: 8, half: [0.75, 1.45], camera: [7.5, 3.6], lean: 0 },
   // Moto de reparto: ágil y rápida (unos 100 km/h), con la caja trasera en la cola.
   moto: { name: 'Moto de reparto', top: 27, reverse: 2, accel: 12, back: 2.5, brake: 24, turn: 2.6, grip: 12, half: [0.42, 1.08], camera: [5.8, 2.9], lean: 0.05 },
-  tesla: { name: 'Tesla', top: 50, reverse: 9, accel: 17, back: 7, brake: 28, turn: 1.9, grip: 11, half: [1, 2.35], camera: [9.5, 4], lean: 0 },
+  tesla: { name: 'Tesla', top: 50, reverse: 9, accel: 17, back: 7, brake: 28, turn: 1.9, grip: 11, half: [1, 2.35], camera: [9.5, 4], lean: 0, drift: true },
   // Bicicleta eléctrica: velocidad de juego igual a la del tuk-tuk.
   bici: { name: 'Bici eléctrica', bike: true, top: 12.5, reverse: 1.2, accel: 2.8, back: 1.2, brake: 9, turn: 2.6, grip: 12, half: [0.32, 0.9], camera: [4.8, 2.6], lean: 0.07 },
   // Dron: no usa la calzada. Velocidad horizontal máxima 36 m/s, sube a 12 m/s y baja a 10 m/s, entre
@@ -115,10 +116,111 @@ function riderPivot(group, first, y, z) {
   group.userData.rider = pivot;
 }
 
+// Pareja del descapotable, guiño a los juegos de carreras de los ochenta: él conduce, moreno y con gafas de sol; ella,
+// rubia, con la melena al viento. Lo que no se mueve va en una sola malla; el pelo y los brazos de él, aparte.
+function couple(group, add) {
+  const parts = [];
+  const ball = (r, color, x, y, z, sx = 1, sy = 1, sz = 1) => parts.push([new THREE.SphereGeometry(r, 14, 10).scale(sx, sy, sz).translate(x, y, z), color]);
+  const limb = (a, b, r0, r1, color) => {
+    const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b);
+    const g = new THREE.CylinderGeometry(r1, r0, from.distanceTo(to), 9);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize()));
+    parts.push([g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color]);
+  };
+  const slab = (w, h, d, color, x, y, z) => parts.push([new THREE.BoxGeometry(w, h, d).translate(x, y, z), color]);
+  const face = (x, skin, lips, brow) => {
+    limb([x, 1.5, -0.5], [x, 1.62, -0.49], 0.05, 0.046, skin);
+    ball(0.105, skin, x, 1.71, -0.475, 0.9, 1.16, 1);
+    ball(0.018, skin, x, 1.7, -0.368, 0.8, 1.2, 1);
+    slab(0.045, 0.012, 0.012, lips, x, 1.652, -0.378);
+    for (const s of [-1, 1]) slab(0.045, 0.011, 0.012, brow, x + s * 0.042, 1.762, -0.379);
+  };
+  const legs = (x, color) => {
+    for (const s of [-0.09, 0.09]) limb([x + s, 1.09, -0.5], [x + s * 1.1, 1.1, 0.02], 0.082, 0.062, color);
+  };
+  const HIM = 0.38, HER = -0.38;
+  const tan = '#d19a70', fair = '#ecbb98', dark = '#2a1a12', blond = '#f4cf58', shirt = '#f3f3ee', red = '#d92f4a';
+
+  // Él: camisa blanca abierta sobre camiseta azul.
+  legs(HIM, '#35507c');
+  ball(0.2, shirt, HIM, 1.2, -0.535, 0.82, 1.15, 0.64);
+  ball(0.2, shirt, HIM, 1.36, -0.545, 1.02, 0.78, 0.66);
+  slab(0.09, 0.2, 0.02, '#3a86c8', HIM, 1.4, -0.424);
+  face(HIM, tan, '#a8644e', dark);
+  slab(0.17, 0.042, 0.02, '#101216', HIM, 1.727, -0.372);
+  for (const s of [-1, 1]) slab(0.01, 0.018, 0.1, '#101216', HIM + s * 0.092, 1.733, -0.42);
+  ball(0.112, dark, HIM, 1.765, -0.505, 0.98, 0.86, 1.02);
+  ball(0.05, dark, HIM + 0.02, 1.835, -0.41, 1.5, 0.62, 0.9);
+
+  // Ella: camiseta roja sin mangas, un brazo en la puerta y el otro sobre el regazo.
+  legs(HER, '#e9e4d6');
+  limb([HER, 1.05, -0.52], [HER, 1.3, -0.54], 0.125, 0.14, red);
+  ball(0.16, red, HER, 1.37, -0.53, 1, 0.78, 0.74);
+  for (const s of [-0.062, 0.062]) ball(0.066, red, HER + s, 1.355, -0.44);
+  ball(0.1, fair, HER, 1.475, -0.52, 1.25, 0.5, 0.75);
+  face(HER, fair, '#c8324a', '#a67b2c');
+  for (const s of [-1, 1]) ball(0.013, '#2f5f9e', HER + s * 0.041, 1.733, -0.377, 1.1, 1.1, 0.6);
+  limb([HER - 0.17, 1.44, -0.52], [HER - 0.3, 1.2, -0.4], 0.043, 0.037, fair);
+  limb([HER - 0.3, 1.2, -0.4], [HER - 0.42, 1.1, -0.16], 0.037, 0.028, fair);
+  ball(0.036, fair, HER - 0.43, 1.1, -0.13);
+  limb([HER + 0.17, 1.44, -0.52], [HER + 0.19, 1.2, -0.38], 0.043, 0.037, fair);
+  limb([HER + 0.19, 1.2, -0.38], [HER + 0.05, 1.18, -0.19], 0.037, 0.028, fair);
+  ball(0.036, fair, HER + 0.03, 1.18, -0.17);
+  // Casquete de pelo con flequillo; la melena cuelga de la nuca.
+  ball(0.122, blond, HER, 1.765, -0.51, 1, 0.92, 1.04);
+  ball(0.05, blond, HER - 0.045, 1.815, -0.4, 1.3, 0.72, 0.8);
+  for (const s of [-1, 1]) ball(0.045, blond, HER + s * 0.092, 1.69, -0.485, 0.62, 2, 0.95);
+  const mesh = new THREE.Mesh(mergeParts(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  mesh.name = 'Pareja';
+  group.add(mesh);
+
+  // Brazos del conductor: siguen el volante.
+  const wheel = new THREE.Vector3(HIM, 1.2, 0);
+  const arms = [-1, 1].map((s) => {
+    const shoulder = new THREE.Vector3(HIM + s * 0.19, 1.43, -0.53), elbow = new THREE.Vector3();
+    const hand = add(new THREE.SphereGeometry(0.04, 10, 8), tan).position;
+    const sleeve = link(add, 0.052, shirt), forearm = link(add, 0.035, tan);
+    return (angle) => {
+      hand.set(wheel.x + s * 0.155 * Math.cos(angle), wheel.y + s * 0.155 * Math.sin(angle), wheel.z - 0.02);
+      elbow.copy(shoulder).lerp(hand, 0.5);
+      elbow.y -= 0.12;
+      elbow.x += s * 0.07;
+      sleeve(shoulder, elbow);
+      forearm(elbow, hand);
+    };
+  });
+  // Melena: mechones de tres tramos que cuelgan en parado y se tienden hacia atrás con la velocidad.
+  const locks = [-0.085, -0.045, 0, 0.045, 0.085].map((x, i) => {
+    const pieces = [0.047, 0.041, 0.03].map((r) => link(add, r, i % 2 ? '#e6bb44' : blond));
+    const points = Array.from({ length: 4 }, () => new THREE.Vector3());
+    return (time, wind, sway) => {
+      points[0].set(HER + x, 1.75 - Math.abs(x) * 0.5, -0.585 + Math.abs(x) * 0.5);
+      for (let k = 1; k < 4; k++) {
+        const wave = Math.sin(time * (5 + 7 * wind) + i * 1.3 - k * 1.1) * (0.12 + 0.3 * wind);
+        const lift = wind * 1.32 + wave * 0.45 * wind;
+        points[k].copy(points[k - 1]);
+        points[k].y -= 0.125 * Math.cos(lift);
+        points[k].z -= 0.03 + 0.125 * Math.sin(lift);
+        points[k].x += 0.035 * wave * (0.3 + wind) + sway * 0.03 * k + x * 0.18 * wind;
+      }
+      pieces.forEach((piece, k) => piece(points[k], points[k + 1]));
+    };
+  });
+  let time = 0, wind = 0, steer = 0;
+  group.animate = (dt, speed, turning = 0) => {
+    time += dt;
+    wind += (Math.min(1, Math.abs(speed) / 17) - wind) * (1 - Math.exp(-3 * dt));
+    steer += (THREE.MathUtils.clamp(turning, -2, 2) - steer) * (1 - Math.exp(-8 * dt));
+    for (const arm of arms) arm(-steer * 0.55);
+    for (const lock of locks) lock(time, wind, steer);
+  };
+  group.animate(0, 0);
+}
+
 // Descapotable deportivo de dos plazas: morro largo y bajo, tomas de aire en los costados, habitáculo
 // abierto con parabrisas, dos asientos, volante y arcos tras los reposacabezas. Forma propia, sin marcas.
 function coche() {
-  const { group, box, ball, rod, wheel, side } = kit();
+  const { group, add, box, ball, rod, wheel, side } = kit();
   const red = '#c4161c';
   const dark = '#1d2024';
   const leather = '#2a1d17';
@@ -179,6 +281,7 @@ function coche() {
     wheel(0.36, 0.3, x, 1.3);
     wheel(0.37, 0.34, x, -1.32);
   }
+  couple(group, add);
   return group;
 }
 

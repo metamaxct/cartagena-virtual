@@ -1,11 +1,12 @@
 import * as THREE from '../vendor/three.module.js';
 
-// Las cuatro magnitudes evolucionan por separado. Tras la lluvia la calle tarda en secarse.
+// Las cinco magnitudes evolucionan por separado. Tras la lluvia la calle tarda en secarse.
 export function createClimate() {
-  const state = { cloud:0, fog:0, rain:0, wet:0 };
+  const state = { cloud:0, fog:0, rain:0, wet:0, storm:0 };
   function update(dt, weather) {
+    const raining = weather === 'rain' || weather === 'storm';
     for (const key in state) {
-      const target = key === 'cloud' ? weather !== 'clear' : weather === (key === 'wet' ? 'rain' : key);
+      const target = key === 'cloud' ? weather !== 'clear' : key === 'rain' || key === 'wet' ? raining : weather === key;
       const seconds = key === 'wet' && !target ? 12 : key === 'rain' ? 1.2 : 2.4;
       state[key] += (Number(target) - state[key]) * -Math.expm1(-dt / seconds);
       if (Math.abs(state[key]-target)<.001) state[key] = Number(target);
@@ -33,9 +34,9 @@ export function animateCrowns(meshes) {
         #endif`);
     };
   }
-  return (dt,cloud,rain)=>{
-    breeze.value += dt*(1.55+cloud);
-    strength.value = .065+.055*cloud+.11*rain;
+  return (dt,cloud,rain,storm=0)=>{
+    breeze.value += dt*(1.55+cloud+1.9*storm);
+    strength.value = .065+.055*cloud+.11*rain+.17*storm;
   };
 }
 

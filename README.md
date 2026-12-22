@@ -85,6 +85,10 @@ monumento y guardar la partida en este navegador. Si guardas a pie, volverás al
 
 - En **Fotografía libre**, arrastra para orientar la cámara, usa WASD para desplazarte y
   Q/E para bajar y subir. Ajusta el zoom y pulsa **Guardar foto** para descargar un PNG.
+- Freno de mano: Espacio, A en el mando o el botón (P) en móvil. En el descapotable y el Tesla, con el
+  volante girado, suelta la zaga; al soltarlo y dar gas el coche se endereza (`stepCar`, `src/derrape.js`).
+- Temporal con rayos: olas de hasta unos 3 m sobre el nivel medio en mar abierto y de unos 0,3 m en la
+  bahía (`src/tormenta.js`, `src/sea.js`). Alturas de juego, no un registro real.
 - Elige el tiempo atmosférico y la calidad gráfica. **Automática** adapta la resolución,
   la distancia visible y la densidad de tráfico y peatones, y lleva sombras solares en ordenador
   mientras se mantengan 40 fotogramas por segundo. **Alta** las lleva siempre y más nítidas.

@@ -373,7 +373,7 @@ export function createWorld(data, { groundOverlay } = {}) {
 
 // El coche de serie. Los demás vehículos (vehicles.js) cambian estas cifras.
 // Velocidades en m/s, medio ancho y medio largo en m, cámara [detrás, encima].
-export const CAR = { top: 33, reverse: 9, accel: 11, back: 6, brake: 22, turn: 1.9, grip: 9, half: [0.9, 2.1], camera: [9, 4.2], lean: 0 };
+export const CAR = { top: 33, reverse: 9, accel: 11, back: 6, brake: 22, turn: 1.9, grip: 9, half: [0.9, 2.1], camera: [9, 4.2], lean: 0, drift: true };
 
 export function carBlocked(world, x, z, heading, [w, l] = CAR.half, tunnel = null, level, bike = false) {
   const s = Math.sin(heading);
@@ -402,10 +402,13 @@ export function carBlocked(world, x, z, heading, [w, l] = CAR.half, tunnel = nul
 }
 
 export function createCar(start, spec = CAR) {
-  return { x: start.x, z: start.z, heading: start.heading, vx: 0, vz: 0, speed: 0, hit: null, spec, turning: 0, tunnel: null, level: undefined };
+  return { x: start.x, z: start.z, heading: start.heading, vx: 0, vz: 0, speed: 0, hit: null, spec, turning: 0, slide: 0, slip: 0, tunnel: null, level: undefined };
 }
 
 // input: { throttle: -1..1, steer: -1..1 (positivo a la izquierda), handbrake }
+// Freno de mano en los coches (spec.drift): bloquea el eje trasero, que se va de lado. car.slide es lo suelta que
+// va la zaga (0 agarra, 1 patina): sube en un instante y se recupera en algo menos de un segundo al soltarlo.
+const SLIDE_MIN = 4; // m/s: más despacio, el freno de mano sólo para el coche
 export function stepCar(world, car, input, dt) {
   const fx = Math.sin(car.heading);
   const fz = Math.cos(car.heading);
@@ -414,18 +417,38 @@ export function stepCar(world, car, input, dt) {
 
   const braking = input.throttle !== 0 && Math.sign(input.throttle) !== Math.sign(forward) && Math.abs(forward) > 0.5;
   const spec = car.spec ?? CAR;
-  const power = braking ? spec.brake : input.throttle > 0 ? spec.accel : spec.back;
+  const pulled = Boolean(spec.drift && input.handbrake);
+  const total = Math.hypot(forward, side);
+  let slide = spec.drift ? car.slide ?? 0 : 0;
+  if (pulled && total > SLIDE_MIN) slide = Math.min(1, slide + dt * 7);
+  else slide = total < 1 ? 0 : Math.max(0, slide - dt * 1.35);
+  const power = (braking ? spec.brake : input.throttle > 0 ? spec.accel : spec.back) * (pulled ? 0.3 : 1);
   forward += input.throttle * power * dt;
-  forward -= forward * (input.handbrake ? 0.9 : 0.18) * dt;
+  forward -= forward * (pulled ? 0.35 : input.handbrake ? 0.9 : 0.18) * dt;
+  if (pulled) forward -= Math.sign(forward) * Math.min(Math.abs(forward), (total > SLIDE_MIN ? 3.2 : 9) * dt);
   if (!input.throttle) forward -= Math.sign(forward) * Math.min(Math.abs(forward), 1.5 * dt);
   // La pendiente frena cuesta arriba y empuja cuesta abajo.
   const slope = (world.groundAt(car.x + fx * 2, car.z + fz * 2, car.tunnel, car.level) - world.groundAt(car.x - fx * 2, car.z - fz * 2, car.tunnel, car.level)) / 4;
   if (input.throttle || Math.abs(forward) > 0.5) forward -= Math.max(-0.3, Math.min(0.3, slope)) * 6 * dt;
   forward = Math.max(-spec.reverse, Math.min(spec.top, forward));
-  side *= Math.exp(-(input.handbrake ? 1.6 : spec.grip) * dt);
+  const held = side;
+  side *= Math.exp(-(slide > 0 ? spec.grip + (0.6 - spec.grip) * Math.sqrt(slide) : input.handbrake ? 1.6 : spec.grip) * dt);
 
-  const grip = Math.min(1, Math.abs(forward) / 6);
-  const turn = input.steer * grip * Math.sign(forward) * spec.turn * (input.handbrake ? 1.37 : 1) / (1 + Math.abs(forward) / 45);
+  let turn;
+  if (slide > 0) {
+    // Con gas, parte de lo que patina de lado empuja hacia donde mira el morro: así se sale del derrape tirando.
+    if (input.throttle > 0 && !pulled) forward = Math.min(spec.top, forward + Math.abs(held - side) * 0.6);
+    const way = forward < -1 ? -1 : 1;
+    turn = input.steer * Math.min(1, total / 6) * way * spec.turn * (1 + 0.25 * slide) / (1 + total / 45);
+    // Sin el freno de mano, el coche deja de cerrarse cuando ya va muy cruzado (unos 60 grados).
+    const slip = Math.atan2(side, Math.abs(forward));
+    if (!pulled && input.steer * way * slip < 0) turn *= 1 - Math.min(1, Math.max(0, (Math.abs(slip) - 0.55) / 0.5));
+  } else {
+    const grip = Math.min(1, Math.abs(forward) / 6);
+    turn = input.steer * grip * Math.sign(forward) * spec.turn * (input.handbrake ? 1.37 : 1) / (1 + Math.abs(forward) / 45);
+  }
+  car.slide = slide;
+  car.slip = slide > 0 ? Math.abs(side) + (pulled ? Math.abs(forward) * 0.25 : 0) : 0;
   const heading = car.heading + turn * dt;
   car.turning = turn;
 

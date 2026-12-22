@@ -240,8 +240,8 @@ test('las mallas son pocas y el paso es rápido', () => {
   const traffic = createTraffic(world, { random: seeded(4) });
   let triangles = 0;
   traffic.group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.instanceMatrix.count; });
-  // Coches con silueta (capó, parabrisas, ruedas redondas): más caras cada uno, pero hay menos coches.
-  assert.ok(triangles < 17000, `${triangles} triángulos`);
+  // Coches por secciones, con montantes, llantas y juntas: unos 1.100 por coche, y sólo hay 24.
+  assert.ok(triangles < 30000, `${triangles} triángulos`);
   const player = parked(data.start.x, data.start.z, data.start.heading);
   const start = performance.now();
   traffic.update(1 / 60, player);
