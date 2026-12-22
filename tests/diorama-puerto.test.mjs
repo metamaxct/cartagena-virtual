@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { AGUA, MUELLE, barcos, varados, bote, contorno, dentro, suelo, piso, macizo, salas, vistas, ficha, casas, cobertizo, grua as G, suelta, estorbos, rutas, desvios, lazos, mirones, puestos, asientos, tripulacion, enMundo, enBarco, enEmbarcadero, pasarela, distancia, rumbo, orilla, muelle, respecto } from '../src/diorama/puerto-datos.js';
 import { sonidos, ENSAYO, BOGA, PALADA, AZUELA, MAZA, SIERRA, REZO } from '../src/diorama/puerto-sonido.js';
+import { forma, formas, flotacion, flotaBote } from '../src/diorama/puerto-barcos.js';
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
 import { cabe } from '../src/diorama/visor.js';
 import { unpack } from '../src/diorama/piezas.js';
@@ -60,4 +61,8 @@ test('cada sonido es finito, no satura y cierra el bucle sin chasquido', () => {
 });
 test('la ficha separa lo documentado de lo imaginado', () => {
   for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /no sigue ninguna planta excavada/.test(t)) && ficha.imaginado.some((t) => /grúa/.test(t))); assert.match(readFileSync(new URL('../src/epocas.js', import.meta.url), 'utf8'), /'puerto', 'Puerto púnico'/); assert.ok(bote.v > 0);
+});
+test('el hueco del agua sigue la línea de flotación de cada casco', () => {
+  const cascos = [...Object.entries(barcos).map(([n, b]) => [n, forma({ L: b.L, B: n === 'guerra' ? b.B - 0.9 : b.B, ...formas[n] }), flotacion(n)]), ['bote', forma({ L: bote.L, B: bote.B, borda: 0.52, q: 0.32, sube: 0.5, llena: 2.5, fina: 0.8 }), flotaBote(bote.L, bote.B)]];
+  for (const [n, F, [l, a, p]] of cascos) for (let i = 0; i <= 60; i++) { const t = (i / 60) * (1 - 0.09 / l), d = a * (1 - t ** p) ** 0.95 - F.ancho(t * l, 0); assert.ok(abs(d) < 0.07, `${n} en ${t.toFixed(2)}: ${d.toFixed(3)}`); }
 });

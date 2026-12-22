@@ -70,9 +70,9 @@ const verga = (O, w, y, z, r = 0.11) => tubo(O, 'tablazonL', Array.from({ length
 export const formas = {
   mercante: { borda: 1.85, q: 1.5, sube: 1.75, popa: 2.1, llena: 2.5, fina: 0.72, fondo: 0.55 }, cabotaje: { borda: 1.2, q: 1.0, sube: 1.25, popa: 1.5, llena: 2.4, fina: 0.75, fondo: 0.6 }, mazarron: { borda: 0.6, q: 0.36, sube: 0.62, popa: 0.7, llena: 2.5, fina: 0.85, fondo: 0.6 }, guerra: { borda: 1.6, q: 1.0, sube: 0.7, popa: 1.9, llena: 4.2, fina: 0.85, quilla: 0.9, fondo: 0.6 }, pesca: { borda: 0.55, q: 0.35, sube: 0.6, llena: 2.4, fina: 0.85 },
 };
-export const flotacion = (n) => { const b = barcos[n], F = forma({ L: b.L, B: n === 'guerra' ? b.B - 0.9 : b.B, ...formas[n] }); return [F.P(1, F.enY(1, 0))[2], F.ancho(0, 0)]; };
+export const flotacion = (n) => { const b = barcos[n], F = forma({ L: b.L, B: n === 'guerra' ? b.B - 0.9 : b.B, ...formas[n] }); return [F.P(1, F.enY(1, 0))[2], F.ancho(0, 0), n === 'guerra' ? 2.3 : 2]; };
 
-export const flotaBote = (L, B) => { const F = forma({ L, B, borda: 0.52, q: 0.32, sube: 0.5, llena: 2.5, fina: 0.8 }); return [F.P(1, F.enY(1, 0))[2], F.ancho(0, 0)]; };
+export const flotaBote = (L, B) => { const F = forma({ L, B, borda: 0.52, q: 0.32, sube: 0.5, llena: 2.5, fina: 0.8 }); return [F.P(1, F.enY(1, 0))[2], F.ancho(0, 0), 2]; };
 
 export function mercante(A) {
   const { O, k, det, rnd, pon } = A, b = barcos.mercante, F = forma({ L: b.L, B: b.B, ...formas.mercante }), y = b.cub - AGUA, hueco = [[-3.9, 5.2, 1.45]], mz = 3.4;
