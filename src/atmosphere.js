@@ -41,7 +41,9 @@ export function animateCrowns(meshes) {
 
 // Misma pasada de fachada. La máscara roja delimita vidrio y la verde, habitaciones iluminadas.
 export function glaze(windows) {
-  windows.onBeforeCompile = shader => {
+  const previous = windows.onBeforeCompile;
+  windows.onBeforeCompile = (shader, renderer) => {
+    previous?.call(windows, shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       vec2 glassMask = texture2D(emissiveMap, vEmissiveMapUv).rg;
       vec3 viewRay = normalize(vViewPosition);
@@ -49,15 +51,19 @@ export function glaze(windows) {
       float rim = 1.0 - abs(dot(viewRay,normal));
       vec3 skyTint = mix(vec3(.12,.15,.17),vec3(.39,.61,.8),smoothstep(-.05,.46,mirrorRay.y));
       float nightShade = smoothstep(.0,.45,emissive.r);
-      diffuseColor.rgb = mix(diffuseColor.rgb,skyTint,glassMask.r*(.24+.52*rim)*(1.-nightShade));
       totalEmissiveRadiance *= glassMask.g;
+      // Destello del sol en los cristales.
+      totalEmissiveRadiance += vec3(1.,.84,.6)*glassMask.r*cvSun.w*pow(max(dot(mirrorRay,cvSun.xyz),0.),90.)*.8;
+      diffuseColor.rgb = mix(diffuseColor.rgb,skyTint,glassMask.r*(.24+.52*rim)*(1.-nightShade));
     `);
   };
 }
 
 export function roadSurface(roads) {
   const wetness={value:0}, sky={value:new THREE.Color()};
-  roads.onBeforeCompile = shader => {
+  const previous = roads.onBeforeCompile;
+  roads.onBeforeCompile = (shader, renderer) => {
+    previous?.call(roads, shader, renderer);
     Object.assign(shader.uniforms,{wetness,wetSky:sky});
     shader.fragmentShader = 'uniform float wetness; uniform vec3 wetSky;\n' +
       shader.fragmentShader.replace('#include <opaque_fragment>', `

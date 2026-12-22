@@ -86,7 +86,10 @@ monumento y guardar la partida en este navegador. Si guardas a pie, volverás al
 - En **Fotografía libre**, arrastra para orientar la cámara, usa WASD para desplazarte y
   Q/E para bajar y subir. Ajusta el zoom y pulsa **Guardar foto** para descargar un PNG.
 - Elige el tiempo atmosférico y la calidad gráfica. **Automática** adapta la resolución,
-  la distancia visible y la densidad de tráfico y peatones. **Alta** añade sombras solares.
+  la distancia visible y la densidad de tráfico y peatones, y lleva sombras solares en ordenador
+  mientras se mantengan 40 fotogramas por segundo. **Alta** las lleva siempre y más nítidas.
+  El color, el oscurecido de esquinas, el relieve cercano y la luz de las farolas (`src/acabado.js`)
+  están en todas las calidades.
 - Los avisos de conducción cuentan excesos de velocidad, sentidos contrarios y semáforos en rojo.
   Los límites sin datos se estiman por tipo de calle. Las fases de los semáforos son simuladas.
   Los autobuses usan trazados disponibles de las líneas 1 y 12, sin horarios en directo.

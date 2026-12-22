@@ -123,9 +123,9 @@ export function createDaylight(scene) {
     dayHorizon: new THREE.Color('#b7ddef'), nightHorizon: new THREE.Color('#172743'),
     duskHorizon: new THREE.Color('#e49f75'), dayZenith: new THREE.Color('#5bafe4'),
     nightZenith: new THREE.Color('#090f26'), duskZenith: new THREE.Color('#405989'),
-    daySky: new THREE.Color('#eaf6ff'), nightSky: new THREE.Color('#9cbae8'),
+    daySky: new THREE.Color('#e6eef8'), nightSky: new THREE.Color('#9cbae8'),
     dayGround: new THREE.Color('#8a7a5c'), nightGround: new THREE.Color('#536b8e'),
-    noon: new THREE.Color('#fff1d9'), dusk: new THREE.Color('#ff9f66'),
+    noon: new THREE.Color('#ffeccb'), dusk: new THREE.Color('#ff9a5c'),
   };
   scene.background = horizon;
   const state = { horizon, zenith, sunDirection, moonDirection, day: 1, twilight: 0, moonlight: 0 };
@@ -145,10 +145,11 @@ export function createDaylight(scene) {
     scene.fog.color.copy(horizon);
     skyLight.color.copy(colors.nightSky).lerp(colors.daySky, state.day);
     skyLight.groundColor.copy(colors.nightGround).lerp(colors.dayGround, state.day);
-    skyLight.intensity = 0.71 + state.day * 0.99;
+    // Menos relleno de cielo y más sol: las caras en sombra se separan de las iluminadas.
+    skyLight.intensity = 0.71 + state.day * 0.9;
     sun.position.copy(sunDirection).multiplyScalar(400).add(sun.target.position);
     sun.color.copy(colors.noon).lerp(colors.dusk, dusk);
-    sun.intensity = 1.72 * smooth(height, -0.025, 0.47);
+    sun.intensity = 2.75 * smooth(height, -0.025, 0.47);
     moon.position.copy(moonDirection).multiplyScalar(400);
     moon.intensity = 0.37 * state.moonlight;
     uniforms.sunGlow.value = smooth(height, -0.055, 0.12);

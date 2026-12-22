@@ -148,6 +148,7 @@ import { createAmbient } from './ambient.js';
 import { createHarbourLife } from './harbour-life.js';
 import { createStreetLife } from './streetlife.js';
 import { heritageLights } from './heritage-light.js';
+import { catchShade, createSurroundings, dressStatic, finish, prepareRenderer } from './acabado.js';
 import { createTraffic } from './traffic.js';
 import { createPedestrians } from './pedestrians.js';
 import { buildMarkings } from './markings.js';
@@ -211,6 +212,7 @@ async function start() {
   const renderer = createRenderer();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setSize(innerWidth, innerHeight);
+  prepareRenderer(renderer);
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -480,9 +482,16 @@ async function start() {
     object.updateMatrix();
     object.matrixAutoUpdate = false;
   });
+  const smallObjects = [];
+  scene.traverse((mesh) => {
+    if (mesh.isMesh && !mesh.isInstancedMesh && mesh.parent !== city) smallObjects.push(mesh);
+  });
+  dressStatic(scene);
+  // El mapa de sombras se rehace seis veces por segundo: la de un tren iría a saltos.
+  trains.traverse((mesh) => { mesh.castShadow = false; });
   const staticMeshes=clipStaticMeshes(scene);
   // Las fachadas se construyen también después del arranque.
-  districts.group.addEventListener('childadded', ({child}) => clipStaticMeshes(child));
+  districts.group.addEventListener('childadded', ({child}) => { dressStatic(child); clipStaticMeshes(child); });
   // El mundo mantiene el origen. Los vehículos y demás hijos animados
   // siguen recalculando sus transformaciones independientemente.
   for(const root of [scene,city,furniture]){
@@ -529,8 +538,9 @@ async function start() {
   const streetVehicles = [...traffic.cars, ...traffic.buses];
   const cityLife = createCityLife(scene,world);
   const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps);
-  const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts });
-  scene.add(traffic.group, people.group);
+  const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects,
+    surroundings: createSurroundings(world, furniture.userData.lamps, (b) => world.heightAt(...b.p[0]) + (b.h || 6)) });
+  scene.add(catchShade(traffic.group), catchShade(people.group));
   // Después de todo lo sólido: las paradas se comprueban contra los obstáculos.
   const tours = createTours(world, {doc:null});
   const nav = createNavigation(world, { detail, guideStops:[...tours.sights,...walkups] });
@@ -625,7 +635,7 @@ async function start() {
     if (model) scene.remove(model);
     const modelId = turbo ? 'dron' : id;
     model = prepareVehicle(modelId);
-    scene.add(model);
+    scene.add(catchShade(model));
     car.spec = turbo ? TURBO_DRONE : VEHICLES[id];
     if (car.spec.water) {
       launchBoat(world, car, berth);
@@ -1245,7 +1255,12 @@ async function start() {
       return;
     }
     if (visits.paused) {
+      // Los interiores tienen su propia escena: ni sombras de calle ni farolas.
+      const { w } = finish.area, { y } = finish.mood;
+      finish.area.w = finish.mood.y = 0;
       if (!document.hidden) visits.render(Math.min(elapsed,0.08));
+      finish.area.w = w;
+      finish.mood.y = y;
       requestAnimationFrame(frame);
       return;
     }

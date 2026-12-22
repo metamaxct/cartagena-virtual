@@ -55,12 +55,12 @@ test('high quality reuses the shadow map at night and refreshes it at sunrise', 
   });
   visual.setQuality('high');
   const shadowMap = renderer.shadowMap;
-  assert.deepEqual(sun.shadow.mapSize.toArray(), [1024, 1024]);
+  assert.deepEqual(sun.shadow.mapSize.toArray(), [2048, 2048]);
   const { left, right, bottom, top, near, far } = sun.shadow.camera;
   assert.deepEqual([left, right, bottom, top, near, far, sun.shadow.normalBias], [-85, 85, -85, 85, 1, 650, 0.22]);
   visual.updateShadows(0);
   assert.equal(shadowMap.needsUpdate, true);
-  sun.shadow.map = new THREE.WebGLRenderTarget(1024, 1024);
+  sun.shadow.map = new THREE.WebGLRenderTarget(2048, 2048);
   shadowMap.needsUpdate = false;
   visual.updateShadows(0.08);
   assert.equal(shadowMap.needsUpdate, false);
@@ -78,7 +78,7 @@ test('high quality reuses the shadow map at night and refreshes it at sunrise', 
   camera.position.set(200, 15, 250);
   visual.updateShadows(0);
   assert.equal(shadowMap.needsUpdate, true);
-  assert.deepEqual(sun.target.position.toArray(), camera.position.toArray());
+  assert.ok(Math.abs(sun.target.position.distanceTo(camera.position) - 45) < 0.2, 'la sombra se centra 45 m por delante de la cámara');
   shadowMap.needsUpdate = false;
   visual.updateShadows(1, true);
   assert.equal(shadowMap.needsUpdate, false, 'a stationary photo session reuses the map');
@@ -244,4 +244,37 @@ test('la caja estática descarta el espacio vacío y deja de usarse si se mueve 
   mesh.position.y = -4;
   mesh.updateMatrixWorld();
   assert.equal(view.intersectsObject(mesh),true);
+});
+
+function autoVisual(coarse) {
+  globalThis.matchMedia = () => ({ matches: coarse });
+  globalThis.devicePixelRatio = 1;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
+  const renderer = { shadowMap: {}, domElement: new EventTarget(), getPixelRatio: () => 1, setPixelRatio() {} };
+  const density = { setDensity() {} };
+  const windows = new THREE.MeshLambertMaterial(), roads = new THREE.MeshPhongMaterial();
+  const city = new THREE.Group();
+  Object.assign(city.userData, { windows, roads });
+  const visual = createVisual({
+    renderer, scene, camera, daylight: createDaylight(scene), city, furniture: new THREE.Group(),
+    traffic: density, people: density, districts: { update() {} },
+  });
+  const run = (fps, seconds) => { for (let i = 0; i < fps * seconds; i++) visual.update(1 / fps, {}); };
+  return { renderer, visual, run, camera };
+}
+
+test('en automática el ordenador lleva sombras y las retira una sola vez si no llega a 40 fotogramas', (t) => {
+  t.after(() => { delete globalThis.matchMedia; delete globalThis.devicePixelRatio; });
+  const { renderer, run, camera } = autoVisual(false);
+  assert.equal(renderer.shadowMap.enabled, true);
+  run(60, 6);
+  assert.equal(renderer.shadowMap.enabled, true);
+  const far = camera.far;
+  run(32, 6);
+  assert.equal(renderer.shadowMap.enabled, false);
+  assert.equal(camera.far, far, 'primero se quitan las sombras, no el alcance');
+  run(60, 12);
+  assert.equal(renderer.shadowMap.enabled, false, 'no vuelven: cada cambio recompila los materiales');
+  const phone = autoVisual(true);
+  assert.equal(phone.renderer.shadowMap.enabled, false);
 });

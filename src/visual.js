@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 import { buildElevations } from './elevations.js';
 import { addStreetDetail } from './texturas-calles.js';
 import { allowsPrefetch } from './resources.js';
+import { finish } from './acabado.js';
 
 // Las fachadas detalladas se superponen a los volúmenes base de city.js.
 function collectTileResources(root, resources = new Set()) {
@@ -193,7 +194,28 @@ function rainfall() {
   return { mesh, fall };
 }
 
-export function createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts }) {
+// Oculta los objetos fijos que en pantalla no llegarían a un par de píxeles. Se hace por capas para no pisar
+// el visible que manejan otros módulos.
+const STILL = new THREE.Matrix4();
+export function createDetailCull(meshes, ratio = 260) {
+  const list = [];
+  for (const mesh of meshes) {
+    if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+    mesh.updateWorldMatrix(true, false);
+    // Lo que tiene posición propia puede moverse (trenes, barcos, grúas): no se toca.
+    if (!mesh.matrixWorld.equals(STILL)) continue;
+    const { center, radius } = mesh.geometry.boundingSphere;
+    if (radius > 0 && radius < 6 && mesh.layers.mask === 1) list.push({ mesh, center, reach: 20 + radius * ratio });
+  }
+  return (position, scale = 1) => {
+    for (const { mesh, center, reach } of list) {
+      const far = reach * scale * (mesh.layers.mask ? 1.06 : 1);
+      mesh.layers.mask = position.distanceToSquared(center) < far * far ? 1 : 0;
+    }
+  };
+}
+
+export function createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, surroundings, smallObjects = [] }) {
   const rain = rainfall();
   scene.add(rain.mesh);
   const sun = scene.children.find(obj => obj.isDirectionalLight);
@@ -211,6 +233,7 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     tree.cityBounds = tree.boundingBox.clone().expandByScalar(1);
     tree.castShadow = true;
   }
+  const cullDetail = createDetailCull(smallObjects);
   const fogColor = new THREE.Color('#a2afb5');
   const seaSky = scene.getObjectByName('Cielo, sol y luna');
   const roads = city.userData.roads;
@@ -223,6 +246,7 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   let shadowTime = 0, shadowCastersChanged = true;
   const shadowCenter = new THREE.Vector3();
   const shadowDirection = new THREE.Vector3();
+  const center = new THREE.Vector3(), side = new THREE.Vector3(), rise = new THREE.Vector3(), AHEAD = 45;
   const districtTick = createSpatialThrottle();
   const mobile = matchMedia('(pointer:coarse)').matches;
   const invalidateShadowCasters = ({ child }) => {
@@ -230,12 +254,19 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   };
   city.addEventListener('childadded', invalidateShadowCasters);
   city.addEventListener('childremoved', invalidateShadowCasters);
+  // Las fachadas llegan en grupos: basta con saber que hay obra nueva.
+  districts.group?.addEventListener('childadded', () => { shadowCastersChanged = true; });
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     shadowTime = 0;
     shadowCastersChanged = true;
   });
+  // En automática el ordenador lleva sombras desde el principio; si no da la talla, se quitan una vez y no vuelven
+  // (cada cambio recompila los materiales).
+  const capable = !mobile && !(navigator.deviceMemory <= 4);
+  let autoShadows = capable, shadows = false;
   function apply(value) {
     level = value;
+    shadows = level >= 2 || (quality === 'auto' && autoShadows && level === 1);
     sea?.setQuality(level);
     // Máxima: el doble de alcance que «alta», para ver el puerto, la sierra y Escombreras de lejos.
     distance = [700, 1100, 1500, 3200][level];
@@ -245,8 +276,17 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     camera.updateProjectionMatrix();
     traffic.setDensity([0.48, 0.78, 1, 1][level]);
     people.setDensity([0.55, 0.82, 1, 1][level]);
-    renderer.shadowMap.enabled = level >= 2;
-    sun.castShadow = level >= 2;
+    renderer.shadowMap.enabled = shadows;
+    sun.castShadow = shadows;
+    const size = level >= 2 ? 2048 : 1024;
+    // Con texeles de 17 cm hace falta más separación, o los muros a ras del sol salen rayados.
+    sun.shadow.normalBias = size === 2048 ? 0.22 : 0.45;
+    sun.shadow.bias = -0.0005;
+    if (sun.shadow.mapSize.x !== size) {
+      sun.shadow.mapSize.set(size, size);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+    }
     if (!sun.castShadow) {
       sun.position.sub(sun.target.position);
       sun.target.position.set(0,0,0);
@@ -261,6 +301,7 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   apply(initial);
   function setQuality(value) {
     quality = value;
+    if (value === 'auto') autoShadows = capable;
     apply(value === 'auto' ? initial : ['low','medium','high','max'].indexOf(value));
     time = count = 0;
   }
@@ -275,7 +316,8 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       count++;
       if (time >= 5) {
         const rate = count / time;
-        if (rate < 26 && level > 0) apply(level - 1);
+        if (rate < 40 && shadows) { autoShadows = false; apply(level); }
+        else if (rate < 26 && level > 0) apply(level - 1);
         else if (rate > 52 && level === 0) apply(1);
         count = time = 0;
       }
@@ -286,12 +328,17 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       for (const mesh of vegetation) {
         const sphere = mesh.boundingSphere;
         const reach = sphere.radius + distance * 0.6;
-        mesh.visible = pos.distanceToSquared(sphere.center) < reach * reach;
+        const d = pos.distanceToSquared(sphere.center);
+        mesh.visible = d < reach * reach;
+        const detail = mesh.userData.detail;
+        if (detail) mesh.geometry = d > (sphere.radius + [70, 120, 190, 320][level]) ** 2 ? detail.far : detail.near;
       }
+      cullDetail(pos, [0.6, 0.85, 1.1, 1.7][level]);
     }
     const spatialDue = districtTick(dt, pos);
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
-    windows.emissiveIntensity = 0.8 * (1 - daylight.state.day);
+    surroundings?.(pos);
+    windows.emissiveIntensity = 1.15 * (1 - daylight.state.day);
     const {cloud,fog,rain:drops,wet}=climate.update(dt,weather);
     sway(dt,cloud,drops);
     const mix=THREE.MathUtils.lerp;
@@ -308,14 +355,34 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       scene.fog.color.copy(daylight.state.horizon);
     }
     surface(wet,daylight.state.horizon);
+    const { sunDirection, horizon, day } = daylight.state;
+    finish.area.w = 1;
+    finish.mood.x = 0.8 * THREE.MathUtils.smoothstep(1 - day, 0.24, 0.68);
+    finish.mood.y = 1 + 1.6 * wet;
+    Object.assign(finish.sun, { x: sunDirection.x, y: sunDirection.y, z: sunDirection.z, w: sun.intensity });
+    Object.assign(finish.sky, { x: horizon.r, y: horizon.g, z: horizon.b });
+    // Con poca luz el ojo abre: algo más de exposición al anochecer y con el cielo cubierto.
+    renderer.toneMappingExposure = 1 + 0.22 * (1 - day) + 0.1 * cloud * day;
     rain.mesh.visible=drops>.005 && !car.tunnel;
     rain.mesh.material.opacity=.42*drops;
     if (rain.mesh.visible) rain.fall(dt, pos);
   }
   function updateShadows(dt, paused = false) {
-    if (level < 2) return;
+    if (!shadows) return;
     const direction = daylight.state.sunDirection;
-    const center = camera.position;
+    // El mapa se adelanta hacia donde se mira: detrás de la cámara casi no hace falta.
+    camera.getWorldDirection(center);
+    center.y = 0;
+    if (center.lengthSq() > 1e-6) center.normalize().multiplyScalar(AHEAD);
+    center.add(camera.position);
+    // Avanza por texeles enteros del mapa de sombras: si no, los bordes hormiguean al conducir.
+    const texel = 170 / sun.shadow.mapSize.x;
+    side.set(direction.z, 0, -direction.x).normalize();
+    rise.crossVectors(direction, side);
+    for (const axis of [side, rise]) {
+      const along = center.dot(axis);
+      center.addScaledVector(axis, Math.round(along / texel) * texel - along);
+    }
     // Keep the shader variant while the sun is off. Its depth map contributes
     // nothing until direct sunlight returns.
     if (sun.intensity === 0) {
@@ -324,14 +391,14 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       shadowCastersChanged = true;
       return;
     }
-    sun.target.position.copy(center);
-    sun.position.copy(direction).multiplyScalar(400).add(center);
     shadowTime = Math.max(0, shadowTime - dt);
     const cameraDelta = shadowCenter.distanceToSquared(center);
     const sunDelta = shadowDirection.distanceToSquared(direction);
     const due = shadowTime === 0 && (!paused || shadowCastersChanged || cameraDelta > 0 || sunDelta > 0);
     if (due || !sun.shadow.map || cameraDelta > 36 ** 2 || sunDelta > 0.01 ** 2) {
       renderer.shadowMap.needsUpdate = true;
+      sun.target.position.copy(center);
+      sun.position.copy(direction).multiplyScalar(400).add(center);
       shadowCenter.copy(center);
       shadowDirection.copy(direction);
       shadowTime = 0.16;

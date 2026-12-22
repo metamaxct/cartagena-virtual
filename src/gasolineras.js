@@ -224,6 +224,6 @@ export function buildGasolineras(world) {
     const ring = canopyId ? byId.get(canopyId)?.p : syntheticRing(world, x, z);
     if (ring) canopy(world, m, group, ring, name, opts);
   }
-  group.add(Object.assign(new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), { name: 'gasolineras' }));
+  group.add(Object.assign(new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, userData: { smooth: true } })), { name: 'gasolineras' }));
   return group;
 }

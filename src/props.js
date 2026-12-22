@@ -6,11 +6,16 @@ import { byTile } from './tiles.js';
 const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
 
 // Una malla instanciada por cuadro del mapa.
-function instances(geometry, material, list, ground, lift = 0) {
+// far es la versión sencilla de la geometría que visual.js pone a los cuadros lejanos.
+function instances(geometry, material, list, ground, lift = 0, far = null) {
   if (material.flatShading || material.side === THREE.DoubleSide) material.userData.crown = true;
   const tiles = byTile(() => []);
   for (const item of list) tiles.at(item.x, item.z).push(item);
-  return tiles.values().map((part) => tileMesh(geometry, material, part, ground, lift));
+  return tiles.values().map((part) => {
+    const mesh = tileMesh(geometry, material, part, ground, lift);
+    if (far) mesh.userData.detail = { near: geometry, far };
+    return mesh;
+  });
 }
 
 function tileMesh(geometry, material, list, ground, lift) {
@@ -68,13 +73,13 @@ function merge(parts) {
 }
 
 // Corona de palmera: hojas arqueadas alrededor del extremo del tronco.
-function palmCrown(kind) {
+function palmCrown(kind, folds = 4) {
   const leaves = [];
   const tiers = kind === 'date' ? [[11, 3.75, 0.95, 1.58], [7, 2.5, 0.7, 0.25]]
     : kind === 'fan' ? [[9, 2.4, 1.55, 0.8], [5, 1.78, 1.2, 0.26]] : [[9, 3, 0.75, 1.1]];
   tiers.forEach(([count, length, width, droop], tier) => {
     for (let i = 0; i < count; i++) {
-      const leaf = new THREE.PlaneGeometry(width, length, 1, 4).rotateX(-Math.PI / 2).translate(0, 0, length / 2);
+      const leaf = new THREE.PlaneGeometry(width, length, 1, folds).rotateX(-Math.PI / 2).translate(0, 0, length / 2);
       const p = leaf.attributes.position;
       for (let v = 0; v < p.count; v++) {
         const t = p.getZ(v) / length;
@@ -89,10 +94,10 @@ function palmCrown(kind) {
   return merge(leaves);
 }
 
-function laurelCrown() {
+function laurelCrown(detail = 1) {
   return merge([[0, 1.35, 0, 2.65], [-2.05, 0.35, -0.5, 2.1], [1.9, 0.4, -0.78, 2],
     [0.2, 0.35, 1.95, 2.04], [-0.1, 0.3, -1.7, 1.8]].map(([x, y, z, r], i) =>
-    new THREE.IcosahedronGeometry(r, i < 3 ? 1 : 0).scale(1, 0.76, 1).translate(x, y, z)));
+    new THREE.IcosahedronGeometry(r, i < 3 ? detail : 0).scale(1, 0.76, 1).translate(x, y, z)));
 }
 
 // Pequeños círculos de luz que siguen el relieve de la calle. Una sola malla para toda la ciudad.
@@ -182,21 +187,21 @@ function lampHalos(lamps, ground) {
 function broadTreeLayers(trees, ground) {
   return [
     ...instances(new THREE.CylinderGeometry(0.16, 0.26, 2.6, 6), lambert('#6b4a2f'), trees, ground, 1.3),
-    ...instances(new THREE.IcosahedronGeometry(1.9, 1), lambert('#4f7a36', { flatShading: true }), trees, ground, 3.7),
+    ...instances(new THREE.IcosahedronGeometry(1.9, 1), lambert('#4f7a36', { flatShading: true }), trees, ground, 3.7, new THREE.IcosahedronGeometry(2.05, 0)),
   ];
 }
 
 // Plátano de sombra: tronco alto de corteza clara y copa ancha y tupida de dos masas (Paseo de Alfonso XIII).
 function platanoLayers(trees, ground) {
   if (!trees.length) return [];
-  const crown = merge([
-    new THREE.IcosahedronGeometry(3.7, 1).scale(1, 0.72, 1),
-    new THREE.IcosahedronGeometry(2.7, 1).scale(1, 0.8, 1).translate(1.5, 1.3, -0.8),
-    new THREE.IcosahedronGeometry(2.4, 1).scale(1, 0.8, 1).translate(-1.6, 1.0, 1.0),
+  const crown = (detail, grow = 1) => merge([
+    new THREE.IcosahedronGeometry(3.7 * grow, detail).scale(1, 0.72, 1),
+    new THREE.IcosahedronGeometry(2.7 * grow, detail).scale(1, 0.8, 1).translate(1.5, 1.3, -0.8),
+    new THREE.IcosahedronGeometry(2.4 * grow, detail).scale(1, 0.8, 1).translate(-1.6, 1.0, 1.0),
   ]);
   return [
     ...instances(new THREE.CylinderGeometry(0.26, 0.42, 7.6, 7), lambert('#b2a68b'), trees, ground, 3.8),
-    ...instances(crown, lambert('#58833a', { flatShading: true }), trees, ground, 8.9),
+    ...instances(crown(1), lambert('#58833a', { flatShading: true }), trees, ground, 8.9, crown(0, 1.08)),
   ];
 }
 
@@ -238,13 +243,13 @@ export function buildProps(world, vegetation) {
   const group = new THREE.Group();
   const layers = [
     instances(new THREE.CylinderGeometry(0.38, 0.56, 4.65, 8), lambert('#74644c'), laurels, ground, 2.325),
-    instances(laurelCrown(), lambert('#455b3b', { flatShading: true }), laurels, ground, 4.6),
+    instances(laurelCrown(), lambert('#455b3b', { flatShading: true }), laurels, ground, 4.6, laurelCrown(0)),
     instances(new THREE.CylinderGeometry(0.17, 0.27, 6.4, 7), lambert('#8a6b4a'), palms, ground, 3.2),
-    instances(palmCrown(), lambert('#3f7d3a', { side: THREE.DoubleSide }), palms, ground, 6.4),
+    instances(palmCrown(), lambert('#3f7d3a', { side: THREE.DoubleSide }), palms, ground, 6.4, palmCrown(undefined, 2)),
     instances(new THREE.CylinderGeometry(0.24, 0.34, 6.4, 8), lambert('#8d7756'), date, ground, 3.2),
-    instances(palmCrown('date'), lambert('#547841', { side: THREE.DoubleSide }), date, ground, 6.35),
+    instances(palmCrown('date'), lambert('#547841', { side: THREE.DoubleSide }), date, ground, 6.35, palmCrown('date', 2)),
     instances(new THREE.CylinderGeometry(0.15, 0.29, 7.6, 8), lambert('#86745d'), fan, ground, 3.8),
-    instances(palmCrown('fan'), lambert('#657e47', { side: THREE.DoubleSide }), fan, ground, 7.54),
+    instances(palmCrown('fan'), lambert('#657e47', { side: THREE.DoubleSide }), fan, ground, 7.54, palmCrown('fan', 2)),
   ];
   group.add(...broadTreeLayers(broad, ground), ...platanoLayers(platanos, ground), ...layers.flat());
   addLamps(group, world, lamps, ground);

@@ -101,7 +101,7 @@ function workingParts(world, s, colour) {
   const [x0, , z0] = QUAY.at(s, 0, 0);
   const y = floor(world, x0, z0);
   const local = frame([0, 0], ALONG, INLAND);
-  const make = (draw) => { const m = mesher(1); draw(m); const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); return mesh; };
+  const make = (draw) => { const m = mesher(1); draw(m); const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, userData: { smooth: true } })); return mesh; };
   const trolley = make((m) => box(m, local, -2.6, 2.6, 0, 1.6, -2.2, 2.2, '#5e6368'));
   const cable = make((m) => { for (const d of [-0.9, 0.9]) box(m, local, d - 0.05, d + 0.05, -1, 0, -0.05, 0.05, '#2b2b2b'); });
   const spreader = make((m) => box(m, local, -1.2, 1.2, 0, 0.8, -6.2, 6.2, '#e0b12a'));
@@ -388,7 +388,7 @@ export function buildContainerTerminal(world) {
   const animate = () => cranes.forEach((c, i) => c.place(clock + i * 23));
   animate();
   group.userData = { containers: count, cranes: STS_CRANES.length, working: cranes.length, stackers, tractors, masts, yard, gates: gates.map((g) => ({ at: xzAt(g.f, g.s), width: g.width })), update(dt) { clock += dt; animate(); }, pose: (i, time) => cranes[i].pose(time) };
-  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, userData: { smooth: true } }));
   mesh.name = 'Grúas pórtico y contenedores';
   group.add(mesh);
   return group;
