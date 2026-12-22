@@ -4,9 +4,8 @@ import { painted } from './pintura.js';
 import { dice } from './obra.js';
 import { Camino, PELO } from './reparto.js';
 import { portico } from './palacio-datos.js';
-import { ZONAS, carrera, faroles, puestos, quietos, recado, rutas, vueltas } from './palacio-paseos.js';
+import { ZONAS, carrera, faroles, puestos, quietos, recado, rutaTotal, rutas, vueltas } from './palacio-paseos.js';
 import { creaAuto, creaCoche, rutaCoche } from './palacio-plaza.js';
-import { rutaBaja, rutaEscalera } from './palacio-escalera.js';
 import { puestosDespacho } from './palacio-despacho.js';
 import { DESPACHO, PLUMA, VALS } from './palacio-sonido.js';
 const { sin, cos, max, min, abs, atan2, exp, PI } = Math, osc = (t, v, f = 0) => sin(t * v + f), dif = (a, b) => atan2(sin(a - b), cos(a - b));
@@ -23,7 +22,7 @@ const PALETAS = {
 const PIELES = [0xeec3a0, 0xe3b48e, 0xe8bc98, 0xd9a27a];
 
 export function construir(ctx) {
-  const { E, tallas, densidad, reloj, soltar, nivel, grupos, dato, grupo } = ctx, rnd = dice(1916), hay = (n) => tallas.has(n), uno = (l) => l[Math.floor(rnd() * l.length * 0.9999)];
+  const { E, tallas, densidad, reloj, soltar, grupos, dato, grupo } = ctx, rnd = dice(1916), hay = (n) => tallas.has(n), uno = (l) => l[Math.floor(rnd() * l.length * 0.9999)];
   const color = (i, c = {}) => ({ piel: PIELES[i % 4], pelo: PELO[i % 5], cinto: 0x5a2a1c, ...c });
   const entra = (n, i, c, gesto, sitio) => (hay(n) ? E.entra(n, color(i, { mujer: /dama|florista|secretaria/.test(n) ? 1 : 0, ...c }), gesto, sitio) : null);
   const respira = (a, t, f = 0, k = 1) => { a.anda(0, 0); a.gira('torso', 0.012 * osc(t, 1.4, f), 0.05 * k * osc(t, 0.33, f), 0); a.gira('cabeza', 0.04 * osc(t, 0.5, f), 0.35 * k * osc(t, 0.41, f * 2), 0); };
@@ -83,9 +82,9 @@ export function construir(ctx) {
   }
 
   // ---- escalera y vestíbulo ----
-  const sube = new Camino(rutaEscalera), baja = new Camino(rutaBaja);
-  const escala = (n, i, c, camino, v, s0) => { if (!hay(n)) return; const mujer = /dama|mujer/.test(n), falda = mujer ? 0.4 : 1.15; solo('escalera', E.caminar(n, color(i, { mujer: mujer ? 1 : 0, ...c }), camino, v, s0, { brazos: /sombrilla/.test(n) ? 0 : 0.2, falda })); };
-  escala('v_senor', 0, SENOR[0], sube, 0.46, 13); escala('v_dama', 1, DAMA[0], baja, 0.42, 9); escala('v_dama_sombrilla', 3, DAMA[3], sube, 0.4, 22.5); if (nivel !== 'ligera') escala('v_bombin', 2, SENOR[2], baja, 0.5, 21);
+  // Todos en el mismo sentido y al mismo paso: suben por un lado, cruzan la galería y bajan por el otro.
+  const vuelta = new Camino(rutaTotal, true), suben = [['v_senor', 0, SENOR[0]], ['v_dama', 1, DAMA[0]], ['v_bombin', 2, SENOR[2]], ['v_dama_sombrilla', 3, DAMA[3]]].filter(([n]) => hay(n));
+  suben.forEach(([n, i, c], q) => { const mujer = /dama/.test(n); solo('escalera', E.caminar(n, color(i, { mujer: mujer ? 1 : 0, ...c }), vuelta, 0.45, 12.6 + (vuelta.largo * q) / suben.length, { brazos: /sombrilla/.test(n) ? 0 : 0.2, falda: mujer ? 0.4 : 1.15 })); });
   solo('escalera', entra('v_ujier', 2, { tela: 0x2a2028, manto: 0x2a2028, orla: 0xb08a3c }, (a, t) => { respira(a, t, 3, 0.6); const u = pulso(t % 15, 4, 7.5, 0.9); a.gira('torso', 0.24 * u, 0, 0); a.gira('cabeza', 0.16 * u, 0.3 * osc(t, 0.3) * (1 - u), 0); }, [-2.5, 0.9, -10.6, 0.45]));
   solo('escalera', entra('v_guardia', 3, { tela: 0x1f2a48, manto: 0x1f2a48, orla: 0xb08a3c }, (a, t) => respira(a, t, 5, 0.6), [5.2, 0.9, -2.6, PI + 0.5]));
 

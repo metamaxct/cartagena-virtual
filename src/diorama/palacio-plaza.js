@@ -256,7 +256,7 @@ function tallar(ctx) {
     // racimos de dátiles bajo las palmas
     for (let f = 0; f < 5; f++) O.at(0, 0, 0, f * 1.35 + 0.4, () => { tubo(O, 'pl_palma', [[0, 0, 0.1], [0, 0.02, 0.45], [0, -0.3, 0.66], [0, -0.55, 0.7]], 0.025, 4, col(0.9, 0.55, 0.12)); for (let i = 0; i < 22; i++) { const x = r(-0.14, 0.14), y = -0.4 - r(0, 0.45), z = 0.66 + r(-0.12, 0.14); O.lathe('pl_palma', x, y, z, [[0, -0.05], [0.038, -0.02], [0.038, 0.02], [0, 0.05]], 5, { color: col(0.95, 0.5 + r(0, 0.2), 0.1) }); } });
   };
-  talla('pl_copa', 'pl_palma', [55], 4, 0, copa(fino ? 34 : 24, fino ? 30 : 16, fino ? 0.033 : 0.055), copa(24, 12, 0.07));
+  talla('pl_copa', 'pl_palma', [55], 4, 0, copa(fino ? 34 : 18, fino ? 30 : 11, fino ? 0.033 : 0.075), copa(fino ? 24 : 16, fino ? 12 : 8, fino ? 0.07 : 0.1));
 }
 
 // ---------- Mobiliario de la plaza y del muelle ----------

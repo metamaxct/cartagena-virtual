@@ -1,5 +1,6 @@
 // Por dónde anda la gente de la plaza. Una prueba comprueba que nadie pisa agua, piedra, calzada, mobiliario ni a otra persona parada.
 import { enAgua, enPalacio, farolas, portico, suelo } from './palacio-datos.js';
+import { rutaBaja, rutaEscalera } from './palacio-escalera.js';
 import { obstaculos, rutaCoche } from './palacio-plaza.js';
 const { hypot, PI, atan2, max, min } = Math;
 
@@ -24,6 +25,8 @@ export const rutas = {
   sombrilla: [[-9.8, 13.6], [2.4, 15.2], [3.6, 23.2], [-11.6, 23.0], [-12.4, 17.4]],
   nino: [[-2.2, 13.8], [2.6, 13.2], [3.8, 19.4], [-0.6, 24.0], [-5.6, 22.6], [-8.8, 16.6]],
 };
+// Vuelta completa por la escalera: sube por la derecha, cruza la galería y baja por la izquierda.
+export const rutaTotal = [...rutaEscalera, ...rutaBaja];
 // El farolero recorre los faroles de la plaza y levanta la pértiga ante cada uno.
 export const faroles = farolas.slice(0, 4).map(([x, z]) => [x, z + 1.75]);
 

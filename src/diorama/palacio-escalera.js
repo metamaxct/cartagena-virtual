@@ -106,7 +106,7 @@ export function construir({ T: _t, O, k, techo, mats, grupo, tallas, nivel, fino
   // Tallas compartidas con el material cálido de dentro. Devuelve false si aún no existen.
   const talla = (n, origen, mat = 'esc_talla', lim = [14, 40]) => { const l = tallas.get(origen); if (!l?.length) return false; tallas.set(n, l.map((g) => g.clone())); REPETIDAS[n] = [mat, lim, { radio: 1.6 }]; return true; };
   const hay = { balaustre: talla('esc_balaustre', 'p_balaustre', 'esc_marmol', [13]), voluta: talla('esc_voluta', 'p_voluta'), hojas: talla('esc_hojas', 'p_hojas'), escudo: talla('esc_escudo', 'p_escudo', 'esc_oro'), clave: talla('esc_clave', 'p_clave'), cartela: talla('esc_cartela', 'p_cartela'), capitel: talla('esc_capitel', 'capitel'), guirnalda: talla('esc_guirnalda', 'p_guirnalda'), florero: talla('esc_florero', 'p_florero') };
-  if (tallas.has('p_capitelp')) REPETIDAS.p_capitelp ||= ['marmolB', [14, 40], { radio: 0.8 }]; // los de las pilastras del taller común
+  talla('esc_capitelp', 'p_capitelp'); // los de las pilastras del taller común
   const suelo = (mat, x0, x1, z0, z1, y, ao = 1) => O.quad(mat, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], 1, ao, [[x0, -z1], [x1, -z1], [x1, -z0], [x0, -z0]]);
   const bajo = (R, mat, x0, x1, z0, z1, y, ao = 0.85) => R.quad(mat, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], 1, ao);
   const bola = (mat, x, y, z, r, n = 10) => O.lathe(mat, x, y, z, [[0.01, -1], [0.71, -0.71], [1, 0], [0.71, 0.71], [0.01, 1]], n, { scale: r });
@@ -209,7 +209,7 @@ export function construir({ T: _t, O, k, techo, mats, grupo, tallas, nivel, fino
   // Fondo: muro, pilares, paño de terciopelo y escudo
   const ZF = -19.45;
   pano('esc_muro', -2.4, 2.4, Y1, NOBLE - 0.5, ZF); pano('esc_marmol', -2.4, 2.4, NOBLE - 0.5, NOBLE, ZF); linea('esc_oscuro', 4.8, Y1, ZF, [[0.04, 0, 0.7], [0.04, 0.3], [0, 0.36]]);
-  for (const s of [-1, 1]) { O.at(s * 1.72, 0, ZF, 0, () => pilastra(0, Y1, NOBLE - 0.42, 0.46, 0.18, { mat: 'esc_marmol' }));
+  for (const s of [-1, 1]) { O.at(s * 1.72, 0, ZF, 0, () => pilastra(0, Y1, NOBLE - 0.42, 0.46, 0.18, { mat: 'esc_marmol', talla: 'esc_capitelp' }));
     const x = s * 2.4, q = [[x, SUELO, ZF], [x, SUELO, -20.0], [x, NOBLE, -20.0], [x, NOBLE, ZF]]; O.quad('esc_marmol', ...(s > 0 ? q : [q[1], q[0], q[3], q[2]])); }
   O.quad('estucoI', [2.4, SUELO, -20], [-2.4, SUELO, -20], [-2.4, NOBLE - 0.55, -20], [2.4, NOBLE - 0.55, -20]);
   { // colgadura con pliegues
@@ -312,7 +312,7 @@ export function construir({ T: _t, O, k, techo, mats, grupo, tallas, nivel, fino
   for (const s of [-1, 1]) muro(s * 7.6, -6.5, -s * H, 11, SUELO, 6.2, () => {
     pano('esc_muro', -5.5, 5.5, 5.75, 6.2, -0.001);
     zocalo(11, SUELO);
-    for (const x of [-5.35, -1.85, 1.85, 5.35]) pilastra(x, SUELO, 5.3, 0.46, 0.13, { mat: 'esc_marmol' });
+    for (const x of [-5.35, -1.85, 1.85, 5.35]) pilastra(x, SUELO, 5.3, 0.46, 0.13, { mat: 'esc_marmol', talla: 'esc_capitelp' });
     for (const x of [-3.6, 0, 3.6]) { arcoFingido(x, SUELO + 0.86, 2.5, 3.85, x ? 'esc_gris' : 'esc_muro'); }
     puerta(0, SUELO, 1.5, 2.75); for (const x of [-3.6, 3.6]) { panel(x, SUELO + 1.05, SUELO + 3.0, 1.75, 'esc_muro'); aplique(x, 3.35, 0.02); }
     cornisa(11, 5.3, 0.45, 0.3);
@@ -333,7 +333,7 @@ export function construir({ T: _t, O, k, techo, mats, grupo, tallas, nivel, fino
     }
     // trasdós del frente
     for (const [a, b] of [[-7.6, -4.7], [-2.5, -1.1], [1.1, 2.5], [4.7, 7.6]]) O.quad('estucoI', [b, SUELO, -0.35], [a, SUELO, -0.35], [a, 5.75, -0.35], [b, 5.75, -0.35]); O.quad('estucoI', [7.85, 4.6, -0.35], [-7.85, 4.6, -0.35], [-7.85, 6.2, -0.35], [7.85, 6.2, -0.35]);
-    for (const s of [-1, 1]) { zocalo(1.1, SUELO, s * 1.8 - 0); zocalo(2.55, SUELO, s * 6.1); for (const x of [1.8, 5.45, 7.25]) pilastra(s * x, SUELO, 5.3, 0.4, 0.13, { mat: 'esc_marmol' }); panel(s * 6.35, 2.0, 4.6, 1.2); aplique(s * 6.35, 3.5, 0.02); }
+    for (const s of [-1, 1]) { zocalo(1.1, SUELO, s * 1.8 - 0); zocalo(2.55, SUELO, s * 6.1); for (const x of [1.8, 5.45, 7.25]) pilastra(s * x, SUELO, 5.3, 0.4, 0.13, { mat: 'esc_marmol', talla: 'esc_capitelp' }); panel(s * 6.35, 2.0, 4.6, 1.2); aplique(s * 6.35, 3.5, 0.02); }
     cornisa(15.2, 5.3, 0.45, 0.3);
   });
   // Artesonado del vestíbulo (azul, blanco y oro) y su trasdós
@@ -402,10 +402,10 @@ export function construir({ T: _t, O, k, techo, mats, grupo, tallas, nivel, fino
   }
   // ---------- Caja: muros bajos (bajo la galería) ----------
   for (const s of [-1, 1]) muro(s * 8.2, -16.7, -s * H, 9.4, SUELO, NOBLE, () => {
-    zocalo(9.4, SUELO); for (const x of [-4.4, -1.5, 1.5, 4.4]) pilastra(x, SUELO, 5.3, 0.42, 0.13, { mat: 'esc_marmol' });
+    zocalo(9.4, SUELO); for (const x of [-4.4, -1.5, 1.5, 4.4]) pilastra(x, SUELO, 5.3, 0.42, 0.13, { mat: 'esc_marmol', talla: 'esc_capitelp' });
     for (const x of [-2.95, 2.95]) { arcoFingido(x, SUELO + 0.86, 2.0, 3.6); aplique(x, 3.2, 0.02); } puerta(0, SUELO, 1.4, 2.7); cornisa(9.4, 5.3, 0.45, 0.28);
   });
-  muro(0, -21.4, 0, 16.4, SUELO, NOBLE, () => { zocalo(16.4, SUELO); for (const x of [-7.7, -5.2, -2.6, 2.6, 5.2, 7.7]) pilastra(x, SUELO, 5.3, 0.42, 0.13, { mat: 'esc_marmol' }); for (const x of [-6.45, -3.9, 3.9, 6.45]) arcoFingido(x, SUELO + 0.86, 1.7, 3.5); cornisa(16.4, 5.3, 0.45, 0.28); });
+  muro(0, -21.4, 0, 16.4, SUELO, NOBLE, () => { zocalo(16.4, SUELO); for (const x of [-7.7, -5.2, -2.6, 2.6, 5.2, 7.7]) pilastra(x, SUELO, 5.3, 0.42, 0.13, { mat: 'esc_marmol', talla: 'esc_capitelp' }); for (const x of [-6.45, -3.9, 3.9, 6.45]) arcoFingido(x, SUELO + 0.86, 1.7, 3.5); cornisa(16.4, 5.3, 0.45, 0.28); });
 
   // ---------- Galería de la planta noble ----------
   // Forjado: suelo, techo inferior y canto moldurado hacia el hueco

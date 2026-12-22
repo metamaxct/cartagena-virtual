@@ -79,10 +79,10 @@ export function kit(O, piezas, det, semilla = 1907) {
     const l = w - 2 * u, n = max(1, round(l / paso)), hh = h - base - mano; for (let i = 0; i < n; i++) poner('p_balaustre', x - l / 2 + ((i + 0.5) * l) / n, y + base, z, 0, min(0.42, hh * 0.62), hh, min(0.42, hh * 0.62));
   }
   // Pilastra con basa y molduras de capitel sencillas; capitel: talla «capitel» aplastada
-  function pilastra(x, y0, y1, w, s = 0.14, { mat = 'marmolB', capitel = true, z = 0, caja = true } = {}) {
+  function pilastra(x, y0, y1, w, s = 0.14, { mat = 'marmolB', capitel = true, z = 0, caja = true, talla = 'p_capitelp' } = {}) {
     O.box(mat, x, y0, z + s / 2, w, y1 - y0, s, { bevel: 0.02, skip: 'btn' }); O.box(mat, x, y0, z + s * 0.75, w + 0.16, 0.16, s * 1.5, { bevel: 0.03, skip: 'bn' }); O.box(mat, x, y0 + 0.16, z + s * 0.68, w + 0.08, 0.1, s * 1.36, { bevel: 0.03, skip: 'bn' });
     if (caja && fino && w > 0.4) for (const l of [-1, 1]) O.box(mat, x + l * (w / 2 - 0.05), y0 + 0.4, z + s + 0.012, 0.06, y1 - y0 - 0.9, 0.03, { skip: 'bn', color: 1.05 });
-    const c = w * 0.8; O.box(mat, x, y1 - 0.1, z + s * 0.85, w + 0.22, 0.1, s * 1.7, { bevel: 0.02, skip: 'n' }); if (capitel) { O.box(mat, x, y1 - c, z + s * 0.6, w * 1.02, c - 0.1, s * 1.2, { skip: 'btn' }); poner('p_capitelp', x, y1 - c, z + s, 0, w); } else O.box(mat, x, y1 - 0.3, z + s * 0.7, w + 0.1, 0.12, s * 1.4, { bevel: 0.03, skip: 'n' });
+    const c = w * 0.8; O.box(mat, x, y1 - 0.1, z + s * 0.85, w + 0.22, 0.1, s * 1.7, { bevel: 0.02, skip: 'n' }); if (capitel) { O.box(mat, x, y1 - c, z + s * 0.5, w, c - 0.1, s, { skip: 'btn' }); poner(talla, x, y1 - c, z + s, 0, w); } else O.box(mat, x, y1 - 0.3, z + s * 0.7, w + 0.1, 0.12, s * 1.4, { bevel: 0.03, skip: 'n' });
   }
   // Columna estriada de mármol. d: diámetro; y: arranque; h: alto total con basa y capitel («capitel» corintio o moldurado).
   function columna(x, z, y, h, d, { capitel = true, liso = false, mat = 'marmolB' } = {}) {

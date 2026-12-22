@@ -5,6 +5,7 @@ export function dice(seed) { let s = seed; return (a = 0, b = 1) => { s = (s * 1
 const vec = new T.Vector3(), nor = new T.Vector3(), tmp = new T.Color();
 
 export class Obra {
+  static sencilla = false; // para móviles: sin biseles y con menos lados en lo torneado
   constructor() { this.lots = new Map(); this.stack = [new T.Matrix4()]; this.normals = [new T.Matrix3()]; }
   lot(name) { if (!this.lots.has(name)) this.lots.set(name, { p: [], n: [], c: [], u: [], i: [] }); return this.lots.get(name); }
   // Ejecuta fn con el sistema desplazado y girado sobre Y.
@@ -27,7 +28,7 @@ export class Obra {
     l.i.push(o[0], o[1], o[2], o[0], o[2], o[3]);
   }
   // Caja con la base en y. bevel redondea cantos; skip: letras de caras que no se ven (b base, t techo, n atrás, s delante, e, w)
-  box(mat, x, y, z, w, h, d, { yaw = 0, color = 1, bevel = 0, skip = 'b', ao = 1, foot = 1, canto = 1.1 } = {}) {
+  box(mat, x, y, z, w, h, d, { yaw = 0, color = 1, bevel = 0, skip = 'b', ao = 1, foot = 1, canto = 1.1 } = {}) { if (Obra.sencilla) bevel = 0;
     this.at(x, y, z, yaw, () => {
       const X = w / 2, Z = d / 2, b = Math.min(bevel, w / 3, h / 3, d / 3), q = (...a) => this.quad(mat, ...a), low = [foot * ao, foot * ao, ao, ao];
       const u = X - b, t = Z - b, k = h - b;
@@ -53,7 +54,7 @@ export class Obra {
     });
   }
   // Perfil [[radio, y]…] torneado alrededor de (x,z). Suaviza salvo en quiebros fuertes.
-  lathe(mat, x, y, z, prof, seg = 16, { color = 1, from = 0, to = Math.PI * 2, ao, scale = 1 } = {}) {
+  lathe(mat, x, y, z, prof, seg = 16, { color = 1, from = 0, to = Math.PI * 2, ao, scale = 1 } = {}) { if (Obra.sencilla) seg = Math.max(5, Math.round(seg * 0.6));
     const l = this.lot(mat), k = tint(color);
     for (let i = 0; i + 1 < prof.length; i++) {
       const [r0, y0] = prof[i], [r1, y1] = prof[i + 1], sm = (j) => { // normal media con el vecino si el ángulo es suave

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as D from '../src/diorama/palacio-datos.js';
 import * as P from '../src/diorama/palacio-paseos.js';
+import { Vector3 } from '../vendor/three.module.js';
+import { Camino } from '../src/diorama/reparto.js';
 import { rutaCoche } from '../src/diorama/palacio-plaza.js';
 import { rutaEscalera, rutaBaja } from '../src/diorama/palacio-escalera.js';
 import { dice } from '../src/diorama/obra.js';
@@ -36,6 +38,10 @@ test('el coche avanza sin saltos y para en la escalinata', () => {
 test('la escalera sube del vestíbulo a la planta noble y se baja por el otro lado', () => {
   assert.ok(Math.abs(rutaEscalera[0][1] - D.alt.bajo) < 0.01 && Math.abs(rutaEscalera.at(-1)[1] - D.alt.noble) < 0.01 && rutaBaja[0][0] < 0);
   rutaEscalera.slice(1).forEach((p, i) => { const s = p[1] - rutaEscalera[i][1]; assert.ok(s >= -1e-6 && s < 0.35, `escalón ${i} ${s}`); });
+});
+test('en la escalera nadie alcanza ni se cruza con nadie', () => {
+  const c = new Camino(P.rutaTotal, true), n = 4, p = Array.from({ length: n }, () => new Vector3());
+  for (let t = 0; t < c.largo / 0.45; t += 0.2) { p.forEach((q, i) => c.en(12.6 + t * 0.45 + (c.largo * i) / n, q)); p.forEach((a, i) => p.slice(i + 1).forEach((b) => assert.ok(a.distanceTo(b) > 1.1, `t ${t.toFixed(1)} ${a.distanceTo(b).toFixed(2)}`))); }
 });
 test('el reloj empieza en la hora de la escena', () => { assert.equal(horaEn(0), D.HORA[0] * 60 + D.HORA[1]); assert.equal(horaEn(CADA), horaEn(0) + 60); });
 test('las vistas no nacen dentro de la piedra', () => {
