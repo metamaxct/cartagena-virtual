@@ -28,9 +28,10 @@ export function createChronicle(film, start, lang, muted, fly, album) {
   }[lang];
   const montage = Boolean(film.stops[0].frames);
   let view=montage ? 3 : 0;
+  let pairedPhoto=false;
   function showPair(){
     if(view===3){
-      const isPhoto = Boolean(stop?.frames[active]);
+      const isPhoto = stop?.paired ? pairedPhoto : Boolean(stop?.frames[active]);
       drawing.hidden=isPhoto;
       present.hidden=!isPhoto;
       compare.textContent='Comparar';
@@ -100,6 +101,10 @@ export function createChronicle(film, start, lang, muted, fly, album) {
       showPair();
     }
     const fraction=(elapsed-lines[j][0])/(lines[j+1][0]-lines[j][0]);
+    if(stop.paired && pairedPhoto !== (fraction >= 0.5)){
+      pairedPhoto = fraction >= 0.5;
+      if(view===3)showPair();
+    }
     const part=captionBreaks?.length===captionParts.length-1
       ? captionBreaks.findLastIndex(t=>t<=elapsed)+1
       : Math.min(captionParts.length-1,Math.floor(captionParts.length*fraction));

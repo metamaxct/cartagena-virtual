@@ -1,3 +1,4 @@
+import { foodChapters } from './food-stories.js';
 import { chapters, pictures } from './port-stories.js';
 
 // Cada nueva escena conserva una ilustración relacionada para el modo Comparar.
@@ -19,11 +20,15 @@ export function portFilms(catalogue, beaconId) {
       archiveFrames:archiveFrames[chapter.id] ?? [],
       plates:photos.map(() => 'cronicas/rutas/' + (artwork[scene.id] ?? scene.id) + '.webp')};
   });
+  const foodStops = foodChapters.map(({anchor, ...chapter}) => {
+    const base = anchors.get(anchor);
+    return {...chapter, x:base.x, z:base.z, site:beaconId(base.id), archiveFrames:[]};
+  });
   const food = 'https://turismo.cartagena.es/gastronomia.asp';
   const archive = 'https://archivo.cartagena.es/gestion/documentos/19752.pdf';
   return [
     {key:'gastronomica', title:'Ruta gastronómica · Sabores de Cartagena', music:'palacio', source:food,
-      intro:'De Santa Lucía al Gran Hotel. Las paradas son puntos de escucha y no indican el origen de cada receta.', stops:stops.slice(0,5)},
+      intro:'De Santa Lucía a la plaza del Ayuntamiento. Las paradas son puntos de escucha y no indican el origen de cada receta.', stops:[...stops.slice(0,5), ...foodStops]},
     {key:'cantonal', title:'La Revolución Cantonal · 1873–1874', music:'cavite', source:archive,
       intro:'Diez capítulos desde Galeras hasta la retirada del duro cantonal. Empieza en dron para llegar al castillo.', stops:stops.slice(5,15)},
     {key:'voces-canton', title:'Voces del Cantón · Dramatizaciones', music:'cavite', source:archive,

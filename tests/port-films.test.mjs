@@ -7,7 +7,7 @@ import { challenge } from '../src/passport-quiz.js';
 import { statSync } from 'node:fs';
 
 test('Sabores, Cantón y sus protagonistas se pueden visitar, escuchar y guardar', () => {
-  assert.deepEqual(additions.map(f => f.stops.length), [5, 10, 3]);
+  assert.deepEqual(additions.map(f => f.stops.length), [10, 10, 3]);
   const ids = new Set();
   for (const film of additions) {
     const files = filmFiles(film, 'es');
@@ -28,17 +28,21 @@ test('Sabores, Cantón y sus protagonistas se pueden visitar, escuchar y guardar
       assert.equal(challenge(stop.id, 'en').quote, challenge(stop.id, 'es').quote);
     }
   }
-  assert.equal(ids.size, 18);
+  assert.equal(ids.size, 23);
 });
-test('Los montajes conservan las diez fotos gastronómicas y las dos caras del duro', () => {
+test('Los montajes conservan las 25 fotos gastronómicas y las dos caras del duro', () => {
   const [food, canton] = additions;
   const images = food.stops.flatMap(s => s.frames.filter(Boolean));
-  assert.equal(new Set(images).size, 10);
+  assert.equal(new Set(images).size, 25);
+  const expanded = food.stops.slice(5);
+  assert.ok(expanded.every(s => s.paired && s.photos.length===3 && s.plates.length===3));
+  assert.equal(new Set(expanded.flatMap(s=>s.photos.map(p=>p.url))).size,15);
+  assert.equal(new Set(expanded.flatMap(s=>s.plates)).size,15);
   const duro = canton.stops.find(s => s.id === 'duro');
   assert.match(duro.photos[0].src, /setiembre.webp$/);
   assert.match(duro.photos[1].src, /cinco-pesetas.webp$/);
   assert.match(canton.stops.at(-1).photos[0].url, /archivo.cartagena.es/);
-  for (const [film, duration] of [[food,168.48], [canton,375.4]]) {
+  for (const [film, duration] of [[food,420.8], [canton,375.4]]) {
     const total = film.stops.reduce((t,s)=>t+s.cues.es.at(-1)[0],0);
     assert.ok(Math.abs(total-duration)<0.01);
   }
