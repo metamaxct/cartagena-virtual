@@ -1,6 +1,7 @@
-// Talla todas las piezas del Teatro y las guarda en assets/dioramas/teatro.bin.gz
-//   node scripts/escultura/hacer.mjs            todo
-//   node scripts/escultura/hacer.mjs capitel    sólo esas piezas, sobre el paquete anterior (guardadas en .talla)
+// Talla las piezas de un diorama y las guarda en assets/dioramas/<diorama>.bin.gz
+//   node scripts/escultura/hacer.mjs foro            todo (lo que ya esté en .talla no se repite)
+//   node scripts/escultura/hacer.mjs foro capitel    sólo esas piezas, sobre el paquete anterior
+//   node scripts/escultura/hacer.mjs foro --todo     todo de nuevo
 import fs from 'node:fs';
 import os from 'node:os';
 import { gzipSync } from 'node:zlib';
@@ -10,24 +11,32 @@ import { carveFigure } from './tallar.mjs';
 import { crowd, players, statues } from './reparto.mjs';
 import { ornaments, carveOrnament } from './ornamento.mjs';
 const root = new URL('../../', import.meta.url), cache = new URL('.talla/', root);
-const jobs = [...Object.keys(players), ...Object.keys(crowd).map((k) => 'c_' + k), ...Object.keys(statues).map((k) => 'e_' + k), ...ornaments];
+import { people, cast, marbles, animals, reliefs, carveBeast, carveRelief } from './foro.mjs';
+const paquetes = {
+  teatro: [...Object.keys(players), ...Object.keys(crowd).map((k) => 'c_' + k), ...Object.keys(statues).map((k) => 'e_' + k), ...ornaments],
+  foro: [...Object.keys(cast), 'flautista', 'paseante', 'dama', 'aguador', 'vendedor', ...Object.keys(people).map((k) => 'p_' + k), 'c_togado', 'c_manto', 'c_anciano', 'e_musa', 'e_togado', ...Object.keys(marbles).map((k) => 'm_' + k), ...animals, ...reliefs, 'capitel', 'roleo', 'cipres', 'olivo', 'mata'],
+};
 const V8 = await import('node:v8');
 if (isMainThread) {
   fs.mkdirSync(cache, { recursive: true }); fs.mkdirSync(new URL('assets/dioramas/', root), { recursive: true });
-  const asked = process.argv.slice(2), todo = jobs.filter((n) => !asked.length || asked.includes(n) || !fs.existsSync(new URL(n, cache))), t0 = Date.now();
+  const [cual, ...asked] = process.argv.slice(2), jobs = paquetes[cual]; if (!jobs) throw Error('Diorama: ' + Object.keys(paquetes).join(', '));
+  const todo = jobs.filter((n) => asked.includes('--todo') || asked.includes(n) || !fs.existsSync(new URL(n, cache))), t0 = Date.now();
   await Promise.all(Array.from({ length: Math.min(todo.length, Math.max(1, os.cpus().length - 2)) }, () => new Promise((done, fail) => {
     const w = new Worker(new URL(import.meta.url)), next = () => { const n = todo.shift(); if (n) w.postMessage(n); else { w.terminate(); done(); } };
     w.on('message', next); w.on('error', fail); next();
   })));
   const P = new Pack(); let tris = 0;
   for (const n of jobs) { const r = V8.deserialize(fs.readFileSync(new URL(n, cache))); r.lods.forEach((g, i) => { P.mesh(n, i, g, r.joints ? { joints: r.joints } : {}); if (!i) tris += g.index.length / 3; }); }
-  const z = gzipSync(P.buffer(), { level: 9 }); fs.writeFileSync(new URL('assets/dioramas/teatro.bin.gz', root), z);
+  const z = gzipSync(P.buffer(), { level: 9 }); fs.writeFileSync(new URL('assets/dioramas/' + cual + '.bin.gz', root), z);
   console.log(jobs.length, 'piezas', tris, 'triángulos', (P.size / 1e6).toFixed(2), 'MB,', (z.length / 1e6).toFixed(2), 'comprimido', ((Date.now() - t0) / 1000).toFixed(0), 's');
 } else parentPort.on('message', (n) => {
   const r = ornaments.includes(n) ? carveOrnament(n)
+    : reliefs.includes(n) ? carveRelief(n) : animals.includes(n) ? carveBeast(n)
+    : n.startsWith('p_') ? carveFigure(people[n.slice(2)], [5200, 3200, 480, 1500, [1500, 260]], 0.009)
+    : n.startsWith('m_') ? carveFigure(marbles[n.slice(2)], [7600, 4600, 850, 1500, [1700, 260]])
     : n.startsWith('c_') ? carveFigure(crowd[n.slice(2)], [4400, 3400, 480, 1000, [1300, 190]])
     : n.startsWith('e_') ? carveFigure(statues[n.slice(2)], [6000, 3000, 500, 2500, [1500, 260]], 0.009)
-    : carveFigure(players[n], [7600, 5000, 850, 2200, [1700, 260]]);
+    : carveFigure(cast[n] || players[n], [7600, 5000, 850, 2200, [1700, 260]]);
   // El mallado final cabe de sobra en 16 bits.
   fs.writeFileSync(new URL(n, cache), V8.serialize(r)); parentPort.postMessage(n);
 });

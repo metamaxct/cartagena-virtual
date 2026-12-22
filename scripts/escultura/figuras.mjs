@@ -11,7 +11,7 @@ export const BONES = ['raiz', 'torso', 'cabeza', 'brazoI', 'antebrazoI', 'brazoD
 export const SKIN = 0, HAIR = 1, TUNIC = 2, MANTLE = 3, RAW = 4;
 
 // ---------- cabeza (origen en su centro) ----------
-function face(q, o) {
+export function face(q, o) {
   const k1 = noise((o.seed || 1) * 7.3, 2, 5) - 0.5, k2 = noise(4, (o.seed || 1) * 3.7, 1) - 0.5, wide = 1 + 0.1 * k1 + (o.woman ? 0.03 : -0.02);
   const x = abs(q[0]) * wide, y = q[1], z = q[2], f = (o.woman ? 0.9 : 1.05) + 0.12 * k2;
   const p = [x, y, z];

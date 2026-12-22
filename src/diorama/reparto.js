@@ -18,10 +18,22 @@ export function aplauso(j) {
   const u = (value) => ({ value }), v4 = (l) => l.map((q) => new T.Vector4(q.x, q.y, q.z, q.w));
   return { uHombro: u(hombro), uCodo: u(codo), uGiroA: u(v4(giroA)), uGiroB: u(v4(giroB)) };
 }
+// Pesos resumidos para la multitud: tronco, cabeza y brazos izquierdo y derecho.
+export function paraMultitud(lods) {
+  for (const g of lods) if (!g.attributes.aHueso) {
+    const I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, o = new Uint8Array(I.length);
+    for (let i = 0; i < I.length; i += 4) { let t = 0, c = 0, l = 0, r = 0; for (let q = 0; q < 4; q++) { const b = I[i + q], w = W[i + q]; if (b >= 1 && b <= 6) t += w; if (b === 2) c += w; if (b === 3) l += w / 2; if (b === 4) l += w; if (b === 5) r += w / 2; if (b === 6) r += w; } o.set([Math.min(255, t), c, l, r], i); }
+    g.setAttribute('aHueso', new T.BufferAttribute(o, 4, true));
+  }
+}
+export function materialMultitud(j, { uT, uAplauso = { value: 0 }, mujer = 0, andante = false }) {
+  return painted({ strokes: 1.7, tone: 0.42, bump: 0.9, rough: 0.8, env: 0.9, instanced: true, defines: andante ? { ANDANTE: '' } : {}, figure: { uCara: { value: new T.Vector4(...j.cara, 1) }, uRostro: { value: new T.Vector2(0.5, mujer ? 1 : 0) }, uCinto: { value: new T.Color(0x7a4a22) } }, uniforms: { uT, uAplauso, ...aplauso(j), uCuello: { value: new T.Vector3(...j.cabeza) }, uTorso: { value: new T.Vector3(...j.cadera) } } });
+}
 export class Bandada {
-  constructor(lods, material, matrices, limites, { extra = {}, sombra = true, radio = 1 } = {}) {
+  constructor(lods, material, matrices, limites, { extra = {}, sombra = true, radio = 1, movil = false, alto = 0 } = {}) {
+    this.movil = movil; this.alto = alto; // alto: del suelo al centro de la pieza
     this.items = matrices; this.limites = limites; this.extra = extra; this.nivel = new Int8Array(matrices.length).fill(-1); this.radio = radio;
-    this.centros = matrices.map((m) => new T.Vector3().setFromMatrixPosition(m));
+    this.centros = matrices.map((m) => { const c = new T.Vector3().setFromMatrixPosition(m); c.y += alto; return c; });
     this.mallas = lods.map((g0) => {
       const g = new T.BufferGeometry(); for (const [k, a] of Object.entries(g0.attributes)) g.setAttribute(k, a); g.setIndex(g0.index);
       for (const [k, { size }] of Object.entries(extra)) { const a = new T.InstancedBufferAttribute(new Float32Array(matrices.length * size), size); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); }
@@ -30,7 +42,8 @@ export class Bandada {
   }
   get tris() { return this.mallas.reduce((s, m) => s + (m.count * m.geometry.index.count) / 3, 0); }
   actualiza(camara, factor = 1, frustum) {
-    let cambia = false; const n = this.items.length;
+    let cambia = this.movil; const n = this.items.length; // los que caminan se recolocan en cada cuadro
+    if (this.movil) for (let i = 0; i < n; i++) this.centros[i].setFromMatrixPosition(this.items[i]).y += this.alto;
     for (let i = 0; i < n; i++) {
       const d = this.centros[i].distanceTo(camara) / factor; let l = 0; while (l < this.limites.length && d > this.limites[l]) l++;
       l = Math.min(l, this.mallas.length - 1);

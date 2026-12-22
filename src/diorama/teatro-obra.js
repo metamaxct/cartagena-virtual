@@ -46,9 +46,9 @@ export function materiales(uT) {
 }
 
 // Perfiles [salida, altura]
-const corniza = (h, out) => [[0, 0, 0.6], [0.05 * out, h * 0.1, 0.8], [0.3 * out, h * 0.28, 0.55], [0.86 * out, h * 0.34, 0.6], [0.86 * out, h * 0.62], [0.92 * out, h * 0.66], [out, h * 0.94], [out, h], [-0.1, h]];
-const zocalo = (h) => [[0.1, 0, 0.6], [0.1, 0.16], [0.03, 0.24], [0, 0.28], [0, h - 0.24], [0.03, h - 0.2], [0.11, h - 0.1], [0.11, h], [-0.2, h]];
-const atica = [[0.72, 0], [0.76, 0.05], [0.72, 0.14], [0.6, 0.16], [0.575, 0.2], [0.6, 0.235], [0.625, 0.25], [0.59, 0.275], [0.575, 0.3], [0.595, 0.335], [0.65, 0.35], [0.66, 0.39], [0.64, 0.43], [0.54, 0.45], [0.51, 0.49]];
+export const corniza = (h, out) => [[0, 0, 0.6], [0.05 * out, h * 0.1, 0.8], [0.3 * out, h * 0.28, 0.55], [0.86 * out, h * 0.34, 0.6], [0.86 * out, h * 0.62], [0.92 * out, h * 0.66], [out, h * 0.94], [out, h], [-0.1, h]];
+export const zocalo = (h) => [[0.1, 0, 0.6], [0.1, 0.16], [0.03, 0.24], [0, 0.28], [0, h - 0.24], [0.03, h - 0.2], [0.11, h - 0.1], [0.11, h], [-0.2, h]];
+export const atica = [[0.72, 0], [0.76, 0.05], [0.72, 0.14], [0.6, 0.16], [0.575, 0.2], [0.6, 0.235], [0.625, 0.25], [0.59, 0.275], [0.575, 0.3], [0.595, 0.335], [0.65, 0.35], [0.66, 0.39], [0.64, 0.43], [0.54, 0.45], [0.51, 0.49]];
 
 export function construir(mats, group) {
   const O = new Obra(), rnd = dice(81), piezas = { capitel: [], roleo: [], cipres: [], olivo: [], mata: [], apolo: [], musa: [], togado: [], aguila: [], pavo: [], lechuza: [] };
@@ -371,8 +371,9 @@ export function tornavoz(mats) {
 }
 
 // Rótulos grabados: dinteles y placa de la peana.
-export function rotulos(group) {
-  const fuera = [], rotulo = (lineas, w, h, x, y, z, yaw, tinta, op = {}) => {
+// Letrero pintado o de bronce; devuelve en «fuera» lo que habrá que soltar.
+export function letrero(group, fuera) {
+  return (lineas, w, h, x, y, z, yaw, tinta, op = {}) => {
     const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round((1024 * h) / w); const g = c.getContext('2d');
     if (op.fondo) { const l = g.createLinearGradient(0, 0, c.width, c.height); for (const [t, k] of [[0, '#8a6426'], [0.45, '#d9b25c'], [0.7, '#b98d3c'], [1, '#86602a']]) l.addColorStop(t, k); g.fillStyle = l; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = '#4d3412'; g.lineWidth = 6; g.strokeRect(14, 14, c.width - 28, c.height - 28); }
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -380,6 +381,9 @@ export function rotulos(group) {
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, transparent: !op.fondo, roughness: op.fondo ? 0.45 : 0.8, metalness: op.fondo ? 0.35 : 0, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.y = yaw; m.receiveShadow = true; group.add(m); fuera.push(t, m.material);
   };
+}
+export function rotulos(group) {
+  const fuera = [], rotulo = letrero(group, fuera);
   // [M] Lucio César en el acceso oriental y, probablemente, Cayo César en el occidental. Texto abreviado al nombre.
   rotulo([['L · CAESARI', 0.72, 0.54]], 2.7, 0.62, 10.4 - 0.17, 3.14, -1.78, -H, '#3a2018'); rotulo([['C · CAESARI', 0.72, 0.54]], 2.7, 0.62, -10.4 + 0.17, 3.14, -1.78, H, '#3a2018');
   const placa = [['TEATRO ROMANO', 0.4, 0.36], ['CARTHAGO NOVA', 0.24, 0.72]];

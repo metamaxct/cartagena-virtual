@@ -3,6 +3,15 @@ import { abrir, dioramas } from './visor.js';
 
 const $ = (q) => document.querySelector(q), carga = $('#carga');
 const id = Object.hasOwn(dioramas, location.hash.slice(1)) ? location.hash.slice(1) : 'teatro';
+document.title = `Diorama: ${dioramas[id].nombre} · Cartagena Virtual`;
+$('#carga b').textContent = dioramas[id].nombre;
+$('canvas').setAttribute('aria-label', `Diorama: ${dioramas[id].nombre}. Arrastra para girar, usa la rueda o pellizca para acercarte y las flechas para mover la cámara.`);
+$('#volver').href = `./epocas.html#${dioramas[id].epoca}`;
+// La siguiente maqueta de la colección
+const todas = Object.keys(dioramas), otra = todas[(todas.indexOf(id) + 1) % todas.length];
+$('#otra').href = '#' + otra;
+$('#otra').textContent = dioramas[otra].nombre + ' ›';
+addEventListener('hashchange', () => location.reload());
 const calidad = new URLSearchParams(location.search).get('calidad');
 const el = (t, texto, hijos = []) => { const e = document.createElement(t); if (texto) e.textContent = texto; e.append(...hijos); return e; };
 
@@ -29,8 +38,11 @@ async function empezar() {
   $('#menos').onclick = () => d.acerca(1.42);
   $('#giro').onclick = () => d.giro();
   $('#pausa').onclick = () => d.pausa();
+  $('#aplauso').hidden = !d.obra.aplaudir;
   $('#aplauso').onclick = () => { d.pausa(true); d.aplaudir(); }; // en pausa no se vería
-  $('#techo').onclick = () => { const v = $('#techo').getAttribute('aria-pressed') !== 'true'; d.techo(v); $('#techo').setAttribute('aria-pressed', v); };
+  const { texto, quita } = d.obra.boton;
+  $('#techo').textContent = texto;
+  $('#techo').onclick = () => { const v = $('#techo').getAttribute('aria-pressed') !== 'true'; d.techo(quita ? !v : v); $('#techo').setAttribute('aria-pressed', v); };
   // Siempre empieza en silencio: el sonido se pide con el botón o con la tecla M.
   const suena = $('#sonido');
   suena.hidden = !d.son;

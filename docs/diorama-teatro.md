@@ -1,6 +1,6 @@
 # Diorama del Teatro Romano
 
-[diorama.html#teatro](../diorama.html#teatro) es una maqueta animada del Teatro hacia el 90 d. C. Se abre desde **Cuatro Cartagenas → Romana → Diorama animado del Teatro**. Es una escena aparte: no sustituye a las maquetas de sectores ni carga la ciudad.
+[diorama.html#teatro](../diorama.html#teatro) es una maqueta animada del Teatro hacia el 90 d. C. Se abre desde **Cuatro Cartagenas → Romana → Diorama animado: Teatro**. Es una escena aparte: no sustituye a las maquetas de sectores ni carga la ciudad.
 
 ## Manejo
 
@@ -29,4 +29,4 @@ La calidad se elige sola. Para forzarla: `?calidad=alta`, `media` o `ligera`.
 
 ## Cómo está hecho
 
-Las figuras y los ornamentos se esculpen por código, sin modelos ni imágenes ajenas. `node scripts/escultura/hacer.mjs` los talla y guarda en `assets/dioramas/teatro.bin.gz` (4,7 MB). Se puede indicar solo las piezas que cambian, por ejemplo `node scripts/escultura/hacer.mjs c_togado capitel`. La arquitectura se construye al abrir la página en `src/diorama/teatro-obra.js`, con las medidas de `teatro-datos.js`.
+Las figuras y los ornamentos se esculpen por código, sin modelos ni imágenes ajenas. `node scripts/escultura/hacer.mjs teatro` los talla y guarda en `assets/dioramas/teatro.bin.gz` (4,7 MB). Se puede indicar solo las piezas que cambian, por ejemplo `node scripts/escultura/hacer.mjs teatro c_togado capitel`. La arquitectura se construye al abrir la página en `src/diorama/teatro-obra.js`, con las medidas de `teatro-datos.js`.

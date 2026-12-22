@@ -5,7 +5,7 @@ import { gomera } from './epocas-gomera.js';
 import { bathSite, fortressSite } from './epocas-sectores.js';
 
 // Dioramas de detalle, en página propia para no cargar dos escenas a la vez.
-const dioramas = { romana: './diorama.html#teatro' };
+const dioramas = { romana: [['teatro', 'Teatro'], ['foro', 'Foro y Augusteum']] };
 
 const $ = (q) => document.querySelector(q),
   canvas = $('canvas'),
@@ -248,9 +248,16 @@ async function start() {
   function select(id, initial = false, force = false) {
     if (era === id && !force) return;
     if (id !== era) secondary = false;
-    const animado = dioramas[id];
-    $('#diorama').hidden = !animado;
-    if (animado) $('#diorama').href = animado;
+    const animados = dioramas[id] || [];
+    $('#diorama').hidden = !animados.length;
+    $('#diorama').replaceChildren(
+      ...animados.map(([clave, nombre]) => {
+        const a = document.createElement('a');
+        a.href = './diorama.html#' + clave;
+        a.textContent = `Diorama animado: ${nombre} ›`;
+        return a;
+      })
+    );
     for (const model of models) {
       scene.remove(model);
       const materials = new Set();

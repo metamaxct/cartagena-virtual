@@ -69,7 +69,12 @@ export function painted(options = {}) {
       #ifdef FIGURA
         attribute vec4 aTint, aBanda; varying vec4 vTint, vBanda; varying vec3 vPiel, vPelo, vTela, vManto;
         #ifdef MULTITUD
-          attribute vec4 iPiel, iOrla; attribute vec3 iPelo, iTela, iManto; varying vec3 vOrla; attribute vec4 aHueso;
+          attribute vec4 iPiel, iOrla; attribute vec3 iPelo; varying vec3 vOrla; attribute vec4 aHueso;
+          #ifdef ANDANTE // la cuarta casilla lleva velocidad y desfase: no caben más atributos
+            attribute vec4 iTela, iManto;
+          #else
+            attribute vec3 iTela, iManto;
+          #endif
           uniform float uT, uAplauso; uniform vec3 uCuello, uTorso, uHombro[2], uCodo[2]; uniform vec4 uGiroA[2], uGiroB[2];
           vec3 qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz, cross(q.xyz,v)+q.w*v); }
           vec3 giro(vec3 p, vec3 c, vec3 e, float s, float k){ vec3 q=p-c; return c+mix(q, q*k+cross(e,q)*s+e*dot(e,q)*(1.-k), 1.); }
@@ -88,6 +93,13 @@ export function painted(options = {}) {
         float palma = entusiasmo, choque = entusiasmo*(.17+.17*sin(uT*(8.+3.*fract(ph*3.1))+ph*30.));
         vec3 nn=objectNormal; vec3 pp=position; vec3 ej;
         #define GIRA(c,e,a,w) { float an=(a)*(w), sa=sin(an), ca=cos(an); pp=giro(pp,c,e,sa,ca); nn=giro(nn,vec3(0.),e,sa,ca); }
+        #ifdef ANDANTE
+          // Paso: la zancada crece hacia el suelo y arrastra la falda.
+          vec2 iPaso=vec2(iTela.w,iManto.w);
+          if(iPaso.x>.01){ float k=uT*iPaso.x*4.4+iPaso.y, baja=smoothstep(uTorso.y,0.,pp.y)*(1.-aHueso.x), lado=clamp(pp.x/.09,-1.,1.), s=sin(k)*lado, alza=max(0.,cos(k)*lado);
+            pp.z+=.27*s*baja*baja; pp.y+=.07*alza*baja*baja; pp.y+=.018*abs(cos(k)); nn=normalize(nn+vec3(0.,-.35*s*baja*nn.z,0.));
+            GIRA(uHombro[0], vec3(1.,0.,0.), .2*sin(k), min(aHueso.z*2.,1.)) GIRA(uHombro[1], vec3(1.,0.,0.), -.2*sin(k), min(aHueso.w*2.,1.)) GIRA(uTorso, vec3(0.,1.,0.), .07*sin(k), aHueso.x) }
+        #endif
         // Aplauso: el brazo gira en el hombro y el antebrazo en el codo hasta enfrentar las palmas.
         if(entusiasmo>.001) for(int i=0;i<2;i++){
           float v=(i==0?aHueso.z:aHueso.w)*2., a=min(v,1.), f=max(v-1.,0.); if(a<.002) continue;
@@ -111,7 +123,7 @@ export function painted(options = {}) {
       #ifdef FIGURA
         vTint=aTint; vBanda=aBanda;
         #ifdef MULTITUD
-          transformed=pp; vPiel=iPiel.rgb; vPelo=iPelo; vTela=iTela; vManto=iManto; vOrla=iOrla.rgb;
+          transformed=pp; vPiel=iPiel.rgb; vPelo=iPelo; vTela=iTela.rgb; vManto=iManto.rgb; vOrla=iOrla.rgb;
         #else
           vPiel=uPiel; vPelo=uPelo; vTela=uTela; vManto=uManto; vOrla=uOrla;
         #endif
@@ -170,7 +182,7 @@ export function painted(options = {}) {
       base*=exp(man*uPincel.y*1.7);
       base=mix(base, base*vec3(1.09,.99,.86), clamp(man*uPincel.y*3.,0.,1.));
       base=mix(base, base*vec3(.9,.96,1.12), clamp(-man*uPincel.y*3.,0.,1.));
-      float hondo=vDet.a; base*=mix(vec3(.42,.27,.25), vec3(1.), smoothstep(0.,.95,hondo));
+      float hondo=${o.hondo ? `mix(${(1 - o.hondo).toFixed(2)},1.,vDet.a)` : 'vDet.a'}; base*=mix(vec3(.42,.27,.25), vec3(1.), smoothstep(0.,.95,hondo));
       diffuseColor.rgb=base;`)
       .replace('#include <normal_fragment_maps>', `
       { // Relieve de cerda: gradiente de la trama en pantalla.

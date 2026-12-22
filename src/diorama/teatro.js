@@ -1,9 +1,8 @@
 // Montaje del Teatro Romano: arquitectura, público, compañía y paseantes.
 import * as T from '../../vendor/three.module.js';
-import { painted } from './pintura.js';
 import { unpack } from './piezas.js';
 import { dice } from './obra.js';
-import { Bandada, Actor, Camino, materialFigura, PIEL, PELO, TELAS, aplauso as palmas } from './reparto.js';
+import { Bandada, Actor, Camino, materialFigura, PIEL, PELO, TELAS, paraMultitud, materialMultitud } from './reparto.js';
 import { sonidos } from './teatro-sonido.js';
 import { construir, materiales, tornavoz, rotulos } from './teatro-obra.js';
 import { medidas as M, plazas, macizo, vistas, ficha } from './teatro-datos.js';
@@ -44,7 +43,7 @@ export async function crear({ nivel, leer, avisar }) {
   for (let i = 0; i < dePie.n; i++) { const a = rnd(-1.5, 1.5), k = rnd() > 0.45 ? 'togado' : 'musa', par = i % 3, r = par ? 38.75 + rnd(0, 0.5) : 41.7; (porTalla['e_' + k] ||= []).push({ x: sin(a) * r, y: M.paseo.y, z: cos(a) * r, giro: a + PI + rnd(-0.5, 0.5) + (par ? 0 : rnd(-1.4, 1.4)), clase: ['media', 'ima', 'summa'][i % 3] }); }
   for (const [k, lista] of Object.entries(porTalla)) {
     const lods = tallas.get(k.startsWith('e_') ? k : 'c_' + k), j = lods[0].userData.joints, n = lista.length;
-    for (const g of lods) if (!g.attributes.aHueso) { const I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, o = new Uint8Array(I.length); for (let i = 0; i < I.length; i += 4) { let t = 0, c = 0, l = 0, r = 0; for (let q = 0; q < 4; q++) { const b = I[i + q], w = W[i + q]; if (b >= 1 && b <= 6) t += w; if (b === 2) c += w; if (b === 3) l += w / 2; if (b === 4) l += w; if (b === 5) r += w / 2; if (b === 6) r += w; } o.set([min(255, t), c, l, r], i); } g.setAttribute('aHueso', new T.BufferAttribute(o, 4, true)); }
+    paraMultitud(lods);
     const F = (s) => new Float32Array(n * s), piel = F(4), pelo = F(3), tela = F(3), manto = F(3), orla = F(4), // la cuarta casilla guarda fase y mirada
        c = new T.Color(), mujer = k === 'matrona' || k === 'velada' || k === 'e_musa';
     const matrices = lista.map((a, i) => {
@@ -55,8 +54,8 @@ export async function crear({ nivel, leer, avisar }) {
       const s = (k === 'joven' && rnd() < 0.3 ? 0.78 : 1) * rnd(0.95, 1.05) * (mujer ? 0.95 : 1);
       return new T.Matrix4().compose(new T.Vector3(a.x, a.y, a.z), new T.Quaternion().setFromEuler(new T.Euler(0, a.giro + mira * 0.2, 0)), new T.Vector3(s, s, s));
     });
-    const m = painted({ strokes: 1.7, tone: 0.42, bump: 0.9, rough: 0.8, env: 0.9, instanced: true, figure: { uCara: { value: new T.Vector4(...j.cara, 1) }, uRostro: { value: new T.Vector2(0.5, mujer ? 1 : 0) }, uCinto: { value: new T.Color(0x7a4a22) } }, uniforms: { uT, uAplauso: k.startsWith('e_') ? { value: 0 } : uAplauso, ...palmas(j), uCuello: { value: new T.Vector3(...j.cabeza) }, uTorso: { value: new T.Vector3(...j.cadera) } } });
-    repetir(k.startsWith('e_') ? k : 'c_' + k, matrices, m, [6.5, 26], { radio: 0.9, extra: { iPiel: { size: 4, data: piel }, iPelo: { size: 3, data: pelo }, iTela: { size: 3, data: tela }, iManto: { size: 3, data: manto }, iOrla: { size: 4, data: orla } } }); soltar.push(m);
+    const m = materialMultitud(j, { uT, uAplauso: k.startsWith('e_') ? { value: 0 } : uAplauso, mujer });
+    repetir(k.startsWith('e_') ? k : 'c_' + k, matrices, m, [6.5, 26], { radio: 1, alto: k.startsWith('e_') ? 0.9 : 0.35, extra: { iPiel: { size: 4, data: piel }, iPelo: { size: 3, data: pelo }, iTela: { size: 3, data: tela }, iManto: { size: 3, data: manto }, iOrla: { size: 4, data: orla } } }); soltar.push(m);
     bandadas.at(-1).publico = true;
   }
 
@@ -116,7 +115,7 @@ export async function crear({ nivel, leer, avisar }) {
   const frustum = new T.Frustum(), mv = new T.Matrix4(), q = new T.Vector3();
   return {
     sonidos: sonidos(() => aplauso), get tiempo() { return uT.value; },
-    escena, vistas, ficha, macizo, techo, actores, bandadas, asientos,
+    escena, vistas, ficha, macizo, techo, ponTecho: (v) => (techo.visible = v), boton: { texto: 'Tornavoz' }, actores, bandadas, asientos,
     radio: 62, centro: new T.Vector3(0, 4, 5),
     aplaudir(s = 6) { proximo = max(proximo, uT.value + s); },
     actualiza(dt, camara) {
