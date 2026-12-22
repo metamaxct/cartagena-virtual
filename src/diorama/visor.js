@@ -1,0 +1,92 @@
+// Visor de dioramas: cámara de coleccionista, calidad y bucle propio.
+import * as T from '../../vendor/three.module.js';
+import { dropBrush } from './pintura.js';
+import { cielo, Acabado } from './taller-luz.js';
+
+export const dioramas = { teatro: { epoca: 'romana', cargar: () => import('./teatro.js') } };
+export async function leerPieza(url) {
+  const r = await fetch(url); if (!r.ok) throw Error('No se encontró ' + url);
+  const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2);
+  // Algunos servidores ya entregan el paquete descomprimido.
+  return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b;
+}
+export function calidadPropia() {
+  const movil = matchMedia('(pointer: coarse)').matches || innerWidth < 760, mem = navigator.deviceMemory || 8;
+  return movil ? (mem >= 8 && innerWidth >= 760 ? 'media' : 'ligera') : mem < 8 || (navigator.hardwareConcurrency || 8) < 6 ? 'media' : 'alta';
+}
+const limita = T.MathUtils.clamp;
+
+export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () => {}, alCambiar = () => {}, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; r.info.autoReset = true;
+  const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), fondo = cielo(); escena.add(fondo);
+  const sol = new T.DirectionalLight(0xffd9a6, 3.55); sol.castShadow = true; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
+  escena.add(sol, sol.target, new T.HemisphereLight(0xc3cde0, 0xc98f5c, 0.62));
+  const rebote = new T.DirectionalLight(0xffd2a0, 0.85); rebote.position.set(14, 22, -60); escena.add(rebote); // la escena devuelve luz al público
+  const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = cielo(); ce.add(f2); const ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = 0.5; pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
+  const acabado = new Acabado(r, { nivel });
+  let obra;
+  try { obra = await (await dioramas[id].cargar()).crear({ nivel, leer: leerPieza, avisar }); }
+  catch (e) { acabado.dispose(); ent.dispose(); dropBrush(); r.dispose(); throw e; }
+  escena.add(obra.escena);
+
+  // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
+  const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
+  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0;
+  const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
+  function ir(k, ya) { const v = obra.vistas[k]; vista = k; meta.t.set(...v.t); const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(v.d > 20 ? encaja(v.d) : v.d * Math.min(1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
+    giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha }); }
+  const tocar = () => { giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
+  function rota(dx, dy) { tocar(); meta.a -= dx * 0.0055; meta.b = limita(meta.b + dy * 0.0045, -0.25, 1.5); }
+  function acerca(k) { tocar(); meta.d = limita(meta.d * k, 1.1, encaja(175)); }
+  function mueve(dx, dy) {
+    tocar(); const k = (2 * Math.tan((camara.fov * Math.PI) / 360) * meta.d) / canvas.clientHeight, s = Math.sin(meta.a), c = Math.cos(meta.a), sb = Math.sin(Math.max(meta.b, 0)), cb = Math.cos(meta.b);
+    meta.t.x += (-dx * c - dy * s * sb) * k; meta.t.z += (dx * s - dy * c * sb) * k; meta.t.y += dy * cb * k; meta.t.x = limita(meta.t.x, -50, 50); meta.t.z = limita(meta.t.z, -40, 52); meta.t.y = limita(meta.t.y, 0.3, 19);
+  }
+  function camaraEn(dt) {
+    if (giro && marcha) meta.a += dt * 0.045;
+    const k = dt ? 1 - Math.exp(-dt * 5.5) : 1; ver.t.lerp(meta.t, k); ver.a += (meta.a - ver.a) * k; ver.b += (meta.b - ver.b) * k; ver.d *= (meta.d / ver.d) ** k;
+    dir.set(Math.sin(ver.a) * Math.cos(ver.b), Math.sin(ver.b), Math.cos(ver.a) * Math.cos(ver.b)); camara.position.copy(ver.t).addScaledVector(dir, ver.d);
+    // Nunca dentro de la piedra: la cámara sube con suavidad por encima de lo construido.
+    const p = camara.position, suelo = Math.abs(p.x) < 52 && p.z > -42 && p.z < 53 ? obra.macizo(p.x, p.z) + Math.min(0.55, 0.12 * ver.d) : -4.5, falta = Math.max(0, suelo - p.y);
+    ojo = falta > ojo ? falta : ojo + (falta - ojo) * k; p.y += ojo; camara.lookAt(ver.t);
+    camara.near = limita(ver.d * 0.03, 0.05, 2); camara.updateProjectionMatrix(); camara.updateMatrixWorld();
+    // La sombra se ciñe a lo que se mira.
+    const R = limita(ver.d * 0.85, 7, obra.radio), c = aux.copy(ver.t).lerp(obra.centro, T.MathUtils.smoothstep(R, 30, obra.radio)), s = sol.shadow.camera, paso = (2 * R) / tam;
+    sol.target.position.set(Math.round(c.x / paso) * paso, Math.round(c.y / paso) * paso, Math.round(c.z / paso) * paso); sol.position.copy(sol.target.position).add(dir.set(-58, 74, 52)); sol.target.updateMatrixWorld();
+    if (Math.abs(s.right - R) > R * 0.04 || !s.far) { Object.assign(s, { left: -R, right: R, top: R, bottom: -R, near: 5, far: 220 }); s.updateProjectionMatrix(); sol.shadow.normalBias = limita(paso * 1.6, 0.006, 0.05); }
+    acabado.mMix.uniforms.uBruma.value = 0.00035 * Math.min(1, 90 / ver.d); acabado.mAo.uniforms.uRadio.value = limita(ver.d * 0.055, 0.12, 2.2); acabado.mFin.uniforms.uFoco.value = camara.position.distanceTo(ver.t); acabado.mFin.uniforms.uDesen.value = nivel === 'ligera' ? 0 : 1 - T.MathUtils.smoothstep(ver.d, 6, 16);
+  }
+  let W = 0, H = 0; const escala = { alta: 1.75, media: 1.25, ligera: 1.6 }[nivel]; let ritmo = 1, lentos = 0;
+  function ajusta() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const p = Math.min(devicePixelRatio || 1, escala) * ritmo; W = Math.round(w * p); H = Math.round(h * p); r.setSize(W, H, false); acabado.tam(W, H); camara.aspect = w / h; camara.fov = w < h ? 46 : 36; }
+  function cuadro(dt) { camaraEn(dt); fondo.position.copy(camara.position); fondo.material.uniforms.uT.value += dt; obra.actualiza(marcha ? dt : 0, camara); acabado.render(escena, camara); }
+  function bucle(t) {
+    raf = 0; if (!viva) return; const dt = Math.min(0.06, antes ? (t - antes) / 1000 : 0.016), real = antes ? t - antes : 16; antes = t;
+    // Si el equipo no llega, baja la resolución antes que los personajes.
+    lentos = real > 42 && real < 400 ? lentos + 1 : Math.max(0, lentos - 0.5); if (lentos > 40 && ritmo > 0.6) { ritmo *= 0.84; lentos = 0; ajusta(); }
+    cuadro(dt); raf = requestAnimationFrame(bucle);
+  }
+  const seguir = () => { if (viva && !raf && !document.hidden) { antes = 0; raf = requestAnimationFrame(bucle); } };
+  const dedos = new Map(), oye = new AbortController(), on = (o, e, f, op = {}) => o.addEventListener(e, f, { signal: oye.signal, ...op });
+  on(canvas, 'pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); dedos.set(e.pointerId, e); }); for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, e, (x) => dedos.delete(x.pointerId));
+  on(canvas, 'pointermove', (e) => {
+    const o = dedos.get(e.pointerId); if (!o) return; dedos.set(e.pointerId, e); const dx = e.clientX - o.clientX, dy = e.clientY - o.clientY;
+    if (dedos.size > 1) { const q = [...dedos.values()].find((p) => p.pointerId !== e.pointerId), l = (p) => Math.max(8, Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY)); acerca(l(o) / l(e)); mueve(dx / 2, dy / 2); } else if (e.buttons === 2 || e.shiftKey) mueve(dx, dy); else rota(dx, dy);
+  });
+  on(canvas, 'wheel', (e) => { e.preventDefault(); acerca(Math.exp(limita(e.deltaY, -240, 240) * 0.0011)); }, { passive: false }); on(canvas, 'contextmenu', (e) => e.preventDefault());
+  // Doble toque: acercarse a ese punto.
+  on(canvas, 'dblclick', (e) => { const b = canvas.getBoundingClientRect(), q = new T.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), ray = new T.Raycaster(); ray.setFromCamera(q, camara); const p = camara.position.clone(), d = ray.ray.direction; for (let s = 0.5; s < 260; s += Math.max(0.12, s * 0.012)) { p.copy(camara.position).addScaledVector(d, s); if (Math.abs(p.x) < 50 && p.z > -40 && p.z < 51 && p.y < obra.macizo(p.x, p.z) + 0.7) { tocar(); meta.t.copy(p); meta.d = Math.max(3, meta.d * 0.42); return; } } });
+  on(canvas, 'keydown', (e) => { const k = { ArrowLeft: () => rota(26, 0), ArrowRight: () => rota(-26, 0), ArrowUp: () => rota(0, 22), ArrowDown: () => rota(0, -22), '+': () => acerca(0.85), '=': () => acerca(0.85), '-': () => acerca(1.18), ' ': () => api.pausa() }[e.key]; if (k) { e.preventDefault(); k(); } });
+  on(document, 'visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else seguir(); });
+  const ob = new ResizeObserver(ajusta); ob.observe(canvas); ajusta();
+  const api = {
+    obra, ir, acerca, nivel, camara, acabado, renderer: r, ver, meta,
+    giro(v = !giro) { giro = v; alCambiar({ vista, giro, marcha }); }, pausa(v = !marcha) { marcha = v; alCambiar({ vista, giro, marcha }); },
+    pincel(v) { acabado.mFin.uniforms.uPincel.value = v ? 1 : 0; }, techo(v) { obra.techo.visible = v; }, aplaudir: () => obra.aplaudir(),
+    // Para revisar: dibuja un instante concreto sin esperar al bucle.
+    foto(k, { t = 0, w, h } = {}) { cancelAnimationFrame(raf); raf = 0; viva = false; if (w) { r.setSize(w, h, false); acabado.tam(w, h); camara.aspect = w / h; camara.fov = w < h ? 46 : 36; } if (typeof k === 'string') ir(k, true); else { meta.t.set(...k.t); Object.assign(meta, { a: k.a, b: k.b, d: k.d }); ver.t.copy(meta.t); Object.assign(ver, { a: k.a, b: k.b, d: k.d }); ojo = 0; } giro = false; camaraEn(0); fondo.position.copy(camara.position); obra.actualiza(t, camara); acabado.render(escena, camara); return acabado.stat; },
+    cerrar() { viva = false; cancelAnimationFrame(raf); oye.abort(); ob.disconnect(); escena.remove(obra.escena); obra.dispose(); fondo.geometry.dispose(); fondo.material.dispose(); sol.shadow.map?.dispose(); sol.dispose(); ent.dispose(); acabado.dispose(); dropBrush(); const m = { ...r.info.memory }; r.dispose(); return m; },
+  };
+  ir('conjunto', true); seguir();
+  return api;
+}

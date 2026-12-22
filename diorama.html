@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Diorama del Teatro Romano · Cartagena Virtual</title>
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./src/diorama/diorama.css" />
+  </head>
+  <body>
+    <canvas
+      tabindex="0"
+      aria-label="Diorama del Teatro Romano. Arrastra para girar, usa la rueda o pellizca para acercarte y las flechas para mover la cámara."
+    ></canvas>
+    <header>
+      <a id="volver" href="./epocas.html#romana">‹ Cuatro Cartagenas</a>
+      <div>
+        <h1></h1>
+        <p id="lugar"></p>
+      </div>
+    </header>
+    <aside aria-label="Cámara">
+      <button id="mas" aria-label="Acercar">+</button>
+      <button id="menos" aria-label="Alejar">−</button>
+      <button id="giro" aria-pressed="false" aria-label="Girar la maqueta sola">⟳</button>
+      <button id="pausa" aria-pressed="false" aria-label="Detener las figuras">❚❚</button>
+    </aside>
+    <nav aria-label="Vistas del diorama"></nav>
+    <div id="extras">
+      <button id="aplauso">Aplaudir</button>
+      <button id="techo" aria-pressed="false">Tornavoz</button>
+      <button id="ver-ficha" aria-expanded="false" aria-controls="ficha">Qué es real</button>
+    </div>
+    <section id="ficha" hidden aria-label="Qué está documentado y qué es interpretación"></section>
+    <div id="carga" role="status"><b>Teatro Romano</b><span>Preparando la vitrina…</span></div>
+    <script type="module" src="./src/diorama/pagina.js"></script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+// Página del diorama: botones, ficha y estado de carga.
+import { abrir, dioramas } from './visor.js';
+
+const $ = (q) => document.querySelector(q), carga = $('#carga');
+const id = Object.hasOwn(dioramas, location.hash.slice(1)) ? location.hash.slice(1) : 'teatro';
+const calidad = new URLSearchParams(location.search).get('calidad');
+const el = (t, texto, hijos = []) => { const e = document.createElement(t); if (texto) e.textContent = texto; e.append(...hijos); return e; };
+
+function escribeFicha(f) {
+  const lista = (t, l) => [el('h2', t), el('ul', '', l.map((x) => el('li', x)))];
+  const fuentes = f.fuentes.map(([t, u]) => { const a = el('a', t + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return el('li', '', [a]); });
+  $('#ficha').append(...lista('Documentado', f.documentado), ...lista('Interpretado', f.interpretado), ...lista('Imaginado', f.imaginado), el('h2', 'Fuentes'), el('ul', '', fuentes));
+}
+async function empezar() {
+  const botones = new Map();
+  let d;
+  const pinta = ({ vista, giro, marcha }) => {
+    for (const [k, b] of botones) b.setAttribute('aria-pressed', k === vista);
+    $('#giro').setAttribute('aria-pressed', giro);
+    $('#pausa').setAttribute('aria-pressed', !marcha);
+    $('#pausa').setAttribute('aria-label', marcha ? 'Detener las figuras' : 'Poner en marcha las figuras');
+  };
+  d = await abrir($('canvas'), id, { nivel: ['alta', 'media', 'ligera'].includes(calidad) ? calidad : undefined, avisar: (t) => ($('#carga span').textContent = t), alCambiar: pinta });
+  $('h1').textContent = d.obra.ficha.titulo;
+  $('#lugar').textContent = d.obra.ficha.lugar;
+  escribeFicha(d.obra.ficha);
+  for (const [k, v] of Object.entries(d.obra.vistas)) { const b = el('button', v.texto); b.onclick = () => d.ir(k); botones.set(k, b); $('nav').append(b); }
+  $('#mas').onclick = () => d.acerca(0.7);
+  $('#menos').onclick = () => d.acerca(1.42);
+  $('#giro').onclick = () => d.giro();
+  $('#pausa').onclick = () => d.pausa();
+  $('#aplauso').onclick = () => { d.pausa(true); d.aplaudir(); }; // en pausa no se vería
+  $('#techo').onclick = () => { const v = $('#techo').getAttribute('aria-pressed') !== 'true'; d.techo(v); $('#techo').setAttribute('aria-pressed', v); };
+  const ficha = (v) => { $('#ficha').hidden = !v; $('#ver-ficha').setAttribute('aria-expanded', v); };
+  $('#ver-ficha').onclick = () => ficha($('#ficha').hidden);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') ficha(false); });
+  // Al salir se libera la tarjeta gráfica; al volver con «Atrás» se monta de nuevo.
+  addEventListener('pagehide', () => d.cerrar(), { once: true });
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  d.ir('conjunto', true);
+  carga.classList.add('fuera');
+  window.diorama = d;
+}
+empezar().catch((e) => {
+  console.error(e);
+  carga.lastElementChild.textContent = 'No se pudo abrir el diorama. Comprueba que el navegador tenga WebGL activado y recarga la página.';
+});

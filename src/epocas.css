@@ -11,6 +11,17 @@
   font-size: 12px;
   padding: 9px;
 }
+#diorama {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 13px;
+  border-radius: 10px;
+  color: #102d32;
+  background: #f5ca82;
+}
+#diorama:hover {
+  background: #fff4db;
+}
 #locate {
   position: absolute;
   transform: translate(-50%, -50%);
