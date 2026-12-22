@@ -53,7 +53,7 @@ test('10 intervenciones originales con imágenes y música locales', () => {
   assert.ok(existsSync('assets/time-tour/music/' + storyFilms[2].music + '.mp3'));
 });
 test('enlaces y QR del catálogo completo y alias de YouTube', () => {
-  assert.equal(known.size, 99);
+  assert.equal(known.size, 104);
   for (const l of links) {
     const query = '?' + l.type + '=' + l.id;
     assert.equal(resolveLink(query, links), l);
