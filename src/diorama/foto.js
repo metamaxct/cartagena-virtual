@@ -52,7 +52,7 @@ export class Revelado extends Acabado {
       vec3 curva(vec3 c){ c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c; c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.); }
       void main(){ vec3 c=texture2D(tCol,u).rgb; float z=lin(u), r0=z>450.?0.:coc(z);
         ${M ? `{ float R=max(r0,coc(uFoco*.45)*.0); float giro=azar(gl_FragCoord.xy)*6.283; vec3 s=c; float w=1.; float mx=max(r0,1.5); if(uFoco<26.){ mx=max(r0,min(11.,.0225/(uPx.y*uFoco)*.9*uDesen)); }
-          if(mx>1.) for(int i=0;i<${M};i++){ float t=float(i)*2.39996+giro, r=sqrt((float(i)+.5)/${M}.)*mx; vec2 p=u+vec2(cos(t),sin(t))*r*uPx; float zz=lin(p), cr=zz>450.?0.:coc(zz); float k=zz>z?min(cr,r0*2.):cr; k=smoothstep(r-.7,r+.7,max(k,zz>450.?r0:0.)); s+=min(texture2D(tCol,p).rgb,vec3(24.))*k; w+=k; } c=s/w; }` : ''}
+          if(mx>1.) for(int i=0;i<${M};i++){ float t=float(i)*2.39996+giro, r=sqrt((float(i)+.5)/${M}.)*mx; vec2 p=u+vec2(cos(t),sin(t))*r*uPx; float zz=lin(p), cr=zz>450.?0.:coc(zz); float k=zz>z?min(cr,r0*2.):cr; k=smoothstep(r-.7,r+.7,max(k,zz>450.?(z>450.?r+.7:r0):0.)); s+=min(texture2D(tCol,p).rgb,vec3(24.))*k; w+=k; } c=s/w; }` : ''}
         c=mix(c,texture2D(tHalo,u).rgb,${halo.toFixed(3)}); vec2 v=(u-.5)*vec2(uAsp,1.); c*=pow(1./(1.+dot(v,v)*.34),2.);
         c=curva(c*uExp*vec3(${blanco})); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06);
         c=mix(1.055*pow(max(c,0.),vec3(1./2.4))-.055,c*12.92,step(c,vec3(.0031308))); float g=azar(gl_FragCoord.xy)+azar(gl_FragCoord.yx+31.)-1.; c+=g*.012*(1.-.6*l); gl_FragColor=vec4(c,1.); }`);

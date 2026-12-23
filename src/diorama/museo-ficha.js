@@ -12,6 +12,8 @@ export const ficha = {
     'Las alturas del museo se han medido en la sección que publica el propio museo, con un margen de un metro.',
     'El recorrido real hace quiebros. Aquí se ha enderezado para poder cortarlo por un solo plano.',
     'El trazado de las escaleras mecánicas, los tabiques del palacio y el tamaño de los huecos son aproximados.',
+    'La abertura por la que se entra a la grada desde el museo se ha simplificado: aquí corta las filas en línea recta.',
+    'El texto de los dinteles está abreviado y no reproduce la inscripción completa.',
     'El número y el sitio exacto de los fustes, y qué piedras de la grada son antiguas o de la restauración, siguen el aspecto de las fotografías, no un plano piedra a piedra.',
     'Las figuras y las aras son esculturas hechas para la maqueta, no copias medidas de las piezas del museo.',
   ],

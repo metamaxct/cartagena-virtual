@@ -23,6 +23,7 @@
 - El recorrido real hace quiebros. Aquí se ha enderezado para cortarlo por un solo plano.
 - El trazado de las escaleras mecánicas, los tabiques, los huecos y la abertura en la grada son aproximados.
 - El sitio de cada fuste y el reparto de piedra antigua y restaurada siguen el aspecto de las fotografías, no un plano piedra a piedra.
+- El texto de los dinteles está abreviado; no reproduce la inscripción completa.
 - Las esculturas están hechas para la maqueta; no son copias medidas.
 
 ## Qué es imaginado
@@ -32,6 +33,6 @@ Los visitantes, la biblioteca y las oficinas, los paneles y las vitrinas, las ca
 ## Cómo está hecho
 
 - `scripts/escultura/visita.mjs` talla fotógrafos, visitantes con plano o sombrero, quien señala y la guía. Se regenera con `node scripts/escultura/hacer.mjs visita`. El resto de la gente y las piezas de mármol vienen de `verano` y `teatro`.
-- `museo-datos.js` guarda cotas, recorridos con altura (las escaleras mecánicas suben de verdad), alturas de lo construido y vistas. Reutiliza las medidas de `teatro-datos.js`.
+- `museo-datos.js` guarda cotas, recorridos con altura (las escaleras mecánicas suben de verdad), puestos de la gente, alturas de lo construido y vistas. Una prueba comprueba que nadie atraviesa a nadie. Reutiliza las medidas de `teatro-datos.js`.
 - `museo-obra.js`, `-escena.js`, `-sonido.js` y `-ficha.js` contienen el resto. La gente de las salas solo se dibuja con el museo abierto.
 - Pruebas: `node --test tests/diorama-museo.test.mjs`.

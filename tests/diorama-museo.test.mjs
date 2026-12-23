@@ -26,6 +26,12 @@ test('los demás caminos van por el suelo que les toca', () => {
 test('nadie se sienta encima de otro y todos tienen piedra debajo', () => {
   const g = D.visitantes(dice(7), 190); assert.ok(g.length > 140, `${g.length}`); g.forEach(([x, y, z, , sienta], i) => { const r = hypot(x, z); if (sienta) { const f = D.filas.find((q) => abs(q.r + 0.36 - r) < 0.01); assert.ok(f && abs(f.y - y) < 1e-6 && x > -D.D.cavea); } for (const [a, , b] of g.slice(i + 1)) assert.ok(hypot(a - x, b - z) > 0.6); });
 });
+test('quien camina no atraviesa a quien está parado ni vitrinas', () => {
+  const p = new Vector3(), ancho = { visita: 0.12, vestibulo: 0.08, sala2: 0.12, iglesia: 0.12 }, l = [...D.puestos(dice(9)), ...D.visitantes(dice(7), 190).map(([x, y, z, , s]) => ({ x, y: s ? y - 0.4 : y, z, k: 'visitante' }))], mal = new Set(), caja = ([d0, d1, z0, z1, y], q) => (abs(y - q.y) > 1 ? 9 : hypot(max(0, d0 + q.x, -q.x - d1), max(0, z0 - q.z, q.z - z1)));
+  assert.ok(l.length > 230, `${l.length}`); l.forEach((a, i) => { for (const e of D.estorbos) if (caja(e, a) < 0.28) mal.add(`${a.k} ${a.x.toFixed(1)} ${a.z.toFixed(1)} en vitrina`); for (const b of l.slice(i + 1)) if (abs(a.y - b.y) < 0.35 && hypot(a.x - b.x, a.z - b.z) < 0.55) mal.add(`${a.k} y ${b.k} ${a.x.toFixed(1)} ${a.z.toFixed(1)}`); });
+  for (const [k, r] of Object.entries(D.rutas)) { const s = D.senda(r, k !== 'visita'), w = ancho[k] ?? 0.3; for (let q = 0; q < s.L; q += 0.2) { s.en(q, p); for (const a of l) if (abs(a.y - p.y) < 1.1 && hypot(a.x - p.x, a.z - p.z) < w + 0.4) mal.add(`${k} con ${a.k} ${a.x.toFixed(1)} ${a.z.toFixed(1)}`); for (const e of D.estorbos) if (caja(e, p) < w + 0.15) mal.add(`${k} con vitrina ${e.slice(0, 4)}`); } }
+  assert.deepEqual([...mal], []); const v = D.senda(D.rutas.visita, false); for (let q = 0; q < v.L; q += 0.1) { v.en(q, p); if (abs(p.x + 56) < 0.3) assert.ok(p.z > D.CORTE + 0.2, 'sale por la boca del corredor'); }
+});
 test('ninguna vista nace dentro de la piedra', () => {
   for (const [k, w] of Object.entries(D.vistas)) for (const v of [w, { ...w, ...w.vertical }]) { const x = v.t[0] + v.d * sin(v.a) * cos(v.b), y = v.t[1] + v.d * sin(v.b), z = v.t[2] + v.d * cos(v.a) * cos(v.b); assert.ok(y > D.macizo(x, z, !v.abre) + 0.3 && y > D.HONDO + 1.4, `${k} ${x.toFixed(1)} ${y.toFixed(1)} ${z.toFixed(1)}: ${D.macizo(x, z, !v.abre)}`); }
 });

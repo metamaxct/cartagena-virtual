@@ -3,34 +3,29 @@ import * as T from '../../vendor/three.module.js';
 import { afueras, uno } from './foto-maqueta.js';
 import { lin } from './batel-barcos.js';
 import { painted } from './pintura.js';
-import { PLAZA, CALLE, IGLESIA, SALA2, CORREDOR, plantas, rutas, senda, visitantes, suelo } from './museo-datos.js';
+import { PLAZA, CALLE, SALA2, CORREDOR, plantas, rutas, senda, visitantes, puestos, MIRAN, suelo } from './museo-datos.js';
 const { sin, cos, PI, round, floor, atan2, max } = Math;
 const TELAS = [0xe9e6de, 0x2a3a5a, 0xc8574a, 0x4a7a8a, 0x2a2c30, 0xd9b24a, 0x6a8f5a, 0xe3b9a8, 0x7a4a7a, 0xb8c8d8, 0x9a2f3a, 0x3f6fae, 0xf1efe8, 0x57595e, 0xd98a4a], BAJOS = [0x2a3550, 0x8a7a5e, 0x3a3c40, 0xd8d0c0, 0x55606e], ella = /vestido|blusa|marinera|ella|abuela|nina|guia|sentada|sombrero|foto2/;
-const MIRAN = ['w_camiseta', 'v_foto', 'w_vestido', 'w_camisa', 'v_sombrero', 'w_movil', 'w_blusa', 'v_plano', 'w_mochila', 'w_vestido2', 'v_apunta', 'w_brazos', 'v_foto2', 'w_marinera', 'w_ella_movil', 'w_abuela', 'w_nino', 'w_nina'], ANDAN = ['w_camiseta', 'w_vestido', 'w_camisa', 'v_sombrero', 'w_blusa', 'w_mochila', 'w_polo', 'w_vestido2', 'w_abuela', 'w_marinera', 'w_nino', 'w_nina'];
+const ANDAN = ['w_camiseta', 'w_vestido', 'w_camisa', 'v_sombrero', 'w_blusa', 'w_mochila', 'w_polo', 'w_vestido2', 'w_abuela', 'w_marinera', 'w_nino', 'w_nina'];
 
 export async function construir(X) {
   const { A, E, Ec, juego, mats, escena, nivel, rnd, soltar, avisar, respiro, focos, ligera } = X, medio = { alta: 1, media: 0.7, ligera: 0.4 }[nivel], s = (k) => rnd(0.95, 1.04) * (/nin[oa]/.test(k) ? 1 : ella.test(k) ? 0.94 : 1);
   const c = (k) => ({ tela: uno(rnd, TELAS), manto: /sentad/.test(k) ? uno(rnd, BAJOS) : uno(rnd, TELAS), orla: 0xe8e4da }), cuenta = { quietos: 0, andan: 0 };
   const pon = (e, k, x, y, z, r, op = {}) => { cuenta.quietos++; e.pon(k, x, y, z, r, { fijo: 0.2, c: c(k), escala: /sentad/.test(k) ? 1 : s(k), ...op }); };
-  // Corro que mira algo: [x, z] del centro, radio, apertura en radianes y a dónde queda la guía
-  const corro = (e, x, y, z, r, n, a0, a1, guia) => { for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * (i + 0.5)) / n, q = r * rnd(0.92, 1.28), k = MIRAN[(i * 5 + floor(rnd() * 4)) % MIRAN.length]; pon(e, k, x + q * sin(a), y, z + q * cos(a), a + PI + rnd(-0.15, 0.15), { mira: [x, z] }); } if (guia) pon(e, 'v_guia', guia[0], y, guia[1], atan2(x + r * sin((a0 + a1) / 2) - guia[0], z + r * cos((a0 + a1) / 2) - guia[1]), { c: { tela: 0x9a1f24, manto: 0x24262a, orla: 0xffffff } }); };
   const marcha = (e, ruta, n, v, { lado = 0.45, cerrada = true, desde = 0, solos = false } = {}) => { const p = senda(rutas[ruta], cerrada); for (let i = 0; i < n; i++) { const q = (i / n) * p.L + desde + rnd(-0.8, 0.8), par = !solos && rnd() < 0.5 ? 2 : 1; for (let h = 0; h < par; h++) { const k = ANDAN[(i * 5 + h * 3 + ruta.length) % ANDAN.length]; cuenta.andan++; e.anda(k, p.fila(par > 1 ? (h - 0.5) * 0.72 : rnd(-lado, lado) * 0.5), v, q, { escala: s(k), c: c(k) }); } } };
   // ---------- el Teatro ----------
   avisar('Entran los visitantes…'); await respiro();
   for (const [x, y, z, r, sienta] of visitantes(rnd, round(190 * medio))) { const k = sienta ? (rnd() < 0.5 ? 'w_sentado' : 'w_sentada') : uno(rnd, MIRAN); pon(E, k, x, sienta ? y - 0.83 : y, z, r, sienta ? { fijo: 0.4 } : {}); }
-  corro(E, 3.4, 0.05, 2.6, 1.9, round(13 * max(0.6, medio)), 0.2, 2.9, [3.1, 2.5]); marcha(E, 'visita', round(74 * medio), 0.62, { cerrada: false, solos: true, lado: 0.5 }); marcha(E, 'alta', round(20 * medio), 0.8); marcha(E, 'escena', round(5 * medio), 0.6);
-  for (const [x, z, r, k] of [[-40, 15.2, PI * 0.8, 'v_foto'], [-43.6, 15.3, PI, 'w_camisa'], [-44.3, 15.35, PI * 0.9, 'w_vestido'], [-49, 15.25, PI * 1.1, 'v_apunta'], [-49.8, 15.4, PI * 0.9, 'w_blusa']]) pon(E, k, x, CORREDOR, z, r);
-  // ---------- Santa María la Vieja ----------
-  marcha(E, 'iglesia', round(8 * medio), 0.7); corro(E, -52, IGLESIA + 0.02, 25, 1.6, round(8 * medio), -1.4, 1.4, [-52, 24.4]);
+  marcha(E, 'visita', round(74 * medio), 0.62, { cerrada: false, solos: true, lado: 0.5 }); marcha(E, 'alta', round(20 * medio), 0.8); marcha(E, 'escena', round(5 * medio), 0.6);
+  marcha(E, 'iglesia', round(8 * medio), 0.7, { solos: true });
   // ---------- el museo: solo se dibuja con la sección abierta ----------
   avisar('Suben por el museo…'); await respiro(); const g = new T.Group(); escena.add(g); let abierto = false; const G = juego(g); G.mira = () => abierto; g.visible = false;
-  marcha(G, 'vestibulo', round(20 * medio), 0.75); marcha(G, 'sala2', round(5 * medio), 0.4, { solos: true });
-  corro(G, -98.1, PLAZA, 23, 2.4, round(9 * medio), -2.6, -0.4, [-95.8, 21.6]); corro(G, -95.4, PLAZA, 27, 1.9, round(5 * medio), PI - 0.8, PI + 0.9); for (let i = 0; i < 3; i++) corro(G, -(95.2 + i * 2.7), SALA2, i === 1 ? 24.6 : 25.4, 1.7, round(3 * max(0.7, medio)), PI - 0.6, PI + 0.6, i === 1 ? [-99.6, 23.4] : null); corro(G, -68, CORREDOR, 21.6, 2.5, round(7 * medio), PI - 0.75, PI + 0.75); for (const d of [107.6, 109, 112.4, 116, 117, 121.6]) pon(G, uno(rnd, MIRAN), -d, PLAZA, 19.35, rnd(-0.2, 0.2));
-  for (const [d, z, r, k] of [[149.6, 25.2, PI, 'w_blusa'], [152.3, 25.2, PI, 'w_polo'], [150, 22.5, 0, 'w_camisa'], [150.8, 22.3, 0, 'w_vestido'], [152.4, 22.4, 0, 'v_plano'], [140, 18.2, 0, 'v_foto2'], [143, 26.4, PI, 'w_ella_movil'], [129, 25.6, 0, 'w_abuela'], [131.4, 25.6, 0, 'w_camiseta']]) pon(G, k, -d, PLAZA, z, r);
+  marcha(G, 'vestibulo', round(26 * medio), 0.75, { solos: true, lado: 0.3 }); marcha(G, 'sala2', round(5 * medio), 0.4, { solos: true });
+  for (const p of puestos(rnd, medio)) pon(p.e === 'G' ? G : E, p.k, p.x, p.y, p.z, p.r, { ...(p.mira ? { mira: p.mira } : {}), ...(p.k === 'v_guia' ? { c: { tela: 0x9a1f24, manto: 0x24262a, orla: 0xffffff } } : {}) });
   for (const [d, z, y] of [[150, 21, plantas[1]], [153.4, 21, plantas[1]], [131, 21.6, plantas[1]], [150.4, 21, plantas[2]], [131, 21, plantas[2]], [153.8, 24.4, plantas[2]]]) for (const a of [-0.5, 0.5]) if (rnd() < 0.8) pon(G, a > 0 ? 'w_sentada' : 'w_sentado', -d + a, y - 0.4, z + 0.73, PI, { fijo: 0.5 }); for (const [d, y, r] of [[148.8, plantas[1], 0], [134.4, plantas[1], 0], [128, plantas[2], 1.2]]) pon(G, uno(rnd, MIRAN), -d, y, 25.4, r);
   // ---------- calles y plaza ----------
   marcha(E, 'plaza', round(13 * medio), 1.05); marcha(E, 'plaza2', round(8 * medio), 0.95); marcha(E, 'calle', round(9 * medio), 1.05); marcha(E, 'calle2', round(7 * medio), 1); marcha(Ec, 'plazaR', round(11 * medio), 1); marcha(Ec, 'calleR', round(8 * medio), 1);
-  for (let i = 0; i < round(15 * medio); i++) { const k = MIRAN[(i * 7) % MIRAN.length]; pon(E, k, -157.7 - i * 0.62 - rnd(0, 0.1), PLAZA, 18.6 + (i % 2) * 0.62 + i * 0.13, PI / 2 + rnd(-0.5, 0.5), { mira: [-157, 18] }); } corro(E, -164.6, PLAZA, 32, 1.9, round(12 * medio), -2.4, 0.8, [-164.8, 32.4]); for (const [z, k, r] of [[19.6, 'w_sentada', -PI / 2], [21.2, 'w_sentado', -PI / 2], [36.8, 'w_sentado', PI / 2], [37.6, 'w_sentada', PI / 2]]) pon(E, k, -168, PLAZA - 0.4, z, r);
+  for (const [z, k, r] of [[19.6, 'w_sentada', -PI / 2], [21.2, 'w_sentado', -PI / 2], [36.8, 'w_sentado', PI / 2], [37.6, 'w_sentada', PI / 2]]) pon(E, k, -168, PLAZA - 0.4, z, r);
   for (const e of [E, Ec, G]) e.reparte((k, a) => a.c);
   // ---------- luces del museo ----------
   if (focos) { const F = (hex, f, d, y, z, al) => focos.pon(hex, f, -d, y, z, al); for (const d of [115, 108.6, 121.6]) F(0xffc478, 9, d, PLAZA + 2.6, 18.6, 9); for (const d of [68, 60, 77, 84]) F(0xffb866, 9, d, CORREDOR + 2.4, d === 68 ? 22 : 18.6, 10); for (const d of [95.5, 101]) { F(0xfff2e0, 12, d, PLAZA + 7, 23, 14); F(0xfff4e6, 14, d, SALA2 + 7, 23, 16); } for (const [d, i] of [[151, 0], [131, 0], [151, 1], [131, 1], [151, 2], [131, 2]]) F(0xffe6c0, 8, d, plantas[i] + 3.1, 21, 9); F(0xf6f4ff, 10, 88.5, 5, 23, 16); F(0xf6f4ff, 8, 88.5, -8, 23, 14); F(0xfff0d8, 6, 141.5, PLAZA + 6, 20, 12); for (const d of [118, 112, 125]) F(0xffc478, 6, d, PLAZA + 2.6, 18.4, 7); for (const d of [64, 72, 80, 57]) F(0xffb866, 6, d, CORREDOR + 2.2, d < 73 && d > 63 ? 23.6 : 18.8, 7); }
