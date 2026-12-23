@@ -3,6 +3,7 @@ export const catalogoEn = {
   punica: { nombre: 'Punic', fechas: '3rd century BC' }, romana: { nombre: 'Roman', fechas: '1st century' }, medieval: { nombre: 'Andalusi', fechas: 'around 1200' }, ilustrada: { nombre: 'Enlightenment', fechas: '18th century' }, 1899: { nombre: 'Modernista', fechas: '1899 – 1916' }, guerra: { nombre: 'Civil War', fechas: '1936 – 1939' }, hoy: { nombre: 'Today', fechas: '21st century' },
   muralla: { nombre: 'Punic Wall', fecha: '210 BC', texto: 'Casemates laid open, the wall walk, a working crane and an elephant.' },
   puerto: { nombre: 'Punic Harbour', fecha: '215 BC', texto: 'A merchant ship unloading, a warship and three open warehouses.' },
+  escipion: { nombre: 'The Capture of Carthago Nova', fecha: '209 BC', texto: 'Scipio attacks along the isthmus while five hundred men cross the lagoon.' },
   teatro: { nombre: 'Roman Theatre', fecha: 'AD 90', texto: 'A performance under way before two thousand spectators.' },
   foro: { nombre: 'Forum and Augusteum', fecha: 'late 1st century', texto: 'Market day, a ceremony in the square and the curia in session.' },
   termas: { nombre: 'Harbour Baths', fecha: 'around AD 90', texto: 'The courtyard, the bathing rooms and the furnaces beneath the floor.' },
@@ -23,6 +24,7 @@ export const catalogoEn = {
 export const vistasEn = {
   muralla: { conjunto: 'Overview', ciudad: 'From the city', corte: 'Inside the wall', cuartel: 'Barracks', armeria: 'Stores and weapons', dormitorio: 'Upper floor', ronda: 'Wall walk', puerta: 'The gate', elefante: 'The elephant', grua: 'The crane', honderos: 'Slingers', adobes: 'The mud bricks', rancho: 'The mess' },
   puerto: { conjunto: 'Overview', mercante: 'The merchant ship', grua: 'The crane', pasarela: 'Unloading amphorae', anforas: 'Amphora store', metales: 'Silver and lead', velas: 'Sails and ropes', grada: 'A hull being built', brea: 'Pitch and lead', redes: 'Nets and fishermen', guerra: 'The warship', remos: 'The rowing bench', embarcadero: 'The jetty', bote: 'From the water' },
+  escipion: { conjunto: 'The assault', istmo: 'The attack on the isthmus', puerta: 'Shields at the gate', hachas: 'The axes', tranca: 'Behind the gate', escalas: 'The ladders', defensores: 'The defenders', escipion: 'Scipio', campamento: 'The camp', laguna: 'Crossing the lagoon', vado: 'Waist-deep in water', guias: 'The fishermen', barro: 'At the foot of the wall', ronda: 'The empty wall', colina: 'The hill of Aletes' },
   teatro: { conjunto: 'Overview', escena: 'Stage', actor: 'Actors', orquesta: 'Orchestra', publico: 'Audience', capitel: 'Capitals', ara: 'Altars', portico: 'Portico' },
   foro: { conjunto: 'Overview', plaza: 'Square', templo: 'Temple', ceremonia: 'Ceremony', mercado: 'Market', curia: 'Curia', augusteum: 'Augusteum', patio: 'Courtyard', ninfeo: 'Nymphaeum', antefija: 'Antefixes' },
   termas: { conjunto: 'Overview', patio: 'Peristyle', pelota: 'Ball game', diosa: 'The goddess', frigidarium: 'Cold room', hipocausto: 'Hypocaust', caldarium: 'Hot room', sudatio: 'Sweat room', masaje: 'Massage', horno: 'The furnaces', calle: 'Entrance' },
@@ -41,10 +43,12 @@ export const vistasEn = {
   museo: { conjunto: 'Overview', teatro: 'The Theatre today', gradas: 'The seating', escena: 'The columns', orchestra: 'The orchestra', visitantes: 'Visitors in the seating', seccion: 'The museum in cross-section', palacio: 'The Riquelme Palace', vestibulo: 'The entrance hall', paso: 'The passage under the street', sala1: 'The sculpture room', sala2: 'The altar room', corredor: 'The corridor under the church', pasarela: 'The way out to the Theatre', iglesia: 'Santa María la Vieja', fachada: 'Moneo’s building', cerro: 'From the park' },
 };
 export const botonesEn = {
+  'Abrir la torre de la puerta': 'Open the gate tower',
   'Abrir la alcazaba': 'Open the alcazaba', 'Quitar los tejados': 'Lift off the roofs', 'Quitar tejados': 'Lift off the roofs', 'Quitar la casa de enfrente': 'Remove the house opposite', 'Tapar el interior': 'Cover the interior', 'Poner las casas de enfrente': 'Add the houses opposite', 'Abrir la muralla': 'Open the wall',
   'Levantar la cubierta': 'Lift the roof', 'Abrir los almacenes': 'Open the warehouses', Tornavoz: 'Stage canopy', 'Abrir el museo': 'Open the museum', 'Abrir El Batel': 'Open El Batel', 'Quitar las carpas': 'Remove the tents', 'Quitar las casas de este lado': 'Remove the houses on this side', 'Ver el rescate': 'See the rescue',
 };
 export const avisosEn = {
+  'Levantando la muralla…': 'Building the wall…', 'Entran en la laguna…': 'They wade into the lagoon…', 'Forman los manípulos del istmo…': 'The troops form up on the isthmus…', 'Golpean la puerta…': 'They hammer at the gate…',
   'Desembalando las figuras…': 'Unpacking the figures…', 'Levantando la maqueta…': 'Building the model…', 'Revelando la escena…': 'Developing the scene…',
   'Apisonando el tapial…': 'Ramming the earth walls…', 'Entra la guardia…': 'The guard comes in…', 'Suena el yunque…': 'The anvil rings…', 'Levantando El Batel…': 'Building El Batel…', 'Afina la orquesta…': 'The orchestra tunes up…', 'Se llena el paseo…': 'The promenade fills up…', 'Embarcan los pasajeros…': 'The passengers board…',
   'Apagando las luces de la plaza…': 'Putting out the lights in the square…', 'Salen los vecinos…': 'The neighbours come out…', 'Bajan al sótano…': 'Going down to the cellar…', 'Levantando los diques…': 'Building the docks…', 'Entra el turno de las bombas…': 'The pump shift comes on…', 'Suben los calafates…': 'The caulkers climb up…', 'Botando el barco…': 'Launching the ship…', 'Se llena la cubierta…': 'The deck fills up…', 'Salen las barcas…': 'The boats set out…',

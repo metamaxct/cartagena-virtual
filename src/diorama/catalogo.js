@@ -12,6 +12,7 @@ export const epocas = [
 export const catalogo = [
   { id: 'muralla', epoca: 'punica', nombre: 'Muralla púnica', fecha: '210 a. C.', texto: 'Casamatas a la vista, la ronda, una grúa en marcha y un elefante.' },
   { id: 'puerto', epoca: 'punica', nombre: 'Puerto púnico', fecha: '215 a. C.', texto: 'Un mercante en descarga, una nave de guerra y tres almacenes abiertos.' },
+  { id: 'escipion', epoca: 'punica', nombre: 'La toma de Cartago Nova', fecha: '209 a. C.', texto: 'Escipión ataca por el istmo mientras quinientos hombres cruzan la laguna.' },
   { id: 'teatro', epoca: 'romana', nombre: 'Teatro Romano', fecha: '90 d. C.', texto: 'La función en marcha ante dos mil espectadores.' },
   { id: 'foro', epoca: 'romana', nombre: 'Foro y Augusteum', fecha: 'finales del siglo I', texto: 'Día de mercado, ceremonia en la plaza y la curia en sesión.' },
   { id: 'termas', epoca: 'romana', nombre: 'Termas del Puerto', fecha: 'hacia el 90', texto: 'El patio, las salas de baño y los hornos bajo el suelo.' },
@@ -30,7 +31,7 @@ export const catalogo = [
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

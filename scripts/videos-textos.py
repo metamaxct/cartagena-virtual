@@ -25,6 +25,6 @@ https://metamaxct.github.io/cartagena-virtual/diorama.html#{d['id']}
 Es una recreación interpretativa: la ficha «Qué es real» de cada maqueta separa lo documentado de lo imaginado y cita las fuentes. Imagen 3D, música y sonidos creados por código para este proyecto. Narración con voz sintética (Cora, ElevenLabs). Fondo de la miniatura del vídeo creado con Gemini.
 
 ETIQUETAS
-Cartagena, historia de Cartagena, {d['nombre']}, maqueta, diorama, recreación 3D, patrimonio, Región de Murcia, historia de España, {'guerra civil española, memoria histórica, ' if d['epoca'] == 'guerra' else 'Jorge Juan, Arsenal de Cartagena, Armada Española, dique seco, navío de línea, ' if d['id'] == 'arsenal' else ''}Cartagena en miniatura
+Cartagena, historia de Cartagena, {d['nombre']}, maqueta, diorama, recreación 3D, patrimonio, Región de Murcia, historia de España, {'guerra civil española, memoria histórica, ' if d['epoca'] == 'guerra' else 'Jorge Juan, Arsenal de Cartagena, Armada Española, dique seco, navío de línea, ' if d['id'] == 'arsenal' else 'Escipión el Africano, Cartago Nova, Qart Hadasht, segunda guerra púnica, Polibio, Tito Livio, ' if d['id'] == 'escipion' else ''}Cartagena en miniatura
 """, 'utf8', newline='\n')
     print(d['id'], len(caps), 'capítulos de', len(todos))

@@ -110,3 +110,4 @@ function hipocampo() {
 import { mesh, simplify, shade } from './taller.mjs';
 const talla = ([sdf, box, color], cell, cuentas) => () => { const m = mesh(sdf, box, cell); let g = m; return { joints: null, lods: cuentas.map((n) => { g = simplify(g, n); const s = shade(sdf, g, { reach: 0.16, e: 0.004 }), c = new Float32Array(g.pos.length); for (let i = 0; i < c.length; i += 3) c.set(color([g.pos[i], g.pos[i + 1], g.pos[i + 2]]), i); return { pos: g.pos, index: g.index, ...s, color: c }; }) }; };
 export const trabajos = { ...Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 11500, [2600, 480, 130])])), x_elefante: talla(elefante(), 0.03, [9000, 1500]), x_toro: talla(toro(), 0.022, [6000, 1000]), x_hipocampo: talla(hipocampo(), 0.015, [5000, 800]) };
+export { cuerpo, mano, botas, asta, lanza, pielera, METAL, pz as pieza };
