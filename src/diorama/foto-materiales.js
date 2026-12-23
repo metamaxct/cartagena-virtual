@@ -105,7 +105,7 @@ export const modo = {
       ${o.calle ? `{ vec3 N=normalize(vObjN), E=vec3(0.); for(int i=0;i<${o.calle.n};i++){ vec3 l=uFar[i]-vObj; float d2=dot(l,l); E+=max(dot(N,l),0.)/(sqrt(d2)*(d2+.6)); } reflectedLight.directDiffuse+=E*vec3(1.,.631,.361)*90.*RECIPROCAL_PI*diffuseColor.rgb; }` : ''}
       #ifdef FIGURA
       { // Luz que se cuela por la piel y pelusa del paño a contraluz
-        vec3 L=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02)); float ndv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+        vec3 L=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02)); float ndv=min(1.,abs(dot(normal,normalize(vViewPosition))));
         reflectedLight.directDiffuse+=gPiel*(1.-gOjo)*(L*vec3(.10,.028,.014)+reflectedLight.indirectDiffuse*vec3(.5,.18,.08)); reflectedLight.directDiffuse+=L*(diffuseColor.rgb*1.6+.012)*gSeda*pow(1.-ndv,2.6); }
       #endif`);
     if (o.calle) { s.uniforms.uFunde = o.calle.uFunde; s.uniforms.uFar = o.calle.uFar; }

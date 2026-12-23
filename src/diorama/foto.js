@@ -45,7 +45,7 @@ export class Revelado extends Acabado {
     this.mSube = base({ t: { value: null }, tMas: { value: null }, uPx: { value: new T.Vector2() } }, `varying vec2 u; uniform sampler2D t, tMas; uniform vec2 uPx; vec3 S(float x, float y){ return texture2D(t,u+vec2(x,y)*uPx).rgb; }
       void main(){ vec3 s=S(0.,0.)*4.+(S(1.,0.)+S(-1.,0.)+S(0.,1.)+S(0.,-1.))*2.+S(1.,1.)+S(-1.,1.)+S(1.,-1.)+S(-1.,-1.); gl_FragColor=vec4(mix(texture2D(tMas,u).rgb,s/16.,.62),1.); }`);
     const M = alta ? 30 : 0;
-    this.mFin = base({ tCol: { value: this.color.texture }, tHalo: { value: this.sube[0].texture }, tProf: { value: this.rt.depthTexture }, uCam, uPx: { value: new T.Vector2() }, uPincel: { value: 0 }, uFoco: { value: 10 }, uDesen: { value: 1 }, uAsp: { value: 1 }, uExp: { value: exposicion }, uSem: { value: 0 } }, `varying vec2 u; ${PROF} uniform sampler2D tCol, tHalo; uniform vec2 uPx; uniform float uFoco, uDesen, uAsp, uExp, uSem;
+    this.mFin = base({ tCol: { value: this.color.texture }, tHalo: { value: this.sube[0].texture }, tProf: { value: this.rt.depthTexture }, uCam, uPx: { value: new T.Vector2() }, uPincel: { value: 0 }, uFoco: { value: 10 }, uDesen: { value: 1 }, uAsp: { value: 1 }, uExp: { value: exposicion } }, `varying vec2 u; ${PROF} uniform sampler2D tCol, tHalo; uniform vec2 uPx; uniform float uFoco, uDesen, uAsp, uExp;
       float azar(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       // Radio del círculo de confusión en píxeles: objetivo de 55 mm a f/2,8 enfocado a uFoco
       float coc(float z){ return min(.0225/(uPx.y*uFoco)*abs(z-uFoco)/z*uDesen,11.); }
@@ -55,14 +55,13 @@ export class Revelado extends Acabado {
           if(mx>1.) for(int i=0;i<${M};i++){ float t=float(i)*2.39996+giro, r=sqrt((float(i)+.5)/${M}.)*mx; vec2 p=u+vec2(cos(t),sin(t))*r*uPx; float zz=lin(p), cr=zz>450.?0.:coc(zz); float k=zz>z?min(cr,r0*2.):cr; k=smoothstep(r-.7,r+.7,max(k,zz>450.?r0:0.)); s+=min(texture2D(tCol,p).rgb,vec3(24.))*k; w+=k; } c=s/w; }` : ''}
         c=mix(c,texture2D(tHalo,u).rgb,${halo.toFixed(3)}); vec2 v=(u-.5)*vec2(uAsp,1.); c*=pow(1./(1.+dot(v,v)*.34),2.);
         c=curva(c*uExp*vec3(${blanco})); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.06);
-        c=mix(1.055*pow(max(c,0.),vec3(1./2.4))-.055,c*12.92,step(c,vec3(.0031308))); float g=azar(gl_FragCoord.xy+uSem)+azar(gl_FragCoord.yx+uSem*1.7+31.)-1.; c+=g*.030*(1.-.6*l); gl_FragColor=vec4(c,1.); }`);
+        c=mix(1.055*pow(max(c,0.),vec3(1./2.4))-.055,c*12.92,step(c,vec3(.0031308))); float g=azar(gl_FragCoord.xy)+azar(gl_FragCoord.yx+31.)-1.; c+=g*.012*(1.-.6*l); gl_FragColor=vec4(c,1.); }`);
   }
   tam(w, h) { this.rt.setSize(w, h); this.color.setSize(w, h); const a = Math.max(1, w >> 1), b = Math.max(1, h >> 1); this.ao.setSize(a, b); this.mAo.uniforms.uPx.value.set(1 / w, 1 / h); this.mFin.uniforms.uPx.value.set(1 / w, 1 / h); this.mMix.uniforms.uPxA.value.set(1 / a, 1 / b); this.mFin.uniforms.uAsp.value = w / h; if (this.baja) { let x = w, y = h; for (let i = 0; i < PASOS; i++) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); this.baja[i].setSize(x, y); this.sube[i]?.setSize(x, y); } } }
   pasa(m, destino) {
     if (m === this.mFin) { // antes del positivo final, el halo
       let de = this.color; this.mBaja.uniforms.uPrim.value = 1; for (const a of this.baja) { this.mBaja.uniforms.t.value = de.texture; this.mBaja.uniforms.uPx.value.set(1 / de.width, 1 / de.height); super.pasa(this.mBaja, a); de = a; this.mBaja.uniforms.uPrim.value = 0; }
       for (let i = PASOS - 2; i >= 0; i--) { this.mSube.uniforms.t.value = de.texture; this.mSube.uniforms.tMas.value = this.baja[i].texture; this.mSube.uniforms.uPx.value.set(1 / de.width, 1 / de.height); super.pasa(this.mSube, this.sube[i]); de = this.sube[i]; }
-      m.uniforms.uSem.value = (m.uniforms.uSem.value + 17.13) % 977;
     }
     super.pasa(m, destino);
   }

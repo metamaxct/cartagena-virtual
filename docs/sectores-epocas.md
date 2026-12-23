@@ -1,6 +1,6 @@
 # Cuatro Cartagenas · Sectores de estudio
 
-Abre el visor con `cuatro-cartagenas.cmd`. En cada época, el botón junto a **Costa histórica** permite alternar dos vistas. La vista de conjunto vuelve a centrar el sector activo. Las maquetas se cargan al entrar en el visor. No se descargan con el mapa moderno.
+Abre el visor en `maquetas-bahia.html`. En cada época, el botón junto a **Costa histórica** permite alternar dos vistas. La vista de conjunto vuelve a centrar el sector activo. Las maquetas se cargan al entrar en el visor. No se descargan con el mapa moderno.
 
 ## Qart Hadasht · Corte y restitución del istmo
 

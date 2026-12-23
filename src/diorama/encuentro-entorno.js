@@ -40,6 +40,6 @@ export function entorno({ nivel, mats }) {
   const todos = { ...mats, ...M }; O.meshes(todos, g); g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); g.visible = false;
   // Aparece al meterse en la plaza y se desvanece al alejarse: desde fuera sigue siendo una maqueta sobre su peana
   const suave = (a, b, v) => { const t = Math.min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const ve = ({ x, y, z }) => { let k = (1 - suave(6, 15, hypot(max(0, Math.abs(x) - 31), max(0, z - 24, -44.5 - z)))) * (1 - suave(30, 44, y)); if (k > 0) for (const [h, p] of manzanas) if (y < h + 3) k *= enPoligono(x, z, p) ? 0 : suave(0.3, 3, distancia(x, z, p, true)); uFunde.value = k; g.visible = k > 0.002; return k; };
+  const ve = ({ x, y, z }) => { let k = (1 - suave(13, 22, hypot(max(0, Math.abs(x) - 31), max(0, z - 24, -44.5 - z)))) * (1 - suave(30, 44, y)); if (k > 0) for (const [h, p] of manzanas) if (y < h + 3) k *= enPoligono(x, z, p) ? 0 : suave(0.3, 3, distancia(x, z, p, true)); uFunde.value = k; g.visible = k > 0.002; return k; };
   return { g, uFunde, ve, dispose() { for (const m of Object.values(M)) m.dispose(); } };
 }

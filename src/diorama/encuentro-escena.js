@@ -37,7 +37,7 @@ export async function construir(ctx) {
 
   // ---------- tronos ----------
   avisar('Subiendo los tronos a hombros…'); await respiro();
-  const IMAGEN = { nazareno: ['s_jesus', 1.08, { piel: 0xb98260, pelo: 0x21130d, tela: 0x4a1766, manto: 0x4a1766, orla: 0xe0ac48 }], dolorosa: ['s_dolorosa', 1.0, { piel: 0xcfa386, pelo: 0x2a1a12, tela: 0x6e1020, manto: 0x1b3a96, orla: 0xe0ac48, mujer: 0.6 }], sanJuan: ['s_sanjuan', 1.06, { piel: 0xcf9f80, pelo: 0x35200f, tela: 0xd8cdb6, manto: 0x7c1420, orla: 0xe0ac48 }] };
+  const IMAGEN = { nazareno: ['s_jesus', 1.08, { piel: 0xb98260, pelo: 0x21130d, tela: 0x4a1766, manto: 0x4a1766, orla: 0xe0ac48 }], dolorosa: ['s_dolorosa', 1.0, { piel: 0xcfa386, pelo: 0x2a1a12, tela: 0x6e1020, manto: 0x1b3a96, orla: 0xe0ac48, mujer: 0.6 }], sanJuan: ['s_sanjuan', 1.06, { piel: 0xcf9f80, pelo: 0x35200f, tela: 0xe6dcc6, manto: 0x6e101a, orla: 0xe0ac48 }] };
   for (const n of Object.keys(tronos)) {
     const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s, color] = IMAGEN[n], flores = { r: [], c: [], b: [] }, metal = {}, c = cruzDe(s);
     const B = { fino, rnd, s, cruz: c, palma: [0.215 * s, PEANA + 1.16 * s, 0.42 * s], ramo: (k, x, y, z, e2 = 1) => { if (ligera && flores[k].length && rnd() < 0.22) return; flores[k].push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, rnd(0, TAU)), S.setScalar(e2 * (ligera ? 1.08 : 1)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };

@@ -35,6 +35,8 @@ export const ficha = {
     ['Retransmisión de la madrugada de 2026', 'https://www.youtube.com/watch?v=3hutV7KCuSg'],
     ['Palacio de Aguirre, Cartagena Cultura', 'https://cultura.cartagena.es/ficha_museos.asp?idFicha=64'],
     ['Palacio de Aguirre, Wikimedia Commons', 'https://commons.wikimedia.org/wiki/Category:Palacio_de_Aguirre'],
+    ['Contornos de las manzanas, © colaboradores de OpenStreetMap', 'https://www.openstreetmap.org/copyright'],
+    ['Alturas de los edificios, Catastro INSPIRE', 'https://www.catastro.hacienda.gob.es/webinspire/index.html'],
     ['La nueva plaza de la Merced, COPE Cartagena', 'https://www.cope.es/emisoras/region-de-murcia/murcia-provincia/cartagena/noticias/cartagena-inaugura-nueva-plaza-merced-orientada-cultura-arqueologia-20230330_2633103'],
   ],
 };
