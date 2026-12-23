@@ -66,6 +66,12 @@
   color: #ead8ba;
   margin-top: 3px;
 }
+.tarjeta .voz {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f5ca82;
+  margin-top: 5px;
+}
 @media (prefers-reduced-motion: reduce) {
   .tarjeta {
     transition: none;

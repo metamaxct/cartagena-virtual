@@ -213,6 +213,133 @@ nav button {
   opacity: 0;
   pointer-events: none;
 }
+button > b,
+.boton > b {
+  font-weight: inherit;
+}
+#carga > b {
+  font: 36px Georgia;
+}
+select {
+  font: inherit;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid #ffe6b855;
+  color: #fff4db;
+  background: #2f1c11;
+  cursor: pointer;
+}
+header select {
+  pointer-events: auto;
+}
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #fff4db;
+  outline-offset: 2px;
+}
+#recorrido {
+  margin-top: 8px;
+  color: #2f1c11;
+  background: #f5ca82;
+  border-color: #f5ca82;
+}
+#recorrido:hover {
+  background: #ffe0a6;
+}
+#recorrido[aria-busy] {
+  opacity: 0.65;
+}
+/* Recorrido guiado: solo quedan la maqueta, la cabecera y los mandos */
+.guiado :is(nav, aside, #extras, #recorrido, #ficha, .flecha) {
+  display: none;
+}
+#guia {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 60px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  background: linear-gradient(#0000, #1c0f07b8);
+  pointer-events: none;
+}
+#subtitulo,
+#guia-aviso {
+  margin: 0;
+  max-width: min(780px, 100%);
+  text-align: center;
+  text-wrap: balance;
+}
+#subtitulo {
+  font: 23px/1.35 Georgia;
+  padding: 7px 16px 9px;
+  border-radius: 12px;
+  background: #1c0f07c7;
+}
+#guia-aviso {
+  font-size: 14px;
+  color: #f5ca82;
+}
+#guia .mandos {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(980px, 100%);
+}
+#guia .mandos > button {
+  flex: none;
+}
+#guia-antes,
+#guia-marcha,
+#guia-luego,
+#guia-salir {
+  width: 44px;
+  padding: 0;
+}
+#guia .linea {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #f3dcb4;
+  text-shadow: 0 1px 3px #1c0f07;
+  font-variant-numeric: tabular-nums;
+}
+#guia-escena {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 75%;
+}
+#guia-momento {
+  flex: 0 0 100%;
+  margin: 0;
+  height: 20px;
+  appearance: none;
+  background: linear-gradient(#f5ca82, #f5ca82) 0 50% / var(--hecho, 0%) 4px no-repeat, linear-gradient(#ffe6b855, #ffe6b855) 0 50% / 100% 4px no-repeat;
+  cursor: pointer;
+}
+#guia-momento::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff4db;
+}
+#guia-momento::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff4db;
+}
 @media (max-width: 760px) {
   h1 {
     font-size: 23px;
@@ -253,6 +380,30 @@ nav button {
   nav {
     justify-content: flex-start;
   }
+  #subtitulo {
+    font-size: 18px;
+    padding: 6px 12px 7px;
+  }
+  #guia .mandos {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #guia .linea {
+    order: -2;
+    flex: 1 1 calc(100% - 52px);
+  }
+  #guia-salir {
+    order: -1;
+  }
+  #guia-subtitulos,
+  #guia-ambiente {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  select {
+    padding: 0 6px;
+    font-size: 14px;
+  }
   nav button,
   #extras button {
     font-size: 13px;
@@ -260,6 +411,16 @@ nav button {
   }
 }
 @media (max-height: 480px) {
+  #subtitulo {
+    font-size: 17px;
+  }
+  #guia {
+    padding-top: 20px;
+    gap: 6px;
+  }
+  #recorrido {
+    margin-top: 4px;
+  }
   #lugar {
     font-size: 12px;
   }

@@ -27,6 +27,26 @@ header p {
   margin: 0 0 16px;
   color: #ead8ba;
 }
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+select {
+  font: 600 15px system-ui;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #ffe6b855;
+  color: #fff4db;
+  background: #2f1c11;
+  cursor: pointer;
+}
+select:focus-visible {
+  outline: 3px solid #fff4db;
+  outline-offset: 2px;
+}
 .inicio,
 nav button {
   display: inline-block;

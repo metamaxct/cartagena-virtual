@@ -15,8 +15,9 @@
     ></canvas>
     <header>
       <div class="fila">
-        <a id="inicio" class="boton" href="./index.html" aria-label="Menú principal">⌂ <span>Menú principal</span></a>
-        <button id="abrir-coleccion" aria-haspopup="dialog">▦ Todas las maquetas</button>
+        <a id="inicio" class="boton" href="./index.html"><b aria-hidden="true">⌂</b> <span data-t="menu">Menú principal</span></a>
+        <button id="abrir-coleccion" aria-haspopup="dialog"><b aria-hidden="true">▦</b> <span data-t="todas">Todas las maquetas</span></button>
+        <select id="idioma" data-etiqueta="idioma" aria-label="Idioma"></select>
       </div>
       <div class="titulo">
         <a id="anterior" class="boton flecha" rel="prev">‹</a>
@@ -24,30 +25,47 @@
         <a id="otra" class="boton flecha" rel="next">›</a>
       </div>
       <p id="lugar"></p>
+      <button id="recorrido" hidden><b aria-hidden="true">▶</b> <span data-t="recorrido">Recorrido guiado</span></button>
     </header>
-    <aside aria-label="Cámara">
-      <button id="mas" aria-label="Acercar">+</button>
-      <button id="menos" aria-label="Alejar">−</button>
-      <button id="giro" aria-pressed="false" aria-label="Girar la maqueta sola">⟳</button>
+    <aside data-etiqueta="camara" aria-label="Cámara">
+      <button id="mas" data-etiqueta="acercar" aria-label="Acercar">+</button>
+      <button id="menos" data-etiqueta="alejar" aria-label="Alejar">−</button>
+      <button id="giro" aria-pressed="false" data-etiqueta="girar" aria-label="Girar la maqueta sola">⟳</button>
       <button id="pausa" aria-pressed="false" aria-label="Detener las figuras">❚❚</button>
     </aside>
-    <nav aria-label="Vistas del diorama"></nav>
+    <nav data-etiqueta="vistas" aria-label="Vistas de la maqueta"></nav>
     <div id="extras">
-      <button id="sonido" aria-pressed="false">Sonido</button>
-      <button id="aplauso">Aplaudir</button>
+      <button id="sonido" data-t="sonido" aria-pressed="false">Sonido</button>
+      <button id="aplauso" data-t="aplaudir">Aplaudir</button>
       <button id="techo" aria-pressed="false"></button>
-      <button id="ver-ficha" aria-expanded="false" aria-controls="ficha">Qué es real</button>
+      <button id="ver-ficha" data-t="real" aria-expanded="false" aria-controls="ficha">Qué es real</button>
     </div>
-    <section id="ficha" hidden aria-label="Qué está documentado y qué es interpretación"></section>
+    <section id="ficha" hidden data-etiqueta="ficha" aria-label="Qué está documentado y qué es interpretación"></section>
+    <section id="guia" hidden data-etiqueta="barra" aria-label="Recorrido guiado">
+      <p id="guia-aviso" role="status" hidden></p>
+      <p id="subtitulo" hidden></p>
+      <div class="mandos">
+        <button id="guia-antes" data-etiqueta="escenaAntes">⏮&#xFE0E;</button>
+        <button id="guia-marcha">❚❚</button>
+        <button id="guia-luego" data-etiqueta="escenaLuego">⏭&#xFE0E;</button>
+        <div class="linea">
+          <span id="guia-escena"></span><span id="guia-tiempo"></span>
+          <input id="guia-momento" type="range" min="0" step="0.1" value="0" data-etiqueta="momento" />
+        </div>
+        <button id="guia-subtitulos" data-t="subtitulos" aria-pressed="true">Subtítulos</button>
+        <button id="guia-ambiente" data-t="ambiente" aria-pressed="false">Sonido ambiente</button>
+        <button id="guia-salir" data-etiqueta="salir">✕</button>
+      </div>
+    </section>
     <dialog id="coleccion" aria-labelledby="coleccion-titulo">
       <div class="cabecera">
-        <b id="coleccion-titulo">Cartagena en miniatura</b>
-        <a class="boton" href="./index.html">⌂ Menú principal</a>
-        <button id="cerrar-coleccion" aria-label="Cerrar">✕</button>
+        <b id="coleccion-titulo" data-t="miniatura">Cartagena en miniatura</b>
+        <a class="boton" href="./index.html"><b aria-hidden="true">⌂</b> <span data-t="menu">Menú principal</span></a>
+        <button id="cerrar-coleccion" data-etiqueta="cerrar" aria-label="Cerrar">✕</button>
       </div>
       <div id="tarjetas"></div>
     </dialog>
-    <div id="carga" role="status"><b></b><span>Preparando la vitrina…</span></div>
+    <div id="carga" role="status"><b></b><span data-t="preparando">Preparando la vitrina…</span></div>
     <script type="module" src="./src/diorama/pagina.js"></script>
   </body>
 </html>

@@ -1,0 +1,82 @@
+// Recorrido guiado en pantalla: la voz marca el tiempo; la cámara y los subtítulos la siguen.
+import { monta } from './recorrido.js';
+import { di, idioma } from './idioma.js';
+import { conRecorrido } from './catalogo.js';
+
+const VOZ = './assets/dioramas/voz/', $ = (q) => document.querySelector(q), reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch { /* solo esta sesión */ } };
+const recuerda = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+
+export function guia(d, id, { quieto = false } = {}) {
+  const caja = $('#guia'), sub = $('#subtitulo'), aviso = $('#guia-aviso'), barra = $('#guia-momento'), tiempo = $('#guia-tiempo'), capitulo = $('#guia-escena'), empieza = $('#recorrido');
+  const pistas = new Map(); let G = null, audio = null, lang = '', t = 0, marcha = false, abierta = false, espera = false, escondida = false, turno = 0, plano = -1, dibujada = '', subs = recuerda('maquetas-subtitulos') !== 'no', guion;
+  empieza.hidden = !conRecorrido.has(id);
+
+  // Pista de un idioma: tiempos de las frases y voz. Sin la voz, los mismos tiempos sirven para ir con subtítulos.
+  function pista(l) {
+    if (!pistas.has(l)) pistas.set(l, (async () => {
+      const pide = async (f) => { const r = await fetch(VOZ + f); if (!r.ok) throw Error(`${r.status} ${f}`); return r; };
+      guion ||= import(`./recorridos/${id}.js`); const [{ recorrido }, tiempos] = await Promise.all([guion, pide(`${id}-${l}.json`).then((r) => r.json())]);
+      let voz = null; try { voz = new Audio(URL.createObjectURL(await (await pide(`${id}-${l}.mp3`)).blob())); voz.preload = 'auto'; } catch (e) { console.warn('Recorrido sin voz:', e.message); }
+      if (voz) { voz.onwaiting = () => { if (audio === voz) espera = true; }; voz.onplaying = voz.onpause = () => { if (audio === voz) espera = false; }; }
+      return { G: monta(recorrido, tiempos), voz };
+    })().catch((e) => { pistas.delete(l); throw e; }));
+    return pistas.get(l);
+  }
+  const sinVoz = () => { audio = null; espera = false; aviso.textContent = di('sinVoz'); aviso.hidden = false; pinta(true); };
+  async function suena() {
+    if (!audio) return; const a = audio; a.currentTime = Math.min(t, G.dur - 0.05);
+    try { await a.play(); } catch (e) { if (e.name !== 'AbortError' && audio === a) sinVoz(); }
+  }
+  function anda(v) {
+    if (!G || !abierta) return; if (v && t >= G.dur - 0.05) t = 0;
+    marcha = v; if (v) { d.pausa(true); d.guiar(cuadro); plano = -1; suena(); } else { audio?.pause(); d.guiar(null); } d.son?.atenua(v); pinta(true);
+  }
+  function salta(s, ya) { t = Math.max(0, Math.min(G.dur - 0.1, s)); plano = -1; if (audio) audio.currentTime = t; if (!marcha) anda(true); d.guiar(cuadro, ya); pinta(true); }
+  const escena = (n) => { const i = G.escena(t); salta(n < 0 && t - G.escenas[i] > 3 ? G.escenas[i] : i + n >= G.escenas.length ? G.dur - 0.1 : G.escenas[Math.max(0, i + n)]); };
+
+  // La llama el visor en cada cuadro y espera de vuelta el encuadre
+  function cuadro(dt) {
+    if (marcha && !espera) { t += dt; if (audio && !audio.paused) { const falta = audio.currentTime - t; t += Math.abs(falta) > 0.3 ? falta : falta * Math.min(1, dt * 2.5); } }
+    if (t >= G.dur) { t = G.dur; acaba(); return null; }
+    const i = G.plano(t); if (i !== plano) { plano = i; const p = G.planos[i]; d.abre(!!p.abre); if (p.aplaude && marcha) d.obra.aplaudir?.(p.aplaude); }
+    pinta(); return G.pose(t, quieto);
+  }
+  function pinta(todo) {
+    if (!G) return; const i = G.frase(t), f = i < 0 ? '' : lang === 'fr' ? G.frases[i].fr.replace(/ ([:;?!»])/g, '\u00a0$1') : G.frases[i][lang], e = G.escena(t), firma = [f, e, Math.floor(t), lang, subs].join('|');
+    if (!todo && firma === dibujada) return; dibujada = firma;
+    const texto = subs || !audio ? f : ''; if (sub.textContent !== texto) sub.textContent = texto; sub.hidden = !texto; sub.lang = lang;
+    barra.max = G.dur; barra.value = t; barra.style.setProperty('--hecho', `${(100 * t) / G.dur}%`); barra.setAttribute('aria-valuetext', `${reloj(t)} / ${reloj(G.dur)}`);
+    tiempo.textContent = `${reloj(t)} / ${reloj(G.dur)}`; capitulo.textContent = `${e + 1}/${G.escenas.length} · ${G.escenaTitulo[e][lang]}`;
+    $('#guia-marcha').textContent = marcha ? '❚❚' : '▶'; $('#guia-marcha').setAttribute('aria-label', di(marcha ? 'pausa' : 'sigue')); $('#guia-marcha').title = di(marcha ? 'pausa' : 'sigue'); $('#guia-subtitulos').setAttribute('aria-pressed', subs);
+    caja.classList.toggle('parada', !marcha);
+  }
+  async function pon(l) { // cambia de idioma sin perder el hilo: sigue en la misma frase
+    const mio = ++turno, p = await pista(l); if (mio !== turno) return false;
+    if (G && lang !== l) { const i = G.tiempos.findLastIndex(([a]) => a <= t); t = i < 0 ? 0 : p.G.tiempos[i][0]; }
+    audio?.pause(); G = p.G; audio = p.voz; lang = l; espera = false; plano = -1; aviso.hidden = true; if (!audio) sinVoz(); return true;
+  }
+  async function abre() {
+    empieza.disabled = true; empieza.setAttribute('aria-busy', true);
+    try { if (!(await pon(idioma()))) return; t = 0; abierta = true; caja.hidden = false; document.body.classList.add('guiado'); anda(true); $('#guia-marcha').focus({ preventScroll: true }); }
+    catch (e) { console.error(e); } finally { empieza.disabled = false; empieza.removeAttribute('aria-busy'); }
+  }
+  function cierra() { if (!abierta) return; turno++; marcha = abierta = false; audio?.pause(); d.guiar(null); d.son?.atenua(false); d.abre(false); caja.hidden = true; document.body.classList.remove('guiado'); d.ir('conjunto'); empieza.focus({ preventScroll: true }); }
+  function acaba() { marcha = false; audio?.pause(); queueMicrotask(cierra); }
+
+  empieza.onclick = abre; $('#guia-marcha').onclick = () => anda(!marcha); $('#guia-antes').onclick = () => escena(-1); $('#guia-luego').onclick = () => escena(1); $('#guia-salir').onclick = cierra;
+  $('#guia-subtitulos').onclick = () => { subs = !subs; guarda('maquetas-subtitulos', subs ? 'si' : 'no'); pinta(true); };
+  barra.oninput = () => salta(+barra.value);
+  addEventListener('keydown', (e) => {
+    if (!abierta || $('#coleccion').open || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), en = e.target;
+    const hace = k === 'escape' ? cierra : k === ' ' && !(en instanceof HTMLButtonElement || en instanceof HTMLAnchorElement || en instanceof HTMLSelectElement) ? () => anda(!marcha) : k === 's' && !(en instanceof HTMLSelectElement) ? $('#guia-subtitulos').onclick : null;
+    if (hace && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); hace(); }
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (!abierta) return; if (document.hidden) { escondida = marcha; if (marcha) anda(false); } else if (escondida) { escondida = false; anda(true); } });
+  addEventListener('pagehide', () => audio?.pause());
+  return {
+    get abierta() { return abierta; }, get t() { return t; }, get marcha() { return marcha; }, get recorrido() { return G; }, salta, cierra, abre,
+    tocada() { if (abierta && marcha) anda(false); }, // al arrastrar o acercar, la visita espera
+    async idioma(l) { if (!abierta) return; const iba = marcha; try { if (await pon(l) && abierta) { if (iba) anda(true); else pinta(true); } } catch (e) { console.error(e); } },
+  };
+}

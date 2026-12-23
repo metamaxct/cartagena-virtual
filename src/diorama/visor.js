@@ -43,7 +43,7 @@ export function calidadPropia() {
 }
 const limita = T.MathUtils.clamp;
 
-export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () => {}, alCambiar = () => {}, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () => {}, alCambiar = () => {}, alTocar = () => {}, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping; r.info.autoReset = true;
   // Cada maqueta puede traer su hora del día (cielo, sol, luz de relleno); sin ella, la tarde romana de siempre.
@@ -66,21 +66,29 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
 
   // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
-  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, autoabierto = false, dentro = null, cuela = 0, ancla = null, atado = null; // ancla: lo que se mira avanza y la cámara va con ello
+  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, autoabierto = false, dentro = null, cuela = 0, ancla = null, atado = null, guiado = null, llega = 1, salida = null; // ancla: lo que se mira avanza y la cámara va con ello
   const haciaSol = new T.Vector3(...(foto?.haciaSol || [-58, 74, 52])).normalize(), ejeX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), ejeY = haciaSol.clone().cross(ejeX); let ancho = 0;
+  const abre = (v) => { if (v ? tejados : autoabierto) { tejados = !v; autoabierto = !!v; obra.ponTecho?.(tejados); return true; } return false; }; // hay vistas que piden la maqueta abierta
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
   function ir(k, ya) { const erguida = camara.aspect < 1 && obra.vistas[k].vertical, v = { ...obra.vistas[k], ...erguida }; // en un móvil de pie, otro encuadre
-     if (v.abre ? tejados : autoabierto) { tejados = !v.abre; autoabierto = !!v.abre; obra.ponTecho?.(tejados); } // hay vistas que piden la maqueta abierta
+     abre(v.abre);
      vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
     giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha, techo: tejados }); }
-  const tocar = () => { giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
+  const tocar = () => { if (guiado) alTocar(); giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
   function rota(dx, dy) { tocar(); meta.a -= dx * 0.0055; meta.b = limita(meta.b + dy * 0.0045, -0.25, 1.5); }
   function acerca(k) { tocar(); meta.d = limita(meta.d * k, 1.1, encaja(lim.lejos)); }
   function mueve(dx, dy) {
     tocar(); const k = (2 * Math.tan((camara.fov * Math.PI) / 360) * meta.d) / canvas.clientHeight, s = Math.sin(meta.a), c = Math.cos(meta.a), sb = Math.sin(Math.max(meta.b, 0)), cb = Math.cos(meta.b);
     meta.t.x += (-dx * c - dy * s * sb) * k; meta.t.z += (dx * s - dy * c * sb) * k; meta.t.y += dy * cb * k; for (const e of ['x', 'y', 'z']) meta.t[e] = limita(meta.t[e], ...lim[e]);
   }
+  // Recorrido guiado: el encuadre llega hecho en cada cuadro. Al empezar, seguir o saltar, la cámara viaja desde donde estaba.
+  function sigueGuia(dt) {
+    const p = guiado(dt); if (!p) return; const o = p.ancla && obra.ancla ? obra.ancla(p.ancla) : [0, 0], q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
+    if (llega < 1) { llega = quieto ? 1 : Math.min(1, llega + dt / 2.4); const k = T.MathUtils.smootherstep(llega, 0, 1), da = q.a - salida.a; q.t.lerpVectors(salida.t, q.t, k); q.a = salida.a + (da - 2 * Math.PI * Math.round(da / (2 * Math.PI))) * k; q.b = salida.b + (q.b - salida.b) * k; q.d = salida.d * (q.d / salida.d) ** k; }
+    for (const e of [ver, meta]) { e.t.copy(q.t); e.a = q.a; e.b = q.b; e.d = q.d; }
+  }
   function camaraEn(dt) {
+    if (guiado) sigueGuia(dt);
     if (ancla) { const o = obra.ancla(ancla), x = o[0] - atado[0], z = o[1] - atado[1]; atado = o; meta.t.x += x; ver.t.x += x; meta.t.z += z; ver.t.z += z; }
     if (giro && marcha) { meta.a += dt * 0.045; if (obra.silueta) { const v = obra.vistas[vista]; meta.d = Math.max(camara.aspect < 1 ? 0 : v.d, cabe(obra.silueta, meta.t.toArray(), meta.a, meta.b, camara.fov, camara.aspect)); } }
     const k = dt ? 1 - Math.exp(-dt * 5.5) : 1; ver.t.lerp(meta.t, k); ver.a += (meta.a - ver.a) * k; ver.b += (meta.b - ver.b) * k; ver.d *= (meta.d / ver.d) ** k;
@@ -125,7 +133,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   on(document, 'visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; son?.detener(true); } else { son?.detener(!marcha); seguir(); } });
   const ob = new ResizeObserver(ajusta); ob.observe(canvas); ajusta();
   const api = {
-    obra, ir, acerca, nivel, camara, acabado, renderer: r, ver, meta,
+    obra, ir, acerca, nivel, guiar(f, ya) { guiado = f; if (f) { giro = false; ancla = null; vista = ''; llega = ya ? 1 : 0; salida = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }; alCambiar({ vista, giro, marcha }); } }, abre(v) { if (abre(v)) alCambiar({ vista, giro, marcha, techo: tejados }); }, camara, acabado, renderer: r, ver, meta,
     giro(v = !giro) { giro = v; alCambiar({ vista, giro, marcha }); }, pausa(v = !marcha) { marcha = v; son?.detener(!v); alCambiar({ vista, giro, marcha }); },
     son, sonido: (v) => son?.activar(v, obra.tiempo),
     pincel(v) { acabado.mFin.uniforms.uPincel.value = v ? 1 : 0; }, techo(v) { tejados = v; autoabierto = false; obra.ponTecho?.(v); }, aplaudir: () => obra.aplaudir(),

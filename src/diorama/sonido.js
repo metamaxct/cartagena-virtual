@@ -85,8 +85,10 @@ export class Sonido {
     }
     const listo = this.marcha && this.ctx.resume(); this.preparando ||= this.prepara(); await this.preparando; await listo;
     if (turno !== this.turno || !this.ctx) return;
-    for (const c of this.vivas) this.arranca(c); this.master.gain.setTargetAtTime(this.volumen, this.ctx.currentTime, 0.25);
+    for (const c of this.vivas) this.arranca(c); this.master.gain.setTargetAtTime(this.volumen * (this.bajo ? 0.3 : 1), this.ctx.currentTime, 0.25);
   }
+  // Más bajo mientras habla la guía
+  atenua(v) { this.bajo = v; if (this.ctx && this.activo) this.master.gain.setTargetAtTime(this.volumen * (v ? 0.3 : 1), this.ctx.currentTime, 0.4); }
   async prepara() {
     for (const capa of this.capas) {
       await new Promise((r) => setTimeout(r, 0)); if (!this.ctx) return; // una a una, para no congelar la imagen

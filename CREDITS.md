@@ -477,6 +477,8 @@ Los cinco GLB de monumentos usan EXT_meshopt_compression sin cuantización adici
 
 Las narraciones españolas de las balizas, Aventuras, Cartagena ayer y hoy y los documentales generales usan la voz Cora de ElevenLabs. Leyendas y Misterios reutilizan las grabaciones de los minidocumentales.
 
+Los recorridos guiados de «Cartagena en miniatura» usan voces sintéticas generadas en local: [Kokoro 1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) en español e inglés, y Piper con la voz [SIWIS](https://datashare.ed.ac.uk/handle/10283/2353) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) en francés. Los guiones se escribieron para Cartagena Virtual.
+
 Los capítulos de Personajes ilustres y sus guías en primera persona son recreaciones con voces sintéticas de ElevenLabs. Los textos en primera persona se escribieron para Cartagena Virtual.
 
 | Personaje | Voz del catálogo español |

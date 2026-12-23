@@ -4,7 +4,7 @@
 
 En cada época puedes alternar entre el corte y la restitución del tramo púnico, el teatro y las termas, Gomera y la alcazaba, o la Casa Cervantes aislada y su calle. Consulta [cómo se han reconstruido estos sectores y qué falta por contrastar](docs/sectores-epocas.md).
 
-Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los quince dioramas por época. Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
+Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los quince dioramas por época. Se pueden ver en español, inglés y francés, y el Teatro Romano tiene además un [recorrido guiado con voz y subtítulos](docs/recorridos-maquetas.md). Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
 
 Las maquetas de la bahía de las cuatro épocas se conservan en [maquetas-bahia.html](maquetas-bahia.html), fuera de los menús. [El visor](maquetas-bahia.html) se carga por separado y solo mantiene una maqueta a la vez. Pulsa **N ↑** para superponer el contorno actual en planta. Activa **Mismo lugar** en el teatro y cambia a **Andalusí** para comparar la ladera sin mover la cámara. Si cambias a un sector lejano, pulsa **Conjunto** para volver a centrarlo.
 

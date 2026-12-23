@@ -1,3 +1,4 @@
+import { deCatalogo, di } from './idioma.js';
 // Cartagena en miniatura: qué dioramas hay, en qué época van y qué se cuenta de cada uno. Lo usan la portada, el selector y el visor.
 export const epocas = [
   { id: 'punica', nombre: 'Púnica', fechas: 'siglo III a. C.' },
@@ -23,15 +24,16 @@ export const catalogo = [
   { id: 'batel', epoca: 'hoy', nombre: 'El puerto y El Batel', fecha: 'verano de 2026', texto: 'Atardecer con concierto en el auditorio, veleros y un crucero.' },
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
 ];
+export const conRecorrido = new Set(['teatro']); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto
 export function tarjetas(donde, actual) {
   const el = (t, clase, texto) => { const e = document.createElement(t); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
-  donde.replaceChildren(...epocas.map((e) => {
+  donde.replaceChildren(...epocas.map(deCatalogo).map((e) => {
     const s = el('section', 'epoca'), h = el('h2', '', e.nombre), g = el('div', 'rejilla'); s.dataset.epoca = e.id; h.append(el('small', '', e.fechas)); s.append(h, g);
-    for (const d of catalogo.filter((c) => c.epoca === e.id)) {
+    for (const d of catalogo.filter((c) => c.epoca === e.id).map(deCatalogo)) {
       const a = el('a', 'tarjeta'), i = el('img'), p = el('span', 'pie'); a.href = './diorama.html#' + d.id; if (d.id === actual) a.setAttribute('aria-current', 'page');
-      Object.assign(i, { src: lamina(d.id), alt: '', width: 640, height: 400, loading: 'lazy', decoding: 'async' }); p.append(el('b', '', d.nombre), el('small', '', d.fecha), el('span', 'texto', d.texto)); a.append(i, p); g.append(a);
+      Object.assign(i, { src: lamina(d.id), alt: '', width: 640, height: 400, loading: 'lazy', decoding: 'async' }); p.append(el('b', '', d.nombre), el('small', '', d.fecha), el('span', 'texto', d.texto)); if (conRecorrido.has(d.id)) p.append(el('span', 'voz', di('conRecorrido'))); a.append(i, p); g.append(a);
     }
     return s;
   }));

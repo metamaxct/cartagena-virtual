@@ -309,6 +309,7 @@ def running_workspace(port, page):
 
 
 class LocalServer(ThreadingHTTPServer):
+    request_queue_size = 64  # una maqueta pide decenas de archivos a la vez
     def server_bind(self):
         # En Windows, SO_REUSEADDR permitiría dos servidores en la misma dirección.
         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):

@@ -10,13 +10,16 @@
   </head>
   <body>
     <header>
-      <a class="inicio" href="./index.html">⌂ Menú principal</a>
-      <h1>Cartagena en miniatura</h1>
-      <p>Elige una maqueta. Dentro puedes girarla, acercarte a sus personajes y pasar de una a otra.</p>
+      <div class="fila">
+        <a class="inicio" href="./index.html"><b aria-hidden="true">⌂</b> <span data-t="menu">Menú principal</span></a>
+        <select id="idioma" aria-label="Idioma"></select>
+      </div>
+      <h1 data-t="miniatura">Cartagena en miniatura</h1>
+      <p data-t="portada">Elige una maqueta. Dentro puedes girarla, acercarte a sus personajes y pasar de una a otra.</p>
       <nav aria-label="Filtrar por época"></nav>
     </header>
     <main id="tarjetas"></main>
-    <footer>Reconstrucciones propias. Cada maqueta explica qué está documentado y qué es interpretación en «Qué es real».</footer>
+    <footer data-t="pie">Reconstrucciones propias. Cada maqueta explica qué está documentado y qué es interpretación en «Qué es real».</footer>
     <script type="module" src="./src/miniatura.js"></script>
   </body>
 </html>

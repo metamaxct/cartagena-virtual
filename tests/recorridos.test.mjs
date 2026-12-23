@@ -1,0 +1,53 @@
+// Recorridos guiados e idiomas de las maquetas
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { catalogo, epocas, conRecorrido } from '../src/diorama/catalogo.js';
+import { monta, frasesDe, dicho, leido, mezcla } from '../src/diorama/recorrido.js';
+import { pagina } from '../src/diorama/idioma.js';
+import * as en from '../src/diorama/textos-en.js';
+import * as fr from '../src/diorama/textos-fr.js';
+import { fichasTraducidas } from '../src/diorama/fichas.js';
+import { guion } from '../scripts/recorridos-guion.mjs';
+const url = (p) => new URL('../' + p, import.meta.url), lee = (p) => readFileSync(url(p), 'utf8'), LANG = ['es', 'en', 'fr'], llano = (s) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const datosDe = async (id) => { for (const s of ['-datos', '-escena', '-obra', '']) { const f = `src/diorama/${id}${s}.js`; if (existsSync(url(f))) { const m = await import(url(f)); if (m.vistas) return m; } } };
+
+test('todo lo que se lee en las maquetas está en español, inglés y francés', async () => {
+  const claves = Object.keys(pagina.es); for (const l of ['en', 'fr']) { assert.deepEqual(Object.keys(pagina[l]), claves, l); for (const k of claves) { if (k !== 'soloEs') assert.ok(pagina[l][k], `${l}.${k}`); assert.deepEqual(pagina[l][k].match(/\{\w+\}/g), pagina.es[k].match(/\{\w+\}/g), `${l}.${k}`); } }
+  for (const f of ['diorama.html', 'miniatura.html']) for (const [, k] of lee(f).matchAll(/data-(?:t|etiqueta)="(\w+)"/g)) assert.ok(k in pagina.es, `${f}: ${k}`);
+  const fuente = readdirSync(url('src/diorama')).filter((f) => f.endsWith('.js') && !/^(textos|idioma)/.test(f)).map((f) => lee('src/diorama/' + f)).join('\n');
+  const avisos = [...fuente.matchAll(/(?:avisar\(|levanta: |R\.levanta \|\| )'([^']+)'/g)].map((m) => m[1]), botones = [...fuente.matchAll(/(?:boton|capa): \{ texto: '([^']+)'/g)].map((m) => m[1]); assert.ok(avisos.length > 40 && botones.length >= 15, `${avisos.length} ${botones.length}`);
+  for (const [l, t] of [['En', en], ['Fr', fr]]) {
+    for (const a of avisos) assert.ok(t['avisos' + l][a], `${l}: ${a}`); for (const b of botones) assert.ok(t['botones' + l][b], `${l}: ${b}`);
+    for (const e of epocas) assert.ok(t['catalogo' + l][e.id].nombre && t['catalogo' + l][e.id].fechas, e.id);
+    for (const d of catalogo) { const c = t['catalogo' + l][d.id]; assert.ok(c.nombre && c.fecha && c.texto, d.id); assert.deepEqual(Object.keys(t['vistas' + l][d.id]), Object.keys((await datosDe(d.id)).vistas), `${l} ${d.id}`); }
+  }
+});
+test('cada maqueta con recorrido tiene guion, ficha y voz en los tres idiomas', async () => {
+  for (const id of conRecorrido) {
+    const { recorrido } = await import(url(`src/diorama/recorridos/${id}.js`)), { ficha } = await datosDe(id), frases = frasesDe(recorrido);
+    for (const l of ['en', 'fr']) for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.equal(fichasTraducidas[id][l][k].length, ficha[k].length, `${id} ${l} ${k}`);
+    for (const e of recorrido) { assert.ok(LANG.every((l) => e.titulo[l]), e.id); assert.equal(e.planos[0].en, 0, e.id); for (const p of e.planos) assert.ok(p.en < e.frases.length, e.id); }
+    for (const f of frases) { for (const l of LANG) { assert.ok(f[l] && f[l].length <= 125, `${f[l]?.length} ${f[l]}`); assert.doesNotMatch(dicho(f, l), /\d/, 'las cifras se escriben para la voz: ' + dicho(f, l)); } assert.equal(llano(leido(f.cora)), llano(dicho(f, 'es')), 'el guion de ElevenLabs dice otra cosa'); for (const [, t] of f.cora.matchAll(/\[([^\]]+)\]/g)) assert.ok(['softly', 'quietly', 'whispers', 'slowly', 'curious', 'awe', 'excited', 'mischievously', 'sorrowful', 'chuckles', 'pause'].includes(t), t); }
+    for (const l of LANG) {
+      const t = JSON.parse(lee(`assets/dioramas/voz/${id}-${l}.json`)); assert.equal(t.frases.length, frases.length, `${id} ${l}`); assert.ok(t.dur > 165 && t.dur < 260, `${id} ${l}: ${t.dur} s`); assert.ok(statSync(url(`assets/dioramas/voz/${id}-${l}.mp3`)).size > t.dur * 7000, 'pista cortada');
+      t.frases.forEach(([a, b], i) => { assert.ok(b > a && a >= (t.frases[i - 1]?.[1] ?? 0) && b <= t.dur, `${l} ${i}`); const cps = frases[i][l].length / (b - a); assert.ok(cps < 22, `${l}: subtítulo demasiado rápido (${cps.toFixed(1)}) ${frases[i][l]}`); });
+    }
+    assert.equal(lee(`docs/guiones/${id}-elevenlabs.md`).replace(/\r/g, ''), await guion(id), `node scripts/recorridos-guion.mjs ${id}`);
+  }
+});
+test('la cámara del recorrido va suave y no se mete en la piedra', async () => {
+  for (const id of conRecorrido) {
+    const { recorrido } = await import(url(`src/diorama/recorridos/${id}.js`)), m = await datosDe(id);
+    for (const l of LANG) for (const aspecto of [16 / 9, 0.46]) {
+      const G = monta(recorrido, JSON.parse(lee(`assets/dioramas/voz/${id}-${l}.json`))), ojo = (p) => { const d = p.d * Math.max(1, Math.min(1.6 / aspecto, p.tope)); return [p.t[0] + d * Math.sin(p.a) * Math.cos(p.b), p.t[1] + d * Math.sin(p.b), p.t[2] + d * Math.cos(p.a) * Math.cos(p.b), d]; }; let antes, vAntes = 0, malo = 0, peor = '';
+      for (let t = 0; t < G.dur; t += 0.05) {
+        const p = G.pose(t), e = ojo(p); assert.ok([...e, ...p.t].every(Number.isFinite)); if (m.macizo) { const falta = m.macizo(e[0], e[2]) + Math.min(0.55, 0.12 * e[3]) - e[1]; if (falta > malo) { malo = falta; peor = `${l} ${aspecto.toFixed(1)} t=${t.toFixed(1)} escena ${recorrido[G.escena(t)].id}`; } }
+        if (antes) { const v = Math.hypot(e[0] - antes[0], e[1] - antes[1], e[2] - antes[2]) / 0.05 / Math.max(6, e[3]); assert.ok(v < 2.6 && Math.abs(v - vAntes) < 0.35, `salto en ${l} t=${t.toFixed(2)}: ${v.toFixed(2)}`); vAntes = v; } antes = e;
+      }
+      assert.ok(malo < 2.5, `la cámara tendría que subir ${malo.toFixed(1)} m: ${peor}`);
+      for (let i = 0; i < G.frases.length; i++) assert.equal(G.frase(G.tiempos[i][0] + 0.1), i); assert.equal(G.escena(0), 0); assert.equal(G.escena(G.dur), recorrido.length - 1);
+    }
+  }
+});
+test('el giro entre planos va por el camino corto', () => { const a = { t: [0, 0, 0], a: 3, b: 0, d: 4 }, b = { t: [2, 0, 0], a: -3, b: 0, d: 16 }, m = mezcla(a, b, 0.5); assert.ok(Math.abs(m.a - Math.PI) < 1e-9); assert.ok(Math.abs(m.d - 8) < 1e-9); });

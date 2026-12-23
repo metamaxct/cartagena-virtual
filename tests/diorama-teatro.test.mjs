@@ -87,6 +87,6 @@ test('al aplaudir, el manto y el regazo no siguen a las manos', () => {
 
 test('la ficha separa lo documentado de lo imaginado y cita sus fuentes', () => {
   for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k);
-  for (const [, u] of ficha.fuentes) assert.match(u, /^https:\/\/teatroromano\.cartagena\.es\//);
+  for (const [, u] of ficha.fuentes) assert.match(u, /^https:\/\/(teatroromano|puertodeculturas)\.cartagena\.es\//);
   assert.equal(catalogo.find((d) => d.id === 'teatro').epoca, 'romana');
 });
