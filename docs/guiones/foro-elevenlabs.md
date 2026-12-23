@@ -46,131 +46,131 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 ```text
 [softly] Carthago Nova, finales del siglo primero.
 
-Si algo importa en la ciudad, pasa AQUÍ: en el foro.
+[dramatically] Si algo importa en la ciudad, pasa AQUÍ: en el foro.
 
-Política, religión, negocios [pause] y muchos rumores.
+[warmly] Política, religión, negocios [short pause] [playfully] y muchos rumores.
 ```
 
 ### 02 · La plaza
 
-Entra hacia 0:12. Guárdalo como `02.mp3`.
+Entra hacia 0:14. Guárdalo como `02.mp3`.
 
 ```text
-Se construyó en tres TERRAZAS, aprovechando la ladera.
+Se construyó en tres terrazas, aprovechando la ladera.
 
-La plaza ocupa la más baja. Los pórticos dan sombra; las estatuas, categoría.
+La plaza ocupa la más baja. Los pórticos dan sombra; [playfully] las estatuas, categoría.
 
-[curious] El jinete de bronce lo hemos imaginado. Tener una estatua en el foro era un HONOR público.
+[curious] El jinete de bronce lo hemos imaginado. [warmly] Tener una estatua en el foro era un honor público.
 ```
 
 ### 03 · Día de mercado
 
-Entra hacia 0:28. Guárdalo como `03.mp3`.
+Entra hacia 0:31. Guárdalo como `03.mp3`.
 
 ```text
 [excited] ¡Y hoy es día de mercado! Toldos, cestas, regateo.
 
-Los arqueólogos excavaron tiendas al sureste de la plaza, las TABERNAE.
+[warmly] Los arqueólogos excavaron tiendas al sureste de la plaza, las tabernae.
 
-Allí se vendía de todo, a dos pasos de los que MANDABAN.
+[playfully] Allí se vendía de todo, a dos pasos de los que mandaban.
 
-Los puestos de la plaza y las voces son cosa nuestra.
+[warmly] Los puestos de la plaza y las voces son cosa nuestra.
 ```
 
 ### 04 · El templo
 
-Entra hacia 0:45. Guárdalo como `04.mp3`.
+Entra hacia 0:49. Guárdalo como `04.mp3`.
 
 ```text
 [awe] Levanta la vista. Sobre un muro enorme, con seis contrafuertes, está el TEMPLO.
 
-Casi seis metros separan su terraza de la de abajo. Había que SUBIR para acercarse a los dioses.
+[warmly] Casi seis metros separan su terraza de la de abajo. Había que subir para acercarse a los dioses.
 
-[quietly] De su fachada no ha aparecido nada, y no sabemos a quién se dedicó. Es una hipótesis.
+[softly] De su fachada no ha aparecido nada, y no sabemos a quién se dedicó. [warmly] Es una hipótesis.
 ```
 
 ### 05 · La ofrenda
 
-Entra hacia 1:03. Guárdalo como `05.mp3`.
+Entra hacia 1:09. Guárdalo como `05.mp3`.
 
 ```text
 [whispers] Silencio. Un sacerdote se cubre la cabeza y hace su ofrenda al fuego.
 
-Un joven le acerca lo necesario. Los demás callan y MIRAN.
+Un joven le acerca lo necesario. Los demás callan y miran.
 
-Bajo sus pies hay un monumento de mármol gris. Pudo ser altar, pedestal o TRIBUNA.
+[curious] Bajo sus pies hay un monumento de mármol gris. Pudo ser altar, pedestal o tribuna.
 ```
 
 ### 06 · La curia
 
-Entra hacia 1:18. Guárdalo como `06.mp3`.
+Entra hacia 1:27. Guárdalo como `06.mp3`.
 
 ```text
-A un lado de la plaza se reúne el gobierno de la ciudad. Es la CURIA.
+A un lado de la plaza se reúne el gobierno de la ciudad. Es la curia.
 
-Unas pocas familias deciden aquí sobre obras, fiestas y DINERO.
+[playfully] Unas pocas familias deciden aquí sobre obras, fiestas y DINERO.
 
-Fíjate en el suelo: damero blanco y negro en la entrada, y rombos de mármoles de COLOR en la sala.
+[happy] Fíjate en el suelo: damero blanco y negro en la entrada, y rombos de mármoles de color en la sala.
 
-Sobre ese suelo apareció una estatua con toga y la cabeza velada. [slowly] Quizá, AUGUSTO.
+[warmly] Sobre ese suelo apareció una estatua con toga y la cabeza velada. [slowly] Quizá, AUGUSTO.
 ```
 
 ### 07 · El Augusteum
 
-Entra hacia 1:40. Guárdalo como `07.mp3`.
+Entra hacia 1:51. Guárdalo como `07.mp3`.
 
 ```text
-Muy cerca, otro edificio, más RESERVADO. Lo llamamos Augusteum.
+[curious] Muy cerca, otro edificio, más reservado. Lo llamamos Augusteum.
 
-Se cree que era la sede de los AUGUSTALES, los encargados del culto al emperador.
+[warmly] Se cree que era la sede de los augustales, los encargados del culto al emperador.
 
-Un patio con columnas prepara al visitante para lo que viene DESPUÉS.
+[softly] Un patio con columnas prepara al visitante para lo que viene después.
 ```
 
 ### 08 · Caras en el tejado
 
-Entra hacia 1:55. Guárdalo como `08.mp3`.
+Entra hacia 2:07. Guárdalo como `08.mp3`.
 
 ```text
-[mischievously] ¿Te sientes observado? Son las ANTEFIJAS, las piezas que rematan el tejado.
+[playfully] ¿Te sientes observado? [curious] Son las ANTEFIJAS, las piezas que rematan el tejado.
 
-Una máscara de teatro, asociada a Apolo. Y una Victoria entre dos capricornios.
+[warmly] Una máscara de teatro, asociada a Apolo. Y una Victoria entre dos capricornios.
 
-Las originales son de barro cocido, y se han CONSERVADO.
+[happy] Las originales son de barro cocido, y se han conservado.
 ```
 
 ### 09 · El agua
 
-Entra hacia 2:10. Guárdalo como `09.mp3`.
+Entra hacia 2:23. Guárdalo como `09.mp3`.
 
 ```text
 [softly] Dentro, el rumor del agua. Hay dos fuentes, una a cada lado.
 
-Los romanos las llamaban NINFEOS, por las ninfas de los manantiales.
+[warmly] Los romanos las llamaban ninfeos, por las ninfas de los manantiales.
 
-El agua también era una forma de presumir: traerla hasta aquí costaba MUCHO.
+[playfully] El agua también era una forma de presumir: traerla hasta aquí costaba MUCHO.
 ```
 
 ### 10 · La sala
 
-Entra hacia 2:25. Guárdalo como `10.mp3`.
+Entra hacia 2:39. Guárdalo como `10.mp3`.
 
 ```text
-[awe] Y al fondo, la gran sala. Mármol blanco con vetas azules y listones de PÓRFIDO rojo.
+[awe] Y al fondo, la gran sala. Mármol blanco con vetas azules y listones de pórfido rojo.
 
-El pórfido venía de Egipto. Pisarlo era pisar el PODER.
+[dramatically] El pórfido venía de Egipto. Pisarlo era pisar el PODER.
 
-La estatua de Augusto y el techo los hemos imaginado; el suelo y la tribuna están DOCUMENTADOS.
+[warmly] La estatua de Augusto y el techo los hemos imaginado; el suelo y la tribuna están documentados.
 ```
 
 ### 11 · Bajo tus pies
 
-Entra hacia 2:42. Guárdalo como `11.mp3`.
+Entra hacia 2:58. Guárdalo como `11.mp3`.
 
 ```text
-[quietly] Quizá no todos estos edificios se vieron terminados a la vez.
+Quizá no todos estos edificios se vieron terminados a la vez.
 
-Con los siglos, la ciudad creció ENCIMA. Las plazas de hoy taparon la de ayer.
+[softly] Con los siglos, la ciudad creció encima. Las plazas de hoy taparon la de ayer.
 
-Pero el foro sigue ahí, y se puede VISITAR. [softly] La próxima vez que camines por el centro, piensa en lo que pisas.
+[happy] Pero el foro sigue ahí, y se puede visitar. [warmly] La próxima vez que camines por el centro, piensa en lo que pisas.
 ```

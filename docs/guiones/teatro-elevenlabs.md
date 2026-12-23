@@ -53,10 +53,10 @@ Es día de teatro, y la ciudad ha venido a ver… [mischievously] y a DEJARSE ve
 
 ### 02 · Un teatro en el monte
 
-Entra hacia 0:11. Guárdalo como `02.mp3`.
+Entra hacia 0:13. Guárdalo como `02.mp3`.
 
 ```text
-[curious] Sus constructores contaron con un buen aliado: [pause] el propio MONTE.
+[curious] Los constructores contaron con un buen aliado: [pause] el propio MONTE.
 
 El centro de las gradas está tallado en la ROCA. Los lados, al parecer, descansaban sobre bóvedas.
 
@@ -67,7 +67,7 @@ El centro de las gradas está tallado en la ROCA. Los lados, al parecer, descans
 
 ### 03 · Cada uno en su sitio
 
-Entra hacia 0:31. Guárdalo como `03.mp3`.
+Entra hacia 0:38. Guárdalo como `03.mp3`.
 
 ```text
 Nadie se sienta donde quiere: [pause] el asiento dice QUIÉN eres.
@@ -79,7 +79,7 @@ En la maqueta también lo cuenta la ropa: colores VIVOS abajo… mantos pardos e
 
 ### 04 · Entre el público
 
-Entra hacia 0:46. Guárdalo como `04.mp3`.
+Entra hacia 0:57. Guárdalo como `04.mp3`.
 
 ```text
 [quietly] Ahora, de cerca. Togas, velos, mantos… de TODOS los colores.
@@ -89,7 +89,7 @@ Los rostros los hemos inventado. [chuckles] Las ganas de pasar una buena tarde, 
 
 ### 05 · La orchestra
 
-Entra hacia 0:55. Guárdalo como `05.mp3`.
+Entra hacia 1:11. Guárdalo como `05.mp3`.
 
 ```text
 Al pie de las gradas se abre la orquestra, un semicírculo de trece metros de diámetro.
@@ -101,7 +101,7 @@ La rodean tres filas de HONOR, [slowly] reservadas a las autoridades.
 
 ### 06 · Los actores
 
-Entra hacia 1:11. Guárdalo como `06.mp3`.
+Entra hacia 1:29. Guárdalo como `06.mp3`.
 
 ```text
 Sobre la tarima, los actores llevan MÁSCARA: [pause] su gesto tiene que llegar hasta la última fila.
@@ -111,7 +111,7 @@ Sobre la tarima, los actores llevan MÁSCARA: [pause] su gesto tiene que llegar 
 
 ### 07 · Los músicos
 
-Entra hacia 1:22. Guárdalo como `07.mp3`.
+Entra hacia 1:42. Guárdalo como `07.mp3`.
 
 ```text
 Los acompañan tres músicos: el aulós, de doble tubo, la cítara… y un pandero.
@@ -121,7 +121,7 @@ La melodía también es nuestra: [sorrowful] la suya… no ha llegado hasta noso
 
 ### 08 · El frente de la escena
 
-Entra hacia 1:32. Guárdalo como `08.mp3`.
+Entra hacia 1:56. Guárdalo como `08.mp3`.
 
 ```text
 [whispers] Levanta la vista.
@@ -135,7 +135,7 @@ Las columnas son de travertino ROJIZO, traído de Mula. El podio, gris.
 
 ### 09 · El mármol
 
-Entra hacia 1:50. Guárdalo como `09.mp3`.
+Entra hacia 2:17. Guárdalo como `09.mp3`.
 
 ```text
 Y en lo alto de cada columna… [awe] el mármol blanco se vuelve HOJA.
@@ -145,7 +145,7 @@ Son capiteles corintios: [softly] acanto que lleva dos mil años… sin marchita
 
 ### 10 · Los tres altares
 
-Entra hacia 1:59. Guárdalo como `10.mp3`.
+Entra hacia 2:30. Guárdalo como `10.mp3`.
 
 ```text
 [curious] Aquí hemos colocado los tres altares de la Tríada Capitolina.
@@ -159,7 +159,7 @@ Entra hacia 1:59. Guárdalo como `10.mp3`.
 
 ### 11 · Dos nombres en la piedra
 
-Entra hacia 2:15. Guárdalo como `11.mp3`.
+Entra hacia 2:49. Guárdalo como `11.mp3`.
 
 ```text
 Dos pasillos laterales llevaban a los mejores asientos. [curious] Sobre sus puertas se leían… dos nombres.
@@ -173,10 +173,10 @@ Dos pasillos laterales llevaban a los mejores asientos. [curious] Sobre sus puer
 
 ### 12 · El jardín
 
-Entra hacia 2:34. Guárdalo como `12.mp3`.
+Entra hacia 3:12. Guárdalo como `12.mp3`.
 
 ```text
-[quietly] Al otro lado del muro… el bullicio se apaga.
+[quietly] Al otro lado del muro, el bullicio se apaga.
 
 [softly] Hay un jardín, y a su alrededor una doble galería para pasear a la sombra.
 
@@ -185,7 +185,7 @@ Es fácil imaginar aquí los saludos, los tratos… [mischievously] y las PRIMER
 
 ### 13 · El aplauso
 
-Entra hacia 2:47. Guárdalo como `13.mp3`.
+Entra hacia 3:27. Guárdalo como `13.mp3`.
 
 ```text
 [excited] Y al volver… ¡el público rompe a APLAUDIR!
@@ -193,7 +193,7 @@ Entra hacia 2:47. Guárdalo como `13.mp3`.
 
 ### 14 · Lo que vino después
 
-Entra hacia 2:52. Guárdalo como `14.mp3`.
+Entra hacia 3:33. Guárdalo como `14.mp3`.
 
 ```text
 [sorrowful] Pero un día… los aplausos se acabaron.

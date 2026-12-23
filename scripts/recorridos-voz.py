@@ -54,9 +54,11 @@ def oyente():
         pal = [p for s in w.transcribe(np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32) / 32768, language=lang, word_timestamps=True, condition_on_previous_text=False)[0] for p in s.words]
         a = [t for f in frases for t in llano(f).split()]; b = [llano(p.word).strip() for p in pal]; par = {}
         for i, j, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks(): par.update({i + q: j + q for q in range(l)})
-        out, k = [], 0
+        for p in pal: p.start = max(p.start, p.end - 1.5)  # si se salta el principio, estira la primera palabra que oye
+        out, k, antes = [], 0, 0
         for f in frases[:-1]:
-            k += len(llano(f).split()); u, v = par.get(k - 1), par.get(k)
+            k += len(llano(f).split()); antes += len(f) * 0.035; u = par.get(k - 1)
+            v = next((par[q] for q in (k, k + 1, k + 2) if q in par and (q == k or k in par) and pal[par[q]].start > antes), None)  # nadie habla tan deprisa: esa palabra es otra igual de antes
             out.append((pal[u].end, pal[v].start) if u is not None and v is not None else (pal[v].start - 0.5, pal[v].start) if v is not None else (pal[u].end, pal[u].end + 0.5) if u is not None else None)
         return out
     return oye
@@ -92,4 +94,4 @@ def main():
         sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-af', 'loudnorm=I=-16:TP=-2:LRA=9', '-ar', str(SR), '-b:a', '64k', str(OUT / f'{maqueta}-{lang}.mp3')], input=np.concatenate(partes).tobytes(), check=True)
         (OUT / f'{maqueta}-{lang}.json').write_text(json.dumps({'dur': round(t, 2), 'frases': marcas}, separators=(',', ':')) + '\n', encoding='utf8', newline='\n')
         print(maqueta, lang, '%d:%02d' % divmod(round(t), 60), flush=True)
-main()
+if __name__ == '__main__': main()

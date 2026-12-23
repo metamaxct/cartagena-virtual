@@ -67,7 +67,7 @@ Lo empezó Tomás Rico, el arquitecto del Ayuntamiento. [sorrowful] Murió sin v
 
 ### 03 · Bajo la marquesina
 
-Entra hacia 0:37. Guárdalo como `03.mp3`.
+Entra hacia 0:35. Guárdalo como `03.mp3`.
 
 ```text
 [excited] Un automóvil se detiene ante la puerta. ¡Qué RUIDO, y qué novedad!
@@ -77,7 +77,7 @@ Entra hacia 0:37. Guárdalo como `03.mp3`.
 
 ### 04 · Los balcones
 
-Entra hacia 0:49. Guárdalo como `04.mp3`.
+Entra hacia 0:47. Guárdalo como `04.mp3`.
 
 ```text
 [curious] Fíjate en los balcones: CAMBIAN en cada piso.
@@ -89,7 +89,7 @@ Entre ellos, molduras y relieves. Las nuestras están simplificadas; [playfully]
 
 ### 05 · La cúpula
 
-Entra hacia 1:06. Guárdalo como `05.mp3`.
+Entra hacia 1:04. Guárdalo como `05.mp3`.
 
 ```text
 [awe] Y en lo más alto, la cúpula. [warmly] Escamas de zinc, ventanas redondas y una linterna.
@@ -101,7 +101,7 @@ Une las dos fachadas como un broche.
 
 ### 06 · La azotea
 
-Entra hacia 1:21. Guárdalo como `06.mp3`.
+Entra hacia 1:18. Guárdalo como `06.mp3`.
 
 ```text
 [playfully] Detrás de tanta elegancia, chimeneas, un depósito de agua y sábanas al sol.
@@ -113,7 +113,7 @@ Entra hacia 1:21. Guárdalo como `06.mp3`.
 
 ### 07 · El hotel por dentro
 
-Entra hacia 1:36. Guárdalo como `07.mp3`.
+Entra hacia 1:33. Guárdalo como `07.mp3`.
 
 ```text
 [curious] ¿Entramos? [playfully] Hemos cortado el edificio como una casa de muñecas.
@@ -125,7 +125,7 @@ Entra hacia 1:36. Guárdalo como `07.mp3`.
 
 ### 08 · La recepción
 
-Entra hacia 1:53. Guárdalo como `08.mp3`.
+Entra hacia 1:49. Guárdalo como `08.mp3`.
 
 ```text
 Una pareja firma en el registro. Las maletas esperan, [playfully] el ascensor también.
@@ -137,7 +137,7 @@ Una pareja firma en el registro. Las maletas esperan, [playfully] el ascensor ta
 
 ### 09 · El comedor
 
-Entra hacia 2:08. Guárdalo como `09.mp3`.
+Entra hacia 2:04. Guárdalo como `09.mp3`.
 
 ```text
 [softly] En el comedor, manteles blancos, suelo de baldosas y conversaciones en voz baja.
@@ -149,7 +149,7 @@ Entra hacia 2:08. Guárdalo como `09.mp3`.
 
 ### 10 · El salón de música
 
-Entra hacia 2:25. Guárdalo como `10.mp3`.
+Entra hacia 2:20. Guárdalo como `10.mp3`.
 
 ```text
 [happy] En el primer piso toca un trío. [warmly] La pieza la hemos compuesto para la maqueta.
@@ -159,7 +159,7 @@ Entra hacia 2:25. Guárdalo como `10.mp3`.
 
 ### 11 · Las habitaciones
 
-Entra hacia 2:36. Guárdalo como `11.mp3`.
+Entra hacia 2:31. Guárdalo como `11.mp3`.
 
 ```text
 Y arriba, cada habitación es una historia. [curious] Alguien escribe, alguien se peina, alguien deshace la maleta.
@@ -173,7 +173,7 @@ Y arriba, cada habitación es una historia. [curious] Alguien escribe, alguien s
 
 ### 12 · Todavía en su esquina
 
-Entra hacia 2:55. Guárdalo como `12.mp3`.
+Entra hacia 2:49. Guárdalo como `12.mp3`.
 
 ```text
 El Gran Hotel dejó de ser hotel, pero NO dejó la esquina.

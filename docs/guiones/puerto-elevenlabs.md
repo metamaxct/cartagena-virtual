@@ -44,147 +44,147 @@ ElevenLabs documenta estas indicaciones en inglés. No se leen en voz alta: camb
 Entra hacia 0:01. Guárdalo como `01.mp3`.
 
 ```text
-[softly] Hacia el año doscientos quince antes de Cristo. Amanece el trabajo en la bahía.
+[softly] Hacia el año doscientos quince antes de Cristo. [warmly] Amanece el trabajo en la bahía.
 
-Tito Livio la describió con admiración: una isla en la boca frena las olas, y el mar abraza la ciudad.
+[awe] Tito Livio la describió con admiración: una isla en la boca frena las olas, [warmly] y el mar abraza la ciudad.
 
-Pocos puertos naturales había [pause] como ESTE.
+Pocos puertos naturales había [short pause] como ESTE.
 ```
 
 ### 02 · Desde el agua
 
-Entra hacia 0:16. Guárdalo como `02.mp3`.
+Entra hacia 0:18. Guárdalo como `02.mp3`.
 
 ```text
-[quietly] Entramos como un marinero: por el agua.
+[whispers] Entramos como un marinero: por el agua.
 
-Los muelles púnicos de Cartagena no se han encontrado. Esta orilla es una PROPUESTA.
+[warmly] Los muelles púnicos de Cartagena no se han encontrado. [playfully] Esta orilla es una propuesta.
 
-Lo que sí sabemos es lo que salía de aquí: plata, plomo, salazones, esparto y cereal.
+[curious] Lo que sí sabemos es lo que salía de aquí: plata, plomo, salazones, esparto y cereal.
 ```
 
 ### 03 · El mercante
 
-Entra hacia 0:32. Guárdalo como `03.mp3`.
+Entra hacia 0:35. Guárdalo como `03.mp3`.
 
 ```text
-Este mercante acaba de amarrar. Vientre ancho, vela recogida [pause] y un OJO pintado en la proa.
+Este mercante acaba de amarrar. Vientre ancho, vela recogida [short pause] [playfully] y un OJO pintado en la proa.
 
-Esos ojos aparecen en imágenes de barcos fenicios. [curious] Quizá, para que la nave viera el CAMINO.
+[curious] Esos ojos aparecen en imágenes de barcos fenicios. Quizá, para que la nave viera el camino.
 
-El mástil, los remos de gobierno, la cubierta: todo sigue lo que se sabe de la navegación antigua.
+[warmly] El mástil, los remos de gobierno, la cubierta: todo sigue lo que se sabe de la navegación antigua.
 ```
 
 ### 04 · La descarga
 
-Entra hacia 0:51. Guárdalo como `04.mp3`.
+Entra hacia 0:57. Guárdalo como `04.mp3`.
 
 ```text
-La grúa saca las ánforas de la bodega. Chirría la madera, se tensa el cabo.
+[dramatically] La grúa saca las ánforas de la bodega. Chirría la madera, se tensa el cabo.
 
-Las demás bajan a HOMBROS, por la pasarela.
+[warmly] Las demás bajan a hombros, por la pasarela.
 
-[mischievously] Un mal paso, y la carga acaba en el agua.
+[playfully] Un mal paso, y la carga acaba en el agua.
 ```
 
 ### 05 · El almacén de ánforas
 
-Entra hacia 1:03. Guárdalo como `05.mp3`.
+Entra hacia 1:10. Guárdalo como `05.mp3`.
 
 ```text
 Las ánforas eran los envases de la Antigüedad: aceite, vino, pescado en salazón.
 
-Las púnicas son ALARGADAS y de asas pequeñas. [softly] Caben más, bien apretadas.
+Las púnicas son alargadas y de asas pequeñas. [playfully] Caben más, bien apretadas.
 ```
 
 ### 06 · Plata y plomo
 
-Entra hacia 1:14. Guárdalo como `06.mp3`.
+Entra hacia 1:24. Guárdalo como `06.mp3`.
 
 ```text
 [awe] Aquí está la verdadera riqueza: el METAL de la sierra.
 
-Se pesa, se apunta y se apila. Con esta plata, Cartago paga su guerra.
+[warmly] Se pesa, se apunta y se apila. Con esta plata, Cartago paga su guerra.
 
-[quietly] Por eso esta ciudad vale tanto. Y por eso Roma la QUIERE.
+[slowly] Por eso esta ciudad vale tanto. [dramatically] Y por eso Roma la quiere.
 ```
 
 ### 07 · Velas y cabos
 
-Entra hacia 1:27. Guárdalo como `07.mp3`.
+Entra hacia 1:40. Guárdalo como `07.mp3`.
 
 ```text
-Al lado, se cosen velas y se trenzan cabos de ESPARTO, la planta de estos montes.
+Al lado, se cosen velas y se trenzan cabos de esparto, la planta de estos montes.
 
-Los tres almacenes son inventados. [softly] Los oficios, no: Livio habla de unos dos mil artesanos.
+[playfully] Los tres almacenes son inventados. Los oficios, no: [warmly] Livio habla de unos dos mil artesanos.
 ```
 
 ### 08 · Un barco sin esqueleto
 
-Entra hacia 1:40. Guárdalo como `08.mp3`.
+Entra hacia 1:54. Guárdalo como `08.mp3`.
 
 ```text
-[curious] Mira este casco. Nosotros empezaríamos por las costillas. Ellos, por la PIEL.
+[curious] Mira este casco. Nosotros empezaríamos por las costillas. [surprised] Ellos, por la PIEL.
 
-Primero unían las tablas, canto con canto, con espigas de madera. Las cuadernas venían DESPUÉS.
+[warmly] Primero unían las tablas, canto con canto, con espigas de madera. Las cuadernas venían después.
 
-Lo sabemos por una nave púnica hundida en Marsala, en Sicilia. Conserva letras pintadas, como guía de MONTAJE.
+[awe] Lo sabemos por una nave púnica hundida en Marsala, en Sicilia. [warmly] Conserva letras pintadas, como guía de montaje.
 ```
 
 ### 09 · Brea caliente
 
-Entra hacia 2:00. Guárdalo como `09.mp3`.
+Entra hacia 2:15. Guárdalo como `09.mp3`.
 
 ```text
 Para que no entre el agua, brea bien caliente en cada junta.
 
-Y bajo la línea de flotación, láminas de PLOMO.
+[curious] Y bajo la línea de flotación, láminas de plomo.
 ```
 
 ### 10 · Las redes
 
-Entra hacia 2:08. Guárdalo como `10.mp3`.
+Entra hacia 2:23. Guárdalo como `10.mp3`.
 
 ```text
-[quietly] Más allá, unos pescadores remiendan sus redes. Sin prisa.
+[softly] Más allá, unos pescadores remiendan sus redes. Sin prisa.
 
-Hay gestos que apenas han cambiado en más de dos mil AÑOS.
+[warmly] Hay gestos que apenas han cambiado en más de dos mil AÑOS.
 ```
 
 ### 11 · La nave de guerra
 
-Entra hacia 2:17. Guárdalo como `11.mp3`.
+Entra hacia 2:33. Guárdalo como `11.mp3`.
 
 ```text
-[slowly] Y en medio de la bahía, la nave de GUERRA. Larga, baja, hecha para embestir.
+[slowly] Y en medio de la bahía, la nave de guerra. [dramatically] Larga, baja, hecha para embestir.
 
-La flota de Cartago se resguardaba en este puerto.
+[warmly] La flota de Cartago se resguardaba en este puerto.
 
 Los remeros ensayan. [excited] Todos a una: si uno falla, fallan TODOS.
 
-[softly] El número de remos es una hipótesis nuestra.
+[playfully] El número de remos es una hipótesis nuestra.
 ```
 
 ### 12 · Un barco pequeño
 
-Entra hacia 2:34. Guárdalo como `12.mp3`.
+Entra hacia 2:52. Guárdalo como `12.mp3`.
 
 ```text
 En el embarcadero, un barco pequeño, de poco más de ocho metros.
 
 Tiene las medidas del Mazarrón dos, un barco fenicio hallado cerca de aquí. [awe] Era ya ANTIGUO: cuatro siglos más viejo.
 
-Aquel llevaba en la bodega más de dos toneladas de mineral de PLOMO ya trabajado.
+[surprised] Aquel llevaba en la bodega más de dos toneladas de mineral de plomo ya trabajado.
 ```
 
 ### 13 · Lo que encontraron los romanos
 
-Entra hacia 2:52. Guárdalo como `13.mp3`.
+Entra hacia 3:12. Guárdalo como `13.mp3`.
 
 ```text
 [sorrowful] Seis años después, los romanos entraron en la ciudad.
 
-Livio apunta el botín del puerto: SESENTA Y TRES barcos de carga, con trigo, armas, bronce, velas y esparto.
+[warmly] Livio apunta el botín del puerto: [surprised] SESENTA Y TRES barcos de carga, con trigo, armas, bronce, velas y esparto.
 
-[slowly] Los barcos se fueron. La bahía sigue AQUÍ. Y tú ya sabes lo que guardaba.
+[softly] Los barcos se fueron. [warmly] La bahía sigue aquí. [happy] Y tú ya sabes lo que guardaba.
 ```

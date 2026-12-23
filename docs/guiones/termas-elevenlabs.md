@@ -46,137 +46,137 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 ```text
 [softly] Hacia el año noventa, al pie del Molinete.
 
-Ha terminado la jornada y media ciudad tiene el mismo plan: ir a las TERMAS.
+[happy] Ha terminado la jornada y media ciudad tiene el mismo plan: ir a las TERMAS.
 
-Aquí uno se lava, sí. Pero sobre todo se ENCUENTRA con los demás.
+[warmly] Aquí uno se lava, sí. [playfully] Pero sobre todo se ENCUENTRA con los demás.
 ```
 
 ### 02 · La entrada
 
-Entra hacia 0:14. Guárdalo como `02.mp3`.
+Entra hacia 0:15. Guárdalo como `02.mp3`.
 
 ```text
 La puerta da a la calle, entre tiendas y vendedores.
 
-Encima se lee «BALINEUM»: baño. [quietly] El rótulo es nuestro; la palabra, muy romana.
+[curious] Encima se lee «balineum»: baño. [playfully] El rótulo es nuestro; la palabra, muy romana.
 
-Dentro se deja la calle, y a veces también las PREOCUPACIONES.
+[warmly] Dentro se deja la calle, [softly] y a veces también las preocupaciones.
 ```
 
 ### 03 · El patio
 
-Entra hacia 0:27. Guárdalo como `03.mp3`.
+Entra hacia 0:31. Guárdalo como `03.mp3`.
 
 ```text
-Al entrar, un gran PATIO con columnas. Es el peristilo.
+[awe] Al entrar, un gran PATIO con columnas. Es el peristilo.
 
-El suelo es de ladrillo, puesto en espina de pez. Las columnas, de ladrillo estucado, con capiteles pintados.
+[warmly] El suelo es de ladrillo, puesto en espina de pez. Las columnas, de ladrillo estucado, con capiteles pintados.
 
-[softly] Hoy puedes ver ese MISMO suelo, en el Barrio del Foro Romano.
+[happy] Hoy puedes ver ese mismo suelo, en el Barrio del Foro Romano.
 ```
 
 ### 04 · El juego de pelota
 
-Entra hacia 0:43. Guárdalo como `04.mp3`.
+Entra hacia 0:48. Guárdalo como `04.mp3`.
 
 ```text
-Antes del agua, ejercicio. Tres amigos juegan a la PELOTA.
+[excited] Antes del agua, ejercicio. Tres amigos juegan a la pelota.
 
-Séneca vivió encima de unos baños, en otra ciudad, y se quejaba del RUIDO.
+[playfully] Séneca vivió encima de unos baños, en otra ciudad, y se quejaba del RUIDO.
 
-[mischievously] Golpes, resoplidos, vendedores a gritos [pause] y el que CANTA mientras se baña.
+Golpes, resoplidos, vendedores a gritos [short pause] y el que canta mientras se baña.
 ```
 
 ### 05 · La diosa
 
-Entra hacia 0:58. Guárdalo como `05.mp3`.
+Entra hacia 1:04. Guárdalo como `05.mp3`.
 
 ```text
-Al fondo, entre dos columnas de travertino rojo, preside una DIOSA.
+[awe] Al fondo, entre dos columnas de travertino rojo, preside una DIOSA.
 
-Lleva el cuerno de la abundancia. Es casi lo ÚNICO que se conoce de la estatua.
+[warmly] Lleva el cuerno de la abundancia. Es casi lo único que se conoce de la estatua.
 
 [softly] A quién representaba, sigue siendo un misterio.
 ```
 
 ### 06 · La sala fría
 
-Entra hacia 1:12. Guárdalo como `06.mp3`.
+Entra hacia 1:19. Guárdalo como `06.mp3`.
 
 ```text
 La sala FRÍA. Aquí se empieza, y aquí se acaba.
 
 Tres escalones bajan a la piscina. [excited] El primero que entra, GRITA.
 
-El agua fría cierra los poros y despierta a cualquiera. Luego toca entrar en CALOR.
+[warmly] El agua fría cierra los poros y despierta a cualquiera. [happy] Luego toca entrar en calor.
 ```
 
 ### 07 · Aceite y masaje
 
-Entra hacia 1:26. Guárdalo como `07.mp3`.
+Entra hacia 1:34. Guárdalo como `07.mp3`.
 
 ```text
-[quietly] En la sala templada, el cuerpo se acostumbra. Aceite, manos expertas y ningún reloj.
+[softly] En la sala templada, el cuerpo se acostumbra. Aceite, manos expertas y ningún reloj.
 
-Las puertas entre las salas no están ENFRENTADAS. Así no se escapa el calor.
+[warmly] Las puertas entre las salas no están enfrentadas. Así no se escapa el calor.
 
-[softly] Un detalle pequeño, de arquitecto que sabe lo que cuesta la LEÑA.
+[playfully] Un detalle pequeño, de arquitecto que sabe lo que cuesta la leña.
 ```
 
 ### 08 · El secreto del suelo
 
-Entra hacia 1:42. Guárdalo como `08.mp3`.
+Entra hacia 1:52. Guárdalo como `08.mp3`.
 
 ```text
-[curious] ¿Y el calor? Hemos quitado un trozo de suelo para que lo VEAS.
+[curious] ¿Y el calor? [warmly] Hemos quitado un trozo de suelo para que lo veas.
 
-El pavimento descansa sobre pilares de ladrillo. Por debajo corre el aire CALIENTE.
+El pavimento descansa sobre pilares de ladrillo. Por debajo corre el aire caliente.
 
 Y sube por dentro de las paredes, que están HUECAS. [awe] Calefacción central, hace casi dos mil años.
 ```
 
 ### 09 · La sala caliente
 
-Entra hacia 1:59. Guárdalo como `09.mp3`.
+Entra hacia 2:09. Guárdalo como `09.mp3`.
 
 ```text
-La sala CALIENTE. Vapor, luz que entra por la ventana y nadie con ganas de salir.
+[softly] La sala caliente. Vapor, luz que entra por la ventana y nadie con ganas de salir.
 
-Los arqueólogos conocen solo una parte: casi toda sigue bajo la calle HONDA.
+[warmly] Los arqueólogos conocen solo una parte: casi toda sigue bajo la calle Honda.
 
-Cada día la gente pasa por encima [pause] sin SABERLO.
+[whispers] Cada día la gente pasa por encima [short pause] sin saberlo.
 ```
 
 ### 10 · La sauna
 
-Entra hacia 2:14. Guárdalo como `10.mp3`.
+Entra hacia 2:26. Guárdalo como `10.mp3`.
 
 ```text
-Y para los más valientes, la SAUNA. Aire seco, piedras calientes y conversación corta.
+[playfully] Y para los más valientes, la SAUNA. Aire seco, piedras calientes y conversación corta.
 
-Se aguanta un rato, se suda [pause] y se vuelve corriendo a la sala FRÍA.
+[warmly] Se aguanta un rato, se suda [short pause] [playfully] y se vuelve corriendo a la sala fría.
 ```
 
 ### 11 · Los que no se bañan
 
-Entra hacia 2:25. Guárdalo como `11.mp3`.
+Entra hacia 2:38. Guárdalo como `11.mp3`.
 
 ```text
 [sorrowful] Todo ese bienestar tiene otra cara. Está detrás, junto a la calle.
 
-Aquí alguien alimenta el horno, palada a palada, para que el agua no se ENFRÍE.
+[warmly] Aquí alguien alimenta el horno, palada a palada, para que el agua no se enfríe.
 
 [softly] Las termas funcionaban gracias a gente que casi nadie VEÍA.
 ```
 
 ### 12 · Cuando se apagó el fuego
 
-Entra hacia 2:39. Guárdalo como `12.mp3`.
+Entra hacia 2:54. Guárdalo como `12.mp3`.
 
 ```text
-Con el tiempo hubo cambios: se abrió una TABERNA, y alguien pintó en ella un cazador.
+Con el tiempo hubo cambios: se abrió una taberna, y alguien pintó en ella un cazador.
 
-Hasta que un día el horno se apagó [pause] y la ciudad siguió creciendo por ENCIMA.
+[slowly] Hasta que un día el horno se apagó [short pause] y la ciudad siguió creciendo por encima.
 
-[softly] Hoy se puede volver a pasear por su patio. Solo falta el AGUA.
+[happy] Hoy se puede volver a pasear por su patio. [playfully] Solo falta el agua.
 ```

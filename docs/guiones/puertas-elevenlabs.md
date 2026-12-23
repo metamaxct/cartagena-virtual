@@ -46,139 +46,139 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 ```text
 [softly] Cartagena, mil ochocientos noventa y nueve. Se acaba un siglo.
 
-Entre la ciudad y el puerto se alza una MURALLA. Y en la muralla, una puerta.
+[warmly] Entre la ciudad y el puerto se alza una MURALLA. Y en la muralla, una puerta.
 
-Todo lo que llega por mar pasa por AQUÍ.
+[dramatically] Todo lo que llega por mar pasa por aquí.
 ```
 
 ### 02 · Dos arcos
 
-Entra hacia 0:14. Guárdalo como `02.mp3`.
+Entra hacia 0:15. Guárdalo como `02.mp3`.
 
 ```text
 La muralla la mandó construir Carlos tercero, en el siglo dieciocho.
 
-Tenía tres puertas: la de Madrid, la de San José [pause] y esta, la del MUELLE.
+Tenía tres puertas: la de Madrid, la de San José [short pause] [happy] y esta, la del MUELLE.
 
-Dos arcos iguales, cuatro pilastras y una garita en medio. La conocemos por una FOTOGRAFÍA.
+[warmly] Dos arcos iguales, cuatro pilastras y una garita en medio. [curious] La conocemos por una fotografía.
 ```
 
 ### 03 · El escudo
 
-Entra hacia 0:30. Guárdalo como `03.mp3`.
+Entra hacia 0:33. Guárdalo como `03.mp3`.
 
 ```text
-Arriba, un escudo y una lápida. En la foto apenas se DISTINGUEN.
+Arriba, un escudo y una lápida. En la foto apenas se distinguen.
 
-[mischievously] Por eso la lápida tiene trazos sin letras. Preferimos no INVENTAR lo que decía.
+[playfully] Por eso la lápida tiene trazos sin letras. Preferimos no INVENTAR lo que decía.
 ```
 
 ### 04 · Pasa el carro
 
-Entra hacia 0:41. Guárdalo como `04.mp3`.
+Entra hacia 0:45. Guárdalo como `04.mp3`.
 
 ```text
 [excited] ¡Paso! Un carro de mula cruza bajo el arco, camino del muelle.
 
 Las ruedas retumban y los paseantes se apartan.
 
-Al levantar la cubierta se ven los dos pasos. [quietly] Su interior es una suposición nuestra.
+[warmly] Al levantar la cubierta se ven los dos pasos. [playfully] Su interior es una suposición nuestra.
 ```
 
 ### 05 · El cuerpo de guardia
 
-Entra hacia 0:55. Guárdalo como `05.mp3`.
+Entra hacia 0:59. Guárdalo como `05.mp3`.
 
 ```text
-Aquí descansa la guardia: unos camastros, una mesa [pause] y muchas horas por delante.
+Aquí descansa la guardia: unos camastros, una mesa [short pause] [sighs] y muchas horas por delante.
 
-[quietly] En la garita de fuera, un centinela aguanta de PIE.
+[softly] En la garita de fuera, un centinela aguanta de pie.
 
-Cartagena es plaza MILITAR, y se nota en cada esquina.
+[warmly] Cartagena es plaza militar, y se nota en cada esquina.
 ```
 
 ### 06 · Del lado de la ciudad
 
-Entra hacia 1:09. Guárdalo como `06.mp3`.
+Entra hacia 1:15. Guárdalo como `06.mp3`.
 
 ```text
-Por detrás, la ciudad. De este lado no hemos encontrado NINGUNA imagen.
+[curious] Por detrás, la ciudad. De este lado no hemos encontrado NINGUNA imagen.
 
-Las casas altas, con balcones y miradores, sí asoman en las fotos por encima del MURO.
+[warmly] Las casas altas, con balcones y miradores, sí asoman en las fotos por encima del muro.
 
 [softly] Desde esas ventanas se veían llegar los barcos.
 ```
 
 ### 07 · Al pie del muro
 
-Entra hacia 1:23. Guárdalo como `07.mp3`.
+Entra hacia 1:31. Guárdalo como `07.mp3`.
 
 ```text
-Al pie del muro hay de todo: un puesto con toldo, una caseta, un pabellón de cristal.
+[happy] Al pie del muro hay de todo: un puesto con toldo, una caseta, un pabellón de cristal.
 
-Y la CAPITANÍA, donde se apunta cada barco que entra y cada barco que sale.
+[warmly] Y la Capitanía, donde se apunta cada barco que entra y cada barco que sale.
 
 El reparto de los edificios sigue una vista antigua del puerto.
 ```
 
 ### 08 · La dársena
 
-Entra hacia 1:39. Guárdalo como `08.mp3`.
+Entra hacia 1:47. Guárdalo como `08.mp3`.
 
 ```text
-En la dársena se mecen las barcas de vela LATINA.
+[softly] En la dársena se mecen las barcas de vela latina.
 
-Estaba donde hoy está la plaza de los Héroes de Cavite. [curious] Sí: donde ahora se pasea, había AGUA.
+[warmly] Estaba donde hoy está la plaza de los Héroes de Cavite. [surprised] Sí: donde ahora se pasea, había AGUA.
 
-La hemos encogido un poco, para que quepa en la maqueta.
+[playfully] La hemos encogido un poco, para que quepa en la maqueta.
 
-En los escalones, los pescadores repasan sus redes.
+[warmly] En los escalones, los pescadores repasan sus redes.
 ```
 
 ### 09 · El esparto, otra vez
 
-Entra hacia 1:57. Guárdalo como `09.mp3`.
+Entra hacia 2:05. Guárdalo como `09.mp3`.
 
 ```text
-Fíjate en las espuertas. Son de ESPARTO, como hace dos mil años.
+[curious] Fíjate en las espuertas. Son de ESPARTO, como hace dos mil años.
 
-Se llenan, se pesan y vuelta a EMPEZAR.
+[sighs] Se llenan, se pesan y vuelta a empezar.
 
-Aquí se carga y se descarga a MANO. Cada bulto tiene detrás una espalda.
+[warmly] Aquí se carga y se descarga a MANO. Cada bulto tiene detrás una espalda.
 ```
 
 ### 10 · El falucho
 
-Entra hacia 2:10. Guárdalo como `10.mp3`.
+Entra hacia 2:20. Guárdalo como `10.mp3`.
 
 ```text
 Un falucho acaba de atracar en el muelle de Alfonso doce, inaugurado en mil ochocientos setenta y siete.
 
-Dos hombres giran el torno, y la carga VUELA hasta tierra.
+[excited] Dos hombres giran el torno, y la carga vuela hasta tierra.
 
-La grúa y el barco los hemos imaginado, siguiendo los de las fotos.
+[warmly] La grúa y el barco los hemos imaginado, siguiendo los de las fotos.
 ```
 
 ### 11 · Un respiro
 
-Entra hacia 2:26. Guárdalo como `11.mp3`.
+Entra hacia 2:35. Guárdalo como `11.mp3`.
 
 ```text
-[softly] Y para quien no trabaja, el quiosco. Un refresco, un poco de sombra y un ACORDEÓN.
+[happy] Y para quien no trabaja, el quiosco. Un refresco, un poco de sombra y un acordeón.
 
-La melodía es NUESTRA. El quiosco de cúpula se ve en las imágenes del puerto.
+[playfully] La melodía es nuestra. [warmly] El quiosco de cúpula se ve en las imágenes del puerto.
 ```
 
 ### 12 · Abrir la ciudad
 
-Entra hacia 2:38. Guárdalo como `12.mp3`.
+Entra hacia 2:47. Guárdalo como `12.mp3`.
 
 ```text
 [sorrowful] A esta puerta le queda MUY poco.
 
-A comienzos del siglo veinte la derribaron, para abrir la ciudad al puerto.
+[warmly] A comienzos del siglo veinte la derribaron, para abrir la ciudad al puerto.
 
-Las fuentes no se ponen de acuerdo en el año.
+[playfully] Las fuentes no se ponen de acuerdo en el año.
 
-[softly] La ciudad ganó el mar. Y perdió su PUERTA.
+[happy] La ciudad ganó el mar. [sorrowful] Y perdió su puerta.
 ```

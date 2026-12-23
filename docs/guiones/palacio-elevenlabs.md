@@ -46,127 +46,127 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 ```text
 [softly] Hacia mil novecientos ocho. Anochece, y se encienden las farolas.
 
-Cartagena estrena casa: su nuevo AYUNTAMIENTO, el Palacio Consistorial.
+[happy] Cartagena estrena casa: su nuevo AYUNTAMIENTO, el Palacio Consistorial.
 
-Ha costado siete años levantarlo.
+[warmly] Ha costado siete años levantarlo.
 ```
 
 ### 02 · La fachada
 
-Entra hacia 0:14. Guárdalo como `02.mp3`.
+Entra hacia 0:15. Guárdalo como `02.mp3`.
 
 ```text
-Lo proyectó el arquitecto Tomás Rico. Mármol BLANCO sobre un zócalo de granito gris.
+Lo proyectó el arquitecto Tomás Rico. Mármol blanco sobre un zócalo de granito gris.
 
-El estilo mezcla de todo un poco. Es lo que se llama ECLÉCTICO, con detalles modernistas.
+El estilo mezcla de todo un poco. Es lo que se llama ecléctico, con detalles modernistas.
 
-[mischievously] La ciudad quería presumir. [pause] Y presumió.
+La ciudad quería presumir. [short pause] [chuckles] Y presumió.
 ```
 
 ### 03 · Un triángulo con cuatro cúpulas
 
-Entra hacia 0:30. Guárdalo como `03.mp3`.
+Entra hacia 0:33. Guárdalo como `03.mp3`.
 
 ```text
-Desde arriba se descubre su secreto: el edificio es un TRIÁNGULO.
+[curious] Desde arriba se descubre su secreto: el edificio es un TRIÁNGULO.
 
-Tres fachadas distintas, una para la plaza, otra para el puerto y otra para el paseo.
+[warmly] Tres fachadas distintas, una para la plaza, otra para el puerto y otra para el paseo.
 
-Y cuatro cúpulas de ZINC, que brillan como escamas cuando cae la luz.
+[awe] Y cuatro cúpulas de zinc, que brillan como escamas cuando cae la luz.
 ```
 
 ### 04 · El reloj
 
-Entra hacia 0:46. Guárdalo como `04.mp3`.
+Entra hacia 0:50. Guárdalo como `04.mp3`.
 
 ```text
-En la esquina del puerto, la torre del RELOJ. Llegó en octubre de mil novecientos siete, seis meses después de la inauguración.
+En la esquina del puerto, la torre del reloj. Llegó en octubre de mil novecientos siete, seis meses después de la inauguración.
 
-La campana de las horas es mucho más VIEJA: de mil seiscientos cinco.
+[surprised] La campana de las horas es mucho más VIEJA: de mil seiscientos cinco.
 
-Pesa casi una TONELADA. [quietly] Cuando suena, la oye todo el puerto.
+[warmly] Pesa casi una tonelada. [softly] Cuando suena, la oye todo el puerto.
 ```
 
 ### 05 · El paseo
 
-Entra hacia 1:04. Guárdalo como `05.mp3`.
+Entra hacia 1:10. Guárdalo como `05.mp3`.
 
 ```text
-Abajo, la gente pasea. Sombreros, sombrillas cerradas y saludos con la cabeza.
+[happy] Abajo, la gente pasea. Sombreros, sombrillas cerradas y saludos con la cabeza.
 
-El farolero va de farol en farol, y la plaza se enciende poco a POCO.
+[softly] El farolero va de farol en farol, y la plaza se enciende poco a poco.
 
-Las personas son INVENTADAS. Las ganas de ver el edificio nuevo, seguro que no.
+[warmly] Las personas son inventadas. [playfully] Las ganas de ver el edificio nuevo, seguro que no.
 ```
 
 ### 06 · La entrada
 
-Entra hacia 1:20. Guárdalo como `06.mp3`.
+Entra hacia 1:28. Guárdalo como `06.mp3`.
 
 ```text
-Un coche de caballos espera ante la escalinata. [softly] Sube con NOSOTROS.
+Un coche de caballos espera ante la escalinata. [happy] Sube con nosotros.
 
-Unas columnas, una puerta, una luz encendida.
+[softly] Unas columnas, una puerta, una luz encendida.
 
-[quietly] Piensa en quien entraba aquí por PRIMERA vez, a pagar un impuesto o a casarse.
+[warmly] Piensa en quien entraba aquí por primera vez, [playfully] a pagar un impuesto o a casarse.
 ```
 
 ### 07 · La escalera imperial
 
-Entra hacia 1:35. Guárdalo como `07.mp3`.
+Entra hacia 1:44. Guárdalo como `07.mp3`.
 
 ```text
 [awe] Y aquí está: la gran escalera de MÁRMOL.
 
-Sube por el centro y luego se abre en dos brazos. A eso se le llama escalera IMPERIAL.
+[warmly] Sube por el centro y luego se abre en dos brazos. A eso se le llama escalera imperial.
 
-Las dos lámparas del arranque y las columnillas de hierro fundido siguen ahí HOY.
+[happy] Las dos lámparas del arranque y las columnillas de hierro fundido siguen ahí hoy.
 ```
 
 ### 08 · La galería
 
-Entra hacia 1:49. Guárdalo como `08.mp3`.
+Entra hacia 1:59. Guárdalo como `08.mp3`.
 
 ```text
-Arriba, la galería. Los cuadros de barcos los hemos puesto NOSOTROS.
+Arriba, la galería. [playfully] Los cuadros de barcos los hemos puesto nosotros.
 
-Desde la barandilla se domina la escalera entera, y quién sube con QUIÉN.
+[warmly] Desde la barandilla se domina la escalera entera, [playfully] y quién sube con QUIÉN.
 
 [softly] En una ciudad como esta, el mar se cuela en todas las paredes.
 ```
 
 ### 09 · El despacho
 
-Entra hacia 2:04. Guárdalo como `09.mp3`.
+Entra hacia 2:16. Guárdalo como `09.mp3`.
 
 ```text
-[whispers] Con permiso. El alcalde está ESCRIBIENDO.
+[whispers] Con permiso. El alcalde está escribiendo.
 
-No sabemos cómo era su despacho en aquel año. Este es una propuesta, tras los ventanales de la torre.
+[warmly] No sabemos cómo era su despacho en aquel año. Este es una propuesta, tras los ventanales de la torre.
 
-Una pluma, unos papeles [pause] y la ciudad entera al otro lado del CRISTAL.
+[softly] Una pluma, unos papeles [short pause] y la ciudad entera al otro lado del cristal.
 ```
 
 ### 10 · Desde el agua
 
-Entra hacia 2:19. Guárdalo como `10.mp3`.
+Entra hacia 2:32. Guárdalo como `10.mp3`.
 
 ```text
-Así lo veían los que llegaban en BARCO: una hilera de ventanas encendidas.
+Así lo veían los que llegaban en barco: una hilera de ventanas encendidas.
 
-Antes de pisar tierra, ya sabían que esta ciudad iba en SERIO.
+[dramatically] Antes de pisar tierra, ya sabían que esta ciudad iba en SERIO.
 
-El muelle lo hemos acercado, para que quepa en la maqueta.
+[playfully] El muelle lo hemos acercado, para que quepa en la maqueta.
 ```
 
 ### 11 · Un siglo después
 
-Entra hacia 2:33. Guárdalo como `11.mp3`.
+Entra hacia 2:46. Guárdalo como `11.mp3`.
 
 ```text
-El mármol sufrió con los años y con la sal. A finales del siglo veinte hubo que RESTAURARLO entero.
+[sorrowful] El mármol sufrió con los años y con la sal. [warmly] A finales del siglo veinte hubo que restaurarlo entero.
 
-Las obras duraron más que las de construirlo: de mil novecientos noventa y cinco a dos mil seis.
+[surprised] Las obras duraron más que las de construirlo: de mil novecientos noventa y cinco a dos mil seis.
 
-[softly] Hoy sigue recibiendo a quien llega por el mar. Y se puede entrar a VERLO.
+[warmly] Hoy sigue recibiendo a quien llega por el mar. [happy] Y se puede entrar a verlo.
 ```

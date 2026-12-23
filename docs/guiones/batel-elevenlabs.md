@@ -44,11 +44,11 @@ ElevenLabs documenta estas indicaciones en inglés. No se leen en voz alta: camb
 Entra hacia 0:01. Guárdalo como `01.mp3`.
 
 ```text
-[softly] Verano de dos mil veintiséis. El sol se va, y el puerto se ENCIENDE.
+[softly] Verano de dos mil veintiséis. El sol se va, [happy] y el puerto se enciende.
 
-Esta es la bahía que hace más de dos mil años eligió CARTAGO.
+[awe] Esta es la bahía que hace más de dos mil años eligió Cartago.
 
-Sigue llegando gente por mar. Pero ahora viene de VACACIONES.
+[warmly] Sigue llegando gente por mar. [playfully] Pero ahora viene de VACACIONES.
 ```
 
 ### 02 · El paseo
@@ -58,121 +58,121 @@ Entra hacia 0:15. Guárdalo como `02.mp3`.
 ```text
 El paseo de madera corre junto al agua, bajo las palmeras.
 
-En la terraza, algo frío y ninguna PRISA.
+[happy] En la terraza, algo frío y ninguna prisa.
 
-Unos caminan, otros miran, y casi todos acaban haciendo la misma FOTO.
+[playfully] Unos caminan, otros miran, y casi todos acaban haciendo la misma FOTO.
 
-[softly] Es la hora buena: la luz es naranja y el calor AFLOJA.
+[softly] Es la hora buena: la luz es naranja y el calor afloja.
 ```
 
 ### 03 · Los mástiles
 
-Entra hacia 0:31. Guárdalo como `03.mp3`.
+Entra hacia 0:33. Guárdalo como `03.mp3`.
 
 ```text
-Veleros, motoras y un BOSQUE de mástiles. Si cierras los ojos, se oyen los cabos golpear.
+Veleros, motoras y un bosque de mástiles. [whispers] Si cierras los ojos, se oyen los cabos golpear.
 
-Aquí duermen barcos de todos los tamaños, atados a la ciudad por un CABO.
+[softly] Aquí duermen barcos de todos los tamaños, atados a la ciudad por un cabo.
 
-Ningún barco de la maqueta copia uno real.
+[warmly] Ningún barco de la maqueta copia uno real.
 ```
 
 ### 04 · El crucero
 
-Entra hacia 0:46. Guárdalo como `04.mp3`.
+Entra hacia 0:50. Guárdalo como `04.mp3`.
 
 ```text
-Al fondo, un crucero: una ciudad de luces que hoy duerme AQUÍ.
+[awe] Al fondo, un crucero: una ciudad de luces que hoy duerme aquí.
 
-No lleva nombre ni bandera de compañía: es un barco INVENTADO.
+[playfully] No lleva nombre ni bandera de compañía: es un barco inventado.
 
-Lo hemos acercado. En la realidad el muelle queda a unos ciento ochenta metros.
+[warmly] Lo hemos acercado. En la realidad el muelle queda a unos ciento ochenta metros.
 
-Los pasajeros bajan por la pasarela. Tienen unas horas para descubrir más de DOS mil años.
+[happy] Los pasajeros bajan por la pasarela. Tienen unas horas para descubrir más de DOS mil años.
 ```
 
 ### 05 · Los remeros
 
-Entra hacia 1:07. Guárdalo como `05.mp3`.
+Entra hacia 1:11. Guárdalo como `05.mp3`.
 
 ```text
-[quietly] Entre tanto motor, un sonido ANTIGUO: el de los remos.
+[whispers] Entre tanto motor, un sonido antiguo: el de los remos.
 
-Todos tiran a una. Si uno se pierde, [pause] se nota en el AGUA.
+[warmly] Todos tiran a una. Si uno se pierde, [short pause] se nota en el agua.
 
-Un batel es esto: una barca de REMO. Y con ese mismo nombre se conoce el edificio de enfrente.
+[curious] Un batel es esto: una barca de remo. [warmly] Y con ese mismo nombre se conoce el edificio de enfrente.
 
-Y un velero vuelve a casa, despacio, con el último viento de la TARDE.
+[softly] Y un velero vuelve a casa, despacio, con el último viento de la tarde.
 ```
 
 ### 06 · El Batel
 
-Entra hacia 1:27. Guárdalo como `06.mp3`.
+Entra hacia 1:33. Guárdalo como `06.mp3`.
 
 ```text
 [awe] Ahí está El Batel, el auditorio. DOSCIENTOS metros de largo.
 
-Lo diseñaron José Selgas y Lucía Cano, y dio su primer concierto en dos mil once.
+[warmly] Lo diseñaron José Selgas y Lucía Cano, y dio su primer concierto en dos mil once.
 
-La piel es de plástico TRANSLÚCIDO y aluminio. De día recuerda a unos contenedores apilados.
+[curious] La piel es de plástico translúcido y aluminio. [playfully] De día recuerda a unos contenedores apilados.
 
-De noche, la luz sale de DENTRO.
+[awe] De noche, la luz sale de DENTRO.
 ```
 
 ### 07 · Llega el público
 
-Entra hacia 1:46. Guárdalo como `07.mp3`.
+Entra hacia 1:53. Guárdalo como `07.mp3`.
 
 ```text
-Hoy hay concierto. Reencuentros, abrazos y la ENTRADA en el móvil.
+[happy] Hoy hay concierto. Reencuentros, abrazos y la entrada en el móvil.
 
-Una rampa roja los lleva hacia dentro, y hacia ABAJO.
+[warmly] Una rampa roja los lleva hacia dentro, y hacia abajo.
 
-Ese muro naranja parece decir algo. Sus signos los hemos INVENTADO nosotros.
+[playfully] Ese muro naranja parece decir algo. Sus signos los hemos inventado nosotros.
 ```
 
 ### 08 · Bajo el nivel del mar
 
-Entra hacia 2:00. Guárdalo como `08.mp3`.
+Entra hacia 2:08. Guárdalo como `08.mp3`.
 
 ```text
-[curious] Vamos a levantar la tapa. Mira hasta dónde BAJA.
+[curious] Vamos a levantar la tapa. Mira hasta dónde baja.
 
-La sala se hunde por debajo del nivel del mar. En la realidad, todavía MÁS que aquí.
+[surprised] La sala se hunde por debajo del nivel del mar. En la realidad, todavía MÁS que aquí.
 
-Así el edificio parece BAJO desde el paseo, y guarda dentro una sala enorme.
+[warmly] Así el edificio parece bajo desde el paseo, y guarda dentro una sala enorme.
 ```
 
 ### 09 · La sala
 
-Entra hacia 2:15. Guárdalo como `09.mp3`.
+Entra hacia 2:24. Guárdalo como `09.mp3`.
 
 ```text
-Por dentro, un mar TURQUESA. Caben mil cuatrocientas personas, entre el patio y dos anfiteatros.
+[awe] Por dentro, un mar TURQUESA. Caben mil cuatrocientas personas, entre el patio y dos anfiteatros.
 
 [whispers] Se apagan los murmullos.
 ```
 
 ### 10 · El concierto
 
-Entra hacia 2:25. Guárdalo como `10.mp3`.
+Entra hacia 2:35. Guárdalo como `10.mp3`.
 
 ```text
-El director alza los brazos, y la caja de madera se llena de MÚSICA.
+[dramatically] El director alza los brazos, y la caja de madera se llena de música.
 
-La orquesta es imaginaria y la pieza es nuestra. [softly] El ESCALOFRÍO es el de siempre.
+[warmly] La orquesta es imaginaria y la pieza es nuestra. [softly] El escalofrío es el de siempre.
 ```
 
 ### 11 · Mirar al mar
 
-Entra hacia 2:37. Guárdalo como `11.mp3`.
+Entra hacia 2:48. Guárdalo como `11.mp3`.
 
 ```text
-Durante siglos, una muralla separó la ciudad de su PUERTO.
+Durante siglos, una muralla separó la ciudad de su puerto.
 
-Hoy se llega paseando.
+[happy] Hoy se llega paseando.
 
-Por aquí llegaron plata, soldados, mármol, noticias. Y GENTE.
+[warmly] Por aquí llegaron plata, soldados, mármol, noticias. Y gente.
 
-[softly] Barcos, música y una última luz sobre el agua. [pause] Cartagena, al ATARDECER.
+[softly] Barcos, música y una última luz sobre el agua. [short pause] [happy] Cartagena, al atardecer.
 ```

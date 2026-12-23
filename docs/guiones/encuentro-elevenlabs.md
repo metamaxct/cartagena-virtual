@@ -53,7 +53,7 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 
 ### 02 · El Nazareno
 
-Entra hacia 0:15. Guárdalo como `02.mp3`.
+Entra hacia 0:14. Guárdalo como `02.mp3`.
 
 ```text
 Por la calle San Diego llega Jesús Nazareno, con la cruz a cuestas.
@@ -67,7 +67,7 @@ Es el titular de la cofradía marraja, la que organiza esta procesión.
 
 ### 03 · Quienes lo llevan
 
-Entra hacia 0:41. Guárdalo como `03.mp3`.
+Entra hacia 0:38. Guárdalo como `03.mp3`.
 
 ```text
 [curious] El trono no lleva ruedas. [warmly] Lo llevan PERSONAS, hombro con hombro.
@@ -81,7 +81,7 @@ Aquí ves cincuenta. [surprised] En la calle, un trono puede necesitar más de C
 
 ### 04 · El tercio
 
-Entra hacia 1:01. Guárdalo como `04.mp3`.
+Entra hacia 0:58. Guárdalo como `04.mp3`.
 
 ```text
 Delante van los penitentes, en dos filas exactas. Es el tercio.
@@ -95,7 +95,7 @@ Delante van los penitentes, en dos filas exactas. Es el tercio.
 
 ### 05 · La Pequeñica
 
-Entra hacia 1:24. Guárdalo como `05.mp3`.
+Entra hacia 1:20. Guárdalo como `05.mp3`.
 
 ```text
 [softly] Por el otro lado de la plaza, entre flores y tulipas, viene la Virgen Dolorosa.
@@ -109,7 +109,7 @@ Entra hacia 1:24. Guárdalo como `05.mp3`.
 
 ### 06 · San Juan
 
-Entra hacia 1:43. Guárdalo como `06.mp3`.
+Entra hacia 1:39. Guárdalo como `06.mp3`.
 
 ```text
 La acompaña San Juan, el discípulo joven, con su palma en la mano.
@@ -119,7 +119,7 @@ También es de Capuz. [curious] Parece que señala el camino.
 
 ### 07 · El Encuentro
 
-Entra hacia 1:53. Guárdalo como `07.mp3`.
+Entra hacia 1:48. Guárdalo como `07.mp3`.
 
 ```text
 [dramatically] Y entonces, frente a frente. [softly] La MADRE y el hijo.
@@ -129,7 +129,7 @@ Entra hacia 1:53. Guárdalo como `07.mp3`.
 
 ### 08 · La saeta
 
-Entra hacia 2:02. Guárdalo como `08.mp3`.
+Entra hacia 1:57. Guárdalo como `08.mp3`.
 
 ```text
 [softly] En el mirador de la esquina, una mujer canta una saeta: [slowly] una oración, a voz sola.
@@ -141,7 +141,7 @@ Entra hacia 2:02. Guárdalo como `08.mp3`.
 
 ### 09 · La gente
 
-Entra hacia 2:18. Guárdalo como `09.mp3`.
+Entra hacia 2:12. Guárdalo como `09.mp3`.
 
 ```text
 Abuelos, niños dormidos en brazos, vecinos en los balcones.
@@ -153,7 +153,7 @@ Hay quien viene desde siempre. [happy] Y quien ha venido por PRIMERA vez.
 
 ### 10 · El palacio de Aguirre
 
-Entra hacia 2:34. Guárdalo como `10.mp3`.
+Entra hacia 2:28. Guárdalo como `10.mp3`.
 
 ```text
 Detrás, el palacio de Aguirre hace de decorado. Lo construyó Víctor Beltrí en mil novecientos uno.
@@ -165,7 +165,7 @@ Detrás, el palacio de Aguirre hace de decorado. Lo construyó Víctor Beltrí e
 
 ### 11 · Hasta el año que viene
 
-Entra hacia 2:54. Guárdalo como `11.mp3`.
+Entra hacia 2:46. Guárdalo como `11.mp3`.
 
 ```text
 [softly] Después, cada trono seguirá su camino, y el cielo empezará a clarear.

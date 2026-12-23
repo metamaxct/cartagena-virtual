@@ -53,7 +53,7 @@ Qart Hadasht, [short pause] hacia el año doscientos diez antes de Cristo.
 
 ### 02 · La puerta
 
-Entra hacia 0:16. Guárdalo como `02.mp3`.
+Entra hacia 0:15. Guárdalo como `02.mp3`.
 
 ```text
 [curious] Los textos antiguos hablan de una puerta hacia el istmo, la lengua de tierra que unía la ciudad con el campo.
@@ -67,7 +67,7 @@ La altura también es una propuesta: unos diez metros.
 
 ### 03 · Dos muros, no uno
 
-Entra hacia 0:37. Guárdalo como `03.mp3`.
+Entra hacia 0:36. Guárdalo como `03.mp3`.
 
 ```text
 [whispers] Aquí está el secreto: no es un muro. [excited] Son DOS.
@@ -81,7 +81,7 @@ Cada sillar mide más de un metro de largo. [slowly] La grúa los sube uno a uno
 
 ### 04 · Tierra, agua y paja
 
-Entra hacia 0:57. Guárdalo como `04.mp3`.
+Entra hacia 0:56. Guárdalo como `04.mp3`.
 
 ```text
 Arriba, por el lado de la ciudad, la piedra dejaba paso al adobe.
@@ -93,7 +93,7 @@ Arriba, por el lado de la ciudad, la piedra dejaba paso al adobe.
 
 ### 05 · Vivir en la muralla
 
-Entra hacia 1:11. Guárdalo como `05.mp3`.
+Entra hacia 1:09. Guárdalo como `05.mp3`.
 
 ```text
 [surprised] Entre los dos muros había habitaciones: [slowly] las casamatas.
@@ -105,7 +105,7 @@ En el suelo de tierra apareció un hogar. [softly] Alguien se calentó aquí las
 
 ### 06 · Víveres y armas
 
-Entra hacia 1:29. Guárdalo como `06.mp3`.
+Entra hacia 1:26. Guárdalo como `06.mp3`.
 
 ```text
 Se cree que alojaban tropa y guardaban víveres y armas.
@@ -117,7 +117,7 @@ Qué había en cada cuarto, no lo sabemos. [playfully] Las ánforas y las lanzas
 
 ### 07 · El piso alto
 
-Entra hacia 1:46. Guárdalo como `07.mp3`.
+Entra hacia 1:42. Guárdalo como `07.mp3`.
 
 ```text
 Encima, un segundo piso, según la reconstrucción más difundida.
@@ -127,7 +127,7 @@ Esteras, mantas, una partida para matar el rato. [sighs] [softly] La guerra tamb
 
 ### 08 · El paseo de ronda
 
-Entra hacia 1:59. Guárdalo como `08.mp3`.
+Entra hacia 1:55. Guárdalo como `08.mp3`.
 
 ```text
 [awe] Y en lo más alto, el paseo de ronda. [warmly] Desde aquí se vigila el campo.
@@ -139,7 +139,7 @@ Entra hacia 1:59. Guárdalo como `08.mp3`.
 
 ### 09 · Los honderos
 
-Entra hacia 2:14. Guárdalo como `09.mp3`.
+Entra hacia 2:08. Guárdalo como `09.mp3`.
 
 ```text
 Fuera, los honderos practican. Una correa, una piedra [short pause] [playfully] y buen ojo.
@@ -151,7 +151,7 @@ Con eso bastaba para mantener lejos a quien se acercara.
 
 ### 10 · El elefante
 
-Entra hacia 2:29. Guárdalo como `10.mp3`.
+Entra hacia 2:23. Guárdalo como `10.mp3`.
 
 ```text
 [excited] ¡Y un ELEFANTE! [warmly] Cartago los llevó a la guerra, y su fama llegó hasta hoy.
@@ -161,7 +161,7 @@ Entra hacia 2:29. Guárdalo como `10.mp3`.
 
 ### 11 · La hora del rancho
 
-Entra hacia 2:41. Guárdalo como `11.mp3`.
+Entra hacia 2:34. Guárdalo como `11.mp3`.
 
 ```text
 [happy] Al otro lado de la muralla, huele a guiso.
@@ -171,7 +171,7 @@ Entra hacia 2:41. Guárdalo como `11.mp3`.
 
 ### 12 · Desde la ciudad
 
-Entra hacia 2:51. Guárdalo como `12.mp3`.
+Entra hacia 2:44. Guárdalo como `12.mp3`.
 
 ```text
 [softly] Vista desde las casas, la muralla tranquiliza. Parece INVENCIBLE.
@@ -183,7 +183,7 @@ Entra hacia 2:51. Guárdalo como `12.mp3`.
 
 ### 13 · La caída
 
-Entra hacia 3:06. Guárdalo como `13.mp3`.
+Entra hacia 2:58. Guárdalo como `13.mp3`.
 
 ```text
 [sorrowful] Y sin embargo, cayó. [slowly] En el año doscientos nueve antes de Cristo, Escipión tomó la ciudad.

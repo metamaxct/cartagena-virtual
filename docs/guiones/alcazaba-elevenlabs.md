@@ -44,143 +44,143 @@ ElevenLabs documenta estas indicaciones en inglés. No se leen en voz alta: camb
 Entra hacia 0:01. Guárdalo como `01.mp3`.
 
 ```text
-[softly] Qartayannat al-Halfa. [pause] Hacia el año mil doscientos.
+[slowly] Qartayannat al-Halfa. [short pause] [warmly] Hacia el año mil doscientos.
 
-«Cartagena, la del ESPARTO». Así la nombran las fuentes árabes, por la planta que cubría su campo.
+[happy] «Cartagena, la del ESPARTO». Así la nombran las fuentes árabes, por la planta que cubría su campo.
 
-En lo alto del cerro de la Concepción, una fortaleza vigila el puerto y la ciudad.
+[dramatically] En lo alto del cerro de la Concepción, una fortaleza vigila el puerto y la ciudad.
 ```
 
 ### 02 · La subida
 
-Entra hacia 0:17. Guárdalo como `02.mp3`.
+Entra hacia 0:19. Guárdalo como `02.mp3`.
 
 ```text
-Se sube andando, despacio, con las mulas CARGADAS.
+Se sube andando, despacio, con las mulas cargadas.
 
-Cada curva da TIEMPO a los de arriba para verte venir.
+[playfully] Cada curva da TIEMPO a los de arriba para verte venir.
 
-El trazado de siete lados es la hipótesis de un investigador. Las alturas las hemos puesto nosotros.
+[warmly] El trazado de siete lados es la hipótesis de un investigador. Las alturas las hemos puesto nosotros.
 
-[quietly] De aquel castillo quedan algunas torres, escondidas dentro del que ves HOY.
+[whispers] De aquel castillo quedan algunas torres, escondidas dentro del que ves hoy.
 ```
 
 ### 03 · Un muro de tierra
 
-Entra hacia 0:36. Guárdalo como `03.mp3`.
+Entra hacia 0:39. Guárdalo como `03.mp3`.
 
 ```text
-[curious] ¿De qué está hecha una fortaleza así? De TIERRA.
+[curious] ¿De qué está hecha una fortaleza así? [surprised] De TIERRA.
 
-Se monta un cajón de tablas, se llena de tierra y cal, y se apisona. [slowly] Golpe [pause] a golpe.
+[warmly] Se monta un cajón de tablas, se llena de tierra y cal, y se apisona. [slowly] Golpe [short pause] a golpe.
 
-Luego se quita el cajón y se empieza ENCIMA. Es el tapial.
+[warmly] Luego se quita el cajón y se empieza encima. Es el tapial.
 
-Esos agujeros en fila son la huella de los palos que lo sujetaban.
+[curious] Esos agujeros en fila son la huella de los palos que lo sujetaban.
 ```
 
 ### 04 · La puerta en recodo
 
-Entra hacia 0:54. Guárdalo como `04.mp3`.
+Entra hacia 0:59. Guárdalo como `04.mp3`.
 
 ```text
-La puerta tiene TRAMPA: no se entra recto.
+[playfully] La puerta tiene TRAMPA: no se entra recto.
 
-Hay que girar en ángulo, a oscuras y bajo las armas de la guardia.
+[dramatically] Hay que girar en ángulo, a oscuras y bajo las armas de la guardia.
 
-Así era la del castillo de ALHAMA, y en ella nos hemos fijado.
+[warmly] Así era la del castillo de Alhama, y en ella nos hemos fijado.
 ```
 
 ### 05 · La vida dentro
 
-Entra hacia 1:07. Guárdalo como `05.mp3`.
+Entra hacia 1:12. Guárdalo como `05.mp3`.
 
 ```text
-Del interior no se conoce nada. [softly] Lo que ves a partir de aquí es IMAGINADO.
+[softly] Del interior no se conoce nada. [playfully] Lo que ves a partir de aquí es imaginado.
 
-Pero una fortaleza necesita un HERRERO, que repare armas y herraduras.
+[warmly] Pero una fortaleza necesita un herrero, que repare armas y herraduras.
 
-Y un horno. Sin pan [pause] no hay DEFENSA que aguante.
+Y un horno. [playfully] Sin pan [short pause] no hay defensa que aguante.
 ```
 
 ### 06 · El esparto
 
-Entra hacia 1:21. Guárdalo como `06.mp3`.
+Entra hacia 1:27. Guárdalo como `06.mp3`.
 
 ```text
-A la sombra, unas manos trenzan la planta que dio NOMBRE a la ciudad.
+[softly] A la sombra, unas manos trenzan la planta que dio nombre a la ciudad.
 
-Con esparto se hacían cuerdas, cestos, esteras y suelas.
+[warmly] Con esparto se hacían cuerdas, cestos, esteras y suelas.
 
-[mischievously] Media vida colgaba de una cuerda de ESPARTO.
+[playfully] Media vida colgaba de una cuerda de ESPARTO.
 ```
 
 ### 07 · El tesoro escondido
 
-Entra hacia 1:33. Guárdalo como `07.mp3`.
+Entra hacia 1:40. Guárdalo como `07.mp3`.
 
 ```text
 [awe] Y bajo el suelo, el mayor tesoro de un castillo: el AGUA.
 
-El aljibe guarda la lluvia del invierno. Sus paredes solían enlucirse y pintarse de ROJO.
+[warmly] El aljibe guarda la lluvia del invierno. Sus paredes solían enlucirse y pintarse de rojo.
 
-En este cerro se aprovecharon cisternas mucho más antiguas.
+[curious] En este cerro se aprovecharon cisternas mucho más antiguas.
 ```
 
 ### 08 · La residencia
 
-Entra hacia 1:49. Guárdalo como `08.mp3`.
+Entra hacia 1:56. Guárdalo como `08.mp3`.
 
 ```text
-El gobernador vive aquí. Por fuera, un muro LISO.
+El gobernador vive aquí. Por fuera, un muro liso.
 
-Por dentro, un patio con alberca, tres arcos y un salón al FRESCO.
+[awe] Por dentro, un patio con alberca, tres arcos y un salón al fresco.
 
-[softly] Suena un laúd. La melodía es nuestra; el gusto por escucharla, muy ANTIGUO.
+[softly] Suena un laúd. La melodía es nuestra; [happy] el gusto por escucharla, muy antiguo.
 ```
 
 ### 09 · Los arqueros
 
-Entra hacia 2:02. Guárdalo como `09.mp3`.
+Entra hacia 2:14. Guárdalo como `09.mp3`.
 
 ```text
-En la explanada se entrenan los arqueros. Tensar, respirar [pause] y SOLTAR.
+[dramatically] En la explanada se entrenan los arqueros. Tensar, respirar [short pause] y soltar.
 
-Otra flecha. [pause] Y otra. La guerra se prepara en los días TRANQUILOS.
+[slowly] Otra flecha. [short pause] Y otra. [warmly] La guerra se prepara en los días tranquilos.
 
-Las siete torres que los rodean siguen el modelo de otro castillo cercano, el de PLIEGO.
+Las siete torres que los rodean siguen el modelo de otro castillo cercano, el de Pliego.
 ```
 
 ### 10 · La guardia
 
-Entra hacia 2:18. Guárdalo como `10.mp3`.
+Entra hacia 2:34. Guárdalo como `10.mp3`.
 
 ```text
-[quietly] El centinela hace su ronda. Mira al mar, mira al campo, y vuelve a EMPEZAR.
+[softly] El centinela hace su ronda. Mira al mar, mira al campo, y vuelve a empezar.
 
-Desde aquí arriba, nada llega por sorpresa. Ni las velas [pause] ni la LLUVIA.
+[warmly] Desde aquí arriba, nada llega por sorpresa. [dramatically] Ni las velas [short pause] ni la lluvia.
 ```
 
 ### 11 · La linterna
 
-Entra hacia 2:28. Guárdalo como `11.mp3`.
+Entra hacia 2:47. Guárdalo como `11.mp3`.
 
 ```text
-Y al caer la noche, arde la LINTERNA: un faro para guiar a los barcos.
+[awe] Y al caer la noche, arde la LINTERNA: un faro para guiar a los barcos.
 
-Un punto de luz sobre el cerro, y el marino sabe que está en CASA.
+[warmly] Un punto de luz sobre el cerro, y el marino sabe que está en casa.
 
-La tradición la hace andalusí. Su forma, aquí, es INVENTADA.
+[playfully] La tradición la hace andalusí. Su forma, aquí, es inventada.
 ```
 
 ### 12 · Lo que queda
 
-Entra hacia 2:43. Guárdalo como `12.mp3`.
+Entra hacia 3:02. Guárdalo como `12.mp3`.
 
 ```text
-A finales del siglo trece, Alfonso décimo levantó en este cerro una gran torre CRISTIANA.
+[dramatically] A finales del siglo trece, Alfonso décimo levantó en este cerro una gran torre cristiana.
 
-El castillo cambió de manos, de forma y de nombre.
+[warmly] El castillo cambió de manos, de forma y de nombre.
 
-[softly] Pero si subes al castillo de la Concepción y buscas muros de tierra con agujeros en fila, los encontrarás. [pause] Son ESTOS.
+[curious] Pero si subes al castillo de la Concepción y buscas muros de tierra con agujeros en fila, los encontrarás. [short pause] [happy] Son ESTOS.
 ```

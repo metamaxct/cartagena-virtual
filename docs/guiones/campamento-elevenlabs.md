@@ -44,125 +44,125 @@ ElevenLabs documenta estas indicaciones en inglés. No se leen en voz alta: camb
 Entra hacia 0:01. Guárdalo como `01.mp3`.
 
 ```text
-[softly] Domingo, veintisiete de septiembre de dos mil veintiséis. Última noche de FIESTAS.
+Domingo, veintisiete de septiembre de dos mil veintiséis. [happy] Última noche de fiestas.
 
-Junto al estadio ha crecido una ciudad que solo existe DIEZ días al año.
+[awe] Junto al estadio ha crecido una ciudad que solo existe DIEZ días al año.
 
-Dentro se juega a algo muy serio: volver a contar la historia.
+[warmly] Dentro se juega a algo muy serio: [softly] volver a contar la historia.
 ```
 
 ### 02 · La Vía Aníbal
 
-Entra hacia 0:16. Guárdalo como `02.mp3`.
+Entra hacia 0:17. Guárdalo como `02.mp3`.
 
 ```text
-El campamento tiene dos calles, y cada una tiene su BANDO.
+El campamento tiene dos calles, y cada una tiene su bando.
 
-Esta es la Vía Aníbal. Aquí mandan los CARTHAGINESES.
+[dramatically] Esta es la Vía Aníbal. Aquí mandan los CARTHAGINESES.
 
-Son los herederos de quienes fundaron QART Hadasht, la ciudad nueva.
+[warmly] Son los herederos de quienes fundaron Qart Hadasht, la ciudad nueva.
 
-[excited] ¡Ya viene una tropa! Tambores, pieles, escudos [pause] y muchas horas de costura.
+[excited] ¡Ya viene una tropa! Tambores, pieles, escudos [short pause] [playfully] y muchas horas de costura.
 ```
 
 ### 03 · Las casetas
 
-Entra hacia 0:35. Guárdalo como `03.mp3`.
+Entra hacia 0:38. Guárdalo como `03.mp3`.
 
 ```text
-Cada grupo levanta su caseta, con una fachada de PELÍCULA.
+Cada grupo levanta su caseta, con una fachada de película.
 
-Esta es la de los Navegantes de Bomílcar: olas, columnas azules y dos caballitos de MAR.
+[happy] Esta es la de los Navegantes de Bomílcar: olas, columnas azules y dos caballitos de mar.
 
-Más allá, los Caballeros e Isis de Carthago, detrás de sus columnas.
+[warmly] Más allá, los Caballeros e Isis de Carthago, detrás de sus columnas.
 
-Banderines, bombillas y olor a CENA.
+[happy] Banderines, bombillas y olor a cena.
 
-En total son unas CINCUENTA tropas y legiones. Aquí ves la mitad del campamento.
+[warmly] En total son unas cincuenta tropas y legiones. Aquí ves la mitad del campamento.
 ```
 
 ### 04 · La Vía Scipión
 
-Entra hacia 0:59. Guárdalo como `04.mp3`.
+Entra hacia 1:03. Guárdalo como `04.mp3`.
 
 ```text
-Al otro lado, la Vía Scipión. Territorio ROMANO.
+[dramatically] Al otro lado, la Vía Scipión. Territorio ROMANO.
 
-La legión avanza en bloque: escudos, crestas y un solo PASO.
+La legión avanza en bloque: escudos, crestas y un solo paso.
 
-Detrás de cada coraza hay alguien que lleva meses ESPERANDO este día.
+[softly] Detrás de cada coraza hay alguien que lleva meses esperando este día.
 
-[mischievously] El lunes, muchos volverán a la oficina. Hoy son la legión.
+[playfully] El lunes, muchos volverán a la oficina. [dramatically] Hoy son la legión.
 ```
 
 ### 05 · Piedra de mentira
 
-Entra hacia 1:17. Guárdalo como `05.mp3`.
+Entra hacia 1:24. Guárdalo como `05.mp3`.
 
 ```text
-El Ara Pacis imita un altar de Roma. Parece mármol; es ILUSIÓN.
+El Ara Pacis imita un altar de Roma. Parece mármol; [playfully] es ILUSIÓN.
 
-Y esos dos elefantes guardan la puerta de los REHENES de Carthago.
+[curious] Y esos dos elefantes guardan la puerta de los Rehenes de Carthago.
 
-[softly] Las portadas que hemos podido comprobar siguen fotografías. Las demás, el estilo del campamento.
+[warmly] Las portadas que hemos podido comprobar siguen fotografías. Las demás, el estilo del campamento.
 ```
 
 ### 06 · Dentro, la gente
 
-Entra hacia 1:34. Guárdalo como `06.mp3`.
+Entra hacia 1:40. Guárdalo como `06.mp3`.
 
 ```text
-Pero el corazón del campamento está DENTRO: una mesa, una silla y alguien que te invita a pasar.
+[softly] Pero el corazón del campamento está DENTRO: una mesa, una silla y alguien que te invita a pasar.
 
-Se cena, se canta, se discute [pause] y se empieza a preparar el año que VIENE.
+[happy] Se cena, se canta, se discute [short pause] y se empieza a preparar el año que viene.
 
-Las fiestas nacieron en mil novecientos noventa. Ya hay familias enteras que las han heredado.
+[warmly] Las fiestas nacieron en mil novecientos noventa. Ya hay familias enteras que las han heredado.
 ```
 
 ### 07 · Todos juntos
 
-Entra hacia 1:52. Guárdalo como `07.mp3`.
+Entra hacia 1:59. Guárdalo como `07.mp3`.
 
 ```text
-Esta noche, los dos bandos se MEZCLAN frente al escenario.
+[excited] Esta noche, los dos bandos se MEZCLAN frente al escenario.
 
-Durante estos días han revivido bodas, batallas y desembarcos: la guerra entre Cartago y Roma por esta CIUDAD.
+[warmly] Durante estos días han revivido bodas, batallas y desembarcos: la guerra entre Cartago y Roma por esta ciudad.
 
-[softly] Hoy no hay vencedores. Hoy hay DESPEDIDA.
+[softly] Hoy no hay vencedores. [warmly] Hoy hay despedida.
 ```
 
 ### 08 · El Fuego Sagrado
 
-Entra hacia 2:08. Guárdalo como `08.mp3`.
+Entra hacia 2:17. Guárdalo como `08.mp3`.
 
 ```text
-Queda lo más difícil: apagar el Fuego SAGRADO, que ha ardido todas las fiestas.
+[dramatically] Queda lo más difícil: apagar el Fuego Sagrado, que ha ardido todas las fiestas.
 
-Alrededor, los personajes de la historia guardan SILENCIO.
+[softly] Alrededor, los personajes de la historia guardan silencio.
 
-[whispers] La llama baja. [pause] Baja un poco más.
+[whispers] La llama baja. [short pause] Baja un poco más.
 ```
 
 ### 09 · El cielo
 
-Entra hacia 2:22. Guárdalo como `09.mp3`.
+Entra hacia 2:33. Guárdalo como `09.mp3`.
 
 ```text
 [excited] ¡Y el cielo RESPONDE!
 
-En el programa, los fuegos empiezan media hora después. Aquí no hemos querido hacerte ESPERAR.
+[playfully] En el programa, los fuegos empiezan media hora después. Aquí no hemos querido hacerte esperar.
 ```
 
 ### 10 · Hasta el próximo año
 
-Entra hacia 2:32. Guárdalo como `10.mp3`.
+Entra hacia 2:44. Guárdalo como `10.mp3`.
 
 ```text
-En unos días se desmontarán las columnas y los templos. La explanada volverá a ser EXPLANADA.
+[sorrowful] En unos días se desmontarán las columnas y los templos. [warmly] La explanada volverá a ser explanada.
 
-Cada columna se guardará hasta el próximo SEPTIEMBRE.
+Cada columna se guardará hasta el próximo septiembre.
 
-Hace más de dos mil años, aquella guerra la ganó ROMA.
+Hace más de dos mil años, aquella guerra [dramatically] la ganó ROMA.
 
-[softly] Esta, cada septiembre [pause] la ganan los DOS.
+[happy] Esta, cada septiembre [short pause] la ganan los DOS.
 ```
