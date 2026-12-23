@@ -74,13 +74,13 @@ const zonas = [
   { p: [[-1.6, 1.6], [-16.5, 24], [-19.5, 24], [-3.6, 1.2]], q: 0.68 }, // acera del jardín
   { p: [F.p(0.2, 0.55), F.p(17.2, 0.55), F.p(17.2, 1.6), F.p(0.2, 1.6)], q: 0.66 }, { p: [frenteMuram.p(0.2, 0.6), frenteMuram.p(10.6, 0.6), frenteMuram.p(10.6, 1.7), frenteMuram.p(0.2, 1.7)], q: 0.7 }, // al pie de las fachadas
   { p: [fachadas.diego.p(0.4, 0.6), fachadas.diego.p(13.4, 0.6), fachadas.diego.p(13.4, 2.9), fachadas.diego.p(0.4, 2.9)], q: 0.7 }, { p: [[9.7, 0.6], [22.6, -14.8], [28.6, -21.4], [27, -22.8], [20.8, -16.2], [8.2, -1.2]], q: 0.7 }, // aceras de San Diego
-  { p: [frenteMuram.p(-1, 7.4), frenteMuram.p(13, 6.6), frenteMuram.p(13, 8.4), frenteMuram.p(-1, 9)], q: 0.76 },
+  { p: [frenteMuram.p(-1, 7.4), frenteMuram.p(13, 6.6), frenteMuram.p(13, 8.4), frenteMuram.p(-1, 9)], q: 0.7 }, { p: [frenteMuram.p(1, 6.4), frenteMuram.p(16, 6.2), frenteMuram.p(16, 10), frenteMuram.p(1, 10.6)], q: 0.72 }, // San Juan
 ];
 export function gentio(rnd, tope = 640) {
   const o = [], libre = (x, z, r) => { for (const [a, b] of o) if (hypot(a - x, b - z) < r) return false; return true; }, ok = (x, z) => abs(x) < 30.4 && z < 23.5 && !edificios.some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.4) && !macizos.some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.42) && !barrido(x, z, 0.35) && !estorbos.some(([a, b, r]) => hypot(a - x, b - z) < r + 0.3) && !fijos.some(([a, b]) => hypot(a - x, b - z) < 0.95) && distancia(x, z, salida) > 3.35;
   for (const { p, q } of zonas) { const xs = p.map((v) => v[0]), zs = p.map((v) => v[1]), x0 = min(...xs), x1 = max(...xs), z0 = min(...zs), z1 = max(...zs), n = round(((x1 - x0) * (z1 - z0) * 5) / q); for (let i = 0; i < n; i++) { const x = rnd(x0, x1), z = rnd(z0, z1); if (enPoligono(x, z, p) && ok(x, z) && libre(x, z, q * rnd(0.9, 1.15))) o.push([x, z]); } }
   // Lo más apretado, cerca del encuentro: si sobran, se aligera el fondo
-  const lejos = ([x, z]) => hypot(x - encuentro[0], z - encuentro[1]); o.sort((a, b) => lejos(a) - lejos(b)); return o.length <= tope ? o : o.filter((_, i) => i < tope * 0.74 || (i * 7919) % o.length < ((tope * 0.26) / (o.length - tope * 0.74)) * o.length);
+  const [sx, sz] = tronos.sanJuan.en(0), lejos = ([x, z]) => min(hypot(x - encuentro[0], z - encuentro[1]), hypot(x - sx, z - sz) + 4); o.sort((a, b) => lejos(a) - lejos(b)); return o.length <= tope ? o : o.filter((_, i) => i < tope * 0.74 || (i * 7919) % o.length < ((tope * 0.26) / (o.length - tope * 0.74)) * o.length);
 }
 // ---------- cámara ----------
 const huella = (p, x, z, m) => enPoligono(x, z, p) || (m && distancia(x, z, p, true) < m);

@@ -67,7 +67,7 @@ export async function construir(ctx) {
 
   // ---------- público ----------
   avisar('Se llena la plaza…'); await respiro();
-  const gente = gentio(rnd, { alta: 560, media: 400, ligera: 230 }[nivel]), pantallas = [], mira = (x, z) => { const [a, b] = tronos.nazareno.en(1), [c, d] = tronos.dolorosa.en(1), k = hypot(x - a, z - b) < hypot(x - c, z - d) ? [a, b] : [c, d], m = rnd() < 0.6 ? encuentro : k; return [m[0] + rnd(-1.5, 1.5), m[1] + rnd(-1.5, 1.5)]; };
+  const gente = gentio(rnd, { alta: 560, media: 400, ligera: 175 }[nivel]), pantallas = [], mira = (x, z) => { const [a, b] = tronos.nazareno.en(1), [c, d] = tronos.dolorosa.en(1), k = hypot(x - a, z - b) < hypot(x - c, z - d) ? [a, b] : [c, d], m = rnd() < 0.6 ? encuentro : k; return [m[0] + rnd(-1.5, 1.5), m[1] + rnd(-1.5, 1.5)]; };
   const espectador = (k, x, y, z, m) => { const giro = atan2(m[0] - x, m[1] - z) + rnd(-0.12, 0.12), graba = /movil/.test(k), s = rnd(0.95, 1.05) * (/senora/.test(k) ? 0.95 : 1); (graba ? Ef : E).pon(k, x, y, z, giro, graba ? { fijo: 0, escala: s } : { mira: m, escala: s }); if (graba) pantallas.push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, giro), S.setScalar(s)).multiply(M.makeTranslation(...PANTALLA))); };
   gente.forEach(([x, z], i) => espectador(i % 97 === 40 ? 's_policia' : MEZCLA[(i * 7 + floor(rnd() * 3)) % MEZCLA.length], x, 0, z, mira(x, z)));
   // Balcones corridos del palacio
