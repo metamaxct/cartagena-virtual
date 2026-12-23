@@ -20,6 +20,7 @@ export const catalogo = [
   { id: 'hotel', epoca: '1899', nombre: 'Gran Hotel', fecha: '1916', texto: 'La cúpula, la plazuela y las habitaciones en sección.' },
   { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
   { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
+  { id: 'batel', epoca: 'hoy', nombre: 'El puerto y El Batel', fecha: 'verano de 2026', texto: 'Atardecer con concierto en el auditorio, veleros y un crucero.' },
 ];
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

@@ -19,6 +19,7 @@ const cargar = {
   hotel: () => import('./hotel.js'),
   encuentro: () => import('./encuentro.js'),
   campamento: () => import('./campamento.js'),
+  batel: () => import('./batel.js'),
 };
 export const dioramas = Object.fromEntries(catalogo.map((d) => [d.id, { ...d, cargar: cargar[d.id] }]));
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
@@ -64,12 +65,13 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
 
   // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
-  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, dentro = null, cuela = 0, ancla = null, atado = null; // ancla: lo que se mira avanza y la cámara va con ello
-  const haciaSol = new T.Vector3(-58, 74, 52).normalize(), ejeX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), ejeY = haciaSol.clone().cross(ejeX); let ancho = 0;
+  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, autoabierto = false, dentro = null, cuela = 0, ancla = null, atado = null; // ancla: lo que se mira avanza y la cámara va con ello
+  const haciaSol = new T.Vector3(...(foto?.haciaSol || [-58, 74, 52])).normalize(), ejeX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), ejeY = haciaSol.clone().cross(ejeX); let ancho = 0;
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
   function ir(k, ya) { const erguida = camara.aspect < 1 && obra.vistas[k].vertical, v = { ...obra.vistas[k], ...erguida }; // en un móvil de pie, otro encuadre
+     if (v.abre ? tejados : autoabierto) { tejados = !v.abre; autoabierto = !!v.abre; obra.ponTecho?.(tejados); } // hay vistas que piden la maqueta abierta
      vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
-    giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha }); }
+    giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha, techo: tejados }); }
   const tocar = () => { giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
   function rota(dx, dy) { tocar(); meta.a -= dx * 0.0055; meta.b = limita(meta.b + dy * 0.0045, -0.25, 1.5); }
   function acerca(k) { tocar(); meta.d = limita(meta.d * k, 1.1, encaja(lim.lejos)); }
@@ -125,7 +127,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
     obra, ir, acerca, nivel, camara, acabado, renderer: r, ver, meta,
     giro(v = !giro) { giro = v; alCambiar({ vista, giro, marcha }); }, pausa(v = !marcha) { marcha = v; son?.detener(!v); alCambiar({ vista, giro, marcha }); },
     son, sonido: (v) => son?.activar(v, obra.tiempo),
-    pincel(v) { acabado.mFin.uniforms.uPincel.value = v ? 1 : 0; }, techo(v) { tejados = v; obra.ponTecho?.(v); }, aplaudir: () => obra.aplaudir(),
+    pincel(v) { acabado.mFin.uniforms.uPincel.value = v ? 1 : 0; }, techo(v) { tejados = v; autoabierto = false; obra.ponTecho?.(v); }, aplaudir: () => obra.aplaudir(),
     // Para revisar: dibuja un instante concreto sin esperar al bucle.
     foto(k, { t = 0, w, h } = {}) { cancelAnimationFrame(raf); raf = 0; viva = false; if (w) { r.setSize(w, h, false); acabado.tam(w, h); camara.aspect = w / h; camara.fov = w < h ? 46 : 36; } if (typeof k === 'string') ir(k, true); else { meta.t.set(...k.t); Object.assign(meta, { a: k.a, b: k.b, d: k.d }); ver.t.copy(meta.t); Object.assign(ver, { a: k.a, b: k.b, d: k.d }); ojo = 0; } giro = false; camaraEn(0); fondo.position.copy(camara.position); obra.actualiza(t, camara); acabado.render(escena, camara); return acabado.stat; },
     cerrar() { viva = false; son?.cerrar(); cancelAnimationFrame(raf); oye.abort(); ob.disconnect(); escena.remove(obra.escena); obra.dispose(); fondo.geometry.dispose(); fondo.material.dispose(); sol.shadow.map?.dispose(); sol.dispose(); ent.dispose(); acabado.dispose(); dropBrush(); const m = { ...r.info.memory }; r.dispose(); return m; },

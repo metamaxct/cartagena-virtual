@@ -4,7 +4,7 @@
 
 En cada época puedes alternar entre el corte y la restitución del tramo púnico, el teatro y las termas, Gomera y la alcazaba, o la Casa Cervantes aislada y su calle. Consulta [cómo se han reconstruido estos sectores y qué falta por contrastar](docs/sectores-epocas.md).
 
-Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los trece dioramas por época. Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
+Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los catorce dioramas por época. Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
 
 Las maquetas de la bahía de las cuatro épocas se conservan en [maquetas-bahia.html](maquetas-bahia.html), fuera de los menús. [El visor](maquetas-bahia.html) se carga por separado y solo mantiene una maqueta a la vez. Pulsa **N ↑** para superponer el contorno actual en planta. Activa **Mismo lugar** en el teatro y cambia a **Andalusí** para comparar la ladera sin mover la cámara. Si cambias a un sector lejano, pulsa **Conjunto** para volver a centrarlo.
 
@@ -13,6 +13,8 @@ En la época púnica, **Diorama animado: Muralla púnica** abre un [tramo de la 
 **Hoy · Semana Santa** abre [El Encuentro](diorama.html#encuentro), en la madrugada del Viernes Santo de 2026, con tres tronos a hombros ante el Palacio de Aguirre, más de dos mil personas en la plaza y luz de fotografía nocturna. [Datos e interpretación](docs/diorama-encuentro.md).
 
 **Hoy · Fiestas** abre el [campamento de Carthagineses y Romanos](diorama.html#campamento) en la última noche de 2026, con el Fuego Sagrado, dos desfiles, veinticuatro casetas y el castillo de fuegos. [Datos e interpretación](docs/diorama-campamento.md).
+
+**Hoy · El puerto** abre [El Batel y el puerto](diorama.html#batel) en un atardecer de verano: el auditorio a tamaño real con la sala por dentro y un concierto, veleros, remeros, el paseo y un crucero. [Datos e interpretación](docs/diorama-batel.md).
 
 Pulsa **Bahía** y cambia de época para seguir la evolución del litoral. **Costa histórica** alterna la interpretación con la costa del juego. En **Andalusí**, pulsa **Muros excavados** para pasar del ensayo de casas completas a los trazos identificables en la lámina arqueológica. El relieve y los contornos azules proceden del mapa contemporáneo. Las cuatro maquetas son interpretaciones parciales. Consulta el [registro del litoral y de Gomera](docs/litoral-epocas.md), el [atlas](docs/atlas-cartagena.html), los [criterios de reconstrucción](docs/cuatro-cartagenas.md) y las [referencias de 1899](docs/planos-1899.md). Regenera el recorte con `python scripts/epocas-base.py` y comprueba el visor con `python scripts/check-cuatro-epocas.py`.
 

@@ -106,7 +106,7 @@ export const modo = {
         if(gMet>=0.) metalnessFactor=gMet;
       #endif`)
       .replace('#include <normal_fragment_maps>', `
-      { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); vec2 dh=vec2(dFdx(gAlt),dFdy(gAlt)); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(abs(det)*normal+gr); }`)
+      { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); vec2 dh=vec2(dFdx(gAlt),dFdy(gAlt)); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); vec3 nn2=abs(det)*normal+gr; float l2=dot(nn2,nn2); if(l2>0.&&l2<1e30) normal=nn2*inversesqrt(l2); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       ${o.calle ? `{ vec3 N=normalize(vObjN), E=vec3(0.); for(int i=0;i<${o.calle.n};i++){ vec3 l=uFar[i]-vObj; float d2=dot(l,l); E+=max(dot(N,l),0.)/(sqrt(d2)*(d2+.6)); } reflectedLight.directDiffuse+=E*vec3(1.,.631,.361)*90.*RECIPROCAL_PI*diffuseColor.rgb; }` : ''}
       ${this.focos ? `{ // focos de color de la maqueta: baratos, sin sombra propia; xyz y alcance, y color ya con su intensidad

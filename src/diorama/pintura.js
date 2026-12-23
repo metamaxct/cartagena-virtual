@@ -121,12 +121,12 @@ export function painted(options = {}) {
         #endif
       #endif
       ${o.vertexHead || ''}`)
-      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>${foto ? '\n if(dot(objectNormal,objectNormal)<1e-6) objectNormal=vec3(0.,1.,0.);' : ''}
       #ifdef MULTITUD
 ${VIDA}        objectNormal=nn;
       #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vDet=aDet; vObj=position; vObjN=normal;
+      vDet=aDet; vObj=position; vObjN=${foto ? 'dot(normal,normal)<1e-6?vec3(0.,1.,0.):' : ''}normal;
       #ifdef USE_INSTANCING
         #ifndef MULTITUD
           vObj=(instanceMatrix*vec4(position,1.)).xyz; vObjN=mat3(instanceMatrix)*normal;

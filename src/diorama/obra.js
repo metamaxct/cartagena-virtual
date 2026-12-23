@@ -23,7 +23,7 @@ export class Obra {
   quad(mat, a, b, c, d, color = 1, ao = 1, uv) {
     const l = this.lot(mat), k = tint(color), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
     let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const q = Math.hypot(nx, ny, nz);
-    if (q < 1e-10) { const ex = c[0] - b[0], ey = c[1] - b[1], ez = c[2] - b[2]; nx = uy * ez - uz * ey; ny = uz * ex - ux * ez; nz = ux * ey - uy * ex; }
+    if (q < 1e-10) { const ex = c[0] - b[0], ey = c[1] - b[1], ez = c[2] - b[2]; nx = uy * ez - uz * ey; ny = uz * ex - ux * ez; nz = ux * ey - uy * ex; if (ux * ux + uy * uy + uz * uz < 1e-16) { nx = ey * wz - ez * wy; ny = ez * wx - ex * wz; nz = ex * wy - ey * wx; } }
     const lu = Math.hypot(ux, uy, uz), lw = Math.hypot(wx, wy, wz), t = uv || [[0, 0], [lu, 0], [lu, lw], [0, lw]];
     const o = [a, b, c, d].map((p, i) => this.vert(l, p[0], p[1], p[2], nx, ny, nz, k, Array.isArray(ao) ? ao[i] : ao, t[i][0], t[i][1]));
     l.i.push(o[0], o[1], o[2], o[0], o[2], o[3]);

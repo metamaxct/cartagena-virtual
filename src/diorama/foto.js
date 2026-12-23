@@ -67,3 +67,12 @@ export class Revelado extends Acabado {
   }
   dispose() { super.dispose(); for (const t of [...this.baja, ...this.sube]) t.dispose(); this.mBaja.dispose(); this.mSube.dispose(); sueltaRuido(); }
 }
+// Cielo con sol o recién puesto, para las maquetas de fotografía de día y de atardecer. Colores en radiancia lineal
+export function cieloAbierto({ alto = [0.05, 0.085, 0.18], medio = [0.16, 0.2, 0.3], bajo = [0.42, 0.25, 0.17], fuego = [1.15, 0.42, 0.1], hacia = [-0.96, 0.02, 0.28], abre = 5, nube = [0.42, 0.24, 0.22], cuanta = 0.5, suelo = [0.03, 0.035, 0.045], disco = 0 } = {}) {
+  const v = (a) => `vec3(${a.map((n) => n.toFixed(4))})`, m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec3 v; uniform float uT; float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); vec4 h=fract(sin(vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.)))*43758.5453); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); } float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<6;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+17.; a*=.5; } return s; }
+      void main(){ vec3 d=normalize(v), S=normalize(${v(hacia)}); float h=max(d.y,0.), k=max(dot(d,S),0.); vec3 c=mix(${v(bajo)},${v(medio)},smoothstep(0.,.22,h)); c=mix(c,${v(alto)},smoothstep(.12,.85,h)); c+=${v(fuego)}*(pow(k,${abre.toFixed(1)})*exp(-h*5.5)*.8+pow(k,60.)*.5);
+        vec2 q=d.xz/(h+.16)*vec2(.55,1.15)+vec2(uT*.0016,0.); float f=fbm(q*1.3+fbm(q*2.1)*.6), w=smoothstep(.52,.86,f)*smoothstep(.015,.16,h)*${cuanta.toFixed(2)}; c=mix(c,${v(nube)}*(.75+.9*pow(k,3.))+c*.35,w); ${disco ? `c+=${v(fuego)}*${disco.toFixed(1)}*smoothstep(.99988,.99996,dot(d,S));` : ''}
+        c=mix(${v(suelo)},c,smoothstep(-.03,.002,d.y)); gl_FragColor=vec4(c,1.); }` });
+  const s = new T.Mesh(new T.SphereGeometry(620, 48, 32), m); s.frustumCulled = false; s.renderOrder = -1; return s;
+}

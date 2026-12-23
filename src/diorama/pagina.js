@@ -26,7 +26,8 @@ function escribeFicha(f) {
 async function empezar() {
   const botones = new Map();
   let d;
-  const pinta = ({ vista, giro, marcha }) => {
+  const pinta = ({ vista, giro, marcha, techo }) => {
+    if (techo !== undefined && d) $('#techo').setAttribute('aria-pressed', quita ? !techo : techo);
     for (const [k, b] of botones) b.setAttribute('aria-pressed', k === vista);
     $('#giro').setAttribute('aria-pressed', giro);
     $('#pausa').setAttribute('aria-pressed', !marcha);
