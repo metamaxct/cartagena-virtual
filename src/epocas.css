@@ -89,8 +89,16 @@ nav {
   gap: 7px;
   padding: 0 10px 12px;
 }
-nav button {
-  width: min(190px, 24%);
+nav button,
+nav .hoy {
+  width: min(170px, 19.4%);
+}
+nav .hoy {
+  padding: 10px 15px;
+  border: 1px solid #f5cf8c80;
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
 }
 nav small {
   display: block;
@@ -189,7 +197,8 @@ p {
     gap: 4px;
     padding: 0 6px 8px;
   }
-  nav button {
+  nav button,
+  nav .hoy {
     padding: 7px 0;
   }
   footer {
@@ -223,7 +232,8 @@ p {
   footer span {
     display: none;
   }
-  nav button {
+  nav button,
+  nav .hoy {
     padding: 4px;
   }
   nav small {

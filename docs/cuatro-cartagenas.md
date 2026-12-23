@@ -64,6 +64,10 @@ La [figura 1 de Cerezo, paleotopografía portuaria](https://www.ancientportsanti
 
 **Primera pieza medible.** Reproducir la perspectiva de Manzanera desde la calle Mayor y cotejar la altura y anchura de las fachadas. Documentar por separado los edificios fuera de campo.
 
+## Hoy
+
+**Diorama hecho.** [El Encuentro](diorama-encuentro.md) lleva la colección al presente: la Semana Santa de 2026 en la plaza de la Merced.
+
 ## Cómo pasar del atlas a la ciudad
 
 1. **Fuentes.** Esta entrega reúne referencias y fichas. No incorpora escaneos ni plantas vectorizadas. Verificar los originales, escalas gráficas, fases, autoría y permisos de reproducción. Guardar para cada lámina su edición, página impresa, resolución, fecha representada y recorte. Una publicación reciente puede dibujar varias épocas juntas.

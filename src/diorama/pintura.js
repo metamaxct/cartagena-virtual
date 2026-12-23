@@ -71,7 +71,7 @@ export function painted(options = {}) {
         #ifdef MULTITUD
           attribute vec4 iPiel, iOrla; attribute vec3 iPelo; varying vec3 vOrla; attribute vec4 aHueso;
           #ifdef ANDANTE // la cuarta casilla lleva velocidad y desfase: no caben más atributos
-            attribute vec4 iTela, iManto;
+            attribute vec4 iTela, iManto; uniform vec4 uPaso; // zancada, braceo, alzada y soltura del cuerpo
           #else
             attribute vec3 iTela, iManto;
           #endif
@@ -88,8 +88,12 @@ export function painted(options = {}) {
         // Cada espectador respira, mira y aplaude a su aire.
         vec2 iVida=vec2(iPiel.w,iOrla.w); float ph=iVida.x, t=uT*(.8+.4*fract(ph*7.3))+ph*40.;
         float entusiasmo = uAplauso*step(fract(ph*13.7), .82);
-        float mira = iVida.y + .32*sin(t*.31)*sin(t*.173+ph*9.) ; float cabeceo = .07*sin(t*.47+ph*5.) - .05*entusiasmo;
-        float vaiven = .035*sin(t*.23+2.*ph) + .02*sin(t*1.15) + .05*entusiasmo*sin(t*1.7);
+        float suelto=1.;
+        #ifdef ANDANTE
+          suelto=uPaso.w;
+        #endif
+        float mira = iVida.y + .32*suelto*sin(t*.31)*sin(t*.173+ph*9.) ; float cabeceo = .07*sin(t*.47+ph*5.) - .05*entusiasmo;
+        float vaiven = suelto*(.035*sin(t*.23+2.*ph) + .02*sin(t*1.15)) + .05*entusiasmo*sin(t*1.7);
         float palma = entusiasmo, choque = entusiasmo*(.17+.17*sin(uT*(8.+3.*fract(ph*3.1))+ph*30.));
         vec3 nn=objectNormal; vec3 pp=position; vec3 ej;
         #define GIRA(c,e,a,w) { float an=(a)*(w), sa=sin(an), ca=cos(an); pp=giro(pp,c,e,sa,ca); nn=giro(nn,vec3(0.),e,sa,ca); }
@@ -97,8 +101,8 @@ export function painted(options = {}) {
           // Paso: la zancada crece hacia el suelo y arrastra la falda.
           vec2 iPaso=vec2(iTela.w,iManto.w);
           if(iPaso.x>.01){ float k=uT*iPaso.x*4.4+iPaso.y, baja=smoothstep(uTorso.y,0.,pp.y)*(1.-aHueso.x), lado=clamp(pp.x/.09,-1.,1.), s=sin(k)*lado, alza=max(0.,cos(k)*lado);
-            pp.z+=.27*s*baja*baja; pp.y+=.07*alza*baja*baja; pp.y+=.018*abs(cos(k)); nn=normalize(nn+vec3(0.,-.35*s*baja*nn.z,0.));
-            GIRA(uHombro[0], vec3(1.,0.,0.), .2*sin(k), min(aHueso.z*2.,1.)) GIRA(uHombro[1], vec3(1.,0.,0.), -.2*sin(k), min(aHueso.w*2.,1.)) GIRA(uTorso, vec3(0.,1.,0.), .07*sin(k), aHueso.x) }
+            pp.z+=.27*uPaso.x*s*baja*baja; pp.y+=.07*uPaso.z*alza*baja*baja; pp.y+=.018*uPaso.z*abs(cos(k)); nn=normalize(nn+vec3(0.,-.35*uPaso.x*s*baja*nn.z,0.));
+            GIRA(uHombro[0], vec3(1.,0.,0.), .2*uPaso.y*sin(k), min(aHueso.z*2.,1.)) GIRA(uHombro[1], vec3(1.,0.,0.), -.2*uPaso.y*sin(k), min(aHueso.w*2.,1.)) GIRA(uTorso, vec3(0.,1.,0.), .07*uPaso.x*sin(k), aHueso.x) }
         #endif
         // Aplauso: el brazo gira en el hombro y el antebrazo en el codo hasta enfrentar las palmas.
         if(entusiasmo>.001) for(int i=0;i<2;i++){
@@ -110,7 +114,7 @@ export function painted(options = {}) {
           pp=mix(pp,mix(alto,bajo,f),a); nn=mix(nn,mix(na,nb,f),a);
         }
         GIRA(uCuello, vec3(0.,1.,0.), mira, aHueso.y) GIRA(uCuello, vec3(1.,0.,0.), cabeceo, aHueso.y)
-        GIRA(uTorso, vec3(1.,0.,0.), vaiven, aHueso.x) GIRA(uTorso, vec3(0.,0.,1.), .03*sin(t*.19+ph*3.), aHueso.x)
+        GIRA(uTorso, vec3(1.,0.,0.), vaiven, aHueso.x) GIRA(uTorso, vec3(0.,0.,1.), .03*suelto*sin(t*.19+ph*3.), aHueso.x)
         objectNormal=nn;
       #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>

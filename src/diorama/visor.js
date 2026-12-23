@@ -13,6 +13,7 @@ export const dioramas = {
   alcazaba: { epoca: 'medieval', nombre: 'Alcazaba', cargar: () => import('./alcazaba.js') },
   puertas: { epoca: '1899', nombre: 'Puertas del Muelle', cargar: () => import('./puertas.js') },
   palacio: { epoca: '1899', nombre: 'Palacio Consistorial', cargar: () => import('./palacio.js') },
+  encuentro: { epoca: 'hoy', nombre: 'El Encuentro', cargar: () => import('./encuentro.js') },
 };
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
 // Distancia a la que cabe entera una silueta (puntos x, y, z) vista hacia t con giro a e inclinación b
@@ -55,10 +56,10 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
 
   // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
-  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, dentro = null, cuela = 0;
+  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, dentro = null, cuela = 0, ancla = null, atado = null; // ancla: lo que se mira avanza y la cámara va con ello
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
   function ir(k, ya) { const erguida = camara.aspect < 1 && obra.vistas[k].vertical, v = { ...obra.vistas[k], ...erguida }; // en un móvil de pie, otro encuadre
-     vista = k; meta.t.set(...v.t); const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
+     vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
     giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha }); }
   const tocar = () => { giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
   function rota(dx, dy) { tocar(); meta.a -= dx * 0.0055; meta.b = limita(meta.b + dy * 0.0045, -0.25, 1.5); }
@@ -68,6 +69,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
     meta.t.x += (-dx * c - dy * s * sb) * k; meta.t.z += (dx * s - dy * c * sb) * k; meta.t.y += dy * cb * k; for (const e of ['x', 'y', 'z']) meta.t[e] = limita(meta.t[e], ...lim[e]);
   }
   function camaraEn(dt) {
+    if (ancla) { const o = obra.ancla(ancla), x = o[0] - atado[0], z = o[1] - atado[1]; atado = o; meta.t.x += x; ver.t.x += x; meta.t.z += z; ver.t.z += z; }
     if (giro && marcha) { meta.a += dt * 0.045; if (obra.silueta) { const v = obra.vistas[vista]; meta.d = Math.max(camara.aspect < 1 ? 0 : v.d, cabe(obra.silueta, meta.t.toArray(), meta.a, meta.b, camara.fov, camara.aspect)); } }
     const k = dt ? 1 - Math.exp(-dt * 5.5) : 1; ver.t.lerp(meta.t, k); ver.a += (meta.a - ver.a) * k; ver.b += (meta.b - ver.b) * k; ver.d *= (meta.d / ver.d) ** k;
     dir.set(Math.sin(ver.a) * Math.cos(ver.b), Math.sin(ver.b), Math.cos(ver.a) * Math.cos(ver.b)); camara.position.copy(ver.t).addScaledVector(dir, ver.d);

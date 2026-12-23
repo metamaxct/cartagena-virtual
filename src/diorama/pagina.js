@@ -6,7 +6,7 @@ const id = Object.hasOwn(dioramas, location.hash.slice(1)) ? location.hash.slice
 document.title = `Diorama: ${dioramas[id].nombre} · Cartagena Virtual`;
 $('#carga b').textContent = dioramas[id].nombre;
 $('canvas').setAttribute('aria-label', `Diorama: ${dioramas[id].nombre}. Arrastra para girar, usa la rueda o pellizca para acercarte y las flechas para mover la cámara.`);
-$('#volver').href = `./epocas.html#${dioramas[id].epoca}`;
+$('#volver').href = dioramas[id].epoca === 'hoy' ? './epocas.html' : `./epocas.html#${dioramas[id].epoca}`; // hoy no tiene maqueta de la bahía
 // La siguiente maqueta de la colección
 const todas = Object.keys(dioramas), otra = todas[(todas.indexOf(id) + 1) % todas.length];
 $('#otra').href = '#' + otra;
