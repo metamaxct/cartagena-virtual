@@ -1,5 +1,6 @@
 // Sonidos de las casas con patio, todos sintetizados: telar, molino de mano, pozo, escoba, mazo de esparto, pisón, laúd, gallinas, niños, agua y calle.
 import { pista, nivela, sopla, pulsa, golpea, ruido, murmullo, azar } from './sonido.js';
+import { hilo } from './agua-sonido.js';
 import { brisa } from './teatro-sonido.js';
 import { fuego } from './foro-sonido.js';
 import { pozos, oficios, tajo, alberca, amasijo, YS, YN } from './casas-datos.js';
@@ -20,7 +21,6 @@ export function laud() { const p = pista(COPLA), rnd = azar(233), la = 110, g = 
 export function gallinas() { const p = pista(16), rnd = azar(239), coc = (t, f, v) => sopla(p, t, 0.07, f, { tono: [1, 0.8, 0.9, 0.5, 0.4, 0.2], vol: v, ataque: 0.012, cae: 0.05, vibra: 0.02, hz: 30, aire: 0.35, desde: 0.86, rnd }); for (let s = 0.3; s < 15; s += 0.5 + 0.9 * rnd()) coc(s, 420 + 110 * rnd(), 0.3 + 0.2 * rnd()); for (const b of [5.1, 12.2]) { for (let i = 0; i < 4; i++) coc(b + i * 0.2, 470, 0.45); sopla(p, b + 0.85, 0.34, 640, { tono: [1, 0.8, 0.9, 0.6, 0.4], vol: 0.5, ataque: 0.03, cae: 0.12, vibra: 0.02, hz: 26, aire: 0.4, desde: 0.75, rnd }); } return nivela(p, 0.03); }
 // Niños: grititos y risas sin palabras
 export function chiquillos() { const p = pista(14), rnd = azar(241); for (let i = 0; i < 15; i++) { const b = 0.3 + i * 0.87 + 0.3 * rnd(), f = 430 + 210 * rnd(), n = 1 + ((rnd() * 4) | 0); for (let q = 0; q < n && b + q * 0.16 < 13.4; q++) sopla(p, b + q * 0.16, 0.1, f * (1 - 0.05 * q), { tono: [1, 0.7, 0.45, 0.35, 0.2], vol: 0.4 - 0.05 * q, ataque: 0.02, cae: 0.07, vibra: 0.02, hz: 7, aire: 0.2, desde: 0.85 + 0.3 * rnd(), rnd }); } return nivela(p, 0.03); }
-export function chorro() { const p = pista(11), rnd = azar(243); ruido(p, { grave: 700, agudo: 4200, vol: 0.3, onda: (u) => 0.8 + 0.2 * sin(u * 14 * PI), rnd }); for (let s = 0.05; s < 10.8; s += 0.05 + 0.1 * rnd()) golpea(p, s, 700 + 1100 * rnd(), { vol: 0.24, dura: 0.05, baja: 1.6, piel: 0.1, rnd }); return nivela(p, 0.025); }
 const en = ([a, b, c], y) => [typeof a === 'string' ? b : a, y, typeof a === 'string' ? c : b];
 export const sonidos = () => [
   { id: 'calle', crea: () => murmullo(12, { voces: 9, semilla: 81 }), pos: [0, 4.5, 6], cerca: 22, vol: 0.4, eco: 0.35 },
@@ -33,7 +33,7 @@ export const sonidos = () => [
   { id: 'pisón', crea: pison, pos: [tajo.x, tajo.y, 0.3], cerca: 9, vol: 1, eco: 0.15, compas: true },
   { id: 'barro', crea: barro, pos: en(amasijo, YN), cerca: 7, vol: 0.9, compas: true },
   { id: 'laúd', crea: laud, pos: en(oficios.laud, YS + 1), cerca: 8, vol: 0.9, eco: 0.35, compas: true },
-  { id: 'agua', crea: chorro, pos: [(alberca.x0 + alberca.x1) / 2, YS, alberca.z0], cerca: 5, vol: 0.8, eco: 0.2 },
+  { id: 'agua', crea: hilo, pos: [(alberca.x0 + alberca.x1) / 2, YS, alberca.z0], cerca: 5, vol: 0.8, eco: 0.2 },
   { id: 'niños', crea: chiquillos, pos: [-8.6, YN + 1, -3.6], cerca: 8, vol: 0.8, eco: 0.3 },
   { id: 'gallinas', crea: gallinas, pos: [12.6, 3, 5], cerca: 8, vol: 0.8 },
   { id: 'viento', crea: brisa, pos: [0, 16, 0], cerca: 70, vol: 0.4 },

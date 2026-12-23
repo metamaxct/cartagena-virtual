@@ -26,8 +26,8 @@ export function paraMultitud(lods) {
     g.setAttribute('aHueso', new T.BufferAttribute(o, 4, true));
   }
 }
-export function materialMultitud(j, { uT, uAplauso = { value: 0 }, mujer = 0, andante = false, uPaso = { value: new T.Vector4(1, 1, 1, 1) } }) {
-  return painted({ strokes: 1.7, tone: 0.42, bump: 0.9, rough: 0.8, env: 0.9, instanced: true, defines: andante ? { ANDANTE: '' } : {}, figure: { uCara: { value: new T.Vector4(...j.cara, 1) }, uRostro: { value: new T.Vector2(0.5, mujer ? 1 : 0) }, uCinto: { value: new T.Color(0x7a4a22) } }, uniforms: { uT, uAplauso, ...(andante ? { uPaso } : {}), ...aplauso(j), uCuello: { value: new T.Vector3(...j.cabeza) }, uTorso: { value: new T.Vector3(...j.cadera) } } });
+export function materialMultitud(j, { uT, uAplauso = { value: 0 }, mujer = 0, andante = false, uPaso = { value: new T.Vector4(1, 1, 1, 1) }, pueblo = false, seda }) {
+  return painted({ strokes: 1.7, tone: 0.42, bump: 0.9, rough: 0.8, env: 0.9, instanced: true, seda, defines: { ...(andante ? { ANDANTE: '' } : {}), ...(pueblo ? { PUEBLO: '' } : {}) }, figure: { uCara: { value: new T.Vector4(...j.cara, 1) }, uRostro: { value: new T.Vector2(0.5, mujer ? 1 : 0) }, uCinto: { value: new T.Color(0x7a4a22) } }, uniforms: { uT, uAplauso, ...(andante ? { uPaso } : {}), ...aplauso(j), uCuello: { value: new T.Vector3(...j.cabeza) }, uTorso: { value: new T.Vector3(...j.cadera) } } });
 }
 export class Bandada {
   constructor(lods, material, matrices, limites, { extra = {}, sombra = true, radio = 1, movil = false, alto = 0 } = {}) {
@@ -37,7 +37,7 @@ export class Bandada {
     this.mallas = lods.map((g0) => {
       const g = new T.BufferGeometry(); for (const [k, a] of Object.entries(g0.attributes)) g.setAttribute(k, a); g.setIndex(g0.index);
       for (const [k, { size }] of Object.entries(extra)) { const a = new T.InstancedBufferAttribute(new Float32Array(matrices.length * size), size); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); }
-      const m = new T.InstancedMesh(g, material, matrices.length); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = sombra; m.receiveShadow = true; m.count = 0; return m;
+      const m = new T.InstancedMesh(g, material, matrices.length); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = sombra; m.receiveShadow = true; m.count = 0; if (material.userData.sombra) m.customDepthMaterial = material.userData.sombra; return m;
     });
   }
   get tris() { return this.mallas.reduce((s, m) => s + (m.count * m.geometry.index.count) / 3, 0); }

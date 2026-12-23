@@ -4,22 +4,25 @@ import { Obra } from './obra.js';
 import { PELO } from './reparto.js';
 import { elenco } from './elenco.js';
 import { tubo, comba } from './puerto-barcos.js';
+import { entorno, paseos, calleLibre } from './encuentro-entorno.js';
 import { opciones } from './encuentro-figuras.js';
 import { construye, cruzDe, potencias, PEANA } from './encuentro-tronos.js';
-import { SAETA, CICLO, toques, ejes, PASO_T, trono as V, falta, andando, tronos, enTrono, portan, tercio, blancos, banda, cabos, encuentro, fachadas, frenteMuram, gentio, salida, lado } from './encuentro-datos.js';
+import { SAETA, CICLO, toques, ejes, PASO_T, trono as V, falta, andando, tronos, enTrono, portan, tercio, blancos, banda, cabos, encuentro, fachadas, frenteContiguo, frenteEsquina, gentio, salida, lado, farolas, candelabros } from './encuentro-datos.js';
 const { sin, cos, PI, max, min, hypot, atan2, sqrt, abs, floor, round } = Math, TAU = 2 * PI, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4; // el sombreador multiplica la velocidad por 4,4
 const blanco = 0xeeeadf, NAZ = { tela: 0x43175a, manto: 0x5c2484, orla: 0xe9e4d6 }, NAZ_P = { tela: 0x33134a, manto: 0x6a3292, orla: 0xe9e4d6 }, DOL = { tela: blanco, manto: 0x2450b0, orla: 0x2450b0 }, JUAN = { tela: blanco, manto: 0xa01c28, orla: 0xa01c28 };
-const ABRIGOS = [0x27324a, 0x4a2c28, 0x2f4238, 0x5b5148, 0x20242c, 0x7a2f2f, 0x8a7a62, 0x3c4d66, 0x6b3a4e, 0x44484f, 0xa08a5c, 0x355a66], TELAS = [0x8a3a2e, 0x3a5a7a, 0xc9b48c, 0x5a6e4a, 0x7a2f4f, 0xb8bcc2, 0xc08a34, 0x2f3b5a, 0xd8d2c4, 0x4a7a78];
-export const PALETAS = Object.fromEntries(['s_hombre', 's_joven', 's_viejo', 's_movil', 's_senora', 's_senoraB', 's_senora_movil', 's_nino', 's_policia'].map((k) => [k, k === 's_nino' ? [0xc0392b, 0x2e6da4, 0xd9a02e, 0x3f8f5a, 0xc75b8a] : ABRIGOS]));
-const MEZCLA = ['s_hombre', 's_senoraB', 's_joven', 's_senora', 's_movil', 's_hombre', 's_senora', 's_viejo', 's_senora_movil', 's_nino', 's_senoraB', 's_hombre', 's_joven', 's_senora', 's_viejo', 's_senoraB', 's_movil', 's_hombre'];
+// Ropa de madrugada de abril: casi todo negro, marino, gris y pardo, y algún color suelto
+const ABRIGOS = [0x15171c, 0x1b2130, 0x22252b, 0x15171c, 0x2c2f35, 0x1a2338, 0x3a3630, 0x4a4238, 0x24302c, 0x55565a, 0x15171c, 0x2a2224, 0x6f6350, 0x1b2130, 0x35404e, 0x8a7d68, 0x5a1f22, 0x2f4a3a, 0xa7a196, 0x33383f], TELAS = [0x2a2d33, 0x5a5f66, 0xb9b4a8, 0x1d2536, 0x6a2a2a, 0x3d4a5a, 0x8a8274, 0xd2cec4, 0x4a3a30, 0x2c3a33], VIVOS = [0x8f2f2a, 0x2b5a8a, 0xb58a2e, 0x3a6b4a, 0x9a4f6e, 0x27324a];
+const PUEBLO = ['s_hombre', 's_joven', 's_viejo', 's_movil', 's_senora', 's_senoraB', 's_senora_movil', 's_nino', 's_brazos', 's_bolsillos', 's_mochila', 's_gorro', 's_capuchon', 's_abuela', 's_senora_brazos', 's_abraza', 's_padre', 's_nino_hombros'], ella = /senora|abuela/;
+export const PALETAS = Object.fromEntries([...PUEBLO, 's_policia'].map((k) => [k, /nino/.test(k) ? VIVOS : ABRIGOS]));
+const MEZCLA = ['s_hombre', 's_senoraB', 's_brazos', 's_senora', 's_bolsillos', 's_gorro', 's_senora_brazos', 's_joven', 's_movil', 's_abuela', 's_capuchon', 's_senora', 's_mochila', 's_viejo', 's_senora_movil', 's_hombre', 's_senora_brazos', 's_bolsillos', 's_senoraB', 's_brazos', 's_joven', 's_senora', 's_viejo', 's_padre', 's_senoraB', 's_gorro', 's_senora', 's_mochila', 's_abuela', 's_hombre'];
 const TULIPA = [-0.235, 2.02, 0.27], PANTALLA = [0, 1.6, 0.3945], MANO = [-0.17, 1.47, 0.29];
 
 export async function construir(ctx) {
   const { tallas, mats, escena, uT, nivel, rnd, soltar, avisar, respiro, lod, A } = ctx, ligera = nivel === 'ligera', fino = nivel !== 'ligera', todos = [], naves = {}, uno = (l) => l[floor(rnd() * l.length * 0.9999)];
   const obra = (fn, donde) => { const o = new Obra(), g = new T.Group(); fn(o); o.meshes(mats, g); donde?.add(g); return g; }, M = new T.Matrix4(), P = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
   const uQuieto = { value: new T.Vector4(0.06, 0, 0.42, 0.14) }, uAnda = { value: new T.Vector4(0.06, 0, 0.42, 0.14) }, uFirme = { value: new T.Vector4(0, 0, 0, 0.12) };
-  const juego = (donde, uPaso) => { const e = elenco({ tallas, escena: donde, uT, lod, rnd, uPaso, limites: [4.6, 15] }); todos.push(e); return e; };
+  const juego = (donde, uPaso) => { const e = elenco({ tallas, escena: donde, uT, lod, rnd, uPaso, limites: { alta: [4.2, 12, 27], media: [3.6, 10, 22], ligera: [8, 20, 46] }[nivel], pueblo: (k) => PUEBLO.includes(k), seda: (k) => (PUEBLO.includes(k) ? 0.45 : 0.8) }); todos.push(e); return e; };
   const E = juego(escena), Eq = juego(escena, uQuieto), Ef = juego(escena, uFirme), marca = (k = 0.05) => ({ paso: PASO, fase: rnd(-0.12, 0.12), fijo: k, escala: rnd(0.985, 1.015) });
   // La mano busca un punto: hombro y codo se resuelven como un compás
   const v = Array.from({ length: 8 }, () => new T.Vector3()), q1 = new T.Quaternion(), q2 = new T.Quaternion(), M1 = new T.Matrix4(), M2 = new T.Matrix4();
@@ -34,7 +37,7 @@ export async function construir(ctx) {
 
   // ---------- tronos ----------
   avisar('Subiendo los tronos a hombros…'); await respiro();
-  const IMAGEN = { nazareno: ['s_jesus', 1.08, { piel: 0xb98260, pelo: 0x21130d, tela: 0x4a1766, manto: 0x4a1766, orla: 0xe0ac48 }], dolorosa: ['s_dolorosa', 1.0, { piel: 0xe3bfa4, pelo: 0x2a1a12, tela: 0x6e1020, manto: 0x1b3a96, orla: 0xe0ac48, mujer: 0.6 }], sanJuan: ['s_sanjuan', 1.06, { piel: 0xcf9f80, pelo: 0x35200f, tela: 0xefe6d2, manto: 0x7c1420, orla: 0xe0ac48 }] };
+  const IMAGEN = { nazareno: ['s_jesus', 1.08, { piel: 0xb98260, pelo: 0x21130d, tela: 0x4a1766, manto: 0x4a1766, orla: 0xe0ac48 }], dolorosa: ['s_dolorosa', 1.0, { piel: 0xcfa386, pelo: 0x2a1a12, tela: 0x6e1020, manto: 0x1b3a96, orla: 0xe0ac48, mujer: 0.6 }], sanJuan: ['s_sanjuan', 1.06, { piel: 0xcf9f80, pelo: 0x35200f, tela: 0xd8cdb6, manto: 0x7c1420, orla: 0xe0ac48 }] };
   for (const n of Object.keys(tronos)) {
     const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s, color] = IMAGEN[n], flores = { r: [], c: [], b: [] }, metal = {}, c = cruzDe(s);
     const B = { fino, rnd, s, cruz: c, palma: [0.215 * s, PEANA + 1.16 * s, 0.42 * s], ramo: (k, x, y, z, e2 = 1) => { if (ligera && flores[k].length && rnd() < 0.22) return; flores[k].push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, rnd(0, TAU)), S.setScalar(e2 * (ligera ? 1.08 : 1)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
@@ -44,7 +47,7 @@ export async function construir(ctx) {
     const im = ea.entra(fig, { ...color, opciones: opciones[fig] }, (a) => { a.anda(0, 0); if (n === 'nazareno') { a.gira('cabeza', 0.16, -0.1, 0.06); alcanza(a, fig, 'I', en(0, 0.4, 0)); alcanza(a, fig, 'D', en(0, c.x, 0.34)); } else a.gira('cabeza', n === 'dolorosa' ? 0.12 : -0.02, n === 'dolorosa' ? -0.1 : 0.15, 0); }, [0, PEANA, 0, 0], s);
     // Portapasos: la mitad de cada lado carga sobre el hombro que mira al centro
     const color2 = { nazareno: NAZ_P, dolorosa: DOL, sanJuan: JUAN }[n];
-    portan.forEach(([x, z], i) => { const costado = abs(x) > V.w / 2, k = x > 0 ? 's_portaD' : n === 'dolorosa' && i % 3 === 1 ? 's_portaV' : 's_portaI'; e.pon(k, x, 0, z, costado ? 0 : rnd(-0.03, 0.03), { ...marca(0.1), c: color2 }); });
+    portan.forEach(([x, z], i) => { const costado = abs(x) > V.w / 2, k = x > 0 ? ['s_portaD', 's_portaD2', 's_portaD3'][(i * 5 + floor(i / 6)) % 3] : n === 'dolorosa' && i % 3 === 1 ? 's_portaV' : ['s_portaI', 's_portaI', 's_portaI2'][(i + floor(i / 6)) % 3]; e.pon(k, x, 0, z, costado ? 0 : rnd(-0.03, 0.03), { ...marca(0.1), c: color2 }); });
     naves[n] = { n, g, alza, e, ea, im };
   }
   const N = naves.nazareno;
@@ -67,27 +70,53 @@ export async function construir(ctx) {
 
   // ---------- público ----------
   avisar('Se llena la plaza…'); await respiro();
-  const gente = gentio(rnd, { alta: 560, media: 400, ligera: 175 }[nivel]), pantallas = [], mira = (x, z) => { const [a, b] = tronos.nazareno.en(1), [c, d] = tronos.dolorosa.en(1), k = hypot(x - a, z - b) < hypot(x - c, z - d) ? [a, b] : [c, d], m = rnd() < 0.6 ? encuentro : k; return [m[0] + rnd(-1.5, 1.5), m[1] + rnd(-1.5, 1.5)]; };
-  const espectador = (k, x, y, z, m) => { const giro = atan2(m[0] - x, m[1] - z) + rnd(-0.12, 0.12), graba = /movil/.test(k), s = rnd(0.95, 1.05) * (/senora/.test(k) ? 0.95 : 1); (graba ? Ef : E).pon(k, x, y, z, giro, graba ? { fijo: 0, escala: s } : { mira: m, escala: s }); if (graba) pantallas.push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, giro), S.setScalar(s)).multiply(M.makeTranslation(...PANTALLA))); };
-  gente.forEach(([x, z], i) => espectador(i % 97 === 40 ? 's_policia' : MEZCLA[(i * 7 + floor(rnd() * 3)) % MEZCLA.length], x, 0, z, mira(x, z)));
-  // Balcones corridos del palacio
-  for (const [f, a, b, n] of [['plaza', 13], ['diego', 8]].map(([f, n]) => { const e = ejes(f); return [f, e[0] - 0.75, e.at(-1) + 0.75, n]; })) for (let i = 0; i < n; i++) { if (ligera && i % 2) continue; const [x, z] = fachadas[f].p(a + ((b - a) * i) / (n - 1) + rnd(-0.2, 0.2), 0.52); espectador(['s_senora', 's_hombre', 's_senoraB', 's_movil', 's_viejo'][i % 5], x, 5.3, z, encuentro); }
+  const gente = gentio(rnd, { alta: 2200, media: 1450, ligera: 760 }[nivel], { alta: 1, media: 1.15, ligera: 1.4 }[nivel]), pantallas = [], mira = (x, z) => { const [a, b] = tronos.nazareno.en(1), [c, d] = tronos.dolorosa.en(1), k = hypot(x - a, z - b) < hypot(x - c, z - d) ? [a, b] : [c, d], m = rnd() < 0.6 ? encuentro : k; return [m[0] + rnd(-1.5, 1.5), m[1] + rnd(-1.5, 1.5)]; };
+  const tipo = (i) => MEZCLA[(i * 7 + floor(rnd() * 5)) % MEZCLA.length], Ep = juego(A.capa.g), Epf = juego(A.capa.g, uFirme);
+  const espectador = (k, x, y, z, m, { giro = atan2(m[0] - x, m[1] - z) + rnd(-0.12, 0.12), capa } = {}) => {
+    const graba = /movil/.test(k), firme = graba || k === 's_padre' || k === 's_abraza', s = rnd(0.93, 1.05) * (ella.test(k) ? 0.94 : 1); (capa ? (firme ? Epf : Ep) : firme ? Ef : E).pon(k, x, y, z, giro, firme ? { fijo: 0.05, escala: s } : { mira: m, escala: s });
+    if (k === 's_padre') (capa ? Epf : Ef).pon('s_nino_hombros', x - sin(giro) * 0.11 * s, y + 0.93 * s, z - cos(giro) * 0.11 * s, giro, { fijo: 0.12, escala: s });
+    if (graba && !capa) pantallas.push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, giro), S.setScalar(s)).multiply(M.makeTranslation(...PANTALLA)));
+  };
+  // Parejas: quien abraza tiene a la otra persona pegada a su izquierda
+  const suelto = new Set(gente.keys()), giros = (d) => atan2(sin(d), cos(d)), pareja = new Map(); for (let i = 3; i < gente.length; i += 9) { if (!suelto.has(i)) continue; const [x, z] = gente[i]; for (let j = max(0, i - 60); j < min(gente.length, i + 60); j++) { const dx = gente[j][0] - x, dz = gente[j][1] - z, d = hypot(dx, dz); if (j === i || !suelto.has(j) || d > 0.62) continue; const g = atan2(-dz, dx); if (abs(giros(g - atan2(encuentro[0] - x, encuentro[1] - z))) < 0.4) { pareja.set(i, g); pareja.set(j, null); suelto.delete(i); suelto.delete(j); break; } } }
+  const cortejo = [tronos.nazareno.en(0), tronos.dolorosa.en(0), ...tercio.hachotes];
+  gente.forEach(([x, z], i) => { if (pareja.has(i)) { const g = pareja.get(i); return espectador(g === null ? ['s_senora', 's_senoraB', 's_senora_brazos'][i % 3] : 's_abraza', x, 0, z, mira(x, z), g === null ? {} : { giro: g }); } const delante = cortejo.some(([a, b]) => hypot(a - x, b - z) < 4.4); let k = i % 211 === 40 ? 's_policia' : delante && rnd() < 0.2 ? 's_nino' : tipo(i); if (!delante && k === 's_nino') k = 's_senora'; if (delante && k === 's_padre') k = 's_brazos'; espectador(k, x, 0, z, mira(x, z)); });
+  // Balcones: corridos los del palacio, y los de las casas vecinas
+  const asoma = (x, y, z, i, op) => { let k = tipo(i); if (/padre|abraza|mochila|gorro/.test(k)) k = ['s_senora', 's_hombre', 's_senora_brazos', 's_brazos'][i % 4]; espectador(k, x, y, z, [encuentro[0] + rnd(-2, 2), encuentro[1] + rnd(-2, 2)], op); }, medio = { alta: 1, media: 0.7, ligera: 0.4 }[nivel];
+  for (const [f, a, b] of ['plaza', 'diego'].map((f) => { const e = ejes(f); return [f, e[0] - 0.75, e.at(-1) + 0.75]; })) { const n = round(((b - a) / 0.56) * medio); for (let i = 0; i <= n; i++) { const [x, z] = fachadas[f].p(a + ((b - a) * i) / n + rnd(-0.08, 0.08), 0.52 + rnd(-0.06, 0.06)); asoma(x, 5.3, z, i * 3 + 1); } }
+  const casa = (f, vanos, pisos, y, ancho, fuera, capa) => { const c = cos(f.giro), s = sin(f.giro), o = f.u[0] * c - f.u[1] * s > 0 ? f.a : f.b; for (let p = 0; p < pisos; p++) for (const i of vanos.l) { if (rnd() > 0.78 * (0.5 + medio / 2)) continue; const n = 1 + floor(rnd() * vanos.n * 0.999); for (let j = 0; j < n; j++) { const t = ((i + 0.5) * f.L) / vanos.de + (n > 1 ? (j / (n - 1) - 0.5) * ancho : 0) + rnd(-0.05, 0.05); asoma(o[0] + c * t + s * fuera, y(p), o[1] - s * t + c * fuera, i * 5 + p * 3 + j, { capa }); } } };
+  casa(frenteContiguo, { de: 6, l: [0, 1, 2, 3, 4, 5], n: 2 }, 3, (p) => 4 + p * 3.1, 0.62, 0.2, false);
+  for (const [f, de, l] of [['diego', 6, [2, 5]], ['diego2', 4, [1]], ['alto', 8, [0, 3, 6]]]) casa(frenteEsquina[f], { de, l, n: 4 }, 6, (p) => 3.68 + p * 2.95, frenteEsquina[f].L / de - 1, 0.68, true);
   lote(molde((O) => O.quad('movilE', [0.071, -0.033, 0], [-0.071, -0.033, 0], [-0.071, 0.033, 0], [0.071, 0.033, 0])), mats.movilE, pantallas);
   // La saeta se canta desde el mirador abierto de la esquina
   { const f = fachadas.torre, [x, z] = f.p(f.L / 2, 0.52); E.entra('s_saeta', { piel: 0xd9a27a, pelo: 0x1d1410, mujer: 1, tela: 0x15131a, manto: 0x15131a }, (a, t) => { const u = ((t % CICLO) - (CICLO - SAETA)) / 25.9, k = u > 0 && u < 1 ? min(1, 5 * u, 5 * (1 - u)) * (0.75 + 0.25 * osc(t, 0.9)) : 0; a.anda(0, 0); a.gira('torso', -0.05 * k + 0.012 * osc(t, 1.4), 0.05 * osc(t, 0.5), 0); a.gira('cabeza', -0.14 * k + 0.05 * osc(t, 1.1) * k, 0.1 * osc(t, 0.37), 0.03 * osc(t, 0.6)); a.gira('brazoI', -0.3 * k, 0, 0.16 * k); a.gira('antebrazoI', 0.12 * k * osc(t, 1.7), 0, 0); }, [x, 5.42, z, atan2(encuentro[0] - x, encuentro[1] - z)], 0.97); }
-  for (const e of todos) e.reparte((k, a) => { if (a.c) return a.c; const p = PALETAS[k]; if (p) { const m = uno(p), t = uno(TELAS); return { tela: t, manto: m, orla: t }; } return null; });
+  const viste = (k, a) => { if (a.c) return a.c; const p = PALETAS[k]; if (p) { const m = uno(p), t = uno(TELAS); return { tela: t, manto: m, orla: t }; } return null; };
+  for (const e of todos) e.reparte(viste);
 
   // ---------- luz de la plaza ----------
-  const foco = (hex, f, r, p, donde = escena) => { const l = new T.PointLight(hex, f, r, 1.6); l.position.set(...p); donde.add(l); return l; }, fl = tronos;
-  if (fino) { foco(0xffb469, 100, 32, [-8.5, 5.2, -2.6]); foco(0xffb878, 95, 30, [8, 5.4, 8]); foco(0xffb878, 80, 27, [15.2, 5.2, -14.6]); foco(0xffb070, 13, 10, [0.9, 4.6, 2.7], naves.nazareno.g); foco(0xffe6cc, 6, 10, [0.6, 4.5, 2.8], naves.dolorosa.g); foco(0xffc890, 13, 10, [0.8, 4.6, 2.7], naves.sanJuan.g); } else { foco(0xffb870, 130, 40, [-3, 6, 0]); foco(0xffc890, 70, 24, [2.2, 6, -6]); } void fl; void frenteMuram; void round; void soltar; void A;
+  const LUZ = 0xffd0a2, focos = [], foco = (hex, f, r, p, donde = escena) => { const l = new T.PointLight(hex, f, r, 2); l.position.set(...p); donde.add(l); return l; };
+  // Farola con sombra: un cono muy abierto que mira al suelo
+  const farola = (x, z, f, y = 4.6) => { const l = new T.SpotLight(LUZ, f, 0, 1.22, 1, 2); l.position.set(x, y, z); l.target.position.set(x, 0, z); l.castShadow = true; l.shadow.mapSize.setScalar(nivel === 'alta' ? 2048 : 1024); l.shadow.camera.near = 0.9; l.shadow.camera.far = 30; l.shadow.bias = -0.0022; l.shadow.normalBias = 0.055; l.shadow.radius = 3; l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; escena.add(l, l.target); focos.push(l); return l; };
+  const alza = (n, l) => l.forEach(([hex, f, p]) => foco(hex, f, 11, p, naves[n].g)), F = farolas;
+  if (nivel === 'alta') { farola(F[0][0], F[0][1], 210); farola(F[1][0], F[1][1], 200); farola(F[4][0], F[4][1], 190); for (const i of [2, 3, 5, 6, 7, 8]) foco(LUZ, 70, 34, [F[i][0], 4.5, F[i][1]]); foco(LUZ, 34, 20, [candelabros[0][0], 3.4, candelabros[0][1]]); }
+  else if (fino) { farola(F[0][0], F[0][1], 230); farola(F[1][0], F[1][1], 220); foco(LUZ, 80, 34, [F[4][0], 4.5, F[4][1]]); foco(LUZ, 80, 34, [F[2][0], 4.5, F[2][1]]); foco(LUZ, 80, 34, [F[3][0], 4.5, F[3][1]]); foco(LUZ, 80, 34, [F[8][0], 4.5, F[8][1]]); }
+  else { foco(LUZ, 120, 40, [-5, 5.4, 1]); foco(LUZ, 90, 34, [10, 5.4, -2]); }
+  if (fino) { alza('nazareno', [[0xffd2a0, 9, [0.5, 4.5, 2.3]], [0xffd2a0, 5, [-0.4, 4.4, -2.4]]]); alza('dolorosa', [[0xffe0bc, 3.6, [0.5, 4.3, 2.4]], [0xffd2a0, 5, [0, 4.6, -2.6]]]); alza('sanJuan', [[0xffd2a0, 5.5, [0.5, 4.5, 2.3]], [0xffd2a0, 5, [-0.4, 4.4, -2.4]]]); } else foco(0xffd2a0, 22, 14, [1.2, 5.6, -5.4]);
+  // Lo que se ve más allá del tablero, con su gente
+  const ciudad = entorno({ nivel, mats }); escena.add(ciudad.g); soltar.push(ciudad); const El = juego(ciudad.g); let n2 = 0;
+  for (const { r, a } of paseos) for (let i = 1; i < r.length; i++) { const [p, q] = [r[i - 1], r[i]], L = hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; for (let j = 0; j < L * a * 0.55 * medio; j++) { const t = rnd(0, L), f = rnd(-a, a), x = p[0] + u[0] * t - u[1] * f, z = p[1] + u[1] * t + u[0] * f; if (!calleLibre(x, z)) continue; El.pon(['s_hombre', 's_senora', 's_brazos', 's_senoraB', 's_bolsillos', 's_gorro'][n2++ % 6], x, 0, z, 0, { mira: [encuentro[0] + rnd(-9, 9), encuentro[1] + rnd(-9, 9)], giro: atan2(encuentro[0] - x, encuentro[1] - z) + rnd(-0.7, 0.7) }); } }
+  El.reparte(viste); for (const b of El.bandadas) for (const m of b.mallas) m.castShadow = false;
+  let turno = 0;
 
   const camL = { position: new T.Vector3(), fov: 36 }, inv = new T.Matrix4(), mv = new T.Matrix4(), frL = new T.Frustum();
   return {
-    todos, naves, gente: gente.length, E, Eq,
+    todos, naves, ciudad, gente: gente.length, E, Eq,
     actualiza(t, c, frustum) {
       const k = andando(t); uAnda.value.set(0.06 + 0.34 * k, 0, 0.42 + 0.3 * k, 0.14); mv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); camL.fov = c.fov; const s = falta(t);
       for (const n of Object.values(naves)) { const [x, z] = tronos[n.n].en(s); n.g.position.set(x, 0, z); n.g.rotation.y = tronos[n.n].giro; n.alza.position.set(0.014 * osc(t, COMPAS), 0.012 * abs(osc(t, COMPAS)) - 0.006, 0); n.alza.rotation.z = -0.007 * osc(t, COMPAS); ctx.dato[n.n][0] = x; ctx.dato[n.n][2] = z; if (n.n === 'nazareno') { const [a, b] = enTrono('nazareno', s, 0, -8.4); ctx.dato.banda[0] = a; ctx.dato.banda[2] = b; } n.g.updateMatrixWorld(true); inv.copy(n.g.matrixWorld).invert(); camL.position.copy(c.position).applyMatrix4(inv); frL.setFromProjectionMatrix(M.multiplyMatrices(mv, n.g.matrixWorld)); n.e.actualiza(t, camL, frL); n.ea.actualiza(t, camL, frL); }
-      for (const e of [E, Eq, Ef]) e.actualiza(t, c, frustum);
+      for (const e of [E, Eq, Ef]) e.actualiza(t, c, frustum); if (A.capa.g.visible) for (const e of [Ep, Epf]) e.actualiza(t, c, frustum);
+      if (ciudad.ve(c.position) > 0) El.actualiza(t, c, frustum);
+      if (focos.length) focos[turno++ % focos.length].shadow.needsUpdate = true; // una farola por cuadro: la gente apenas se mueve
     },
   };
 }

@@ -1,3 +1,4 @@
+import { catalogo } from '../src/diorama/catalogo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -57,5 +58,5 @@ test('cada sonido es finito, no satura y cierra el bucle sin chasquido', () => {
 });
 test('la ficha separa lo documentado de lo imaginado y no da por segura la dedicación del templo', () => {
   for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https:\/\/(doi\.org|www\.regmurcia\.com|puertodeculturas\.cartagena\.es)\//);
-  assert.ok(ficha.interpretado.some((t) => /templo/i.test(t))); assert.doesNotMatch(readFileSync(new URL('../src/diorama/foro-obra.js', import.meta.url), 'utf8') + JSON.stringify(ficha), /IOVI|capitolio/i); assert.match(readFileSync(new URL('../src/epocas.js', import.meta.url), 'utf8'), /'foro', 'Foro y Augusteum'/);
+  assert.ok(ficha.interpretado.some((t) => /templo/i.test(t))); assert.doesNotMatch(readFileSync(new URL('../src/diorama/foro-obra.js', import.meta.url), 'utf8') + JSON.stringify(ficha), /IOVI|capitolio/i); assert.equal(catalogo.find((d) => d.id === 'foro').nombre, 'Foro y Augusteum');
 });

@@ -1,0 +1,64 @@
+@import url('./diorama/tarjetas.css');
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(1100px 600px at 50% -80px, #5a3a22, #21130a) no-repeat #21130a;
+  color: #fff4db;
+  font: 16px/1.5 system-ui;
+  padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 34px calc(20px + env(safe-area-inset-left));
+}
+header,
+main,
+footer {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+h1 {
+  font: clamp(31px, 5vw, 50px) / 1.1 Georgia;
+  margin: 18px 0 6px;
+}
+header p {
+  margin: 0 0 16px;
+  color: #ead8ba;
+}
+.inicio,
+nav button {
+  display: inline-block;
+  font: 600 15px system-ui;
+  padding: 11px 16px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid #ffe6b855;
+  color: #fff4db;
+  background: #2f1c11d9;
+  text-decoration: none;
+  cursor: pointer;
+}
+.inicio:hover,
+nav button:hover,
+nav button[aria-pressed='true'] {
+  color: #2f1c11;
+  background: #f5ca82;
+}
+.inicio:focus-visible,
+nav button:focus-visible {
+  outline: 3px solid #fff4db;
+  outline-offset: 2px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+footer {
+  margin-top: 30px;
+  color: #d9c19c;
+  font-size: 14px;
+}

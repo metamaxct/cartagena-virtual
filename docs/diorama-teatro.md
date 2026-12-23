@@ -1,6 +1,6 @@
 # Diorama del Teatro Romano
 
-[diorama.html#teatro](../diorama.html#teatro) es una maqueta animada del Teatro hacia el 90 d. C. Se abre desde **Cuatro Cartagenas → Romana → Diorama animado: Teatro**. Es una escena aparte: no sustituye a las maquetas de sectores ni carga la ciudad.
+[diorama.html#teatro](../diorama.html#teatro) es una maqueta animada del Teatro hacia el 90 d. C. Se abre desde **Cartagena en miniatura → Romana**. Es una escena aparte: no sustituye a las maquetas de sectores ni carga la ciudad.
 
 ## Manejo
 

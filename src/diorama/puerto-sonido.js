@@ -1,6 +1,7 @@
 // Sonidos del Puerto púnico, todos sintetizados: mar, remos, grúa, carpinteros, sierra, brea, redes, mercado y rezo.
 import { pista, nivela, sopla, golpea, ruido, murmullo, azar } from './sonido.js';
-import { agua, brisa } from './teatro-sonido.js';
+import { brisa } from './teatro-sonido.js';
+import { orilla } from './agua-sonido.js';
 import { fuego } from './foro-sonido.js';
 import { mar, gaviotas } from './palacio-sonido.js';
 import { grua as G, barcos, caldera, altar, sierra, puestos, suelta, MUELLE } from './puerto-datos.js';
@@ -21,7 +22,7 @@ export function rezo() { const p = pista(REZO), rnd = azar(127), voz = [1, 0.75,
 export function asnos() { const p = pista(20), rnd = azar(129); for (let i = 0; i < 5; i++) { sopla(p, 7 + i * 0.86, 0.36, 325 - i * 12, { tono: [1, 0.9, 1, 0.8, 0.7, 0.6, 0.4], vol: 0.35, ataque: 0.05, vibra: 0.04, hz: 21, aire: 0.7, desde: 1.25, rnd }); sopla(p, 7.42 + i * 0.86, 0.34, 188 - i * 5, { tono: [1, 0.9, 0.9, 0.8, 0.6, 0.5], vol: 0.35, ataque: 0.04, vibra: 0.05, hz: 24, aire: 0.8, desde: 0.9, rnd }); } for (let s = 0; s < 19.9; s += 0.33) golpea(p, s + 0.03 * rnd(), 320 + 90 * rnd(), { vol: 0.13, dura: 0.03, baja: 0.3, piel: 0.7, rnd }); return nivela(p, 0.035); }
 export const sonidos = () => [
   { id: 'mar', crea: mar, pos: [0, 1, 14], cerca: 60, vol: 0.55 },
-  { id: 'agua en el cantil', crea: agua, pos: [14, 0.8, 1.2], cerca: 14, vol: 0.35 },
+  { id: 'agua en el cantil', crea: orilla, pos: [14, 0.8, 1.2], cerca: 14, vol: 0.35 },
   { id: 'gaviotas', crea: gaviotas, pos: [22, 13, 12], cerca: 50, vol: 0.5, eco: 0.25 },
   { id: 'gentío', crea: () => murmullo(12, { voces: 20, semilla: 61 }), pos: [6, 3, -4], cerca: 50, vol: 0.34, eco: 0.2 },
   { id: 'remos', crea: remos, pos: [barcos.guerra.x, 1.6, barcos.guerra.z], cerca: 15, vol: 0.9, eco: 0.1, compas: true },

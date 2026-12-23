@@ -1,3 +1,4 @@
+import { catalogo } from '../src/diorama/catalogo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,5 +57,5 @@ test('cada sonido es finito, no satura y cierra el bucle sin chasquido', () => {
 });
 test('la ficha separa lo documentado de lo imaginado', () => {
   for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//);
-  assert.ok(ficha.interpretado.some((t) => /primera fase/.test(t)) && ficha.interpretado.some((t) => /estatua/.test(t)) && ficha.imaginado.some((t) => /Séneca/.test(t))); assert.match(readFileSync(new URL('../src/epocas.js', import.meta.url), 'utf8'), /'termas', 'Termas del Puerto'/);
+  assert.ok(ficha.interpretado.some((t) => /primera fase/.test(t)) && ficha.interpretado.some((t) => /estatua/.test(t)) && ficha.imaginado.some((t) => /Séneca/.test(t))); assert.equal(catalogo.find((d) => d.id === 'termas').nombre, 'Termas del Puerto');
 });

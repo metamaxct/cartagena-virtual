@@ -1,16 +1,19 @@
 // Página del diorama: botones, ficha y estado de carga.
 import { abrir, dioramas } from './visor.js';
+import { tarjetas } from './catalogo.js';
 
 const $ = (q) => document.querySelector(q), carga = $('#carga');
 const id = Object.hasOwn(dioramas, location.hash.slice(1)) ? location.hash.slice(1) : 'teatro';
 document.title = `Diorama: ${dioramas[id].nombre} · Cartagena Virtual`;
 $('#carga b').textContent = dioramas[id].nombre;
 $('canvas').setAttribute('aria-label', `Diorama: ${dioramas[id].nombre}. Arrastra para girar, usa la rueda o pellizca para acercarte y las flechas para mover la cámara.`);
-$('#volver').href = dioramas[id].epoca === 'hoy' ? './epocas.html' : `./epocas.html#${dioramas[id].epoca}`; // hoy no tiene maqueta de la bahía
-// La siguiente maqueta de la colección
-const todas = Object.keys(dioramas), otra = todas[(todas.indexOf(id) + 1) % todas.length];
-$('#otra').href = '#' + otra;
-$('#otra').textContent = dioramas[otra].nombre + ' ›';
+// Pasar de una maqueta a otra: flechas junto al título y selector con todas
+const todas = Object.keys(dioramas), junto = (n) => todas[(todas.indexOf(id) + n + todas.length) % todas.length];
+for (const [q, n, t] of [['#anterior', -1, 'Anterior'], ['#otra', 1, 'Siguiente']]) { const a = $(q), k = junto(n); a.href = '#' + k; a.title = dioramas[k].nombre; a.setAttribute('aria-label', `${t}: ${dioramas[k].nombre}`); }
+const coleccion = $('#coleccion');
+$('#abrir-coleccion').onclick = () => { if (!$('#tarjetas').children.length) tarjetas($('#tarjetas'), id); coleccion.showModal(); $('.tarjeta[aria-current]')?.scrollIntoView({ block: 'center' }); };
+$('#cerrar-coleccion').onclick = () => coleccion.close();
+coleccion.addEventListener('click', (e) => { if (e.target === coleccion || e.target.closest('.tarjeta[aria-current]')) { e.preventDefault(); coleccion.close(); } });
 addEventListener('hashchange', () => location.reload());
 const calidad = new URLSearchParams(location.search).get('calidad');
 const el = (t, texto, hijos = []) => { const e = document.createElement(t); if (texto) e.textContent = texto; e.append(...hijos); return e; };
@@ -53,7 +56,7 @@ async function empezar() {
   };
   const ficha = (v) => { $('#ficha').hidden = !v; $('#ver-ficha').setAttribute('aria-expanded', v); };
   $('#ver-ficha').onclick = () => ficha($('#ficha').hidden);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') ficha(false); if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !suena.hidden) suena.click(); });
+  addEventListener('keydown', (e) => { if (coleccion.open) return; if (e.key === 'Escape') ficha(false); if (e.key.toLowerCase() === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !suena.hidden) suena.click(); });
   // Al salir se libera la tarjeta gráfica; al volver con «Atrás» se monta de nuevo.
   addEventListener('pagehide', () => d.cerrar(), { once: true });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });

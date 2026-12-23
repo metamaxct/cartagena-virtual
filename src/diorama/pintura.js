@@ -40,36 +40,7 @@ export function brushTexture() {
 }
 export const dropBrush = () => { strokes?.dispose(); strokes = null; };
 
-const HEAD = /* glsl */ `
-uniform sampler2D uTrama; uniform vec4 uPincel; uniform vec4 uPiedra;
-varying vec4 vDet; varying vec3 vObj; varying vec3 vObjN;
-vec3 trama(float s){
-  vec3 w = pow(abs(normalize(vObjN)), vec3(4.)); w /= max(w.x+w.y+w.z, 1e-5);
-  return texture2D(uTrama, vObj.zy*s).rgb*w.x + texture2D(uTrama, vObj.xz*s).rgb*w.y + texture2D(uTrama, vObj.xy*s).rgb*w.z;
-}
-`;
-/* opciones
-   strokes  repeticiones de trama por metro     tone   contraste de pincelada     bump   relieve al pincel
-   pits     poros (travertino)                  veins  vetas (mármol)             figure pinta como persona */
-export function painted(options = {}) {
-  const o = { color: 0xffffff, rough: 0.82, metal: 0, strokes: 0.35, tone: 0.3, bump: 0.6, pits: 0, veins: 0, grime: 0, figure: null, instanced: false, ...options };
-  const m = new T.MeshStandardMaterial({ color: o.color, roughness: o.rough, metalness: o.metal, side: o.side || T.FrontSide, envMapIntensity: o.env ?? 1 });
-  if (o.sombra2) m.shadowSide = T.DoubleSide;
-  m.userData.uniforms = {
-    uTrama: { value: brushTexture() }, uPincel: { value: new T.Vector4(o.strokes, o.tone, o.bump, 0) }, uPiedra: { value: new T.Vector4(o.pits, o.veins, o.grime, 0) },
-    ...(o.figure || {}), ...(o.uniforms || {}),
-  };
-  const F = !!o.figure, I = o.instanced;
-  m.defines = { ...(F ? { FIGURA: '' } : {}), ...(I ? { MULTITUD: '' } : {}), ...(o.defines || {}) };
-  m.customProgramCacheKey = () => 'pintura' + F + I + JSON.stringify(o.defines || {}) + (o.key || '');
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, m.userData.uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 aDet; varying vec4 vDet; varying vec3 vObj; varying vec3 vObjN;
-      #ifdef FIGURA
-        attribute vec4 aTint, aBanda; varying vec4 vTint, vBanda; varying vec3 vPiel, vPelo, vTela, vManto;
-        #ifdef MULTITUD
-          attribute vec4 iPiel, iOrla; attribute vec3 iPelo; varying vec3 vOrla; attribute vec4 aHueso;
+const ATRIB = /* glsl */ `attribute vec4 iPiel, iOrla; attribute vec3 iPelo; uniform vec4 uCara; attribute vec4 aHueso;
           #ifdef ANDANTE // la cuarta casilla lleva velocidad y desfase: no caben más atributos
             attribute vec4 iTela, iManto; uniform vec4 uPaso; // zancada, braceo, alzada y soltura del cuerpo
           #else
@@ -77,14 +48,8 @@ export function painted(options = {}) {
           #endif
           uniform float uT, uAplauso; uniform vec3 uCuello, uTorso, uHombro[2], uCodo[2]; uniform vec4 uGiroA[2], uGiroB[2];
           vec3 qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz, cross(q.xyz,v)+q.w*v); }
-          vec3 giro(vec3 p, vec3 c, vec3 e, float s, float k){ vec3 q=p-c; return c+mix(q, q*k+cross(e,q)*s+e*dot(e,q)*(1.-k), 1.); }
-        #else
-          uniform vec3 uPiel, uPelo, uTela, uManto, uOrla; varying vec3 vOrla;
-        #endif
-      #endif
-      ${o.vertexHead || ''}`)
-      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-      #ifdef MULTITUD
+          vec3 giro(vec3 p, vec3 c, vec3 e, float s, float k){ vec3 q=p-c; return c+mix(q, q*k+cross(e,q)*s+e*dot(e,q)*(1.-k), 1.); }`;
+const VIDA = /* glsl */ `
         // Cada espectador respira, mira y aplaude a su aire.
         vec2 iVida=vec2(iPiel.w,iOrla.w); float ph=iVida.x, t=uT*(.8+.4*fract(ph*7.3))+ph*40.;
         float entusiasmo = uAplauso*step(fract(ph*13.7), .82);
@@ -96,6 +61,10 @@ export function painted(options = {}) {
         float vaiven = suelto*(.035*sin(t*.23+2.*ph) + .02*sin(t*1.15)) + .05*entusiasmo*sin(t*1.7);
         float palma = entusiasmo, choque = entusiasmo*(.17+.17*sin(uT*(8.+3.*fract(ph*3.1))+ph*30.));
         vec3 nn=objectNormal; vec3 pp=position; vec3 ej;
+        #ifdef FOTO // nadie es igual a nadie: cambian la cara, la talla de cabeza y el grosor del cuerpo
+          { float h1=fract(ph*91.7)-.5, h2=fract(ph*57.3)-.5, h3=fract(ph*23.9)-.5, ca=aHueso.y; vec3 q=pp-uCara.xyz; q.x*=1.+ca*(.14*h1+.12*h2*smoothstep(.02,-.09,q.y)); q.y*=1.+ca*.12*h2; q.z*=1.+ca*(.1*h3+.35*h1*smoothstep(.085,.115,q.z)*step(abs(q.y+.01),.05)); pp=mix(pp,uCara.xyz+q,ca);
+            float cu=(1.-ca)*(1.-min(1.,2.*max(aHueso.z,aHueso.w))); pp.xz*=1.+cu*.16*h3; }
+        #endif
         #define GIRA(c,e,a,w) { float an=(a)*(w), sa=sin(an), ca=cos(an); pp=giro(pp,c,e,sa,ca); nn=giro(nn,vec3(0.),e,sa,ca); }
         #ifdef ANDANTE
           // Paso: la zancada crece hacia el suelo y arrastra la falda.
@@ -115,7 +84,46 @@ export function painted(options = {}) {
         }
         GIRA(uCuello, vec3(0.,1.,0.), mira, aHueso.y) GIRA(uCuello, vec3(1.,0.,0.), cabeceo, aHueso.y)
         GIRA(uTorso, vec3(1.,0.,0.), vaiven, aHueso.x) GIRA(uTorso, vec3(0.,0.,1.), .03*suelto*sin(t*.19+ph*3.), aHueso.x)
-        objectNormal=nn;
+`;
+const HEAD = /* glsl */ `
+uniform sampler2D uTrama; uniform vec4 uPincel; uniform vec4 uPiedra;
+varying vec4 vDet; varying vec3 vObj; varying vec3 vObjN;
+vec3 trama(float s){
+  vec3 w = pow(abs(normalize(vObjN)), vec3(4.)); w /= max(w.x+w.y+w.z, 1e-5);
+  return texture2D(uTrama, vObj.zy*s).rgb*w.x + texture2D(uTrama, vObj.xz*s).rgb*w.y + texture2D(uTrama, vObj.xy*s).rgb*w.z;
+}
+`;
+/* opciones
+   strokes  repeticiones de trama por metro     tone   contraste de pincelada     bump   relieve al pincel
+   pits     poros (travertino)                  veins  vetas (mármol)             figure pinta como persona */
+export function painted(options = {}) {
+  const foto = painted.foto; // se decide al crear el material: el sombreador se compila más tarde
+  const o = { color: 0xffffff, rough: 0.82, metal: 0, strokes: 0.35, tone: 0.3, bump: 0.6, pits: 0, veins: 0, grime: 0, figure: null, instanced: false, ...options };
+  const m = new T.MeshStandardMaterial({ color: o.color, roughness: o.rough, metalness: o.metal, side: o.side || T.FrontSide, envMapIntensity: o.env ?? 1 });
+  if (o.sombra2) m.shadowSide = T.DoubleSide;
+  m.userData.uniforms = {
+    uTrama: { value: foto ? foto.trama() : brushTexture() }, uPincel: { value: new T.Vector4(o.strokes, o.tone, o.bump, 0) }, uPiedra: { value: new T.Vector4(o.pits, o.veins, o.grime, 0) },
+    ...(o.figure || {}), ...(o.uniforms || {}),
+  };
+  const F = !!o.figure, I = o.instanced;
+  m.defines = { ...(F ? { FIGURA: '' } : {}), ...(I ? { MULTITUD: '' } : {}), ...(foto ? { FOTO: '' } : {}), ...(o.defines || {}) };
+  m.customProgramCacheKey = () => (foto ? 'foto' : 'pintura') + F + I + JSON.stringify(o.defines || {}) + (o.key || '');
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, m.userData.uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec4 aDet; varying vec4 vDet; varying vec3 vObj; varying vec3 vObjN;
+      #ifdef FIGURA
+        attribute vec4 aTint, aBanda; varying vec4 vTint, vBanda; varying vec3 vPiel, vPelo, vTela, vManto;
+        #ifdef MULTITUD
+  varying vec3 vOrla; varying float vAzar; ${ATRIB}
+        #else
+          uniform vec3 uPiel, uPelo, uTela, uManto, uOrla; varying vec3 vOrla;
+        #endif
+      #endif
+      ${o.vertexHead || ''}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      #ifdef MULTITUD
+${VIDA}        objectNormal=nn;
       #endif`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       vDet=aDet; vObj=position; vObjN=normal;
@@ -127,16 +135,23 @@ export function painted(options = {}) {
       #ifdef FIGURA
         vTint=aTint; vBanda=aBanda;
         #ifdef MULTITUD
-          transformed=pp; vPiel=iPiel.rgb; vPelo=iPelo; vTela=iTela.rgb; vManto=iManto.rgb; vOrla=iOrla.rgb;
+          transformed=pp; vPiel=iPiel.rgb; vPelo=iPelo; vTela=iTela.rgb; vManto=iManto.rgb; vOrla=iOrla.rgb; vAzar=iPiel.w;
         #else
           vPiel=uPiel; vPelo=uPelo; vTela=uTela; vManto=uManto; vOrla=uOrla;
         #endif
       #endif
       ${o.vertexBody || ''}`);
+    if (foto) { foto.revela(s, o, HEAD); if (I) m.userData.shader = s; return; }
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${HEAD}
       #ifdef FIGURA
-        varying vec4 vTint, vBanda; varying vec3 vPiel, vPelo, vTela, vManto, vOrla; uniform vec4 uCara; uniform vec2 uRostro; uniform vec3 uCinto;
+        varying vec4 vTint, vBanda; varying vec3 vPiel, vPelo, vTela, vManto, vOrla; uniform vec4 uCara;
+        #ifdef MULTITUD
+          varying float vAzar;
+        #else
+          const float vAzar=.37;
+        #endif
+        uniform vec2 uRostro; uniform vec3 uCinto;
         float borde(float d, float w){ return 1.-smoothstep(-w, w, d); }
         vec3 rostro(vec3 c, float piel){
           vec3 q=(vObj-uCara.xyz)/uCara.w; float x=abs(q.x), y=q.y, w=max(fwidth(q.y),.0004)*.8;
@@ -200,5 +215,7 @@ export function painted(options = {}) {
       m.userData.shader = s;
     }
   };
+  // La sombra de cada persona sigue su postura
+  if (foto && I) { const d = (m.userData.sombra = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })); d.defines = { ...m.defines }; d.customProgramCacheKey = () => 'sombraViva' + JSON.stringify(m.defines); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, m.userData.uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + ATRIB).replace('#include <begin_vertex>', 'vec3 objectNormal=normal;\n' + VIDA + '\nvec3 transformed=pp;'); }; m.addEventListener('dispose', () => d.dispose()); }
   return m;
 }

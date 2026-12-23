@@ -344,8 +344,8 @@ export function openHistory(tab = 'epocas', api = {}) {
     if (section === 'epocas') {
       const atlas = document.createElement('a');
       atlas.className = 'hh-epocas';
-      atlas.href = './epocas.html';
-      atlas.textContent = 'Cuatro Cartagenas · Explorar las primeras maquetas 3D ↗';
+      atlas.href = './miniatura.html';
+      atlas.textContent = 'Cartagena en miniatura · 12 dioramas animados en 3D ↗';
       atlas.target = '_blank';
       atlas.rel = 'noopener';
       content.append(atlas);

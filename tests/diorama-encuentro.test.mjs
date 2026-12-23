@@ -30,7 +30,7 @@ test('cada vara apoya en un hombro y los portapasos no se pisan', () => {
   assert.equal(portan.length, 50); portan.forEach(([x, z], i) => { const hombro = x > 0 ? x - 0.115 : x + 0.115, varas = [-1.06, -0.59, -0.12, 0.12, 0.59, 1.06, -(trono.w / 2 + 0.12), trono.w / 2 + 0.12]; assert.ok(varas.some((v) => abs(v - hombro) < 0.012), `hombro ${hombro.toFixed(3)}`); assert.ok(abs(z) < trono.vara / 2); for (const [u, v] of portan.slice(i + 1)) assert.ok(hypot(x - u, z - v) > 0.42); });
 });
 test('el público está en su sitio: ni dentro de nada, ni en el paso, ni encimado', () => {
-  for (const tope of [560, 175]) { const g = gentio(dice(2026), tope); assert.ok(g.length > tope * 0.8 && g.length <= tope * 1.05, `${g.length}`); g.forEach(([x, z], i) => { const e = `${x.toFixed(1)}, ${z.toFixed(1)}`; assert.ok(!edificios.some((p) => enPoligono(x, z, p)) && !macizos.some((p) => enPoligono(x, z, p)), e); for (const [a, b] of fijos) assert.ok(hypot(a - x, b - z) > 0.6, e); for (const [a, b] of g.slice(i + 1)) assert.ok(hypot(x - a, z - b) > 0.5, e + ' encima de otro'); });
+  for (const [tope, junto] of [[2200, 1], [1450, 1.15], [760, 1.4]]) { const g = gentio(dice(2026), tope, junto); assert.ok(g.length > tope * 0.8 && g.length <= tope * 1.05, `${g.length}`); g.forEach(([x, z], i) => { const e = `${x.toFixed(1)}, ${z.toFixed(1)}`; assert.ok(!edificios.some((p) => enPoligono(x, z, p)) && !macizos.some((p) => enPoligono(x, z, p)), e); for (const [a, b] of fijos) assert.ok(hypot(a - x, b - z) > 0.6, e); for (const [a, b] of g.slice(i + 1)) assert.ok(hypot(x - a, z - b) > 0.45, e + ' encima de otro'); });
     for (let s = 0; s <= AVANCE.largo; s += 0.9) for (const n of Object.keys(tronos)) for (const [a, b] of gente(n, s)) for (const [x, z] of g) assert.ok(hypot(x - a, z - b) > 0.42, `${n} pisa al público en ${x.toFixed(1)}, ${z.toFixed(1)}`); }
 });
 test('el tercio cabe en la calle y nadie se toca', () => { assert.equal(tercio.hachotes.length, 20); fijos.forEach(([x, z], i) => { assert.ok(libre(x, z), `${x.toFixed(1)}, ${z.toFixed(1)}`); for (const [a, b] of fijos.slice(i + 1)) assert.ok(hypot(x - a, z - b) > 0.85, `${x.toFixed(1)}, ${z.toFixed(1)} con ${a.toFixed(1)}, ${b.toFixed(1)}`); }); for (const [d, f] of [[25.6, 1.3], [27.4, -1.3]]) { const [x, z] = lado(salida, d, f); assert.ok(libre(x, z), 'romano fuera'); } });
@@ -57,5 +57,5 @@ test('cada sonido es finito, no satura, cierra el bucle y va al compás', () => 
 });
 test('la ficha separa lo documentado de lo imaginado y se entra desde Hoy', () => {
   for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.imaginado.some((t) => /Salve/.test(t)) && ficha.interpretado.some((t) => /no copian las tallas/.test(t)) && /2026/.test(ficha.lugar));
-  assert.equal(dioramas.encuentro.epoca, 'hoy'); assert.match(lee('../epocas.html'), /href="\.\/diorama\.html#encuentro"/); assert.match(lee('../src/diorama/pagina.js'), /'hoy'/);
+  assert.equal(dioramas.encuentro.epoca, 'hoy'); 
 });

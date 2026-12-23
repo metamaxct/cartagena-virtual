@@ -1,6 +1,6 @@
 // El peristilo de las Termas, el pórtico norte de dos pisos, las tiendas de la entrada, las calles y la peana.
 import * as T from '../../vendor/three.module.js';
-import { linePath } from './obra.js';
+import { Obra, linePath } from './obra.js';
 import { corniza } from './teatro-obra.js';
 import { salasDeBano } from './termas-obra.js';
 import { col, peana } from './orden.js';
@@ -115,6 +115,6 @@ export function construir(mats, group, op) {
   peana(O, contorno, suelo); O.quad('peana', [-36.4, -5.6, -27.6], [14.9, -5.6, -27.6], [14.9, -5.6, 23.6], [-36.4, -5.6, 23.6], 0.5);
   const placa = [['TERMAS DEL PUERTO', 0.4, 0.36], ['CARTHAGO NOVA', 0.24, 0.72]]; rotulo(placa, 13, 1.9, -10.75, -3.35, 21.6 + 1.88, 0, '#38230c', { fondo: 1 }); rotulo(placa, 13, 1.9, -10.75, -3.35, -25.6 - 1.88, PI, '#38230c', { fondo: 1 });
 
-  O.meshes(mats, group); const cubiertas = { banos: new T.Group(), norte: new T.Group() }; R.meshes(mats, cubiertas.banos); N.meshes(mats, cubiertas.norte); void dentro; void haces; void cos;
+  Obra.junta(O, R, N); O.meshes(mats, group); const cubiertas = { banos: new T.Group(), norte: new T.Group() }; R.meshes(mats, cubiertas.banos); N.meshes(mats, cubiertas.norte); void dentro; void haces; void cos;
   return { piezas, arriba, cubiertas, fuera, haces };
 }

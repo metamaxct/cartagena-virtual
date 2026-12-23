@@ -1,6 +1,6 @@
 # Diorama del Puerto púnico
 
-[diorama.html#puerto](../diorama.html#puerto) es una maqueta animada de una orilla de trabajo en Qart Hadasht hacia el año 215 a. C., en plena guerra contra Roma. Se abre desde **Cuatro Cartagenas → Púnica → Diorama animado: Puerto púnico**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#puerto](../diorama.html#puerto) es una maqueta animada de una orilla de trabajo en Qart Hadasht hacia el año 215 a. C., en plena guerra contra Roma. Se abre desde **Cartagena en miniatura → Púnica**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, el mercante, la grúa, descarga de ánforas, almacén de ánforas, plata y plomo, velas y cabos, un casco en construcción, brea y plomo, redes y pescadores, la nave de guerra, el banco de los remos, el embarcadero y desde el agua.
 - **Abrir los almacenes** levanta la azotea y la parte alta de los muros. También se abren solos al acercarse.

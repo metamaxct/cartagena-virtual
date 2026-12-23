@@ -38,7 +38,7 @@ export async function crear({ nivel, leer, avisar }) {
   const uT = { value: 6 }, escena = new T.Group(), soltar = [], rnd = dice(210), lod = { alta: 1, media: 0.62, ligera: 0.36 }[nivel], densidad = { alta: 1, media: 0.75, ligera: 0.5 }[nivel], abierta = Object.fromEntries(Object.entries(salas).map(([k, s]) => [k, { ...s, abierta: false }]));
   avisar('Desembalando las figuras…'); const tallas = unpack(await leer(recursos)); await respiro();
   avisar('Levantando la muralla…'); const mats = materiales(uT); let A; Obra.sencilla = nivel === 'ligera'; try { A = muros(mats, escena, { nivel }); await respiro(); escenario(A); } finally { Obra.sencilla = false; }
-  soltar.push(...A.fuera); A.O.meshes(mats, escena); const capas = Object.fromEntries(Object.entries(A.capas).map(([t, l]) => [t, l.map((c) => { c.R.meshes(mats, c.g); escena.add(c.g); return c; })])); await respiro();
+  soltar.push(...A.fuera); Obra.junta(A.O, ...Object.values(A.capas).flat().map((c) => c.R)); A.O.meshes(mats, escena); const capas = Object.fromEntries(Object.entries(A.capas).map(([t, l]) => [t, l.map((c) => { c.R.meshes(mats, c.g); escena.add(c.g); return c; })])); await respiro();
   const reparto = (donde) => elenco({ tallas, escena: donde, uT, lod, rnd }), E = reparto(escena), EC = Object.fromEntries(Object.entries(capas).map(([t, l]) => [t, l.map((c) => reparto(c.g))])), todos = [E, ...Object.values(EC).flat()], { uno, reloj, entra, caminar } = E;
   for (const [k, [m, lim, op]] of Object.entries(TALLADAS)) E.repetir(k, A.piezas[k], mats[m], nivel === 'ligera' ? lim.map((v) => v * 0.8) : lim, op);
 

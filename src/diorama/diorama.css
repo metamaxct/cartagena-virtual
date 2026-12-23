@@ -40,14 +40,17 @@ header {
   pointer-events: none;
   text-shadow: 0 1px 3px #1c0f07, 0 0 14px #1c0f07cc;
 }
-header a {
+header :is(a, button) {
   pointer-events: auto;
-  text-decoration: none;
-  display: inline-block;
-  padding: 6px 0;
 }
-#otra {
-  margin-left: 16px;
+.fila,
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.titulo {
+  margin-top: 10px;
 }
 h1 {
   font: 32px Georgia;
@@ -57,7 +60,8 @@ h1 {
   margin: 2px 0;
   color: #f3dcb4;
 }
-button {
+button,
+.boton {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -68,10 +72,25 @@ button {
   color: #fff4db;
   background: #2f1c11d9;
 }
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  text-shadow: none;
+}
+.flecha {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  font-size: 25px;
+  line-height: 1;
+}
 [hidden] {
   display: none !important;
 }
 button:hover,
+.boton:hover,
 button[aria-pressed='true'],
 button[aria-expanded='true'] {
   color: #2f1c11;
@@ -145,6 +164,38 @@ nav button {
 #ficha li {
   margin: 4px 0;
 }
+#coleccion {
+  width: min(1240px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0 20px 22px;
+  border: 1px solid #ffe6b83d;
+  border-radius: 16px;
+  background: #2a190f;
+  color: #fff4db;
+  overscroll-behavior: contain;
+}
+#coleccion::backdrop {
+  background: #150b05b8;
+}
+#coleccion .cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 12px;
+  background: #2a190f;
+}
+#coleccion .cabecera b {
+  font: 25px Georgia;
+  margin-right: auto;
+}
+#cerrar-coleccion {
+  width: 44px;
+  padding: 0;
+}
 #carga {
   position: fixed;
   inset: 0;
@@ -165,6 +216,23 @@ nav button {
 @media (max-width: 760px) {
   h1 {
     font-size: 23px;
+  }
+  header .boton span,
+  #coleccion .cabecera .boton {
+    display: none;
+  }
+  #coleccion {
+    padding: 0 12px 14px;
+  }
+  #coleccion .rejilla {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  #coleccion .texto {
+    display: none;
+  }
+  #coleccion .tarjeta b {
+    font-size: 16px;
   }
   #lugar {
     font-size: 13px;
@@ -192,10 +260,16 @@ nav button {
   }
 }
 @media (max-height: 480px) {
-  header a,
   #lugar {
     font-size: 12px;
-    padding: 0;
+  }
+  .titulo {
+    margin-top: 4px;
+  }
+  header :is(.boton, button) {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
   }
   h1 {
     font-size: 19px;

@@ -1,6 +1,6 @@
 # Diorama de las Puertas del Muelle
 
-[diorama.html#puertas](../diorama.html#puertas) es una maqueta animada de la puerta de la muralla que daba al puerto, hacia 1899. Se abre desde **Cuatro Cartagenas → Portuaria → Diorama animado: Puertas del Muelle**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#puertas](../diorama.html#puertas) es una maqueta animada de la puerta de la muralla que daba al puerto, hacia 1899. Se abre desde **Cartagena en miniatura → Portuaria**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, la puerta, el escudo, los pasos, el cuerpo de guardia, el adarve, la plaza, los miradores, el puesto, la Capitanía, la dársena, las redes, las espuertas, el carro, el falucho, la grúa, el quiosco y la barca de remos.
 - **Levantar la cubierta** quita la parte alta de la muralla y descubre los dos pasos y el cuerpo de guardia. También se abre sola al acercarse.

@@ -266,6 +266,6 @@ export function construir(mats, group, { nivel }) {
   peana(O, contorno, suelo); O.quad('peana', [-34, -5.6, -43], [64, -5.6, -43], [64, -5.6, 132], [-34, -5.6, 132], 0.5);
   const placa = [['FORO Y AUGUSTEUM', 0.4, 0.36], ['CARTHAGO NOVA', 0.24, 0.72]]; rotulo(placa, 15, 2.05, -1.4, -3.35, 98 + 1.9 - 0.02, 0, '#38230c', { fondo: 1 }); rotulo(placa, 15, 2.05, 4, -3.35, -41 - 1.9 + 0.02, PI, '#38230c', { fondo: 1 }); rotulo([['AUGUSTEUM', 0.55, 0.52]], 9, 1.5, 45.6, -3.35, 130.6 + 1.9 - 0.02, 0, '#38230c', { fondo: 1 });
 
-  void seg; O.meshes(mats, group); const cubiertas = {}; for (const [n, R] of Object.entries(tejados)) { const g = (cubiertas[n] = new T.Group()); R.meshes(mats, g); }
+  void seg; Obra.junta(O, ...Object.values(tejados)); O.meshes(mats, group); const cubiertas = {}; for (const [n, R] of Object.entries(tejados)) { const g = (cubiertas[n] = new T.Group()); R.meshes(mats, g); }
   return { piezas, puestos, cubiertas, fuera };
 }

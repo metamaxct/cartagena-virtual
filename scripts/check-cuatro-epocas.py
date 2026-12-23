@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprueba epocas.html en Chromium y guarda capturas de escritorio y móvil."""
+"""Comprueba maquetas-bahia.html en Chromium y guarda capturas de escritorio y móvil."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -22,7 +22,7 @@ def check(page, label):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" and "favicon" not in message.text.lower() else None)
-    page.goto(URL.removesuffix('epocas.html'), wait_until='domcontentloaded')
+    page.goto(URL.removesuffix('maquetas-bahia.html'), wait_until='domcontentloaded')
     link = page.locator('#portal .portal-grid #four-cities')
     link.wait_for(state='visible', timeout=90000)
     assert page.locator('#portal .portal-grid > *').count() == 6
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     Thread(target=server.serve_forever, daemon=True).start()
-    URL = f"http://127.0.0.1:{server.server_port}/epocas.html"
+    URL = f"http://127.0.0.1:{server.server_port}/maquetas-bahia.html"
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome",headless=True, args=["--mute-audio"])

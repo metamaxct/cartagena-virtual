@@ -1,6 +1,6 @@
 # Diorama de las Termas del Puerto
 
-[diorama.html#termas](../diorama.html#termas) es una maqueta animada de los baños de la ladera del Molinete hacia el año 90. Se abre desde **Cuatro Cartagenas → Romana → Diorama animado: Termas del Puerto**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#termas](../diorama.html#termas) es una maqueta animada de los baños de la ladera del Molinete hacia el año 90. Se abre desde **Cartagena en miniatura → Romana**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, peristilo, juego de pelota, la diosa, sala fría, hipocausto, sala caliente, sauna, masaje, hornos y entrada.
 - **Quitar tejados** abre todas las salas. También se levantan solos al mirar los baños desde fuera; de cerca la cámara entra en cada sala bajo su bóveda.

@@ -1,7 +1,8 @@
 // Sonidos de las Termas, todos sintetizados. El repertorio (pelota, pesas, palmadas del masaje, chapuzones, vendedores) sigue el
 // ambiente de los baños que oía Séneca desde su casa de Roma (carta 56); no hay noticia de cómo sonaban los de Carthago Nova.
 import { pista, nivela, sopla, golpea, ruido, murmullo, azar } from './sonido.js';
-import { agua, brisa } from './teatro-sonido.js';
+import { brisa } from './teatro-sonido.js';
+import { fuente, cano, hilo } from './agua-sonido.js';
 import { fuego } from './foro-sonido.js';
 import { medidas as M, jugadores } from './termas-datos.js';
 export const PASE = 1.15, PESA = 3.4, MASAJE = 0.62, CHAPUZON = 7.5, PALA = 4.6; // segundos de cada gesto; los usa también termas.js
@@ -26,13 +27,13 @@ export const sonidos = () => {
     { id: 'pelota', crea: pelota, pos: [c[0], 1.1, c[1]], cerca: 8, vol: 1, eco: 0.2, compas: true },
     { id: 'pesas', crea: resuello, pos: [2.9, 1.2, 4.3], cerca: 5, vol: 0.75, compas: true },
     { id: 'vendedores', crea: vendedores, pos: [2.4, 1.5, 17.6], cerca: 13, vol: 0.6, eco: 0.25 },
-    { id: 'fuente', crea: agua, pos: [3.1, 1, -5.6], cerca: 6, vol: 0.6 },
+    { id: 'fuente', crea: fuente, pos: [3.1, 1, -5.6], cerca: 6, vol: 0.6 },
     { id: 'sala fría', crea: () => murmullo(9, { voces: 7, semilla: 39 }), pos: m(M.frigidarium), cerca: 8, vol: 0.6, eco: 1 },
-    { id: 'caño', crea: agua, pos: m(M.piscina.vaso, 0.8), cerca: 5, vol: 0.7, eco: 0.7 },
+    { id: 'caño', crea: cano, pos: m(M.piscina.vaso, 0.8), cerca: 5, vol: 0.7, eco: 0.7 },
     { id: 'chapuzón', crea: chapuzon, pos: m(M.piscina.vaso, 0.4), cerca: 9, vol: 0.9, eco: 0.8, compas: true },
     { id: 'masaje', crea: palmadas, pos: [-12.4, 1, -5.4], cerca: 5, vol: 1, eco: 0.5, compas: true },
     { id: 'sala caliente', crea: () => murmullo(10, { voces: 5, semilla: 43 }), pos: m(M.caldarium), cerca: 7, vol: 0.6, eco: 1 },
-    { id: 'bañera', crea: agua, pos: m(M.alveus, 0.7), cerca: 6, vol: 0.6, eco: 0.8 },
+    { id: 'bañera', crea: hilo, pos: m(M.alveus, 0.7), cerca: 6, vol: 0.6, eco: 0.8 },
     { id: 'vapor', crea: vapor, pos: [(M.sudatio.x0 + M.sudatio.x1) / 2, 0.8, 1.6], cerca: 5, vol: 0.85, eco: 0.4 },
     { id: 'horno', crea: fuego, pos: [M.horno.boca, -0.8, 13.9], cerca: 6, vol: 1, eco: 0.15 },
     { id: 'pala', crea: pala, pos: [M.horno.boca, -0.9, 14.6], cerca: 5, vol: 0.8, eco: 0.2, compas: true },

@@ -1,3 +1,4 @@
+import { catalogo } from '../src/diorama/catalogo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -60,7 +61,7 @@ test('cada sonido es finito, no satura y cierra el bucle sin chasquido', () => {
     const rms = Math.sqrt(s / d.length); assert.ok(pico < 0.9 && rms > 0.012, `${c.id} pico ${pico.toFixed(2)} rms ${rms.toFixed(3)}`); assert.ok(abs(d[0] - d.at(-1)) <= salto * 1.01, c.id + ': costura'); const v = ritmo[c.id]; assert.equal(!!c.compas, !!v, c.id); if (v) assert.ok(abs(d.length / sr - Math.round(d.length / sr / v) * v) < 0.002, c.id + ': no encaja con el gesto'); }
 });
 test('la ficha separa lo documentado de lo imaginado', () => {
-  for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /no sigue ninguna planta excavada/.test(t)) && ficha.imaginado.some((t) => /grúa/.test(t))); assert.match(readFileSync(new URL('../src/epocas.js', import.meta.url), 'utf8'), /'puerto', 'Puerto púnico'/); assert.ok(bote.v > 0);
+  for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /no sigue ninguna planta excavada/.test(t)) && ficha.imaginado.some((t) => /grúa/.test(t))); assert.equal(catalogo.find((d) => d.id === 'puerto').nombre, 'Puerto púnico'); assert.ok(bote.v > 0);
 });
 test('el hueco del agua sigue la línea de flotación de cada casco', () => {
   const cascos = [...Object.entries(barcos).map(([n, b]) => [n, forma({ L: b.L, B: n === 'guerra' ? b.B - 0.9 : b.B, ...formas[n] }), flotacion(n)]), ['bote', forma({ L: bote.L, B: bote.B, borda: 0.52, q: 0.32, sube: 0.5, llena: 2.5, fina: 0.8 }), flotaBote(bote.L, bote.B)]];

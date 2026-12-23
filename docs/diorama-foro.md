@@ -1,6 +1,6 @@
 # Diorama del Foro y el Augusteum
 
-[diorama.html#foro](../diorama.html#foro) es una maqueta animada del foro de Carthago Nova a finales del siglo I d. C. Se abre desde **Cuatro Cartagenas → Romana → Diorama animado: Foro y Augusteum**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#foro](../diorama.html#foro) es una maqueta animada del foro de Carthago Nova a finales del siglo I d. C. Se abre desde **Cartagena en miniatura → Romana**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, plaza, templo, ceremonia, mercado, curia, Augusteum, patio, ninfeo y antefijas.
 - **Quitar tejados** abre la curia y el Augusteum. También se levantan solos al mirar esas salas desde fuera; de cerca la cámara entra y respeta las paredes.

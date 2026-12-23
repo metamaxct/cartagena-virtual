@@ -1,3 +1,4 @@
+import { catalogo } from '../src/diorama/catalogo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -87,5 +88,5 @@ test('al aplaudir, el manto y el regazo no siguen a las manos', () => {
 test('la ficha separa lo documentado de lo imaginado y cita sus fuentes', () => {
   for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k);
   for (const [, u] of ficha.fuentes) assert.match(u, /^https:\/\/teatroromano\.cartagena\.es\//);
-  assert.match(readFileSync(new URL('../epocas.html', import.meta.url), 'utf8'), /id="diorama"/);
+  assert.equal(catalogo.find((d) => d.id === 'teatro').epoca, 'romana');
 });

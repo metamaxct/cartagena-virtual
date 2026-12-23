@@ -31,7 +31,7 @@ export async function crear({ nivel, leer, avisar }) {
   tallas.set('p_anfora', [geo((o) => anfora(o, ligera ? 9 : 14)), geo((o) => anfora(o, 6))]);
   let A; const nave = {}; Obra.sencilla = ligera;
   try {
-    A = base(escena, { nivel }); costa(A); await respiro(); almacenes(A); peana(A); enTierra(A); await respiro(); escenario(A); A.O.meshes(mats, escena);
+    A = base(escena, { nivel }); costa(A); await respiro(); almacenes(A); peana(A); enTierra(A); await respiro(); escenario(A); Obra.junta(A.O, ...Object.values(A.capas).map((c) => c.R)); A.O.meshes(mats, escena);
     for (const [n, f] of Object.entries({ mercante, cabotaje, mazarron, guerra, pesca })) { const b = barcos[n], g = new T.Group(), piezas = {}, k = taller(A.O, piezas, A.rnd, A.det); A.pon = (x, y, z, yaw = 0, s = 1, inc = 0) => k.inclina(x, y, z, inc, () => k.poner('p_anfora', 0, 0, 0, yaw, s), 'X'); A.O.at(b.x, AGUA, b.z, b.yaw, () => f(A)); A.O.meshes(mats, g); escena.add(g); nave[n] = { b, g, piezas }; await respiro(); }
   } finally { Obra.sencilla = false; }
   soltar.push(...A.fuera); for (const c of Object.values(A.capas)) { c.R.meshes(mats, c.g); escena.add(c.g); }

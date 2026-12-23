@@ -23,7 +23,7 @@ export async function crear({ nivel, leer, avisar }) {
   let A; const naves = [], barca = { g: new T.Group() }; Obra.sencilla = ligera;
   try {
     A = base(escena, { nivel }); for (const f of [terreno, laPuerta, muralla, lasCasas]) { f(A); await respiro(); } avisar('Llenando el muelle…'); for (const f of [mobiliario, edificios, elQuiosco, mercancias, gruaFija, mastil, puestosPlaza, pie]) f(A); await respiro();
-    A.O.meshes(mats, escena); A.capa.R.meshes(mats, A.capa.g); escena.add(A.capa.g); await respiro();
+    Obra.junta(A.O, A.capa.R); A.O.meshes(mats, escena); A.capa.R.meshes(mats, A.capa.g); escena.add(A.capa.g); await respiro();
     const enPiezas = (g, fn) => { const piezas = {}, k0 = A.k; A.k = { ...A.k, ...taller(A.O, piezas, A.rnd, A.det) }; const p0 = A.pon; A.pon = (n, x, y, z, yaw = 0, s = 1, sy = s) => A.k.poner(n, x, y, z, yaw, s, sy, s); fn(); A.k = k0; A.pon = p0; A.O.meshes(mats, g); escena.add(g); return piezas; };
     for (const [k, x, z, yaw, c] of [['falucho', falucho.x, falucho.z, falucho.yaw, 0], ...botes]) { const g = new T.Group(), piezas = enPiezas(g, () => A.O.at(x, AGUA, z, yaw, () => (k === 'falucho' ? velero(A) : k === 'bote' ? bote(A, c) : laud(A, c, { suelta: k === 'velero' })))); naves.push({ k, x, z, yaw, g, piezas }); }
     enPiezas(barca.g, () => bote(A, 3, { remos: false }));

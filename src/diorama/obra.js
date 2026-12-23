@@ -1,5 +1,6 @@
 // Cantería del diorama: junta por material miles de piezas pequeñas (sillares biselados, molduras barridas, torneados).
 import * as T from '../../vendor/three.module.js';
+import { separa } from './planos.js';
 
 export function dice(seed) { let s = seed; return (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + ((b - a) * (s & 0xfffffff)) / 0xfffffff; }; }
 const vec = new T.Vector3(), nor = new T.Vector3(), tmp = new T.Color();
@@ -111,7 +112,10 @@ export class Obra {
       }
     }
   }
+  // Obras que se tocan (el edificio y la capa que se levanta): se separan juntas antes de hacer las mallas.
+  static junta(...obras) { return separa(obras.flatMap((o) => [...o.lots.values()])); }
   meshes(materials, group) {
+    separa([...this.lots.values()]); // nada comparte plano con lo de debajo: así no parpadea
     for (const [name, l] of this.lots) {
       const g = new T.BufferGeometry(), n = l.p.length / 3;
       g.setAttribute('position', new T.BufferAttribute(new Float32Array(l.p), 3));

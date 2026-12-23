@@ -1,7 +1,8 @@
 // Sonidos de las Puertas del Muelle hacia 1899, todos sintetizados: agua, gaviotas, carro, grúa de hierro, calafate, remos y acordeón.
 // Ninguno reproduce una grabación ni un sonido documentado del lugar. La melodía del acordeón es la compuesta para el Palacio.
 import { pista, nivela, sopla, golpea, ruido, murmullo, azar } from './sonido.js';
-import { agua, brisa } from './teatro-sonido.js';
+import { brisa } from './teatro-sonido.js';
+import { orilla } from './agua-sonido.js';
 import { fuego } from './foro-sonido.js';
 import { mar, gaviotas, acordeon, VALS, VALS_COMPASES } from './palacio-sonido.js';
 import { barca, PALADA } from './puerto-sonido.js';
@@ -30,7 +31,7 @@ export function plaza() { const p = pista(14, 22050), rnd = azar(223), v = murmu
 // El carro y la barca se mueven: el montaje cambia sus posiciones en cada cuadro
 export const sonidos = ({ carro: pc = [3, 1, 2], barca: pb = [remando.x, 0, remando.z] } = {}) => [
   { id: 'mar', crea: mar, pos: [8, 0, 24], cerca: 46, vol: 0.55 },
-  { id: 'dársena', crea: agua, pos: [-26, -1, 10], cerca: 13, vol: 0.4 },
+  { id: 'dársena', crea: orilla, pos: [-26, -1, 10], cerca: 13, vol: 0.4 },
   { id: 'gaviotas', crea: gaviotas, pos: [10, 12, 18], cerca: 46, vol: 0.5, eco: 0.25 },
   { id: 'gentío', crea: () => murmullo(12, { voces: 20, semilla: 229 }), pos: [0, 2, 4], cerca: 36, vol: 0.38, eco: 0.15 },
   { id: 'carro', crea: carro, pos: pc, cerca: 9, vol: 0.85, eco: 0.15, compas: true },

@@ -1,3 +1,4 @@
+import { catalogo } from '../src/diorama/catalogo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -71,5 +72,5 @@ test('cada sonido es finito, no satura y cierra el bucle sin chasquido', () => {
   const pos = { carro: [1, 2, 3], barca: [4, 5, 6] }, x = sonidos(pos); assert.equal(x.find((c) => c.id === 'carro').pos, pos.carro); assert.equal(x.find((c) => c.id === 'barca').pos, pos.barca); assert.ok(PASO * TRANCO > 1 && PASO * TRANCO < 2, 'tranco de mula');
 });
 test('la ficha separa lo documentado de lo imaginado', () => {
-  for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /1900, en 1904/.test(t)) && ficha.imaginado.some((t) => /escudo/.test(t)) && ficha.imaginado.some((t) => /no inventar un texto/.test(t))); assert.match(readFileSync(new URL('../src/epocas.js', import.meta.url), 'utf8'), /'puertas', 'Puertas del Muelle'/);
+  for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /1900, en 1904/.test(t)) && ficha.imaginado.some((t) => /escudo/.test(t)) && ficha.imaginado.some((t) => /no inventar un texto/.test(t))); assert.equal(catalogo.find((d) => d.id === 'puertas').nombre, 'Puertas del Muelle');
 });

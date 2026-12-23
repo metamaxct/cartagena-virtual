@@ -3,21 +3,23 @@ import * as T from '../../vendor/three.module.js';
 import { dropBrush } from './pintura.js';
 import { cielo, Acabado } from './taller-luz.js';
 import { Sonido } from './sonido.js';
+import { catalogo } from './catalogo.js';
 
-export const dioramas = {
-  muralla: { epoca: 'punica', nombre: 'Muralla púnica', cargar: () => import('./muralla.js') },
-  puerto: { epoca: 'punica', nombre: 'Puerto púnico', cargar: () => import('./puerto.js') },
-  teatro: { epoca: 'romana', nombre: 'Teatro Romano', cargar: () => import('./teatro.js') },
-  foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
-  termas: { epoca: 'romana', nombre: 'Termas del Puerto', cargar: () => import('./termas.js') },
-  alcazaba: { epoca: 'medieval', nombre: 'Alcazaba', cargar: () => import('./alcazaba.js') },
-  casas: { epoca: 'medieval', nombre: 'Casas con patio', cargar: () => import('./casas.js') },
-  puertas: { epoca: '1899', nombre: 'Puertas del Muelle', cargar: () => import('./puertas.js') },
-  palacio: { epoca: '1899', nombre: 'Palacio Consistorial', cargar: () => import('./palacio.js') },
-  mayor: { epoca: '1899', nombre: 'Calle Mayor', cargar: () => import('./mayor.js') },
-  hotel: { epoca: '1899', nombre: 'Gran Hotel', cargar: () => import('./hotel.js') },
-  encuentro: { epoca: 'hoy', nombre: 'El Encuentro', cargar: () => import('./encuentro.js') },
+const cargar = {
+  muralla: () => import('./muralla.js'),
+  puerto: () => import('./puerto.js'),
+  teatro: () => import('./teatro.js'),
+  foro: () => import('./foro.js'),
+  termas: () => import('./termas.js'),
+  alcazaba: () => import('./alcazaba.js'),
+  casas: () => import('./casas.js'),
+  puertas: () => import('./puertas.js'),
+  palacio: () => import('./palacio.js'),
+  mayor: () => import('./mayor.js'),
+  hotel: () => import('./hotel.js'),
+  encuentro: () => import('./encuentro.js'),
 };
+export const dioramas = Object.fromEntries(catalogo.map((d) => [d.id, { ...d, cargar: cargar[d.id] }]));
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
 // Distancia a la que cabe entera una silueta (puntos x, y, z) vista hacia t con giro a e inclinación b
 export function cabe(puntos, t, a, b, fov, aspecto, aire = 0.94) {
@@ -44,22 +46,25 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   // Cada maqueta puede traer su hora del día (cielo, sol, luz de relleno); sin ella, la tarde romana de siempre.
   let modulo; try { modulo = await dioramas[id].cargar(); } catch (e) { r.dispose(); throw e; }
   const luz = { sol: [0xffd9a6, 3.95], cielo: undefined, relleno: [0xc3cde0, 0xc98f5c, 0.58], rebote: [0xffd2a0, 0.85], entorno: 0.5, acabado: {}, ...modulo.luz };
-  const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), fondo = cielo(luz.cielo); escena.add(fondo);
-  const sol = new T.DirectionalLight(...luz.sol); sol.castShadow = true; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
+  const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), foto = luz.foto, haz = foto ? foto.cielo : () => cielo(luz.cielo), fondo = haz(); escena.add(fondo);
+  const sol = new T.DirectionalLight(...luz.sol); sol.castShadow = !foto; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
   escena.add(sol, sol.target, new T.HemisphereLight(...luz.relleno));
   const rebote = new T.DirectionalLight(...luz.rebote); rebote.position.set(14, 22, -60); escena.add(rebote); // la escena devuelve luz al público
-  const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = cielo(luz.cielo); ce.add(f2); const ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = luz.entorno; pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
-  const acabado = new Acabado(r, { nivel, ...luz.acabado });
+  const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = haz(); ce.add(f2); let ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = luz.entorno; if (!foto) pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
+  const acabado = new (foto?.acabado || Acabado)(r, { nivel, ...luz.acabado });
   let obra;
   try { obra = await modulo.crear({ nivel, leer: leerPieza, avisar }); }
   catch (e) { acabado.dispose(); ent.dispose(); dropBrush(); r.dispose(); throw e; }
   escena.add(obra.escena);
+  // En modo fotográfico los metales y los ojos reflejan la propia plaza, vista desde media altura
+  if (foto) { avisar('Revelando la escena…'); r.setRenderTarget(acabado.rt); const listo = r.compileAsync(escena, camara); r.setRenderTarget(null); await listo; obra.antesDeReflejar?.(true); obra.actualiza(0, camara); const [x, y, z] = foto.reflejo; escena.position.set(-x, -y, -z); fondo.position.set(x, y, z); escena.updateMatrixWorld(true); const e2 = pm.fromScene(escena, 0, 0.3, 900); escena.position.set(0, 0, 0); escena.updateMatrixWorld(true); ent.dispose(); ent = e2; escena.environment = ent.texture; escena.environmentIntensity = foto.entorno ?? 1; pm.dispose(); obra.antesDeReflejar?.(false); }
   const lim = { ...LIMITES, ...obra.limites }, bd = lim.borde, solar = (x, z) => x > bd[0] && x < bd[1] && z > bd[2] && z < bd[3], lejania = Math.max(1, obra.radio / 62), salas = Object.entries(obra.salas || {});
   const son = obra.sonidos && Sonido.disponible() ? new Sonido(obra.sonidos) : null;
 
   // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
   let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, dentro = null, cuela = 0, ancla = null, atado = null; // ancla: lo que se mira avanza y la cámara va con ello
+  const haciaSol = new T.Vector3(-58, 74, 52).normalize(), ejeX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), ejeY = haciaSol.clone().cross(ejeX); let ancho = 0;
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
   function ir(k, ya) { const erguida = camara.aspect < 1 && obra.vistas[k].vertical, v = { ...obra.vistas[k], ...erguida }; // en un móvil de pie, otro encuadre
      vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
@@ -84,12 +89,14 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
     if (dentro) { const s = sala[1]; aux.set(...s.min).max(p); aux.set(Math.min(aux.x, s.max[0]), Math.min(aux.y, s.max[1]), Math.min(aux.z, s.max[2])); p.lerp(aux, cuela); }
     const suelo = !dentro && solar(p.x, p.z) ? obra.macizo(p.x, p.z) + Math.min(0.55, 0.12 * ver.d) : -4.5, falta = Math.max(0, suelo - p.y);
     ojo = falta > ojo ? falta : dentro ? ojo * (1 - cuela) : ojo + (falta - ojo) * k; p.y += ojo; camara.lookAt(ver.t);
-    camara.near = limita(ver.d * 0.03, 0.05, 2); camara.updateProjectionMatrix(); camara.updateMatrixWorld();
+    camara.near = limita(ver.d * 0.05, 0.05, 3); camara.updateProjectionMatrix(); camara.updateMatrixWorld();
     // La sombra se ciñe a lo que se mira.
-    const R = limita(ver.d * 0.85, 7, obra.radio), c = aux.copy(ver.t).lerp(obra.centro, T.MathUtils.smoothstep(R, 30, obra.radio)), s = sol.shadow.camera, paso = (2 * R) / tam;
-    sol.target.position.set(Math.round(c.x / paso) * paso, Math.round(c.y / paso) * paso, Math.round(c.z / paso) * paso); sol.position.copy(sol.target.position).add(dir.set(-58, 74, 52).multiplyScalar(lejania)); sol.target.updateMatrixWorld();
-    if (Math.abs(s.right - R) > R * 0.04 || !s.far) { Object.assign(s, { left: -R, right: R, top: R, bottom: -R, near: 5, far: 220 * lejania }); s.updateProjectionMatrix(); sol.shadow.normalBias = limita(paso * 1.6, 0.006, 0.05); }
-    acabado.mMix.uniforms.uBruma.value = 0.00035 * Math.min(1, 90 / ver.d); acabado.mAo.uniforms.uRadio.value = limita(ver.d * 0.055, 0.12, 2.2); acabado.mFin.uniforms.uFoco.value = camara.position.distanceTo(ver.t); acabado.mFin.uniforms.uDesen.value = nivel === 'ligera' ? 0 : 1 - T.MathUtils.smoothstep(ver.d, 6, 16);
+    // Tamaño a saltos y centro encajado en la rejilla vista desde el sol: así el borde de la sombra no tiembla al mover la cámara.
+    const pide = limita(ver.d * 0.85, 7, obra.radio), s = sol.shadow.camera; if (pide > ancho || pide < ancho / 1.45) ancho = Math.min(obra.radio, pide * 1.12);
+    const R = ancho, c = aux.copy(ver.t).lerp(obra.centro, T.MathUtils.smoothstep(pide, 30, obra.radio)), paso = (2 * R) / tam, u = c.dot(ejeX), v = c.dot(ejeY); c.addScaledVector(ejeX, Math.round(u / paso) * paso - u).addScaledVector(ejeY, Math.round(v / paso) * paso - v);
+    sol.target.position.copy(c); sol.position.copy(c).addScaledVector(haciaSol, 107.5 * lejania); sol.target.updateMatrixWorld();
+    if (s.right !== R) { Object.assign(s, { left: -R, right: R, top: R, bottom: -R, near: 5, far: 220 * lejania }); s.updateProjectionMatrix(); sol.shadow.normalBias = limita(paso * 1.6, 0.006, 0.05); }
+    acabado.mMix.uniforms.uBruma.value = 0.00035 * Math.min(1, 90 / ver.d); acabado.mAo.uniforms.uRadio.value = limita(ver.d * 0.055, 0.12, 2.2); acabado.mFin.uniforms.uFoco.value = camara.position.distanceTo(ver.t); acabado.mFin.uniforms.uDesen.value = nivel === 'ligera' ? 0 : foto ? 1 : 1 - T.MathUtils.smoothstep(ver.d, 6, 16);
   }
   let W = 0, H = 0; const escala = { alta: 1.75, media: 1.25, ligera: 1.6 }[nivel]; let ritmo = 1, lentos = 0;
   function ajusta() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; const p = Math.min(devicePixelRatio || 1, escala) * ritmo; W = Math.round(w * p); H = Math.round(h * p); r.setSize(W, H, false); acabado.tam(W, H); camara.aspect = w / h; camara.fov = w < h ? 46 : 36; }

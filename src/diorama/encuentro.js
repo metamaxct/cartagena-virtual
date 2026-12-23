@@ -9,16 +9,23 @@ import { materialesTrono } from './encuentro-tronos.js';
 import { sonidos } from './encuentro-sonido.js';
 import { ficha } from './encuentro-ficha.js';
 import { construir } from './encuentro-escena.js';
-import { tronos, falta, contorno, macizo, vistas, luz, libre } from './encuentro-datos.js';
-export { luz };
+import { tronos, falta, contorno, macizo, vistas, luz as noche, libre } from './encuentro-datos.js';
+import { painted } from './pintura.js';
+import { cieloNoche, Revelado } from './foto.js';
+import { modo } from './foto-materiales.js';
+// Única maqueta con revelado de fotografía en vez del acabado de lámina
+export const luz = { ...noche, foto: { cielo: cieloNoche, acabado: Revelado, reflejo: [0.6, 3.3, -3.4], entorno: 1 } };
 export const recursos = ['encuentro', 'palacio-adornos'].map((n) => `./assets/dioramas/${n}.bin.gz`);
+// Lo encendido, en proporción a lo que alumbra: así el objetivo lo quema y le saca halo
+const BRILLO = { tulipaE: 5, velaE: 5, hachoteE: 5.5, movilE: 0.9, farolS: 3.4, globo: 3, esfera: 4, ventanaM: 0.8, ventanaS: 0.42, caladoN: 0.8, caladoD: 0.8, caladoJ: 0.8 };
 const respiro = () => new Promise((r) => setTimeout(r, 0));
 
-export async function crear({ nivel, leer, avisar }) {
+export async function crear(op) { painted.foto = modo; try { return await montar(op); } finally { painted.foto = null; } }
+async function montar({ nivel, leer, avisar }) {
   const uT = { value: 6 }, escena = new T.Group(), soltar = [], rnd = dice(2026), ligera = nivel === 'ligera', lod = { alta: 1, media: 0.62, ligera: 0.36 }[nivel];
   avisar('Desembalando las figuras…'); const tallas = prototipos(); for (const u of recursos) { for (const [k, l] of unpack(await leer(u))) if (!tallas.has(k)) tallas.set(k, l); await respiro(); }
-  avisar('Levantando el palacio…'); const mats = { ...materiales(uT), ...materialesTrono(uT) }; let A, techada = true; Obra.sencilla = ligera;
-  try { A = base(escena, { nivel }); for (const f of [terreno, elPalacio, vecinos, casaEsquina, jardines, pie]) { f(A); await respiro(); } A.O.meshes(mats, escena); A.capa.R.meshes(mats, A.capa.g); escena.add(A.capa.g); } finally { Obra.sencilla = false; }
+  avisar('Levantando el palacio…'); const mats = { ...materiales(uT), ...materialesTrono(uT) }; for (const [k, v] of Object.entries(BRILLO)) if (mats[k]) mats[k].emissiveIntensity *= v; let A, techada = true; Obra.sencilla = ligera;
+  try { A = base(escena, { nivel }); for (const f of [terreno, elPalacio, vecinos, casaEsquina, jardines, pie]) { f(A); await respiro(); } Obra.junta(A.O, A.capa.R); A.O.meshes(mats, escena); A.capa.R.meshes(mats, A.capa.g); escena.add(A.capa.g); } finally { Obra.sencilla = false; }
   soltar.push(...A.fuera);
   const E = elenco({ tallas, escena, uT, lod, rnd }), Ec = elenco({ tallas, escena: A.capa.g, uT, lod, rnd }), todos = [E, Ec];
   const repite = (e, piezas) => { for (const [k, l] of Object.entries(piezas)) if (tallas.has(k)) { const [, lim, op] = REPETIDAS[k] || [0, [13, 40], { radio: 1.2 }]; e.repetir(k, l, mats.piedraC2, ligera ? lim.map((v) => v * 0.6) : lim, op); } else console.warn('sin talla', k); };

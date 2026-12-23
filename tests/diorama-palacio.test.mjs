@@ -1,3 +1,4 @@
+import { catalogo } from '../src/diorama/catalogo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -49,7 +50,7 @@ test('las vistas no nacen dentro de la piedra', () => {
 });
 test('la ficha separa lo documentado de lo interpretado y la época enlaza el diorama', () => {
   assert.ok(ficha.documentado.length > 2 && ficha.interpretado.length > 2 && ficha.imaginado.length > 0 && ficha.fuentes.length > 3);
-  assert.match(readFileSync('src/epocas.js', 'utf8'), /1899: \[.*\['palacio'/); assert.match(readFileSync('src/diorama/visor.js', 'utf8'), /palacio: \{ epoca: '1899'/);
+  assert.equal(catalogo.find((d) => d.id === 'palacio').epoca, '1899');
 });
 test('los paquetes de tallas están completos', async () => {
   const { unpack } = await import('../src/diorama/piezas.js'), lee = (n) => { const b = gunzipSync(readFileSync(`assets/dioramas/${n}.bin.gz`)); return unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };

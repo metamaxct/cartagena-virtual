@@ -24,7 +24,7 @@ export const macizos = [ // [P] parterres con bordillo; entre ellos quedan los p
   [[-31, -25.4], [-16.6, -16.9], [-13, -13.2], [-18.4, -9.3], [-25.6, -13.4], [-31, -14.6]], [[-11.6, -11.2], [-4.4, -3.6], [-6.4, 0.4], [-15.4, -4.4], [-16.2, -7.6]], [[-31, -9.6], [-26, -8.4], [-19.6, -4.6], [-20.6, 2.4], [-24.6, 5.4], [-31, 5]], [[-16.2, 1.2], [-9.4, 4.4], [-14, 11.6], [-21.6, 7.4]],
 ];
 export const arboles = [['araucaria', -20.2, -12.6, 17.4], ['araucaria', -14.2, -7.7, 14.4], ['palma', -19.7, -17.4, 7.4], ['laurel', -15.6, 6.4, 7.2], ['palma', -27.4, -18.6, 8.6], ['ombu', -26.4, -1.4, 11], ['naranjo', 16.4, 17.4, 5.6], ['naranjo', 9.6, 12, 5.4]]; // [P] las araucarias y sus alturas; el resto, aproximado
-export const farolas = [[-6.3, -0.9, 2.45], [13.35, -0.65, -0.8], [16.1, -19.33, 2.3], [-16.6, 14.6, 1.1], [2.2, 14.2, -0.9], [-19.8, -26.1, 2.4], [22.4, 15.9, -2.2]]; // [V] fuste negro y tulipas en racimo; el sitio exacto es [H]
+export const farolas = [[-6.3, -0.9, 2.45], [13.35, -0.65, -0.8], [16.1, -19.33, 2.3], [-16.6, 14.6, 1.1], [2.2, 14.2, -0.9], [-19.8, -26.1, 2.4], [22.4, 15.9, -2.2], [-22.2, -9, 0.6], [-18.7, 1.4, -0.4]]; // [V] fuste negro y tulipas en racimo; el sitio exacto es [H]
 export const candelabros = [[-3.4, -4.7], [6.6, 4.6]], jardineras = [[-10.2, 11.9, 0.95], [-12.2, 14.7, 0.95], [-14.2, 17.5, 0.95], [-8.2, 9.1, 0.95]]; // [V]
 export const busto = [-7.8, -3.4], panel = [-12.8, -9.4, 0.72]; // [V] bronce sobre pedestal y panel de información
 
@@ -69,18 +69,21 @@ export const estorbos = [...farolas.map(([x, z]) => [x, z, 0.4]), ...candelabros
 export const barrido = (x, z, m = 0) => { for (const n of Object.keys(tronos)) for (let s = 0; s <= AVANCE.largo + 0.01; s += 0.9) { const T = tronos[n], [a, b] = T.en(s), dx = x - a, dz = z - b, c = cos(T.giro), q = sin(T.giro), u = dx * c - dz * q, v = dx * q + dz * c, atras = n === 'nazareno' ? 12.2 : 5; if (abs(u) < 1.95 + m && v < 5.2 + m + (n === 'nazareno' || n === 'dolorosa' ? 0.9 : 0.8) && v > -atras - m) return true; } return false; };
 export const fijos = [...tercio.hachotes, ...tercio.banderines, tercio.estandarte, ...tercio.cordones, ...blancos.hachotes, blancos.sudario, ...blancos.cordones];
 const zonas = [
-  { p: [[5.6, 4.2], [11, 2.8], [31, 16.4], [31, 24], [-9, 24]], q: 0.74 }, // sur, junto a la calle del Alto
-  { p: [[-0.6, -1.4], [-20, 24], [-31, 24], [-31, -9], [-16, -16.6]], q: 0.8 }, // paseos del Lago
-  { p: [[-1.6, 1.6], [-16.5, 24], [-19.5, 24], [-3.6, 1.2]], q: 0.68 }, // acera del jardín
-  { p: [F.p(0.2, 0.55), F.p(17.2, 0.55), F.p(17.2, 1.6), F.p(0.2, 1.6)], q: 0.66 }, { p: [frenteMuram.p(0.2, 0.6), frenteMuram.p(10.6, 0.6), frenteMuram.p(10.6, 1.7), frenteMuram.p(0.2, 1.7)], q: 0.7 }, // al pie de las fachadas
-  { p: [fachadas.diego.p(0.4, 0.6), fachadas.diego.p(13.4, 0.6), fachadas.diego.p(13.4, 2.9), fachadas.diego.p(0.4, 2.9)], q: 0.7 }, { p: [[9.7, 0.6], [22.6, -14.8], [28.6, -21.4], [27, -22.8], [20.8, -16.2], [8.2, -1.2]], q: 0.7 }, // aceras de San Diego
-  { p: [frenteMuram.p(-1, 7.4), frenteMuram.p(13, 6.6), frenteMuram.p(13, 8.4), frenteMuram.p(-1, 9)], q: 0.7 }, { p: [frenteMuram.p(1, 6.4), frenteMuram.p(16, 6.2), frenteMuram.p(16, 10), frenteMuram.p(1, 10.6)], q: 0.72 }, // San Juan
+  { p: [[5.6, 4.2], [11, 2.8], [31, 16.4], [31, 24], [-9, 24]] }, // sur, junto a la calle del Alto
+  { p: [[-0.6, -1.4], [-20, 24], [-31, 24], [-31, -9], [-16, -16.6]] }, // paseos del Lago
+  { p: [[-1.6, 1.6], [-16.5, 24], [-19.5, 24], [-3.6, 1.2]] }, // acera del jardín
+  { p: [F.p(0.2, 0.55), F.p(17.2, 0.55), F.p(17.2, 1.6), F.p(0.2, 1.6)] }, { p: [frenteMuram.p(0.2, 0.6), frenteMuram.p(10.6, 0.6), frenteMuram.p(10.6, 1.7), frenteMuram.p(0.2, 1.7)] }, // al pie de las fachadas
+  { p: [fachadas.diego.p(0.4, 0.6), fachadas.diego.p(13.4, 0.6), fachadas.diego.p(13.4, 2.9), fachadas.diego.p(0.4, 2.9)] }, { p: [[9.7, 0.6], [22.6, -14.8], [28.6, -21.4], [27, -22.8], [20.8, -16.2], [8.2, -1.2]] }, // aceras de San Diego
+  { p: [frenteMuram.p(-1, 7.4), frenteMuram.p(13, 6.6), frenteMuram.p(13, 8.4), frenteMuram.p(-1, 9)] }, { p: [frenteMuram.p(1, 6.4), frenteMuram.p(16, 6.2), frenteMuram.p(16, 10), frenteMuram.p(1, 10.6)] }, // San Juan
 ];
-export function gentio(rnd, tope = 640) {
-  const o = [], libre = (x, z, r) => { for (const [a, b] of o) if (hypot(a - x, b - z) < r) return false; return true; }, ok = (x, z) => abs(x) < 30.4 && z < 23.5 && !edificios.some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.4) && !macizos.some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.42) && !barrido(x, z, 0.35) && !estorbos.some(([a, b, r]) => hypot(a - x, b - z) < r + 0.3) && !fijos.some(([a, b]) => hypot(a - x, b - z) < 0.95) && distancia(x, z, salida) > 3.35;
-  for (const { p, q } of zonas) { const xs = p.map((v) => v[0]), zs = p.map((v) => v[1]), x0 = min(...xs), x1 = max(...xs), z0 = min(...zs), z1 = max(...zs), n = round(((x1 - x0) * (z1 - z0) * 5) / q); for (let i = 0; i < n; i++) { const x = rnd(x0, x1), z = rnd(z0, z1); if (enPoligono(x, z, p) && ok(x, z) && libre(x, z, q * rnd(0.9, 1.15))) o.push([x, z]); } }
-  // Lo más apretado, cerca del encuentro: si sobran, se aligera el fondo
-  const [sx, sz] = tronos.sanJuan.en(0), lejos = ([x, z]) => min(hypot(x - encuentro[0], z - encuentro[1]), hypot(x - sx, z - sz) + 4); o.sort((a, b) => lejos(a) - lejos(b)); return o.length <= tope ? o : o.filter((_, i) => i < tope * 0.74 || (i * 7919) % o.length < ((tope * 0.26) / (o.length - tope * 0.74)) * o.length);
+export function gentio(rnd, tope = 2200, junto = 1) { // junto: separación mínima respecto a la de una bulla de verdad (medio metro)
+  const C = 0.7, celda = new Map(), en = (x, z) => Math.floor(x / C) * 4096 + Math.floor(z / C), libre = (x, z, r) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const [a, b] of celda.get(en(x + i * C, z + j * C)) || []) if (hypot(a - x, b - z) < r) return false; return true; };
+  const ok = (x, z) => abs(x) < 30.5 && z < 23.6 && distancia(x, z, salida) > 3.35 && !fijos.some(([a, b]) => hypot(a - x, b - z) < 0.85) && !estorbos.some(([a, b, r]) => hypot(a - x, b - z) < r + 0.3) && !edificios.some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.4) && !macizos.some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.36) && !barrido(x, z, 0.35);
+  const [sx, sz] = tronos.sanJuan.en(0), lejos = (x, z) => min(hypot(x - encuentro[0], z - encuentro[1]), hypot(x - sx, z - sz) + 4), o = [];
+  // Más apretados cuanto más cerca de donde pasa todo
+  for (const { p } of zonas) { const xs = p.map((v) => v[0]), zs = p.map((v) => v[1]), x0 = min(...xs), x1 = max(...xs), z0 = min(...zs), z1 = max(...zs), n = round((x1 - x0) * (z1 - z0) * 26); for (let i = 0; i < n; i++) { const x = rnd(x0, x1), z = rnd(z0, z1); if (!enPoligono(x, z, p)) continue; const r = min(0.68, max(0.46, (0.46 + 0.006 * max(0, lejos(x, z) - 8)) * junto) * rnd(1, 1.12)); if (libre(x, z, r) && ok(x, z)) { const q = [x, z], k = en(x, z); o.push(q); celda.has(k) ? celda.get(k).push(q) : celda.set(k, [q]); } } }
+  // Si sobran, se aligera el fondo
+  o.sort((a, b) => lejos(...a) - lejos(...b)); return o.length <= tope ? o : o.filter((_, i) => i < tope * 0.74 || (i * 7919) % o.length < ((tope * 0.26) / (o.length - tope * 0.74)) * o.length);
 }
 // ---------- cámara ----------
 const huella = (p, x, z, m) => enPoligono(x, z, p) || (m && distancia(x, z, p, true) < m);
@@ -93,10 +96,7 @@ export function macizo(x, z, abierta = {}, s = 0) {
 }
 export const salas = {};
 // Luna de Viernes Santo, siempre cerca de llena: a las 4:30 cae ya hacia el suroeste. Lo demás lo ponen las farolas.
-export const luz = {
-  sol: [0x9db4f2, 1.05], relleno: [0x3f5296, 0x5a4236, 0.62], rebote: [0x6f86c8, 0.3], entorno: 0.42,
-  cielo: { tonos: [[0.05, 0.05, 0.11], [0.014, 0.022, 0.085], [0.003, 0.007, 0.035], [0.07, 0.05, 0.08], [0.012, 0.018, 0.06]], mesa: [[0.012, 0.01, 0.02], [0.03, 0.022, 0.05]], estrellas: 0.7 }, acabado: { bruma: [0.09, 0.1, 0.2], sombra: [0.13, 0.13, 0.24] },
-};
+export const luz = { sol: [0xa9bdf0, 0.10], relleno: [0x5a6a92, 0x4a3a2c, 0.28], rebote: [0x6f86c8, 0.0], entorno: 1, acabado: { exposicion: 3.5 } };
 const T0 = tronos.nazareno.en(0), T1 = tronos.dolorosa.en(0), T2 = tronos.sanJuan.en(0);
 export const vistas = {
   conjunto: { texto: 'Conjunto', a: -0.12, b: 0.42, d: 88, t: [-1, 3, -9], vertical: { a: -0.12, b: 0.6, d: 150, t: [0, 3, -10] } },

@@ -1,6 +1,6 @@
 # Diorama de la Muralla púnica
 
-[diorama.html#muralla](../diorama.html#muralla) es una maqueta animada de un tramo de la muralla de Qart Hadasht hacia el año 210 a. C., un año antes de la conquista romana. Se abre desde **Cuatro Cartagenas → Púnica → Diorama animado: Muralla púnica**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#muralla](../diorama.html#muralla) es una maqueta animada de un tramo de la muralla de Qart Hadasht hacia el año 210 a. C., un año antes de la conquista romana. Se abre desde **Cartagena en miniatura → Púnica**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, desde la ciudad, la muralla por dentro, cuartel, almacén y armas, piso alto, paseo de ronda, la puerta, el elefante, la grúa, honderos, los adobes y el rancho.
 - **Abrir la muralla** levanta la ronda y los pisos altos para ver las casamatas. También se abren solas al acercarse. En dos tramos se ve la planta baja y en el tercero, el piso alto.

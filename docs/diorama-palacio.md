@@ -1,6 +1,6 @@
 # Diorama del Palacio Consistorial
 
-[diorama.html#palacio](../diorama.html#palacio) es una maqueta animada del Ayuntamiento de Cartagena un anochecer hacia 1908. Se abre desde **Cuatro Cartagenas → Portuaria → Diorama animado: Palacio Consistorial, 1908**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#palacio](../diorama.html#palacio) es una maqueta animada del Ayuntamiento de Cartagena un anochecer hacia 1908. Se abre desde **Cartagena en miniatura → Portuaria**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, plaza, pórtico, reloj, cúpulas, escalera, galería, despacho, paseo y muelle.
 - **Quitar tejados** levanta cúpulas y tejados y deja ver el desván y el hueco de la escalera. De cerca, la cámara entra en el vestíbulo, la galería y el despacho.

@@ -1,6 +1,6 @@
 # Diorama de la Alcazaba
 
-[diorama.html#alcazaba](../diorama.html#alcazaba) es una maqueta animada de la fortaleza andalusí del cerro de la Concepción hacia el año 1200. Se abre desde **Cuatro Cartagenas → Andalusí → Diorama animado: Alcazaba**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#alcazaba](../diorama.html#alcazaba) es una maqueta animada de la fortaleza andalusí del cerro de la Concepción hacia el año 1200. Se abre desde **Cartagena en miniatura → Andalusí**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Vistas**: conjunto, la subida, la puerta en recodo, el tapial, la residencia, el patio, el aljibe, el cuartel, los arqueros, la fragua, el esparto, el huerto, el pabellón, el horno, la cuadra, la torre del sur, el paseo de ronda y la linterna.
 - **Abrir la alcazaba** levanta los terrados, la bóveda del aljibe, la cámara alta de la puerta y la de la torre del sur. También se abren solos al acercarse. En la residencia sube además la parte alta de los muros que miran al sur.

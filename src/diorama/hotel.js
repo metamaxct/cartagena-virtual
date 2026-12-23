@@ -21,7 +21,7 @@ export async function crear({ nivel, leer, avisar }) {
   const geo = (fn) => { const o = new Obra(), g = new T.Group(); fn(o); o.meshes(mats, g); return g.children[0].geometry; };
   for (const [n, [, fn]] of Object.entries(REPETIDAS)) tallas.set(n, [geo((o) => fn(o, 1)), geo((o) => fn(o, 0))]); for (const [n, l] of prototipos()) tallas.set(n, l);
   let A; Obra.sencilla = ligera; try { A = base(escena, { nivel }); for (const f of [fachadas, rotonda, entrada, traseras, interior, plazuela, pie]) { f(A); await respiro(); } } finally { Obra.sencilla = false; }
-  A.O.meshes(mats, escena); for (const c of [A.dentro, A.capa]) { c.O.meshes(mats, c.g); escena.add(c.g); } soltar.push(...A.fuera); await respiro();
+  Obra.junta(A.O, A.dentro.O, A.capa.O); A.O.meshes(mats, escena); for (const c of [A.dentro, A.capa]) { c.O.meshes(mats, c.g); escena.add(c.g); } soltar.push(...A.fuera); await respiro();
   const E = elenco({ tallas, escena, uT, lod, rnd }), Ei = elenco({ tallas, escena: A.dentro.g, uT, lod, rnd }), Ec = elenco({ tallas, escena: A.capa.g, uT, lod, rnd }), todos = [E, Ei, Ec], vis = (l) => (ligera ? l.map((v) => v * 0.6) : l);
   for (const [e, piezas] of [[E, A.piezas], [Ei, A.dentro.piezas], [Ec, A.capa.piezas]]) for (const [k, l] of Object.entries(piezas)) if (tallas.has(k)) e.repetir(k, l, mats[REPETIDAS[k]?.[0] || 'piedraC'], vis(/^f_/.test(k) ? [14, 45] : [20, 70]), { radio: 1.2 }); else console.warn('sin talla', k);
   // Reflejo cálido del cielo por el lado del corte, que siempre queda a la sombra; no arroja sombras

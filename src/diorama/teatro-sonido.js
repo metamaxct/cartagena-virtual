@@ -1,5 +1,6 @@
 // Sonidos del Teatro. La música es una composición nueva: evoca aulós, cítara y pandero, no reconstruye una melodía antigua.
 import { pista, nivela, sopla, pulsa, golpea, ruido, murmullo, palmas, azar } from './sonido.js';
+import { fuente } from './agua-sonido.js';
 // El pandero golpea cuando la mano del músico llega a la piel: sin(6,24 t) = 1.
 export const GOLPE = (2 * Math.PI) / 6.24, PULSO = GOLPE / 2, COMPAS = GOLPE * 16;
 const nota = (n) => 329.63 * 2 ** ([0, 1, 3, 5, 7, 8, 10][((n % 7) + 7) % 7] / 12 + Math.floor(n / 7)); // modo dórico griego desde mi
@@ -19,11 +20,6 @@ export function pandero() {
   const p = pista(COMPAS), rnd = azar(21); for (let i = 0; i < 16; i++) { const t = GOLPE / 4 + i * GOLPE; golpea(p, t, i % 4 ? 128 : 104, { vol: i % 4 ? 0.7 : 1, dura: 0.42, rnd }); if (i % 4 === 3) golpea(p, t + PULSO, 190, { vol: 0.35, dura: 0.16, piel: 0.8, rnd }); }
   return nivela(p, 0.08);
 }
-export function agua() {
-  const p = pista(9, 32000), rnd = azar(31); ruido(p, { grave: 700, agudo: 4200, vol: 0.5, rnd });
-  for (let i = 0; i < 210; i++) { const f = 420 + 1300 * rnd() ** 2; sopla(p, rnd() * 9, 0.03 + 0.05 * rnd(), f, { tono: [1], vol: 0.1 + 0.25 * rnd(), ataque: 0.004, cae: 0.05, vibra: 0, desde: 0.75 }); }
-  return nivela(p, 0.07);
-}
 export function brisa() {
   const p = pista(16, 22050), rnd = azar(41); ruido(p, { grave: 90, agudo: 520, vol: 1, onda: (u) => 0.55 + 0.3 * Math.sin(u * 4 * Math.PI) + 0.15 * Math.sin(u * 10 * Math.PI + 1), rnd });
   nivela(p, 0.05); // palomas: arrullo grave de tres sílabas
@@ -36,6 +32,6 @@ export const sonidos = (aplauso) => [
   { id: 'pandero', crea: pandero, pos: [-4.2, 2.9, -5.9], cerca: 31, vol: 0.7, eco: 0.5, compas: true },
   { id: 'murmullo', crea: () => murmullo(12), pos: [0, 8, 21], cerca: 50, vol: 0.4, eco: 0.35, nivel: () => 1 - 0.6 * aplauso() },
   { id: 'palmas', crea: () => palmas(7), pos: [0, 8, 20], cerca: 65, vol: 0.95, eco: 0.5, nivel: aplauso },
-  { id: 'agua', crea: agua, pos: [0, 0.6, -33], cerca: 18, vol: 0.95 },
+  { id: 'agua', crea: fuente, pos: [0, 0.6, -33], cerca: 18, vol: 0.95 },
   { id: 'brisa', crea: brisa, pos: [0, 24, 6], cerca: 90, vol: 0.4 },
 ];

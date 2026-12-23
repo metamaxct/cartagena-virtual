@@ -1,3 +1,4 @@
+import { catalogo } from './diorama/catalogo.js';
 import * as T from '../vendor/three.module.js';
 import { buildModel, sectors } from './epocas-modelos.js';
 import { shoreline, phases } from './epocas-litoral.js';
@@ -5,7 +6,6 @@ import { gomera } from './epocas-gomera.js';
 import { bathSite, fortressSite } from './epocas-sectores.js';
 
 // Dioramas de detalle, en página propia para no cargar dos escenas a la vez.
-const dioramas = { punica: [['muralla', 'Muralla púnica'], ['puerto', 'Puerto púnico']], romana: [['teatro', 'Teatro'], ['foro', 'Foro y Augusteum'], ['termas', 'Termas del Puerto']], medieval: [['alcazaba', 'Alcazaba'], ['casas', 'Casas con patio']], 1899: [['puertas', 'Puertas del Muelle'], ['palacio', 'Palacio Consistorial, 1908'], ['mayor', 'Calle Mayor, 1916'], ['hotel', 'Gran Hotel, 1916']] };
 
 const $ = (q) => document.querySelector(q),
   canvas = $('canvas'),
@@ -248,10 +248,10 @@ async function start() {
   function select(id, initial = false, force = false) {
     if (era === id && !force) return;
     if (id !== era) secondary = false;
-    const animados = dioramas[id] || [];
+    const animados = catalogo.filter((d) => d.epoca === id);
     $('#diorama').hidden = !animados.length;
     $('#diorama').replaceChildren(
-      ...animados.map(([clave, nombre]) => {
+      ...animados.map(({ id: clave, nombre }) => {
         const a = document.createElement('a');
         a.href = './diorama.html#' + clave;
         a.textContent = `Diorama animado: ${nombre} ›`;

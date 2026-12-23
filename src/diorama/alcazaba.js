@@ -21,7 +21,7 @@ export async function crear({ nivel, leer, avisar }) {
   const uT = { value: 6 }, escena = new T.Group(), soltar = [], rnd = dice(1203), lod = { alta: 1, media: 0.62, ligera: 0.36 }[nivel], densidad = { alta: 1, media: 0.75, ligera: 0.5 }[nivel], ligera = nivel === 'ligera', abierta = Object.fromEntries(Object.entries(salas).map(([k, s]) => [k, { ...s, abierta: false }]));
   avisar('Desembalando las figuras…'); const tallas = unpack(await leer(recursos)); await respiro();
   avisar('Apisonando el tapial…'); const mats = materiales(uT); let A; Obra.sencilla = ligera; try { A = muros(mats, escena, { nivel }); await respiro(); escenario(A); } finally { Obra.sencilla = false; }
-  soltar.push(...A.fuera); A.O.meshes(mats, escena); for (const c of Object.values(A.capas)) { c.R.meshes(mats, c.g); escena.add(c.g); } await respiro();
+  soltar.push(...A.fuera); Obra.junta(A.O, ...Object.values(A.capas).map((c) => c.R)); A.O.meshes(mats, escena); for (const c of Object.values(A.capas)) { c.R.meshes(mats, c.g); escena.add(c.g); } await respiro();
   const reparto = (donde) => elenco({ tallas, escena: donde, uT, lod, rnd }), E = reparto(escena), EC = Object.fromEntries(Object.entries(A.capas).map(([n, c]) => [n, reparto(c.g)])), todos = [E, ...Object.values(EC)], { uno, reloj, entra, caminar } = E, vis = (lim) => (ligera ? lim.map((v) => v * 0.7) : lim);
   for (const [k, [m, lim, op]] of Object.entries(TALLADAS)) { E.repetir(k, A.piezas[k], mats[m], vis(lim), op); for (const [n, c] of Object.entries(A.capas)) EC[n].repetir(k, c.piezas[k], mats[m], vis(lim), op); }
 

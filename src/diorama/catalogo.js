@@ -1,0 +1,35 @@
+// Cartagena en miniatura: qué dioramas hay, en qué época van y qué se cuenta de cada uno. Lo usan la portada, el selector y el visor.
+export const epocas = [
+  { id: 'punica', nombre: 'Púnica', fechas: 'siglo III a. C.' },
+  { id: 'romana', nombre: 'Romana', fechas: 'siglo I' },
+  { id: 'medieval', nombre: 'Andalusí', fechas: 'hacia 1200' },
+  { id: '1899', nombre: 'Modernista', fechas: '1899 – 1916' },
+  { id: 'hoy', nombre: 'Hoy', fechas: 'siglo XXI' },
+];
+export const catalogo = [
+  { id: 'muralla', epoca: 'punica', nombre: 'Muralla púnica', fecha: '210 a. C.', texto: 'Casamatas a la vista, la ronda, una grúa en marcha y un elefante.' },
+  { id: 'puerto', epoca: 'punica', nombre: 'Puerto púnico', fecha: '215 a. C.', texto: 'Un mercante en descarga, una nave de guerra y tres almacenes abiertos.' },
+  { id: 'teatro', epoca: 'romana', nombre: 'Teatro Romano', fecha: '90 d. C.', texto: 'La función en marcha ante dos mil espectadores.' },
+  { id: 'foro', epoca: 'romana', nombre: 'Foro y Augusteum', fecha: 'finales del siglo I', texto: 'Día de mercado, ceremonia en la plaza y la curia en sesión.' },
+  { id: 'termas', epoca: 'romana', nombre: 'Termas del Puerto', fecha: 'hacia el 90', texto: 'El patio, las salas de baño y los hornos bajo el suelo.' },
+  { id: 'alcazaba', epoca: 'medieval', nombre: 'Alcazaba', fecha: 'hacia 1200', texto: 'La puerta en recodo, un tapial en obras, el aljibe y los arqueros.' },
+  { id: 'casas', epoca: 'medieval', nombre: 'Casas con patio', fecha: 'hacia 1200', texto: 'Cuatro casas que se destapan, sobre el teatro enterrado.' },
+  { id: 'puertas', epoca: '1899', nombre: 'Puertas del Muelle', fecha: '1899', texto: 'El carro bajo los arcos, un falucho y la dársena de botes.' },
+  { id: 'palacio', epoca: '1899', nombre: 'Palacio Consistorial', fecha: '1908', texto: 'El Ayuntamiento al anochecer, con su escalera imperial.' },
+  { id: 'mayor', epoca: '1899', nombre: 'Calle Mayor', fecha: '1916', texto: 'Casa Cervantes, Casino y Llagostera, con las tiendas abiertas.' },
+  { id: 'hotel', epoca: '1899', nombre: 'Gran Hotel', fecha: '1916', texto: 'La cúpula, la plazuela y las habitaciones en sección.' },
+  { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
+];
+export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
+// Tarjetas agrupadas por época; actual: el diorama que ya está abierto
+export function tarjetas(donde, actual) {
+  const el = (t, clase, texto) => { const e = document.createElement(t); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
+  donde.replaceChildren(...epocas.map((e) => {
+    const s = el('section', 'epoca'), h = el('h2', '', e.nombre), g = el('div', 'rejilla'); s.dataset.epoca = e.id; h.append(el('small', '', e.fechas)); s.append(h, g);
+    for (const d of catalogo.filter((c) => c.epoca === e.id)) {
+      const a = el('a', 'tarjeta'), i = el('img'), p = el('span', 'pie'); a.href = './diorama.html#' + d.id; if (d.id === actual) a.setAttribute('aria-current', 'page');
+      Object.assign(i, { src: lamina(d.id), alt: '', width: 640, height: 400, loading: 'lazy', decoding: 'async' }); p.append(el('b', '', d.nombre), el('small', '', d.fecha), el('span', 'texto', d.texto)); a.append(i, p); g.append(a);
+    }
+    return s;
+  }));
+}

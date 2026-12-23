@@ -11,6 +11,7 @@ export const ficha = {
   ],
   interpretado: [
     'La plaza, el palacio y las casas siguen la planta actual y las vistas de calle. Las medidas pueden fallar cerca de un 10 %.',
+    'Las manzanas de alrededor tienen su contorno (OpenStreetMap) y su altura (Catastro) reales, pero las fachadas son genéricas.',
     'Las tres imágenes son versiones de maqueta. Respetan la postura, los colores y los atributos, pero no copian las tallas.',
     'Los tronos siguen lo que se ve en la retransmisión: flor roja y plata en el del Nazareno, flor coral y tulipas blancas en el de la Virgen, y palma dorada en la mano de San Juan. Sus medidas y adornos son aproximados.',
     'La colocación de los tercios resume el momento. En la calle son mucho más largos. Tampoco aparecen las mujeres con túnica negra que desfilan esa noche.',
@@ -18,7 +19,7 @@ export const ficha = {
   ],
   imaginado: [
     'Los dibujos de los bordados, los escudos, el estandarte y el sudario. Son propios y no reproducen los de la cofradía.',
-    'Las caras, la ropa y el lugar de cada persona. No representan a nadie real.',
+    'Las caras, la ropa, la cantidad y el lugar de cada persona. No representan a nadie real.',
     'La marcha y la saeta se han compuesto para este proyecto. No suenan la Salve cartagenera ni el himno, que sí forman parte del acto.',
     'El avance de los tronos dura aquí medio minuto. En la calle es mucho más lento.',
     'Las ventanas encendidas y la colocación exacta de los focos.',

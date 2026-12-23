@@ -1,6 +1,7 @@
 // Sonidos del Foro. La melodía de la tibia es una composición nueva para una ceremonia lenta; no reconstruye música antigua.
 import { pista, nivela, sopla, golpea, ruido, murmullo, azar } from './sonido.js';
-import { agua, brisa } from './teatro-sonido.js';
+import { brisa } from './teatro-sonido.js';
+import { fuente } from './agua-sonido.js';
 import { medidas as M } from './foro-datos.js';
 
 export const PASO = Math.PI / (0.62 * 4.4); // medio ciclo de la zancada del asno: 0,62 m/s
@@ -41,8 +42,8 @@ export const sonidos = (asno = [-15, 0.5, 50]) => {
     { id: 'cascos', crea: cascos, pos: asno, cerca: 6, vol: 0.8, eco: 0.2, compas: true },
     { id: 'orador', crea: () => murmullo(13, { voces: 1, semilla: 3 }), pos: [30.1, C.y + 1.6, 7.3], cerca: 10, vol: 1.15, eco: 0.6 },
     { id: 'augustales', crea: () => murmullo(11, { voces: 3, semilla: 29 }), pos: [A.x, A.y + 1.6, 119.6], cerca: 8, vol: 0.9, eco: 0.75 },
-    { id: 'ninfeo oeste', crea: agua, pos: [A.x - 7.75, 0.8, 113], cerca: 8, vol: 0.9, eco: 0.25 },
-    { id: 'ninfeo este', crea: agua, pos: [A.x + 7.75, 0.8, 113], cerca: 8, vol: 0.9, eco: 0.25 },
+    { id: 'ninfeo oeste', crea: fuente, pos: [A.x - 7.75, 0.8, 113], cerca: 8, vol: 0.9, eco: 0.25 },
+    { id: 'ninfeo este', crea: fuente, pos: [A.x + 7.75, 0.8, 113], cerca: 8, vol: 0.9, eco: 0.25 },
     { id: 'brisa', crea: brisa, pos: [12, 24, 40], cerca: 260, vol: 0.45 },
   ];
 };
