@@ -258,7 +258,7 @@ function dama(B, { dress = [TELA, [1, 1, 1]], skirtC, width = 1, train = 1, flou
   }
   if (sash) put({ name: 'faja', t: sash[0], c: sash[1], band: sash[2] ? 0.15 : 1, sdf: (p) => {
     let d = max(min(bustoF(p, 0.013), S ? 9 : SK(p, 0.006)), abs(p[1] - 1.082 + 0.018 * smooth(0, 0.08, p[2])) - 0.028);
-    if (!S) { const q = [abs(p[0]), p[1], p[2]]; d = min(d, ellipsoid(q, [0.033, 1.085, -0.093], [0.034, 0.021, 0.014]), sphere(q, [0, 1.083, -0.092], 0.018), capsule([q[0], p[1], p[2]], [0.014, 1.07, -0.097], [0.055, 0.8, -0.17], 0.009, 0.02)); }
+    if (!S) { const q = [abs(p[0]), p[1], p[2]]; d = min(d, ellipsoid(q, [0.033, 1.085, -0.093], [0.034, 0.021, 0.014]), sphere(q, [0, 1.083, -0.092], 0.018), max(SK(p, 0.011), abs(q[0] - 0.014 - 0.15 * (1.07 - p[1])) - 0.008 - 0.045 * (1.07 - p[1]), p[1] - 1.07, 0.8 - p[1], p[2] + 0.03)); }
     return d;
   }, box: [[-0.14, 0.76, -0.22], [0.14, 1.12, 0.12]], cell: 0.0048, tris: 260, bone: 'skirt' });
   mangas(B, { t: dress[0], c: dress[1], r: [0.047, 0.037, 0.026], puff: 0.058, cuff: lace, cuffLace: 1, ...sleeves });

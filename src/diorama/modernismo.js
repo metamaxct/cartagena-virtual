@@ -36,14 +36,14 @@ export function materiales(uT) {
 
 // Piezas de fachada modernista sobre el sistema en curso: x a lo largo, z hacia la calle. k: kit del palacio
 export function modernista(A) {
-  const { O, k } = A, fino = A.det > 0.5, barra = (a, b, r = 0.014, m = 'hierro') => tubo(O, m, [a, b], r, fino ? 5 : 3);
-  const espiral = (x, y, z, r, s = 1, vueltas = 1.6, g = 0.011) => { const n = fino ? 11 : 6, p = []; for (let i = 0; i <= n; i++) { const t = i / n, a = t * vueltas * TAU, q = r * (1 - 0.82 * t); p.push([x + s * q * cos(a), y + q * sin(a), z]); } tubo(O, 'hierro', p, g, 3); };
+  const { O, k } = A, fino = A.det > 0.5, forja = A.forja || 'hierro', barra = (a, b, r = 0.014, m = forja) => tubo(O, m, [a, b], r, fino ? 5 : 3);
+  const espiral = (x, y, z, r, s = 1, vueltas = 1.6, g = 0.011) => { const n = fino ? 11 : 6, p = []; for (let i = 0; i <= n; i++) { const t = i / n, a = t * vueltas * TAU, q = r * (1 - 0.82 * t); p.push([x + s * q * cos(a), y + q * sin(a), z]); } tubo(O, forja, p, g, 3); };
   // Balcón de hierro: losa con moldura, barandilla de barrotes panzudos y rodeos de volutas
   function balcon(x, y, w, v = 0.6, { h = 1, losa = 'piedraC', panza = 0.1, mensulas = 2, talla = 'p_mensula' } = {}) {
     if (losa) { O.sweep(losa, linePath([[x - w / 2, 0], [x - w / 2, v], [x + w / 2, v], [x + w / 2, 0]]), y - 0.17, [[-0.1, 0, 0.6], [-0.04, 0.02], [-0.02, 0.08, 0.8], [0.03, 0.1], [0.04, 0.17]]); O.quad(losa, [x - w / 2 - 0.04, y, v + 0.04], [x + w / 2 + 0.04, y, v + 0.04], [x + w / 2 + 0.04, y, 0], [x - w / 2 - 0.04, y, 0], 0.95); O.quad(losa, [x - w / 2, y - 0.16, 0], [x + w / 2, y - 0.16, 0], [x + w / 2, y - 0.16, v], [x - w / 2, y - 0.16, v], 0.7, 0.6); }
     for (let i = 0; i < mensulas; i++) k.poner(talla, x + (mensulas < 2 ? 0 : -w * 0.36 + (i * w * 0.72) / (mensulas - 1)), y - 0.17 - v * 0.8, 0, 0, 0.36, v * 0.8, v * 0.82);
-    const p = [[x - w / 2, 0.02], [x - w / 2, v - 0.03], [x + w / 2, v - 0.03], [x + w / 2, 0.02]], aro = (yy, r) => tubo(O, 'hierro', p.map(([a, b]) => [a, y + yy, b]), r, fino ? 5 : 3); aro(h, 0.024); aro(0.08, 0.013); if (fino) aro(h - 0.14, 0.011);
-    const fila = (a, b, nx, nz) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = max(2, round(L / (fino ? 0.13 : 0.2))); for (let i = 0; i <= n; i++) { const t = i / n, X = a[0] + (b[0] - a[0]) * t, Z = a[1] + (b[1] - a[1]) * t, q = (yy, o) => [X + nx * o, y + yy, Z + nz * o]; tubo(O, 'hierro', panza && fino ? [q(0.05, 0), q(0.2, panza), q(0.36, panza * 0.75), q(0.62, 0.01), q(h, 0)] : [q(0.05, 0), q(h, 0)], 0.0095, 3); if (fino && i % 2 && nz) { espiral(X, y + h - 0.07, Z + 0.012, 0.05, i % 4 > 1 ? 1 : -1, 1.3, 0.006); } } };
+    const p = [[x - w / 2, 0.02], [x - w / 2, v - 0.03], [x + w / 2, v - 0.03], [x + w / 2, 0.02]], aro = (yy, r) => tubo(O, forja, p.map(([a, b]) => [a, y + yy, b]), r, fino ? 5 : 3); aro(h, 0.024); aro(0.08, 0.013); if (fino) aro(h - 0.14, 0.011);
+    const fila = (a, b, nx, nz) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = max(2, round(L / (fino ? 0.13 : 0.2))); for (let i = 0; i <= n; i++) { const t = i / n, X = a[0] + (b[0] - a[0]) * t, Z = a[1] + (b[1] - a[1]) * t, q = (yy, o) => [X + nx * o, y + yy, Z + nz * o]; tubo(O, forja, panza && fino ? [q(0.05, 0), q(0.2, panza), q(0.36, panza * 0.75), q(0.62, 0.01), q(h, 0)] : [q(0.05, 0), q(h, 0)], 0.0095, 3); if (fino && i % 2 && nz) { espiral(X, y + h - 0.07, Z + 0.012, 0.05, i % 4 > 1 ? 1 : -1, 1.3, 0.006); } } };
     fila(p[1], p[2], 0, 1); fila(p[0], p[1], -1, 0); fila(p[3], p[2], 1, 0);
   }
   // Contraventanas de librillo: abre 0 cerradas, 1 plegadas contra la jamba
