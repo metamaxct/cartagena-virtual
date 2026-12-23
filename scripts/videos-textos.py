@@ -1,9 +1,10 @@
-"""Escribe maquetas/NN-<maqueta>/youtube.txt: título, descripción con capítulos y etiquetas. Uso: python scripts/videos-textos.py"""
-import json, subprocess as sp
+"""Escribe maquetas/NN-<maqueta>/youtube.txt: título, descripción con capítulos y etiquetas. Uso: python scripts/videos-textos.py [maqueta…]"""
+import json, subprocess as sp, sys
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
-cat = json.loads(sp.run(['node', '--input-type=module', '-e', "import {catalogo as c} from './src/diorama/catalogo.js'; console.log(JSON.stringify(c))"], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
+cat = json.loads(sp.run(['node', '--input-type=module', '-e', "import {catalogo as c, ordenVideo as o} from './src/diorama/catalogo.js'; console.log(JSON.stringify(o.map(id=>c.find(d=>d.id===id))))"], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
 for i, d in enumerate(cat):
+    if sys.argv[1:] and d['id'] not in sys.argv[1:]: continue
     c = RAIZ / 'maquetas' / f"{i + 1:02d}-{d['id']}"; f = c / 'capitulos.json'
     if not f.exists(): print('Falta', d['id']); continue
     caps = []; todos = json.loads(f.read_text('utf8')); fin = float(sp.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(c / f"{d['id']}.mp4")]))
@@ -24,6 +25,6 @@ https://metamaxct.github.io/cartagena-virtual/diorama.html#{d['id']}
 Es una recreación interpretativa: la ficha «Qué es real» de cada maqueta separa lo documentado de lo imaginado y cita las fuentes. Imagen 3D, música y sonidos creados por código para este proyecto. Narración con voz sintética (Cora, ElevenLabs). Fondo de la miniatura del vídeo creado con Gemini.
 
 ETIQUETAS
-Cartagena, historia de Cartagena, {d['nombre']}, maqueta, diorama, recreación 3D, patrimonio, Región de Murcia, historia de España, Cartagena en miniatura
+Cartagena, historia de Cartagena, {d['nombre']}, maqueta, diorama, recreación 3D, patrimonio, Región de Murcia, historia de España, {'guerra civil española, memoria histórica, ' if d['epoca'] == 'guerra' else ''}Cartagena en miniatura
 """, 'utf8', newline='\n')
     print(d['id'], len(caps), 'capítulos de', len(todos))

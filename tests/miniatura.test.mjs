@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { catalogo, epocas, lamina } from '../src/diorama/catalogo.js';
+import { catalogo, ordenVideo, epocas, lamina } from '../src/diorama/catalogo.js';
 import { dioramas } from '../src/diorama/visor.js';
 import { Obra } from '../src/diorama/obra.js';
 import { separa, comun, SALIDA } from '../src/diorama/planos.js';
@@ -10,7 +10,7 @@ import * as agua from '../src/diorama/agua-sonido.js';
 const lee = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('cada diorama del catálogo se puede abrir, tiene lámina y época', () => {
-  assert.equal(catalogo.length, 15); assert.equal(new Set(catalogo.map((d) => d.id)).size, 15);
+  assert.equal(catalogo.length, 16); assert.equal(new Set(catalogo.map((d) => d.id)).size, 16); assert.deepEqual([...ordenVideo].sort(), catalogo.map((d) => d.id).sort()); assert.equal(ordenVideo.indexOf('museo'), 14, 'los vídeos entregados conservan su número');
   for (const d of catalogo) { assert.equal(typeof dioramas[d.id].cargar, 'function', d.id); assert.ok(epocas.some((e) => e.id === d.epoca), d.id); assert.ok(d.texto && d.fecha); assert.ok(existsSync(new URL('../' + lamina(d.id), import.meta.url)), d.id); }
 });
 test('se entra desde el menú, se vuelve a él y los enlaces antiguos siguen valiendo', () => {

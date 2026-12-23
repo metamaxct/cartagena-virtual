@@ -5,6 +5,7 @@ export const epocas = [
   { id: 'romana', nombre: 'Romana', fechas: 'siglo I' },
   { id: 'medieval', nombre: 'Andalusí', fechas: 'hacia 1200' },
   { id: '1899', nombre: 'Modernista', fechas: '1899 – 1916' },
+  { id: 'guerra', nombre: 'Guerra Civil', fechas: '1936 – 1939' },
   { id: 'hoy', nombre: 'Hoy', fechas: 'siglo XXI' },
 ];
 export const catalogo = [
@@ -19,11 +20,14 @@ export const catalogo = [
   { id: 'palacio', epoca: '1899', nombre: 'Palacio Consistorial', fecha: '1908', texto: 'El Ayuntamiento al anochecer, con su escalera imperial.' },
   { id: 'mayor', epoca: '1899', nombre: 'Calle Mayor', fecha: '1916', texto: 'Casa Cervantes, Casino y Llagostera, con las tiendas abiertas.' },
   { id: 'hotel', epoca: '1899', nombre: 'Gran Hotel', fecha: '1916', texto: 'La cúpula, la plazuela y las habitaciones en sección.' },
+  { id: 'bombardeo', epoca: 'guerra', nombre: 'El bombardeo de las cuatro horas', fecha: '25 de noviembre de 1936', texto: 'Una plaza a oscuras entre dos oleadas y un sótano convertido en refugio.' },
   { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
   { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
   { id: 'batel', epoca: 'hoy', nombre: 'El puerto y El Batel', fecha: 'verano de 2026', texto: 'Atardecer con concierto en el auditorio, veleros y un crucero.' },
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
 ];
+// Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

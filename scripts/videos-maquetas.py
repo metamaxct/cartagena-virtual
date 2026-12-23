@@ -14,7 +14,7 @@ PIE = ['metamaxct.github.io/cartagena-virtual', 'Recreación digital interpretat
 arg = sys.argv[1:]; opcion = lambda n: arg[arg.index(n) + 1] if n in arg else None
 fotos, tramo = opcion('--fotos'), opcion('--tramo'); base = opcion('--base') or 'http://localhost:8796/'
 node = lambda c: json.loads(sp.run(['node', '--input-type=module', '-e', c], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
-catalogo = node("import {catalogo as c} from './src/diorama/catalogo.js'; console.log(JSON.stringify(c))"); ficha = {d['id']: (i + 1, d) for i, d in enumerate(catalogo)}
+catalogo = node("import {catalogo as c, ordenVideo as o} from './src/diorama/catalogo.js'; console.log(JSON.stringify(o.map(id=>c.find(d=>d.id===id))))"); ficha = {d['id']: (i + 1, d) for i, d in enumerate(catalogo)}
 nombres = [a for i, a in enumerate(arg) if a in ficha and not (i and arg[i - 1].startswith('--'))] or list(ficha)
 
 def voz(m):
