@@ -1,0 +1,40 @@
+// Ficha del hundimiento del Castillo de Olite: qué consta, qué se ha leído en imágenes y qué se ha imaginado.
+export const ficha = {
+  titulo: 'El hundimiento del Castillo de Olite', lugar: 'Cartagena, frente a la isla de Escombreras · martes 7 de marzo de 1939, a última hora de la mañana',
+  documentado: [
+    'A principios de marzo de 1939 hubo en Cartagena una sublevación contra el Gobierno de la República. El bando franquista envió unos treinta barcos con más de veinte mil hombres para apoyarla.',
+    'Cuando llegaron, las tropas republicanas habían recuperado la ciudad y las baterías de costa. La expedición recibió orden de volver.',
+    'El Castillo de Olite venía solo y despacio desde Castellón, con la radio averiada. Muchos de los soldados eran gallegos. No recibió la contraorden.',
+    'La batería de La Parajola disparó contra él. El impacto en el tercio de proa provocó una explosión; el barco se partió y se hundió en pocos minutos a unos 24 metros de profundidad.',
+    'La cifra más repetida es de 2.112 hombres a bordo: 1.476 muertos, 342 heridos y 294 prisioneros. Otras fuentes dan 1.477 o 1.223 muertos. Se considera la mayor pérdida de vidas en un solo barco de la guerra civil.',
+    'Salieron a ayudar pescadores de la zona. El patrón Jaime Gallén contó que hizo siete viajes, los últimos a las rocas de la isla, hasta las dos de la madrugada, y que tendió las velas en el muelle para que los náufragos no estuvieran en el suelo.',
+    'En el faro de Escombreras, Carmen Hevia, esposa del torrero, atendió a los heridos que llegaban.',
+    'El barco se construyó en Róterdam y se terminó en 1921. Medía 110 metros. Tuvo otros nombres: Zaandijk, Zwartewater, Postyshev y Akademik Pavlov.',
+    'Los palos quedaron asomando sobre el agua. El pecio se desguazó a comienzos de los años cincuenta.',
+  ],
+  interpretado: [
+    'La silueta del buque sigue fotografías: casco negro con una franja blanca en el centro, chimenea alta y delgada, dos palos con plumas y el nombre en el costado. Los detalles de cubierta son los habituales en un carguero de su época.',
+    'La posición de las dos mitades en el fondo. Consta que se partió y que los palos salían del agua; no se ha encontrado un plano del pecio.',
+    'El lugar exacto del impacto. Gallén, que lo vio, lo sitúa a proa; alguna publicación reciente lo pone a popa. Se ha seguido al testigo.',
+    'El faro y la casa del torrero salen de fotografías. El camino en zigzag se ve en ellas, pero su trazado aquí es aproximado.',
+    'La Parajola: el cañón Vickers, el pozo circular y los pilonos de aire egipcio existen; están muy simplificados.',
+    'La luz: a esa hora el sol estaba casi al sur, a unos 45 grados de altura.',
+  ],
+  imaginado: [
+    'Las personas. Ninguna es un retrato, tampoco las que recuerdan a Carmen Hevia y a Jaime Gallén.',
+    'Las distancias. La isla es mayor y está más lejos; La Parajola dista casi cinco kilómetros y está a 165 metros de altura. Por eso tiene su propia peana.',
+    'El muelle y el almacén. Se sabe que hubo un puesto de socorro en un almacén, no cómo era.',
+    'La bodega abierta: los hombres, los petates y las cajas. En la realidad iban muchos más y más apretados.',
+    'La colocación y el número de barcas, el bote a la deriva y los hombres de los palos, aunque Gallén habla de todos ellos.',
+    'El tiempo. Entre la llegada y el rescate solo se ve humo: la explosión no se representa. El armamento del buque tampoco.',
+  ],
+  fuentes: [
+    ['Jaime Gallén Tárrega, testimonio del rescate, Aula Militar', 'https://aulamilitar.com/wp-content/uploads/Tes_JaimeGallenTarrega.pdf'],
+    ['El hundimiento del Castillo de Olite, elDiario.es', 'https://www.eldiario.es/murcia/cultura/hundimiento-castillo-olite-aguas-cartagena-mayor-tragedia-naval-guerra-civil-espanola_1_12151280.html'],
+    ['El mayor naufragio de la guerra civil y los soldados gallegos, Quincemil', 'https://www.elespanol.com/quincemil/cultura/historias-de-la-historia/20230212/castillo-olite-mayor-naufragio-guerra-civil-fallecieron-cientos-gallegos/740926070_0.html'],
+    ['Castillo de Olite (1938), Wikipedia', 'https://es.wikipedia.org/wiki/Castillo_de_Olite_(1938)'],
+    ['The sinking of the Castillo de Olite, Murcia Today (en inglés)', 'https://murciatoday.com/sinking-of-the-castillo-de-olite-_9842-a.html'],
+    ['Revista General de Marina, octubre de 2012', 'https://armada.defensa.gob.es/archivo/rgm/2012/10/cap01.pdf'],
+    ['Batería de La Parajola, AFORCA', 'http://www.aforca.org/antigua/parajolaf.htm'],
+  ],
+};

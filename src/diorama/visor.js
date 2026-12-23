@@ -20,6 +20,7 @@ const cargar = {
   hotel: () => import('./hotel.js'),
   encuentro: () => import('./encuentro.js'),
   bombardeo: () => import('./bombardeo.js'),
+  olite: () => import('./olite.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),
