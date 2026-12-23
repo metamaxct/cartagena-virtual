@@ -19,6 +19,7 @@ export const catalogo = [
   { id: 'mayor', epoca: '1899', nombre: 'Calle Mayor', fecha: '1916', texto: 'Casa Cervantes, Casino y Llagostera, con las tiendas abiertas.' },
   { id: 'hotel', epoca: '1899', nombre: 'Gran Hotel', fecha: '1916', texto: 'La cúpula, la plazuela y las habitaciones en sección.' },
   { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
+  { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
 ];
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

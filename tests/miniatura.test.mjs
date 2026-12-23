@@ -10,7 +10,7 @@ import * as agua from '../src/diorama/agua-sonido.js';
 const lee = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('cada diorama del catálogo se puede abrir, tiene lámina y época', () => {
-  assert.equal(catalogo.length, 12); assert.equal(new Set(catalogo.map((d) => d.id)).size, 12);
+  assert.equal(catalogo.length, 13); assert.equal(new Set(catalogo.map((d) => d.id)).size, 13);
   for (const d of catalogo) { assert.equal(typeof dioramas[d.id].cargar, 'function', d.id); assert.ok(epocas.some((e) => e.id === d.epoca), d.id); assert.ok(d.texto && d.fecha); assert.ok(existsSync(new URL('../' + lamina(d.id), import.meta.url)), d.id); }
 });
 test('se entra desde el menú, se vuelve a él y los enlaces antiguos siguen valiendo', () => {

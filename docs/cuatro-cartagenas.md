@@ -66,7 +66,7 @@ La [figura 1 de Cerezo, paleotopografía portuaria](https://www.ancientportsanti
 
 ## Hoy
 
-**Diorama hecho.** [El Encuentro](diorama-encuentro.md) lleva la colección al presente: la Semana Santa de 2026 en la plaza de la Merced.
+**Dioramas hechos.** [El Encuentro](diorama-encuentro.md) lleva la colección al presente: la Semana Santa de 2026 en la plaza de la Merced. El [campamento de Carthagineses y Romanos](diorama-campamento.md) recoge la última noche de las fiestas de 2026.
 
 ## Cómo pasar del atlas a la ciudad
 

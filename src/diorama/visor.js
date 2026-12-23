@@ -18,6 +18,7 @@ const cargar = {
   mayor: () => import('./mayor.js'),
   hotel: () => import('./hotel.js'),
   encuentro: () => import('./encuentro.js'),
+  campamento: () => import('./campamento.js'),
 };
 export const dioramas = Object.fromEntries(catalogo.map((d) => [d.id, { ...d, cargar: cargar[d.id] }]));
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.
@@ -47,7 +48,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   let modulo; try { modulo = await dioramas[id].cargar(); } catch (e) { r.dispose(); throw e; }
   const luz = { sol: [0xffd9a6, 3.95], cielo: undefined, relleno: [0xc3cde0, 0xc98f5c, 0.58], rebote: [0xffd2a0, 0.85], entorno: 0.5, acabado: {}, ...modulo.luz };
   const escena = new T.Scene(), camara = new T.PerspectiveCamera(36, 1, 0.1, 900), foto = luz.foto, haz = foto ? foto.cielo : () => cielo(luz.cielo), fondo = haz(); escena.add(fondo);
-  const sol = new T.DirectionalLight(...luz.sol); sol.castShadow = !foto; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
+  const sol = new T.DirectionalLight(...luz.sol); sol.castShadow = !foto || !!foto.sombra; const tam = { alta: 4096, media: 2048, ligera: 1024 }[nivel]; sol.shadow.mapSize.set(tam, tam); sol.shadow.bias = -0.0004; sol.shadow.radius = nivel === 'ligera' ? 1.5 : 2.2;
   escena.add(sol, sol.target, new T.HemisphereLight(...luz.relleno));
   const rebote = new T.DirectionalLight(...luz.rebote); rebote.position.set(14, 22, -60); escena.add(rebote); // la escena devuelve luz al público
   const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = haz(); ce.add(f2); let ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = luz.entorno; if (!foto) pm.dispose(); f2.geometry.dispose(); f2.material.dispose();

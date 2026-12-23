@@ -42,6 +42,7 @@ export const modo = {
       ${HEAD}
       float gRug=-1., gAlt=0., gSeda=0., gPiel=0., gGrano=0., gMet=-1., gPielI=0., gEnc=0.; vec3 gEmi=vec3(0.);
       ${o.calle ? `uniform float uFunde; uniform vec3 uFar[${o.calle.n}];` : ''}
+      ${this.focos ? `uniform vec4 uFocoP[${this.focos.n}]; uniform vec3 uFocoC[${this.focos.n}];` : ''}
       #ifdef FIGURA
         ${GENTE}
       #endif
@@ -74,6 +75,9 @@ export const modo = {
       ${o.fragmentColor || ''}
       #ifdef FIGURA
         gOro=tela*smoothstep(.08,.35,length(base-antes));
+        #ifdef METALES // corazas, cascos e insignias
+          gOro=max(gOro,step(.5,max(0.,1.-dot(vTint,vec4(1.))))*(1.-step(.5,vBanda.x)));
+        #endif
       #else
         gAlt+=clamp(dot(base,vec3(.3,.59,.11))/max(dot(antes,vec3(.3,.59,.11)),.02),0.,1.6)*.0035;
       #endif
@@ -105,6 +109,10 @@ export const modo = {
       { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); vec2 dh=vec2(dFdx(gAlt),dFdy(gAlt)); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(abs(det)*normal+gr); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       ${o.calle ? `{ vec3 N=normalize(vObjN), E=vec3(0.); for(int i=0;i<${o.calle.n};i++){ vec3 l=uFar[i]-vObj; float d2=dot(l,l); E+=max(dot(N,l),0.)/(sqrt(d2)*(d2+.6)); } reflectedLight.directDiffuse+=E*vec3(1.,.631,.361)*90.*RECIPROCAL_PI*diffuseColor.rgb; }` : ''}
+      ${this.focos ? `{ // focos de color de la maqueta: baratos, sin sombra propia; xyz y alcance, y color ya con su intensidad
+        mat3 aMundo=transpose(mat3(viewMatrix)); vec3 P=cameraPosition-aMundo*vViewPosition, N=normalize(aMundo*normal), R=reflect(-normalize(aMundo*vViewPosition),N), E=vec3(0.), S=vec3(0.); float ex=mix(90.,5.,roughnessFactor);
+        for(int i=0;i<${this.focos.n};i++){ vec3 l=uFocoP[i].xyz-P; float d2=dot(l,l), r2=uFocoP[i].w*uFocoP[i].w; if(d2<r2){ float k=1.-d2*d2/(r2*r2); k*=k/(d2+.6); l*=inversesqrt(d2); E+=uFocoC[i]*k*max(dot(N,l)*.86+.14,0.); S+=uFocoC[i]*k*pow(max(dot(R,l),0.),ex); } }
+        reflectedLight.directDiffuse+=E*RECIPROCAL_PI*material.diffuseColor; reflectedLight.directSpecular+=S*material.specularColor*(ex+2.)*.08; }` : ''}
       #ifdef IMAGEN
       { vec3 L=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02)); float ndv=min(1.,abs(dot(normal,normalize(vViewPosition)))); reflectedLight.directDiffuse+=gPielI*L*vec3(.055,.016,.008)+L*(diffuseColor.rgb*2.2+.006)*gSeda*pow(1.-ndv,2.4)+gEnc*L*vec3(.16,.14,.11); }
       #endif
@@ -113,6 +121,7 @@ export const modo = {
         vec3 L=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02)); float ndv=min(1.,abs(dot(normal,normalize(vViewPosition))));
         reflectedLight.directDiffuse+=gPiel*(1.-gOjo)*(L*vec3(.10,.028,.014)+reflectedLight.indirectDiffuse*vec3(.5,.18,.08)); reflectedLight.directDiffuse+=L*(diffuseColor.rgb*1.6+.012)*gSeda*pow(1.-ndv,2.6); }
       #endif`);
+    if (this.focos) { s.uniforms.uFocoP = this.focos.uFocoP; s.uniforms.uFocoC = this.focos.uFocoC; }
     if (o.calle) { s.uniforms.uFunde = o.calle.uFunde; s.uniforms.uFar = o.calle.uFar; }
     if (o.figure) { s.uniforms.uSeda = { value: o.seda ?? 0.55 }; s.uniforms.uSuave = { value: o.rough }; s.fragmentShader = s.fragmentShader.replace('float gRug=-1.', 'uniform float uSeda, uSuave; float gOro=0., gRug=-1.'); }
   },

@@ -26,8 +26,8 @@ export function paraMultitud(lods) {
     g.setAttribute('aHueso', new T.BufferAttribute(o, 4, true));
   }
 }
-export function materialMultitud(j, { uT, uAplauso = { value: 0 }, mujer = 0, andante = false, uPaso = { value: new T.Vector4(1, 1, 1, 1) }, pueblo = false, seda }) {
-  return painted({ strokes: 1.7, tone: 0.42, bump: 0.9, rough: 0.8, env: 0.9, instanced: true, seda, defines: { ...(andante ? { ANDANTE: '' } : {}), ...(pueblo ? { PUEBLO: '' } : {}) }, figure: { uCara: { value: new T.Vector4(...j.cara, 1) }, uRostro: { value: new T.Vector2(0.5, mujer ? 1 : 0) }, uCinto: { value: new T.Color(0x7a4a22) } }, uniforms: { uT, uAplauso, ...(andante ? { uPaso } : {}), ...aplauso(j), uCuello: { value: new T.Vector3(...j.cabeza) }, uTorso: { value: new T.Vector3(...j.cadera) } } });
+export function materialMultitud(j, { uT, uAplauso = { value: 0 }, mujer = 0, andante = false, uPaso = { value: new T.Vector4(1, 1, 1, 1) }, pueblo = false, seda, metal }) {
+  return painted({ strokes: 1.7, tone: 0.42, bump: 0.9, rough: 0.8, env: 0.9, instanced: true, seda, defines: { ...(andante ? { ANDANTE: '' } : {}), ...(pueblo ? { PUEBLO: '' } : {}), ...(metal ? { METALES: '' } : {}) }, figure: { uCara: { value: new T.Vector4(...j.cara, 1) }, uRostro: { value: new T.Vector2(0.5, mujer ? 1 : 0) }, uCinto: { value: new T.Color(0x7a4a22) } }, uniforms: { uT, uAplauso, ...(andante ? { uPaso } : {}), ...aplauso(j), uCuello: { value: new T.Vector3(...j.cabeza) }, uTorso: { value: new T.Vector3(...j.cadera) } } });
 }
 export class Bandada {
   constructor(lods, material, matrices, limites, { extra = {}, sombra = true, radio = 1, movil = false, alto = 0 } = {}) {
