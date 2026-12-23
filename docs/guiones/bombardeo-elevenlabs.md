@@ -53,7 +53,7 @@ Se recuerda como el bombardeo de las CUATRO HORAS.
 
 ### 02 · El socavón
 
-Entra hacia 0:17. Guárdalo como `02.mp3`.
+Entra hacia 0:18. Guárdalo como `02.mp3`.
 
 ```text
 Esta es la plaza del Risueño. Aquí cayó una bomba y abrió un gran socavón.
@@ -65,7 +65,7 @@ Junto al borde quedan los hierros de una bicicleta. Se ven en una fotografía de
 
 ### 03 · El cine Sport
 
-Entra hacia 0:35. Guárdalo como `03.mp3`.
+Entra hacia 0:37. Guárdalo como `03.mp3`.
 
 ```text
 Enfrente estaba el cine Sport. [pause] Una noche cualquiera, aquí habría cola.
@@ -75,7 +75,7 @@ Su nombre se lee en las fotos; el resto de la fachada es una interpretación.
 
 ### 04 · La casa hundida
 
-Entra hacia 0:46. Guárdalo como `04.mp3`.
+Entra hacia 0:49. Guárdalo como `04.mp3`.
 
 ```text
 [sorrowful] Una casa ha quedado abierta: se ven los colores de cada habitación.
@@ -87,7 +87,7 @@ Recuerda la que se hundió muy cerca, en el arco de la Caridad. Aquí la hemos a
 
 ### 05 · La camilla
 
-Entra hacia 1:01. Guárdalo como `05.mp3`.
+Entra hacia 1:04. Guárdalo como `05.mp3`.
 
 ```text
 Dos hombres llevan a un herido hasta una camioneta. Los hospitales también están en peligro.
@@ -99,7 +99,7 @@ La gente de la maqueta es inventada. No retrata a nadie.
 
 ### 06 · Un cubo de arena
 
-Entra hacia 1:15. Guárdalo como `06.mp3`.
+Entra hacia 1:21. Guárdalo como `06.mp3`.
 
 ```text
 Primero cayeron bombas explosivas. Después, sobre todo incendiarias: pequeñas, de un kilo, y a cientos.
@@ -109,7 +109,7 @@ Con agua podían avivarse. Lo más seguro era taparlas con ARENA.
 
 ### 07 · La sirena
 
-Entra hacia 1:27. Guárdalo como `07.mp3`.
+Entra hacia 1:35. Guárdalo como `07.mp3`.
 
 ```text
 [quietly] Escucha. [pause] La sirena otra vez.
@@ -121,7 +121,7 @@ Se apagan los faroles. Cada uno corre al portal o al sótano más cercano.
 
 ### 08 · El cielo
 
-Entra hacia 1:39. Guárdalo como `08.mp3`.
+Entra hacia 1:48. Guárdalo como `08.mp3`.
 
 ```text
 Llegan los Junkers de la Legión Cóndor, enviada por la Alemania nazi en apoyo de los sublevados.
@@ -135,7 +135,7 @@ Buscaban la flota. [pause] Pero trece barcos habían salido del puerto una hora 
 
 ### 09 · El sótano
 
-Entra hacia 2:01. Guárdalo como `09.mp3`.
+Entra hacia 2:11. Guárdalo como `09.mp3`.
 
 ```text
 Bajo una casa, un sótano hace de refugio. En algunas se bajaba por una trampilla.
@@ -149,7 +149,7 @@ Los grandes refugios excavados en la roca, como los de la calle Gisbert, todaví
 
 ### 10 · Hacia la calle Gisbert
 
-Entra hacia 2:22. Guárdalo como `10.mp3`.
+Entra hacia 2:35. Guárdalo como `10.mp3`.
 
 ```text
 Las bombas cayeron en toda la ciudad: la estación, el Arsenal, San Antón, Santa Lucía.
@@ -159,7 +159,7 @@ Esa misma noche, muchas familias se marcharon con lo que pudieron cargar.
 
 ### 11 · La memoria
 
-Entra hacia 2:34. Guárdalo como `11.mp3`.
+Entra hacia 2:47. Guárdalo como `11.mp3`.
 
 ```text
 [sorrowful] ¿Cuántos murieron? Un estudio del Archivo Municipal cuenta dieciséis. Otras fuentes, cincuenta y ocho.
