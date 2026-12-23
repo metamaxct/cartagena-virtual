@@ -245,6 +245,7 @@ export class Pack {
     for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) col[i * 4 + k] = Math.round(clamp(g.color ? g.color[i * 3 + k] : 1) * 255); col[i * 4 + 3] = Math.round(g.ao[i] * 255); }
     const item = { name, lod, n, m: g.index.length, lo, size, pos: this.add(q), nor: this.add(nn), col: this.add(col), idx: this.add(n < 65536 ? Uint16Array.from(g.index) : g.index), ...meta };
     if (g.tint) item.tint = this.add(byte(g.tint, 4));
+    if (g.uv) item.uv = this.add(Uint16Array.from(g.uv, (v) => Math.round(clamp(v) * 65535)));
     if (g.band) item.band = this.add(byte(g.band, 4));
     if (g.bone) { item.bone = this.add(Uint8Array.from(g.bone)); item.weight = this.add(byte(g.weight, 4)); }
     this.items.push(item);

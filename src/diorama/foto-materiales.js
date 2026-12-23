@@ -40,7 +40,7 @@ export const modo = {
   revela(s, o, HEAD) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${HEAD}
-      float gRug=-1., gAlt=0., gSeda=0., gPiel=0., gGrano=0.; vec3 gEmi=vec3(0.);
+      float gRug=-1., gAlt=0., gSeda=0., gPiel=0., gGrano=0., gMet=-1., gPielI=0., gEnc=0.; vec3 gEmi=vec3(0.);
       ${o.calle ? `uniform float uFunde; uniform vec3 uFar[${o.calle.n}];` : ''}
       #ifdef FIGURA
         ${GENTE}
@@ -98,11 +98,16 @@ export const modo = {
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness;
       #ifdef FIGURA
         metalnessFactor=max(metalnessFactor,gOro*.85);
+      #else
+        if(gMet>=0.) metalnessFactor=gMet;
       #endif`)
       .replace('#include <normal_fragment_maps>', `
       { vec3 sx=dFdx(vViewPosition), sy=dFdy(vViewPosition); vec3 r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); vec2 dh=vec2(dFdx(gAlt),dFdy(gAlt)); vec3 gr=sign(det)*(dh.x*r1+dh.y*r2); normal=normalize(abs(det)*normal+gr); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       ${o.calle ? `{ vec3 N=normalize(vObjN), E=vec3(0.); for(int i=0;i<${o.calle.n};i++){ vec3 l=uFar[i]-vObj; float d2=dot(l,l); E+=max(dot(N,l),0.)/(sqrt(d2)*(d2+.6)); } reflectedLight.directDiffuse+=E*vec3(1.,.631,.361)*90.*RECIPROCAL_PI*diffuseColor.rgb; }` : ''}
+      #ifdef IMAGEN
+      { vec3 L=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02)); float ndv=min(1.,abs(dot(normal,normalize(vViewPosition)))); reflectedLight.directDiffuse+=gPielI*L*vec3(.055,.016,.008)+L*(diffuseColor.rgb*2.2+.006)*gSeda*pow(1.-ndv,2.4)+gEnc*L*vec3(.16,.14,.11); }
+      #endif
       #ifdef FIGURA
       { // Luz que se cuela por la piel y pelusa del paño a contraluz
         vec3 L=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.02)); float ndv=min(1.,abs(dot(normal,normalize(vViewPosition))));

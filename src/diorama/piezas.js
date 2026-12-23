@@ -13,6 +13,7 @@ export function unpack(buffer) {
     g.setAttribute('normal', new T.BufferAttribute(nn, 3, true));
     g.setAttribute('aDet', new T.BufferAttribute(new Uint8Array(buffer, base + it.col, n * 4), 4, true));
     if (it.tint !== undefined) g.setAttribute('aTint', new T.BufferAttribute(new Uint8Array(buffer, base + it.tint, n * 4), 4, true));
+    if (it.uv !== undefined) g.setAttribute('aUv', new T.BufferAttribute(new Uint16Array(buffer, base + it.uv, n * 2), 2, true));
     if (it.band !== undefined) g.setAttribute('aBanda', new T.BufferAttribute(new Uint8Array(buffer, base + it.band, n * 4), 4, true));
     if (it.bone !== undefined) {
       g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(buffer, base + it.bone, n * 4), 4));

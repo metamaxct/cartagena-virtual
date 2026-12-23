@@ -12,8 +12,8 @@ export const ficha = {
   interpretado: [
     'La plaza, el palacio y las casas siguen la planta actual y las vistas de calle. Las medidas pueden fallar cerca de un 10 %.',
     'Las manzanas de alrededor tienen su contorno (OpenStreetMap) y su altura (Catastro) reales, pero las fachadas son genéricas.',
-    'Las tres imágenes son versiones de maqueta. Respetan la postura, los colores y los atributos, pero no copian las tallas.',
-    'Los tronos siguen lo que se ve en la retransmisión: flor roja y plata en el del Nazareno, flor coral y tulipas blancas en el de la Virgen, y palma dorada en la mano de San Juan. Sus medidas y adornos son aproximados.',
+    'Las tres imágenes se han esculpido para esta maqueta mirando fotografías: postura, vestiduras, aureolas y cruz siguen lo que se ve, pero no copian las tallas ni sus rostros.',
+    'Los tronos siguen lo que se ve en la retransmisión: medias lunas de clavel rojo y faroles de plata en el del Nazareno, grandes brazos de flor rosa entre tulipas en el de la Virgen, y volutas de clavel oscuro, lirios naranjas y un águila de plata en el de San Juan, que lleva su palma. Sus medidas y adornos son aproximados.',
     'La colocación de los tercios resume el momento. En la calle son mucho más largos. Tampoco aparecen las mujeres con túnica negra que desfilan esa noche.',
     'Cada trono lleva cincuenta portapasos. El de San Juan lleva unos 105 en la realidad.',
   ],

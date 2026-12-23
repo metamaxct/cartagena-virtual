@@ -5,8 +5,9 @@ import { PELO } from './reparto.js';
 import { elenco } from './elenco.js';
 import { tubo, comba } from './puerto-barcos.js';
 import { entorno, paseos, calleLibre } from './encuentro-entorno.js';
-import { opciones } from './encuentro-figuras.js';
-import { construye, cruzDe, potencias, PEANA } from './encuentro-tronos.js';
+import { materialImagen } from './imagen-material.js';
+import { COLOR } from './imagenes-datos.js';
+import { construye, PEANA } from './encuentro-tronos.js';
 import { SAETA, CICLO, toques, ejes, PASO_T, trono as V, falta, andando, tronos, enTrono, portan, tercio, blancos, banda, cabos, encuentro, fachadas, frenteContiguo, frenteEsquina, gentio, salida, lado, farolas, candelabros } from './encuentro-datos.js';
 const { sin, cos, PI, max, min, hypot, atan2, sqrt, abs, floor, round } = Math, TAU = 2 * PI, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4; // el sombreador multiplica la velocidad por 4,4
@@ -37,14 +38,14 @@ export async function construir(ctx) {
 
   // ---------- tronos ----------
   avisar('Subiendo los tronos a hombros…'); await respiro();
-  const IMAGEN = { nazareno: ['s_jesus', 1.08, { piel: 0xb98260, pelo: 0x21130d, tela: 0x4a1766, manto: 0x4a1766, orla: 0xe0ac48 }], dolorosa: ['s_dolorosa', 1.0, { piel: 0xcfa386, pelo: 0x2a1a12, tela: 0x6e1020, manto: 0x1b3a96, orla: 0xe0ac48, mujer: 0.6 }], sanJuan: ['s_sanjuan', 1.06, { piel: 0xcf9f80, pelo: 0x35200f, tela: 0xe6dcc6, manto: 0x6e101a, orla: 0xe0ac48 }] };
+  // Cada imagen es una talla quieta con sus propias calidades; la flor, matas sueltas orientadas según la superficie del brazo
+  const IMAGEN = { nazareno: ['jesus', 1.08], dolorosa: ['dolorosa', 1.0], sanJuan: ['sanjuan', 1.06] }, giro = new T.Quaternion(), eje = new T.Vector3();
   for (const n of Object.keys(tronos)) {
-    const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s, color] = IMAGEN[n], flores = { r: [], c: [], b: [] }, metal = {}, c = cruzDe(s);
-    const B = { fino, rnd, s, cruz: c, palma: [0.215 * s, PEANA + 1.16 * s, 0.42 * s], ramo: (k, x, y, z, e2 = 1) => { if (ligera && flores[k].length && rnd() < 0.22) return; flores[k].push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, rnd(0, TAU)), S.setScalar(e2 * (ligera ? 1.08 : 1)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
-    Obra.sencilla = ligera; try { obra((O) => { B.O = O; construye[n](B); if (n === 'nazareno') potencias(O, PEANA + 1.68 * s, 0.02); }, alza); } finally { Obra.sencilla = false; }
-    const lim = (l) => (ligera ? l.map((x) => x * 0.6) : l); for (const [k, l] of Object.entries(flores)) ea.repetir('s_ramo_' + k, l, mats.libre, lim([4.4, 17]), { radio: 0.3 }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], lim([6, 17]), { radio: 0.6 });
-    const mano = new T.Vector3(), en = (o, u, w) => mano.set(...[0, 1, 2].map((i) => c.p[i] + c.f[i] * u + c.d[i] * w));
-    const im = ea.entra(fig, { ...color, opciones: opciones[fig] }, (a) => { a.anda(0, 0); if (n === 'nazareno') { a.gira('cabeza', 0.16, -0.1, 0.06); alcanza(a, fig, 'I', en(0, 0.4, 0)); alcanza(a, fig, 'D', en(0, c.x, 0.34)); } else a.gira('cabeza', n === 'dolorosa' ? 0.12 : -0.02, n === 'dolorosa' ? -0.1 : 0.15, 0); }, [0, PEANA, 0, 0], s);
+    const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s] = IMAGEN[n], flores = {}, metal = {};
+    const B = { fino, ligera, rnd, s, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flores[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
+    Obra.sencilla = ligera; try { obra((O) => { B.O = O; construye[n](B); }, alza); } finally { Obra.sencilla = false; }
+    const lim = (l) => (ligera ? l.map((x) => x * 0.6) : l); for (const [k, l] of Object.entries(flores)) ea.repetir('flor_' + k, l, mats.petalo, { alta: [3.4, 9], media: [2.4, 7], ligera: [0.8, 4] }[nivel], { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], lim([6, 17]), { radio: 0.6 });
+    const im = new T.LOD(), mat = materialImagen(fig, COLOR[fig]), niveles = tallas.get('i_' + fig); soltar.push(mat); (ligera ? niveles.slice(1) : niveles).forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; im.addLevel(m, [0, ...(ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34])][i], 0.06); }); im.position.y = PEANA; im.scale.setScalar(s); alza.add(im);
     // Portapasos: la mitad de cada lado carga sobre el hombro que mira al centro
     const color2 = { nazareno: NAZ_P, dolorosa: DOL, sanJuan: JUAN }[n];
     portan.forEach(([x, z], i) => { const costado = abs(x) > V.w / 2, k = x > 0 ? ['s_portaD', 's_portaD2', 's_portaD3'][(i * 5 + floor(i / 6)) % 3] : n === 'dolorosa' && i % 3 === 1 ? 's_portaV' : ['s_portaI', 's_portaI', 's_portaI2'][(i + floor(i / 6)) % 3]; e.pon(k, x, 0, z, costado ? 0 : rnd(-0.03, 0.03), { ...marca(0.1), c: color2 }); });
