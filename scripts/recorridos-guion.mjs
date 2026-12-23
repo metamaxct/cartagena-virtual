@@ -11,7 +11,7 @@ export async function guion(id) {
   const bloques = recorrido.map((e, i) => { const t = frases[n][0]; n += e.frases.length; const texto = e.frases.map((f) => f.cora).join('\n\n'); return `### ${String(i + 1).padStart(2, '0')} · ${e.titulo.es}\n\nEntra hacia ${reloj(t)}. Guárdalo como \`${String(i + 1).padStart(2, '0')}.mp3\`.\n\n\`\`\`text\n${texto}\n\`\`\`\n`; });
   return `# ${d.nombre}: guion para ElevenLabs
 
-Voz: **Cora - Calm Narrator**. Modelo: **Eleven v4**. Idioma: español de España. Son ${recorrido.length} bloques, uno por escena.
+Voz: **Cora - Relaxed & Natural** (\`Sp57wugtIMQc3lhms94f\`). Modelo: **Eleven v4**. Idioma: español de España. Son ${recorrido.length} bloques, uno por escena.
 
 Este archivo sale de \`src/diorama/recorridos/${id}.js\`. Para cambiar una frase, cámbiala allí y ejecuta \`node scripts/recorridos-guion.mjs ${id}\`.
 

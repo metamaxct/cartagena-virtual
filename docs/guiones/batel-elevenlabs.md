@@ -1,6 +1,6 @@
 # El puerto y El Batel: guion para ElevenLabs
 
-Voz: **Cora - Calm Narrator**. Modelo: **Eleven v4**. Idioma: español de España. Son 11 bloques, uno por escena.
+Voz: **Cora - Relaxed & Natural** (`Sp57wugtIMQc3lhms94f`). Modelo: **Eleven v4**. Idioma: español de España. Son 11 bloques, uno por escena.
 
 Este archivo sale de `src/diorama/recorridos/batel.js`. Para cambiar una frase, cámbiala allí y ejecuta `node scripts/recorridos-guion.mjs batel`.
 
