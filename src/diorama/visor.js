@@ -21,6 +21,7 @@ const cargar = {
   encuentro: () => import('./encuentro.js'),
   bombardeo: () => import('./bombardeo.js'),
   olite: () => import('./olite.js'),
+  arsenal: () => import('./arsenal.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),

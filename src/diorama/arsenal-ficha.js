@@ -1,0 +1,40 @@
+// Ficha del Arsenal en 1775: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'El Arsenal en 1775', lugar: 'Arsenal de Cartagena, muelle norte de la dársena · una mañana de octubre de 1775',
+  documentado: [
+    'Los dos diques secos. El grande se terminó en agosto de 1754 y el pequeño, en 1757. Los proyectó Jorge Juan con el ingeniero Sebastián Feringán, que cambió las paredes curvas por gradas. Suelen citarse como los primeros de España y del Mediterráneo.',
+    'Las medidas del dique grande: 225 por 45 pies en el fondo y 256 por 78 arriba, unos 71 por 22 metros. Tenía cinco gradas a cada lado, dos escaleras y un canal para bajar maderas. Se cimentó sobre pilotes.',
+    'Las compuertas de dos hojas, que hacían ángulo hacia la dársena y se movían con cadenas y cabrestante.',
+    'Las bombas de rosario, en una poza entre los dos diques, repartidas en dos pisos. Las fuentes dan 46 o 48 en total.',
+    'Quienes las movían: esclavos y forzados. En 1764 había 994 esclavos y 538 forzados. Tras los canjes con Argel quedaban menos esclavos: 476 en 1770 y 154 en 1780. Trabajaban con cadenas o grilletes y muchos dormían en galeras. Jorge Juan escribió que habían muerto muchos hombres.',
+    'La máquina de fuego. En marzo de 1774 ya funcionaban dos, una de ellas de retén. Jorge Juan murió antes de verlas y las instaló Julián Sánchez Bort. Daban doce golpes por minuto y quemaban carbón de Sevilla. Un estudio las considera probablemente las primeras máquinas de vapor de España. Las bombas de mano siguieron en uso.',
+    'Un navío en construcción: el San Dámaso, de 70 cañones, botado el 30 de marzo de 1776.',
+    'El tinglado al norte, para la maestranza y los aserradores, y la existencia de fraguas.',
+    'La ropa y la comida de los esclavos: camisas, calzón de paño azul o encarnado, bonete y esparteñas; bizcocho, legumbres y vino.',
+  ],
+  interpretado: [
+    'La planta. Los diques, la caseta de bombas y las gradas siguen un plano de 1799; en 1775 pudo haber diferencias.',
+    'La forma de la caseta y de la casa de la máquina. No se ha encontrado un alzado.',
+    'La máquina se ha dibujado como una atmosférica de tipo Newcomen: caldera de cobre, cilindro de bronce abierto, balancín con arcos y sin volante. Las piezas constan en parte; su colocación es una deducción.',
+    'Los navíos siguen las proporciones habituales de un 70 cañones español de la época. No son una copia de ninguno, y el San Dámaso pudo estar más o menos avanzado ese mes.',
+    'La ropa de los forzados se ha supuesto igual a la de los esclavos: recibían el mismo trato.',
+    'La bandera blanca con las armas reales: la rojigualda de la Marina es de 1785. El escudo está simplificado.',
+  ],
+  imaginado: [
+    'Las personas. Ninguna es un retrato.',
+    'El navío en carena de ese día. Consta que los diques se usaban para eso, no qué barco había en octubre de 1775.',
+    'La fragua: su sitio y su forma. También el rancho, los cañones en tierra, la galera, las pilas de madera y la cabria.',
+    'El tiempo. El dique pequeño se vacía y se llena en minuto y medio; de verdad se tardaban horas. Las fuentes no coinciden en cuántas.',
+    'El corte. El dique pequeño se ha partido por la mitad para ver las gradas, las compuertas y los pilotes.',
+    'Las distancias al este. Entre el dique grande y las gradas faltan edificios, y el Arsenal seguía mucho más allá.',
+  ],
+  fuentes: [
+    ['J. P. Merino Navarro, Cartagena: el arsenal ilustrado del Mediterráneo español, Universidad de Murcia', 'https://revistas.um.es/areas/article/download/81651/78771/335161'],
+    ['R. M. de Medrano, Jorge Juan y los diques de carena y la caseta de bombas del Arsenal, Archivo Naval de Cartagena', 'https://catedranaval.com/wp-content/uploads/2025/11/articulo.pdf'],
+    ['Diques de carenar de Cartagena, Ingeniero Jorge Juan', 'https://www.ingenierojorgejuan.com/es/n/1709'],
+    ['M. Barrio Gozalo, La mano de obra esclava en el arsenal de Cartagena a mediados del Setecientos, 1997', 'https://dialnet.unirioja.es/descarga/articulo/66430.pdf'],
+    ['R. M.ª Pérez Estévez, Delincuencia en la España del siglo XVIII: los presidiarios de Marina', 'https://www.fuesp.com/wp-content/uploads/261-275.pdf'],
+    ['Plano del Arsenal de Cartagena, 1799, Wikimedia Commons', 'https://commons.wikimedia.org/wiki/File:Cartagena_Arsenal_1799.jpg'],
+    ['Arsenal de Cartagena, Wikipedia', 'https://es.wikipedia.org/wiki/Arsenal_de_Cartagena'],
+  ],
+};

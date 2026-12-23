@@ -4,7 +4,7 @@
 
 En cada época puedes alternar entre el corte y la restitución del tramo púnico, el teatro y las termas, Gomera y la alcazaba, o la Casa Cervantes aislada y su calle. Consulta [cómo se han reconstruido estos sectores y qué falta por contrastar](docs/sectores-epocas.md).
 
-Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los diecisiete dioramas por época. Se pueden ver en español, inglés y francés, y cada uno tiene un [recorrido guiado de unos tres minutos, con voz y subtítulos](docs/recorridos-maquetas.md). Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
+Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los dieciocho dioramas por época. Se pueden ver en español, inglés y francés, y cada uno tiene un [recorrido guiado de unos tres minutos, con voz y subtítulos](docs/recorridos-maquetas.md). Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
 
 Las maquetas de la bahía de las cuatro épocas se conservan en [maquetas-bahia.html](maquetas-bahia.html), fuera de los menús. [El visor](maquetas-bahia.html) se carga por separado y solo mantiene una maqueta a la vez. Pulsa **N ↑** para superponer el contorno actual en planta. Activa **Mismo lugar** en el teatro y cambia a **Andalusí** para comparar la ladera sin mover la cámara. Si cambias a un sector lejano, pulsa **Conjunto** para volver a centrarlo.
 
@@ -462,7 +462,7 @@ con una vista de la simulación. Los encuadres son aproximados.
 El tráfico cambia con el reloj. Consulta las [líneas urbanas y fuentes](docs/transit.md)
 para los recorridos y las franjas de servicio representados.
 
-En español, Cora narra las 53 balizas, las 18 etapas de Aventuras, las 56 vistas de Cartagena ayer y hoy y los documentales generales. También guía, con ElevenLabs, los diecisiete recorridos de Cartagena en miniatura; en inglés y francés llevan voz sintética local. Cada una de las diez figuras de Personajes ilustres tiene su propia voz en español de España, tanto en el documental como en la guía en primera persona. Son recreaciones interpretativas. Se conserva la alternativa A · Cercana donde estaba disponible.
+En español, Cora narra las 53 balizas, las 18 etapas de Aventuras, las 56 vistas de Cartagena ayer y hoy y los documentales generales. También guía, con ElevenLabs, los dieciocho recorridos de Cartagena en miniatura; en inglés y francés llevan voz sintética local. Cada una de las diez figuras de Personajes ilustres tiene su propia voz en español de España, tanto en el documental como en la guía en primera persona. Son recreaciones interpretativas. Se conserva la alternativa A · Cercana donde estaba disponible.
 
 Las voces anteriores se generaron localmente con Piper a partir de [SHARVARD](https://datashare.ed.ac.uk/handle/10283/574)
 (español, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)),
