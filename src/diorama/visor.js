@@ -15,6 +15,7 @@ export const dioramas = {
   puertas: { epoca: '1899', nombre: 'Puertas del Muelle', cargar: () => import('./puertas.js') },
   palacio: { epoca: '1899', nombre: 'Palacio Consistorial', cargar: () => import('./palacio.js') },
   mayor: { epoca: '1899', nombre: 'Calle Mayor', cargar: () => import('./mayor.js') },
+  hotel: { epoca: '1899', nombre: 'Gran Hotel', cargar: () => import('./hotel.js') },
   encuentro: { epoca: 'hoy', nombre: 'El Encuentro', cargar: () => import('./encuentro.js') },
 };
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.

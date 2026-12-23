@@ -3,7 +3,7 @@ import * as T from '../../vendor/three.module.js';
 import { Bandada, Actor, PIEL, PELO, TELAS, paraMultitud, materialMultitud } from './reparto.js';
 const { sin, cos, max, min, atan2, exp } = Math, dif = (a, b) => atan2(sin(a - b), cos(a - b));
 export const CORTAS = [0xb5623a, 0xc99b5b, 0x6d7a5a, 0x5d7480, 0xd8c4a0, 0xa8492b];
-const mujeres = /senora|cantaro|dama|mercadera|v_mujer/;
+const mujeres = /senora|cantaro|dama|mercadera|v_mujer|comensala/;
 
 // uPaso: amplitud común del paso. En pon(), «paso» y «fase» hacen marcar el paso sin moverse; «escala» y «fijo» quitan variación
 export function elenco({ tallas, escena, uT, lod, rnd, uPaso, limites = [6.5, 24] }) {

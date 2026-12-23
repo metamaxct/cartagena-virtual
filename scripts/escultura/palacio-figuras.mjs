@@ -220,7 +220,7 @@ function hombre(B, { coat = 'levita', hem = 0.53, legs = {}, coatT = TELA, coatC
 // ---------- dama ----------
 const BUSTO_F = loft([[1.04, 0.102, 0.084, -0.002], [1.09, 0.088, 0.073, 0], [1.15, 0.099, 0.083, 0.006], [1.23, 0.124, 0.104, 0.017], [1.295, 0.138, 0.113, 0.022], [1.36, 0.14, 0.092, 0.002], [1.42, 0.118, 0.07, -0.01], [1.47, 0.062, 0.056, -0.007], [1.53, 0.047, 0.047, -0.005]]);
 const bustoF = (p, off = 0) => smin(BUSTO_F(p, off), capsule(p, [-0.13, 1.385, -0.014], [0.13, 1.385, -0.014], 0.038 + off), 0.04);
-function dama(B, { dress = [TELA, [1, 1, 1]], skirtC, width = 1, train = 1, flounce, lace = [0.95, 0.9, 0.8], yoke = 1, sash = [TELA, [1, 1, 1], 1], glove, sleeves = {}, hem = 0.012, apron, seams }) {
+function dama(B, { shoes = {}, dress = [TELA, [1, 1, 1]], skirtC, width = 1, train = 1, flounce, lace = [0.95, 0.9, 0.8], yoke = 1, sash = [TELA, [1, 1, 1], 1], glove, sleeves = {}, hem = 0.012, apron, seams }) {
   const { put, sit: S, o } = B;
   const W = width, R = (y, rx, rz, z) => [y, rx, rz, z];
   const SK = loft([R(hem - 0.01, 0.305 * W, 0.318 * W, -0.082 * train), R(0.09, 0.262 * W, 0.262 * W, -0.064 * train), R(0.26, 0.205 * W, 0.19 * W, -0.04 * train), R(0.47, 0.166 * W, 0.142 * W, -0.022), R(0.7, 0.158 * mix(1, W, 0.4), 0.126, -0.02), R(0.9, 0.168, 0.136, -0.032), R(1.0, 0.132, 0.106, -0.022), R(1.085, 0.091, 0.075, 0), R(1.11, 0.088, 0.072, 0)]);
@@ -262,7 +262,7 @@ function dama(B, { dress = [TELA, [1, 1, 1]], skirtC, width = 1, train = 1, flou
     return d;
   }, box: [[-0.14, 0.76, -0.22], [0.14, 1.12, 0.12]], cell: 0.0048, tris: 260, bone: 'skirt' });
   mangas(B, { t: dress[0], c: dress[1], r: [0.047, 0.037, 0.026], puff: 0.058, cuff: lace, cuffLace: 1, ...sleeves });
-  if (!S) { const a = [[0.08, 0.1, 0.035], [-0.08, 0.1, -0.035]]; zapatos(B, { a, c: [0.66, 0.5, 0.36], pointed: 1 }); B.L = a.map((k) => ({ h: [k[0], 0.93, 0], k: [k[0], 0.5, 0], a: k })); }
+  if (!S) { const a = [[0.08, 0.1, 0.035], [-0.08, 0.1, -0.035]]; zapatos(B, { a, c: [0.66, 0.5, 0.36], pointed: 1, ...shoes }); B.L = a.map((k) => ({ h: [k[0], 0.93, 0], k: [k[0], 0.5, 0], a: k })); }
   else { const a = [[0.09, -0.4, 0.5], [-0.09, -0.4, 0.47]]; zapatos(B, { a, c: [0.16, 0.1, 0.09], pointed: 1 }); B.L = a.map((k) => ({ h: [k[0], 0.09, 0], k: [k[0], 0.11, 0.42], a: k })); }
 }
 
