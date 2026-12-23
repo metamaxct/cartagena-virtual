@@ -20,6 +20,7 @@ const cargar = {
   encuentro: () => import('./encuentro.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
+  museo: () => import('./museo.js'),
 };
 export const dioramas = Object.fromEntries(catalogo.map((d) => [d.id, { ...d, cargar: cargar[d.id] }]));
 // Hasta dónde llega la maqueta: por dónde se mueve el punto de mira y dónde hay suelo bajo la cámara.

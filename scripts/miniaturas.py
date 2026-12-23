@@ -13,6 +13,7 @@ VISTAS = {
     'palacio': ('conjunto', 0, 0.75, 5), 'mayor': ('conjunto', 0, 0.72, 5), 'hotel': ('conjunto', 0, 0.78, 5), 'encuentro': ('encuentro', 0, 1, 28),
     'campamento': ('escenario', 0, 0.94, 4),
     'batel': ('puerto', 0, 1, 30),
+    'museo': ('teatro', 0, 1, 6),
 }
 base = sys.argv[1]
 with sync_playwright() as P:

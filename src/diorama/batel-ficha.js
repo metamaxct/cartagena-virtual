@@ -6,7 +6,6 @@ export const ficha = {
     'El edificio mide unos 206 metros de largo por 29 de ancho: la planta sale de OpenStreetMap y se ha respetado a tamaño real.',
     'La sala principal tiene 1.401 plazas entre patio y dos anfiteatros, y un escenario con boca de 16 por 11 metros. Está hundida por debajo del nivel del mar.',
     'La fachada es de plástico translúcido y aluminio en piezas horizontales, y por la noche se ilumina desde dentro.',
-    'El nombre recuerda la playa del Batel, que estuvo en esta parte del puerto.',
   ],
   interpretado: [
     'Las alturas y el reparto de los volúmenes siguen la sección y los alzados publicados, con un margen de un metro.',
