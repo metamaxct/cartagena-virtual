@@ -17,11 +17,11 @@ Hubo cerca de mil quinientos muertos. No se ven la explosión, muertos ni sangre
 | Elemento | Dato | Fuente |
 | --- | --- | --- |
 | Buque | Róterdam, terminado en 1921, 110 m, cuatro nombres anteriores | [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_Olite_(1938)), [Murcia Today](https://murciatoday.com/sinking-of-the-castillo-de-olite-_9842-a.html) |
-| Sin aviso | Iba solo, lento y con la radio averiada, y nadie pudo advertirle | [elDiario.es](https://www.eldiario.es/murcia/cultura/hundimiento-castillo-olite-aguas-cartagena-mayor-tragedia-naval-guerra-civil-espanola_1_12151280.html) |
+| Sin aviso | La operación se canceló, pero llevaba la radio averiada y no recibió la orden | [Wikipedia en inglés](https://en.wikipedia.org/wiki/SS_Castillo_de_Olite), [elDiario.es](https://www.eldiario.es/murcia/cultura/hundimiento-castillo-olite-aguas-cartagena-mayor-tragedia-naval-guerra-civil-espanola_1_12151280.html) |
 | Disparos | Aviso al agua, puente y tercio de proa | [Testimonio de Jaime Gallén](https://aulamilitar.com/wp-content/uploads/Tes_JaimeGallenTarrega.pdf) |
 | Víctimas | 2.112 a bordo; 1.476 muertos, 342 heridos y 294 prisioneros. También se publican 1.477 y 1.223 muertos | elDiario.es, Murcia Today, Wikipedia |
 | Rescate | Siete viajes, hasta las dos de la madrugada; velas tendidas en el muelle | Testimonio de Jaime Gallén |
-| Faro | Carmen Hevia de Saavedra atendió a los heridos. Wikipedia la llama farera; aquí, mujer del torrero | [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_Olite_(1938)) |
+| Faro | Carmen Hevia atendió a los heridos. Unas fuentes la llaman farera y otras, mujer del torrero | [Wikipedia](https://es.wikipedia.org/wiki/Castillo_de_Olite_(1938)), [Wikipedia en inglés](https://en.wikipedia.org/wiki/SS_Castillo_de_Olite) |
 | Batería | La Parajola, cañones Vickers de 152,4 mm, estética egipcia | [AFORCA](http://www.aforca.org/antigua/parajolaf.htm) |
 
 Las fuentes no coinciden en todo. Sobre el impacto mortal, Murcia Today habla del puente, Wikipedia de la santabárbara y El Español de la popa; aquí se sigue a Gallén, que lo vio. Él habla de 1.400 hombres y del 5 de marzo; en eso se han seguido las demás fuentes.

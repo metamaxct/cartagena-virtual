@@ -1,4 +1,4 @@
-// Recorrido guiado del Castillo de Olite. Datos: los de su ficha (Gallén, elDiario.es, Murcia Today, Revista General de Marina, AFORCA). Lo inventado se dice.
+// Recorrido guiado del Castillo de Olite. Datos: los de su ficha. Lo inventado se dice.
 import { vistas, CICLO } from '../olite-datos.js';
 import { escena, planosDe } from '../tomas.js';
 const p = planosDe(vistas), h = (s) => [s, CICLO];
