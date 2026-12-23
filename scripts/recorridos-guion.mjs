@@ -11,14 +11,14 @@ export async function guion(id) {
   const bloques = recorrido.map((e, i) => { const t = frases[n][0]; n += e.frases.length; const texto = e.frases.map((f) => f.cora).join('\n\n'); return `### ${String(i + 1).padStart(2, '0')} · ${e.titulo.es}\n\nEntra hacia ${reloj(t)}. Guárdalo como \`${String(i + 1).padStart(2, '0')}.mp3\`.\n\n\`\`\`text\n${texto}\n\`\`\`\n`; });
   return `# ${d.nombre}: guion para ElevenLabs
 
-Voz: **Cora**. Modelo: **Eleven v3**. Idioma: español de España. Son ${recorrido.length} bloques, uno por escena.
+Voz: **Cora - Calm Narrator**. Modelo: **Eleven v4**. Idioma: español de España. Son ${recorrido.length} bloques, uno por escena.
 
 Este archivo sale de \`src/diorama/recorridos/${id}.js\`. Para cambiar una frase, cámbiala allí y ejecuta \`node scripts/recorridos-guion.mjs ${id}\`.
 
 ## Cómo grabarlo
 
 1. Pega cada bloque por separado y descarga cada uno como 01.mp3, 02.mp3… en una carpeta.
-2. Mantén la misma voz y los mismos ajustes en todos los bloques. Si ignora las indicaciones o exagera, prueba a mover **Stability** en un solo bloque antes de grabar el resto.
+2. Mantén la misma voz y los mismos ajustes en todos los bloques, y pide una sola toma: cada una se cobra. Si ignora las indicaciones o exagera, prueba a mover **Stability** en un solo bloque antes de grabar el resto.
 3. Ejecuta \`python scripts/recorridos-voz.py ${id} es --grabado CARPETA\`. Une los bloques, busca dónde empieza cada frase y vuelve a sincronizar cámara y subtítulos.
 
 No cambies las palabras al grabar: los subtítulos muestran estas mismas frases.
@@ -38,7 +38,13 @@ ElevenLabs documenta estas indicaciones en inglés. No se leen en voz alta: camb
 | \`[mischievously]\` | con picardía |
 | \`[sorrowful]\` | con pena |
 | \`[chuckles]\` | una risa breve |
-| \`[pause]\` | una pausa |
+| \`[warmly]\` | con calidez; es el tono de base |
+| \`[playfully]\` | con gracia |
+| \`[happy]\` | con alegría |
+| \`[surprised]\` | con sorpresa |
+| \`[dramatically]\` | con dramatismo |
+| \`[sighs]\` | un suspiro |
+| \`[pause]\`, \`[short pause]\` | una pausa; una pausa corta |
 | MAYÚSCULAS | énfasis en esa palabra |
 | … | duda o respiración |
 

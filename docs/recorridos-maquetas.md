@@ -25,4 +25,6 @@ Español, inglés y francés. Se usa el idioma elegido en el menú de salida o e
 
 ## Grabar con ElevenLabs
 
+Ya llevan voz de Cora (ElevenLabs, voz «Cora - Calm Narrator», Eleven v4) en español la Muralla púnica, el Gran Hotel y El Encuentro. No regeneres esas tres con el paso 3 en español: volvería la voz sintética. Las otras doce siguen con ella.
+
 Hay un guion por maqueta en [guiones](guiones/), con las indicaciones de tono, énfasis y pausas; por ejemplo, el del [Teatro](guiones/teatro-elevenlabs.md). Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA` (cambia el nombre de la maqueta), que vuelve a sincronizar la cámara y los subtítulos.

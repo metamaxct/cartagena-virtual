@@ -8,10 +8,11 @@
 
 Escribe assets/dioramas/voz/<maqueta>-<idioma>.mp3 y, al lado, un .json con los tiempos de cada frase.
 En francés Kokoro se come sílabas; por eso se usa Piper (raw/voices), con la misma locutora, SIWIS.
+Con --grabado, faster-whisper (si está) escucha dónde cambia cada frase.
 Necesita ffmpeg, kokoro_onnx y la carpeta con kokoro-v1.0.onnx y voices-v1.0.bin (KOKORO, si no está en la de siempre).
 """
 from pathlib import Path
-import json, os, subprocess as sp, sys
+import difflib, json, os, re, subprocess as sp, sys, unicodedata
 import numpy as np
 
 SR = 24000; ENTRA, FRASE, ESCENA, FINAL = 1.2, 0.55, 1.4, 3.0  # silencios, en segundos
@@ -40,17 +41,37 @@ print(json.dumps([v.config.sample_rate,[b''.join(k.audio_int16_bytes for k in v.
     sr, l = json.loads(sp.run([str(PIPER), '-c', prog], input=json.dumps(frases).encode(), stdout=sp.PIPE, check=True).stdout)
     hechas = {f: recorta(lee(['-f', 's16le', '-ar', str(sr), '-ac', '1', '-i', 'pipe:0'], input=bytes.fromhex(x))) for f, x in zip(frases, l)}
     return hechas.__getitem__
-def reparte(x, frases):
-    """Dónde acaba cada frase en una escena grabada de una pieza: el silencio más claro cerca de donde toca por longitud."""
+def oyente():
+    """Con faster-whisper, dónde se oye cada palabra de una grabación. Sin él, None: las frases se reparten por su longitud."""
+    try:
+        sys.path.insert(0, str(MODELOS.parent)); import transcribir; transcribir.preparar_cuda()
+        from faster_whisper import WhisperModel
+        w = WhisperModel('large-v3-turbo', device='cuda', compute_type='float16')
+    except Exception as e: print('Sin transcriptor, los cortes de frase son aproximados:', e); return None
+    llano = lambda s: re.sub(r'[^a-z0-9 ]', '', ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if not unicodedata.combining(c)))
+    def oye(x, frases, lang):
+        """Entre qué dos segundos cae cada cambio de frase; None si ahí no se reconoce lo dicho."""
+        pal = [p for s in w.transcribe(np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32) / 32768, language=lang, word_timestamps=True, condition_on_previous_text=False)[0] for p in s.words]
+        a = [t for f in frases for t in llano(f).split()]; b = [llano(p.word).strip() for p in pal]; par = {}
+        for i, j, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks(): par.update({i + q: j + q for q in range(l)})
+        out, k = [], 0
+        for f in frases[:-1]:
+            k += len(llano(f).split()); u, v = par.get(k - 1), par.get(k)
+            out.append((pal[u].end, pal[v].start) if u is not None and v is not None else (pal[v].start - 0.5, pal[v].start) if v is not None else (pal[u].end, pal[u].end + 0.5) if u is not None else None)
+        return out
+    return oye
+def reparte(x, frases, oido=None):
+    """Dónde acaba cada frase en una escena grabada de una pieza: el silencio más claro cerca de donde se oye el cambio o, si no se sabe, de donde toca por longitud."""
     w = SR // 50; e = np.sqrt(np.convolve(np.array([np.mean(x[i:i + w].astype(float) ** 2) for i in range(0, len(x) - w, w)]), np.ones(7) / 7, 'same')); D = len(e)
     n = np.cumsum([len(f) + 6 for f in frases]); cortes = [0]
-    for k in n[:-1]:
-        c = k / n[-1] * D; i = np.arange(D); peso = e / (np.median(e) + 1) + ((i - c) / (0.16 * D)) ** 2; peso[:cortes[-1] + 15] = 1e9; cortes.append(int(np.argmin(peso)))
+    for q, k in enumerate(n[:-1]):
+        o = oido and oido[q]; c = sum(o) / 2 * SR / w if o else k / n[-1] * D; ancho = 25 if o else 0.16 * D
+        peso = e / (np.median(e) + 1) + ((np.arange(D) - c) / ancho) ** 2; peso[:cortes[-1] + 15] = 1e9; cortes.append(int(np.argmin(peso)))
     return [round(c * w / SR, 2) for c in cortes] + [round(len(x) / SR, 2)]
 
 def main():
     arg = sys.argv[1:]; grabado = Path(arg[arg.index('--grabado') + 1]) if '--grabado' in arg else None
-    maqueta = arg[0]; langs = [a for a in arg[1:] if a in LANGS] or LANGS; rec = guion(maqueta); OUT.mkdir(parents=True, exist_ok=True)
+    maqueta = arg[0]; langs = [a for a in arg[1:] if a in LANGS] or LANGS; rec = guion(maqueta); oye = oyente() if grabado else None; OUT.mkdir(parents=True, exist_ok=True)
     if grabado and len(langs) != 1: sys.exit('Con --grabado hay que decir un solo idioma')
     for lang in langs:
         partes, marcas, t = [np.zeros(int(ENTRA * SR), np.int16)], [], ENTRA; di = None if grabado else kokoro(lang) if lang in VOZ else piper([f[lang] for e in rec for f in e['frases']])
@@ -61,7 +82,7 @@ def main():
             if grabado:
                 a = next(iter(sorted(grabado.glob('%02d*.*' % (i + 1)))), None)
                 if not a: sys.exit('Falta la grabación %02d en %s' % (i + 1, grabado))
-                x = recorta(lee(['-i', str(a)])); c = reparte(x, frases); marcas += [[round(t + c[k], 2), round(t + c[k + 1], 2)] for k in range(len(frases))]; pon(x)
+                x = recorta(lee(['-i', str(a)])); c = reparte(x, frases, oye and oye(x, frases, lang)); marcas += [[round(t + c[k], 2), round(t + c[k + 1], 2)] for k in range(len(frases))]; pon(x)
             else:
                 for k, f in enumerate(frases):
                     if k: pon(np.zeros(int(FRASE * SR), np.int16))
