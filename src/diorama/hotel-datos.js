@@ -24,7 +24,7 @@ export const distancia = (x, z, r, cerrada = false) => { let d = 99; for (let i 
 export const ACERA = 1.9, suelo = (x, z) => { const d = alEdificio(x, z); return d < ACERA && delCorte(x, z)[1] < 0.02 ? 0.14 : 0; };
 // Volumen que la cámara no puede atravesar; con la medianera quitada se puede entrar en las habitaciones
 export function macizo(x, z, cerrado = false) { if (!dentro(x, z)) return -4; if (hypot(x, z) < R + 0.8) return PUNTA + 0.5; const d = alEdificio(x, z), q = delCorte(x, z)[1]; if (d > 0.9) return 0; if (!cerrado && q > -FONDO + 0.4) return 0.3; return q > 0 ? 0 : d > 0.1 ? CORNISA + 1.6 : PRETIL + 1; }
-export const detras = (p) => delCorte(p.x, p.z)[1] > -0.5; // la cámara está del lado del corte
+export const detras = (p) => delCorte(p.x, p.z)[1] > -FONDO; // la cámara está del lado del corte, o ya dentro de una habitación
 export const luz = {
   sol: [0xffc685, 3.3], relleno: [0xa9b6e6, 0xc58a62, 0.85], rebote: [0xffc890, 0.95], entorno: 0.52,
   cielo: { tonos: [[1.0, 0.6, 0.36], [0.42, 0.44, 0.66], [0.08, 0.17, 0.46], [1.05, 0.62, 0.42], [0.62, 0.46, 0.5]] },
@@ -51,7 +51,7 @@ export const huespedes = [
 ];
 // Personajes con esqueleto: [x, z, piso, giro, alto]
 export const oficios = {
-  recepcion: [RECEPCION.x, -3.3, 0, 0, 0], cocinero: [COCINA.x + 0.2, COCINA.z + 1.05, 0, PI, 0], pinche: [-6.9, -1.7, 0, 0.4, 0], piano: [PIANO.x + 0.62, PIANO.z + 0.02, 1, -H, 0.55], violin: [-8.0, -2.6, 1, 0.75, 0], chelo: [-9.2, -1.4, 1, 0.9, ASIENTO], viajante: [-9.0, -2.7, 3, PI - 0.5, ASIENTO], tocador: [-1.2, -3.1, 3, PI, ASIENTO], pintor: [-8.2, -2.3, 4, 0.9, 0], plancha: [-7.6, -2.9, 5, 0, 0],
+  recepcion: [RECEPCION.x, -3.3, 0, 0, 0], cocinero: [COCINA.x + 0.2, COCINA.z + 0.86, 0, PI, 0], pinche: [-6.9, -1.7, 0, 0.4, 0], piano: [PIANO.x + 0.62, PIANO.z + 0.02, 1, -H, 0.55], violin: [-8.0, -2.6, 1, 0.75, 0], chelo: [-9.2, -1.4, 1, 0.9, ASIENTO], viajante: [-9.0, -2.7, 3, PI - 0.5, ASIENTO], tocador: [-1.2, -3.1, 3, PI, ASIENTO], pintor: [-8.2, -2.3, 4, 0.9, 0], plancha: [-7.6, -2.9, 5, 0, 0],
 };
 export const rondas = { // paseos cortos de ida y vuelta: [piso, puntos en el corte]
   camarero: [0, [[4.1, -2.5], [-4.7, -2.5]]], doncella: [2, [[-3.2, -1.1], [1.4, -1.1]]], planta: [3, [[5.9, -1.4], [8.6, -1.4]]],

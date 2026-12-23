@@ -32,7 +32,7 @@ test('el servicio hace sus rondas sin tropezar', () => {
 });
 test('quien se asoma queda dentro del balcón y no en el aire', () => { for (const [k, l, s, p] of asomados) { assert.ok([2, 3].includes(p), k); assert.ok(s > 0 && s < (l < 0 ? L1 : L2), k); assert.ok(abs(alEdificio(...enFachada(l, s, BALCON)) - BALCON) < 0.05, k); } });
 test('la cámara no atraviesa el hotel y ve las habitaciones sólo desde el corte', () => {
-  assert.ok(macizo(0, 0) > PUNTA); assert.ok(macizo(-6, -9) > CORNISA); const d = enCorte(0, -2); assert.ok(macizo(...d) < 1 && macizo(...d, true) > CORNISA); assert.equal(suelo(0, 10), 0); assert.ok(suelo(0, R + 1) > 0.1);
+  assert.ok(macizo(0, 0) > PUNTA); assert.ok(macizo(-6, -9) > CORNISA); const d = enCorte(0, -2); assert.ok(macizo(...d) < 1 && macizo(...d, true) > CORNISA); for (const z of [2, -1, -3, -4.5]) { const [u, v] = enCorte(-8, z); assert.ok(detras({ x: u, z: v }), `al entrar en la habitación no debe borrarse (${z})`); } assert.equal(suelo(0, 10), 0); assert.ok(suelo(0, R + 1) > 0.1);
   for (const [k, v0] of Object.entries(vistas)) for (const v of [v0, { ...v0, ...v0.vertical }]) { const x = v.t[0] + v.d * sin(v.a) * cos(v.b), z = v.t[2] + v.d * cos(v.a) * cos(v.b), y = v.t[1] + v.d * sin(v.b); assert.ok(y > macizo(x, z) + 0.2, k); if (['corte', 'comedor', 'cocina', 'vestibulo', 'musica', 'habitaciones'].includes(k)) assert.ok(detras({ x, z }), k); if (['conjunto', 'esquina', 'puerta', 'cupula'].includes(k)) assert.ok(!detras({ x, z }), k); }
 });
 test('al girar, la maqueta entera cabe en la pantalla ancha y en la vertical', () => {
