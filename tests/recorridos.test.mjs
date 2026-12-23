@@ -57,3 +57,8 @@ test('la cámara del recorrido va suave y no se mete en la piedra', async () => 
   }
 });
 test('el giro entre planos va por el camino corto', () => { const a = { t: [0, 0, 0], a: 3, b: 0, d: 4 }, b = { t: [2, 0, 0], a: -3, b: 0, d: 16 }, m = mezcla(a, b, 0.5); assert.ok(Math.abs(m.a - Math.PI) < 1e-9); assert.ok(Math.abs(m.d - 8) < 1e-9); });
+test('al volar sobre el Palacio no se levanta el tejado de una sala de paso', async () => {
+  const { recorrido } = await import(url('src/diorama/recorridos/palacio.js')), { salas } = await datosDe('palacio'), G = monta(recorrido, JSON.parse(lee('assets/dioramas/voz/palacio-es.json'))), cae = (s, q) => q.every((v, i) => v > s.min[i] - 0.6 && v < s.max[i] + 0.6);
+  let cruza = 0; for (let t = G.escenas.at(-1) - 2; t < G.dur; t += 1 / 30) { const p = G.pose(t); if (cae(salas.galeria, p.t)) { cruza++; assert.ok(!p.mira.some((q) => cae(salas.galeria, q)), `t=${t}`); } } assert.ok(cruza > 5);
+  const g = G.escenas[7] + 6; assert.ok(cae(salas.galeria, G.pose(g).t) && G.pose(g).mira.some((q) => cae(salas.galeria, q)));
+});

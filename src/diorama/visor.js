@@ -67,7 +67,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
 
   // Estado de cámara: objetivo, giro, inclinación y distancia, con inercia.
   const v0 = obra.vistas.conjunto, ver = { t: new T.Vector3(...v0.t), a: v0.a, b: v0.b, d: v0.d }, meta = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }, dir = new T.Vector3(), aux = new T.Vector3();
-  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, autoabierto = false, dentro = null, cuela = 0, ancla = null, atado = null, guiado = null, llega = 1, salida = null; // ancla: lo que se mira avanza y la cámara va con ello
+  let giro = !quieto, marcha = !quieto, viva = true, raf = 0, antes = 0, vista = 'conjunto', ojo = 0, tocado = 0, tejados = true, autoabierto = false, dentro = null, cuela = 0, ancla = null, atado = null, guiado = null, mira = null, llega = 1, salida = null; // ancla: lo que se mira avanza y la cámara va con ello
   const haciaSol = new T.Vector3(...(foto?.haciaSol || [-58, 74, 52])).normalize(), ejeX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), ejeY = haciaSol.clone().cross(ejeX); let ancho = 0;
   const abre = (v) => { if (v ? tejados : autoabierto) { tejados = !v; autoabierto = !!v; obra.ponTecho?.(tejados); return true; } return false; }; // hay vistas que piden la maqueta abierta
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
@@ -84,19 +84,19 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   }
   // Recorrido guiado: el encuadre llega hecho en cada cuadro. Al empezar, seguir o saltar, la cámara viaja desde donde estaba.
   function sigueGuia(dt) {
-    let p = guiado(dt); if (!p) return; if (camara.aspect < 1) p = dePie(p); const o = [0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
+    let p = guiado(dt); if (!p) return; mira = p.mira; if (camara.aspect < 1) { mira = [...mira, ...mira.map((q) => q.map((v, i) => v + p.movil[i]))]; p = dePie(p); } const o = [0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
     if (llega < 1) { llega = quieto ? 1 : Math.min(1, llega + dt / 2.4); const k = T.MathUtils.smootherstep(llega, 0, 1), da = q.a - salida.a; q.t.lerpVectors(salida.t, q.t, k); q.a = salida.a + (da - 2 * Math.PI * Math.round(da / (2 * Math.PI))) * k; q.b = salida.b + (q.b - salida.b) * k; q.d = salida.d * (q.d / salida.d) ** k; }
     for (const e of [ver, meta]) { e.t.copy(q.t); e.a = q.a; e.b = q.b; e.d = q.d; }
   }
   function camaraEn(dt) {
-    if (guiado) sigueGuia(dt);
+    mira = null; if (guiado) sigueGuia(dt);
     if (ancla) { const o = obra.ancla(ancla), x = o[0] - atado[0], z = o[1] - atado[1]; atado = o; meta.t.x += x; ver.t.x += x; meta.t.z += z; ver.t.z += z; }
     if (giro && marcha) { meta.a += dt * 0.045; if (obra.silueta) { const v = obra.vistas[vista]; meta.d = Math.max(camara.aspect < 1 ? 0 : v.d, cabe(obra.silueta, meta.t.toArray(), meta.a, meta.b, camara.fov, camara.aspect)); } }
     const k = dt ? 1 - Math.exp(-dt * 5.5) : 1; ver.t.lerp(meta.t, k); ver.a += (meta.a - ver.a) * k; ver.b += (meta.b - ver.b) * k; ver.d *= (meta.d / ver.d) ** k;
     dir.set(Math.sin(ver.a) * Math.cos(ver.b), Math.sin(ver.b), Math.cos(ver.a) * Math.cos(ver.b)); camara.position.copy(ver.t).addScaledVector(dir, ver.d);
     // Nunca dentro de la piedra: la cámara sube con suavidad por encima de lo construido.
     // En una sala cubierta, de cerca, la cámara respeta sus paredes; de lejos se levanta el tejado.
-    const p = camara.position, sala = salas.find(([, s]) => ['x', 'y', 'z'].every((e, i) => ver.t[e] > s.min[i] - 0.6 && ver.t[e] < s.max[i] + 0.6)); dentro = sala && ver.d < sala[1].d ? sala[0] : null;
+    const p = camara.position, cae = (s, q) => q.every((v, i) => v > s.min[i] - 0.6 && v < s.max[i] + 0.6), blanco = ver.t.toArray(), sala = salas.find(([, s]) => cae(s, blanco) && (!mira || mira.some((q) => cae(s, q)))); dentro = sala && ver.d < sala[1].d ? sala[0] : null;
     for (const [n, s] of salas) s.abierta = !tejados || (sala?.[0] === n && !dentro); obra.cubre?.();
     cuela = dentro ? (dt ? Math.min(1, cuela + dt * 1.6) : 1) : 0;
     if (dentro) { const s = sala[1]; aux.set(...s.min).max(p); aux.set(Math.min(aux.x, s.max[0]), Math.min(aux.y, s.max[1]), Math.min(aux.z, s.max[2])); p.lerp(aux, cuela); }
