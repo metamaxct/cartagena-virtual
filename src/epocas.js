@@ -5,7 +5,7 @@ import { gomera } from './epocas-gomera.js';
 import { bathSite, fortressSite } from './epocas-sectores.js';
 
 // Dioramas de detalle, en página propia para no cargar dos escenas a la vez.
-const dioramas = { punica: [['muralla', 'Muralla púnica'], ['puerto', 'Puerto púnico']], romana: [['teatro', 'Teatro'], ['foro', 'Foro y Augusteum'], ['termas', 'Termas del Puerto']], medieval: [['alcazaba', 'Alcazaba']], 1899: [['puertas', 'Puertas del Muelle'], ['palacio', 'Palacio Consistorial, 1908']] };
+const dioramas = { punica: [['muralla', 'Muralla púnica'], ['puerto', 'Puerto púnico']], romana: [['teatro', 'Teatro'], ['foro', 'Foro y Augusteum'], ['termas', 'Termas del Puerto']], medieval: [['alcazaba', 'Alcazaba'], ['casas', 'Casas con patio']], 1899: [['puertas', 'Puertas del Muelle'], ['palacio', 'Palacio Consistorial, 1908']] };
 
 const $ = (q) => document.querySelector(q),
   canvas = $('canvas'),

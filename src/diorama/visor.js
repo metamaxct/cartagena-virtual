@@ -11,6 +11,7 @@ export const dioramas = {
   foro: { epoca: 'romana', nombre: 'Foro y Augusteum', cargar: () => import('./foro.js') },
   termas: { epoca: 'romana', nombre: 'Termas del Puerto', cargar: () => import('./termas.js') },
   alcazaba: { epoca: 'medieval', nombre: 'Alcazaba', cargar: () => import('./alcazaba.js') },
+  casas: { epoca: 'medieval', nombre: 'Casas con patio', cargar: () => import('./casas.js') },
   puertas: { epoca: '1899', nombre: 'Puertas del Muelle', cargar: () => import('./puertas.js') },
   palacio: { epoca: '1899', nombre: 'Palacio Consistorial', cargar: () => import('./palacio.js') },
   encuentro: { epoca: 'hoy', nombre: 'El Encuentro', cargar: () => import('./encuentro.js') },

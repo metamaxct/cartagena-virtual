@@ -44,7 +44,7 @@ La [figura 1 de Cerezo, paleotopografía portuaria](https://www.ancientportsanti
 - **B · Cumbre.** La [historia del Castillo de la Concepción](https://puertodeculturas.cartagena.es/ficha_castillo.asp) sitúa allí la alcazaba y atribuye la torre del homenaje al último cuarto del XIII. Para 1200 se excluye esa torre. Investigar los lienzos y depósitos individualmente antes de conservar los actuales.
 - **C · Arrabales y ribera.** Mantener abierta la extensión de las defensas bajas y la situación de los embarcaderos. Evitar situar mezquita, baños o mercado por simple analogía. Probar luz cenital, esteras y labores domésticas desde el patio sin inventar una fachada monumental.
 
-**Diorama hecho.** La [Alcazaba](diorama-alcazaba.md) reúne lo que consta en Cartagena, los paralelos murcianos y lo imaginado, por separado.
+**Dioramas hechos.** La [Alcazaba](diorama-alcazaba.md) y las [casas con patio](diorama-casas.md) reúnen lo que consta en Cartagena, los paralelos y lo imaginado, por separado.
 
 **Primera pieza medible.** La calle entre las dos manzanas. Superponerla al teatro romano en el editor para comprobar que ambas ciudades ocupan el mismo terreno a cotas diferentes.
 
