@@ -44,12 +44,22 @@ export function monta(rec, tiempos) {
     // anclas: lo que se mira puede ir andando; cada una con su peso, para pasar de una a otra sin tirones
     // corte: a ese plano se entra con un fundido, para pasar de la calle a un cuarto o de una punta a otra. velo: cuánto tapa, de 0 a 1
     velo: (t) => planos.reduce((v, p, i) => (p.corte ? max(v, min(1, 1.3 - abs(t - inicios[i]) / 0.42)) : v), 0),
-    // mira: a dónde van los planos en curso; solo esas salas se destapan, no las que la cámara cruza de camino
+    // mira: los planos en curso, para saber qué salas se destapan (destapadas)
     // quieto: planos fijos y cortes, para quien pide menos movimiento
     pose(t, quieto) {
-      const i = cual(inicios, t), p = planos[i]; if (quieto) return { ...mezcla(p.de, p.a, 0.7), anclas: [[p.ancla, 1]], mira: [p.de.t, p.a.t] };
-      for (const j of [i - 1, i]) { const u = planos[j], s = planos[j + 1]; if (!s || j < 0 || s.corte) continue; const k = (t - (s.desde - 0.55 * u.paso)) / u.paso; if (k > 0 && k < 1) { const m = mezcla(en(u, t), en(s, t), suave(k), u.gira); if (u.sobre) m.t[1] += u.sobre * Math.sin(PI * suave(k)); m.anclas = [[u.ancla, 1 - suave(k)], [s.ancla, suave(k)]]; m.mira = [u.de.t, u.a.t, s.de.t, s.a.t]; return m; } }
-      return { ...en(p, t), anclas: [[p.ancla, 1]], mira: [p.de.t, p.a.t] };
+      const i = cual(inicios, t), p = planos[i]; if (quieto) return { ...mezcla(p.de, p.a, 0.7), anclas: [[p.ancla, 1]], mira: [p] };
+      for (const j of [i - 1, i]) { const u = planos[j], s = planos[j + 1]; if (!s || j < 0 || s.corte) continue; const k = (t - (s.desde - 0.55 * u.paso)) / u.paso; if (k > 0 && k < 1) { const m = mezcla(en(u, t), en(s, t), suave(k), u.gira); if (u.sobre) m.t[1] += u.sobre * Math.sin(PI * suave(k)); m.anclas = [[u.ancla, 1 - suave(k)], [s.ancla, suave(k)]]; m.mira = [u, s]; return m; } }
+      return { ...en(p, t), anclas: [[p.ancla, 1]], mira: [p] };
     },
   };
+}
+// Salas que se destapan durante la visita: lo decide a dónde van los planos en curso, no por dónde pasa la cámara. Así ningún tejado se quita y se pone de camino.
+// Una sala que se mira desde dentro sigue tapada. aspecto: ancho entre alto de la pantalla
+export const cae = (s, q) => q.every((v, i) => v > s.min[i] - 0.6 && v < s.max[i] + 0.6);
+export function destapadas(planos, salas, aspecto = 16 / 9) {
+  const abiertas = new Set(); for (const p of planos) {
+    const cual = new Map(); for (const e of [p.de, p.a]) { const q = aspecto < 1 && e.movil ? dePie(e) : e, s = salas.find(([, s]) => cae(s, q.t)); if (s) cual.set(s[0], (cual.get(s[0]) ?? true) && q.d * Math.max(1, Math.min(1.6 / aspecto, e.tope ?? Infinity)) >= s[1].d); }
+    for (const [n, lejos] of cual) if (lejos) abiertas.add(n);
+  }
+  return abiertas;
 }

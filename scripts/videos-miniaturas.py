@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 RAIZ = Path(__file__).resolve().parents[1]; W, H = 1280, 720; LETRA = 'C:/Windows/Fonts/georgiab.ttf'
 TITULO = {'muralla': ['La muralla', 'púnica'], 'puerto': ['El puerto', 'púnico'], 'teatro': ['El Teatro', 'Romano'], 'foro': ['El foro', 'romano'], 'termas': ['Las termas', 'romanas'], 'alcazaba': ['La', 'Alcazaba'], 'casas': ['Las casas', 'andalusíes'], 'puertas': ['Las Puertas', 'del Muelle'],
           'palacio': ['El Palacio', 'Consistorial'], 'mayor': ['La calle', 'Mayor'], 'hotel': ['El Gran', 'Hotel'], 'encuentro': ['El', 'Encuentro'], 'campamento': ['Carthagineses', 'y Romanos'], 'batel': ['El puerto', 'y El Batel'], 'museo': ['El museo', 'del Teatro']}
-FECHA = {'muralla': '210 a. C.', 'puerto': '215 a. C.', 'teatro': 'Año 90', 'foro': 'Siglo I', 'termas': 'Año 90', 'alcazaba': 'Año 1200', 'casas': 'Año 1200', 'puertas': '1899', 'palacio': '1908', 'mayor': '1916', 'hotel': '1916', 'encuentro': 'Viernes Santo', 'campamento': 'Fiestas', 'batel': 'Hoy', 'museo': 'Hoy'}
+FECHA = {'muralla': '210 a. C.', 'puerto': '215 a. C.', 'teatro': '90 d. C.', 'foro': 'Finales del siglo I', 'termas': 'Hacia el 90', 'alcazaba': 'Hacia 1200', 'casas': 'Hacia 1200', 'puertas': '1899', 'palacio': '1908', 'mayor': '1916', 'hotel': '1916', 'encuentro': 'Viernes Santo', 'campamento': 'Fiestas', 'batel': 'Hoy', 'museo': 'Hoy'}
 orden = json.loads(sp.run(['node', '--input-type=module', '-e', "import {catalogo as c} from './src/diorama/catalogo.js'; console.log(JSON.stringify(c.map(d=>d.id)))"], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
 for m in sys.argv[1:] or orden:
     f = RAIZ / 'maquetas' / 'fondos-gemini' / f'{m}.jpg'

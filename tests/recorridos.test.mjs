@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { catalogo, epocas, conRecorrido } from '../src/diorama/catalogo.js';
-import { monta, frasesDe, dicho, leido, mezcla, dePie } from '../src/diorama/recorrido.js';
+import { destapadas, monta, frasesDe, dicho, leido, mezcla, dePie } from '../src/diorama/recorrido.js';
 import { pagina } from '../src/diorama/idioma.js';
 import * as en from '../src/diorama/textos-en.js';
 import * as fr from '../src/diorama/textos-fr.js';
@@ -57,8 +57,14 @@ test('la cámara del recorrido va suave y no se mete en la piedra', async () => 
   }
 });
 test('el giro entre planos va por el camino corto', () => { const a = { t: [0, 0, 0], a: 3, b: 0, d: 4 }, b = { t: [2, 0, 0], a: -3, b: 0, d: 16 }, m = mezcla(a, b, 0.5); assert.ok(Math.abs(m.a - Math.PI) < 1e-9); assert.ok(Math.abs(m.d - 8) < 1e-9); });
-test('al volar sobre el Palacio no se levanta el tejado de una sala de paso', async () => {
-  const { recorrido } = await import(url('src/diorama/recorridos/palacio.js')), { salas } = await datosDe('palacio'), G = monta(recorrido, JSON.parse(lee('assets/dioramas/voz/palacio-es.json'))), cae = (s, q) => q.every((v, i) => v > s.min[i] - 0.6 && v < s.max[i] + 0.6);
-  let cruza = 0; for (let t = G.escenas.at(-1) - 2; t < G.dur; t += 1 / 30) { const p = G.pose(t); if (cae(salas.galeria, p.t)) { cruza++; assert.ok(!p.mira.some((q) => cae(salas.galeria, q)), `t=${t}`); } } assert.ok(cruza > 5);
-  const g = G.escenas[7] + 6; assert.ok(cae(salas.galeria, G.pose(g).t) && G.pose(g).mira.some((q) => cae(salas.galeria, q)));
+test('ningún tejado se quita y se pone de camino entre dos planos', async () => {
+  for (const id of conRecorrido) {
+    const { recorrido } = await import(url(`src/diorama/recorridos/${id}.js`)), salas = Object.entries((await datosDe(id)).salas || {}).filter(([, s]) => s.min[0] < 800), grupo = (n) => (['palacio', 'puertas'].includes(id) ? 'todo' : id === 'termas' && n !== 'porticoN' ? 'baños' : n);
+    for (const l of LANG) for (const aspecto of [16 / 9, 0.46]) {
+      const G = monta(recorrido, JSON.parse(lee(`assets/dioramas/voz/${id}-${l}.json`))), desde = {};
+      for (let t = 0; t < G.dur; t += 1 / 30) { const A = new Set([...destapadas(G.pose(t).mira, salas, aspecto)].map(grupo)); for (const g of new Set(salas.map(([n]) => grupo(n)))) { const v = !!G.planos[G.plano(t)].abre || A.has(g); if (desde[g]?.v === v) continue; assert.ok(!desde[g] || t - desde[g].t > 1.5 || desde[g].t === 0, `${id} ${l} ${aspecto.toFixed(2)}: ${g} cambia dos veces en t=${t.toFixed(2)}`); desde[g] = { v, t }; } }
+    }
+  }
+  const { recorrido } = await import(url('src/diorama/recorridos/palacio.js')), S = Object.entries((await datosDe('palacio')).salas), G = monta(recorrido, JSON.parse(lee('assets/dioramas/voz/palacio-es.json')));
+  assert.ok(!destapadas(G.pose(G.escenas[7] + 6).mira, S).size, 'la galería se ve desde dentro, con su techo'); assert.equal(destapadas(G.pose(G.dur - 1).mira, S).size, 0);
 });

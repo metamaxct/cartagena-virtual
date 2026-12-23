@@ -1,7 +1,7 @@
 // Visor de dioramas: cámara de coleccionista, calidad y bucle propio.
 import * as T from '../../vendor/three.module.js';
 import { dropBrush } from './pintura.js';
-import { dePie } from './recorrido.js';
+import { cae, dePie, destapadas } from './recorrido.js';
 import { cielo, Acabado } from './taller-luz.js';
 import { Sonido } from './sonido.js';
 import { catalogo } from './catalogo.js';
@@ -84,7 +84,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   }
   // Recorrido guiado: el encuadre llega hecho en cada cuadro. Al empezar, seguir o saltar, la cámara viaja desde donde estaba.
   function sigueGuia(dt) {
-    let p = guiado(dt); if (!p) return; mira = p.mira; if (camara.aspect < 1) { mira = [...mira, ...mira.map((q) => q.map((v, i) => v + p.movil[i]))]; p = dePie(p); } const o = [0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
+    let p = guiado(dt); if (!p) return; mira = p.mira; if (camara.aspect < 1) p = dePie(p); const o = [0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
     if (llega < 1) { llega = quieto ? 1 : Math.min(1, llega + dt / 2.4); const k = T.MathUtils.smootherstep(llega, 0, 1), da = q.a - salida.a; q.t.lerpVectors(salida.t, q.t, k); q.a = salida.a + (da - 2 * Math.PI * Math.round(da / (2 * Math.PI))) * k; q.b = salida.b + (q.b - salida.b) * k; q.d = salida.d * (q.d / salida.d) ** k; }
     for (const e of [ver, meta]) { e.t.copy(q.t); e.a = q.a; e.b = q.b; e.d = q.d; }
   }
@@ -96,8 +96,8 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
     dir.set(Math.sin(ver.a) * Math.cos(ver.b), Math.sin(ver.b), Math.cos(ver.a) * Math.cos(ver.b)); camara.position.copy(ver.t).addScaledVector(dir, ver.d);
     // Nunca dentro de la piedra: la cámara sube con suavidad por encima de lo construido.
     // En una sala cubierta, de cerca, la cámara respeta sus paredes; de lejos se levanta el tejado.
-    const p = camara.position, cae = (s, q) => q.every((v, i) => v > s.min[i] - 0.6 && v < s.max[i] + 0.6), blanco = ver.t.toArray(), sala = salas.find(([, s]) => cae(s, blanco) && (!mira || mira.some((q) => cae(s, q)))); dentro = sala && ver.d < sala[1].d ? sala[0] : null;
-    for (const [n, s] of salas) s.abierta = !tejados || (sala?.[0] === n && !dentro); obra.cubre?.();
+    const p = camara.position, blanco = ver.t.toArray(), sala = salas.find(([, s]) => cae(s, blanco)), guiadas = mira && destapadas(mira, salas, camara.aspect); dentro = sala && (ver.d < sala[1].d || (mira?.length === 1 && !guiadas.has(sala[0]))) ? sala[0] : null;
+    for (const [n, s] of salas) s.abierta = !tejados || (guiadas ? guiadas.has(n) : sala?.[0] === n && !dentro); obra.cubre?.();
     cuela = dentro ? (dt ? Math.min(1, cuela + dt * 1.6) : 1) : 0;
     if (dentro) { const s = sala[1]; aux.set(...s.min).max(p); aux.set(Math.min(aux.x, s.max[0]), Math.min(aux.y, s.max[1]), Math.min(aux.z, s.max[2])); p.lerp(aux, cuela); }
     const suelo = !dentro && solar(p.x, p.z) ? obra.macizo(p.x, p.z) + Math.min(0.55, 0.12 * ver.d) : -4.5, falta = Math.max(0, suelo - p.y);
