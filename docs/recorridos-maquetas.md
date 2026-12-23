@@ -1,6 +1,6 @@
 # Recorridos guiados e idiomas de las maquetas
 
-El botón **Recorrido guiado** pasea la cámara por la maqueta mientras una voz explica cada elemento. Por ahora lo tiene el [Teatro Romano](../diorama.html#teatro) (unos tres minutos y medio).
+El botón **Recorrido guiado** pasea la cámara por la maqueta mientras una voz explica cada elemento. Lo tienen las quince maquetas de [Cartagena en miniatura](../miniatura.html), y cada uno dura unos tres minutos.
 
 ## Manejo
 
@@ -13,16 +13,16 @@ El botón **Recorrido guiado** pasea la cámara por la maqueta mientras una voz 
 
 ## Idiomas
 
-Español, inglés y francés. Se usa el idioma elegido en el menú de salida o en la guía del juego, y se puede cambiar en la propia página, también a mitad del recorrido. Los textos comunes están en `src/diorama/idioma.js`; las tarjetas, vistas, botones y mensajes de carga, en `textos-en.js` y `textos-fr.js`. Las fichas «Qué es real» se traducen en `fichas.js` a la vez que el recorrido de cada maqueta; las que faltan salen en español con un aviso.
+Español, inglés y francés. Se usa el idioma elegido en el menú de salida o en la guía del juego, y se puede cambiar en la propia página, también a mitad del recorrido. Los textos comunes están en `src/diorama/idioma.js`; las tarjetas, vistas, botones y mensajes de carga, en `textos-en.js` y `textos-fr.js`. Las fichas «Qué es real» están traducidas en `fichas.js`, `fichas-antiguas.js` y `fichas-modernas.js`; si faltara alguna, saldría en español con un aviso.
 
-## Añadir el recorrido de otra maqueta
+## Añadir o cambiar un recorrido
 
-1. Escribe `src/diorama/recorridos/<maqueta>.js`: escenas con frases en tres idiomas, su versión para ElevenLabs (`cora`) y sus planos de cámara. Cada plano empieza en una frase, nunca en un segundo concreto, porque cada idioma dura distinto.
-2. Añade su ficha en `fichas.js` y su nombre a `conRecorrido`, en `catalogo.js`.
+1. Escribe `src/diorama/recorridos/<maqueta>.js`: escenas con frases en tres idiomas, su versión para ElevenLabs (`cora`) y sus planos de cámara. Cada plano empieza en una frase, nunca en un segundo concreto, porque cada idioma dura distinto. `tomas.js` ayuda a escribirlos a partir de las vistas de la maqueta: `sobre` vuela por encima de un muro, `movil` cambia el encuadre en una pantalla de pie, `corte` entra con un fundido y `hora` lleva la escena a su momento (la saeta, la llama, los fuegos).
+2. Si la maqueta es nueva, traduce su ficha. Todas las del catálogo llevan recorrido (`conRecorrido`, en `catalogo.js`).
 3. Genera las voces: `python scripts/recorridos-voz.py <maqueta>`.
 4. Genera el guion de grabación: `node scripts/recorridos-guion.mjs <maqueta>`.
 5. `node --test tests/recorridos.test.mjs` comprueba textos, tiempos, y que la cámara no da saltos ni atraviesa muros.
 
 ## Grabar con ElevenLabs
 
-El guion del Teatro está en [guiones/teatro-elevenlabs.md](guiones/teatro-elevenlabs.md), con las indicaciones de tono, énfasis y pausas. Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA`, que vuelve a sincronizar la cámara y los subtítulos.
+Hay un guion por maqueta en [guiones](guiones/), con las indicaciones de tono, énfasis y pausas; por ejemplo, el del [Teatro](guiones/teatro-elevenlabs.md). Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA` (cambia el nombre de la maqueta), que vuelve a sincronizar la cámara y los subtítulos.

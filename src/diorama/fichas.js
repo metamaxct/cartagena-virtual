@@ -1,6 +1,9 @@
-// Fichas «Qué es real» traducidas. Las que faltan se muestran en español, con un aviso.
+// Fichas «Qué es real» traducidas. Si faltara alguna, se muestra en español, con un aviso.
+import { antiguas } from './fichas-antiguas.js';
+import { modernas } from './fichas-modernas.js';
 import { idioma } from './idioma.js';
 const F = {
+  ...antiguas, ...modernas,
   teatro: {
     en: {
       titulo: 'Roman Theatre', lugar: 'Carthago Nova · around AD 90',

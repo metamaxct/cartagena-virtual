@@ -8,7 +8,7 @@ const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch { /* solo e
 const recuerda = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 export function guia(d, id, { quieto = false } = {}) {
-  const caja = $('#guia'), sub = $('#subtitulo'), aviso = $('#guia-aviso'), barra = $('#guia-momento'), tiempo = $('#guia-tiempo'), capitulo = $('#guia-escena'), empieza = $('#recorrido');
+  const caja = $('#guia'), sub = $('#subtitulo'), aviso = $('#guia-aviso'), barra = $('#guia-momento'), tiempo = $('#guia-tiempo'), capitulo = $('#guia-escena'), velo = $('#guia-velo'), empieza = $('#recorrido');
   const pistas = new Map(); // Un solo reproductor, puesto en marcha dentro de la pulsación: el iPhone solo deja sonar así
   const voz = new Audio(), direccion = (l) => new URL(`${VOZ}${id}-${l}.mp3`, location.href).href; voz.preload = 'auto';
   let G = null, audio = null, lang = '', t = 0, marcha = false, abierta = false, espera = false, cambia = false, escondida = false, turno = 0, plano = -1, dibujada = '', techo = null, subs = recuerda('maquetas-subtitulos') !== 'no', guion;
@@ -31,7 +31,7 @@ export function guia(d, id, { quieto = false } = {}) {
   }
   function anda(v) {
     if (!G || !abierta) return; if (v && t >= G.dur - 0.05) t = 0;
-    marcha = v; if (v) { if (!quieto) d.pausa(true); d.guiar(cuadro); plano = -1; suena(); } else { audio?.pause(); d.guiar(null); } d.son?.atenua(v); pinta(true);
+    marcha = v; if (v) { if (!quieto) d.pausa(true); d.guiar(cuadro); plano = -1; suena(); } else { velo.style.opacity = 0; audio?.pause(); d.guiar(null); } d.son?.atenua(v); pinta(true);
   }
   function salta(s, ya) { t = Math.max(0, Math.min(G.dur - 0.1, s)); plano = -1; if (audio) audio.currentTime = t; if (!marcha) anda(true); d.guiar(cuadro, ya); pinta(true); }
   const escena = (n) => { const i = G.escena(t); salta(n < 0 && t - G.escenas[i] > 3 ? G.escenas[i] : i + n >= G.escenas.length ? G.dur - 0.1 : G.escenas[Math.max(0, i + n)]); };
@@ -40,8 +40,8 @@ export function guia(d, id, { quieto = false } = {}) {
   function cuadro(dt) {
     if (marcha && !espera && !cambia) { t += dt; if (audio && !audio.paused) { const falta = audio.currentTime - t; t += Math.abs(falta) > 0.3 ? falta : falta * Math.min(1, dt * 2.5); } }
     if (t >= G.dur) { t = G.dur; acaba(); return null; }
-    const i = G.plano(t); if (i !== plano) { plano = i; const p = G.planos[i]; d.abre(!!p.abre); if (p.aplaude && marcha) d.obra.aplaudir?.(p.aplaude); }
-    pinta(); return G.pose(t, quieto);
+    const i = G.plano(t); if (i !== plano) { plano = i; const p = G.planos[i]; d.abre(!!p.abre); if (p.aplaude && marcha) d.obra.aplaudir?.(p.aplaude); if (p.hora && marcha) d.hora(p.hora[0] + t - p.desde, p.hora[1]); }
+    velo.style.opacity = G.velo(t); pinta(); return G.pose(t, quieto);
   }
   function pinta(todo) {
     if (!G) return; const i = G.frase(t), f = i < 0 ? '' : lang === 'fr' ? G.frases[i].fr.replace(/ ([:;?!»])/g, '\u00a0$1') : G.frases[i][lang], e = G.escena(t), firma = [f, e, Math.floor(t), lang, subs].join('|');
@@ -63,7 +63,7 @@ export function guia(d, id, { quieto = false } = {}) {
     try { if (!(await pon(idioma()))) return; t = 0; techo = d.techado; if (d.obra.boton.quita ? !techo : techo) d.techo(!!d.obra.boton.quita); abierta = true; caja.hidden = false; document.body.classList.add('guiado'); anda(true); $('#guia-marcha').focus({ preventScroll: true }); }
     catch (e) { console.error(e); } finally { empieza.disabled = false; empieza.removeAttribute('aria-busy'); }
   }
-  function cierra() { if (!abierta) return; turno++; marcha = abierta = false; audio?.pause(); d.guiar(null); d.son?.atenua(false); d.abre(false); if (techo !== d.techado) d.techo(techo); caja.hidden = true; document.body.classList.remove('guiado'); d.ir('conjunto'); empieza.focus({ preventScroll: true }); }
+  function cierra() { if (!abierta) return; turno++; marcha = abierta = false; velo.style.opacity = 0; audio?.pause(); d.guiar(null); d.son?.atenua(false); d.abre(false); if (techo !== d.techado) d.techo(techo); caja.hidden = true; document.body.classList.remove('guiado'); d.ir('conjunto'); empieza.focus({ preventScroll: true }); }
   function acaba() { marcha = false; audio?.pause(); queueMicrotask(cierra); }
 
   empieza.onclick = abre; $('#guia-marcha').onclick = () => anda(!marcha); $('#guia-antes').onclick = () => escena(-1); $('#guia-luego').onclick = () => escena(1); $('#guia-salir').onclick = cierra;

@@ -3,14 +3,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { catalogo, epocas, conRecorrido } from '../src/diorama/catalogo.js';
-import { monta, frasesDe, dicho, leido, mezcla } from '../src/diorama/recorrido.js';
+import { monta, frasesDe, dicho, leido, mezcla, dePie } from '../src/diorama/recorrido.js';
 import { pagina } from '../src/diorama/idioma.js';
 import * as en from '../src/diorama/textos-en.js';
 import * as fr from '../src/diorama/textos-fr.js';
 import { fichasTraducidas } from '../src/diorama/fichas.js';
 import { guion } from '../scripts/recorridos-guion.mjs';
 const url = (p) => new URL('../' + p, import.meta.url), lee = (p) => readFileSync(url(p), 'utf8'), LANG = ['es', 'en', 'fr'], llano = (s) => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const datosDe = async (id) => { for (const s of ['-datos', '-escena', '-obra', '']) { const f = `src/diorama/${id}${s}.js`; if (existsSync(url(f))) { const m = await import(url(f)); if (m.vistas) return m; } } };
+const datosDe = async (id) => { for (const s of ['-datos', '-escena', '-obra', '']) { const f = `src/diorama/${id}${s}.js`; if (existsSync(url(f))) { const m = await import(url(f)); if (m.vistas) { const q = `src/diorama/${id}-ficha.js`; return m.ficha || !existsSync(url(q)) ? m : { ...m, ficha: (await import(url(q))).ficha }; } } } };
+// Lo macizo bajo la cámara con la maqueta tal como la abre el visor: el cuarto al que se mira queda destapado, y de cerca se está dentro
+const obstaculo = (id, m) => (x, z, p) => {
+  const s = Object.entries(m.salas || {}).find(([, s]) => p.t.every((c, i) => c > s.min[i] - 0.6 && c < s.max[i] + 0.6)); if (s && p.d < s[1].d) return -9;
+  if (['batel', 'museo'].includes(id)) return m.macizo(x, z, !p.abre); return s ? m.macizo(x, z, ['foro', 'termas', 'palacio'].includes(id) ? true : { [s[0]]: true }) : m.macizo(x, z);
+};
 
 test('todo lo que se lee en las maquetas está en español, inglés y francés', async () => {
   const claves = Object.keys(pagina.es); for (const l of ['en', 'fr']) { assert.deepEqual(Object.keys(pagina[l]), claves, l); for (const k of claves) { if (k !== 'soloEs') assert.ok(pagina[l][k], `${l}.${k}`); assert.deepEqual(pagina[l][k].match(/\{\w+\}/g), pagina.es[k].match(/\{\w+\}/g), `${l}.${k}`); } }
@@ -31,21 +36,22 @@ test('cada maqueta con recorrido tiene guion, ficha y voz en los tres idiomas', 
     for (const f of frases) { for (const l of LANG) { assert.ok(f[l] && f[l].length <= 125, `${f[l]?.length} ${f[l]}`); assert.doesNotMatch(dicho(f, l), /\d/, 'las cifras se escriben para la voz: ' + dicho(f, l)); } assert.equal(llano(leido(f.cora)), llano(dicho(f, 'es')), 'el guion de ElevenLabs dice otra cosa'); for (const [, t] of f.cora.matchAll(/\[([^\]]+)\]/g)) assert.ok(['softly', 'quietly', 'whispers', 'slowly', 'curious', 'awe', 'excited', 'mischievously', 'sorrowful', 'chuckles', 'pause'].includes(t), t); }
     for (const l of LANG) {
       const t = JSON.parse(lee(`assets/dioramas/voz/${id}-${l}.json`)); assert.equal(t.frases.length, frases.length, `${id} ${l}`); assert.ok(t.dur > 165 && t.dur < 260, `${id} ${l}: ${t.dur} s`); assert.ok(statSync(url(`assets/dioramas/voz/${id}-${l}.mp3`)).size > t.dur * 7000, 'pista cortada');
-      t.frases.forEach(([a, b], i) => { assert.ok(b > a && a >= (t.frases[i - 1]?.[1] ?? 0) && b <= t.dur, `${l} ${i}`); const cps = frases[i][l].length / (b - a); assert.ok(cps < 22, `${l}: subtítulo demasiado rápido (${cps.toFixed(1)}) ${frases[i][l]}`); });
+      t.frases.forEach(([a, b], i) => { assert.ok(b > a && a >= (t.frases[i - 1]?.[1] ?? 0) && b <= t.dur, `${l} ${i}`); const cps = frases[i][l].length / (b - a + 0.47); /* se ve 0,12 s antes y 0,35 después: monta().frase */ assert.ok(cps < 22, `${l}: subtítulo demasiado rápido (${cps.toFixed(1)}) ${frases[i][l]}`); });
     }
     assert.equal(lee(`docs/guiones/${id}-elevenlabs.md`).replace(/\r/g, ''), await guion(id), `node scripts/recorridos-guion.mjs ${id}`);
   }
 });
 test('la cámara del recorrido va suave y no se mete en la piedra', async () => {
   for (const id of conRecorrido) {
-    const { recorrido } = await import(url(`src/diorama/recorridos/${id}.js`)), m = await datosDe(id);
+    const { recorrido } = await import(url(`src/diorama/recorridos/${id}.js`)), m = await datosDe(id), alto = m.macizo && obstaculo(id, m);
     for (const l of LANG) for (const aspecto of [16 / 9, 0.46]) {
       const G = monta(recorrido, JSON.parse(lee(`assets/dioramas/voz/${id}-${l}.json`))), ojo = (p) => { const d = p.d * Math.max(1, Math.min(1.6 / aspecto, p.tope)); return [p.t[0] + d * Math.sin(p.a) * Math.cos(p.b), p.t[1] + d * Math.sin(p.b), p.t[2] + d * Math.cos(p.a) * Math.cos(p.b), d]; }; let antes, vAntes = 0, malo = 0, peor = '';
       for (let t = 0; t < G.dur; t += 0.05) {
-        const p = G.pose(t), e = ojo(p); assert.ok([...e, ...p.t].every(Number.isFinite)); if (m.macizo) { const falta = m.macizo(e[0], e[2]) + Math.min(0.55, 0.12 * e[3]) - e[1]; if (falta > malo) { malo = falta; peor = `${l} ${aspecto.toFixed(1)} t=${t.toFixed(1)} escena ${recorrido[G.escena(t)].id}`; } }
-        if (antes) { const v = Math.hypot(e[0] - antes[0], e[1] - antes[1], e[2] - antes[2]) / 0.05 / Math.max(6, e[3]); assert.ok(v < 2.6 && Math.abs(v - vAntes) < 0.35, `salto en ${l} t=${t.toFixed(2)}: ${v.toFixed(2)}`); vAntes = v; } antes = e;
+        const p = aspecto < 1 ? dePie(G.pose(t)) : G.pose(t), e = ojo(p); assert.ok([...e, ...p.t].every(Number.isFinite)); if (m.macizo) { const falta = alto(e[0], e[2], { t: p.t, d: e[3], abre: G.planos[G.plano(t)].abre }) + Math.min(0.55, 0.12 * e[3]) - e[1]; if (falta > malo) { malo = falta; peor = `${l} ${aspecto.toFixed(1)} t=${t.toFixed(1)} escena ${recorrido[G.escena(t)].id}`; } }
+        if (G.velo(t) >= 1) antes = vAntes = null; // el cambio de plano, tapado por el fundido
+        if (antes) { const v = Math.hypot(e[0] - antes[0], e[1] - antes[1], e[2] - antes[2]) / 0.05 / Math.max(6, e[3]); assert.ok(v < 2.6 && (vAntes === null || Math.abs(v - vAntes) < 0.35), `${id}: salto en ${l} t=${t.toFixed(2)}: ${v.toFixed(2)}`); vAntes = v; } antes = e;
       }
-      assert.ok(malo < 2.5, `la cámara tendría que subir ${malo.toFixed(1)} m: ${peor}`);
+      assert.ok(malo < 2.5, `${id}: la cámara tendría que subir ${malo.toFixed(1)} m: ${peor}`);
       for (let i = 0; i < G.frases.length; i++) assert.equal(G.frase(G.tiempos[i][0] + 0.1), i); assert.equal(G.escena(0), 0); assert.equal(G.escena(G.dur), recorrido.length - 1);
     }
   }

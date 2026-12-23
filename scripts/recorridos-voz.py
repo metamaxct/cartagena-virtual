@@ -14,8 +14,8 @@ from pathlib import Path
 import json, os, subprocess as sp, sys
 import numpy as np
 
-SR = 24000; ENTRA, FRASE, ESCENA, FINAL = 1.2, 0.42, 1.15, 3.0  # silencios, en segundos
-OUT = Path(sys.argv[sys.argv.index('--salida') + 1] if '--salida' in sys.argv else 'assets/dioramas/voz'); VOZ = {'es': ('ef_dora', 'es', 0.97), 'en': ('bf_emma', 'en-gb', 0.97)}  # voz, pronunciación y ritmo
+SR = 24000; ENTRA, FRASE, ESCENA, FINAL = 1.2, 0.55, 1.4, 3.0  # silencios, en segundos
+OUT = Path(sys.argv[sys.argv.index('--salida') + 1] if '--salida' in sys.argv else 'assets/dioramas/voz'); VOZ = {'es': ('ef_dora', 'es', 0.92), 'en': ('bf_emma', 'en-gb', 0.93)}  # voz, pronunciación y ritmo
 LANGS = ['es', 'en', 'fr']; PIPER = Path('raw/voices/Scripts/python.exe')
 MODELOS = Path(os.environ.get('KOKORO', Path.home() / 'Desktop/claude/herramientas/modelos'))
 
@@ -35,7 +35,7 @@ def kokoro(lang):
     return di
 def piper(frases):
     prog = """import sys,json;from pathlib import Path;from piper import PiperVoice,SynthesisConfig
-v=PiperVoice.load(next(Path('raw/voices').glob('fr*.onnx')));c=SynthesisConfig(length_scale=1.08,noise_scale=.5,noise_w_scale=.6)
+v=PiperVoice.load(next(Path('raw/voices').glob('fr*.onnx')));c=SynthesisConfig(length_scale=1.17,noise_scale=.5,noise_w_scale=.6)
 print(json.dumps([v.config.sample_rate,[b''.join(k.audio_int16_bytes for k in v.synthesize(t,c)).hex() for t in json.loads(sys.stdin.buffer.read())]]))"""
     sr, l = json.loads(sp.run([str(PIPER), '-c', prog], input=json.dumps(frases).encode(), stdout=sp.PIPE, check=True).stdout)
     hechas = {f: recorta(lee(['-f', 's16le', '-ar', str(sr), '-ac', '1', '-i', 'pipe:0'], input=bytes.fromhex(x))) for f, x in zip(frases, l)}

@@ -1,6 +1,7 @@
 // Visor de dioramas: cámara de coleccionista, calidad y bucle propio.
 import * as T from '../../vendor/three.module.js';
 import { dropBrush } from './pintura.js';
+import { dePie } from './recorrido.js';
 import { cielo, Acabado } from './taller-luz.js';
 import { Sonido } from './sonido.js';
 import { catalogo } from './catalogo.js';
@@ -83,7 +84,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   }
   // Recorrido guiado: el encuadre llega hecho en cada cuadro. Al empezar, seguir o saltar, la cámara viaja desde donde estaba.
   function sigueGuia(dt) {
-    const p = guiado(dt); if (!p) return; const o = p.ancla && obra.ancla ? obra.ancla(p.ancla) : [0, 0], q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
+    let p = guiado(dt); if (!p) return; if (camara.aspect < 1) p = dePie(p); const o = [0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
     if (llega < 1) { llega = quieto ? 1 : Math.min(1, llega + dt / 2.4); const k = T.MathUtils.smootherstep(llega, 0, 1), da = q.a - salida.a; q.t.lerpVectors(salida.t, q.t, k); q.a = salida.a + (da - 2 * Math.PI * Math.round(da / (2 * Math.PI))) * k; q.b = salida.b + (q.b - salida.b) * k; q.d = salida.d * (q.d / salida.d) ** k; }
     for (const e of [ver, meta]) { e.t.copy(q.t); e.a = q.a; e.b = q.b; e.d = q.d; }
   }
@@ -135,6 +136,8 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   const api = {
     obra, ir, acerca, nivel, guiar(f, ya) { guiado = f; if (f) { giro = false; ancla = null; vista = ''; llega = ya ? 1 : 0; salida = { t: ver.t.clone(), a: ver.a, b: ver.b, d: ver.d }; alCambiar({ vista, giro, marcha }); } }, abre(v) { if (abre(v)) alCambiar({ vista, giro, marcha, techo: tejados }); }, camara, acabado, renderer: r, ver, meta,
     giro(v = !giro) { giro = v; alCambiar({ vista, giro, marcha }); }, pausa(v = !marcha) { marcha = v; son?.detener(!v); alCambiar({ vista, giro, marcha }); },
+    // Lleva la escena a un momento de su ciclo, para que lo que se cuenta coincida con lo que pasa. Sin ciclo, al instante exacto.
+    hora(h, ciclo) { const falta = h - obra.tiempo, v = ciclo ? ((falta % ciclo) + ciclo) % ciclo : falta; if (Math.min(Math.abs(v), ciclo ? ciclo - v : Infinity) > 0.6) obra.actualiza(v, camara); },
     son, sonido: (v) => son?.activar(v, obra.tiempo),
     pincel(v) { acabado.mFin.uniforms.uPincel.value = v ? 1 : 0; }, get techado() { return obra.boton.quita ? tejados : !!obra.techo?.visible; }, techo(v) { tejados = v; autoabierto = false; obra.ponTecho?.(v); alCambiar({ vista, giro, marcha, techo: v }); }, aplaudir: () => obra.aplaudir(),
     // Para revisar: dibuja un instante concreto sin esperar al bucle.

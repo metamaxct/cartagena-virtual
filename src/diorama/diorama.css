@@ -255,6 +255,13 @@ input:focus-visible {
 .guiado :is(nav, aside, #extras, #recorrido, #ficha, .flecha) {
   display: none;
 }
+#guia-velo {
+  position: fixed;
+  inset: 0;
+  background: #0b0705;
+  opacity: 0;
+  pointer-events: none;
+}
 #guia {
   position: fixed;
   left: 0;

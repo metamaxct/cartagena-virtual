@@ -1,0 +1,170 @@
+# El Teatro Romano y su museo: guion para ElevenLabs
+
+Voz: **Cora**. Modelo: **Eleven v3**. Idioma: español de España. Son 12 bloques, uno por escena.
+
+Este archivo sale de `src/diorama/recorridos/museo.js`. Para cambiar una frase, cámbiala allí y ejecuta `node scripts/recorridos-guion.mjs museo`.
+
+## Cómo grabarlo
+
+1. Pega cada bloque por separado y descarga cada uno como 01.mp3, 02.mp3… en una carpeta.
+2. Mantén la misma voz y los mismos ajustes en todos los bloques. Si ignora las indicaciones o exagera, prueba a mover **Stability** en un solo bloque antes de grabar el resto.
+3. Ejecuta `python scripts/recorridos-voz.py museo es --grabado CARPETA`. Une los bloques, busca dónde empieza cada frase y vuelve a sincronizar cámara y subtítulos.
+
+No cambies las palabras al grabar: los subtítulos muestran estas mismas frases.
+
+## Qué significa cada indicación
+
+ElevenLabs documenta estas indicaciones en inglés. No se leen en voz alta: cambian la interpretación de lo que viene detrás.
+
+| Indicación | Qué hace |
+| --- | --- |
+| `[softly]`, `[quietly]` | con suavidad; en voz baja |
+| `[whispers]` | susurrando |
+| `[slowly]` | más despacio, dejando sitio a cada palabra |
+| `[curious]` | con curiosidad, como quien va a contar algo |
+| `[awe]` | con asombro |
+| `[excited]` | con entusiasmo |
+| `[mischievously]` | con picardía |
+| `[sorrowful]` | con pena |
+| `[chuckles]` | una risa breve |
+| `[pause]` | una pausa |
+| MAYÚSCULAS | énfasis en esa palabra |
+| … | duda o respiración |
+
+## Guion
+
+### 01 · Un tesoro escondido
+
+Entra hacia 0:01. Guárdalo como `01.mp3`.
+
+```text
+[softly] Una mañana de dos mil veintiséis, en el centro de Cartagena.
+
+En esta maqueta hay un Teatro Romano. [curious] Pero desde la plaza NO se ve.
+
+Para llegar hasta él hay que hacer un viaje: por DEBAJO de la ciudad.
+```
+
+### 02 · La puerta del viaje
+
+Entra hacia 0:15. Guárdalo como `02.mp3`.
+
+```text
+Todo empieza en un palacio de color ROSA, frente al Ayuntamiento: el Pascual de Riquelme.
+
+El arquitecto Rafael MONEO lo convirtió en la entrada del museo, abierto en dos mil ocho.
+```
+
+### 03 · La ciudad en corte
+
+Entra hacia 0:28. Guárdalo como `03.mp3`.
+
+```text
+[curious] Hemos cortado la ciudad para enseñarte el TRUCO.
+
+Dos edificios, un paso bajo la calle y otro bajo una iglesia. Y todo el tiempo, SUBIENDO.
+
+El camino real hace quiebros. Aquí lo hemos puesto recto, para que se vea de una vez.
+```
+
+### 04 · El vestíbulo
+
+Entra hacia 0:43. Guárdalo como `04.mp3`.
+
+```text
+Tras la fachada antigua, un interior de cristal y LUZ.
+
+Desde aquí un pasillo cruza por debajo de la calle. [quietly] Arriba pasan los VECINOS; abajo, los siglos.
+```
+
+### 05 · Las piezas
+
+Entra hacia 0:55. Guárdalo como `05.mp3`.
+
+```text
+En las salas esperan las piezas halladas en la excavación, y OTRAS de la ciudad.
+
+Capiteles de mármol, y los tres altares: el ÁGUILA, el pavo real y la lechuza.
+
+Las nuestras son esculturas nuevas, no copias. [softly] Las AUTÉNTICAS están en el museo.
+```
+
+### 06 · Dos nombres
+
+Entra hacia 1:11. Guárdalo como `06.mp3`.
+
+```text
+Las escaleras suben un piso más. En la pared, dos grandes piedras con LETRAS.
+
+Son los dinteles del Teatro, con los nombres de CAYO y Lucio César, los nietos de Augusto.
+
+Gracias a ellos sabemos CUÁNDO se construyó: justo antes de nuestra era.
+```
+
+### 07 · Bajo la iglesia
+
+Entra hacia 1:29. Guárdalo como `07.mp3`.
+
+```text
+[whispers] Ahora, baja la voz. Estamos DEBAJO de una iglesia.
+
+En el corredor aparecen los restos de una casa romana, con su mosaico, y muros medievales.
+
+Todo lo que ha sido esta ciudad, en unos pocos PASOS.
+```
+
+### 08 · Santa María la Vieja
+
+Entra hacia 1:43. Guárdalo como `08.mp3`.
+
+```text
+Encima está Santa María la VIEJA, en ruinas y con el cielo por techo.
+
+Se levantó sobre las gradas del Teatro, cuando ya nadie sabía que estaban AHÍ.
+```
+
+### 09 · La luz
+
+Entra hacia 1:54. Guárdalo como `09.mp3`.
+
+```text
+[awe] Y al final del túnel [pause] ESTO.
+
+El Teatro Romano de Cartagena. Apareció en mil novecientos ochenta y ocho, bajo un barrio entero.
+
+Después de tanta sombra, el SOL deslumbra. Todo el recorrido lleva a este momento.
+```
+
+### 10 · Las gradas
+
+Entra hacia 2:09. Guárdalo como `10.mp3`.
+
+```text
+Las gradas se han completado con piedra y mortero de cal. Se puede DESHACER sin dañar lo antiguo.
+
+Donde el tiempo gastó más la roca, se ha dejado a la VISTA.
+
+[softly] Siéntate un momento. Hace dos mil años, alguien hizo lo MISMO.
+```
+
+### 11 · La escena
+
+Entra hacia 2:24. Guárdalo como `11.mp3`.
+
+```text
+De aquel palacio de columnas se ha vuelto a levantar una parte. BASTA para imaginar el resto.
+
+Y en la orquestra, donde danzaba el coro, hoy una guía reúne a su GRUPO.
+```
+
+### 12 · Dos maquetas, un teatro
+
+Entra hacia 2:36. Guárdalo como `12.mp3`.
+
+```text
+En la época romana de esta colección puedes ver el Teatro ENTERO, el día de una función.
+
+Aquí, lo que el tiempo ha DEJADO.
+
+[softly] Entre una maqueta y la otra hay dos mil años. [pause] Y un paseo de unos pocos MINUTOS.
+```
