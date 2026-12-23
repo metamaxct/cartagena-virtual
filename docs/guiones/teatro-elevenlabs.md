@@ -7,7 +7,7 @@ Este archivo sale de `src/diorama/recorridos/teatro.js`. Para cambiar una frase,
 ## Cómo grabarlo
 
 1. Pega cada bloque por separado y descarga cada uno como 01.mp3, 02.mp3… en una carpeta.
-2. Mantén la misma voz y los mismos ajustes en todos los bloques. Si ignora las indicaciones, baja un poco **Stability**; si exagera, súbela.
+2. Mantén la misma voz y los mismos ajustes en todos los bloques. Si ignora las indicaciones o exagera, prueba a mover **Stability** en un solo bloque antes de grabar el resto.
 3. Ejecuta `python scripts/recorridos-voz.py teatro es --grabado CARPETA`. Une los bloques, busca dónde empieza cada frase y vuelve a sincronizar cámara y subtítulos.
 
 No cambies las palabras al grabar: los subtítulos muestran estas mismas frases.
@@ -68,7 +68,7 @@ Nadie se sienta donde quiere: [pause] el asiento dice QUIÉN eres.
 
 [softly] Abajo, los privilegiados. [slowly] Más ARRIBA, los soldados y los hombres libres.
 
-En la maqueta también lo cuenta la ropa: togas blancas abajo… mantos pardos en lo alto.
+En la maqueta también lo cuenta la ropa: colores VIVOS abajo… mantos pardos en lo alto.
 ```
 
 ### 04 · Entre el público
@@ -83,7 +83,7 @@ Los rostros los hemos inventado. [chuckles] Las ganas de pasar una buena tarde, 
 
 ### 05 · La orchestra
 
-Entra hacia 0:56. Guárdalo como `05.mp3`.
+Entra hacia 0:55. Guárdalo como `05.mp3`.
 
 ```text
 Al pie de las gradas se abre la orquestra, un semicírculo de trece metros de diámetro.

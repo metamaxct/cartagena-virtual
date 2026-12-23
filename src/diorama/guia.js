@@ -9,7 +9,9 @@ const recuerda = (k) => { try { return localStorage.getItem(k); } catch { return
 
 export function guia(d, id, { quieto = false } = {}) {
   const caja = $('#guia'), sub = $('#subtitulo'), aviso = $('#guia-aviso'), barra = $('#guia-momento'), tiempo = $('#guia-tiempo'), capitulo = $('#guia-escena'), empieza = $('#recorrido');
-  const pistas = new Map(); let G = null, audio = null, lang = '', t = 0, marcha = false, abierta = false, espera = false, escondida = false, turno = 0, plano = -1, dibujada = '', subs = recuerda('maquetas-subtitulos') !== 'no', guion;
+  const pistas = new Map(); // Un solo reproductor, puesto en marcha dentro de la pulsación: el iPhone solo deja sonar así
+  const voz = new Audio(), direccion = (l) => new URL(`${VOZ}${id}-${l}.mp3`, location.href).href; voz.preload = 'auto';
+  let G = null, audio = null, lang = '', t = 0, marcha = false, abierta = false, espera = false, cambia = false, escondida = false, turno = 0, plano = -1, dibujada = '', techo = null, subs = recuerda('maquetas-subtitulos') !== 'no', guion;
   empieza.hidden = !conRecorrido.has(id);
 
   // Pista de un idioma: tiempos de las frases y voz. Sin la voz, los mismos tiempos sirven para ir con subtítulos.
@@ -17,27 +19,26 @@ export function guia(d, id, { quieto = false } = {}) {
     if (!pistas.has(l)) pistas.set(l, (async () => {
       const pide = async (f) => { const r = await fetch(VOZ + f); if (!r.ok) throw Error(`${r.status} ${f}`); return r; };
       guion ||= import(`./recorridos/${id}.js`); const [{ recorrido }, tiempos] = await Promise.all([guion, pide(`${id}-${l}.json`).then((r) => r.json())]);
-      let voz = null; try { voz = new Audio(URL.createObjectURL(await (await pide(`${id}-${l}.mp3`)).blob())); voz.preload = 'auto'; } catch (e) { console.warn('Recorrido sin voz:', e.message); }
-      if (voz) { voz.onwaiting = () => { if (audio === voz) espera = true; }; voz.onplaying = voz.onpause = () => { if (audio === voz) espera = false; }; }
-      return { G: monta(recorrido, tiempos), voz };
+      return monta(recorrido, tiempos);
     })().catch((e) => { pistas.delete(l); throw e; }));
     return pistas.get(l);
   }
+  voz.onwaiting = () => { espera = !!audio; }; voz.onplaying = voz.onpause = () => { espera = false; }; voz.onloadedmetadata = () => { if (abierta && Math.abs(voz.currentTime - t) > 0.3) voz.currentTime = t; }; voz.onerror = () => { if (audio) sinVoz(); };
   const sinVoz = () => { audio = null; espera = false; aviso.textContent = di('sinVoz'); aviso.hidden = false; pinta(true); };
   async function suena() {
-    if (!audio) return; const a = audio; a.currentTime = Math.min(t, G.dur - 0.05);
-    try { await a.play(); } catch (e) { if (e.name !== 'AbortError' && audio === a) sinVoz(); }
+    if (!audio) return; if (audio.readyState) audio.currentTime = Math.min(t, G.dur - 0.05); espera = true;
+    try { await audio.play(); } catch (e) { if (!audio || e.name === 'AbortError') return; if (e.name === 'NotAllowedError') anda(false); else sinVoz(); } // sin permiso: espera a que se pulse Continuar
   }
   function anda(v) {
     if (!G || !abierta) return; if (v && t >= G.dur - 0.05) t = 0;
-    marcha = v; if (v) { d.pausa(true); d.guiar(cuadro); plano = -1; suena(); } else { audio?.pause(); d.guiar(null); } d.son?.atenua(v); pinta(true);
+    marcha = v; if (v) { if (!quieto) d.pausa(true); d.guiar(cuadro); plano = -1; suena(); } else { audio?.pause(); d.guiar(null); } d.son?.atenua(v); pinta(true);
   }
   function salta(s, ya) { t = Math.max(0, Math.min(G.dur - 0.1, s)); plano = -1; if (audio) audio.currentTime = t; if (!marcha) anda(true); d.guiar(cuadro, ya); pinta(true); }
   const escena = (n) => { const i = G.escena(t); salta(n < 0 && t - G.escenas[i] > 3 ? G.escenas[i] : i + n >= G.escenas.length ? G.dur - 0.1 : G.escenas[Math.max(0, i + n)]); };
 
   // La llama el visor en cada cuadro y espera de vuelta el encuadre
   function cuadro(dt) {
-    if (marcha && !espera) { t += dt; if (audio && !audio.paused) { const falta = audio.currentTime - t; t += Math.abs(falta) > 0.3 ? falta : falta * Math.min(1, dt * 2.5); } }
+    if (marcha && !espera && !cambia) { t += dt; if (audio && !audio.paused) { const falta = audio.currentTime - t; t += Math.abs(falta) > 0.3 ? falta : falta * Math.min(1, dt * 2.5); } }
     if (t >= G.dur) { t = G.dur; acaba(); return null; }
     const i = G.plano(t); if (i !== plano) { plano = i; const p = G.planos[i]; d.abre(!!p.abre); if (p.aplaude && marcha) d.obra.aplaudir?.(p.aplaude); }
     pinta(); return G.pose(t, quieto);
@@ -52,16 +53,17 @@ export function guia(d, id, { quieto = false } = {}) {
     caja.classList.toggle('parada', !marcha);
   }
   async function pon(l) { // cambia de idioma sin perder el hilo: sigue en la misma frase
-    const mio = ++turno, p = await pista(l); if (mio !== turno) return false;
-    if (G && lang !== l) { const i = G.tiempos.findLastIndex(([a]) => a <= t); t = i < 0 ? 0 : p.G.tiempos[i][0]; }
-    audio?.pause(); G = p.G; audio = p.voz; lang = l; espera = false; plano = -1; aviso.hidden = true; if (!audio) sinVoz(); return true;
+    const mio = ++turno; cambia = true; audio = voz; aviso.hidden = true; if (voz.src !== direccion(l) || voz.error) { voz.pause(); voz.src = direccion(l); } if (!abierta || marcha) voz.play().catch(() => {}); // dentro de la pulsación
+    const nuevo = await pista(l); if (mio !== turno) return false;
+    if (G && lang !== l) { const i = G.tiempos.findLastIndex(([a]) => a <= t); t = i < 0 ? 0 : nuevo.tiempos[i][0]; }
+    G = nuevo; lang = l; cambia = false; plano = -1; if (voz.error) sinVoz(); return true;
   }
   async function abre() {
     empieza.disabled = true; empieza.setAttribute('aria-busy', true);
-    try { if (!(await pon(idioma()))) return; t = 0; abierta = true; caja.hidden = false; document.body.classList.add('guiado'); anda(true); $('#guia-marcha').focus({ preventScroll: true }); }
+    try { if (!(await pon(idioma()))) return; t = 0; techo = d.techado; if (d.obra.boton.quita ? !techo : techo) d.techo(!!d.obra.boton.quita); abierta = true; caja.hidden = false; document.body.classList.add('guiado'); anda(true); $('#guia-marcha').focus({ preventScroll: true }); }
     catch (e) { console.error(e); } finally { empieza.disabled = false; empieza.removeAttribute('aria-busy'); }
   }
-  function cierra() { if (!abierta) return; turno++; marcha = abierta = false; audio?.pause(); d.guiar(null); d.son?.atenua(false); d.abre(false); caja.hidden = true; document.body.classList.remove('guiado'); d.ir('conjunto'); empieza.focus({ preventScroll: true }); }
+  function cierra() { if (!abierta) return; turno++; marcha = abierta = false; audio?.pause(); d.guiar(null); d.son?.atenua(false); d.abre(false); if (techo !== d.techado) d.techo(techo); caja.hidden = true; document.body.classList.remove('guiado'); d.ir('conjunto'); empieza.focus({ preventScroll: true }); }
   function acaba() { marcha = false; audio?.pause(); queueMicrotask(cierra); }
 
   empieza.onclick = abre; $('#guia-marcha').onclick = () => anda(!marcha); $('#guia-antes').onclick = () => escena(-1); $('#guia-luego').onclick = () => escena(1); $('#guia-salir').onclick = cierra;
@@ -77,6 +79,6 @@ export function guia(d, id, { quieto = false } = {}) {
   return {
     get abierta() { return abierta; }, get t() { return t; }, get marcha() { return marcha; }, get recorrido() { return G; }, salta, cierra, abre,
     tocada() { if (abierta && marcha) anda(false); }, // al arrastrar o acercar, la visita espera
-    async idioma(l) { if (!abierta) return; const iba = marcha; try { if (await pon(l) && abierta) { if (iba) anda(true); else pinta(true); } } catch (e) { console.error(e); } },
+    async idioma(l) { if (!abierta) return; const iba = marcha; try { if (await pon(l) && abierta) { if (iba) anda(true); else pinta(true); } } catch (e) { console.error(e); cambia = false; } },
   };
 }

@@ -28,7 +28,7 @@ export const recorrido = [
     frases: [
       { es: 'Nadie se sienta donde quiere: el asiento dice quién eres.', en: 'Nobody sits where they please: your seat says who you are.', fr: 'Personne ne s’assoit où il veut : la place dit qui vous êtes.', cora: 'Nadie se sienta donde quiere: [pause] el asiento dice QUIÉN eres.' },
       { es: 'Abajo, los privilegiados. Más arriba, los soldados y los hombres libres.', en: 'Below, the privileged. Higher up, the soldiers and the free men.', fr: 'En bas, les privilégiés. Plus haut, les soldats et les hommes libres.', cora: '[softly] Abajo, los privilegiados. [slowly] Más ARRIBA, los soldados y los hombres libres.' },
-      { es: 'En la maqueta también lo cuenta la ropa: togas blancas abajo, mantos pardos en lo alto.', en: 'In the model, the clothes tell the same story: white togas below, dark cloaks at the top.', fr: 'Dans la maquette, les vêtements le disent aussi : toges blanches en bas, manteaux sombres tout en haut.', cora: 'En la maqueta también lo cuenta la ropa: togas blancas abajo… mantos pardos en lo alto.' },
+      { es: 'En la maqueta también lo cuenta la ropa: colores vivos abajo, mantos pardos en lo alto.', en: 'In the model, the clothes tell the same story: bright colours below, brown cloaks at the top.', fr: 'Dans la maquette, les vêtements le disent aussi : couleurs vives en bas, manteaux bruns tout en haut.', cora: 'En la maqueta también lo cuenta la ropa: colores VIVOS abajo… mantos pardos en lo alto.' },
     ],
   },
   {
@@ -69,7 +69,7 @@ export const recorrido = [
     planos: [{ en: 0, tope: 1.15, de: { a: -0.4, b: 0.1, d: 22, t: [-7, 5, -9] }, a: { a: 0.32, b: 0.1, d: 30, t: [4, 8.6, -10] } }],
     frases: [
       { es: 'Levanta la vista.', en: 'Look up.', fr: 'Levez les yeux.', cora: '[whispers] Levanta la vista.' },
-      { es: 'Tras los actores se alza un palacio de piedra: dos pisos de columnas y unos quince metros de altura.', en: 'Behind the actors rises a palace of stone: two storeys of columns, about fifteen metres high.', fr: 'Derrière les acteurs se dresse un palais de pierre : deux étages de colonnes, une quinzaine de mètres de haut.', cora: '[awe] Tras los actores se alza un palacio de PIEDRA: dos pisos de columnas y unos QUINCE metros de altura.' },
+      { es: 'Tras los actores se alza un palacio de piedra: dos pisos de columnas y unos quince metros de altura.', en: 'Behind the actors rises a palace of stone: two storeys of columns, as tall as a modern five-floor building.', fr: 'Derrière les acteurs se dresse un palais de pierre : deux étages de colonnes, une quinzaine de mètres de haut.', cora: '[awe] Tras los actores se alza un palacio de PIEDRA: dos pisos de columnas y unos QUINCE metros de altura.' },
       { es: 'El muro se curva en tres grandes nichos, y la luz de la tarde los dibuja.', en: 'The wall curves back into three great recesses, drawn out by the evening light.', fr: 'Le mur se creuse en trois grandes niches, que dessine la lumière du soir.', cora: '[slowly] El muro se curva en tres grandes nichos, [softly] y la luz de la tarde los dibuja.' },
       { es: 'Las columnas son de travertino rojizo, traído de Mula. El podio, gris.', en: 'The columns are reddish travertine, brought from Mula. The podium is grey.', fr: 'Les colonnes sont en travertin rougeâtre, venu de Mula. Le podium est gris.', voz: { en: 'The columns are reddish travertine, brought from Moola. The podium is grey.', fr: 'Les colonnes sont en travertin rougeâtre, venu de Moula. Le podium est gris.' }, cora: 'Las columnas son de travertino ROJIZO, traído de Mula. El podio, gris.' },
     ],
@@ -79,7 +79,7 @@ export const recorrido = [
     planos: [{ en: 0, de: { a: 0.62, b: 0.02, d: 6.6, t: [6.6, 7.4, -9.8] }, a: { a: 0.26, b: 0.0, d: 3.9, t: [6.3, 7.8, -9.8] } }],
     frases: [
       { es: 'Y en lo alto de cada columna, el mármol blanco se vuelve hoja.', en: 'And at the top of each column, white marble turns into leaves.', fr: 'Et au sommet de chaque colonne, le marbre blanc devient feuille.', cora: 'Y en lo alto de cada columna… [awe] el mármol blanco se vuelve HOJA.' },
-      { es: 'Son capiteles corintios: acanto que lleva dos mil años sin marchitarse.', en: 'These are Corinthian capitals: acanthus that has not withered in two thousand years.', fr: 'Des chapiteaux corinthiens : leur acanthe reste intacte depuis deux mille ans.', cora: 'Son capiteles corintios: [softly] acanto que lleva dos mil años… sin marchitarse.' },
+      { es: 'Son capiteles corintios: acanto que lleva dos mil años sin marchitarse.', en: 'These are Corinthian capitals: acanthus that has not withered in two thousand years.', fr: 'Des chapiteaux corinthiens : en deux mille ans, leurs feuilles n’ont pas fané.', cora: 'Son capiteles corintios: [softly] acanto que lleva dos mil años… sin marchitarse.' },
     ],
   },
   {
@@ -123,7 +123,7 @@ export const recorrido = [
   },
   {
     id: 'aplauso', aire: 2.6, titulo: { es: 'El aplauso', en: 'The applause', fr: 'Les applaudissements' },
-    planos: [{ en: 0, tope: 1, sobre: 19, aplaude: 9, de: { a: 3.0, b: 0.2, d: 15, t: [2, 3, 13] }, a: { a: 3.3, b: 0.24, d: 21, t: [0, 5, 17] } }],
+    planos: [{ en: 0, tope: 1, sobre: 19, aplaude: 4, de: { a: 3.0, b: 0.2, d: 15, t: [2, 3, 13] }, a: { a: 3.3, b: 0.24, d: 21, t: [0, 5, 17] } }],
     frases: [
       { es: 'Y al volver, el público rompe a aplaudir.', en: 'And as we return, the audience bursts into applause.', fr: 'Et à notre retour, le public éclate en applaudissements.', cora: '[excited] Y al volver… ¡el público rompe a APLAUDIR!' },
     ],

@@ -18,7 +18,7 @@ Este archivo sale de \`src/diorama/recorridos/${id}.js\`. Para cambiar una frase
 ## Cómo grabarlo
 
 1. Pega cada bloque por separado y descarga cada uno como 01.mp3, 02.mp3… en una carpeta.
-2. Mantén la misma voz y los mismos ajustes en todos los bloques. Si ignora las indicaciones, baja un poco **Stability**; si exagera, súbela.
+2. Mantén la misma voz y los mismos ajustes en todos los bloques. Si ignora las indicaciones o exagera, prueba a mover **Stability** en un solo bloque antes de grabar el resto.
 3. Ejecuta \`python scripts/recorridos-voz.py ${id} es --grabado CARPETA\`. Une los bloques, busca dónde empieza cada frase y vuelve a sincronizar cámara y subtítulos.
 
 No cambies las palabras al grabar: los subtítulos muestran estas mismas frases.

@@ -66,6 +66,8 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     dialog.lang = field('language').value;
     field('voice').parentElement.hidden = dialog.lang !== 'es';
     words = copy[dialog.lang];
+    const mini = document.getElementById('four-cities'), [titulo, nota] = { es: ['Cartagena en miniatura', '15 dioramas animados en 3D'], en: ['Cartagena in miniature', '15 animated 3D models'], fr: ['Carthagène en miniature', '15 maquettes animées en 3D'] }[dialog.lang];
+    if (mini) { mini.firstChild.data = titulo; mini.querySelector('small').textContent = nota; }
     for (const node of dialog.querySelectorAll('[data-copy]')) node.textContent = words[node.dataset.copy];
     for (const name of ['weather','quality']) {
       for (const option of field(name).options) option.text = words[option.value] ?? el(name).options[option.index].text;
@@ -124,7 +126,11 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     dialog.close();
     sound.unlock();
   }
-  field('language').onchange = translate;
+  field('language').onchange = () => {
+    translate();
+    // Las páginas a las que lleva este menú leen el mismo idioma
+    try { localStorage.setItem('guia-idioma', field('language').value); } catch { /* solo esta sesión */ }
+  };
   el('previous').onclick = () => select(index - 1);
   el('next').onclick = () => select(index + 1);
   el('departure').onsubmit = event => { event.preventDefault(); play(false); };

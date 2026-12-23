@@ -52,7 +52,7 @@ async function empezar() {
   $('#pausa').onclick = () => d.pausa();
   $('#aplauso').hidden = !d.obra.aplaudir;
   $('#aplauso').onclick = () => { d.pausa(true); d.aplaudir(); }; // en pausa no se vería
-  $('#techo').onclick = () => { const v = $('#techo').getAttribute('aria-pressed') !== 'true'; d.techo(d.obra.boton.quita ? !v : v); $('#techo').setAttribute('aria-pressed', v); };
+  $('#techo').onclick = () => { const v = $('#techo').getAttribute('aria-pressed') !== 'true'; d.techo(d.obra.boton.quita ? !v : v); };
   // Siempre empieza en silencio: el sonido se pide con el botón o con la tecla M.
   const ambiente = $('#guia-ambiente'); suena.hidden = ambiente.hidden = !d.son;
   suena.onclick = ambiente.onclick = async () => {
