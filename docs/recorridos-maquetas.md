@@ -28,3 +28,13 @@ Español, inglés y francés. Se usa el idioma elegido en el menú de salida o e
 La voz elegida para las quince es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. Las quince están grabadas en español. No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
 
 Hay un guion por maqueta en [guiones](guiones/), con las indicaciones de tono, énfasis y pausas; por ejemplo, el del [Teatro](guiones/teatro-elevenlabs.md). Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA` (cambia el nombre de la maqueta), que vuelve a sincronizar la cámara y los subtítulos.
+
+## Vídeos para YouTube
+
+Cada recorrido en español se puede sacar como vídeo 4K a 30 fotogramas por segundo. Con el servidor en marcha (`python scripts/serve.py 8796`):
+
+1. `python scripts/videos-maquetas.py <maqueta>` dibuja el recorrido fotograma a fotograma, con un reloj propio, y deja en `maquetas/NN-<maqueta>/` el vídeo, los subtítulos (`.es.srt`) y los capítulos. Añade cuatro segundos de entrada con el título y nueve de cierre, con sitio para la pantalla final. Monta la voz desde las tomas originales de `raw/cora/relaxed/` y mezcla debajo el sonido de la maqueta. `--fotos 6,45` saca fotogramas sueltos y `--tramo -4,6`, un trozo.
+2. `python scripts/videos-miniaturas.py` pone el título sobre los fondos de `maquetas/fondos-gemini/`, hechos con Gemini a partir de fotogramas de cada maqueta.
+3. `python scripts/videos-textos.py` escribe el título, la descripción, los capítulos y las etiquetas en `youtube.txt`.
+
+La carpeta `maquetas/` no se sube a GitHub: cada vídeo pesa cerca de 1 GB.

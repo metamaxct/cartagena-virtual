@@ -1,0 +1,29 @@
+"""Escribe maquetas/NN-<maqueta>/youtube.txt: título, descripción con capítulos y etiquetas. Uso: python scripts/videos-textos.py"""
+import json, subprocess as sp
+from pathlib import Path
+RAIZ = Path(__file__).resolve().parents[1]
+cat = json.loads(sp.run(['node', '--input-type=module', '-e', "import {catalogo as c} from './src/diorama/catalogo.js'; console.log(JSON.stringify(c))"], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
+for i, d in enumerate(cat):
+    c = RAIZ / 'maquetas' / f"{i + 1:02d}-{d['id']}"; f = c / 'capitulos.json'
+    if not f.exists(): print('Falta', d['id']); continue
+    caps = []; todos = json.loads(f.read_text('utf8')); fin = float(sp.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(c / f"{d['id']}.mp4")]))
+    for t, n in todos:  # YouTube pide capítulos de 10 segundos o más
+        if not caps or t - caps[-1][0] >= 10.5 and fin - t >= 10.5: caps.append((t, n))
+    lista = '\n'.join(f'{int(t) // 60}:{int(t) % 60:02d} {n}' for t, n in caps)
+    c.joinpath('youtube.txt').write_text(f"""TÍTULO
+{d['nombre']} ({d['fecha']}) · Cartagena en miniatura
+
+DESCRIPCIÓN
+{d['texto']} Un paseo guiado por una maqueta digital animada de Cartagena (España): {d['nombre']}, {d['fecha'].rstrip('.')}.
+
+Explórala tú mismo, gratis y desde el navegador:
+https://metamaxct.github.io/cartagena-virtual/diorama.html#{d['id']}
+
+{lista}
+
+Es una recreación interpretativa: la ficha «Qué es real» de cada maqueta separa lo documentado de lo imaginado y cita las fuentes. Imagen 3D, música y sonidos creados por código para este proyecto. Narración con voz sintética (Cora, ElevenLabs). Fondo de la miniatura del vídeo creado con Gemini.
+
+ETIQUETAS
+Cartagena, historia de Cartagena, {d['nombre']}, maqueta, diorama, recreación 3D, patrimonio, Región de Murcia, historia de España, Cartagena en miniatura
+""", 'utf8', newline='\n')
+    print(d['id'], len(caps), 'capítulos de', len(todos))

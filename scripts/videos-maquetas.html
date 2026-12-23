@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8" />
+<base href="../" />
+<title>Grabadora de maquetas</title>
+<!-- La abre scripts/videos-maquetas.py. Dibuja el recorrido fotograma a fotograma, con un reloj propio, y lo codifica en la tarjeta gráfica. -->
+<body style="margin:0;background:#000"><canvas style="position:fixed;inset:0;width:100%;height:100%"></canvas>
+<script type="module">
+  // El visor cree que pasa 1/FPS entre cuadros, tarde lo que tarde el equipo: así no hay tirones.
+  const cola = []; let reloj = 0; window.requestAnimationFrame = (f) => cola.push(f); window.cancelAnimationFrame = () => { cola.length = 0; };
+  const toca = (ms) => { reloj = ms; for (const f of cola.splice(0)) f(ms); };
+  const base = new URL(document.baseURI), trae = (f) => import(new URL(f, base).href);
+  const suave = (u) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); };
+
+  window.graba = async ({ id, tiempos, fps, ancho, alto, entrada, cola: salida, bitrate, titulo, fecha, pie, desde = -1e9, hasta = 1e9, fotos = null }) => {
+    const [{ abrir }, { monta }, { recorrido }, { ganancia, azar }] = await Promise.all([trae('src/diorama/visor.js'), trae('src/diorama/recorrido.js'), trae(`src/diorama/recorridos/${id}.js`), trae('src/diorama/sonido.js')]);
+    const lienzo = document.querySelector('canvas'), d = await abrir(lienzo, id, { nivel: 'alta', quieto: false }), G = monta(recorrido, tiempos);
+    if (lienzo.width !== ancho || lienzo.height !== alto) throw Error(`Lienzo de ${lienzo.width}×${lienzo.height}`);
+    const quita = !!d.obra.boton.quita; if (quita ? !d.techado : d.techado) d.techo(quita);
+    const mesa = new OffscreenCanvas(ancho, alto), x = mesa.getContext('2d', { alpha: false }), u = alto / 1080;
+    // Antes de la voz y después de ella, la cámara llega y se va frenando sobre el mismo plano
+    const frena = (t) => (t < 0 ? -3 * (1 - Math.exp(t / 3)) : t > G.dur ? G.dur + 3 * (1 - Math.exp((G.dur - t) / 3)) : t);
+    let t = -entrada, plano = -1;
+    d.guiar(() => {
+      const i = G.plano(Math.max(0, Math.min(G.dur - 0.01, t))); if (i !== plano) { plano = i; const p = G.planos[i]; d.abre(!!p.abre); if (p.aplaude) d.obra.aplaudir?.(p.aplaude); if (p.hora) d.hora(p.hora[0] + t - p.desde, p.hora[1]); }
+      return G.pose(frena(t), false);
+    }, true);
+    const texto = (s, y, tam, color, extra = '') => { x.font = `${extra} ${tam * u}px Georgia`; x.fillStyle = color; x.fillText(s, 110 * u, y * u); };
+    function rotulos() {
+      const v = G.velo(t); if (v > 0) { x.globalAlpha = v; x.fillStyle = '#0b0705'; x.fillRect(0, 0, ancho, alto); }
+      const s = t + entrada, a = suave((s - 0.7) / 0.9) * suave((entrada + 2.2 - s) / 0.9);
+      if (a > 0) {
+        x.globalAlpha = a; const g = x.createLinearGradient(0, 640 * u, 0, alto); g.addColorStop(0, '#1c0f0700'); g.addColorStop(1, '#1c0f07d8'); x.fillStyle = g; x.fillRect(0, 640 * u, ancho, alto - 640 * u);
+        x.textAlign = 'left'; x.letterSpacing = `${5 * u}px`; texto('CARTAGENA EN MINIATURA', 838, 27, '#f5ca82'); x.letterSpacing = '0px'; texto(titulo, 926, 82, '#fff4db'); texto(fecha, 982, 36, '#f5e2bd', 'italic');
+      }
+      const f = t - G.dur, c = suave((f - 0.6) / 1.2);
+      if (c > 0) { x.globalAlpha = c * 0.62; x.fillStyle = '#140b06'; x.fillRect(0, 0, ancho, alto); x.globalAlpha = c; x.textAlign = 'center'; x.fillStyle = '#fff4db'; x.font = `${64 * u}px Georgia`; x.fillText('Cartagena en miniatura', ancho / 2, 150 * u); x.fillStyle = '#f5ca82'; x.font = `${32 * u}px Georgia`; x.fillText(pie[0], ancho / 2, 208 * u); x.fillStyle = '#e9d6b4'; x.font = `italic ${25 * u}px Georgia`; x.fillText(pie[1], ancho / 2, 1010 * u); }
+      const n = Math.max(1 - suave(s / 0.8), suave((f - salida + 1) / 0.9)); if (n > 0) { x.globalAlpha = n; x.fillStyle = '#000'; x.fillRect(0, 0, ancho, alto); }
+      x.globalAlpha = 1;
+    }
+    const total = Math.round((entrada + G.dur + salida) * fps), capas = d.obra.sonidos || [], G1 = capas.map(() => new Float32Array(total)), P1 = capas.map(() => new Float32Array(total)), H = new Float32Array(total);
+    let fallo = null, listos = [], mudos = 0; const enc = fotos ? null : new VideoEncoder({ output: (c) => { const b = new Uint8Array(c.byteLength); c.copyTo(b); listos.push(b); }, error: (e) => { fallo = e; } });
+    enc?.configure({ codec: fps > 30 ? 'avc1.640034' : 'avc1.640033', width: ancho, height: alto, bitrate, framerate: fps, bitrateMode: 'variable', latencyMode: 'quality', hardwareAcceleration: 'prefer-hardware', avc: { format: 'annexb' } });
+    const saca = async () => { if (!listos.length) return; const l = listos; listos = []; const n = l.reduce((s, b) => s + b.length, 0), todo = new Uint8Array(n); let o = 0; for (const b of l) { todo.set(b, o); o += b.length; } await window.escribe(b64(todo)); };
+    const ini = performance.now(); let hechos = 0;
+    for (let n = 0; n < total; n++) {
+      t = n / fps - entrada; const mio = fotos ? fotos.find((f) => Math.abs(f - t) < 0.5 / fps) !== undefined : t >= desde && t < hasta;
+      if (d.renderer.__quieto === undefined) d.renderer.__quieto = d.acabado.render; d.acabado.render = mio ? d.renderer.__quieto : () => {}; // lo que no se graba se simula, pero no se dibuja
+      toca(1000 + (n * 1000) / fps);
+      const e = d.camara.matrixWorld.elements; H[n] = d.obra.tiempo; capas.forEach((c, i) => { const g = ganancia(c, e); G1[i][n] = g.g; P1[i][n] = g.pan; });
+      if (!mio) { if (n % 300 === 0) await new Promise((r) => setTimeout(r)); continue; }
+      x.drawImage(lienzo, 0, 0); rotulos(); hechos++;
+      if (fotos) { const b = await mesa.convertToBlob({ type: 'image/png' }); await window.foto(t, b64(new Uint8Array(await b.arrayBuffer()))); continue; }
+      const f = new VideoFrame(mesa, { timestamp: Math.round((n * 1e6) / fps), duration: Math.round(1e6 / fps) }); enc.encode(f, { keyFrame: hechos % (2 * fps) === 1 }); f.close();
+      while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 1)); if (fallo) throw fallo; if (listos.length > 40) await saca();
+      if (hechos % 600 === 0) console.log(`${id} ${hechos}/${total} · ${(hechos / ((performance.now() - ini) / 1000)).toFixed(1)} fps`);
+    }
+    if (enc) { await enc.flush(); await saca(); if (fallo) throw fallo; }
+    const seg = (performance.now() - ini) / 1000;
+
+    // Sonido de la maqueta, calculado aparte con la misma cámara y el mismo reloj que se han visto
+    if (!fotos && capas.length) {
+      const sr = 48000, dur = total / fps, c = new OfflineAudioContext(2, Math.ceil(dur * sr), sr), m = c.createGain(), lim = c.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; m.connect(lim).connect(c.destination);
+      const nvl = new Float32Array(total).map((_, n) => { const s = n / fps - entrada, voz = suave((s + 0.8) / 1.4) * (1 - suave((s - G.dur + 1.6) / 1.6)); return 1.35 * (0.85 - 0.55 * voz) * suave((s + entrada) / 1.2) * suave((dur - s - entrada) / 1.8); }); m.gain.setValueCurveAtTime(nvl, 0, dur);
+      const k = Math.floor(sr * 1.5), ir = c.createBuffer(2, k, sr), rnd = azar(5); for (let q = 0; q < 2; q++) { const b = ir.getChannelData(q); let a = 0; for (let i = 0; i < k; i++) { a += 0.4 * (rnd() * 2 - 1 - a); b[i] = a * Math.exp((-4.2 * i) / k) * Math.min(1, i / 500); } } const eco = c.createConvolver(); eco.buffer = ir; eco.connect(m);
+      const lisa = (v) => { const o = new Float32Array(v.length); let a = v[0]; for (let i = 0; i < v.length; i++) { a += (v[i] - a) * Math.min(1, 1 / (0.12 * fps)); o[i] = a; } return o; };
+      capas.forEach((capa, i) => {
+        const { sr: s1, datos } = capa.crea(), b = c.createBuffer(1, datos.length, s1); b.copyToChannel(datos, 0); const g = c.createGain(), pan = c.createStereoPanner(); g.gain.setValueCurveAtTime(lisa(G1[i]), 0, dur); pan.pan.setValueCurveAtTime(lisa(P1[i]).map((v) => Math.max(-1, Math.min(1, v))), 0, dur); g.connect(pan).connect(m); if (capa.eco) { const e = c.createGain(); e.gain.value = capa.eco; pan.connect(e).connect(eco); }
+        // Lo que va al compás de las figuras se recoloca cuando la escena salta de hora
+        const D = b.duration, tramos = [[0, capa.compas ? ((H[0] % D) + D) % D : 0]]; if (capa.compas) for (let n = 1; n < total; n++) { const [a, o] = tramos.at(-1), r = ((((n / fps - a + o - H[n]) % D) + D * 1.5) % D) - D / 2; if (Math.abs(r) > 0.16) tramos.push([n / fps, ((H[n] % D) + D) % D]); }
+        tramos.forEach(([a, o], j) => { const z = tramos[j + 1]?.[0] ?? dur, q = c.createGain(), src = c.createBufferSource(); src.buffer = b; src.loop = true; src.connect(q).connect(g); q.gain.setValueAtTime(j ? 0 : 1, a); if (j) q.gain.linearRampToValueAtTime(1, a + 0.03); if (tramos[j + 1]) { q.gain.setValueAtTime(1, Math.max(a + 0.03, z)); q.gain.linearRampToValueAtTime(0, Math.max(a + 0.03, z) + 0.03); } src.start(a, o); src.stop(Math.min(dur, z + 0.05)); });
+      });
+      const r = await c.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), par = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { par[2 * i] = L[i]; par[2 * i + 1] = R[i]; }
+      const by = new Uint8Array(par.buffer); for (let i = 0; i < by.length; i += 3e6) await window.ambiente(b64(by.subarray(i, i + 3e6)));
+    }
+    return { cuadros: hechos, total, seg: +seg.toFixed(1), escenas: G.escenas, titulos: G.escenaTitulo.map((e) => e.es), dur: G.dur, capas: capas.length };
+  };
+  window.lista = true;
+</script>
