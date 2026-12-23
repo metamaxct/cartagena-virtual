@@ -29,7 +29,7 @@ export const recorrido = [
   ], { aire: 2.3 }),
   escena('ara', ['Piedra de mentira', 'Make-believe stone', 'Fausse pierre'], [p(0, 'ara', { g: 0.1, sobre: 3, z: [0.98, 0.9], b: 0.02, tope: 1.05, corte: true }), p(1, 'rehenes', { g: 0.1, sobre: 9, z: [0.92, 0.86], b: 0.02, tope: 1, corte: true })], [
     ['El Ara Pacis imita un altar de Roma. Parece mármol; [playfully] es *ilusión*.', 'The Ara Pacis imitates an altar in Rome. It looks like marble; it is make-believe.', 'L’Ara Pacis imite un autel de Rome. On dirait du marbre ; c’est de l’illusion.'],
-    ['[curious] Y esos dos elefantes guardan la puerta de los Rehenes de Carthago.', 'And those two elephants guard the door of the Hostages of Carthage.', 'Et ces deux éléphants gardent la porte des Otages de Carthage.'],
+    ['[curious] Y esos dos elefantes guardan la puerta de los {Rehenes|Reenes} de Carthago.', 'And those two elephants guard the door of the Hostages of Carthage.', 'Et ces deux éléphants gardent la porte des Otages de Carthage.'],
     ['[warmly] Las portadas que hemos podido comprobar siguen fotografías. Las demás, el estilo del campamento.', 'The façades we could check follow photographs. The rest follow the style of the camp.', 'Les façades vérifiées suivent des photographies. Les autres, le style du campement.'],
   ]),
   escena('mesas', ['Dentro, la gente', 'Inside, the people', 'À l’intérieur, les gens'], [p(0, 'mesas', { g: 0.14, sobre: 0, corte: true, z: [0.9, 0.78], tope: 1.05 })], [

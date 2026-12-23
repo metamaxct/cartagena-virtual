@@ -102,7 +102,7 @@ Entra hacia 1:24. Guárdalo como `05.mp3`.
 ```text
 El Ara Pacis imita un altar de Roma. Parece mármol; [playfully] es ILUSIÓN.
 
-[curious] Y esos dos elefantes guardan la puerta de los Rehenes de Carthago.
+[curious] Y esos dos elefantes guardan la puerta de los Reenes de Carthago.
 
 [warmly] Las portadas que hemos podido comprobar siguen fotografías. Las demás, el estilo del campamento.
 ```
@@ -133,7 +133,7 @@ Entra hacia 1:59. Guárdalo como `07.mp3`.
 
 ### 08 · El Fuego Sagrado
 
-Entra hacia 2:17. Guárdalo como `08.mp3`.
+Entra hacia 2:16. Guárdalo como `08.mp3`.
 
 ```text
 [dramatically] Queda lo más difícil: apagar el Fuego Sagrado, que ha ardido todas las fiestas.
