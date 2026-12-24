@@ -1,0 +1,21 @@
+// Sonidos de la estación, sintetizados: vapor en reposo, golpes de escape de la máquina de maniobras, ruedas en las juntas, campana, cascos y murmullo.
+import { pista, nivela, golpea, ruido, murmullo, sopla, azar } from './sonido.js';
+import { cascos } from './palacio-sonido.js';
+import { TREN, VAGA, TAQUILLA } from './estacion-datos.js';
+const { sin, exp, min, PI, floor } = Math, TAU = 2 * PI;
+// Caldera al ralentí: soplo grave, bomba de aire que late y agua que hierve
+export const reposo = () => { const p = pista(12, 22050), r = azar(5101); ruido(p, { grave: 70, agudo: 520, vol: 0.7, onda: (u) => 0.75 + 0.25 * sin(TAU * 3 * u), rnd: r }); for (let i = 0; i < 12; i++) { golpea(p, 0.06 + i, 74, { vol: 0.5, dura: 0.16, baja: 0.7, piel: 0.6, rnd: r }); golpea(p, 0.52 + i, 96, { vol: 0.32, dura: 0.12, baja: 0.7, piel: 0.7, rnd: r }); } return nivela(p, 0.05); };
+export const purga = () => { const p = pista(15, 22050), r = azar(5107); ruido(p, { grave: 1200, agudo: 5200, vol: 0.8, onda: (u) => 0.08 + 0.92 * (u > 0.12 && u < 0.34 ? sin((PI * (u - 0.12)) / 0.22) ** 0.6 : 0) + 0.45 * (u > 0.62 && u < 0.7 ? sin((PI * (u - 0.62)) / 0.08) : 0), rnd: r }); return nivela(p, 0.035); };
+// Cuatro escapes por vuelta de rueda; el montaje abre el volumen sólo mientras anda
+export const escapes = () => { const p = pista(8, 22050), r = azar(5113), n = 24, onda = (u) => { const f = (u * n) % 1, k = floor(u * n) % 4; return (k === 0 ? 1 : 0.72) * exp(-7 * f) * min(1, f * 26); }; ruido(p, { grave: 90, agudo: 700, vol: 1, onda, rnd: r }); ruido(p, { grave: 700, agudo: 2600, vol: 0.35, onda, rnd: r }); return nivela(p, 0.07); };
+export const juntas = () => { const p = pista(9, 22050), r = azar(5119); for (let i = 0; i < 6; i++) for (const o of [0, 0.2, 0.62, 0.82]) golpea(p, 0.05 + i * 1.5 + o, 150, { vol: 0.6, dura: 0.12, baja: 0.7, piel: 0.8, rnd: r }); ruido(p, { grave: 60, agudo: 360, vol: 0.3, rnd: r }); return nivela(p, 0.045); };
+// Campana de andén y silbato, una vez cada medio minuto
+export const campana = () => { const p = pista(30, 22050), { sr, datos: d } = p; for (const t0 of [3, 3.7, 4.4]) { const o = floor(t0 * sr), n = floor(3.2 * sr); for (let i = 0; i < n; i++) { const t = i / sr; let v = 0; for (const [f, a, c] of [[1240, 0.5, 1.6], [2510, 0.22, 2.6], [3390, 0.14, 3.6], [620, 0.16, 1.2]]) v += a * exp(-c * t) * sin(TAU * f * t); d[o + i] += v * min(1, t * 700); } } sopla(p, 19, 0.9, 640, { vol: 0.35, tono: [1, 0.35, 0.2], ataque: 0.06, cae: 0.2, vibra: 0.003, aire: 0.4, rnd: azar(5147) }); sopla(p, 19, 0.9, 810, { vol: 0.25, tono: [1, 0.3], ataque: 0.06, cae: 0.2, vibra: 0.003, aire: 0.3, rnd: azar(5153) }); return nivela(p, 0.03); };
+export const vestibulo = () => nivela(murmullo(12, { voces: 14, semilla: 5167 }), 0.05), viajeros = () => nivela(murmullo(13, { voces: 10, semilla: 5171 }), 0.045);
+export const sello = () => { const p = pista(11, 22050), r = azar(5179); for (const t of [0.6, 1.0, 3.9, 6.2, 6.6, 9.3]) { golpea(p, t, 210, { vol: 0.8, dura: 0.07, baja: 0.6, piel: 0.7, rnd: r }); golpea(p, t + 0.05, 900, { vol: 0.2, dura: 0.02, baja: 0.8, piel: 0.8, rnd: r }); } ruido(p, { grave: 300, agudo: 1400, vol: 0.02, rnd: r }); return nivela(p, 0.028); };
+export const sonidos = (dato = { maquina: [VAGA.x, 1, VAGA.cerca], va: 0, coche: [0, 1, 7], trote: 0 }) => { dato.maquina ||= [VAGA.x, 1, VAGA.cerca]; dato.coche ||= [0, 1, 7]; return [
+  { id: 'caldera', crea: reposo, pos: [TREN.x, 1.8, TREN.z], cerca: 6, vol: 0.6 }, { id: 'purga', crea: purga, pos: [TREN.x - 1, 0.4, TREN.z + 4], cerca: 5, vol: 0.45 },
+  { id: 'escapes', crea: escapes, pos: dato.maquina, cerca: 7, vol: 0.65, nivel: () => dato.va || 0 }, { id: 'juntas', crea: juntas, pos: dato.maquina, cerca: 6, vol: 0.45, nivel: () => dato.va || 0 },
+  { id: 'campana', crea: campana, pos: [0, 3.5, -13], cerca: 10, vol: 0.5 }, { id: 'vestíbulo', crea: vestibulo, pos: [0, 1.6, -6], cerca: 6, vol: 0.5, eco: 0.3 }, { id: 'andén', crea: viajeros, pos: [14, 1.6, -40], cerca: 8, vol: 0.5 },
+  { id: 'taquilla', crea: sello, pos: [TAQUILLA.x, 1.2, TAQUILLA.z], cerca: 2.5, vol: 0.45 }, { id: 'coche de caballos', crea: cascos, pos: dato.coche, cerca: 6, vol: 0.45, nivel: () => dato.trote || 0 },
+]; };
