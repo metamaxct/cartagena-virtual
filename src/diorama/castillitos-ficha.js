@@ -1,0 +1,42 @@
+// Ficha de la batería de Castillitos: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'La batería de Castillitos', lugar: 'Cabo Tiñoso, sobre el mar, al oeste de Cartagena · un ejercicio de tiro de junio de 1977',
+  documentado: [
+    'Los cañones. Son dos Vickers de 381 mm y 45 calibres, modelo 1926, hechos en Sheffield (Inglaterra). El tubo mide 17,67 metros y pesa más de 80 toneladas.',
+    'La munición. El proyectil perforante pesaba 885 kg y la carga de pólvora, 196 kg, en saquetes de tela. El alcance rondaba los 35 km.',
+    'Las obras. El trabajo principal se hizo en los años treinta. Las fuentes dan fechas distintas: 1933 a 1936, o el comienzo de la década.',
+    'El traslado. Se preparó un muelle en La Azohía y una carretera de nueve kilómetros. Los cañones avanzaban sobre tramos de vía que se quitaban por detrás y se volvían a poner por delante.',
+    'La fachada de castillo, con torres, almenas y garitas, que solo se ve desde tierra.',
+    'El orden de los túneles: entrada con quiebro, sala de máquinas, pasillo central, proyectiles a un lado y pólvora al otro, sala de carga y pozo giratorio. Entre los túneles y la explanada hay unos once metros.',
+    'Las máquinas: un motor diésel de 125 caballos con bombas hidráulicas y otro de 25 que daba corriente.',
+    'El carapacho. La cubierta que tapa la pieza es de chapa fina, de unos 7 mm.',
+    'El último ejercicio con fuego real que consta es de 1977. Dos fuentes dan el 1 de junio.',
+    'La batería dejó el servicio a comienzos de los noventa, es Bien de Interés Cultural y se puede visitar.',
+  ],
+  interpretado: [
+    'El disparo de la Guerra Civil. Una versión dice que fue el único y contra un submarino; otra, que fue contra el crucero Canarias en abril de 1937. La maqueta no elige ninguna.',
+    'Las medidas de las salas y del pozo. Salen del esquema general de estas baterías y de fotografías, no de un plano acotado de Castillitos.',
+    'El manejo de la grúa, las bandejas y el atacador está simplificado. Se entiende el recorrido, pero faltan piezas y pasos de seguridad.',
+    'Los colores del interior siguen fotografías actuales. En 1977 podían ser otros.',
+    'Hay quien recuerda un disparo posterior, de 1982. No se ha encontrado otra fuente.',
+  ],
+  imaginado: [
+    'Las personas. Ninguna es un retrato. Su ropa no lleva insignias ni nombres.',
+    'El corte del monte: falta la mitad de delante para que se vean las salas.',
+    'Las distancias. La fachada es más corta y está más cerca del cañón. Dentro, los túneles también se han encogido.',
+    'El peñasco con su puesto de observación, el camión y el mobiliario.',
+    'El escudo de la fachada se ha dejado en blanco.',
+    'El ritmo. Aquí cada disparo tarda minuto y medio; la pieza podía hacer unos dos por minuto.',
+    'El segundo cañón se ve al fondo, a unos 77 metros, sin sus túneles.',
+  ],
+  fuentes: [
+    ['Batería de Castillitos, AFORCA', 'https://aforca.org/catalogo-de-fortificaciones/baterias/castillitos/'],
+    ['Baterías Vickers de 381, AFORCA', 'https://aforca.org/catalogo-de-fortificaciones/baterias/vickers-de-381/'],
+    ['Cañón español de 38,1 cm/45, NavWeaps (en inglés)', 'https://navweaps.com/Weapons/WNSpain_15-45_mkB.php'],
+    ['Batería de Castillitos, Turismo de Cartagena', 'https://turismo.cartagena.es/detalle_arquitectura_defensiva.asp?id=17'],
+    ['Batería de Castillitos, Portal de Cartagena', 'https://portaldecartagena.blogspot.com/2008/05/batera-de-castillitos.html'],
+    ['Castillitos, batería de, Castillos de España', 'https://www.castillosdeespaña.es/es/content/castillitos-bateria-de'],
+    ['Vickers 381/45 mm modelo B, Wikipedia', 'https://es.wikipedia.org/wiki/Vickers_381/45_mm_modelo_B'],
+    ['Interior de la batería, Wikimedia Commons', 'https://commons.wikimedia.org/wiki/Category:Interior_of_the_Bater%C3%ADa_de_Castillitos'],
+  ],
+};

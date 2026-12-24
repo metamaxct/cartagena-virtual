@@ -107,7 +107,7 @@ export function painted(options = {}) {
   };
   const F = !!o.figure, I = o.instanced;
   m.defines = { ...(F ? { FIGURA: '' } : {}), ...(I ? { MULTITUD: '' } : {}), ...(foto ? { FOTO: '' } : {}), ...(o.defines || {}) };
-  m.customProgramCacheKey = () => (foto ? 'foto' : 'pintura') + F + I + JSON.stringify(o.defines || {}) + (o.key || '');
+  m.customProgramCacheKey = () => (foto ? 'foto' : 'pintura') + F + I + JSON.stringify(o.defines || {}) + (o.key || '') + (o.calle ? 'calle' + o.calle.n : '');
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, m.userData.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>

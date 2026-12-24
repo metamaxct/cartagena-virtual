@@ -23,6 +23,7 @@ const cargar = {
   olite: () => import('./olite.js'),
   arsenal: () => import('./arsenal.js'),
   escipion: () => import('./escipion.js'),
+  castillitos: () => import('./castillitos.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),
@@ -77,7 +78,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
   function ir(k, ya) { const erguida = camara.aspect < 1 && obra.vistas[k].vertical, v = { ...obra.vistas[k], ...erguida }; // en un móvil de pie, otro encuadre
      abre(v.abre);
-     vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
+     vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.y += atado[2] || 0; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
     giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha, techo: tejados }); }
   const tocar = () => { if (guiado) alTocar(); giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };
   function rota(dx, dy) { tocar(); meta.a -= dx * 0.0055; meta.b = limita(meta.b + dy * 0.0045, -0.25, 1.5); }
@@ -88,13 +89,13 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   }
   // Recorrido guiado: el encuadre llega hecho en cada cuadro. Al empezar, seguir o saltar, la cámara viaja desde donde estaba.
   function sigueGuia(dt) {
-    let p = guiado(dt); if (!p) return; mira = p.mira; if (camara.aspect < 1) p = dePie(p); const o = [0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
+    let p = guiado(dt); if (!p) return; mira = p.mira; if (camara.aspect < 1) p = dePie(p); const o = [0, 0, 0]; for (const [n, w] of p.anclas) if (n) { const e = obra.ancla(n); o[0] += e[0] * w; o[1] += e[1] * w; o[2] += (e[2] || 0) * w; } const q = { t: new T.Vector3(p.t[0] + o[0], p.t[1] + o[2], p.t[2] + o[1]), a: p.a, b: p.b, d: p.d * Math.max(1, Math.min(1.6 / camara.aspect, p.tope)) };
     if (llega < 1) { llega = quieto ? 1 : Math.min(1, llega + dt / 2.4); const k = T.MathUtils.smootherstep(llega, 0, 1), da = q.a - salida.a; q.t.lerpVectors(salida.t, q.t, k); q.a = salida.a + (da - 2 * Math.PI * Math.round(da / (2 * Math.PI))) * k; q.b = salida.b + (q.b - salida.b) * k; q.d = salida.d * (q.d / salida.d) ** k; }
     for (const e of [ver, meta]) { e.t.copy(q.t); e.a = q.a; e.b = q.b; e.d = q.d; }
   }
   function camaraEn(dt) {
     mira = null; if (guiado) sigueGuia(dt);
-    if (ancla) { const o = obra.ancla(ancla), x = o[0] - atado[0], z = o[1] - atado[1]; atado = o; meta.t.x += x; ver.t.x += x; meta.t.z += z; ver.t.z += z; }
+    if (ancla) { const o = obra.ancla(ancla), x = o[0] - atado[0], z = o[1] - atado[1], y = (o[2] || 0) - (atado[2] || 0); atado = o; meta.t.y += y; ver.t.y += y; meta.t.x += x; ver.t.x += x; meta.t.z += z; ver.t.z += z; }
     if (giro && marcha) { meta.a += dt * 0.045; if (obra.silueta) { const v = obra.vistas[vista]; meta.d = Math.max(camara.aspect < 1 ? 0 : v.d, cabe(obra.silueta, meta.t.toArray(), meta.a, meta.b, camara.fov, camara.aspect)); } }
     const k = dt ? 1 - Math.exp(-dt * 5.5) : 1; ver.t.lerp(meta.t, k); ver.a += (meta.a - ver.a) * k; ver.b += (meta.b - ver.b) * k; ver.d *= (meta.d / ver.d) ** k;
     dir.set(Math.sin(ver.a) * Math.cos(ver.b), Math.sin(ver.b), Math.cos(ver.a) * Math.cos(ver.b)); camara.position.copy(ver.t).addScaledVector(dir, ver.d);

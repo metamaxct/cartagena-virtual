@@ -110,6 +110,8 @@ export function taller(O, piezas, rnd, detalle = 1) {
 }
 // Peana moldurada y corte del terreno a lo largo de un contorno; altura(x, z) da el borde superior.
 export function peana(O, contorno, altura, { fondo = -1.3 } = {}) {
+  // La moldura sale hacia fuera solo con el contorno en este sentido; si viene al revés, se da la vuelta
+  if (contorno.reduce((k, A, i) => { const B = contorno[(i + 1) % contorno.length]; return k + A[0] * B[1] - B[0] * A[1]; }, 0) > 0) contorno = [...contorno].reverse();
   const capas = [col(0.5, 0.46, 0.44), col(0.66, 0.6, 0.55), col(0.58, 0.54, 0.52), col(0.8, 0.73, 0.64), col(0.66, 0.57, 0.5), col(0.78, 0.71, 0.63), col(0.6, 0.55, 0.42)], n = capas.length;
   contorno.forEach((A, i) => { const B = contorno[(i + 1) % contorno.length], L = hypot(B[0] - A[0], B[1] - A[1]), m = max(1, round(L)); for (let j = 0; j < m; j++) { const at = (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], a = at(j / m), b = at((j + 1) / m), y = (p, t) => altura(p[0], p[1]) * t + fondo * (1 - t) + (t > 0 && t < 1 ? 0.14 * sin(p[0] * 0.3 + p[1] * 0.4 + t * 9) : 0); for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n; O.quad('tierra', [a[0], y(a, t0), a[1]], [b[0], y(b, t0), b[1]], [b[0], y(b, t1), b[1]], [a[0], y(a, t1), a[1]], capas[k]); } } });
   O.sweep('peana', linePath(contorno, true), -5.6, [[2.6, 0, 0.6], [2.6, 0.5], [2.3, 0.7], [2.0, 0.85], [1.75, 1.3], [1.45, 2.1], [1.3, 2.9], [1.3, 3.2], [1.6, 3.35], [1.85, 3.6], [1.85, 4.0], [1.6, 4.2], [0.9, 4.32], [-0.2, 4.34]]);
