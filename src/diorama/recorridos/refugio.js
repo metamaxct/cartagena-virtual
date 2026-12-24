@@ -12,7 +12,7 @@ export const recorrido = [
     ['[quietly] ¿La oyes? Es la sirena, en lo alto del castillo.', 'Can you hear it? That is the siren, up on the castle.', 'Vous l’entendez ? C’est la sirène, en haut du château.'],
     ['Avisa de que vienen aviones. Su forma la hemos *imaginado*.', 'It warns everyone that planes are on their way. We had to imagine what it looked like.', 'Elle annonce des avions. Sa forme, nous l’avons imaginée.'],
   ]),
-  escena('normas', ['Qué había que hacer', 'What to do', 'Que faire ?'], [p(0, 'calle', { corte: true, g: 0.3, z: [1.1, 0.88], hora: h(16) })], [
+  escena('normas', ['Qué había que hacer', 'What to do', 'Que faire ?'], [p(0, 'calle', { corte: true, g: 0.3, z: [1.1, 0.88], hora: h(12.5) })], [
     ['Las instrucciones eran claras. Deja lo que estés haciendo. Baja del tranvía.', 'The instructions were clear. Stop what you are doing. Get off the tram.', 'Les consignes étaient claires. Laissez ce que vous faites. Descendez du tramway.'],
     ['No intentes llegar a casa. No corras. No grites.', 'Do not try to get home. Do not run. Do not shout.', 'N’essayez pas de rentrer chez vous. Ne courez pas. Ne criez pas.'],
     ['[slowly] Y no te quedes mirando al cielo. Entra en el *primer* refugio que encuentres.', 'And do not stand there watching the sky. Go into the first shelter you find.', 'Et ne restez pas à regarder le ciel. Entrez dans le premier abri venu.'],
@@ -54,7 +54,7 @@ export const recorrido = [
     ['Esta se quedó a medias. El refugio de Gisbert *nunca* llegó a terminarse.', 'This one was left half done. The Gisbert shelter was never finished.', 'Celle-ci est restée à moitié faite. L’abri de Gisbert ne fut jamais terminé.'],
     ['Donde la roca era firme, podía dejarse desnuda. Los maderos los hemos puesto nosotros.', 'Where the rock was firm, it could be left bare. The timbers are our addition.', 'Là où la roche était solide, on pouvait la laisser nue. Les étais sont un ajout de notre part.'],
   ]),
-  escena('salida', ['Ha pasado', 'All clear', 'Fin de l’alerte'], [p(0, 'calle', { corte: true, g: -0.3, z: [0.9, 1.05], hora: h(72) })], [
+  escena('salida', ['Ha pasado', 'All clear', 'Fin de l’alerte'], [p(0, 'calle', { corte: true, g: -0.3, z: [0.9, 1.05], hora: h(79) })], [
     ['[warmly] Y ahora, el toque que todos esperaban. Se puede *salir*.', 'And now, the signal everyone was waiting for. It is safe to come out into the street again.', 'Et maintenant, le signal que tous attendaient. On peut sortir.'],
     ['Cada uno vuelve a lo que dejó. Hasta la próxima sirena.', 'Everyone goes back to what they left. Until the next siren.', 'Chacun reprend ce qu’il avait laissé. Jusqu’à la prochaine sirène.'],
   ]),
