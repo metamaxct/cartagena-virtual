@@ -72,7 +72,7 @@ export const vistas = {
   corona: { ancla: 'amor', texto: 'La corona', a: -1.05, b: 0.06, d: 1.3, ancho: 1.3, t: [V[0] + 0.34, 5.12, V[1]] },
   palio: { ancla: 'amor', texto: 'El palio', a: -0.4, b: 0.02, d: 5.2, ancho: 1.4, t: [V[0], 5.75, V[1] + 0.6] },
   plata: { ancla: 'amor', texto: 'La plata y las luces', a: -0.75, b: 0.12, d: 3.7, ancho: 1.3, t: [V[0] - 1.0, 3.2, V[1] + 0.6] },
-  portapasos: { ancla: 'amor', texto: 'Los portapasos', a: -1.0, b: 0.1, d: 4.0, ancho: 1.2, t: [V[0] - 2.6, 1.55, V[1] + 0.5] },
+  portapasos: { ancla: 'amor', texto: 'Los portapasos', a: -1.2, b: 0.14, d: 2.6, ancho: 1.2, t: [V[0] - 2.6, 1.55, V[1] + 0.5] },
   fachada: { texto: 'Santa María de Gracia', a: 0.14, b: 0.13, d: 34, ancho: 1.7, t: [0.4, 8.4, 0] },
   hornacina: { texto: 'La Virgen del ático', a: 0.3, b: 0.0, d: 9.5, ancho: 1.4, t: [0, 12.7, 0.2] },
   campanario: { texto: 'El campanario', a: 0.4, b: 0.03, d: 11.5, ancho: 1.3, t: [-14.55, 15.4, -1.5] },

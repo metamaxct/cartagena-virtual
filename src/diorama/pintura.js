@@ -93,10 +93,13 @@ const VIDA = /* glsl */ `
           pp=mix(pp,mix(alto,bajo,f),a); nn=mix(nn,mix(na,nb,f),a);
         }
         GIRA(uCuello, vec3(0.,1.,0.), mira, aHueso.y) GIRA(uCuello, vec3(1.,0.,0.), cabeceo, aHueso.y)
+        #ifdef VIVO // la cabeza cede despacio, cada una a su ritmo; en un capirote se nota en la punta
+          GIRA(uCuello, vec3(1.,0.,0.), .04*sin(t*.83+ph*21.), aHueso.y) GIRA(uCuello, vec3(0.,0.,1.), .05*sin(t*.61+ph*33.)+.018*sin(t*1.37+ph*11.), aHueso.y)
+        #endif
         GIRA(uTorso, vec3(1.,0.,0.), vaiven*tronco, aHueso.x) GIRA(uTorso, vec3(0.,0.,1.), .03*suelto*tronco*sin(t*.19+ph*3.), aHueso.x)
         #ifdef VIVO // la brisa recorre la fila: mueve capas y faldas, nunca lo rígido
           { float tela=clamp(aTint.z+aTint.w*1.7,0.,1.7), caida=smoothstep(1.35,.05,pp.y), racha=.45+.55*sin(uT*.55-instanceMatrix[3].x*.45), f=uT*1.25+ph*17.;
-            pp.xz+=tela*caida*caida*(.35+racha)*vec2(.021*sin(f+pp.y*3.4+pp.z*5.)+.012*racha,.019*sin(f*.83+pp.y*2.9+pp.x*6.)); }
+            pp.xz+=tela*caida*caida*(.35+racha)*vec2(.046*sin(f+pp.y*3.4+pp.z*5.)+.03*racha,.042*sin(f*.83+pp.y*2.9+pp.x*6.)); }
         #endif
         #ifdef CARGA // el cuerpo sigue a la vara; las piernas absorben la diferencia
           { vec2 b=instanceMatrix[3].xz; vec3 q=vec3(uCarga.x-1.53*uCarga.w,uCarga.y-b.y*uCarga.z+b.x*uCarga.w,1.53*uCarga.z); float w=smoothstep(0.,.92,pp.y), r=(pp.y-.48)/.22; pp+=q*w; pp.z-=min(0.,q.y)*.9*exp(-r*r); }

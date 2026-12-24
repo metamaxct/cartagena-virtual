@@ -4,13 +4,13 @@
 import { capsule, along, ellipsoid, sphere, smin, smax, clamp, smooth, mix, noise } from './taller.mjs';
 import { obra, hombre, manos, mangas, carve, chain, loft, pz, agarre, busto, TORSO } from './palacio-figuras.mjs';
 import { cabeza, cofrade, pies, hombro, conHachote, hachote, capuz, fajin, capa, pelos, abajoL, abajoR, blanco } from './encuentro.mjs';
-const { sin, cos, abs, min, max, hypot, atan2, sqrt, PI } = Math, PIEL = 0, TELA = 2, MANTO = 3, RAW = 4, uno = [1, 1, 1], TAU = 2 * PI;
+const { sin, cos, abs, min, max, hypot, atan2, sqrt, PI } = Math, TELA = 2, MANTO = 3, RAW = 4, uno = [1, 1, 1], TAU = 2 * PI;
 const add = (a, b, s = 1) => a.map((v, i) => v + b[i] * s), sub = (a, b) => add(a, b, -1), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], uni = (a) => a.map((v) => v / hypot(...a)), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const pleat = (u) => { const t = abs((((u % 1) + 1) % 1) * 2 - 1); return 1 - 1.7 * t * t * t - 0.25; };
-const laton = [0.9, 0.66, 0.25], plata = [0.78, 0.76, 0.7], cuero = [0.37, 0.175, 0.06], bota = [0.15, 0.075, 0.042], calza = [0.17, 0.115, 0.095], palo = [0.17, 0.085, 0.05], metal = { band: 0.3 };
+const crema = [0.8, 0.73, 0.6], laton = [0.9, 0.66, 0.25], plata = [0.78, 0.76, 0.7], cuero = [0.37, 0.175, 0.06], bota = [0.15, 0.075, 0.042], calza = [0.17, 0.115, 0.095], palo = [0.17, 0.085, 0.05], metal = { band: 0.3 };
 
 // ---------- portapasos ---------- la vara pasa a VARA.x del cuello y descansa en el hombro s
-export const VARA = { x: 0.145, y: 1.53 };
+export const VARA = { x: 0.153, y: 1.53 };
 function porta(s, dos, spec) {
   const alza = [[s * 0.285, 1.23, 0.13], [s * 0.252, 1.47, 0.215]], libre = dos ? [[-s * 0.12, 1.2, 0.2], [s * 0.05, 1.395, 0.3]] : s > 0 ? abajoR : abajoL, da = [-s * 0.42, 0.85, 0.12], pa = [-s * 0.75, -0.45, 0], dl = dos ? [s * 0.62, 0.72, 0.1] : null, pl = dos ? [s * 0.3, 0.1, -0.9] : [s, 0, 0];
   return cofrade({ cara: 1, smile: 0, armL: s > 0 ? alza : libre, armR: s > 0 ? libre : alza, dir: s > 0 ? [da, dl] : [dl, da], palm: s > 0 ? [pa, pl] : [pl, pa], curl: s > 0 ? [0.5, 0.45] : [0.45, 0.5], ...spec }, { cin: null, faja: { caidas: 0 }, med: 0, tun: { hem: 0.075, w: 0.95 } });
@@ -83,7 +83,7 @@ function romano(spec, { oficial } = {}) {
   B.put({ name: 'cuerpo', t: TELA, c: uno, sdf: (p) => max(busto(p, 0.014, B.W) - 0.003 * pleat(p[0] * 16), 1.03 - p[1], p[1] - 1.495), box: [[-0.24, 1.02, -0.16], [0.24, 1.51, 0.17]], cell: 0.0062, tris: 420, bone: 'torso' });
   [0, 1].forEach((i) => { const { S: H, E, W } = B.pose(i), fin = 0.98, b = i ? 'armR' : 'armL', f = i ? 'foreR' : 'foreL', dir = sub(W, E), Lg = hypot(...dir), d = uni(dir);
     B.put({ name: 'manga' + i, t: TELA, c: uno, sdf: (p) => { const k = along(p, H, E), q = capsule(p, H, E, 0.068, 0.082); return max(q - 0.007 * pleat(atan2(p[2] - H[2], p[0] - H[0]) * 2.2 + p[2] * 22) * smooth(0.1, 0.8, k), (k - fin) * hypot(...sub(E, H))); }, box: [H, E], m: 0.11, cell: 0.0062, tris: 360, bone: b, arm: 1 });
-    B.put({ name: 'antebrazo' + i, t: PIEL, c: uno, sdf: (p) => capsule(p, lerp(H, E, 0.8), E, 0.045, 0.042) < 0 ? -0.001 : min(capsule(p, lerp(H, E, 0.8), E, 0.045, 0.042), capsule(p, E, W, 0.042, 0.029)), box: [lerp(H, E, 0.8), E, W], m: 0.06, cell: 0.0052, tris: 200, bone: f, arm: 1 });
+    B.put({ name: 'antebrazo' + i, t: RAW, c: crema, sdf: (p) => capsule(p, lerp(H, E, 0.8), E, 0.045, 0.042) < 0 ? -0.001 : min(capsule(p, lerp(H, E, 0.8), E, 0.045, 0.042), capsule(p, E, W, 0.042, 0.029)), box: [lerp(H, E, 0.8), E, W], m: 0.06, cell: 0.0052, tris: 200, bone: f, arm: 1 });
     pz(B, 'brazal' + i, laton, (p) => { const v = sub(p, E), t = dot(v, d), r = hypot(...v.map((x, j) => x - d[j] * t)), u = t / Lg, R = mix(0.049, 0.036, u); return max(abs(r - R) - 0.0045 - 0.003 * smooth(0.012, 0.004, min(abs(u - 0.5), abs(u - 0.9)) * Lg), 0.46 - u > 0 ? (0.46 - u) * Lg : (u - 0.94) * Lg); }, [E, W], { ...metal, m: 0.07, tris: 150, bone: f, arm: 1, cell: 0.0044 }); });
   // Peto de cuero, tirantes de metal repujado y cinturón ancho con botón
   pz(B, 'peto', cuero, (p) => { let d = busto(p, 0.027, B.W); if (d < 0.03 && p[2] > 0) d -= 0.009 * smooth(0.08, 0.02, hypot(abs(p[0]) - 0.066, p[1] - 1.31)) + 0.0035 * smooth(0.02, 0.0, abs(p[0])) * -1; return max(d, 1.07 - p[1], p[1] - 1.445 + (p[2] > 0 ? 0.05 : 0.02) * smooth(0.1, 0.0, abs(p[0])), abs(p[0]) - 0.158); }, [[-0.18, 1.05, -0.17], [0.18, 1.47, 0.2]], { tris: 620, cell: 0.0056 });
