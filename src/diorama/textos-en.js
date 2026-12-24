@@ -1,6 +1,6 @@
 // Textos en inglés de las maquetas: tarjetas, vistas, botones y mensajes de carga.
 export const catalogoEn = {
-  punica: { nombre: 'Punic', fechas: '3rd century BC' }, romana: { nombre: 'Roman', fechas: '2nd century BC to 2nd century AD' }, xix: { nombre: '19th century', fechas: '1873' }, medieval: { nombre: 'Andalusi', fechas: 'around 1200' }, ilustrada: { nombre: 'Enlightenment', fechas: '18th century' }, 1899: { nombre: 'Modernista', fechas: '1899 – 1916' }, guerra: { nombre: 'Civil War', fechas: '1936 – 1939' }, xx: { nombre: '20th century', fechas: '1977' }, hoy: { nombre: 'Today', fechas: '21st century' },
+  punica: { nombre: 'Punic', fechas: '3rd century BC' }, romana: { nombre: 'Roman', fechas: '2nd century BC to 2nd century AD' }, xix: { nombre: '19th century', fechas: '1873 – 1890' }, medieval: { nombre: 'Andalusi', fechas: 'around 1200' }, ilustrada: { nombre: 'Enlightenment', fechas: '18th century' }, 1899: { nombre: 'Modernista', fechas: '1899 – 1916' }, guerra: { nombre: 'Civil War', fechas: '1936 – 1939' }, xx: { nombre: '20th century', fechas: '1977' }, hoy: { nombre: 'Today', fechas: '21st century' },
   muralla: { nombre: 'Punic Wall', fecha: '210 BC', texto: 'Casemates laid open, the wall walk, a working crane and an elephant.' },
   puerto: { nombre: 'Punic Harbour', fecha: '215 BC', texto: 'A merchant ship unloading, a warship and three open warehouses.' },
   escipion: { nombre: 'The Capture of Carthago Nova', fecha: '209 BC', texto: 'Scipio attacks along the isthmus while five hundred men cross the lagoon.' },
@@ -11,6 +11,7 @@ export const catalogoEn = {
   fortuna: { nombre: 'House of Fortuna', fecha: 'around AD 150', texto: 'A Roman home from the inside, with its paintings, its floors and a dinner under way.' },
   minas: { nombre: 'Roman Silver Mines', fecha: 'around 100 BC', texto: 'A hill sliced open: from the vein of ore to the ingot, following a basket.' },
   canton: { nombre: 'The Cantonal Uprising', fecha: 'December 1873', texto: 'A besieged city that mints its own coins, and the boat taking families out.' },
+  peral: { nombre: 'The Peral Submarine', fecha: '7 June 1890', texto: 'Cut open lengthways, ten metres down, with its crew of eleven inside.' },
   alcazaba: { nombre: 'Alcazaba', fecha: 'around 1200', texto: 'The bent entrance, a rammed-earth wall being built, the cistern and the archers.' },
   casas: { nombre: 'Courtyard Houses', fecha: 'around 1200', texto: 'Four houses that open up, above the buried theatre.' },
   arsenal: { nombre: 'The Arsenal', fecha: 'October 1775', texto: 'Two dry docks, the pumps, the fire engine and a ship on the slipway.' },
@@ -37,6 +38,7 @@ export const vistasEn = {
   fortuna: { conjunto: 'The house and its streets', planta: 'The house opened up', entrada: 'The front door', atrio: 'The atrium', fortuna: 'Fortuna propitia', triclinio: 'The dining room', techo: 'The peacock ceiling', tablino: 'The red and black room', candelabros: 'Candelabra and swans', meandro: 'The tessellated floor', fauces: 'The back passage', cocina: 'The kitchen', cubiculos: 'The bedrooms and the loom', telar: 'The loom', capilla: 'The little back room', calle: 'The paved street', cloaca: 'The drain', trasera: 'The back street', muros: 'What it is made of' },
   minas: { conjunto: 'The mine', pozo: 'The main shaft', forro: 'The timber lining', galeria: 'The gallery', sala: 'The great chamber', pilar: 'The pillars', torno: 'The geared winch', veta: 'The vein', noria: 'The water', cesto: 'The basket’s journey', machaca: 'Crushing', lava: 'Washing', horno: 'The furnaces', plata: 'The silver', lingotes: 'The ingots', casa: 'The overseer’s house' },
   canton: { conjunto: 'The besieged city', galeras: 'Galeras castle', numancia: 'The frigate Numancia', cubierta: 'On board', ceca: 'The coin works', volante: 'Striking a coin', imprenta: 'The Canton’s newspaper', pan: 'The bread queue', calle: 'The shelled street', parque: 'The Artillery Park', refugio: 'The families’ shelter', muralla: 'The city wall', bateria: 'The siege battery', pieza: 'The bronze gun', muelle: 'The way out', tregua: 'The truce boat' },
+  peral: { conjunto: 'Ten metres down', casco: 'The hull, closed', corte: 'Cut open', tubo: 'The torpedo tube', torpedos: 'The torpedoes', aparato: 'The depth apparatus', torre: 'The tower', mesa: 'The periscope table', timon: 'The wheel', pilas: 'The batteries', aire: 'The air', motores: 'The motors', helices: 'The propellers', vertical: 'The vertical propeller', lancha: 'Searching from above' },
   alcazaba: { conjunto: 'Overview', subida: 'The way up', puerta: 'The bent entrance', tapial: 'Rammed earth', residencia: 'The residence', patio: 'The courtyard', aljibe: 'The cistern', cuartel: 'The barracks', arqueros: 'Archers', fragua: 'The forge', esparto: 'Esparto work', huerto: 'The garden', pabellon: 'The pavilion', horno: 'The oven', cuadra: 'The stable', torre: 'The south tower', ronda: 'Wall walk', linterna: 'The lantern' },
   casas: { conjunto: 'Overview', calle: 'The street', portico: 'The portico courtyard', salon: 'The hall', cocina: 'The kitchen', zaguan: 'Entrance and latrine', cuadra: 'The stable', algorfa: 'The upper room', taller: 'The loom', naranjo: 'The orange-tree courtyard', pozo: 'The well', esparto: 'The esparto workshop', obras: 'The house being built', tapial: 'Rammed earth', techo: 'A half-finished roof', huerto: 'The garden', teatro: 'The buried theatre' },
   arsenal: { conjunto: 'The Arsenal', dique: 'The large dock', carena: 'Caulking the hull', popa: 'The ship’s stern', chico: 'The small dock', compuerta: 'The gates', bombas: 'The pumps', bajas: 'The men at the pumps', maquina: 'The fire engine', grada: 'The ship on the slip', cuadernas: 'The frames', sierra: 'The sawyers', fragua: 'The forge', rancho: 'Mealtime', galera: 'The dormitory galley', lancha: 'The launch' },
@@ -53,6 +55,7 @@ export const vistasEn = {
   museo: { conjunto: 'Overview', teatro: 'The Theatre today', gradas: 'The seating', escena: 'The columns', orchestra: 'The orchestra', visitantes: 'Visitors in the seating', seccion: 'The museum in cross-section', palacio: 'The Riquelme Palace', vestibulo: 'The entrance hall', paso: 'The passage under the street', sala1: 'The sculpture room', sala2: 'The altar room', corredor: 'The corridor under the church', pasarela: 'The way out to the Theatre', iglesia: 'Santa María la Vieja', fachada: 'Moneo’s building', cerro: 'From the park' },
 };
 export const botonesEn = {
+  'Abrir el casco': 'Open the hull',
   'Quitar la fachada': 'Take off the façade',
   'Quitar el tejado': 'Lift off the roof',
   'Quitar los techos': 'Lift off the ceilings',
@@ -63,6 +66,7 @@ export const botonesEn = {
   'Levantar la cubierta': 'Lift the roof', 'Abrir los almacenes': 'Open the warehouses', Tornavoz: 'Stage canopy', 'Abrir el museo': 'Open the museum', 'Abrir El Batel': 'Open El Batel', 'Quitar las carpas': 'Remove the tents', 'Quitar las casas de este lado': 'Remove the houses on this side', 'Ver el rescate': 'See the rescue',
 };
 export const avisosEn = {
+  'Remachando el casco…': 'Riveting the hull…', 'Embarcando la dotación…': 'The crew comes aboard…', 'Soltando los peces…': 'Letting the fish go…', 'Botando la lancha…': 'Launching the boat…',
   'Cerrando las murallas…': 'Closing the walls…', 'Cargando las piezas…': 'Loading the guns…', 'Fundiendo la plata…': 'Melting the silver…', 'Bajando a los sótanos…': 'Going down to the cellars…', 'Bogando hacia la tregua…': 'Rowing towards the truce…',
   'Abriendo las galerías…': 'Opening the galleries…', 'Montando los tornos…': 'Setting up the winches…', 'Baja la cuadrilla…': 'The crew goes down…',
   'Levantando los muros…': 'Raising the walls…', 'Se sirve la cena…': 'Dinner is being served…',

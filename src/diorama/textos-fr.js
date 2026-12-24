@@ -1,6 +1,6 @@
 // Textos en francés de las maquetas: tarjetas, vistas, botones y mensajes de carga.
 export const catalogoFr = {
-  punica: { nombre: 'Punique', fechas: 'IIIe siècle av. J.-C.' }, romana: { nombre: 'Romaine', fechas: 'du IIe siècle av. J.-C. au IIe siècle apr. J.-C.' }, xix: { nombre: 'XIXe siècle', fechas: '1873' }, medieval: { nombre: 'Andalouse', fechas: 'vers 1200' }, ilustrada: { nombre: 'Lumières', fechas: 'XVIIIe siècle' }, 1899: { nombre: 'Moderniste', fechas: '1899 – 1916' }, guerra: { nombre: 'Guerre civile', fechas: '1936 – 1939' }, xx: { nombre: 'XXe siècle', fechas: '1977' }, hoy: { nombre: 'Aujourd’hui', fechas: 'XXIe siècle' },
+  punica: { nombre: 'Punique', fechas: 'IIIe siècle av. J.-C.' }, romana: { nombre: 'Romaine', fechas: 'du IIe siècle av. J.-C. au IIe siècle apr. J.-C.' }, xix: { nombre: 'XIXe siècle', fechas: '1873 – 1890' }, medieval: { nombre: 'Andalouse', fechas: 'vers 1200' }, ilustrada: { nombre: 'Lumières', fechas: 'XVIIIe siècle' }, 1899: { nombre: 'Moderniste', fechas: '1899 – 1916' }, guerra: { nombre: 'Guerre civile', fechas: '1936 – 1939' }, xx: { nombre: 'XXe siècle', fechas: '1977' }, hoy: { nombre: 'Aujourd’hui', fechas: 'XXIe siècle' },
   muralla: { nombre: 'Muraille punique', fecha: '210 av. J.-C.', texto: 'Les casemates ouvertes, le chemin de ronde, une grue au travail et un éléphant.' },
   puerto: { nombre: 'Port punique', fecha: '215 av. J.-C.', texto: 'Un navire marchand en déchargement, un navire de guerre et trois entrepôts ouverts.' },
   escipion: { nombre: 'La prise de Carthago Nova', fecha: '209 av. J.-C.', texto: 'Scipion attaque par l’isthme pendant que cinq cents hommes traversent la lagune.' },
@@ -11,6 +11,7 @@ export const catalogoFr = {
   fortuna: { nombre: 'Maison de la Fortune', fecha: 'vers 150 apr. J.-C.', texto: 'Une demeure romaine vue de l’intérieur, avec ses peintures, ses sols et un dîner en cours.' },
   minas: { nombre: 'Mines d’argent romaines', fecha: 'vers 100 av. J.-C.', texto: 'Une colline en coupe : du filon au lingot, en suivant un panier.' },
   canton: { nombre: 'Le soulèvement cantonal', fecha: 'décembre 1873', texto: 'Une ville assiégée qui frappe sa monnaie, et la barque qui évacue les familles.' },
+  peral: { nombre: 'Le sous-marin Peral', fecha: '7 juin 1890', texto: 'Ouvert par le milieu, à dix mètres, avec ses onze hommes à bord.' },
   alcazaba: { nombre: 'Alcazaba', fecha: 'vers 1200', texto: 'La porte coudée, un mur de pisé en chantier, la citerne et les archers.' },
   casas: { nombre: 'Maisons à patio', fecha: 'vers 1200', texto: 'Quatre maisons qui se découvrent, au-dessus du théâtre enseveli.' },
   arsenal: { nombre: 'L’Arsenal', fecha: 'octobre 1775', texto: 'Deux cales sèches, les pompes, la machine à feu et un vaisseau en chantier.' },
@@ -37,6 +38,7 @@ export const vistasFr = {
   fortuna: { conjunto: 'La maison et ses rues', planta: 'La maison ouverte', entrada: 'La porte principale', atrio: 'L’atrium', fortuna: 'Fortuna propitia', triclinio: 'La salle à manger', techo: 'Le plafond aux paons', tablino: 'La salle rouge et noire', candelabros: 'Candélabres et cygnes', meandro: 'Le sol de tesselles', fauces: 'Le couloir de derrière', cocina: 'La cuisine', cubiculos: 'Les chambres et le métier', telar: 'Le métier à tisser', capilla: 'La petite pièce du fond', calle: 'La rue pavée', cloaca: 'L’égout', trasera: 'La rue de derrière', muros: 'De quoi elle est faite' },
   minas: { conjunto: 'La mine', pozo: 'Le puits principal', forro: 'Le boisage', galeria: 'La galerie', sala: 'La grande chambre', pilar: 'Les piliers', torno: 'Le treuil à engrenage', veta: 'Le filon', noria: 'L’eau', cesto: 'Le voyage du panier', machaca: 'Broyer', lava: 'Laver', horno: 'Les fours', plata: 'L’argent', lingotes: 'Les lingots', casa: 'La maison du contremaître' },
   canton: { conjunto: 'La ville assiégée', galeras: 'Le château de Galeras', numancia: 'La frégate Numancia', cubierta: 'À bord', ceca: 'L’atelier de monnaie', volante: 'Frapper une pièce', imprenta: 'Le journal du Canton', pan: 'La queue pour le pain', calle: 'La rue bombardée', parque: 'Le Parc d’artillerie', refugio: 'L’abri des familles', muralla: 'Le rempart', bateria: 'La batterie de siège', pieza: 'Le canon de bronze', muelle: 'La sortie', tregua: 'La barque de la trêve' },
+  peral: { conjunto: 'À dix mètres', casco: 'La coque fermée', corte: 'Ouvert par le milieu', tubo: 'Le tube lance-torpilles', torpedos: 'Les torpilles', aparato: 'L’appareil de profondeur', torre: 'La tourelle', mesa: 'La table du périscope', timon: 'La barre', pilas: 'Les accumulateurs', aire: 'L’air', motores: 'Les moteurs', helices: 'Les hélices', vertical: 'L’hélice verticale', lancha: 'En haut, on le cherche' },
   alcazaba: { conjunto: 'Vue d’ensemble', subida: 'La montée', puerta: 'La porte coudée', tapial: 'Le pisé', residencia: 'La résidence', patio: 'La cour', aljibe: 'La citerne', cuartel: 'La caserne', arqueros: 'Archers', fragua: 'La forge', esparto: 'Le sparte', huerto: 'Le jardin', pabellon: 'Le pavillon', horno: 'Le four', cuadra: 'L’écurie', torre: 'La tour sud', ronda: 'Chemin de ronde', linterna: 'La lanterne' },
   casas: { conjunto: 'Vue d’ensemble', calle: 'La rue', portico: 'Le patio au portique', salon: 'Le salon', cocina: 'La cuisine', zaguan: 'Vestibule et latrines', cuadra: 'L’écurie', algorfa: 'La chambre haute', taller: 'Le métier à tisser', naranjo: 'Le patio de l’oranger', pozo: 'Le puits', esparto: 'L’atelier de sparte', obras: 'La maison en chantier', tapial: 'Le pisé', techo: 'Un toit à moitié fait', huerto: 'Le jardin', teatro: 'Le théâtre enseveli' },
   arsenal: { conjunto: 'L’Arsenal', dique: 'La grande cale sèche', carena: 'Le carénage', popa: 'La poupe du vaisseau', chico: 'La petite cale sèche', compuerta: 'Les portes', bombas: 'Les pompes', bajas: 'Les hommes des pompes', maquina: 'La machine à feu', grada: 'Le vaisseau en chantier', cuadernas: 'Les membrures', sierra: 'Les scieurs', fragua: 'La forge', rancho: 'Le repas', galera: 'La galère-dortoir', lancha: 'La chaloupe' },
@@ -53,6 +55,7 @@ export const vistasFr = {
   museo: { conjunto: 'Vue d’ensemble', teatro: 'Le Théâtre aujourd’hui', gradas: 'Les gradins', escena: 'Les colonnes', orchestra: 'L’orchestra', visitantes: 'Visiteurs dans les gradins', seccion: 'Le musée en coupe', palacio: 'Le palais Riquelme', vestibulo: 'Le hall', paso: 'Le passage sous la rue', sala1: 'La salle des sculptures', sala2: 'La salle des autels', corredor: 'Le couloir sous l’église', pasarela: 'La sortie vers le Théâtre', iglesia: 'Santa María la Vieja', fachada: 'Le bâtiment de Moneo', cerro: 'Depuis le parc' },
 };
 export const botonesFr = {
+  'Abrir el casco': 'Ouvrir la coque',
   'Quitar la fachada': 'Enlever la façade',
   'Quitar el tejado': 'Enlever le toit',
   'Quitar los techos': 'Enlever les plafonds',
@@ -63,6 +66,7 @@ export const botonesFr = {
   'Levantar la cubierta': 'Soulever le toit', 'Abrir los almacenes': 'Ouvrir les entrepôts', Tornavoz: 'Auvent de scène', 'Abrir el museo': 'Ouvrir le musée', 'Abrir El Batel': 'Ouvrir El Batel', 'Quitar las carpas': 'Enlever les tentes', 'Quitar las casas de este lado': 'Retirer les maisons de ce côté', 'Ver el rescate': 'Voir le sauvetage',
 };
 export const avisosFr = {
+  'Remachando el casco…': 'Rivetage de la coque…', 'Embarcando la dotación…': 'Embarquement de l’équipage…', 'Soltando los peces…': 'On lâche les poissons…', 'Botando la lancha…': 'Mise à l’eau de la chaloupe…',
   'Cerrando las murallas…': 'Fermeture des remparts…', 'Cargando las piezas…': 'Chargement des canons…', 'Fundiendo la plata…': 'Fonte de l’argent…', 'Bajando a los sótanos…': 'Descente aux caves…', 'Bogando hacia la tregua…': 'À la rame vers la trêve…',
   'Abriendo las galerías…': 'Ouverture des galeries…', 'Montando los tornos…': 'Montage des treuils…', 'Baja la cuadrilla…': 'L’équipe descend…',
   'Levantando los muros…': 'Construction des murs…', 'Se sirve la cena…': 'Le dîner est servi…',

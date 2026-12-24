@@ -1,6 +1,6 @@
 # Recorridos guiados e idiomas de las maquetas
 
-El botón **Recorrido guiado** pasea la cámara por la maqueta mientras una voz explica cada elemento. Lo tienen las veinticuatro maquetas de [Cartagena en miniatura](../miniatura.html), y cada uno dura unos tres minutos.
+El botón **Recorrido guiado** pasea la cámara por la maqueta mientras una voz explica cada elemento. Lo tienen las veinticinco maquetas de [Cartagena en miniatura](../miniatura.html), y cada uno dura unos tres minutos.
 
 ## Manejo
 
@@ -19,13 +19,13 @@ Español, inglés y francés. Se usa el idioma elegido en el menú de salida o e
 
 1. Escribe `src/diorama/recorridos/<maqueta>.js`: escenas con frases en tres idiomas, su versión para ElevenLabs (`cora`) y sus planos de cámara. Cada plano empieza en una frase, nunca en un segundo concreto, porque cada idioma dura distinto. `tomas.js` ayuda a escribirlos a partir de las vistas de la maqueta: `sobre` vuela por encima de un muro, `movil` cambia el encuadre en una pantalla de pie, `corte` entra con un fundido y `hora` lleva la escena a su momento (la saeta, la llama, los fuegos).
 2. Si la maqueta es nueva, traduce su ficha. Todas las del catálogo llevan recorrido (`conRecorrido`, en `catalogo.js`).
-3. Genera las voces: `python scripts/recorridos-voz.py <maqueta>`. Solo en una maqueta nueva: en las veinticuatro actuales borraría la grabación española.
+3. Genera las voces: `python scripts/recorridos-voz.py <maqueta>`. Solo en una maqueta nueva: en las veinticinco actuales borraría la grabación española.
 4. Genera el guion de grabación: `node scripts/recorridos-guion.mjs <maqueta>`.
 5. `node --test tests/recorridos.test.mjs` comprueba textos, tiempos, y que la cámara no da saltos ni atraviesa muros.
 
 ## Grabar con ElevenLabs
 
-La voz elegida para todas es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. Las veinticuatro están grabadas en español. No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
+La voz elegida para todas es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. Las veinticinco están grabadas en español. No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
 
 Hay un guion por maqueta en [guiones](guiones/), con las indicaciones de tono, énfasis y pausas; por ejemplo, el del [Teatro](guiones/teatro-elevenlabs.md). Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA` (cambia el nombre de la maqueta), que vuelve a sincronizar la cámara y los subtítulos.
 

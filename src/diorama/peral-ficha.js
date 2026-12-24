@@ -1,0 +1,40 @@
+// Ficha del submarino Peral: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'El submarino Peral', lugar: 'Frente a Cádiz · 7 de junio de 1890, durante la inmersión de más de una hora',
+  documentado: [
+    'El inventor. Isaac Peral nació en Cartagena en 1851. Era teniente de navío.',
+    'El barco. Se construyó en el arsenal de La Carraca, en San Fernando, y se botó el 8 de septiembre de 1888. Medía unos 22 metros de largo, 2,87 de ancho y 2,76 de alto.',
+    'El color. La mitad de abajo iba pintada de negro, y la de arriba, de color plomo tirando a azul.',
+    'La electricidad. Lo movían dos motores de 30 caballos, con más de seiscientos acumuladores. Tenía cinco motores en total.',
+    'El aparato de profundidades. Gobernaba dos hélices de eje vertical, una en cada extremo, para mantener la nave nivelada y a la hondura elegida.',
+    'El armamento. Un tubo lanzatorpedos en la proa y tres torpedos.',
+    'La torre óptica. Llevaba la imagen del exterior hasta una mesa.',
+    'El aire. Había aire comprimido y una bomba que lo renovaba y lo purificaba.',
+    'La inmersión. El 7 de junio de 1890 navegó a diez metros de profundidad durante una hora y tres minutos, más de lo que se le pedía. Iban once personas a bordo.',
+    'El final. El proyecto se cerró en noviembre de 1890. El casco llegó remolcado a Cartagena en 1929, y desde 2013 está en el Museo Naval.',
+  ],
+  interpretado: [
+    'El reparto del interior. Sigue lo que se ve en los planos de la época, simplificado y sin copiarlos.',
+    'Los acumuladores. Unas fuentes dicen «más de seiscientos» y otras dan 613. La maqueta tiene 613 vasos, más pequeños de lo que serían.',
+    'El tiempo bajo el agua. Las fuentes dan entre 63 y 65 minutos.',
+    'El dictamen. La comisión reconoció méritos y puso objeciones, y los historiadores todavía discuten por qué se abandonó.',
+  ],
+  imaginado: [
+    'El puesto de cada tripulante. Se sabe quiénes iban, pero no dónde estaba cada uno durante la prueba.',
+    'Las personas. Ninguna es un retrato, tampoco de Isaac Peral.',
+    'El corte. El costado se abre para ver el interior. El barco real iba cerrado.',
+    'Los colores de dentro, las tuberías, el cuadro eléctrico y la forma exacta de cada máquina.',
+    'El reflector encendido y el agua tan clara, para que se vea todo.',
+    'El fondo, los peces y la lancha de vapor. Consta que varios barcos siguieron la prueba, pero no estaban tan cerca.',
+    'Las hélices giran más despacio que las de verdad.',
+  ],
+  fuentes: [
+    ['El submarino Peral en la prensa y los archivos, Náyades 18, 2025 (PDF)', 'https://www.regmurcia.com/docs/nayades/N018/N18-002.pdf'],
+    ['Las pruebas del prototipo de sumergible Peral, Vida Marítima', 'https://vidamaritima.com/2010/11/las-pruebas-del-prototipo-de-sumergible-peral/'],
+    ['Isaac Peral y el primer submarino eléctrico, Fundación Museo Naval (en inglés)', 'https://artsandculture.google.com/story/isaac-peral-and-the-invention-of-the-first-electric-submarine-fundaci%C3%B3n-museo-naval/zQXxety-tI4XIQ?hl=en'],
+    ['Plano y perfil del submarino, Museo Naval de Madrid (en inglés)', 'https://artsandculture.google.com/asset/drawing-of-the-isaac-peral-submarine-plan-and-profile/BQGaiV8Wim_vZw'],
+    ['El submarino de Isaac Peral cumple 125 años, FECYT (PDF)', 'https://fecyt.es/system/files/2024-08/elsubmarinod_isaacperalcumple125anos.pdf'],
+    ['El traslado del submarino Peral, Fundación Juanelo Turriano (PDF)', 'https://www.juaneloturriano.com/docs/default-source/Actividades.-Juanelo-Turriano/trasladoperal_red2.pdf'],
+    ['Submarino Peral, Wikipedia', 'https://es.wikipedia.org/wiki/Submarino_Peral'],
+  ],
+};
