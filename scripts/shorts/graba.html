@@ -38,7 +38,7 @@
       sombra(14); marca(yT);
       const a = portada ? 1 : 1 - suave((t - finGancho) / 0.25);
       if (a > 0) {
-        x.globalAlpha = a; const e = portada ? 1 : 1 + 0.10 * Math.exp(-t * 9), tam = Math.min(...gancho.map((s) => cabe(s, 100, alta ? 900 : 1500, 'Georgia'))); x.save(); x.translate(X * u, (yT + 130) * u); x.scale(e, e); letra(tam); sombra(22);
+        x.globalAlpha = a; x.shadowBlur = 0; x.shadowColor = 'transparent'; const v = x.createLinearGradient(0, (yT + 20) * u, 0, (yT + 400) * u); v.addColorStop(0, '#12090400'); v.addColorStop(0.3, '#12090480'); v.addColorStop(0.65, '#12090480'); v.addColorStop(1, '#12090400'); x.fillStyle = v; x.fillRect(0, (yT + 20) * u, ancho, 380 * u); const e = portada ? 1 : 1 + 0.10 * Math.exp(-t * 9), tam = Math.min(...gancho.map((s) => cabe(s, 100, alta ? 900 : 1500, 'Georgia'))); x.save(); x.translate(X * u, (yT + 130) * u); x.scale(e, e); letra(tam); sombra(22);
         gancho.forEach((s, i) => { x.fillStyle = i ? '#ffcf70' : '#fff6e0'; x.fillText(s, 0, i * (tam + 14) * u); }); x.restore();
       }
       const b = portada || coleccion ? 0 : suave((t - finGancho - 0.25) / 0.35) * (1 - suave((t - finGancho - 5.2) / 0.4));

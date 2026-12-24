@@ -113,7 +113,7 @@
 5@1.1~10.5,0,1.5 | [playful] Y en la azotea, detrás de tanta elegancia… sábanas al sol. Alguien tiene que lavarlas.
 11 | [warmly] Dejó de ser hotel, pero no dejó la esquina. Búscalo entre las calles del Aire y Jara. Primero verás la cúpula.
 
-## encuentro | EL MOMENTO EN QUE | CALLA TODA LA PLAZA | El instante en que calla toda la plaza | Madrugada de Viernes Santo en Cartagena. Dos tronos, una plaza llena y un silencio que hay que vivir. | SemanaSanta SemanaSantaCartagena ElEncuentro
+## encuentro | EL MOMENTO EN QUE | CALLA TODA LA PLAZA | El instante en que calla toda la plaza | Madrugada de Viernes Santo en Cartagena. La madre y el hijo, una plaza llena y un silencio que hay que vivir. | SemanaSanta SemanaSantaCartagena ElEncuentro
 6 | [softly] Hay un momento en que esta plaza entera contiene la respiración.
 0 | Es Viernes Santo en Cartagena, y todavía no ha amanecido. La plaza se llama la Merced. Aquí todos la llaman el Lago.
 1 | Por un lado llega Jesús Nazareno, con la cruz a cuestas.
@@ -364,6 +364,6 @@ estacion:2 palacio:2^cúpulas mayor:1^miradores hotel:6^gran molinete:9^noche | 
 bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
 castillitos:2 cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. El fondo del mar. Un balneario sobre el agua.
 museo:8 batel:5^con | La ciudad de hoy, con todo lo que guarda.
-socorro:7 sanpedro:2^silencio encuentro:6^luz resucitado:3^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
+resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
 casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas, *gratis*, desde el navegador. Cartagena en miniatura. ¿Por cuál empiezas?
