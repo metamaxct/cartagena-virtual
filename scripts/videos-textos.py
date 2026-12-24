@@ -10,6 +10,7 @@ for i, d in enumerate(cat):
     caps = []; todos = json.loads(f.read_text('utf8')); fin = float(sp.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(c / f"{d['id']}.mp4")]))
     for t, n in todos:  # YouTube pide capítulos de 10 segundos o más
         if not caps or t - caps[-1][0] >= 10.5 and fin - t >= 10.5: caps.append((t, n))
+    if len(caps) > 1 and caps[-1][1] != todos[-1][1] and fin - todos[-1][0] >= 10.5: caps[-1] = tuple(todos[-1])  # el cierre no se pierde: cede el anterior
     lista = '\n'.join(f'{int(t) // 60}:{int(t) % 60:02d} {n}' for t, n in caps)
     c.joinpath('youtube.txt').write_text(f"""TÍTULO
 {d['nombre']} ({d['fecha']}) · Cartagena en miniatura
