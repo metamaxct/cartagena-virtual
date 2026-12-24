@@ -1,0 +1,42 @@
+// Qué se sabe, qué se ha deducido y qué se ha inventado en la maqueta del Mar Menor.
+export const ficha = {
+  titulo: 'El Mar Menor tradicional', lugar: 'Una orilla compuesta de la laguna · primeros de septiembre, hacia 1955',
+  documentado: [
+    'Los balnearios. Vivieron su mejor época entre 1945 y 1960. Una pasarela de un metro de ancho, más o menos, llevaba a una plataforma con casetas y una pérgola de cañizo que se renovaba cada año.',
+    'La puerta. Solía ser más ancha que la pasarela, para impedir el paso, y de listones que dejaban ver el agua.',
+    'Las trampillas. Dentro de las casetas, unas escalerillas bajaban al agua para bañarse sin ser vistas. De los bordes colgaban esteras que llegaban por debajo de la superficie. Hacia junio se repintaba todo.',
+    'Los tipos. Quien los estudió distingue la Casa Flotante, la Pagoda y la Cabina del Barco, con ojos de buey, cabos y redes.',
+    'Los temporales de 1957 y 1958 destrozaron la mayor parte.',
+    'La pesca. En el recuento de 1963, 78 de las 150 embarcaciones menores figuran «a vela y remo».',
+    'La encañizada. Empalizadas de caña fijadas en las golas: dejan entrar al pez en primavera y verano y lo atrapan al salir en otoño. Se usa desde principios del siglo XV y hay referencias más antiguas. Entre los años cincuenta y sesenta funcionaron cinco; hoy, una.',
+    'Las salinas. En 1906 se construyó la mota que une los molinos de Quintín y de la Calcetera. La sal se cosecha de septiembre a noviembre y se extrajo a mano hasta que llegaron las máquinas «volvedoras».',
+    'La vela latina. Los laúdes miden 8,80 metros y los botes 4,40. Es Bien de Interés Cultural inmaterial.',
+  ],
+  interpretado: [
+    'Las barcas de vela. El mismo estudio advierte que, ya en los sesenta, las pequeñas apenas se usaban para pescar. En 1955 las suponemos faenando.',
+    'El mecanismo del molino. Unas fuentes hablan de dos ruedas y otras de una noria de cangilones. Aquí son dos ruedas de madera, con un engranaje deducido.',
+    'Las aspas. Las fuentes dan de 10 a 14 metros; se han entendido como anchura total. Los ocho palos se contaron en fotografías del molino de Quintín.',
+    'El color de las charcas. La explicación de las algas y las bacterias rojizas procede de estudios actuales; se aplica también a 1955.',
+    'La paranza. Las de verdad tienen cuatro entradas y varios compartimentos; aquí se han simplificado.',
+    'La época de la mecanización. Tras la guerra, los tractores fueron sustituyendo a vacas y mulos; no se sabe cuánto quedaba de lo antiguo en 1955.',
+  ],
+  imaginado: [
+    'La orilla. Reúne en 130 metros lo que estaba en sitios distintos: balnearios como los de Los Alcázares y Santiago de la Ribera, molino y salinas de San Pedro del Pinatar y una encañizada de La Manga.',
+    'Los tres balnearios, sus colores y sus medidas exactas. Ninguno copia uno real.',
+    'Las herramientas de los salineros, los capazos y la forma de los montones.',
+    'Las casas de la playa, la casilla junto al molino y los barcos.',
+    'La profundidad del borde y las distancias.',
+    'Los sonidos y las personas. Ninguna es un retrato.',
+  ],
+  fuentes: [
+    ['Gutiérrez-Cortines, «La arquitectura del agua: los balnearios del Mar Menor», Imafronte (PDF)', 'https://revistas.um.es/imafronte/article/download/40131/38591/176681'],
+    ['Valero Palmero, «Artes y sistemas de pesca del Mar Menor» (PDF)', 'https://revistas.um.es/geografia/article/download/41441/39871/181801'],
+    ['Archivo General de la Región de Murcia, «Encañizadas», 2017 (PDF)', 'https://estaticoarchivo.carm.es/adjuntos/DOC24580882323_365_Encanizadas-JoaquinZamora.pdf'],
+    ['Ballesteros, las salinas de San Pedro del Pinatar, Anales de Geografía, 2014 (PDF)', 'https://revistas.ucm.es/index.php/AGUC/article/download/45191/42544/71648'],
+    ['Ballesteros y Fernández, la explotación industrial de las salinas, 2013 (PDF)', 'https://revistas.um.es/geografia/article/download/191251/157931/690341'],
+    ['Mellado Pérez, las salinas marítimas de San Pedro del Pinatar, 2007 (PDF)', 'https://revistas.um.es/rmu/article/download/108111/102751/430951'],
+    ['Molino de Quintín, Monumentalnet', 'https://www.monumentalnet.org/monumento.php?r=MU-036001700-PAG-LO-MOL-QUI&seo=molino-de-quintin-pagan-lo-san-pedro-del-pinatar-murcia-region-de-murcia'],
+    ['Rehabilitación de los molinos de las salinas, Arquitectura y Empresa', 'https://arquitecturayempresa.es/noticia/rehabilitacion-integral-de-los-molinos-de-las-salinas-en-san-pedro-del-pinatar'],
+    ['Ayuntamiento de Cartagena, moción sobre la vela latina, 2026 (PDF)', 'https://www.cartagena.es/gestion/documentos/97014.pdf'],
+  ],
+};

@@ -1,6 +1,6 @@
 // Textos en francés de las maquetas: tarjetas, vistas, botones y mensajes de carga.
 export const catalogoFr = {
-  punica: { nombre: 'Punique', fechas: 'IIIe siècle av. J.-C.' }, romana: { nombre: 'Romaine', fechas: 'du IIe siècle av. J.-C. au IIe siècle apr. J.-C.' }, xix: { nombre: 'XIXe siècle', fechas: '1873 – 1890' }, medieval: { nombre: 'Andalouse', fechas: 'vers 1200' }, ilustrada: { nombre: 'Lumières', fechas: 'XVIIIe siècle' }, 1899: { nombre: 'Moderniste', fechas: '1899 – 1916' }, guerra: { nombre: 'Guerre civile', fechas: '1936 – 1939' }, xx: { nombre: 'XXe siècle', fechas: '1977' }, hoy: { nombre: 'Aujourd’hui', fechas: 'XXIe siècle' },
+  punica: { nombre: 'Punique', fechas: 'IIIe siècle av. J.-C.' }, romana: { nombre: 'Romaine', fechas: 'du IIe siècle av. J.-C. au IIe siècle apr. J.-C.' }, xix: { nombre: 'XIXe siècle', fechas: '1873 – 1890' }, medieval: { nombre: 'Andalouse', fechas: 'vers 1200' }, ilustrada: { nombre: 'Lumières', fechas: 'XVIIIe siècle' }, 1899: { nombre: 'Moderniste', fechas: '1899 – 1916' }, guerra: { nombre: 'Guerre civile', fechas: '1936 – 1939' }, xx: { nombre: 'XXe siècle', fechas: '1955 – 1977' }, hoy: { nombre: 'Aujourd’hui', fechas: 'XXIe siècle' },
   muralla: { nombre: 'Muraille punique', fecha: '210 av. J.-C.', texto: 'Les casemates ouvertes, le chemin de ronde, une grue au travail et un éléphant.' },
   puerto: { nombre: 'Port punique', fecha: '215 av. J.-C.', texto: 'Un navire marchand en déchargement, un navire de guerre et trois entrepôts ouverts.' },
   escipion: { nombre: 'La prise de Carthago Nova', fecha: '209 av. J.-C.', texto: 'Scipion attaque par l’isthme pendant que cinq cents hommes traversent la lagune.' },
@@ -25,6 +25,7 @@ export const catalogoFr = {
   hotel: { nombre: 'Gran Hotel', fecha: '1916', texto: 'La coupole, la petite place et les chambres en coupe.' },
   bombardeo: { nombre: 'Le bombardement des quatre heures', fecha: '25 novembre 1936', texto: 'Une place dans le noir entre deux vagues, et une cave devenue abri.' },
   olite: { nombre: 'Le naufrage du Castillo de Olite', fecha: '7 mars 1939', texto: 'Un navire que personne n’avertit, et les barques parties chercher les naufragés.' },
+  marmenor: { nombre: 'Le Mar Menor traditionnel', fecha: 'début septembre, vers 1955', texto: 'Des bains de bois, des voiles latines et un moulin au service du sel.' },
   castillitos: { nombre: 'La batterie de Castillitos', fecha: 'juin 1977', texto: 'Les tunnels en coupe et le canon de 38 centimètres, de la soute au tir.' },
   encuentro: { nombre: 'El Encuentro', fecha: 'Vendredi saint 2026', texto: 'Trois chars de procession et une place comble, avant l’aube, au Lago.' },
   campamento: { nombre: 'Carthaginois et Romains', fecha: '27 septembre 2026', texto: 'Le campement de la fête, le Feu sacré et le feu d’artifice.' },
@@ -47,6 +48,7 @@ export const vistasFr = {
   refugio: { conjunto: 'L’abri', red: 'Le réseau de galeries', calle: 'La rue Gisbert', boca: 'Une bouche', galeria: 'La galerie principale', bancos: 'Les bancs', esperar: 'L’attente', botiquin: 'L’infirmerie', agua: 'Eau et couvertures', tajo: 'Le front de taille', escombro: 'Les déblais', parada: 'La galerie inachevée', sirena: 'La sirène', cerro: 'Sous la colline' },
   estacion: { conjunto: 'La gare', fachada: 'La façade', marquesina: 'L’entrée', reloj: 'L’horloge et la céramique', seccion: 'Ouverte en coupe', vestibulo: 'Le hall', taquilla: 'Le guichet', espera: 'La salle d’attente', viviendas: 'Les logements de l’étage', anden: 'Le quai', locomotora: 'La locomotive', coche: 'Monter dans le train', maniobras: 'La machine de manœuvre', plaza: 'La place', vias: 'La façade côté voies' },
   cabo: { conjunto: 'Le cap entier', faro: 'Le phare', linterna: 'La lanterne', capitel: 'Le haut de la tour', explanada: 'L’esplanade', interior: 'L’intérieur du phare', escalera: 'L’escalier', pradera: 'La prairie', barco: 'Le bateau de plongée', bajo: 'Le haut-fond', gorgonias: 'Les gorgones', meros: 'Les mérous', barracudas: 'Les barracudas', pecio: 'El Naranjito', proa: 'La proue', maquinas: 'La salle des machines', pesca: 'Le bateau de pêche' },
+  marmenor: { conjunto: 'Le rivage entier', balnearios: 'Les bains', pagoda: 'La pagode', puerta: 'La porte et la passerelle', casetas: 'L’intérieur des cabines', cabina: 'La cabine de bateau', velas: 'Les voiles latines', redes: 'Le filet', encanizada: 'Le labyrinthe à poissons', molino: 'Le moulin', velamen: 'Les huit voiles', dentro: 'L’intérieur du moulin', ruedas: 'Les roues à eau', salinas: 'Les bassins', cosecha: 'La récolte du sel' },
   alcazaba: { conjunto: 'Vue d’ensemble', subida: 'La montée', puerta: 'La porte coudée', tapial: 'Le pisé', residencia: 'La résidence', patio: 'La cour', aljibe: 'La citerne', cuartel: 'La caserne', arqueros: 'Archers', fragua: 'La forge', esparto: 'Le sparte', huerto: 'Le jardin', pabellon: 'Le pavillon', horno: 'Le four', cuadra: 'L’écurie', torre: 'La tour sud', ronda: 'Chemin de ronde', linterna: 'La lanterne' },
   casas: { conjunto: 'Vue d’ensemble', calle: 'La rue', portico: 'Le patio au portique', salon: 'Le salon', cocina: 'La cuisine', zaguan: 'Vestibule et latrines', cuadra: 'L’écurie', algorfa: 'La chambre haute', taller: 'Le métier à tisser', naranjo: 'Le patio de l’oranger', pozo: 'Le puits', esparto: 'L’atelier de sparte', obras: 'La maison en chantier', tapial: 'Le pisé', techo: 'Un toit à moitié fait', huerto: 'Le jardin', teatro: 'Le théâtre enseveli' },
   arsenal: { conjunto: 'L’Arsenal', dique: 'La grande cale sèche', carena: 'Le carénage', popa: 'La poupe du vaisseau', chico: 'La petite cale sèche', compuerta: 'Les portes', bombas: 'Les pompes', bajas: 'Les hommes des pompes', maquina: 'La machine à feu', grada: 'Le vaisseau en chantier', cuadernas: 'Les membrures', sierra: 'Les scieurs', fragua: 'La forge', rancho: 'Le repas', galera: 'La galère-dortoir', lancha: 'La chaloupe' },
@@ -63,6 +65,7 @@ export const vistasFr = {
   museo: { conjunto: 'Vue d’ensemble', teatro: 'Le Théâtre aujourd’hui', gradas: 'Les gradins', escena: 'Les colonnes', orchestra: 'L’orchestra', visitantes: 'Visiteurs dans les gradins', seccion: 'Le musée en coupe', palacio: 'Le palais Riquelme', vestibulo: 'Le hall', paso: 'Le passage sous la rue', sala1: 'La salle des sculptures', sala2: 'La salle des autels', corredor: 'Le couloir sous l’église', pasarela: 'La sortie vers le Théâtre', iglesia: 'Santa María la Vieja', fachada: 'Le bâtiment de Moneo', cerro: 'Depuis le parc' },
 };
 export const botonesFr = {
+  'Abrir el molino y las casetas': 'Ouvrir le moulin et les cabines',
   'Abrir el faro': 'Ouvrir le phare',
   'Quitar la fachada': 'Enlever la façade',
   'Quitar la cima del cerro': 'Enlever le haut de la colline',
@@ -78,6 +81,7 @@ export const botonesFr = {
   'Levantar la cubierta': 'Soulever le toit', 'Abrir los almacenes': 'Ouvrir les entrepôts', Tornavoz: 'Auvent de scène', 'Abrir el museo': 'Ouvrir le musée', 'Abrir El Batel': 'Ouvrir El Batel', 'Quitar las carpas': 'Enlever les tentes', 'Quitar las casas de este lado': 'Retirer les maisons de ce côté', 'Ver el rescate': 'Voir le sauvetage',
 };
 export const avisosFr = {
+  'Calmando el agua…': 'L’eau s’apaise…', 'Llegan los bañistas…': 'Les baigneurs arrivent…', 'Se cosecha la sal…': 'On récolte le sel…',
   'Llenando el mar…': 'La mer se remplit…', 'Suben los visitantes…': 'Les visiteurs montent…', 'Bajan los buzos…': 'Les plongeurs descendent…',
   'Tendiendo las vías…': 'Pose des voies…', 'Llega la gente al andén…': 'Les gens arrivent sur le quai…', 'Pasan los viajeros…': 'Les voyageurs passent…', 'Espera un coche en la puerta…': 'Une voiture attend à la porte…', 'Engancha la máquina de maniobras…': 'La machine de manœuvre s’attelle…',
   'Se llenan los bancos…': 'Les bancs se remplissent…', 'Pasa la gente por la calle…': 'Les gens passent dans la rue…',

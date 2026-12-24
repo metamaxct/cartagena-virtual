@@ -49,7 +49,7 @@ const figuras = {
 
 // ---------- peces ----------
 // perfil: [t, arriba, abajo, medio ancho] de la boca (t = 0) al arranque de la cola (t = 1), en metros
-function pez({ L, P, cola, aletas, pinta, ojo, celda = 0.008, tris = [1100, 420] }) {
+export function pez({ L, P, cola, aletas, pinta, ojo, celda = 0.008, tris = [1100, 420] }) {
   const zb = L * 0.5, za = -L * 0.5, at = (t) => { t = clamp(t); let i = 1; while (i < P.length - 1 && P[i][0] < t) i++; const a = P[i - 1], b = P[i], p = P[i - 2] || a, n = P[i + 1] || b, u = clamp((t - a[0]) / (b[0] - a[0])), h = b[0] - a[0]; return [1, 2, 3].map((k) => { const m0 = ((b[k] - p[k]) / (b[0] - p[0])) * h, m1 = ((n[k] - a[k]) / (n[0] - a[0])) * h, u2 = u * u, u3 = u2 * u; return max(0.001, (2 * u3 - 3 * u2 + 1) * a[k] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * b[k] + (u3 - u2) * m1); }); };
   const T = (p) => (zb - p[2]) / L, cuerpo = (p) => { const t = T(p), [u, d, w] = at(t), hh = (u + d) / 2, y = p[1] - (u - d) / 2, k = hypot(p[0] / w, y / hh); let r = (k - 1) * min(w, hh) * 0.9; r = max(r, (t - 1.02) * L, -t * L); const e = hypot(abs(p[0]) - at(ojo[0])[2] * 0.8, p[1] - ojo[1], p[2] - (zb - ojo[0] * L)); r = smin(r, e - ojo[2], ojo[2] * 0.6); if (t < 0.34 && t > 0.24) r += 0.0025 * smooth(0.018, 0, abs(t - 0.3 - 0.35 * (p[1] / L) ** 2 * 4)); return r; };
   const g = L * 0.0045 + 0.0016, plana = (p, f) => max(abs(p[0]) - g, f);

@@ -10,7 +10,8 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parents[1]; SALE = RAIZ / 'maquetas'; TALLER = Path(tempfile.gettempdir()) / 'maquetas-video'
 FPS, ANCHO, ALTO, ENTRADA, COLA, BITRATE = 30, 3840, 2160, 4.0, 9.0, 34_000_000
-PIE = ['metamaxct.github.io/cartagena-virtual', 'Recreación digital interpretativa · Narración: Cora (ElevenLabs)']
+SIN_CORA = {'marmenor'}  # narradas aún con la voz de ordenador; quítala de aquí al grabarla con Cora
+pie = lambda m: ['metamaxct.github.io/cartagena-virtual', 'Recreación digital interpretativa · Narración: ' + ('voz sintética' if m in SIN_CORA else 'Cora (ElevenLabs)')]
 arg = sys.argv[1:]; opcion = lambda n: arg[arg.index(n) + 1] if n in arg else None
 fotos, tramo = opcion('--fotos'), opcion('--tramo'); base = opcion('--base') or 'http://localhost:8796/'
 node = lambda c: json.loads(sp.run(['node', '--input-type=module', '-e', c], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
@@ -19,6 +20,7 @@ nombres = [a for i, a in enumerate(arg) if a in ficha and not (i and arg[i - 1].
 
 def voz(m):
     """La misma narración del juego, montada otra vez desde las tomas originales a 44,1 kHz."""
+    if m in SIN_CORA: v = RAIZ / 'assets' / 'dioramas' / 'voz'; return v / f'{m}-es.mp3', json.loads((v / f'{m}-es.json').read_text('utf8'))  # sin tomas: la pista del juego
     d = TALLER / 'voz'; j = d / f'{m}-es.json'; d.mkdir(parents=True, exist_ok=True); tomas = RAIZ / 'raw' / 'cora' / 'relaxed' / m
     if not j.exists() or j.stat().st_mtime < max(p.stat().st_mtime for p in tomas.glob('*.mp3')):
         prog = ("import importlib.util,sys;s=importlib.util.spec_from_file_location('v','scripts/recorridos-voz.py');v=importlib.util.module_from_spec(s);s.loader.exec_module(v);v.SR=44100;"
@@ -52,7 +54,7 @@ with sync_playwright() as P:
             g.expose_function('escribe', lambda s: fv.write(base64.b64decode(s)) and None); g.expose_function('ambiente', lambda s: fa.write(base64.b64decode(s)) and None)
             g.expose_function('foto', lambda t, s: (TALLER / f'{m}-{t:06.1f}.png').write_bytes(base64.b64decode(s)) and None)
             g.goto(base + 'scripts/videos-maquetas.html'); g.wait_for_function('window.lista')
-            o = {'id': m, 'tiempos': tiempos, 'fps': FPS, 'ancho': ANCHO, 'alto': ALTO, 'entrada': ENTRADA, 'cola': COLA, 'bitrate': BITRATE, 'titulo': d['nombre'], 'fecha': d['fecha'][0].upper() + d['fecha'][1:], 'pie': PIE}
+            o = {'id': m, 'tiempos': tiempos, 'fps': FPS, 'ancho': ANCHO, 'alto': ALTO, 'entrada': ENTRADA, 'cola': COLA, 'bitrate': BITRATE, 'titulo': d['nombre'], 'fecha': d['fecha'][0].upper() + d['fecha'][1:], 'pie': pie(m)}
             if fotos: o['fotos'] = [round(float(x) * FPS) / FPS for x in fotos.split(',')]
             if tramo: o['desde'], o['hasta'] = map(float, tramo.split(','))
             r = g.evaluate('(o) => graba(o)', o)
