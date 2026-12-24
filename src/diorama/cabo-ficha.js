@@ -1,0 +1,41 @@
+// Qué se sabe, qué se ha deducido y qué se ha inventado en la maqueta de Cabo de Palos.
+export const ficha = {
+  titulo: 'Cabo de Palos', lugar: 'El faro y la reserva marina · una tarde de verano de 2026',
+  documentado: [
+    'La torre antigua. La de San Antonio, hexagonal y de vigía, se ordenó en 1554 y se terminó en 1578. Se demolió en 1862 y sus sillares se usaron en el faro.',
+    'El faro. Las obras acabaron el 18 de diciembre de 1864 y se encendió el 31 de enero de 1865. Firmaron el acta los ingenieros Juan Moreno Rocafull y Evaristo de Churruca.',
+    'Las medidas. Edificio cuadrado de dos pisos. Torre de 50,34 metros sobre un solar a 30, con la luz a 80,34 metros sobre el mar. A 43 metros, una cornisa sostenida por 16 ménsulas.',
+    'Por dentro. La torre es un prisma de seis lados mientras cruza el edificio y sigue en tronco de cono. Escalera de piedra hasta la cámara de servicio y de fundición hasta la linterna.',
+    'La luz. Dos destellos blancos cada diez segundos, con 23 millas de alcance. Al principio giraba con una pesa que bajaba por el centro de la torre y que el torrero subía a diario.',
+    'La escuela. Aquí se formaron durante años los aspirantes a torrero.',
+    'La reserva marina. Se creó en 1995 y ocupa 1.931 hectáreas. Alrededor de la isla Hormiga hay una reserva integral en la que no se bucea. En el resto, el buceo necesita autorización, la pesca submarina está prohibida y se permite la pesca artesanal tradicional.',
+    'La vida. Praderas de posidonia en lo menos hondo; más abajo, fondos rocosos con gorgonias y coralígeno. Hay meros, dentones, lechas, corvas y barracudas.',
+    'La recuperación. Un estudio con censos entre 1996 y 2018 encontró una cantidad excepcional de peces depredadores, que aún crecía tras 23 años de protección.',
+    'El pecio. El Isla Gomera, apodado El Naranjito, era un vapor de unos 51 metros. Se hundió la noche del 12 de abril de 1946, camino de Barcelona, cuando se corrió su carga de naranjas. Hubo muertos.',
+  ],
+  interpretado: [
+    'El edificio. Una descripción oficial da 20 metros de lado y 11,60 de alto; un estudio de la Real Academia de San Fernando, 19,35 y unos 10. Aquí se sigue la primera.',
+    'El derribo de la torre de San Antonio. Hay textos que lo ponen en 1861.',
+    'El Naranjito. Sus medidas y su profundidad cambian según quién las cuente: de 39 a 45 metros. Unos lo describen derecho y otros algo tumbado.',
+    'La forma de la roca, los bajos, los vanos de la fachada y el casco se han modelado mirando fotografías, sin copiar ningún plano.',
+  ],
+  imaginado: [
+    'Las distancias. El faro, el bajo y el pecio están en realidad mucho más separados. El pecio queda fuera de la reserva; aquí se ha traído al lado.',
+    'La profundidad. El fondo está a 30 metros; el de verdad baja bastante más.',
+    'Las habitaciones del faro, sus muebles y el aula.',
+    'El sitio de cada pez y de cada gorgonia. Algunos se han hecho un poco mayores para que se vean.',
+    'La luz encendida de día, las dos barcas y los sonidos.',
+    'Las personas. Ninguna es un retrato.',
+  ],
+  fuentes: [
+    ['Boletín Oficial del Estado, expediente del faro de Cabo de Palos, 2023 (PDF)', 'https://www.boe.es/boe/dias/2023/12/29/pdfs/BOE-A-2023-26695.pdf'],
+    ['Real Academia de Bellas Artes de San Fernando, informe sobre el faro (PDF)', 'https://zenodo.org/records/13919899/files/Def%20INFORME%20FARO%20CABO%20DE%20PALOS%20con%20DOI.pdf'],
+    ['Faro de Cabo de Palos, Wikipedia', 'https://es.wikipedia.org/wiki/Faro_de_Cabo_de_Palos'],
+    ['Ministerio de Agricultura, Pesca y Alimentación, características de la reserva', 'https://www.mapa.gob.es/es/pesca/temas/proteccion-recursos-pesqueros/reservas-marinas-de-espana/cabo-de-palos-islas-hormigas/caracteristicas'],
+    ['Folleto oficial de la reserva marina (PDF)', 'https://urbanismo.cartagena.es/medionatural/Areas%5C60001%5CFolleto%20Reserva%20Marina%20Islas%20Marinas.pdf'],
+    ['Rojo, Anadón y García-Charton, PLOS ONE, 2021 (en inglés)', 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0246335'],
+    ['Oceana, sobre la fauna de los bajos de Cabo de Palos', 'https://europe.oceana.org/?p=19102'],
+    ['El pecio Isla Gomera, Divernet (en inglés)', 'https://divernet.com/features/rust-flora-fauna/'],
+    ['El pecio Isla Gomera, Scubaverse (en inglés)', 'https://scubaverse.com/wreck-isla-gomera-el-naranjito/'],
+  ],
+};

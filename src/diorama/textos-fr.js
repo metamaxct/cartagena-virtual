@@ -15,6 +15,7 @@ export const catalogoFr = {
   molinete: { nombre: 'El Molinete et ses cafés chantants', fecha: 'une nuit, vers 1900', texto: 'La côte, les marins et un café avec sa scène, au rythme de la guitare.' },
   refugio: { nombre: 'L’abri antiaérien de la rue Gisbert', fecha: 'une alerte de jour, vers 1938', texto: 'Sous la colline, des galeries avec des bancs, des lanternes et des gens qui attendent pendant que d’autres creusent.' },
   estacion: { nombre: 'La gare de chemin de fer', fecha: 'un matin vers 1908', texto: 'La façade qui s’enlève, le hall et ses logements en coupe, et les quais, la vapeur prête.' },
+  cabo: { nombre: 'Cabo de Palos', fecha: 'un après-midi d’été 2026', texto: 'Le phare en haut et, dans la mer en coupe, la réserve marine, avec ses mérous, ses plongeurs et une épave.' },
   alcazaba: { nombre: 'Alcazaba', fecha: 'vers 1200', texto: 'La porte coudée, un mur de pisé en chantier, la citerne et les archers.' },
   casas: { nombre: 'Maisons à patio', fecha: 'vers 1200', texto: 'Quatre maisons qui se découvrent, au-dessus du théâtre enseveli.' },
   arsenal: { nombre: 'L’Arsenal', fecha: 'octobre 1775', texto: 'Deux cales sèches, les pompes, la machine à feu et un vaisseau en chantier.' },
@@ -45,6 +46,7 @@ export const vistasFr = {
   molinete: { conjunto: 'Vue d’ensemble', noche: 'La côte la nuit', cafe: 'L’intérieur du café', tablado: 'La scène', baile: 'La danse', guitarra: 'Les guitares', publico: 'Le public', palcos: 'Les loges', barra: 'Le comptoir', taberna: 'La taverne', cuesta: 'L’escalier', vecinas: 'Au frais', sereno: 'Le veilleur de nuit', molinos: 'Les deux moulins', ermita: 'Le moulin chapelle' },
   refugio: { conjunto: 'L’abri', red: 'Le réseau de galeries', calle: 'La rue Gisbert', boca: 'Une bouche', galeria: 'La galerie principale', bancos: 'Les bancs', esperar: 'L’attente', botiquin: 'L’infirmerie', agua: 'Eau et couvertures', tajo: 'Le front de taille', escombro: 'Les déblais', parada: 'La galerie inachevée', sirena: 'La sirène', cerro: 'Sous la colline' },
   estacion: { conjunto: 'La gare', fachada: 'La façade', marquesina: 'L’entrée', reloj: 'L’horloge et la céramique', seccion: 'Ouverte en coupe', vestibulo: 'Le hall', taquilla: 'Le guichet', espera: 'La salle d’attente', viviendas: 'Les logements de l’étage', anden: 'Le quai', locomotora: 'La locomotive', coche: 'Monter dans le train', maniobras: 'La machine de manœuvre', plaza: 'La place', vias: 'La façade côté voies' },
+  cabo: { conjunto: 'Le cap entier', faro: 'Le phare', linterna: 'La lanterne', capitel: 'Le haut de la tour', explanada: 'L’esplanade', interior: 'L’intérieur du phare', escalera: 'L’escalier', pradera: 'La prairie', barco: 'Le bateau de plongée', bajo: 'Le haut-fond', gorgonias: 'Les gorgones', meros: 'Les mérous', barracudas: 'Les barracudas', pecio: 'El Naranjito', proa: 'La proue', maquinas: 'La salle des machines', pesca: 'Le bateau de pêche' },
   alcazaba: { conjunto: 'Vue d’ensemble', subida: 'La montée', puerta: 'La porte coudée', tapial: 'Le pisé', residencia: 'La résidence', patio: 'La cour', aljibe: 'La citerne', cuartel: 'La caserne', arqueros: 'Archers', fragua: 'La forge', esparto: 'Le sparte', huerto: 'Le jardin', pabellon: 'Le pavillon', horno: 'Le four', cuadra: 'L’écurie', torre: 'La tour sud', ronda: 'Chemin de ronde', linterna: 'La lanterne' },
   casas: { conjunto: 'Vue d’ensemble', calle: 'La rue', portico: 'Le patio au portique', salon: 'Le salon', cocina: 'La cuisine', zaguan: 'Vestibule et latrines', cuadra: 'L’écurie', algorfa: 'La chambre haute', taller: 'Le métier à tisser', naranjo: 'Le patio de l’oranger', pozo: 'Le puits', esparto: 'L’atelier de sparte', obras: 'La maison en chantier', tapial: 'Le pisé', techo: 'Un toit à moitié fait', huerto: 'Le jardin', teatro: 'Le théâtre enseveli' },
   arsenal: { conjunto: 'L’Arsenal', dique: 'La grande cale sèche', carena: 'Le carénage', popa: 'La poupe du vaisseau', chico: 'La petite cale sèche', compuerta: 'Les portes', bombas: 'Les pompes', bajas: 'Les hommes des pompes', maquina: 'La machine à feu', grada: 'Le vaisseau en chantier', cuadernas: 'Les membrures', sierra: 'Les scieurs', fragua: 'La forge', rancho: 'Le repas', galera: 'La galère-dortoir', lancha: 'La chaloupe' },
@@ -61,6 +63,7 @@ export const vistasFr = {
   museo: { conjunto: 'Vue d’ensemble', teatro: 'Le Théâtre aujourd’hui', gradas: 'Les gradins', escena: 'Les colonnes', orchestra: 'L’orchestra', visitantes: 'Visiteurs dans les gradins', seccion: 'Le musée en coupe', palacio: 'Le palais Riquelme', vestibulo: 'Le hall', paso: 'Le passage sous la rue', sala1: 'La salle des sculptures', sala2: 'La salle des autels', corredor: 'Le couloir sous l’église', pasarela: 'La sortie vers le Théâtre', iglesia: 'Santa María la Vieja', fachada: 'Le bâtiment de Moneo', cerro: 'Depuis le parc' },
 };
 export const botonesFr = {
+  'Abrir el faro': 'Ouvrir le phare',
   'Quitar la fachada': 'Enlever la façade',
   'Quitar la cima del cerro': 'Enlever le haut de la colline',
   'Quitar el tejado y la fachada': 'Enlever le toit et la façade',
@@ -75,6 +78,7 @@ export const botonesFr = {
   'Levantar la cubierta': 'Soulever le toit', 'Abrir los almacenes': 'Ouvrir les entrepôts', Tornavoz: 'Auvent de scène', 'Abrir el museo': 'Ouvrir le musée', 'Abrir El Batel': 'Ouvrir El Batel', 'Quitar las carpas': 'Enlever les tentes', 'Quitar las casas de este lado': 'Retirer les maisons de ce côté', 'Ver el rescate': 'Voir le sauvetage',
 };
 export const avisosFr = {
+  'Llenando el mar…': 'La mer se remplit…', 'Suben los visitantes…': 'Les visiteurs montent…', 'Bajan los buzos…': 'Les plongeurs descendent…',
   'Tendiendo las vías…': 'Pose des voies…', 'Llega la gente al andén…': 'Les gens arrivent sur le quai…', 'Pasan los viajeros…': 'Les voyageurs passent…', 'Espera un coche en la puerta…': 'Une voiture attend à la porte…', 'Engancha la máquina de maniobras…': 'La machine de manœuvre s’attelle…',
   'Se llenan los bancos…': 'Les bancs se remplissent…', 'Pasa la gente por la calle…': 'Les gens passent dans la rue…',
   'Encalando las casas de la cuesta…': 'On chaule les maisons de la côte…', 'Templando las guitarras…': 'On accorde les guitares…', 'Entran los marineros…': 'Les marins entrent…', 'Se encienden los faroles…': 'On allume les réverbères…',

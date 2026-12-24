@@ -675,4 +675,4 @@ export function carve(B, total, lodsN = [1500, 260]) {
 }
 const crowd = ['v_senor', 'v_bombin', 'v_canotier', 'v_obrero', 'v_dama', 'v_dama2', 'v_mujer', 'v_nino', 'v_marino'];
 export const trabajos = { ...Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), crowd.includes(n) ? BUDGET.crowd : BUDGET.actor)])), v_caballo: caballo, v_perro: () => carveBeast('perro'), gaviota };
-export { defs, obra, cabeza, hombre, dama, manos, sombrero, caballero, senora, baston, sombrillaCerrada, sombrillaAbierta, mangas, zapatos, losa, chain, loft, toquilla, pz, agarre, busto, TORSO };
+export { atributos, unir, defs, obra, cabeza, hombre, dama, manos, sombrero, caballero, senora, baston, sombrillaCerrada, sombrillaAbierta, mangas, zapatos, losa, chain, loft, toquilla, pz, agarre, busto, TORSO };

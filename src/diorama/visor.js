@@ -32,6 +32,7 @@ const cargar = {
   molinete: () => import('./molinete.js'),
   refugio: () => import('./refugio.js'),
   estacion: () => import('./estacion.js'),
+  cabo: () => import('./cabo.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),

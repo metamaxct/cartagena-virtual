@@ -15,6 +15,7 @@ export const catalogoEn = {
   molinete: { nombre: 'El Molinete and its singing cafés', fecha: 'one night, around 1900', texto: 'The hill, the sailors and a café with its stage, in time with the guitar.' },
   refugio: { nombre: 'The Calle Gisbert air-raid shelter', fecha: 'a daytime alarm, around 1938', texto: 'Under the hill, galleries with benches, lanterns and people waiting while others keep digging.' },
   estacion: { nombre: 'The railway station', fecha: 'a morning around 1908', texto: 'The façade that comes off, the hall and its flats in section, and the platforms with steam up.' },
+  cabo: { nombre: 'Cabo de Palos', fecha: 'a summer afternoon in 2026', texto: 'The lighthouse above and, in the sea cut open below, the marine reserve, with groupers, divers and a wreck.' },
   alcazaba: { nombre: 'Alcazaba', fecha: 'around 1200', texto: 'The bent entrance, a rammed-earth wall being built, the cistern and the archers.' },
   casas: { nombre: 'Courtyard Houses', fecha: 'around 1200', texto: 'Four houses that open up, above the buried theatre.' },
   arsenal: { nombre: 'The Arsenal', fecha: 'October 1775', texto: 'Two dry docks, the pumps, the fire engine and a ship on the slipway.' },
@@ -45,6 +46,7 @@ export const vistasEn = {
   molinete: { conjunto: 'Overview', noche: 'The hill at night', cafe: 'Inside the café', tablado: 'The stage', baile: 'The dance', guitarra: 'The guitars', publico: 'The audience', palcos: 'The boxes', barra: 'The bar', taberna: 'The tavern', cuesta: 'The steps', vecinas: 'Out in the cool', sereno: 'The night watchman', molinos: 'The two mills', ermita: 'The chapel mill' },
   refugio: { conjunto: 'The shelter', red: 'The network of galleries', calle: 'Calle Gisbert', boca: 'An entrance', galeria: 'The main gallery', bancos: 'The benches', esperar: 'Waiting', botiquin: 'The first-aid room', agua: 'Water and blankets', tajo: 'The digging face', escombro: 'The spoil heap', parada: 'The unfinished gallery', sirena: 'The siren', cerro: 'Under the hill' },
   estacion: { conjunto: 'The station', fachada: 'The façade', marquesina: 'The entrance', reloj: 'The clock and the tiles', seccion: 'Cut open', vestibulo: 'The hall', taquilla: 'The ticket office', espera: 'The waiting room', viviendas: 'The flats upstairs', anden: 'The platform', locomotora: 'The locomotive', coche: 'Boarding the train', maniobras: 'The shunting engine', plaza: 'The square', vias: 'The front facing the tracks' },
+  cabo: { conjunto: 'The whole cape', faro: 'The lighthouse', linterna: 'The lantern', capitel: 'The top of the tower', explanada: 'The terrace', interior: 'Inside the lighthouse', escalera: 'The staircase', pradera: 'The seagrass meadow', barco: 'The dive boat', bajo: 'The shoal', gorgonias: 'The gorgonians', meros: 'The groupers', barracudas: 'The barracudas', pecio: 'El Naranjito', proa: 'The bow', maquinas: 'The engine room', pesca: 'The fishing boat' },
   alcazaba: { conjunto: 'Overview', subida: 'The way up', puerta: 'The bent entrance', tapial: 'Rammed earth', residencia: 'The residence', patio: 'The courtyard', aljibe: 'The cistern', cuartel: 'The barracks', arqueros: 'Archers', fragua: 'The forge', esparto: 'Esparto work', huerto: 'The garden', pabellon: 'The pavilion', horno: 'The oven', cuadra: 'The stable', torre: 'The south tower', ronda: 'Wall walk', linterna: 'The lantern' },
   casas: { conjunto: 'Overview', calle: 'The street', portico: 'The portico courtyard', salon: 'The hall', cocina: 'The kitchen', zaguan: 'Entrance and latrine', cuadra: 'The stable', algorfa: 'The upper room', taller: 'The loom', naranjo: 'The orange-tree courtyard', pozo: 'The well', esparto: 'The esparto workshop', obras: 'The house being built', tapial: 'Rammed earth', techo: 'A half-finished roof', huerto: 'The garden', teatro: 'The buried theatre' },
   arsenal: { conjunto: 'The Arsenal', dique: 'The large dock', carena: 'Caulking the hull', popa: 'The ship’s stern', chico: 'The small dock', compuerta: 'The gates', bombas: 'The pumps', bajas: 'The men at the pumps', maquina: 'The fire engine', grada: 'The ship on the slip', cuadernas: 'The frames', sierra: 'The sawyers', fragua: 'The forge', rancho: 'Mealtime', galera: 'The dormitory galley', lancha: 'The launch' },
@@ -61,6 +63,7 @@ export const vistasEn = {
   museo: { conjunto: 'Overview', teatro: 'The Theatre today', gradas: 'The seating', escena: 'The columns', orchestra: 'The orchestra', visitantes: 'Visitors in the seating', seccion: 'The museum in cross-section', palacio: 'The Riquelme Palace', vestibulo: 'The entrance hall', paso: 'The passage under the street', sala1: 'The sculpture room', sala2: 'The altar room', corredor: 'The corridor under the church', pasarela: 'The way out to the Theatre', iglesia: 'Santa María la Vieja', fachada: 'Moneo’s building', cerro: 'From the park' },
 };
 export const botonesEn = {
+  'Abrir el faro': 'Open the lighthouse',
   'Quitar la fachada': 'Remove the façade',
   'Quitar la cima del cerro': 'Remove the hilltop',
   'Quitar el tejado y la fachada': 'Remove roof and front',
@@ -75,6 +78,7 @@ export const botonesEn = {
   'Levantar la cubierta': 'Lift the roof', 'Abrir los almacenes': 'Open the warehouses', Tornavoz: 'Stage canopy', 'Abrir el museo': 'Open the museum', 'Abrir El Batel': 'Open El Batel', 'Quitar las carpas': 'Remove the tents', 'Quitar las casas de este lado': 'Remove the houses on this side', 'Ver el rescate': 'See the rescue',
 };
 export const avisosEn = {
+  'Llenando el mar…': 'Filling the sea…', 'Suben los visitantes…': 'Visitors climb the hill…', 'Bajan los buzos…': 'The divers go down…',
   'Tendiendo las vías…': 'Laying the tracks…', 'Llega la gente al andén…': 'People reach the platform…', 'Pasan los viajeros…': 'Travellers walk by…', 'Espera un coche en la puerta…': 'A carriage waits at the door…', 'Engancha la máquina de maniobras…': 'The shunting engine couples up…',
   'Se llenan los bancos…': 'The benches fill up…', 'Pasa la gente por la calle…': 'People pass along the street…',
   'Encalando las casas de la cuesta…': 'Whitewashing the houses on the hill…', 'Templando las guitarras…': 'Tuning the guitars…', 'Entran los marineros…': 'The sailors come in…', 'Se encienden los faroles…': 'The street lamps are lit…',
