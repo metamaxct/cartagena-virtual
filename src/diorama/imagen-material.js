@@ -14,7 +14,16 @@ const TRAZA = {
     manga: `if(m.x>.6){ if(m.y>.47) bordar(b_greca(vec2(m.x,m.y-.485),vec2(1.,0.))); } else if(abs(m.x)<.2){ float x=abs(m.x); bordar(b_rama(vec2(x-.012,(m.y-1.1))*1.25,vec2(0.,1.))); }`,
     manto: `if(m.x<-.7&&m.x>-1.01&&vObj.x<-.2){ float e=m.x+1.; vec2 q=vec2(e-.03,mod(m.y-.14,.46)); if(q.y<.17) bordar(b_medalla(q,vec2(0.))); else bordar(b_panel(vec2((e-.115)*.8+.0675,(q.y-.18)*1.5),vec2(0.))); if(e<.012||(e>.222&&e<.232)) linea(); } else { bordar(b_orla(vec2(m.x,m.y-.012),vec2(1.,0.))); if(m.y>.17&&m.y<1.4) { vec2 q=vec2(mod(m.x+.45,.9),m.y-.2); if(abs(m.x)<.45) bordar(b_manto(q,vec2(0.))); else bordar(b_campo(m,vec2(1.))); } }`,
     panel: `if(m.x<.5) bordar(b_panel(vec2(m.x+.0675,m.y),vec2(0.)));` },
+  // Crucificado: hilos de sangre finos y secos en las llagas y rozaduras en las rodillas, sin recrearse
+  cristo: { tela: '', manga: '', manto: '', panel: '', piel: `{ float s=min(gota(m,vec2(-.099,1.176),.115,.0021),gota(m,vec2(-.092,1.174),.07,.0016)); s=min(s,length((m-vec2(-.0965,1.1785))*mat2(.86,-.5,.5,.86)*vec2(.34,1.))-.0036);
+      float a=abs(m.x), l=clamp(.7-a,0.,.17); s=min(s,length(vec2(a-.70+l,m.y-1.546+.33*l+.0022*sin(a*150.)))-.0024*(1.-3.*l)); s=min(s,length(vec2(a-.712,m.y-1.549))-.0125); vec2 e=m-vec2(.004,.215); s=min(s,min(gota(e,vec2(.0),.09,.0024),gota(e,vec2(.012,-.004),.06,.0018)));
+      float k=cor(s,.0006+w); vec2 r1=m-vec2(-.142,.655), r2=m-vec2(.052,.68); float rz=max(1.-length(r1)/.034,1.-length(r2)/.034)*step(.4,vObj.z); float roce=smoothstep(.05,.45,rz+.9*(texture2D(uTrama,m*7.).r-.5))*step(.01,rz); base=mix(base,base*vec3(.62,.30,.25),.75*roce); base=mix(base,vec3(.15,.010,.007),.86*k); gRug=mix(gRug,.16,k); gAlt+=k*.0005;
+      base=mix(base,base*vec3(.92,.80,.74),.55*smoothstep(.52,.72,texture2D(uTrama,m*1.7+.3).r)); }` },
+  // Soledad: madera pintada, con filete de oro en el borde del manto
+  soledad: { tela: '', manga: '', manto: '', panel: '' },
 };
+// Telas que son madera pintada y barnizada: el color se aclara en la arista, se oscurece en el fondo del pliegue y brilla
+const TALLA = { soledad: 1, cristo: 1 };
 const CARA = /* glsl */ `
   float cor(float d, float w){ return 1.-smoothstep(-w,w,d); }
   vec3 carnacion(vec3 c, vec2 q, float w){ float x=abs(q.x), y=q.y; vec3 rojo=c*vec3(1.04,.66,.56), k=c;
@@ -34,10 +43,11 @@ export function materialImagen(tipo, c, { uT, plano = 0 } = {}) {
     uniforms: { uBor: { value: atlasBordado() }, uPiel: col(c.piel), uPelo: col(c.pelo), uTela: col(c.tela), uManto: col(c.manto), uPanel: col(c.panel ?? c.manto), uIris: col(c.iris ?? 0x3a1f10), uOro: { value: new T.Color(0.86, 0.56, 0.2) }, uCarne: { value: new T.Vector4(...c.carne) }, uOjos: { value: new T.Vector4(...c.ojos) } },
     vertexHead: 'attribute vec2 aUv; attribute vec4 aBanda; varying vec2 vM; varying float vClase; varying float vFrente;', vertexBody: 'vM=(aUv-.5)*4.; vClase=aBanda.x*255.;',
     fragmentHead: `varying vec2 vM; varying float vClase; uniform vec3 uPiel, uPelo, uTela, uManto, uPanel, uIris, uOro; uniform vec4 uCarne, uOjos; ${LEE} ${CARA}
-      vec4 gB; void bordar(vec4 b){ gB=mas(gB,b); } void linea(){ gB=vec4(.8,1.,.5,1.); }`,
+      vec4 gB; ${TALLA[tipo] ? 'float gMad=1.;' : ''} void bordar(vec4 b){ gB=mas(gB,b); } void linea(){ gB=vec4(.8,1.,.5,1.); }`,
     fragmentColor: `{ int cl=int(floor(vClase+.5)); vec2 m=vM; vec3 d=pow(vDet.rgb,vec3(2.2)); float w=max(fwidth(m.x),fwidth(m.y))*.7; gB=vec4(0.,.5,.5,0.); gMet=0.; base=vec3(.5);
-      if(cl==0||cl==9){ base=uPiel; gRug=.37; base*=1.+.16*(pin2.r-.5); base=mix(base,base*vec3(1.03,.82,.76),.5*smoothstep(.45,.75,pin.r)); if(cl==9){ base=carnacion(base,m,w); ${tipo === 'jesus' ? `float s=min(min(gota(m,vec2(-.021,.052),.030,.0016),gota(m,vec2(.034,.050),.040,.0018)),min(gota(m,vec2(.008,.056),.017,.0014),gota(m,vec2(-.052,.040),.036,.0015))); float k=cor(s,.0004+w); base=mix(base,vec3(.16,.008,.006),.85*k); gRug=mix(gRug,.12,k); gAlt+=k*.0006;` : ''} ${tipo === 'dolorosa' ? `float s=min(gota(m,vec2(-.030,-.012),.022,.0011),gota(m,vec2(.037,-.012),.030,.0012)); float k=cor(s,.0005+w); gRug=mix(gRug,.03,k); base*=1.+.12*k; gAlt+=k*.0010;` : ''} } gPielI=1.; }
+      if(cl==0||cl==9){ base=uPiel; gRug=.37; base*=1.+.16*(pin2.r-.5); base=mix(base,base*vec3(1.03,.82,.76),.5*smoothstep(.45,.75,pin.r)); if(cl==9){ base=carnacion(base,m,w); ${tipo === 'jesus' || tipo === 'cristo' ? `float s=min(min(gota(m,vec2(-.021,.052),.030,.0016),gota(m,vec2(.034,.050),.040,.0018)),min(gota(m,vec2(.008,.056),.017,.0014),gota(m,vec2(-.052,.040),.036,.0015))); float k=cor(s,.0004+w); base=mix(base,vec3(.16,.008,.006),.85*k); gRug=mix(gRug,.12,k); gAlt+=k*.0006;` : ''} ${tipo === 'dolorosa' || tipo === 'soledad' ? `float s=min(gota(m,vec2(-.030,-.012),.022,.0008),gota(m,vec2(.037,-.012),.030,.0009)); float k=cor(s,.0005+w); gRug=mix(gRug,.03,k); base*=1.+.12*k; gAlt+=k*.0010;` : ''} } ${TALLA[tipo] ? 'gRug*=.82;' : ''} ${Z.piel || ''} gPielI=1.; }
       else if(cl==1){ float v=clamp(.0006/max(w,1e-6),0.,1.), a=texture2D(uTrama,vec2(m.x*34.,m.y*1.6)).r, b=texture2D(uTrama,vec2(m.x*110.,m.y*3.)).r; base=uPelo*(.55+.95*a)*mix(1.,.62+.8*b,v); gRug=.50-.06*b; gAlt+=(.0011*a+.0006*b)*clamp(.002/max(w,1e-6),0.,1.); }
+      ${TALLA[tipo] ? `else if(cl==2||cl==12||cl==3||cl==19){ base=cl==3?uManto:cl==19?uPanel:uTela; float a=texture2D(uTrama,m*2.3).r, b=texture2D(uTrama,vec2(m.x*9.,m.y*1.7)).r, v=clamp(.0012/max(w,1e-6),0.,1.); base*=.80+.42*a; base=mix(base,base*1.18+.006,.35*v*smoothstep(.55,.8,b)); gRug=(cl==19?.55:.33)+.08*b*v; gAlt+=.00022*b*v; base*=mix(1.,smoothstep(.0,.9,gMad),.35); }` : ''}
       else if(cl==2||cl==12){ base=uTela; gRug=.86; gSeda=${tipo === 'sanjuan' ? '.25' : '1.'}; if(cl==2){ ${Z.tela} } else { ${Z.manga} } }
       else if(cl==3){ base=uManto; gRug=.86; gSeda=1.; ${Z.manto} }
       else if(cl==11){ base=uPanel; gRug=.84; gSeda=1.; ${Z.panel} }
@@ -47,6 +57,10 @@ export function materialImagen(tipo, c, { uT, plano = 0 } = {}) {
       else if(cl==7){ float r=length(m); vec3 bl=mix(vec3(.62,.55,.48),vec3(.55,.30,.25),smoothstep(.0075,.0125,abs(m.x))*.7); vec2 g=m; float an=atan(g.y,g.x); vec3 ir=uIris*(.5+1.1*smoothstep(.0022,.0052,r))*(.75+.5*texture2D(uTrama,vec2(an*1.9,r*40.)).r); base=mix(bl,ir,cor(r-.0060,.00025+w)); base*=1.-.7*cor(abs(r-.0060)-.0003,.0004+w); base=mix(base,vec3(.004),cor(r-.0024,.00025+w)); base*=mix(.45,1.,smoothstep(.0052,.0005,m.y)); gRug=.045; }
       else if(cl==8){ base=vec3(.13,.066,.028)*(.6+.8*pin2.r); gRug=.42; }
       else if(cl==13){ base=vec3(.52,.44,.34); gRug=.2; }
+      ${TALLA[tipo] ? `else if(cl==15){ float a=texture2D(uTrama,vec2(m.x*9.,m.y*1.1)).r, b=texture2D(uTrama,vec2(m.x*34.,m.y*5.)).r; base=mix(vec3(.055,.028,.014),vec3(.20,.105,.052),a)*(.6+.8*b); gRug=.62-.14*b; gAlt+=(.0016*a+.0008*b)*clamp(.003/max(w,1e-6),0.,1.); }
+      else if(cl==16){ float b=texture2D(uTrama,m*40.).r; base=vec3(.52,.40,.24)*(.62+.7*b); gRug=.9; gAlt+=.0006*b; }
+      else if(cl==17){ float a=texture2D(uTrama,m*1.3).r, b=texture2D(uTrama,m*9.).r; base=mix(vec3(.17,.155,.145),vec3(.42,.385,.35),a)*(.62+.72*b); gRug=.55; gAlt+=.0016*b*clamp(.004/max(w,1e-6),0.,1.); }
+      else if(cl==18){ base=vec3(.10,.095,.09)*(.7+.6*pin2.r); gMet=.7; gRug=.5; }` : ''}
       if(gB.a>.02){ base*=1.-.45*smoothstep(.05,.45,gB.a); borda(base,gB,m,uOro); }
       antes=base; }` });
   return m;

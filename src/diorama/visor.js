@@ -34,6 +34,7 @@ const cargar = {
   estacion: () => import('./estacion.js'),
   cabo: () => import('./cabo.js'),
   marmenor: () => import('./marmenor.js'),
+  socorro: () => import('./socorro.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),

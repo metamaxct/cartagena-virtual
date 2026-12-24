@@ -5,7 +5,7 @@ import { CRUZ, PALMA } from '../../src/diorama/imagenes-datos.js';
 import { capsule, along, ellipsoid, sphere, roundBox, smin, smax, clamp, smooth, mix, noise, mesh, simplify, shade } from './taller.mjs';
 import { chain, loft, busto, TORSO } from './palacio-figuras.mjs';
 const { sin, cos, abs, min, max, hypot, atan2, PI, sqrt, floor, round, sign } = Math, TAU = 2 * PI;
-export const M = { piel: 0, pelo: 1, tela: 2, manto: 3, oro: 4, plata: 5, encaje: 6, ojo: 7, espina: 8, cara: 9, forro: 10, panel: 11, manga: 12, boca: 13, flor: 14 };
+export const M = { piel: 0, pelo: 1, tela: 2, manto: 3, oro: 4, plata: 5, encaje: 6, ojo: 7, espina: 8, cara: 9, forro: 10, panel: 11, manga: 12, boca: 13, flor: 14, corteza: 15, soga: 16, pena: 17, hierro: 18, pano: 19 };
 const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], uni = (a) => { const l = hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const azar = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const pliegue = (u) => { const t = abs((((u % 1) + 1) % 1) * 2 - 1); return 0.55 - t * t * (1.9 - 0.45 * t); }; // lomo ancho y valle estrecho
@@ -98,7 +98,7 @@ function mano(muneca, dir, palma, izq, { dobla = [0.3, 0.3, 0.35, 0.4], abre = 0
 function taller() { const l = []; return { l, pon: (nombre, m, sdf, box, o = {}) => l.push({ nombre, m, sdf, box: [min(...box.map((p) => p[0])), min(...box.map((p) => p[1])), min(...box.map((p) => p[2])), max(...box.map((p) => p[0])), max(...box.map((p) => p[1])), max(...box.map((p) => p[2]))], cell: 0.003, tris: 3000, ...o }) }; }
 // Talla una pieza suelta en todos sus niveles. La sombra de contacto mira a las demás, así que cada pieza se puede hacer en su propio hilo
 export const AFINA = 0.55;
-function acaba(T, niveles, reach = 0.05) { const tot = T.l.reduce((a, q) => a + q.tris, 0); return { piezas: T.l.map((q) => q.nombre), una(nombre) {
+function acaba(T, niveles, reach = 0.05) { const tot = T.l.reduce((a, q) => a + q.tris, 0); return { piezas: T.l.map((q) => q.nombre), lista: T.l, una(nombre) {
   const ps = T.l, q = ps.find((x) => x.nombre === nombre), n0 = round(q.tris * AFINA), bruta = mesh(q.sdf, q.box, q.cell); if (!bruta.index.length) throw Error('pieza vacía ' + nombre); const g0 = bruta.index.length / 3 > n0 ? simplify(bruta, n0) : bruta;
   const cerca = (p) => { let b = 9; for (const o of ps) { if (o.leve && o !== q) continue; const k = o.box, dx = max(k[0] - p[0], p[0] - k[3], 0), dy = max(k[1] - p[1], p[1] - k[4], 0), dz = max(k[2] - p[2], p[2] - k[5], 0); if (dx * dx + dy * dy + dz * dz > 0.0036) continue; b = min(b, o.sdf(p)); } return b; };
   const viste = (g) => { const n = g.pos.length / 3, a = shade(q.nsdf || q.sdf, g, { reach: 0.012, e: q.e || q.cell * 0.45 }), b = shade(cerca, g, { reach, e: 0.0015 }), o = { pos: g.pos, index: g.index, normal: a.normal, ao: new Float32Array(n), color: new Float32Array(n * 3).fill(1), band: new Float32Array(n * 4), uv: new Float32Array(n * 2).fill(0.5) };
@@ -223,4 +223,4 @@ function sanjuan() {
   return acaba(T, [32000, 7500, 1400]);
 }
 export const trabajos = { i_jesus: jesus, i_dolorosa: dolorosa, i_sanjuan: sanjuan };
-export { taller, acaba,  mechones, marco, rostro, cabeza, mano, manga, tunica, cordon, borla, puntilla, cajaDe, add, sub, uni, cruz, dot, lerp, azar, pliegue };
+export { taller, acaba, mechones, mecha, calva, casquete, marco, rostro, cabeza, mano, manga, tunica, cordon, borla, puntilla, cajaDe, add, sub, uni, cruz, dot, lerp, azar, pliegue };

@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import * as D from '../src/diorama/socorro-datos.js';
+import { CRUZ_SOCORRO as CR } from '../src/diorama/socorro-imagen-datos.js';
+import { APOYO, enCruz, extremos } from '../src/diorama/socorro-tronos.js';
+import { FAROL } from '../src/diorama/socorro-escena.js';
+import { ficha } from '../src/diorama/socorro-ficha.js';
+import { sonidos } from '../src/diorama/socorro-sonido.js';
+import { ganancia } from '../src/diorama/sonido.js';
+import { enPoligono } from '../src/diorama/encuentro-datos.js';
+import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
+import { cabe, dioramas } from '../src/diorama/visor.js';
+import { catalogo } from '../src/diorama/catalogo.js';
+import { unpack } from '../src/diorama/piezas.js';
+import { dice } from '../src/diorama/obra.js';
+const { abs, hypot, sin, cos, PI, max, min } = Math, lee = (r) => readFileSync(new URL(r, import.meta.url), 'utf8'), abre = (n) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${n}.bin.gz`, import.meta.url))); return new Map(unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))); };
+const M = abre('socorro'), N = abre('imagenes-socorro'), F = abre('imagenes-socorro-fino');
+test('las dos imágenes tienen talla fina y tres niveles más', () => { for (const k of ['s_cristo', 's_soledad']) { const t = (g) => g.index.count / 3; assert.ok(t(F.get(k)[0]) > 250000, `${k} ${t(F.get(k)[0])}`); assert.ok(N.get(k).length >= 3, k); assert.ok(t(N.get(k)[0]) < t(F.get(k)[0])); } });
+test('la cruz va reclinada y las sogas bajan de sus brazos a las varas de delante', () => {
+  assert.ok(CR.inclina > 0.6 && CR.inclina < 1.05); const alto = enCruz(0, CR.alto), bajo = enCruz(0, CR.pie); assert.ok(alto[1] > bajo[1] + 1 && alto[2] < bajo[2] - 1); assert.ok(bajo[1] < APOYO.cristo[1] && bajo[1] > 2.3, `${bajo[1]}`);
+  for (const s of [-1, 1]) { const [p, q] = extremos(s); assert.ok(p[1] > q[1] + 1.5 && q[2] > p[2] + 2); assert.ok(abs(q[0]) === 1.06 && q[2] < D.trono.vara / 2); }
+});
+test('la Madre va delante del Hijo, los tronos no se tocan y el del Cristo se detiene ante la puerta', () => {
+  for (let t = 0; t < 60; t += 0.25) { const s = D.falta(t), [a] = D.tronos.soledad.en(s), [c] = D.tronos.cristo.en(s); assert.ok(a < c); assert.ok(c - a > D.trono.vara + 0.8, `${(c - a).toFixed(1)}`); assert.ok(D.falta(t + 0.25) <= s + 1e-9); } assert.equal(D.falta(60), 0); assert.ok(D.andando(10) > 0.8 && D.andando(50) === 0); assert.equal(Math.round((D.CICLO / D.PASO_T) * 100) % 100, 0);
+});
+test('cada portapasos tiene su sitio bajo la vara y nadie pisa a otro', () => { for (const T of Object.values(D.tronos)) { const l = D.portan(T); assert.ok(l.length >= 30); l.forEach(([a, b], i) => l.forEach(([c, d], j) => { if (j > i) assert.ok(hypot(a - c, b - d) > 0.4, `${a},${b} ${c},${d}`); })); } });
+test('las filas y el público no estorban a los tronos ni se meten en las casas', () => {
+  const C = D.cortejo, todos = [...C.virgen, ...C.cristo, ...C.ruega, ...C.bomberos, C.tambor, C.sudario, C.tosca]; for (const [x, z] of todos) assert.ok(D.dentro(x, z), `${x},${z}`); todos.forEach(([a, b], i) => todos.forEach(([c, d], j) => { if (j > i) assert.ok(hypot(a - c, b - d) > 0.6, `${a},${b} ${c},${d}`); }));
+  for (const s of [D.AVANCE.largo, 0]) for (const [n, T] of Object.entries(D.tronos)) { const [x, z] = T.en(s); for (const [a, b] of todos) assert.ok(abs(a - x) > D.trono.vara / 2 || abs(b - z) > T.w / 2 + 0.45, `${n} contra ${a},${b}`); }
+  const g = D.gentio(dice(1689), 1150); assert.ok(g.length > 600, `${g.length}`); for (const [x, z] of g) { assert.ok(!D.barrido(x, z)); for (const p of [D.caridad, D.vecina, D.serreta]) assert.ok(!enPoligono(x, z, p)); }
+});
+test('ninguna vista nace dentro de algo macizo', () => { for (const [k, w] of Object.entries(D.vistas)) for (const v of [w, { ...w, ...w.vertical }]) { const x = v.t[0] + v.d * sin(v.a) * cos(v.b), y = v.t[1] + v.d * sin(v.b), z = v.t[2] + v.d * cos(v.a) * cos(v.b); assert.ok(y > D.macizo(x, z) + 0.3, `${k} ${x.toFixed(1)} ${y.toFixed(1)} ${z.toFixed(1)} ${D.macizo(x, z)}`); } });
+test('al girar, la maqueta entera cabe en la pantalla ancha y en la vertical', () => {
+  const puntos = [...D.contorno.map(([x, z]) => [x, -5, z]), ...D.contorno.map(([x, z]) => [x, z < 0 ? 16 : 8, z]), [1.6, 34, -15.2]];
+  for (const [v, aspecto] of [[D.vistas.conjunto, 1.7], [{ ...D.vistas.conjunto, ...D.vistas.conjunto.vertical }, 0.46]]) for (let a = 0; a < 2 * PI; a += 0.1) { const d = cabe(puntos, v.t, a, v.b, 36, aspecto), cam = new PerspectiveCamera(36, aspecto, 1, 4000); cam.position.set(v.t[0] + d * sin(a) * cos(v.b), v.t[1] + d * sin(v.b), v.t[2] + d * cos(a) * cos(v.b)); cam.lookAt(...v.t); cam.updateMatrixWorld(); for (const p of puntos) { const q = new Vector3(...p).project(cam); assert.ok(max(abs(q.x), abs(q.y)) < 1.001); } }
+});
+test('las tallas que se usan están completas, no sobra ninguna y el farol coincide con el de la escultura', () => { const e = lee('../src/diorama/socorro-escena.js'); for (const k of new Set([...e.matchAll(/'(n_[a-zA-Z]+[0-9]?)'/g)].map((m) => m[1]))) assert.ok(M.get(k)?.length > 2, k); for (const k of M.keys()) assert.ok(e.includes(`'${k}'`), `${k} no se usa`); const [, x, z, y, h] = lee('../scripts/escultura/socorro.mjs').match(/FAROL = \{ x: ([-\d.]+), z: ([-\d.]+), y: ([-\d.]+), h: ([-\d.]+)/).map(Number); assert.deepEqual(FAROL, { x, z, y, h }); });
+test('cada sonido es finito, no satura y cierra el bucle', () => {
+  const cam = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 4, 20, 1]; for (const c of sonidos()) { const { g, pan } = ganancia({ ...c, nivel: undefined }, cam); assert.ok(g > 0 && abs(pan) <= 1, c.id); const { datos: d, sr } = c.crea(); if (c.compas) assert.ok(abs(((d.length / sr / D.PASO_T) % 1 + 0.5) % 1 - 0.5) < 0.01, `${c.id} no va al paso`); let pico = 0, s = 0, salto = 0; for (let i = 0; i < d.length; i++) { if (!Number.isFinite(d[i])) assert.fail(c.id); pico = max(pico, abs(d[i])); s += d[i] ** 2; if (i) salto = max(salto, abs(d[i] - d[i - 1])); } const rms = Math.sqrt(s / d.length); assert.ok(pico < 0.98 && rms > 0.005, `${c.id} pico ${pico.toFixed(2)} rms ${rms.toFixed(3)}`); assert.ok(abs(d[0] - d.at(-1)) <= salto * 1.01, c.id + ': costura'); }
+});
+test('la ficha da los datos y sus dudas', () => { for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.documentado.some((t) => /1965/.test(t)) && ficha.interpretado.some((t) => /no copian las imágenes/.test(t)) && ficha.imaginado.some((t) => /campana/.test(t)) && ficha.imaginado.some((t) => /Ninguna es un retrato/.test(t))); assert.ok(dioramas.socorro); assert.equal(catalogo.find((d) => d.id === 'socorro').epoca, 'hoy'); void min; });
