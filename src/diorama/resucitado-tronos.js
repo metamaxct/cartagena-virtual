@@ -7,7 +7,7 @@ import { planta, tapa, rayos, voluta, espiga, brazo, loma, florido, giraY, salom
 import { trono as V, tronos } from './resucitado-datos.js';
 const { sin, cos, PI, max, min, round, hypot, abs, floor } = Math, H = PI / 2, TAU = 2 * PI;
 export const APOYO = { resucitado: [0, 3.78, -0.05], amor: [0, 3.36, -0.42] }, PALIO = { y: 6.02, a: 1.0, b: 1.82, cae: 0.5 };
-const BARRAS = [-1.175, -0.705, -0.235, 0.235, 0.705, 1.175];
+const BARRAS = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((i) => i * V.sep);
 
 // ---------- piezas comunes ----------
 const tumba = (O, fn, x, y, z, yaw) => O.at(x, y, z, yaw, () => { O.stack.push(O.stack.at(-1).clone().multiply(new T.Matrix4().makeRotationX(H))); O.normals.push(new T.Matrix3().getNormalMatrix(O.stack.at(-1))); fn(); O.stack.pop(); O.normals.pop(); });
@@ -15,7 +15,7 @@ function varas(O, a, b, mat, oro, fino) {
   for (const x of BARRAS) for (const s of [1, -1]) { tubo(O, mat, [[x, 1.53, s * (b - 0.3)], [x, 1.53, s * (V.vara / 2 - 0.2)]], 0.047, fino ? 12 : 6); tumba(O, () => O.lathe(oro, 0, -0.26, 0, [[0.05, 0], [0.066, 0.02], [0.066, 0.05], [0.052, 0.07], [0.052, 0.12], [0.075, 0.18], [0.08, 0.23], [0.055, 0.29], [0.03, 0.31], [0.04, 0.345], [0.022, 0.385], [0, 0.4]], fino ? 16 : 8), x, 1.53, s * (V.vara / 2 - 0.02), s > 0 ? 0 : PI); }
   for (const x of [-1, 1]) tubo(O, mat, [[x * (a + 0.14), 1.53, -b + 0.1], [x * (a + 0.14), 1.53, b - 0.1]], 0.047, fino ? 12 : 6);
   // Travesaño moldurado que une las varas por delante y por detrás
-  for (const s of [1, -1]) { O.box(mat, 0, 1.585, s * (b + 0.98), 2.62, 0.1, 0.075, { bevel: 0.02, skip: '' }); for (const y of [1.578, 1.684]) O.box(oro, 0, y, s * (b + 0.98), 2.64, 0.012, 0.09, { skip: '' }); for (const x of [-1.33, 1.33]) O.box(oro, x, 1.57, s * (b + 0.98), 0.05, 0.13, 0.1, { bevel: 0.015, skip: '' }); }
+  for (const s of [1, -1]) { O.box(mat, 0, 1.585, s * (b + 0.94), 2.84, 0.1, 0.075, { bevel: 0.02, skip: '' }); for (const y of [1.578, 1.684]) O.box(oro, 0, y, s * (b + 0.94), 2.86, 0.012, 0.09, { skip: '' }); for (const x of [-1.44, 1.44]) O.box(oro, x, 1.57, s * (b + 0.94), 0.05, 0.13, 0.1, { bevel: 0.015, skip: '' }); }
 }
 function faldon(O, mat, a, b) { const f = linePath(planta(a - 0.1, b - 0.1, { bow: 0.02, n: 14 }), true).map((p, i) => ({ ...p, x: p.x + p.nx * 0.018 * (i % 2 ? 1 : -1), z: p.z + p.nz * 0.018 * (i % 2 ? 1 : -1) })); O.at(0, 0.5, 0, 0, () => O.sweep(mat, f, 0, [[0.05, 0, 0.7], [0.03, 0.5, 0.9], [0, 0.98, 0.7]])); }
 // Recorre un contorno cerrado cada «paso» metros: fn(x, z, rumbo hacia fuera)

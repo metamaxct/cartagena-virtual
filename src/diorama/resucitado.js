@@ -10,7 +10,7 @@ import { ficha } from './resucitado-ficha.js';
 import { vistas, luz as dia, contorno, macizo, focosDe, falta, tronos, iglesia, SOL, X0, X1, Z0, Z1 } from './resucitado-datos.js';
 export const luz = { ...dia, foto: { cielo: () => cieloAbierto({ alto: [0.07, 0.2, 0.46], medio: [0.2, 0.38, 0.62], bajo: [0.52, 0.62, 0.68], fuego: [1.0, 0.88, 0.7], hacia: SOL, abre: 9, nube: [0.88, 0.87, 0.85], cuanta: 0.18, suelo: [0.34, 0.3, 0.25], disco: 6 }), acabado: Revelado, reflejo: [2, 4, 9], entorno: 1, sombra: true, haciaSol: SOL } };
 const paquete = (n) => `./assets/dioramas/${n}.bin.gz`;
-export const recursos = ['sanpedro', 'encuentro', 'verano', 'palacio-adornos', 'imagenes-resucitado'].map(paquete);
+export const recursos = ['resucitado', 'sanpedro', 'encuentro', 'verano', 'palacio-adornos', 'imagenes-resucitado'].map(paquete);
 const blanco = (radio, lim = [10, 30]) => ({ mat: 'blancoS', lim, radio });
 export const crear = (op) => { const dato = {}; return maqueta(op, {
   semilla: 1943, empieza: 6, recursos, finos: [paquete('imagenes-resucitado-fino')], tallas: (m) => { for (const k of Object.keys(FLORES)) m.set('flor_' + k, talla(k)); }, levanta: 'Abriendo las puertas de Santa María…', focos: (n) => focosDe[n], materiales,

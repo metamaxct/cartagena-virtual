@@ -14,6 +14,7 @@
 | Carrera y reverencia | «Casi a la carrera», palio azul y oro, saludo de los dos tronos | [Murcia Today](https://murciatoday.com/semana-santa-cartagena-parade-of-the-resurrection-closes-an-incredible-week._2617-a.html) |
 | Resucitado | González Moreno, 1943; trono de 1999, unos 1.600 kilos y 100 portapasos | [Cofradía](https://cofradiaresucitado.es/nuestro-padre-jesus-resucitado/) |
 | Virgen | González Moreno, 1946; tercio de 39 mujeres | [Cofradía](https://cofradiaresucitado.es/santisima-virgen-del-amor-hermoso/) |
+| Soldados romanos | Agrupación de 1946; túnica blanca, peto de cuero y metal, capa roja, casco con dragón alado; oficiales con los colores invertidos | [Cofradía](https://cofradiaresucitado.es/soldados-romanos/) |
 | Cofradía | Reunión de abril de 1940; primera procesión el 25 de abril de 1943 | [Historia](https://cofradiaresucitado.es/historia/) |
 
 ## La marcha
@@ -22,10 +23,11 @@ Es una composición propia, en `resucitado-sonido.js`. La [página de marchas de
 
 ## Qué es interpretación o invención
 
-La iglesia sigue la composición real: ladrillo sin terminar entre pilastras dobles, tres puertas verdes claveteadas, cuatro santos, la Virgen y la cruz en el ático, y la torre a la izquierda. A la derecha no hay casas, porque hace esquina con la calle San Miguel. La anchura sale del plano; las alturas, el dibujo de las tallas y el interior son interpretación. La escena está condensada, el costado se corta a los once metros y la casa de la izquierda es inventada. Los dos tronos se han dibujado de nuevo a partir de fotografías. Los penitentes esperan quietos, en formación. No se ve la salida del Resucitado por la puerta. La reverencia se repite cada 28,8 segundos. Falta el resto del cortejo. Nadie es un retrato.
+La iglesia sigue la composición real: ladrillo sin terminar entre pilastras dobles, tres puertas verdes claveteadas, cuatro santos, la Virgen y la cruz en el ático, y la torre a la izquierda. A la derecha no hay casas, porque hace esquina con la calle San Miguel. La anchura sale del plano; las alturas, el dibujo de las tallas y el interior son interpretación. La escena está condensada, el costado se corta a los once metros y la casa de la izquierda es inventada. Los dos tronos se han dibujado de nuevo a partir de fotografías. El casco, el peto y la rodela de los romanos son dibujo propio. Los penitentes esperan quietos, en formación: respiran, miran y la brisa les mueve la capa. No se ve la salida del Resucitado por la puerta. La reverencia se repite cada 28,8 segundos. Falta el resto del cortejo. Nadie es un retrato.
 
 ## Cómo está hecho
 
 - `resucitado-datos.js` fija medidas, formación, avance, reverencia y vistas. `-iglesia.js` (el exterior de Santa María de Gracia), `-obra.js` (materiales, interior, casa y calle), `-tronos.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `resucitado.js` es la receta de `foto-maqueta.js`.
-- Imágenes: `MODULO=./imagenes-resucitado.mjs node scripts/escultura/hacer-imagenes.mjs`. Las figuras salen de los paquetes `sanpedro`, `encuentro` y `verano`.
+- Imágenes: `MODULO=./imagenes-resucitado.mjs node scripts/escultura/hacer-imagenes.mjs`. Portapasos, capirotes y romanos: `node scripts/escultura/hacer.mjs resucitado`. El resto de figuras sale de los paquetes `sanpedro`, `encuentro` y `verano`.
+- Portapasos: cada uno va por fuera de su vara (`trono.hombro`), que descansa en el hombro. `uCarga` (en `pintura.js`) le hace seguir el balanceo y la reverencia del trono; las piernas absorben la diferencia. `vivo` es la brisa en la ropa.
 - Pruebas: `node --test tests/diorama-resucitado.test.mjs`.

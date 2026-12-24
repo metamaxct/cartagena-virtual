@@ -88,11 +88,6 @@ function capirote(s) {
 
 const defs = {
   // ---- cofradía ----
-  y_portaI: () => devoto({ ...hombro(1), seed: 121, hair: 'corto', beard: 1, mustache: 0.8 }),
-  y_portaD: () => devoto({ ...hombro(-1), seed: 125, hair: 'corto' }),
-  y_portaI2: () => devoto({ ...hombro(1), seed: 128, hair: 'gris', old: 1 }),
-  y_portaD2: () => devoto({ ...hombro(-1), seed: 131, hair: 'corto', beard: 0.7, mustache: 0.7 }),
-  y_portaI3: () => devoto({ ...hombro(1), seed: 134, hair: 'corto' }), y_portaD3: () => devoto({ ...hombro(-1), seed: 139, hair: 'gris', mustache: 1 }),
   // Portapasos de San Pedro: mano en la vara y la otra agarrada por delante; botonadura, cuello y puños negros, fajín con broche dorado
   y_varaI: () => cargador(1, 1, { seed: 121, hair: 'corto', beard: 1, mustache: 0.8 }), y_varaD: () => cargador(-1, 1, { seed: 125, hair: 'corto' }), y_varaI2: () => cargador(1, 0, { seed: 128, hair: 'gris', old: 1 }), y_varaD2: () => cargador(-1, 0, { seed: 131, hair: 'corto', beard: 0.7, mustache: 0.7 }), y_varaI3: () => cargador(1, 1, { seed: 134, hair: 'corto' }), y_varaD3: () => cargador(-1, 1, { seed: 139, hair: 'gris', mustache: 1 }),
   y_capiroteI: () => capirote(1), y_capiroteD: () => capirote(-1),

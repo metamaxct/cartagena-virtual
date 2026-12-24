@@ -16,7 +16,7 @@ export const remate = (x) => { const a = abs(x), { x: L, centro: c, alero: A, at
 
 // ---------- los tronos ----------
 export const PASO_T = 1.2, COMPAS_T = 2 * PASO_T, CICLO = 24 * COMPAS_T; // cien pasos por minuto
-export const trono = { base: 1.46, vara: 7.6, sep: 0.47, fondo: 0.62 };
+export const trono = { base: 1.46, vara: 7.9, y: 1.53, sep: 0.52, hombro: 0.153, fondo: 0.62 };
 export const AVANCE = { ini: 2, dura: 15, largo: 15 };
 export const falta = (t) => { const u = min(1, max(0, (t - AVANCE.ini) / AVANCE.dura)); return AVANCE.largo * (1 - (u < 0.8 ? u * 1.111 : 0.8888 + 0.1112 * (1 - ((1 - u) / 0.2) ** 2))); };
 export const andando = (t) => max(0, min(1, (falta(t - 0.05) - falta(t + 0.05)) / 0.1 / ((AVANCE.largo * 1.111) / AVANCE.dura)));
@@ -24,16 +24,17 @@ export const andando = (t) => max(0, min(1, (falta(t - 0.05) - falta(t + 0.05)) 
 export const SALUDO = { ini: 19.2, dura: 7, cada: CICLO / 2 };
 export const saludo = (t) => { if (t < SALUDO.ini) return 0; const u = ((t - SALUDO.ini) % SALUDO.cada) / SALUDO.dura; return u < 1 ? sin(PI * u) ** 2 : 0; };
 export const tronos = { resucitado: { w: 2.2, l: 4.0, giro: H, en: (s) => [-4.9 - s * 0.26, EJE] }, amor: { w: 2.2, l: 3.9, giro: -H, en: (s) => [4.9 + s, EJE] } };
-export const portan = ({ w, l }) => { const o = [], { sep, fondo } = trono; for (const s of [1, -1]) for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) o.push([(i - 2.5) * sep, s * (l / 2 + 0.42 + j * 0.74)]); const n = floor((l - 0.5) / fondo); for (const s of [1, -1]) for (let j = 0; j < n; j++) o.push([s * (w / 2 + 0.26), (j - (n - 1) / 2) * fondo]); return o; };
+// Cada cual va por fuera de su vara, que descansa en el hombro de dentro
+export const portan = ({ w, l }) => { const o = [], { sep, fondo, hombro } = trono, fuera = (x) => x + Math.sign(x) * hombro; for (const s of [1, -1]) for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) o.push([fuera((i - 2.5) * sep), s * (l / 2 + 0.46 + j * 0.92)]); const n = floor((l - 0.5) / fondo); for (const s of [1, -1]) for (let j = 0; j < n; j++) o.push([fuera(s * (w / 2 + 0.14)), (j - (n - 1) / 2) * fondo]); return o; };
 // ---------- quién forma y dónde: [x, z, giro] ----------
 const fila = (x0, x1, n, z, g) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / (n - 1), z, g]), N = EJE - 2.35, S = EJE + 2.35;
 export const formacion = {
-  azules: [...fila(9.6, 24.6, 12, N, 0), ...fila(9.6, 24.6, 12, S, PI)], blancos: [...fila(-13.6, -2.6, 9, N, 0), ...fila(-13.6, -2.6, 9, S, PI)],
-  romanos: [...fila(-23.6, -15.2, 8, 2.2, 0.35)], mayordomos: [[-0.9, N + 0.35, 0.3], [0.95, N + 0.3, -0.3], [-0.95, S - 0.3, PI - 0.3], [0.9, S - 0.35, PI + 0.3]], cabo: [1.62, 4.2], banda: [], director: [-13.7, EJE, -H],
+  azules: [...fila(9.6, 24.6, 12, N, 0), ...fila(9.6, 24.6, 12, S, PI)], blancos: [...fila(-12.9, -2.6, 9, N, 0), ...fila(-12.9, -2.6, 9, S, PI)],
+  romanos: [...fila(-23.9, -16.2, 8, 2.05, 0.3)], oficial: [-14.9, 2.35, 0.1], mayordomos: [[0.05, N + 0.2, 0.2], [1.0, N + 0.25, -0.3], [-1.0, S - 0.2, PI - 0.3], [-0.05, S - 0.25, PI + 0.2]], cabo: [1.98, 3.95], banda: [], director: [-13.7, EJE, -H],
 };
 { const F = [['clarinete', 'clarinete', 'clarinete', 'clarinete'], ['clarinete', 'trompeta', 'trompeta', 'clarinete'], ['trompeta', 'trompeta', 'trompeta', 'trompeta'], ['trombon', 'trombon', 'trombon', 'tuba'], ['tuba', 'trombon', 'trombon', 'tuba'], ['caja', 'platos', 'bombo', 'caja']]; F.forEach((f, i) => f.forEach((q, j) => formacion.banda.push(['y_' + q, -15.7 - i * 1.3, EJE - 1.65 + j * 1.1 + 0.02 * i, H]))); }
 export const barrido = (x, z, m = 0) => z > EJE - 1.75 - m && z < EJE + 1.75 + m && x > -24 - m;
-const F = formacion, fijos = [...F.azules, ...F.blancos, ...F.romanos, ...F.mayordomos, ...F.banda.map((b) => b.slice(1))];
+const F = formacion, fijos = [...F.azules, ...F.blancos, ...F.romanos, F.oficial, ...F.mayordomos, ...F.banda.map((b) => b.slice(1))];
 export const zonas = [[-24.4, 25.4, 9.15, 11.95], [-24.4, 25.4, 0.75, 3.25], [17.4, 25.6, -3.6, 0.75]];
 export function gentio(rnd, tope, junto = 1) {
   const o = [], ok = (x, z) => dentro(x, z) && !barrido(x, z, 0.45) && !fijos.some(([a, b]) => hypot(a - x, b - z) < 0.72) && !(abs(x) < 2.4 && z < 3) && !(x < -14 && z < 3.3) && !(z < 2.1 && abs(abs(x) - iglesia.lateral.x) < 1.9) && (z > 0.7 || x > iglesia.x + 0.6) && !jardineras.some(([a, b]) => hypot(a - x, b - z) < 0.85); // libre el paso de la puerta y el sitio de los romanos
@@ -80,7 +81,7 @@ export const vistas = {
   puerta: { texto: 'La puerta', a: 0.2, b: 0.1, d: 10.5, ancho: 1.3, t: [0, 3.4, 0] },
   azules: { texto: 'El tercio de la Virgen', a: 0.72, b: 0.12, d: 4.6, ancho: 1.3, t: [13.5, 1.45, N] },
   blancos: { texto: 'Penitentes del Resucitado', a: -0.62, b: 0.1, d: 3.9, ancho: 1.2, t: [-9.6, 1.45, N] },
-  romanos: { texto: 'Los soldados romanos', a: 0.75, b: 0.1, d: 6.0, ancho: 1.4, t: [-18.6, 1.4, 2.2] },
+  romanos: { texto: 'Los soldados romanos', a: 1.08, b: 0.05, d: 4.1, ancho: 1.4, t: [-17.7, 1.35, 2.1] },
   banda: { texto: 'La banda', a: 1.25, b: 0.22, d: 9, ancho: 1.4, t: [-18.4, 1.3, EJE] },
   balcones: { texto: 'Los balcones', a: 0.42, b: 0.02, d: 9.5, ancho: 1.4, t: [-20.7, 6.6, 0.6] },
   publico: { texto: 'Entre el público', a: 0.5, b: 0.06, d: 4.2, ancho: 1.2, t: [-0.2, 1.7, 9.6] },

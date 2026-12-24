@@ -46,6 +46,9 @@ const ATRIB = /* glsl */ `attribute vec4 iPiel, iOrla; attribute vec3 iPelo; uni
           #else
             attribute vec3 iTela, iManto;
           #endif
+          #ifdef CARGA
+            uniform vec4 uCarga; // lo que se mueve el trono sobre los hombros: x, y, cabeceo y balanceo
+          #endif
           uniform float uT, uAplauso; uniform vec3 uCuello, uTorso, uHombro[2], uCodo[2]; uniform vec4 uGiroA[2], uGiroB[2];
           vec3 qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz, cross(q.xyz,v)+q.w*v); }
           vec3 giro(vec3 p, vec3 c, vec3 e, float s, float k){ vec3 q=p-c; return c+mix(q, q*k+cross(e,q)*s+e*dot(e,q)*(1.-k), 1.); }`;
@@ -56,6 +59,13 @@ const VIDA = /* glsl */ `
         float suelto=1.;
         #ifdef ANDANTE
           suelto=uPaso.w;
+        #endif
+        float tronco=1.;
+        #ifdef CARGA // quien lleva la vara al hombro no se balancea por su cuenta
+          tronco=0.;
+        #endif
+        #ifdef VIVO
+          tronco=.4;
         #endif
         float mira = iVida.y + .32*suelto*sin(t*.31)*sin(t*.173+ph*9.) ; float cabeceo = .07*sin(t*.47+ph*5.) - .05*entusiasmo;
         float vaiven = suelto*(.035*sin(t*.23+2.*ph) + .02*sin(t*1.15)) + .05*entusiasmo*sin(t*1.7);
@@ -70,8 +80,8 @@ const VIDA = /* glsl */ `
           // Paso: la zancada crece hacia el suelo y arrastra la falda.
           vec2 iPaso=vec2(iTela.w,iManto.w);
           if(iPaso.x>.01){ float k=uT*iPaso.x*4.4+iPaso.y, baja=smoothstep(uTorso.y,0.,pp.y)*(1.-aHueso.x), lado=clamp(pp.x/.09,-1.,1.), s=sin(k)*lado, alza=max(0.,cos(k)*lado);
-            pp.z+=.27*uPaso.x*s*baja*baja; pp.y+=.07*uPaso.z*alza*baja*baja; pp.y+=.018*uPaso.z*abs(cos(k)); nn=normalize(nn+vec3(0.,-.35*uPaso.x*s*baja*nn.z,0.));
-            GIRA(uHombro[0], vec3(1.,0.,0.), .2*uPaso.y*sin(k), min(aHueso.z*2.,1.)) GIRA(uHombro[1], vec3(1.,0.,0.), -.2*uPaso.y*sin(k), min(aHueso.w*2.,1.)) GIRA(uTorso, vec3(0.,1.,0.), .07*uPaso.x*sin(k), aHueso.x) }
+            pp.z+=.27*uPaso.x*s*baja*baja; pp.y+=.07*uPaso.z*alza*baja*baja; pp.y+=.018*uPaso.z*abs(cos(k))*tronco; nn=normalize(nn+vec3(0.,-.35*uPaso.x*s*baja*nn.z,0.));
+            GIRA(uHombro[0], vec3(1.,0.,0.), .2*uPaso.y*sin(k), min(aHueso.z*2.,1.)) GIRA(uHombro[1], vec3(1.,0.,0.), -.2*uPaso.y*sin(k), min(aHueso.w*2.,1.)) GIRA(uTorso, vec3(0.,1.,0.), .07*uPaso.x*sin(k)*tronco, aHueso.x) }
         #endif
         // Aplauso: el brazo gira en el hombro y el antebrazo en el codo hasta enfrentar las palmas.
         if(entusiasmo>.001) for(int i=0;i<2;i++){
@@ -83,7 +93,14 @@ const VIDA = /* glsl */ `
           pp=mix(pp,mix(alto,bajo,f),a); nn=mix(nn,mix(na,nb,f),a);
         }
         GIRA(uCuello, vec3(0.,1.,0.), mira, aHueso.y) GIRA(uCuello, vec3(1.,0.,0.), cabeceo, aHueso.y)
-        GIRA(uTorso, vec3(1.,0.,0.), vaiven, aHueso.x) GIRA(uTorso, vec3(0.,0.,1.), .03*suelto*sin(t*.19+ph*3.), aHueso.x)
+        GIRA(uTorso, vec3(1.,0.,0.), vaiven*tronco, aHueso.x) GIRA(uTorso, vec3(0.,0.,1.), .03*suelto*tronco*sin(t*.19+ph*3.), aHueso.x)
+        #ifdef VIVO // la brisa recorre la fila: mueve capas y faldas, nunca lo rígido
+          { float tela=clamp(aTint.z+aTint.w*1.7,0.,1.7), caida=smoothstep(1.35,.05,pp.y), racha=.45+.55*sin(uT*.55-instanceMatrix[3].x*.45), f=uT*1.25+ph*17.;
+            pp.xz+=tela*caida*caida*(.35+racha)*vec2(.021*sin(f+pp.y*3.4+pp.z*5.)+.012*racha,.019*sin(f*.83+pp.y*2.9+pp.x*6.)); }
+        #endif
+        #ifdef CARGA // el cuerpo sigue a la vara; las piernas absorben la diferencia
+          { vec2 b=instanceMatrix[3].xz; vec3 q=vec3(uCarga.x-1.53*uCarga.w,uCarga.y-b.y*uCarga.z+b.x*uCarga.w,1.53*uCarga.z); float w=smoothstep(0.,.92,pp.y), r=(pp.y-.48)/.22; pp+=q*w; pp.z-=min(0.,q.y)*.9*exp(-r*r); }
+        #endif
 `;
 const HEAD = /* glsl */ `
 uniform sampler2D uTrama; uniform vec4 uPincel; uniform vec4 uPiedra;
@@ -216,6 +233,6 @@ ${VIDA}        objectNormal=nn;
     }
   };
   // La sombra de cada persona sigue su postura
-  if (foto && I) { const d = (m.userData.sombra = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })); d.defines = { ...m.defines }; d.customProgramCacheKey = () => 'sombraViva' + JSON.stringify(m.defines); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, m.userData.uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + ATRIB).replace('#include <begin_vertex>', 'vec3 objectNormal=normal;\n' + VIDA + '\nvec3 transformed=pp;'); }; m.addEventListener('dispose', () => d.dispose()); }
+  if (foto && I) { const d = (m.userData.sombra = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })); d.defines = { ...m.defines }; d.customProgramCacheKey = () => 'sombraViva' + JSON.stringify(m.defines); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, m.userData.uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#ifdef VIVO\nattribute vec4 aTint;\n#endif\n' + ATRIB).replace('#include <begin_vertex>', 'vec3 objectNormal=normal;\n' + VIDA + '\nvec3 transformed=pp;'); }; m.addEventListener('dispose', () => d.dispose()); }
   return m;
 }

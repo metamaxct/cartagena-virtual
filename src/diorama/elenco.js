@@ -5,8 +5,9 @@ const { sin, cos, max, min, atan2, exp } = Math, dif = (a, b) => atan2(sin(a - b
 export const CORTAS = [0xb5623a, 0xc99b5b, 0x6d7a5a, 0x5d7480, 0xd8c4a0, 0xa8492b];
 const mujeres = /senora|cantaro|dama|mercadera|v_mujer|comensala/;
 
+// vivo: la brisa mueve la ropa. uCarga: movimiento del trono que llevan al hombro
 // uPaso: amplitud común del paso. En pon(), «paso» y «fase» hacen marcar el paso sin moverse; «escala» y «fijo» quitan variación
-export function elenco({ tallas, escena, uT, lod, rnd, uPaso, limites = [6.5, 24], pueblo, seda, metal }) {
+export function elenco({ tallas, escena, uT, lod, rnd, uPaso, limites = [6.5, 24], pueblo, seda, metal, vivo, uCarga }) {
   const bandadas = [], actores = [], reloj = [], soltar = [], quietos = {}, andantes = {}, uno = (l) => l[Math.floor(rnd() * l.length * 0.9999)];
   const v3 = new T.Vector3(), e3 = new T.Vector3(), qu = new T.Quaternion(), eu = new T.Euler(), c = new T.Color();
   const repetir = (clave, lista, mat, lim, op = {}) => { if (!lista?.length) return null; const b = new Bandada(tallas.get(clave), mat, lista, lim, op); bandadas.push(b); escena.add(...b.mallas); return b; };
@@ -25,7 +26,7 @@ export function elenco({ tallas, escena, uT, lod, rnd, uPaso, limites = [6.5, 24
         const s = a.escala ?? rnd(0.95, 1.05) * (mujer ? 0.95 : 1); escalas.push(s); if (a.paso) { tela[i * 4 + 3] = a.paso; manto[i * 4 + 3] = a.fase || 0; } if (mueve) { tela[i * 4 + 3] = a.v; manto[i * 4 + 3] = a.s0 * 4.4; }
         return new T.Matrix4().compose(v3.set(a.x, a.y, a.z), qu.setFromEuler(eu.set(0, a.giro + (a.mira ? mira * 0.25 : 0), 0)), e3.setScalar(s));
       });
-      const m = materialMultitud(j, { uT, mujer, andante: true, ...(uPaso ? { uPaso } : {}), pueblo: pueblo?.(k), seda: seda?.(k), metal }); soltar.push(m);
+      const m = materialMultitud(j, { uT, mujer, andante: true, ...(uPaso ? { uPaso } : {}), pueblo: pueblo?.(k), seda: seda?.(k), metal, vivo, uCarga }); soltar.push(m);
       repetir(k, matrices, m, limites, { radio: 1.05, alto: sentado ? 0.35 : 0.9, movil: mueve, extra: { iPiel: { size: 4, data: piel }, iPelo: { size: 3, data: pelo }, iTela: { size: 4, data: tela }, iManto: { size: 4, data: manto }, iOrla: { size: 4, data: orla } } });
       if (mueve) reloj.push((t) => lista.forEach((a, i) => { const g = a.camino.en(a.s0 + t * a.v, v3); a.rumbo = (a.rumbo ?? g) + dif(g, a.rumbo ?? g) * (a.t0 === undefined ? 1 : 1 - exp(-max(0, t - a.t0) * 5)); a.t0 = t; a.x = v3.x; a.z = v3.z; matrices[i].compose(v3, qu.setFromEuler(eu.set(0, a.rumbo, 0)), e3.setScalar(escalas[i])); }));
     }
