@@ -8,7 +8,7 @@ export const ficha = {
     'El Resucitado. Es de Juan González Moreno, de 1943. Su trono actual, de 1999, es de talla dorada con aplicaciones de caoba y obra de Manuel Ángel Lorente Montoya. Según la cofradía, pesa unos 1.600 kilos y lo llevan 100 portapasos.',
     'La Virgen del Amor Hermoso. También es de González Moreno y llegó a Cartagena el 30 de marzo de 1946. Aquel año salió el Lunes de Pascua, porque el domingo llovió.',
     'Su tercio. Fue de mujeres desde el principio: 39 en 1946. La cofradía las considera pioneras en España. Visten túnica y capuz azules con cordón blanco.',
-    'Las túnicas. Los penitentes del Resucitado llevan túnica, capuz y capa blancos con fajín azul; los portapasos, túnica blanca con vivos azul cobalto.',
+    'Las túnicas. Los penitentes del Resucitado llevan túnica, capuz y capa blancos con fajín azul; los portapasos, túnica blanca con vivos y fajín azul cobalto.',
     'Los soldados romanos. La agrupación se fundó en 1946.',
   ],
   interpretado: [
