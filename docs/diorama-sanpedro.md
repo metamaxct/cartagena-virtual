@@ -35,7 +35,7 @@ La explanada está condensada. La puerta y la residencia siguen fotografías, co
   1. `blender -b --factory-startup -P scripts/escultura/tripo-blender.py -- modelo.glb sale 1.82 150000,44000,11000,2400 "-0.036,1.80,0.13,0.085,0.09,0.12"` la reduce a cuatro niveles y alisa la frente. Usa rutas completas.
   2. `python scripts/escultura/tripo-sanpedro.py sale` limpia la textura (calva, manos, manto y cuello) y guarda las dos láminas WebP.
   3. La cabeza es otro modelo H2.5 (`.talla/tripo-cabeza/`). Se reduce igual: `… tripo-blender.py -- cabeza.glb sale-cabeza 0.341 110000,32000,8000,1600 "0,0.322,0.088,0.034,0.024,0.05"`.
-  4. `python scripts/escultura/tripo-cabeza.py sale-cabeza sale sin-cabeza` la coloca, quita la antigua, estrecha los hombros del busto e iguala el tono de la piel. Deja la cabeza en `sale-cabeza/puesta`.
+  4. `python scripts/escultura/tripo-cabeza.py sale-cabeza sale sin-cabeza` la coloca, quita la antigua, cierra el hueco con una base de cuello y un cordón de oro, e iguala el tono de la piel. Deja la cabeza en `sale-cabeza/puesta`.
   5. `node scripts/escultura/tripo-paquete.mjs tripo-sanpedro s_pedro=sin-cabeza s_pedrocara=sale-cabeza/puesta` calcula la sombra y guarda los dos paquetes.
 - `talla-textura.js` distingue por el color el oro, la piel y el terciopelo, y da a cada uno su brillo; los ojos llevan el del cristal.
 - La voz española es la de Cora (ElevenLabs); el inglés y el francés siguen con voz sintética.

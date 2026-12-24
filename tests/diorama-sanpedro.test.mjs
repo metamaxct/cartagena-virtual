@@ -20,7 +20,7 @@ test('San Pedro y el gallo tienen talla fina y niveles más ligeros', () => {
   for (const k of ['s_aureola', 's_llaves']) assert.ok(N.get(k).length >= 2, k);
   assert.ok(t(PF.get('s_pedrocara')[0]) > 90000 && P.get('s_pedrocara').length === 3); const alto = (g) => { assert.ok(g.attributes.aUv, 'la figura lleva su imagen'); g.computeBoundingBox(); return [g.boundingBox.min.y, g.boundingBox.max.y]; };
   // La cabeza va aparte: el cuello entra en la ropa y la coronilla queda a su altura
-  for (const p of [P, PF]) p.get('s_pedro').forEach((g, n) => { const [a, b] = alto(g), [c, d] = alto(p.get('s_pedrocara')[n]); assert.ok(abs(a) < 0.01 && b > 1.5 && b < 1.56, `${b}`); assert.ok(c < b - 0.05 && abs(d - 1.81) < 0.02, `${c} ${d}`); });
+  for (const p of [P, PF]) p.get('s_pedro').forEach((g, n) => { const [a, b] = alto(g), [c, d] = alto(p.get('s_pedrocara')[n]); assert.ok(abs(a) < 0.01 && b > 1.5 && b < 1.57, `${b}`); assert.ok(c < b - 0.05 && abs(d - 1.81) < 0.02, `${c} ${d}`); });
   for (const f of ['tripo-sanpedro.webp', 'tripo-sanpedro-ligera.webp', 'tripo-sanpedro-cara.webp', 'tripo-sanpedro-cara-ligera.webp']) assert.ok(statSync(new URL(`../assets/dioramas/${f}`, import.meta.url)).size > 50000, f);
 });
 test('la imagen y su gallo pisan la cúpula, entre las cuatro torres', () => { assert.ok(APOYO.gallo[1] < APOYO.pedro[1] && APOYO.gallo[2] > APOYO.pedro[2]); assert.ok(hypot(APOYO.gallo[0] - APOYO.pedro[0], APOYO.gallo[2] - APOYO.pedro[2]) > 0.5); assert.equal(TORRES.length, 4); assert.ok(TORRES[0][2] > TORRES[2][2]); for (const [x, z] of TORRES) assert.ok(abs(x) < D.tronos.pedro.w / 2 && abs(z) < D.tronos.pedro.l / 2); });
