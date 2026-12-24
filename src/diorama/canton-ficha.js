@@ -1,0 +1,42 @@
+// Ficha de la sublevación cantonal: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'La sublevación cantonal', lugar: 'Cartagena sitiada · diciembre de 1873, entre el comienzo del bombardeo y la explosión del Parque',
+  documentado: [
+    'El comienzo. El 12 de julio de 1873, el castillo de Galeras izó una bandera roja y disparó un cañonazo. La ciudad se declaró cantón.',
+    'Los barcos. Se unieron la Numancia, la Vitoria, la Almansa, la Tetuán y la Méndez Núñez, entre otros. La Vitoria y la Almansa volvieron después a manos del Gobierno.',
+    'La Numancia. Medía 95,6 metros, con 17,3 de ancho, tres palos y una coraza de 130 milímetros.',
+    'Las monedas. Se acuñaron en el Arsenal desde septiembre, con plata de Mazarrón y de objetos incautados. Unas decían «Revolución cantonal. Cinco pesetas» y otras «Cartagena sitiada por los centralistas».',
+    'El periódico se llamaba «El Cantón Murciano».',
+    'El asedio. Empezó en agosto. El bombardeo comenzó el 26 de noviembre, sin aviso, y sumó unos 27.000 disparos.',
+    'Los cañones. La plaza reunía 323, entre recinto, castillos y costa. De los 49 de bronce de 16 centímetros del Gobierno, 41 quedaron inservibles de tanto disparar.',
+    'La vida dentro. Se comían sardinas saladas, bacalao y mal pan, y había tres médicos para dos hospitales.',
+    'Las treguas. La Cruz Roja las consiguió, y barcos británicos e italianos sacaron a mujeres y niños.',
+    'El final. El Parque de Artillería estalló el 6 de enero de 1874. La Numancia salió hacia Orán el día 12, y las tropas entraron el 13.',
+  ],
+  interpretado: [
+    'Los muertos del Parque. El registro civil solo anotó quince; varios autores hablan de trescientos o cuatrocientos. Según una crónica, más de setecientas personas se habían marchado la víspera, asustadas por otra granada.',
+    'La bandera. Se cuenta que era la turca y que un voluntario tapó la media luna con su sangre, pero las versiones no coinciden.',
+    'Los troqueles. Las fuentes numismáticas dicen que los hicieron presos condenados por falsificación.',
+    'La bandera del Gobierno. En la Primera República se usó la roja y amarilla sin los símbolos reales.',
+    'Las baterías. Consta que eran de tierra y fajina; la forma y el número de piezas de la maqueta son una propuesta.',
+  ],
+  imaginado: [
+    'Las distancias. Los sitiadores estaban a varios kilómetros, y Galeras, el puerto y el Parque no quedaban tan juntos.',
+    'La Numancia, que aquí está fondeada junto al muelle para poder verla de cerca.',
+    'Los edificios. Las casas, el taller de monedas, la imprenta y el Parque no copian los reales. El Parque se enseña entero, antes de la explosión.',
+    'El reloj. En la maqueta, una tregua y un cañoneo caben en noventa segundos.',
+    'La lancha, su recorrido y el barco de vapor que espera fuera.',
+    'Las personas. Ninguna es un retrato, tampoco de los jefes de un bando ni del otro.',
+    'Los uniformes, simplificados, y los textos de las hojas del periódico, que no se leen.',
+  ],
+  fuentes: [
+    ['Impacto demográfico de la crisis de 1873 en Cartagena, A. Gómez Vizcaíno, Anales de Historia Contemporánea 10, 1994 (PDF)', 'https://revistas.um.es/analeshc/article/download/89861/86801/365811'],
+    ['Incidencia del Cantón sobre el arsenal de Cartagena, C. Roda Alcantud, Anales de Historia Contemporánea 10, 1994 (PDF)', 'https://revistas.um.es/analeshc/article/download/89841/86781/365731'],
+    ['Sitio de Cartagena (1873), Wikipedia', 'https://es.wikipedia.org/wiki/Sitio_de_Cartagena_(1873)'],
+    ['Cantón de Cartagena, Wikipedia', 'https://es.wikipedia.org/wiki/Cant%C3%B3n_de_Cartagena'],
+    ['Las monedas del Cantón de Cartagena, Tauler & Fau', 'https://tauleryfau.com/es/canton-de-cartagena/'],
+    ['La explosión que acabó con el Cantón, El Debate', 'https://www.eldebate.com/historia/20240106/150-aniversario-explosion-acabo-canton-cartagena-durante-primera-republica-espanola_165002.html'],
+    ['La fragata Numancia, Wikipedia (en inglés)', 'https://en.wikipedia.org/wiki/Spanish_ironclad_Numancia'],
+    ['Grabados del sitio, Wikimedia Commons', 'https://commons.wikimedia.org/wiki/Category:Engravings_of_the_Siege_of_Cartagena_(1873%E2%80%9374)'],
+  ],
+};

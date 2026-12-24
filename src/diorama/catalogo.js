@@ -5,6 +5,7 @@ export const epocas = [
   { id: 'romana', nombre: 'Romana', fechas: 'del siglo II a. C. al II d. C.' },
   { id: 'medieval', nombre: 'Andalusí', fechas: 'hacia 1200' },
   { id: 'ilustrada', nombre: 'Ilustrada', fechas: 'siglo XVIII' },
+  { id: 'xix', nombre: 'Siglo XIX', fechas: '1873' },
   { id: '1899', nombre: 'Modernista', fechas: '1899 – 1916' },
   { id: 'guerra', nombre: 'Guerra Civil', fechas: '1936 – 1939' },
   { id: 'xx', nombre: 'Siglo XX', fechas: '1977' },
@@ -23,6 +24,7 @@ export const catalogo = [
   { id: 'alcazaba', epoca: 'medieval', nombre: 'Alcazaba', fecha: 'hacia 1200', texto: 'La puerta en recodo, un tapial en obras, el aljibe y los arqueros.' },
   { id: 'casas', epoca: 'medieval', nombre: 'Casas con patio', fecha: 'hacia 1200', texto: 'Cuatro casas que se destapan, sobre el teatro enterrado.' },
   { id: 'arsenal', epoca: 'ilustrada', nombre: 'El Arsenal', fecha: 'octubre de 1775', texto: 'Dos diques secos, las bombas, la máquina de fuego y un navío en la grada.' },
+  { id: 'canton', epoca: 'xix', nombre: 'La sublevación cantonal', fecha: 'diciembre de 1873', texto: 'Una ciudad sitiada que acuña moneda, y la lancha que saca a las familias.' },
   { id: 'puertas', epoca: '1899', nombre: 'Puertas del Muelle', fecha: '1899', texto: 'El carro bajo los arcos, un falucho y la dársena de botes.' },
   { id: 'palacio', epoca: '1899', nombre: 'Palacio Consistorial', fecha: '1908', texto: 'El Ayuntamiento al anochecer, con su escalera imperial.' },
   { id: 'mayor', epoca: '1899', nombre: 'Calle Mayor', fecha: '1916', texto: 'Casa Cervantes, Casino y Llagostera, con las tiendas abiertas.' },
@@ -36,7 +38,7 @@ export const catalogo = [
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

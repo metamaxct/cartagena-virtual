@@ -82,7 +82,7 @@ export async function construir(X) {
   return { actualiza(t, c) { mueve(t); lejos.ve(c.position); }, pieza: pz, alza, tubo: tubo1, tapa };
 }
 // Humo y llama de la boca: soplos que salen con la velocidad del disparo y se frenan. s: segundos desde el tiro
-class Disparo {
+export class Disparo {
   constructor(cant) {
     const n = round(150 * cant), q = []; let s = 13; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) q.push(r(), r(), r(), i < n * 0.16 ? 1 : 0);
     const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aQ', new T.InstancedBufferAttribute(new Float32Array(q), 4)); g.instanceCount = n;

@@ -1,5 +1,5 @@
 // Bump this value whenever the shell or its install-time assets change.
-const CACHE = 'cartagena-virtual-v37';
+const CACHE = 'cartagena-virtual-v38';
 const SCOPE_URL = new URL(self.registration.scope);
 const SHELL = ['index.html', 'src/explore.css', 'src/welcome.css', 'src/portal.css', 'src/cinematic.css', 'src/challenges.css', 'src/tourist-map.css', 'src/visits.css', 'src/hud.css', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 
