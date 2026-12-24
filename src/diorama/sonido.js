@@ -114,6 +114,6 @@ export class Sonido {
   cerrar() { this.turno++; this.activo = false; const c = this.ctx; this.ctx = null; this.vivas = []; c?.close(); }
 }
 export function ganancia(capa, e) {
-  const x = capa.pos[0] - e[12], y = capa.pos[1] - e[13], z = capa.pos[2] - e[14], d = Math.hypot(x, y, z) || 1;
+  const q = typeof capa.pos === 'function' ? capa.pos() : capa.pos, x = q[0] - e[12], y = q[1] - e[13], z = q[2] - e[14], d = Math.hypot(x, y, z) || 1;
   return { g: (capa.vol * (capa.nivel ? capa.nivel() : 1)) / (1 + (d / capa.cerca) ** 2), pan: (0.75 * (x * e[0] + y * e[1] + z * e[2])) / d };
 }

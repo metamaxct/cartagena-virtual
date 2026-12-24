@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib';
 import * as D from '../src/diorama/canton-datos.js';
 import { ficha } from '../src/diorama/canton-ficha.js';
 import { sonidos } from '../src/diorama/canton-sonido.js';
+import { ganancia } from '../src/diorama/sonido.js';
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
 import { cabe, dioramas } from '../src/diorama/visor.js';
 import { catalogo } from '../src/diorama/catalogo.js';
@@ -22,6 +23,7 @@ test('al girar, la maqueta entera cabe en la pantalla ancha y en la vertical', (
 });
 test('las tallas que se usan están completas', () => { const b = gunzipSync(readFileSync(new URL('../assets/dioramas/canton.bin.gz', import.meta.url))), M = new Map(unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))); const usadas = new Set([...lee('../src/diorama/canton-escena.js').matchAll(/'(k_[a-z0-9_]+|burro)'/g)].map((m) => m[1])); assert.ok(usadas.size >= 30); for (const k of usadas) assert.ok(M.get(k)?.length > 2, k); });
 test('cada sonido es finito, no satura y cierra el bucle', () => {
+  const cam = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 6, 30, 1]; for (const c of sonidos()) { const { g, pan } = ganancia(c, cam); assert.ok(g > 0 && Math.abs(pan) <= 1, `${c.id}: volumen y lado`); }
   for (const c of sonidos()) { const { datos: d } = c.crea(); let pico = 0, s = 0, salto = 0; for (let i = 0; i < d.length; i++) { if (!Number.isFinite(d[i])) assert.fail(c.id); pico = max(pico, abs(d[i])); s += d[i] ** 2; if (i) salto = max(salto, abs(d[i] - d[i - 1])); } const rms = Math.sqrt(s / d.length); assert.ok(pico < 0.98 && rms > 0.005, `${c.id} pico ${pico.toFixed(2)} rms ${rms.toFixed(3)}`); assert.ok(abs(d[0] - d.at(-1)) <= salto * 1.01, c.id + ': costura'); }
 });
 test('la ficha da los datos y sus dudas', () => { for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /solo anotó quince/.test(t)) && ficha.interpretado.some((t) => /no coinciden/.test(t)) && ficha.imaginado.some((t) => /varios kilómetros/.test(t)) && ficha.imaginado.some((t) => /Ninguna es un retrato/.test(t))); assert.ok(dioramas.canton); assert.equal(catalogo.find((d) => d.id === 'canton').epoca, 'xix'); });
