@@ -108,3 +108,4 @@ const defs = {
   w_q_magon: () => { const B = vuelo(cuerpo({ seed: 637, beard: 1, mustache: 1, smile: 0, armL: [[0.28, 1.13, 0], [0.22, 0.99, 0.17]], armR: [[-0.33, 1.32, 0.1], [-0.4, 1.5, 0.32]] }, { tunica: { bajo: 0.72 } }), 0.4); coselete(B, [0.76, 0.6, 0.3]); mano(B, { curl: [0.5, 0.2], dir: [null, [-0.2, 0.5, 0.8]] }); casco(B, { crin: 1, carr: 0 }); botas(B, {}); capa(B, { hem: 0.18, abre: 1.75, w: 1 }); return B; },
 }; void smax; void abajoR; void MANTO; void TELA; void pielera; void oro;
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 10500, [2400, 440, 130])]));
+export { rom, vuelo, falda, cinto, greba, casco, gladio, cuerno, lanzaL, palo, desnuda, redondo, PORTA, LANZA, LISTO, manoR, cuero, tostado, fresno, hierro, bronce, plata, uno, add, lerp };

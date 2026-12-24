@@ -11,7 +11,7 @@ export function aplauso(j) {
     const S = V(j['brazo' + k]), E = V(j['antebrazo' + k]), W = V(j['mano' + k]), brazo = E.clone().sub(S), ante = W.clone().sub(E);
     const alto = V([s * 0.12, -0.8, 0.5]).normalize().multiplyScalar(brazo.length()), x = s * 0.028 - S.x - alto.x, r = Math.sqrt(Math.max(0.01, ante.lengthSq() - x * x)), bajo = V([x, r * 0.72, r * 0.69]);
     const qa = new T.Quaternion().setFromUnitVectors(brazo.clone().normalize(), alto.clone().normalize());
-    const qb = new T.Quaternion().setFromRotationMatrix(marco(bajo, V([-s, 0, 0])).multiply(marco(ante, V(j['palma' + k])).transpose()));
+    const qb = new T.Quaternion().setFromRotationMatrix(marco(bajo, V([-s, 0, 0])).multiply(marco(ante, V(j['palma' + k] || [-s, 0, 0])).transpose()));
     for (const q of [qa, qb]) if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
     hombro.push(S); codo.push(E); giroA.push(qa); giroB.push(qb);
   }

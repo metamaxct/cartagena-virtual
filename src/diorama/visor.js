@@ -24,6 +24,7 @@ const cargar = {
   arsenal: () => import('./arsenal.js'),
   escipion: () => import('./escipion.js'),
   castillitos: () => import('./castillitos.js'),
+  anfiteatro: () => import('./anfiteatro.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),
