@@ -53,7 +53,7 @@ Varios barcos buscan algo entre las olas. Y no lo encuentran.
 
 ### 02 · El submarino Peral
 
-Entra hacia 0:14. Guárdalo como `02.mp3`.
+Entra hacia 0:15. Guárdalo como `02.mp3`.
 
 ```text
 Es el submarino Peral: veintidós metros de acero, sin chimenea y sin vela.
@@ -65,7 +65,7 @@ Por debajo iba pintado de negro. Por arriba, de color plomo, casi azul.
 
 ### 03 · Once personas
 
-Entra hacia 0:30. Guárdalo como `03.mp3`.
+Entra hacia 0:33. Guárdalo como `03.mp3`.
 
 ```text
 [curious] ¿Lo abrimos? Dentro iban ONCE personas, encerradas con sus máquinas.
@@ -77,7 +77,7 @@ También la luz era eléctrica, cuando muchas casas aún se alumbraban con velas
 
 ### 04 · Seiscientas baterías
 
-Entra hacia 0:47. Guárdalo como `04.mp3`.
+Entra hacia 0:50. Guárdalo como `04.mp3`.
 
 ```text
 Bajo el suelo está su secreto: más de seiscientos acumuladores eléctricos.
@@ -89,7 +89,7 @@ Nada de fuego ni de humo. Todo se movía con ELECTRICIDAD.
 
 ### 05 · Dos motores
 
-Entra hacia 1:02. Guárdalo como `05.mp3`.
+Entra hacia 1:06. Guárdalo como `05.mp3`.
 
 ```text
 Aquí atrás, dos motores de treinta caballos.
@@ -99,7 +99,7 @@ Cada uno hacía girar una hélice. Eso era todo lo que lo empujaba.
 
 ### 06 · No subir, no bajar
 
-Entra hacia 1:10. Guárdalo como `06.mp3`.
+Entra hacia 1:15. Guárdalo como `06.mp3`.
 
 ```text
 Lo difícil no era hundirse. Era quedarse QUIETO a la misma profundidad.
@@ -113,7 +113,7 @@ Mandaba dos hélices pequeñas, una en cada punta, que empujaban hacia arriba o 
 
 ### 07 · Mirar desde abajo
 
-Entra hacia 1:33. Guárdalo como `07.mp3`.
+Entra hacia 1:41. Guárdalo como `07.mp3`.
 
 ```text
 En la torreta, un tubo óptico salía por encima del casco.
@@ -123,7 +123,7 @@ Cerca de la superficie, la imagen de fuera caía sobre esta MESA, como un dibujo
 
 ### 08 · El rumbo
 
-Entra hacia 1:43. Guárdalo como `08.mp3`.
+Entra hacia 1:52. Guárdalo como `08.mp3`.
 
 ```text
 A diez metros ya no se veía nada de arriba. Se navegaba con la brújula.
@@ -133,7 +133,7 @@ Y era una brújula especial, porque tanta electricidad podía ENGAÑARLA.
 
 ### 09 · Respirar
 
-Entra hacia 1:54. Guárdalo como `09.mp3`.
+Entra hacia 2:03. Guárdalo como `09.mp3`.
 
 ```text
 [quietly] Once personas gastan mucho aire.
@@ -143,7 +143,7 @@ Lo llevaban comprimido, y una bomba lo limpiaba y lo renovaba.
 
 ### 10 · Un arma
 
-Entra hacia 2:02. Guárdalo como `10.mp3`.
+Entra hacia 2:11. Guárdalo como `10.mp3`.
 
 ```text
 Porque era un arma. Llevaba tres torpedos.
@@ -155,7 +155,7 @@ Días después, en una prueba nocturna, se acercó a un crucero sin que lo DESCU
 
 ### 11 · Una hora y tres minutos
 
-Entra hacia 2:16. Guárdalo como `11.mp3`.
+Entra hacia 2:26. Guárdalo como `11.mp3`.
 
 ```text
 Aquel día le pidieron una hora bajo el agua.
@@ -167,7 +167,7 @@ Aguantaron una hora y TRES minutos.
 
 ### 12 · La vuelta a casa
 
-Entra hacia 2:27. Guárdalo como `12.mp3`.
+Entra hacia 2:37. Guárdalo como `12.mp3`.
 
 ```text
 La comisión reconoció sus méritos, pero también le puso muchos reparos.
