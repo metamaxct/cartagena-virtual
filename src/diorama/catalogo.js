@@ -33,6 +33,7 @@ export const catalogo = [
   { id: 'hotel', epoca: '1899', nombre: 'Gran Hotel', fecha: '1916', texto: 'La cúpula, la plazuela y las habitaciones en sección.' },
   { id: 'bombardeo', epoca: 'guerra', nombre: 'El bombardeo de las cuatro horas', fecha: '25 de noviembre de 1936', texto: 'Una plaza a oscuras entre dos oleadas y un sótano convertido en refugio.' },
   { id: 'olite', epoca: 'guerra', nombre: 'El hundimiento del Castillo de Olite', fecha: '7 de marzo de 1939', texto: 'Un barco que nadie avisó, y las barcas que salieron a buscar a los náufragos.' },
+  { id: 'refugio', epoca: 'guerra', nombre: 'El refugio de la calle Gisbert', fecha: 'una alarma de día, hacia 1938', texto: 'Bajo el cerro, galerías con bancos, faroles y gente que espera mientras otros siguen picando.' },
   { id: 'castillitos', epoca: 'xx', nombre: 'La batería de Castillitos', fecha: 'junio de 1977', texto: 'Los túneles en corte y el cañón de 38 centímetros, del pañol al disparo.' },
   { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
   { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
@@ -40,7 +41,7 @@ export const catalogo = [
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

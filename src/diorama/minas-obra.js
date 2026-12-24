@@ -4,6 +4,7 @@ import { painted } from './pintura.js';
 import { tubo } from './puerto-barcos.js';
 import { lin, piel } from './batel-barcos.js';
 import { cuadro, afueras } from './foto-maqueta.js';
+import { redes, mallaRoca } from './roca-red.js';
 import { linePath } from './obra.js';
 import { materiales as comunes, moldes as matas } from './castillitos-obra.js';
 import { X0, X1, Z0, Z1, BASE, contorno, CIMA, T1, T2, T3, VIA, MURO1, MURO2, CASA, POZO, PINT, NIVEL, HONDO, DESAG, SALA, PILARES, TORNO, NORIA, FRENTE, PIEDRA, monte, hueco, roca, veta, caliza, suave } from './minas-datos.js';
@@ -33,35 +34,10 @@ export function materiales(uT) {
 }
 
 // ---------- la roca ----------
-// Superficie por redes: un vértice por celda que corta la roca. Los suelos salen planos porque el campo lo es
-function red(paso, zA) {
-  const nx = round((X1 - X0) / paso) + 3, y1 = CIMA + 1.6, ny = round((y1 - BASE) / paso) + 3, nz = round((Z1 - zA) / paso) + 2, ox = X0 - paso, oy = BASE - paso, oz = zA, F = new Float32Array(nx * ny * nz), I = (i, j, k) => i + nx * (j + ny * k);
-  const lim = (x, y, z) => max(roca(x, y, z), X0 - x, x - X1, BASE - y); // el tablero también corta
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) F[I(i, j, k)] = lim(ox + i * paso, oy + j * paso, oz + k * paso);
-  const id = new Int32Array(F.length).fill(-1), P = [], tri = [], ar = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float64Array(8);
-  for (let k = 0; k + 1 < nz; k++) for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) {
-    let s = 0; for (let q = 0; q < 8; q++) { v[q] = F[I(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]; if (v[q] < 0) s++; } if (!s || s === 8) continue;
-    let x = 0, y = 0, z = 0, n = 0; for (const [a, b] of ar) if (v[a] < 0 !== v[b] < 0) { const t = v[a] / (v[a] - v[b]); x += (a & 1) + ((b & 1) - (a & 1)) * t; y += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++; }
-    id[I(i, j, k)] = P.length / 3; P.push(ox + (i + x / n) * paso, oy + (j + y / n) * paso, oz + (k + z / n) * paso);
-  }
-  const cara = (a, b, c, d, g) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; g ? tri.push(a, b, c, a, c, d) : tri.push(a, c, b, a, d, c); };
-  for (let k = 1; k + 1 < nz; k++) for (let j = 1; j + 1 < ny; j++) for (let i = 1; i + 1 < nx; i++) {
-    const o = F[I(i, j, k)] < 0; if (o !== F[I(i + 1, j, k)] < 0) cara(id[I(i, j - 1, k - 1)], id[I(i, j, k - 1)], id[I(i, j, k)], id[I(i, j - 1, k)], o); if (o !== F[I(i, j + 1, k)] < 0) cara(id[I(i - 1, j, k - 1)], id[I(i - 1, j, k)], id[I(i, j, k)], id[I(i, j, k - 1)], o); if (o !== F[I(i, j, k + 1)] < 0) cara(id[I(i - 1, j - 1, k)], id[I(i, j - 1, k)], id[I(i, j, k)], id[I(i - 1, j, k)], o);
-  }
-  return { P, tri, lim };
-}
 const ZR = -10.2; // hasta aquí llega la malla fina
 export function terreno(A) {
-  const { O, fino, rnd, group, mats, nivel } = A, paso = { alta: 0.25, media: 0.32, ligera: 0.5 }[nivel], { P, tri, lim } = red(paso, ZR), n = P.length / 3, N = new Int8Array(n * 3), D = new Uint8Array(n * 4), U = new Float32Array(n * 2), e = 0.09;
-  for (let i = 0; i < n; i++) {
-    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], q = (a, b, c) => lim(x + a, y + b, z + c); let nx = q(e, 0, 0) - q(-e, 0, 0), ny = q(0, e, 0) - q(0, -e, 0), nz = q(0, 0, e) - q(0, 0, -e); const l = hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-    // Sombra de rincón: cuánto aire hay delante de la pared
-    let ao = 1; for (const [d, w] of [[0.35, 0.3], [0.9, 0.3], [2, 0.25]]) ao -= w * max(0, 1 - max(0, lim(x + nx * d, y + ny * d, z + nz * d)) / d); ao = max(0.3, ao); if (z > -0.25 && nz > 0.8) ao = 1;
-    N[i * 3] = nx * 127; N[i * 3 + 1] = ny * 127; N[i * 3 + 2] = nz * 127; const g = 0.8 * 255; D[i * 4] = D[i * 4 + 1] = D[i * 4 + 2] = g; D[i * 4 + 3] = ao * 255;
-    const m = monte(x, z), tapa = y > m - 0.4; U[i * 2] = tapa ? 0 : veta(x, y, z); U[i * 2 + 1] = tapa ? 2 : y > m - 0.9 ? 1.5 : suave(-0.7, 0.7, y - caliza(x, z));
-  }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3, true)); g.setAttribute('aDet', new T.BufferAttribute(D, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setIndex(n < 65536 ? new T.BufferAttribute(new Uint16Array(tri), 1) : new T.BufferAttribute(new Uint32Array(tri), 1));
-  const r = new T.Mesh(g, mats.rocaM); r.castShadow = r.receiveShadow = true; group.add(r);
+  const { O, fino, rnd, group, mats, nivel } = A, paso = { alta: 0.25, media: 0.32, ligera: 0.5 }[nivel], lim = (x, y, z) => max(roca(x, y, z), X0 - x, x - X1, BASE - y); // el tablero también corta
+  group.add(mallaRoca(redes(lim, [X0 - paso, BASE - paso, ZR], [round((X1 - X0) / paso) + 3, round((CIMA + 1.6 - BASE) / paso) + 3, round((Z1 - ZR) / paso) + 2], paso), lim, mats.rocaM, (x, y, z, nx, ny, nz, ao) => { const m = monte(x, z), tapa = y > m - 0.4; return [tapa ? 0 : veta(x, y, z), tapa ? 2 : y > m - 0.9 ? 1.5 : suave(-0.7, 0.7, y - caliza(x, z)), 0.8, z > -0.25 && nz > 0.8 ? 1 : ao]; }));
   // Detrás, ladera sin huecos y las otras tres caras del tablero
   const p = fino ? 0.5 : 1, a = round((X1 - X0) / p), b = round((ZR - Z0) / p), tie = lin(0xb4946a); piel(O, 'tierra', Array.from({ length: b + 1 }, (_, j) => Array.from({ length: a + 1 }, (_, i) => { const x = X0 + ((X1 - X0) * i) / a, z = Z0 + ((ZR + 0.12 - Z0) * j) / b; return [x, monte(x, z) - (j === b ? 0.02 : 0), z]; })), tie, { lado: -1 });
   { const l = O.lot('rocaM'), pared = (f, L, s) => { const m = round(L / 0.8), h = 14, ids = []; for (let i = 0; i <= m; i++) for (let j = 0; j <= h; j++) { const [x, z, nx, nz] = f(i / m), top = monte(x, z), y = BASE + ((top - BASE) * j) / h; ids.push(O.vert(l, x, y, z, nx, 0, nz, lin(0xffffff), 1, veta(x, y, z) * 0.9, y > top - 0.9 ? 1.6 : suave(-0.7, 0.7, y - caliza(x, z)))); } for (let i = 0; i < m; i++) for (let j = 0; j < h; j++) { const q = (u, v) => ids[(i + u) * (h + 1) + j + v]; s ? l.i.push(q(0, 0), q(1, 0), q(1, 1), q(0, 0), q(1, 1), q(0, 1)) : l.i.push(q(0, 0), q(1, 1), q(1, 0), q(0, 0), q(0, 1), q(1, 1)); } };

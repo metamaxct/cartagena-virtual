@@ -104,4 +104,5 @@ const defs = {
   w_g_senora_cura: () => mG({ seed: 440, armL: [[0.22, 1.17, 0.14], [0.08, 1.1, 0.36]], armR: [[-0.22, 1.17, 0.14], [-0.08, 1.12, 0.36]], dir: [[-0.35, -0.2, 0.9], [0.35, -0.2, 0.9]], palm: [[-0.5, -0.8, 0], [0.5, -0.8, 0]] }, { bajo: 0.33, encima: rebeca, pelo: 'coleta' }),
 };
 void PI;
+export { hG, mG, mayor, mono, pana, traje, bluson, boina, gorra, conAbrigo, rebeca, panuelo, rodillas, juntas, bajos, brazalete, cara, medias, negro, blanco, madera, hierro };
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8000, [1700, 340, 110])]));
