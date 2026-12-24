@@ -35,7 +35,7 @@ for i in range(4):
     P = np.column_stack([P[:, 0] * f, P[:, 1], (P[:, 2] + 0.036) * f - 0.036]); q = Q * (1 - k[:, None]) + k[:, None] * np.column_stack([P[:, 0], 0 * k, P[:, 2] + 0.036]) / 0.068; Q = np.where((r > 1)[:, None], q, Q); Q /= np.linalg.norm(Q, axis=1)[:, None]; eje = np.array([0, 0.1, -0.03])
     guarda(D + '/puesta', i, (P - eje) @ R.T + eje + SITIO, Q @ R.T, U, I)
     P, Q, U, I = lee(V, 'pos', i, '<f4', 3), lee(V, 'nor', i, '<f4', 3), lee(V, 'uv', i, '<f4', 2), lee(V, 'idx', i, '<u4', 3)
-    m = P[I].mean(1); g = lambda q: np.hypot((q[:, 0] - CX) / RX, (q[:, 2] - CZ) / RZ(q[:, 2] - CZ)); vieja = (m[:, 1] > 1.553) | ((m[:, 1] > 1.500) & (m[:, 2] > 0.105) & (np.abs(m[:, 0] + 0.036) < 0.1)) | ((m[:, 1] > 1.44) & (g(m) < 0.97)); I = I[~vieja]
+    m = P[I].mean(1); g = lambda q: np.hypot((q[:, 0] - CX) / RX, (q[:, 2] - CZ) / RZ(q[:, 2] - CZ)); vieja = (m[:, 1] > 1.553) | ((m[:, 1] > 1.500) & (m[:, 2] > 0.105) & (np.abs(m[:, 0] + 0.036) < 0.1)) | ((m[:, 1] > 1.44) & (g(m) < 0.97)); I = I[~vieja]; P = P.copy(); P[:, 1] = np.minimum(P[:, 1], 1.553)
     # El hueco del corte se cierra con una base de cuello que se abre hasta la ropa y un cordón de oro por todo el borde
     if i == 0: borde = altura(P[np.unique(I)])
     n = [160, 96, 48, 24][i]; an = np.linspace(0, 2 * np.pi, n + 1); h = np.interp(an, ANG, borde)
