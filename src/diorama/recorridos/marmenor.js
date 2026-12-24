@@ -49,7 +49,7 @@ export const recorrido = [
     ['Ocho velas de lona, y un timón de madera para ponerlo cara al viento.', 'Eight canvas sails, and a wooden tailpole to turn it into the wind.', 'Huit voiles de toile, et une queue en bois pour le tourner face au vent.'],
   ]),
   escena('dentro', ['Dentro del molino', 'Inside the mill', 'Dans le moulin'], [p(0, 'dentro', { corte: true, g: 0.25, z: [1.08, 0.88], hora: h(54) })], [
-    ['Lo abrimos. El viento gira arriba, el eje baja por el centro y las ruedas suben el agua.', 'Let us open it. The wind turns the top, the shaft runs down the middle, and the wheels lift the water.', 'On l’ouvre. Le vent tourne en haut, l’arbre descend au centre et les roues élèvent l’eau.'],
+    ['Lo abrimos. El viento mueve las velas, el eje baja por el centro y las ruedas suben el agua.', 'Let us open it. The wind turns the top, the shaft runs down the middle, and the wheels lift the water.', 'On l’ouvre. Le vent tourne en haut, l’arbre descend au centre et les roues élèvent l’eau.'],
     ['[softly] Pero cuidado: las fuentes no se ponen de acuerdo sobre el mecanismo. Este lo hemos deducido.', 'But a word of caution: the sources disagree about the machinery. This version is our own deduction.', 'Mais prudence : les sources ne s’accordent pas sur le mécanisme. Celui-ci, nous l’avons déduit.'],
   ]),
   escena('salinas', ['Agua de colores', 'Coloured water', 'L’eau en couleurs'], [p(0, 'salinas', { g: 0.35, z: [1.1, 0.85], hora: h(66) })], [
@@ -62,7 +62,7 @@ export const recorrido = [
     ['Las herramientas y las personas son inventadas.', 'The tools and the people are our own invention.', 'Les outils et les personnes sont inventés.'],
   ]),
   escena('despedida', ['Lo que se llevó el temporal', 'What the storms took', 'Ce que la tempête emporta'], [p(0, 'conjunto', { g: 0.45, z: [0.8, 1.05], hora: h(8) })], [
-    ['[sorrowful] Poco después, los temporales de mil novecientos cincuenta y siete y cincuenta y ocho destrozaron la mayoría.', 'Soon afterwards, the storms of nineteen fifty-seven and fifty-eight wrecked most of the balnearios.', 'Peu après, les tempêtes de mille neuf cent cinquante-sept et cinquante-huit détruisirent la plupart des balnearios.'],
+    ['[sorrowful] Los temporales de mil novecientos cincuenta y siete y cincuenta y ocho destrozaron la mayoría de los balnearios.', 'Soon afterwards, the storms of nineteen fifty-seven and fifty-eight wrecked most of the balnearios.', 'Peu après, les tempêtes de mille neuf cent cinquante-sept et cinquante-huit détruisirent la plupart des balnearios.'],
     ['Quedan unos pocos. También dos molinos, y quien sigue sacando la vela latina.', 'A few remain. So do two mills, and people who still take their lateen sails out.', 'Il en reste quelques-uns. Et deux moulins, et des gens qui sortent encore leur voile latine.'],
     ['[softly] Quédate un rato. Aquí el agua apenas hace ruido.', 'Stay a while. Here, the water hardly makes a sound.', 'Restez un moment. Ici, l’eau fait à peine de bruit.'],
   ]),

@@ -154,7 +154,7 @@ Ocho velas de lona, y un timón de madera para ponerlo cara al viento.
 Entra hacia 2:22. Guárdalo como `11.mp3`.
 
 ```text
-Lo abrimos. El viento gira arriba, el eje baja por el centro y las ruedas suben el agua.
+Lo abrimos. El viento mueve las velas, el eje baja por el centro y las ruedas suben el agua.
 
 [softly] Pero cuidado: las fuentes no se ponen de acuerdo sobre el mecanismo. Este lo hemos deducido.
 ```
@@ -186,7 +186,7 @@ Las herramientas y las personas son inventadas.
 Entra hacia 3:00. Guárdalo como `14.mp3`.
 
 ```text
-[sorrowful] Poco después, los temporales de mil novecientos cincuenta y siete y cincuenta y ocho destrozaron la mayoría.
+[sorrowful] Los temporales de mil novecientos cincuenta y siete y cincuenta y ocho destrozaron la mayoría de los balnearios.
 
 Quedan unos pocos. También dos molinos, y quien sigue sacando la vela latina.
 
