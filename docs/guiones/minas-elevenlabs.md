@@ -53,7 +53,7 @@ Esta mina no existió así. Reúne hallazgos de varios lugares.
 
 ### 02 · La veta
 
-Entra hacia 0:13. Guárdalo como `02.mp3`.
+Entra hacia 0:14. Guárdalo como `02.mp3`.
 
 ```text
 La franja gris es galena: PLOMO, con un poco de plata.
@@ -67,7 +67,7 @@ Dentro hace calor, y el humo de la mecha se queda en el techo.
 
 ### 03 · El torno
 
-Entra hacia 0:29. Guárdalo como `03.mp3`.
+Entra hacia 0:31. Guárdalo como `03.mp3`.
 
 ```text
 Dos hombres empujan la palanca, giran las ruedas y el cesto sube.
@@ -79,7 +79,7 @@ Este torno se dedujo de unas piezas sueltas. Quizá no era IGUAL.
 
 ### 04 · El anchurón
 
-Entra hacia 0:43. Guárdalo como `04.mp3`.
+Entra hacia 0:46. Guárdalo como `04.mp3`.
 
 ```text
 [awe] Donde había mucho mineral, vaciaban la montaña.
@@ -91,7 +91,7 @@ Los pilares también son mineral. Se dejaban para que el techo NO CAYERA.
 
 ### 05 · Quién trabajaba aquí
 
-Entra hacia 0:56. Guárdalo como `05.mp3`.
+Entra hacia 1:00. Guárdalo como `05.mp3`.
 
 ```text
 [quietly] Polibio habló de cuarenta mil hombres en estas minas.
@@ -103,7 +103,7 @@ Muchos eran esclavos. En la sierra aparecieron cadenas y grilletes.
 
 ### 06 · El agua
 
-Entra hacia 1:09. Guárdalo como `06.mp3`.
+Entra hacia 1:14. Guárdalo como `06.mp3`.
 
 ```text
 Al cavar tan hondo, aparece el agua, y hay que sacarla.
@@ -115,7 +115,7 @@ Cuentan que aquí se encontró una noria. Su forma es IMAGINADA.
 
 ### 07 · El pozo
 
-Entra hacia 1:22. Guárdalo como `07.mp3`.
+Entra hacia 1:27. Guárdalo como `07.mp3`.
 
 ```text
 El cesto sale por el pozo. Los tablones forman un hexágono.
@@ -127,7 +127,7 @@ Así las paredes no se venían abajo sobre la gente.
 
 ### 08 · A golpes
 
-Entra hacia 1:34. Guárdalo como `08.mp3`.
+Entra hacia 1:40. Guárdalo como `08.mp3`.
 
 ```text
 Fuera, el mineral se machaca sobre piedras llenas de huecos.
@@ -139,7 +139,7 @@ Al lado, otros separan a mano lo bueno de la roca que no sirve.
 
 ### 09 · Lavar y cribar
 
-Entra hacia 1:47. Guárdalo como `09.mp3`.
+Entra hacia 1:53. Guárdalo como `09.mp3`.
 
 ```text
 Luego se criba en agua. Lo que pesa se hunde: es lo que VALE.
@@ -151,7 +151,7 @@ Estos calderos de plomo existieron. Para qué servían exactamente, no se sabe.
 
 ### 10 · El fuego
 
-Entra hacia 2:01. Guárdalo como `10.mp3`.
+Entra hacia 2:09. Guárdalo como `10.mp3`.
 
 ```text
 Los fuelles avivan el horno, y del mineral sale plomo líquido.
@@ -163,7 +163,7 @@ Falta separar la plata. Se vuelve a calentar con mucho aire.
 
 ### 11 · Los lingotes
 
-Entra hacia 2:14. Guárdalo como `11.mp3`.
+Entra hacia 2:23. Guárdalo como `11.mp3`.
 
 ```text
 El plomo también se vendía, en lingotes de unos treinta y seis kilos.
@@ -175,7 +175,7 @@ Muchos han aparecido en el fondo del mar, con su barco hundido.
 
 ### 12 · La casa y el cerro
 
-Entra hacia 2:27. Guárdalo como `12.mp3`.
+Entra hacia 2:36. Guárdalo como `12.mp3`.
 
 ```text
 Desde esta casa, alguien llevaba las cuentas de la mina.
