@@ -38,3 +38,12 @@ Cada recorrido en español se puede sacar como vídeo 4K a 30 fotogramas por seg
 3. `python scripts/videos-textos.py` escribe el título, la descripción, los capítulos y las etiquetas en `youtube.txt`.
 
 La carpeta `maquetas/` no se sube a GitHub: cada vídeo pesa cerca de 1 GB.
+
+## Shorts verticales
+
+Cada maqueta tiene además un short de unos 45 segundos (1080 × 1920) para YouTube e Instagram, con un gancho y una anécdota, y hay un vídeo de un minuto que presenta la colección, en vertical y en horizontal. Repiten los planos de los recorridos, dibujados de nuevo en vertical, y solo cuentan datos que ya están en ellos.
+
+1. `scripts/shorts/guiones.txt` guarda los guiones: qué plano va con cada frase y qué dice Cora. La cabecera explica cómo se escriben.
+2. Las tomas de Cora van en `raw/cora/shorts/<maqueta>.mp3`, fuera de Git. `python scripts/shorts/shorts.py --voz <maqueta>` compara la toma con el guion.
+3. `python scripts/shorts/shorts.py <maqueta>` deja el vídeo y la portada en `maquetas/shorts/NN-<maqueta>/`. Con `--lamina` solo saca una lámina para revisar los planos. `coleccion` y `coleccion --ancho` hacen el vídeo de la colección, con música propia de `musica.py`. No conviene lanzar más de dos a la vez.
+4. `python scripts/shorts/textos.py` escribe `youtube.txt` e `instagram.txt` en cada carpeta.

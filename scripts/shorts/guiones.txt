@@ -1,0 +1,369 @@
+# Shorts de «Cartagena en miniatura». Cada bloque: ## maqueta | gancho en pantalla | título de YouTube | texto de la publicación | etiquetas propias
+# Cada línea: planos del recorrido (escena o escena.plano; se reparten la frase) | lo que dice Cora. {escrito|dicho}, [tono] y *énfasis* como en los recorridos.
+# Un plano admite +segundos (adelanta la escena), @1.2 (cuánto se aleja la cámara de pie; por defecto hasta 1.7), ~x,y,z,giro (mueve el punto de mira) y ^palabra (entra cuando se dice), en ese orden.
+# Los datos salen solo de los recorridos ya comprobados (src/diorama/recorridos).
+
+## muralla | NO ES UN MURO. | SON DOS. | El secreto de la muralla de Cartagena | La muralla púnica de Cartagena no era un muro: eran dos, con habitaciones en medio. Y aun así, la ciudad cayó en un solo día. | MurallaPúnica QartHadasht Cartago
+2 | [excited] Esta muralla tiene un secreto: no es un muro. *Son dos*.
+0 | La levantaron los cartagineses, cuando Cartagena se llamaba Qart Hadasht: ciudad nueva.
+2.1 | Entre los dos muros hay unos seis metros. Y ese hueco no se desperdicia.
+4 5 | [curious] Dentro había habitaciones. En el suelo de tierra apareció un hogar: alguien se calentó aquí las manos hace más de dos mil años.
+11 | Cuando los romanos atacaron, muchas de sus escalas se quedaban cortas. Parecía invencible.
+7 | [slowly] Y sin embargo, cayó en un solo día. ¿Cómo?
+8 1 | Mientras unos atacaban la muralla, otros cruzaron la laguna. Por donde nadie los esperaba.
+12 | [warmly] De aquel escudo quedan unas hiladas de piedra, muy cerca de la calle San Diego. ¿Las has visto?
+
+## puerto | ESTE BARCO | TE ESTÁ MIRANDO | El barco con ojos del puerto de Cartago | ¿Por qué un barco llevaba un ojo pintado en la proa? Entramos en el puerto de Qart Hadasht, el que pagaba la guerra de Cartago. | PuertoPúnico QartHadasht Fenicios
+2 | [curious] ¿Por qué este barco tiene un ojo pintado en la proa?
+0 | Estamos en Cartagena, hacia el año {215 a. C.|doscientos quince antes de Cristo.} El puerto de Cartago en Hispania.
+2 | Esos ojos aparecen en imágenes de barcos fenicios. Quizá, para que la nave viera.
+5 | [excited] Pero lo importante iba en la bodega: la plata de la sierra. Con ella, Cartago pagaba su guerra.
+7 | Y mira cómo hacían los barcos: al revés que nosotros. Primero la piel, y después las costillas.
+8 | [curious] Una nave púnica hundida en Sicilia aún conserva las letras pintadas: su guía de montaje.
+10 3 | Seis años después entraron los romanos. En el puerto, según Livio, tomaron sesenta y tres barcos de carga.
+12 | [warmly] Los barcos se fueron. La bahía sigue aquí.
+
+## teatro | 7.000 PERSONAS | Y NADIE LO RECORDABA | La ciudad que olvidó su teatro romano | Un teatro para siete mil personas, olvidado bajo un barrio entero durante siglos. Así volvió a la luz el Teatro Romano de Cartagena. | TeatroRomano CarthagoNova RomaAntigua
+7 | [excited] ¿Cómo se pierde un teatro para *siete mil* personas?
+0 | Este es el Teatro Romano de Cartagena, hacia el año {90|noventa}, en un día de función.
+2 | Aquí el asiento dice quién eres. Abajo, los privilegiados. Más arriba, soldados y hombres libres.
+5 | Los actores llevan máscara, para que el gesto llegue a la última fila.
+10 | [curious] Y sobre las puertas, los nombres de los nietos de Augusto. Gracias a ellos sabemos cuándo se levantó.
+12 | A finales del siglo tercero, un incendio lo arruinó. Encima llegaron un mercado, una iglesia y un barrio entero.
+1 | [softly] Y la ciudad lo olvidó.
+13 | A finales de los ochenta, unas obras removieron el suelo. Y la piedra volvió a asomar.
+13.1 | [warmly] Hoy puedes sentarte en el mismo sitio.
+
+## foro | ¿TE SIENTES | OBSERVADO? | Las caras que vigilaban el foro romano | Unas caras de barro en el tejado, pórfido de Egipto en el suelo y una ciudad entera de cotilleo. Así era el foro de Carthago Nova. | ForoRomano CarthagoNova Augusto
+7 | [mysterious] ¿Te sientes observado? Mira hacia arriba.
+7 | Esas caras son antefijas: rematan el tejado. Una máscara de teatro, y una Victoria entre dos capricornios.
+0 2 | [excited] Estamos en el foro de Carthago Nova. Política, religión, negocios… y muchos rumores.
+5 | Aquí, unas pocas familias deciden sobre obras, fiestas y dinero.
+6 8 | Muy cerca está el edificio más reservado: el Augusteum. Se cree que era la sede del culto al emperador.
+9 | [curious] ¿Ves los listones rojos del suelo? Son pórfido, traído de *Egipto*. Pisarlo era pisar el poder.
+3 | Con los siglos, la ciudad creció encima y lo tapó todo.
+10 | [warmly] Pero el foro sigue ahí, y se puede visitar. La próxima vez que camines por el centro, piensa en lo que pisas.
+
+## termas | SUELO RADIANTE | HACE CASI 2.000 AÑOS | Calefacción romana de hace casi 2.000 años | Paredes huecas, suelo sobre pilares y un horno que no se apaga. Así se calentaban las termas romanas de Cartagena. | TermasRomanas CarthagoNova RomaAntigua
+7 | [excited] Suelo caliente y paredes calientes. Hace casi *dos mil* años.
+0 | Son las termas romanas de Cartagena, al pie del Molinete.
+7 | El suelo descansa sobre pilares de ladrillo. Por debajo corre el aire caliente, y sube por dentro de las paredes, que están huecas.
+9@1 | [curious] Y las puertas entre las salas no están enfrentadas. Así no se escapa el calor.
+3 | ¿Era un sitio tranquilo? Séneca vivió encima de unos baños, en otra ciudad. Y se quejaba del ruido.
+5 | [playful] Golpes, vendedores a gritos… y el que canta mientras se baña.
+10 | [softly] Detrás, alguien alimenta el horno, palada a palada. Casi nadie lo veía.
+8@1.05 11 | Y casi toda la sala caliente sigue ahí, bajo la calle Honda. La gente pasa por encima sin saberlo.
+
+## alcazaba | UN CASTILLO | HECHO DE TIERRA | El castillo de tierra de Cartagena | ¿Agujeros en fila en un muro antiguo? No son disparos. Son la huella de cómo se construía un castillo con tierra. | Alcazaba CastilloDeLaConcepción AlÁndalus
+2 | [curious] ¿Ves estos agujeros en fila? No son disparos.
+2 | Son la huella de un castillo hecho de *tierra*.
+0 | Cartagena, hacia el año mil doscientos. Las fuentes árabes la llaman «la del esparto».
+2 | El truco se llama tapial. Se monta un cajón de tablas, se llena de tierra y cal, y se apisona. Golpe a golpe.
+9 | Luego se quita el cajón, y se empieza encima. Los agujeros son de los palos que lo sujetaban.
+3 | [mysterious] En castillos así, la puerta también tiene trampa: hay que girar a oscuras, bajo las armas de la guardia.
+6 | Y bajo el suelo, el mayor tesoro de un castillo: el agua de lluvia.
+1 10 | [warmly] Si subes al castillo de la Concepción, busca muros de tierra con agujeros en fila. Son estos.
+
+## casas | VIVÍAN SOBRE | UN TEATRO ROMANO | Vivían encima de un teatro romano sin saberlo | Cocinaban, dormían y tendían la ropa sobre las gradas de un teatro romano. El barrio andalusí que apareció bajo Cartagena. | AlÁndalus TeatroRomano Arqueología
+1 | [mysterious] Debajo de esta cocina hay un teatro romano. Y nadie lo recuerda ya.
+0 | Es Cartagena, hacia el año mil doscientos. Un barrio andalusí en la ladera de la Concepción.
+2 | La calle es estrecha y casi muda. Lo bonito se guarda dentro.
+3 | [curious] ¿Y si la puerta se queda abierta? La entrada hace un quiebro. Desde fuera, nadie ve el patio.
+4 | [excited] Y de pronto, la luz. Alberca, jardín, y toda la casa mirando hacia aquí.
+6 | La cocina no tiene chimenea. El humo sale como puede.
+9 | El pozo ahorra viajes… y de paso trae noticias.
+1 | Cuando se excavó el Teatro, los patios volvieron a aparecer.
+11 | [warmly] En Cartagena, cada casa tiene otra debajo. ¿Qué habrá bajo la tuya?
+
+## puertas | LA PUERTA QUE | CARTAGENA PERDIÓ | La puerta que Cartagena derribó | Todo lo que llegaba por mar pasaba por aquí. A comienzos del siglo XX la derribaron, y donde hoy se pasea había agua. | PuertasDelMuelle PuertoDeCartagena CartagenaAntigua
+0 | [slowly] Todo lo que llegaba por mar pasaba por esta puerta. Hoy ya no existe.
+1 | Son las Puertas del Muelle, en {1899|mil ochocientos noventa y nueve}. Dos arcos iguales en la muralla que mandó construir Carlos tercero.
+3 | [excited] ¡Paso! Un carro de mula cruza camino del muelle.
+4 | Dentro descansa la guardia. Cartagena es plaza militar, y se nota en cada esquina.
+7 | [curious] ¿Y ves esas barcas? Ahí está hoy la plaza de los Héroes de Cavite. Donde ahora se pasea, había agua.
+8 9 | Aquí se carga y se descarga a mano. Cada bulto tiene detrás una espalda.
+5 | A comienzos del siglo veinte, la puerta se derribó para abrir la ciudad al puerto.
+11 | [warmly] La ciudad ganó el mar. Y perdió su puerta. ¿Tú la habrías conservado?
+
+## palacio | ESTE EDIFICIO | ES UN TRIÁNGULO | El Ayuntamiento de Cartagena es un triángulo | Tres fachadas, cuatro cúpulas de zinc y una campana mucho más vieja que el propio edificio. El secreto del Palacio Consistorial. | PalacioConsistorial AyuntamientoDeCartagena Modernismo
+2 | [excited] Desde la plaza no se nota. Pero este edificio es un *triángulo*.
+0 | Es el Ayuntamiento de Cartagena, hacia {1908|mil novecientos ocho}, recién estrenado.
+2 | Tres fachadas distintas: una para la plaza, otra para el puerto y otra para el paseo. Y cuatro cúpulas de zinc, que brillan como escamas.
+3 | [curious] La campana de la torre es mucho más vieja que el edificio: de {1605|mil seiscientos cinco}. Pesa casi una tonelada.
+5 6 | ¿Entramos? Una escalera de mármol sube por el centro, y luego se abre en dos brazos.
+9 | [playful] Construirlo llevó siete años. ¿Y restaurarlo? De {1995 a 2006|mil novecientos noventa y cinco a dos mil seis}. ¡Más que levantarlo!
+10 | [warmly] Se puede entrar a verlo. Ahora, búscale los tres lados.
+
+## mayor | LO MEJOR DE ESTA CALLE | NO ESTÁ EN LOS ESCAPARATES | Lo mejor de la calle Mayor está arriba | Dos dioses, cuatro escudos y el mapa de una familia: lo que casi nadie mira en la calle Mayor de Cartagena. | CalleMayor Modernismo VíctorBeltrí
+4 | [curious] Hay dos dioses en la calle Mayor de Cartagena. Y casi nadie los mira.
+0 | Volvamos a {1916|mil novecientos dieciséis}. Las minas han dejado dinero, y el dinero ha dejado fachadas.
+4.1 | Esta es la Casa Llagostera. Sobre cerámica pintada, Mercurio, el dios del comercio, y Minerva, la de la sabiduría.
+4.1 | Y cuatro escudos: Cartagena, Murcia, Barcelona y Manlleu. El mapa de una familia.
+3 | [playful] De rojo, el Casino. Desde sus balcones se ve pasar a todo el mundo. Y todo el mundo lo sabe.
+1 | La calle apenas mide siete metros y medio. Por eso las casas crecen hacia arriba, y se asoman con miradores.
+5 9 | [warmly] Ya no hay organillo ni sombreros. Pero las fachadas siguen ahí. La próxima vez, levanta la vista.
+
+## hotel | EL ARQUITECTO | NO LO VIO ACABADO | El Gran Hotel que su arquitecto no vio terminado | Lo empezó un arquitecto y lo acabó otro. Abrimos el Gran Hotel de Cartagena como una casa de muñecas. | GranHotel Modernismo VíctorBeltrí
+4 | [slowly] El arquitecto que empezó este edificio murió sin verlo acabado.
+0 | Es el Gran Hotel de Cartagena. Abrió en {1916|mil novecientos dieciséis}, tras nueve años de obras.
+1 | Lo empezó Tomás Rico, el del Ayuntamiento. Lo terminó Víctor Beltrí.
+3 | [curious] Fíjate en los balcones: cambian en cada piso. Piedra abajo, hierro arriba. Cuanto más alto, más ligero.
+6 | [excited] ¿Lo abrimos? Como una casa de muñecas.
+8 8.1 | En el comedor, manteles blancos y voces bajas. Al otro lado de la pared, fuego, cazuelas y prisa.
+5@1.1~10.5,0,1.5 | [playful] Y en la azotea, detrás de tanta elegancia… sábanas al sol. Alguien tiene que lavarlas.
+11 | [warmly] Dejó de ser hotel, pero no dejó la esquina. Búscalo entre las calles del Aire y Jara. Primero verás la cúpula.
+
+## encuentro | EL MOMENTO EN QUE | CALLA TODA LA PLAZA | El instante en que calla toda la plaza | Madrugada de Viernes Santo en Cartagena. Dos tronos, una plaza llena y un silencio que hay que vivir. | SemanaSanta SemanaSantaCartagena ElEncuentro
+6 | [softly] Hay un momento en que esta plaza entera contiene la respiración.
+0 | Es Viernes Santo en Cartagena, y todavía no ha amanecido. La plaza se llama la Merced. Aquí todos la llaman el Lago.
+1 | Por un lado llega Jesús Nazareno, con la cruz a cuestas.
+4 | Por el otro, entre flores y tulipas, la Virgen Dolorosa. Los cartageneros la llaman «la Pequeñica».
+2 | [curious] Los tronos no llevan ruedas. En la calle, uno puede necesitar más de cien personas.
+3 | El orden es la seña de esta Semana Santa: luz, silencio y paso igual.
+6 | [slowly] Y entonces, frente a frente. La madre y el hijo.
+7 8 | Alguien canta una saeta. Y la Salve la canta la plaza entera.
+10 | [warmly] Hay cosas que no caben en una maqueta. Esta hay que vivirla.
+
+## campamento | ESTA CIUDAD EXISTE | 10 DÍAS AL AÑO | La ciudad que solo existe 10 días al año | Cincuenta tropas y legiones, un Fuego Sagrado y una guerra de hace dos mil años que se repite cada septiembre. | CarthaginesesYRomanos FiestasDeCartagena Septiembre
+0 | [excited] Esta ciudad solo existe *diez días* al año.
+1 | Es el campamento de Carthagineses y Romanos, en Cartagena.
+2 | En una calle mandan los carthagineses.
+3 | En la otra, Roma. Escudos, crestas y un solo paso.
+3.1 | [playful] El lunes, muchos volverán a la oficina. Hoy son la legión.
+4 | Unas cincuenta tropas y legiones levantan aquí sus casetas. Parece mármol. Es ilusión.
+5 | [warmly] Pero el corazón está dentro: una mesa, una silla y alguien que te invita a pasar.
+7 | [softly] La última noche se apaga el Fuego Sagrado. La llama baja. Baja un poco más…
+8+2~0,0,0,-0.2 | [excited] ¡Y el cielo responde!
+9 | Hace más de dos mil años, aquella guerra la ganó Roma. Esta, cada septiembre la ganan los dos. ¿Tú con quién vas?
+
+## batel | LA SALA QUE SE ESCONDE | BAJO EL NIVEL DEL MAR | El auditorio que baja por debajo del nivel del mar | Desde el paseo parece bajo. Por dentro caben 1.400 personas, y la sala se hunde por debajo del nivel del mar. | ElBatel PuertoDeCartagena Arquitectura
+7 | [curious] Este edificio parece bajo. Pero mira lo que esconde.
+5 | Es El Batel, el auditorio de Cartagena. Doscientos metros de largo, junto al puerto.
+5.1 | De día recuerda a unos contenedores apilados. De noche, la luz sale de dentro.
+6 | Una rampa roja te lleva hacia dentro. Y hacia abajo.
+7 | [excited] Le quitamos la tapa: la sala se hunde por debajo del *nivel del mar*.
+8 9 | Dentro caben mil cuatrocientas personas, en un mar de color turquesa.
+4 | [curious] ¿Y el nombre? Un batel es esto: una barca de remo. Todos tiran a una.
+3 | Durante siglos, una muralla separó la ciudad de su puerto.
+10 | [warmly] Hoy se llega paseando. ¿Has entrado alguna vez?
+
+## museo | UN TEATRO ENTERO | QUE NO SE VE | El teatro romano que no se ve desde la calle | Se entra por un palacio rosa, se cruza bajo una calle y bajo una iglesia… y al final del túnel espera esto. | TeatroRomano RafaelMoneo MuseoTeatroRomano
+0 | [curious] Detrás de esta plaza hay un teatro romano. ¿Lo ves? Yo tampoco.
+1@1 | Para llegar hay que entrar por un palacio de color rosa, frente al Ayuntamiento.
+2 | [excited] Y aquí está el truco: el arquitecto Rafael Moneo hizo pasar el camino por *debajo* de la ciudad.
+3 3.1 | Primero, bajo la calle. Arriba pasan los vecinos; abajo, los siglos.
+6 | [softly] Después, bajo una iglesia. Con los restos de una casa romana y su mosaico.
+7 | Santa María la Vieja se levantó sobre las gradas, cuando ya nadie sabía que estaban ahí.
+8 | [slowly] Y al final del túnel… *esto*.
+9 | El Teatro Romano de Cartagena. Apareció en {1988|mil novecientos ochenta y ocho}, bajo un barrio entero.
+11 | [warmly] Siéntate un momento en la grada. Hace dos mil años, alguien hizo lo mismo.
+
+## bombardeo | CARTAGENA, 1936 | LA NOCHE DE LAS CUATRO HORAS | El bombardeo de las cuatro horas · Cartagena, 1936 | 25 de noviembre de 1936. Una plaza de Cartagena durante el bombardeo de las cuatro horas. Una forma de no olvidarlos. | GuerraCivilEspañola MemoriaHistórica Historia
+0 | [solemn] Aquella noche, las bombas cayeron sobre Cartagena durante cuatro horas.
+0 | Es el veinticinco de noviembre de {1936|mil novecientos treinta y seis}. La luna está casi llena.
+6 | [softly] Suena la sirena. Se apagan los faroles, y en unos segundos la plaza se queda vacía.
+7 | Los aviones son de la Legión Cóndor, y vuelven por turnos. Buscan la flota.
+7 | Pero trece barcos habían salido del puerto una hora antes.
+8 | Bajo una casa, un sótano hace de refugio. Un candil, un banco, un niño de pecho. Y esperar.
+3 | ¿Cuántos murieron? Un estudio del Archivo Municipal cuenta dieciséis. Otras fuentes, cincuenta y ocho.
+1 10 | Era la plaza del Risueño. Hoy tiene terrazas y niños jugando.
+10.1 | [softly] Mirarla una noche así es una forma de no olvidarlos.
+
+## olite | NADIE PUDO | AVISARLES | El barco al que nadie pudo avisar · 1939 | 7 de marzo de 1939. Un barco con la radio averiada, más de dos mil hombres a bordo y los pescadores que salieron a buscarlos. | CastilloDeOlite GuerraCivilEspañola Historia
+0 | [solemn] Este barco lleva la radio averiada. Y nadie puede avisarle.
+1 | Es el Castillo de Olite. Siete de marzo de {1939|mil novecientos treinta y nueve}, frente a Cartagena.
+3 | Lleva más de dos mil hombres, a apoyar una sublevación que ya ha fracasado. Ellos no lo saben.
+4 | Las baterías de la costa disparan.
+6 | Se hundió en pocos minutos. La cifra más repetida es de mil cuatrocientos setenta y seis muertos.
+8 | [softly] Los pescadores salieron a buscar a los que quedaban. Jaime Gallén contó que hizo *siete viajes*.
+9 10 | El último terminó a las dos de la madrugada. En el faro de Escombreras, Carmen Hevia curaba a los heridos.
+11 | Habían venido como enemigos. Aquel día eran náufragos.
+12 | [softly] La guerra terminó veinticinco días más tarde.
+
+## arsenal | ¿CÓMO LLEGÓ | HASTA AQUÍ? | Un barco enorme en tierra firme · 1775 | Diques secos en un mar casi sin mareas, bombas que no paraban nunca y una máquina de vapor. El Arsenal de Cartagena en 1775. | ArsenalDeCartagena JorgeJuan ArmadaEspañola
+1 | [curious] Un barco enorme, en tierra firme. ¿Cómo ha llegado hasta aquí?
+1 | Flotando. Entra con el dique lleno, se cierran las puertas… y se saca toda el agua.
+0 | Es el Arsenal de Cartagena, en {1775|mil setecientos setenta y cinco}.
+5 | En otros mares ayuda la marea. Aquí casi no hay. Todo se hace a fuerza de bombas.
+6 | [serious] Hay más de cuarenta, y el agua nunca deja de filtrarse.
+7 | Las mueven presos y esclavos, por turnos, de día y de noche. El propio Jorge Juan escribió que en esta faena habían muerto muchos.
+8 | [slowly] Y a su lado, el futuro: una máquina de vapor. Fue, probablemente, la primera de España.
+13 9 | Aquí se cruzaron la ciencia más nueva y el trabajo más duro.
+13.1 | [warmly] Conviene recordar las dos cosas.
+
+## escipion | TOMARON LA MURALLA | SIN UN SOLO GOLPE | El truco de Escipión para tomar Cartagena | 209 a. C. Quinientos hombres cruzan una laguna que nadie vigila. Y todavía se discute por qué bajó el agua. | Escipión CartagoNova GuerrasPúnicas
+10 | [excited] Quinientos hombres suben a esta muralla. Y arriba… *no hay nadie*.
+0 | Año {209 a. C.|doscientos nueve antes de Cristo.} Escipión ataca Cartago Nova, la gran base cartaginesa en Hispania.
+4 | El primer asalto fracasa. El muro es muy alto, y algunas escalas se parten.
+5 | [mysterious] Pero él ha preguntado a los pescadores. La laguna del norte se puede cruzar a pie, y por la tarde baja el agua.
+7 | A sus tropas les dice otra cosa: que Neptuno, en sueños, le ha prometido ayuda.
+8 9 | [excited] Mientras todos defienden la puerta, quinientos hombres cruzan la laguna.
+6 | ¿Por qué bajó el agua? ¿La marea? ¿El viento? Todavía se discute.
+12 | [slowly] La ciudad cayó aquel mismo día. Y Cartagena empezó a ser romana.
+
+## castillitos | ESTE CASTILLO | NO ES UN CASTILLO | El falso castillo que esconde un cañón gigante | Parece medieval, pero es de los años treinta. Detrás de la fachada hay túneles y un cañón de 17 metros. | Castillitos CaboTiñoso Artillería
+1 | [mysterious] Parece un castillo medieval. *No lo es*.
+1 | Es la fachada de una fortaleza de los años treinta del siglo pasado.
+2 | [excited] Y esto es lo que guarda: un cañón de más de diecisiete metros, y más de ochenta toneladas.
+0 | Es la batería de Castillitos, en Cabo Tiñoso, cerca de Cartagena.
+4 | Dentro del monte duermen los proyectiles. Cada uno pesa ochocientos ochenta y cinco kilos.
+6 | Un ascensor los sube once metros, desde los túneles hasta la pieza.
+9 | [excited] Y llegan a unos treinta y cinco kilómetros.
+10 | [curious] ¿Disparó en la Guerra Civil? Apenas. Y las fuentes no se ponen de acuerdo en contra quién.
+11 | [warmly] Hoy se puede visitar. Y los dos cañones siguen ahí, mirando al mar.
+
+## anfiteatro | LE PUSIERON ENCIMA | UNA PLAZA DE TOROS | El anfiteatro romano escondido bajo una plaza de toros | Diez mil personas, fieras, un foso descubierto en 2023 y una plaza de toros encima. El anfiteatro romano de Cartagena. | AnfiteatroRomano CarthagoNova Gladiadores
+0 | [curious] ¿Qué hay debajo de una plaza de toros? En Cartagena, *esto*.
+0 | Un anfiteatro romano. Aquí cabían entre diez mil y once mil personas.
+3 | [excited] En estas celdas esperaban las fieras, o los hombres. ¡Sube la reja!
+8 | Un cazador frente a un jabalí. La grada ruge.
+5 | Cuanto más importante eras, más cerca te sentabas.
+7 | [mysterious] En diciembre de {2023|dos mil veintitrés} apareció un foso en el centro de la arena, con sus escaleras.
+10 | Y en {2026|dos mil veintiséis} se anunció algo más: unos trescientos noventa cráneos, más viejos que el edificio.
+10 | [softly] ¿De quién eran? Aún se investiga.
+11 | A mediados del siglo diecinueve le construyeron encima la plaza de toros.
+11.1 | [warmly] Hoy vuelve a la luz, poco a poco. Y cada año cuenta algo nuevo.
+
+## fortuna | ESTE SUELO | TE DESEA SUERTE | El suelo romano que te desea suerte | FORTVNA PROPITIA: un mensaje escrito con piedrecitas hace casi dos mil años, bajo una plaza de Cartagena. | CasaDeLaFortuna CarthagoNova RomaAntigua
+4 | [warmly] Alguien escribió esto en el suelo, con piedrecitas, para desearte *suerte*.
+4 | «Fortuna propitia». Que la fortuna te sea favorable.
+0 | Es una casa romana, hacia el año ciento cincuenta. Está debajo de la plaza del Risueño, en Cartagena.
+5@1 | [excited] ¡Llegamos a la cena! Los romanos ricos comían recostados.
+6 | Mira el techo: flores y plumas de pavo real. Estaba hecho pedazos, y se ha recompuesto.
+7 | [playful] Y alguien escribió en la pared con un carbón. La travesura tiene siglos.
+8.1 8 | [curious] ¿Y la letrina? Los arqueólogos la proponen al lado de la cocina. En aquella época era corriente.
+11 | La casa se abandonó, y la tierra guardó los colores.
+11.1 | [warmly] Hoy se puede visitar. Y el suelo sigue deseando lo mismo.
+
+## minas | 25.000 DRACMAS | AL DÍA | La sierra que daba a Roma 25.000 dracmas al día | Según Polibio, la sierra de Cartagena daba a Roma 25.000 dracmas al día. Este era el camino de un cesto de mineral. | MinasRomanas SierraMinera CarthagoNova
+1 | [slowly] Veinticinco mil dracmas *al día*. Eso daba esta sierra a Roma, según Polibio.
+0 | Es la sierra de Cartagena, unos cien años antes de Cristo. La hemos cortado para ver lo que esconde: plata.
+3 | Donde había mucho mineral, vaciaban la montaña. La mayor de estas salas medía treinta metros de alto.
+4 | [softly] Polibio habló de cuarenta mil hombres. Muchos eran esclavos. De casi ninguno sabemos el nombre.
+6 | El cesto sale por un pozo. Uno de los de verdad pasaba de los cien metros.
+7 8 | Fuera se machaca, se criba y se lava, una vez tras otra.
+9 | [excited] Y en el horno, el plomo se aparta… y queda un botón brillante. *Plata*.
+11 0 | [warmly] La próxima vez que mires la sierra, piensa en lo que hay debajo.
+
+## canton | LA CIUDAD QUE HIZO | SU PROPIA MONEDA | Cartagena, 1873: la ciudad que acuñó su propia moneda | Seis meses de cantón, una bandera con leyenda y unas monedas acuñadas en plena ciudad sitiada. | CantónDeCartagena PrimeraRepública HistoriaDeEspaña
+3 | [curious] ¿Cómo se paga a la gente en una ciudad cerrada? Haciendo monedas.
+0 | Cartagena, {1873|mil ochocientos setenta y tres}. En julio se ha declarado cantón: quiere gobernarse a sí misma.
+1 | Se cuenta que no tenían bandera roja, y que izaron la de Turquía. Un voluntario, dicen, tapó la media luna con su propia sangre.
+3.1 | [mysterious] La plata venía de Mazarrón y de objetos incautados. ¿Y los moldes? Dicen que los grabaron presos… condenados por *falsificar*.
+6 | [serious] En noviembre, el Gobierno empezó a bombardear. Llegó a disparar unas veintisiete mil veces.
+11 | El doce de enero, la fragata Numancia rompió el cerco y huyó hacia Orán.
+11.1 | [softly] Quedó una ciudad en ruinas, y unas monedas que decían: Cartagena, sitiada.
+
+## peral | TODOS LO BUSCAN. | ESTÁ JUSTO DEBAJO. | El submarino eléctrico que nadie encontró · 1890 | Una hora y tres minutos bajo el agua en 1890. El submarino de Isaac Peral, marino de Cartagena. | SubmarinoPeral IsaacPeral MuseoNaval
+0 | [mysterious] Varios barcos buscan algo entre las olas. Está *justo debajo*.
+1 | Siete de junio de {1890|mil ochocientos noventa}. El submarino de Isaac Peral, un marino de Cartagena.
+2 | Dentro van once personas, encerradas con sus máquinas.
+3 | [excited] Y su secreto: más de seiscientos acumuladores. Nada de humo. Todo eléctrico.
+5 | Lo difícil no era hundirse. Era quedarse quieto a la misma profundidad.
+10 | [curious] Le pidieron una hora bajo el agua. Aguantó una hora y *tres minutos*.
+10.1 | Y salió frente a Chipiona, mientras los demás lo buscaban en vano.
+11 | [serious] Pocos meses después, el proyecto se cerró. Todavía hoy se discute por qué.
+11.1 | [warmly] El casco estuvo a punto de acabar como chatarra. Hoy está en el Museo Naval de Cartagena.
+
+## molinete | LA PEQUEÑA | MARSELLA | Por qué llamaban a Cartagena «la pequeña Marsella» | El Gato Negro, el Trianón, La Puñalá… Una noche en los cafés cantantes del Molinete, hacia 1900. | ElMolinete Flamenco CaféCantante
+4 | [mysterious] A Cartagena la llamaron «la pequeña Marsella». Y fue por este cerro.
+0 | Es el Molinete, una noche hacia mil novecientos. Los marineros suben la cuesta.
+4 | [serious] Venían a olvidar que estaban lejos de casa. Para muchas mujeres del barrio, la vida fue muy dura.
+6 | [excited] Y arriba, los cafés cantantes. El Trianón, El Gato Negro, La Puñalá. Así se llamaban tres locales.
+8 | Uno canta. Dos tocan la guitarra. Los demás llevan el compás con las palmas.
+9 | [playful] Mira a la bailaora. Los brazos van despacio. Los tacones, no.
+2 1 | En los años sesenta y setenta, el viejo barrio se derribó. Pero debajo esperaba otra ciudad: la romana.
+10 | [warmly] Si subes al atardecer, párate un momento. Quizá oigas una guitarra.
+
+## refugio | NO CORRAS. NO GRITES. | NO MIRES AL CIELO. | Las normas para sobrevivir a un bombardeo · 1938 | Veinte bocas en una acera, sitio para unas 5.500 personas y unos picos que no paraban. El refugio de la calle Gisbert. | RefugioGuerraCivil GuerraCivilEspañola MemoriaHistórica
+1 | [serious] No corras. No grites. Y no te quedes mirando al cielo.
+2 | Eran las instrucciones para cuando sonaba la sirena.
+0 | Cartagena, hacia {1938|mil novecientos treinta y ocho}. En la calle Gisbert, el muro tiene bocas.
+3 | Entrar con calma era importante. El pánico también mataba.
+4 | [slowly] Quitamos la cima del cerro, y esto había debajo. Cabían unas cinco mil quinientas personas.
+5 | Unos juegan a las cartas. Otra hace punto. Cualquier cosa, con tal de no pensar.
+8 | [curious] ¿Y esos picos? Mientras esperaban, la gente seguía abriendo galerías.
+6 | Al acabar la guerra, quedó cerrado más de sesenta años.
+11 | [softly] Hoy, una parte es un museo. Si entras, párate un momento en silencio. Y piensa en quienes esperaron ahí.
+
+## estacion | 40 AÑOS ESPERANDO | UNA ESTACIÓN | La estación que tardó más de 40 años | La reina inauguró el tren en 1862. La estación, en cambio, eran unos barracones de madera. | EstaciónDeCartagena Ferrocarril Modernismo
+0 | [playful] El tren llegó a Cartagena. La estación tardó… más de *cuarenta años*.
+1 | Isabel Segunda inauguró la línea en {1862|mil ochocientos sesenta y dos}. Pero la estación eran unos barracones de madera.
+2 | [excited] Hasta que llegó esto: ladrillo, piedra clara y un gran arco de cristal.
+3 | [curious] ¿Y esas letras? Madrid, Zaragoza, Alicante: la compañía del tren.
+5 | Le quitamos la fachada. Abajo, los viajeros. Arriba, viviendas para el personal.
+6 | [playful] Imagina despertarte cada mañana con un silbato.
+10 11 | En el andén, la locomotora coge presión. Y siempre hay alguien que agita un pañuelo.
+13 | [warmly] El edificio sigue en pie, y los trenes siguen llegando. La próxima vez, ven un poco antes… y mira hacia arriba.
+
+## cabo | HAY UN BARCO | LLAMADO «EL NARANJITO» | El barco hundido que llevaba naranjas | Un faro hecho con piedras de una torre contra piratas, meros, barracudas y el pecio de El Naranjito. | CaboDePalos ReservaMarina Buceo
+13 | [curious] A este barco lo hundió su propia carga: *naranjas*.
+0 | Estamos en Cabo de Palos. Arriba, un faro. Abajo, el mar, cortado como una tarta.
+1 | Antes hubo aquí una torre para avisar de los piratas. Sus piedras sirvieron para levantar el faro.
+7 | [warmly] Bajamos. Esto parece un alga, pero es una planta, con raíces y con flores: la posidonia.
+10 | El señor del bajo es el mero.
+11 | [excited] ¡Y las barracudas! Todas juntas, como un remolino de plata.
+13 | Más afuera, el Isla Gomera. En {1946|mil novecientos cuarenta y seis}, de noche, se le corrió la carga de naranjas y se hundió. No todos se salvaron.
+14 | [softly] Lo llaman El Naranjito. Hoy, entre sus hierros, viven congrios y morenas.
+15 | Un mar que se recupera cuando lo dejan en paz.
+
+## marmenor | LA TRAMPILLA SECRETA | DE LAS BAÑISTAS | El secreto de los balnearios del Mar Menor | Una trampilla en el suelo, una escalerilla y al agua sin que nadie te vea. El Mar Menor de los años cincuenta. | MarMenor Balnearios RegiónDeMurcia
+3 | [mysterious] Cada caseta tenía una trampilla en el suelo. ¿Para qué?
+3 | Para bajar al agua… sin que nadie te viera.
+0 | Es el Mar Menor, hacia {1955|mil novecientos cincuenta y cinco}.
+1 | La orilla era fangosa y cubría muy poco. Así que el baño se fue mar adentro, sobre pilotes.
+5 4 | [playful] Decía la tradición que nueve baños daban salud para todo el invierno. Quien andaba con prisa… se los daba el mismo día.
+6 8 | [curious] Y esta trampa de cañas, la encañizada, se usa desde hace al menos seis siglos.
+11 | ¿Agua rosa? Son seres microscópicos que solo prosperan con mucha sal.
+13 | Los temporales de finales de los cincuenta destrozaron la mayoría de los balnearios.
+2 | [warmly] Quedan unos pocos. ¿Tú te bañaste en alguno?
+
+## socorro | EL HIJO ENFERMO | DE UN DUQUE | La llaman «la primera de España»: así empezó todo | Todo empezó en 1689, con un niño enfermo. Viernes de Dolores en Cartagena: la procesión que abre la Semana Santa. | SemanaSanta SemanaSantaCartagena CristoDelSocorro
+7 | [softly] Esta historia empieza con un niño enfermo.
+11 | En {1689|mil seiscientos ochenta y nueve}, el hijo del duque de Veragua se curó. Lo atribuyeron al Cristo del Socorro, y dos años después nació la cofradía.
+0 | Es Viernes de Dolores, y aún es de noche. En Cartagena la llaman «la primera de España»: la procesión que abre la Semana Santa.
+2@1.05~0,0,0,-0.3 | [softly] No suena ninguna banda. Solo un tambor, con la voz apagada, en señal de luto.
+4 | Delante va la Madre. Y detrás, el Hijo.
+7.1 | [curious] La cruz va reclinada. Así, quien está en un balcón le ve la cara.
+6 | Alguien lleva una cruz de troncos. De ella cuelgan los escapularios de los hermanos que han muerto este año.
+13 | [softly] También ellos hacen el camino.
+
+## sanpedro | ESTE SANTO | TIENE NÓMINA | El santo con nómina que acabó arrestado | Pedro Marina Cartagena, carpintero del Arsenal. Cada Martes Santo pide permiso para salir. Y en 2023 volvió tarde. | SemanaSanta SemanaSantaCartagena SanPedro
+5 | [playful] Este santo tiene apellidos, nómina… y un *arresto*.
+0 | Es Martes Santo, en el Arsenal de Cartagena. Aquí San Pedro es un trabajador más.
+6 | Pedro Marina Cartagena, carpintero. En nómina desde {1941|mil novecientos cuarenta y uno}.
+2 | [curious] Y como está en recinto militar, para salir en procesión necesita *permiso*.
+3 | El Ayudante Mayor lo pide por él. El Almirante contesta con un discurso.
+4 | [playful] Un año se lo concedió con una condición: nada de volver a ritmo de pasodoble.
+1 | Y sale, a hombros de ciento sesenta portapasos.
+14 | Pero en {2023|dos mil veintitrés} volvió tarde. ¿Y qué hizo el Almirante?
+12 | [excited] Arrestarlo hasta la primavera siguiente.
+14.1 | [warmly] Esta noche la puerta está abierta. Y la ciudad lo espera.
+
+## resucitado | LA VIRGEN QUE LLEGA | CASI CORRIENDO | La Virgen que corre al encuentro de su hijo | Domingo de Resurrección en Cartagena: la Virgen del Amor Hermoso sube la calle casi a la carrera. | SemanaSanta SemanaSantaCartagena DomingoDeResurrección
+1 | [excited] Mírala. La Virgen sube la calle casi *corriendo*.
+0 | Es Domingo de Resurrección en Cartagena, y la última procesión vuelve a casa.
+2 | Él ha vuelto a salir de la iglesia para recibirla. Los dos tronos quedan frente a frente.
+3 | [softly] Y se inclinan a la vez. Es un saludo.
+6 | [curious] Ella es la Virgen del Amor Hermoso. Se estrenó en {1946|mil novecientos cuarenta y seis}, y ese domingo llovió. Tuvo que salir el lunes.
+9@1.2~0,0,0,0.25 | Aquel año, treinta y nueve mujeres formaron su tercio. La cofradía las considera pioneras en España.
+8 | Y debajo del trono, treinta y dos trabajadores del puerto.
+13 | A las tres, entre cohetes, las puertas se cerrarán. Y con ellas, la Semana Santa.
+3 | [warmly] Pero ese último saludo se queda en la calle.
+
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 33 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
+mayor:0 palacio:0^todas | Treinta y tres maquetas. Y todas están *vivas*.
+muralla:2 puerto:10^Un escipion:10^ejército | Una muralla que en realidad son dos. Un puerto lleno de plata. Un ejército que cruza una laguna.
+foro:2 termas:5^Unas anfiteatro:8^Fieras | [curious] Un foro. Unas termas. ¡Fieras en la arena!
+minas:4 fortuna:4^y | Las minas de Roma, y un suelo que te desea suerte.
+alcazaba:0 casas:4^Unas | Un castillo de tierra. Unas casas sobre un teatro olvidado.
+arsenal:1 canton:3^una puertas:3^puerta | Un arsenal, una ciudad sitiada, una puerta que ya no existe.
+peral:1 | [excited] ¡Y un submarino eléctrico!
+estacion:2 palacio:2^cúpulas mayor:1^miradores hotel:6^gran molinete:9^noche | Trenes, cúpulas, miradores, un gran hotel y una noche de flamenco.
+bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
+castillitos:2 cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. El fondo del mar. Un balneario sobre el agua.
+museo:8 batel:5^con | La ciudad de hoy, con todo lo que guarda.
+socorro:7 sanpedro:2^silencio encuentro:6^luz resucitado:3^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
+campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
+casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas, *gratis*, desde el navegador. Cartagena en miniatura. ¿Por cuál empiezas?
