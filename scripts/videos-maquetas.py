@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parents[1]; SALE = RAIZ / 'maquetas'; TALLER = Path(tempfile.gettempdir()) / 'maquetas-video'
 FPS, ANCHO, ALTO, ENTRADA, COLA, BITRATE = 30, 3840, 2160, 4.0, 9.0, 34_000_000
-SIN_CORA = {'marmenor', 'socorro'}  # narradas aún con la voz de ordenador; quítala de aquí al grabarla con Cora
+SIN_CORA = {'marmenor', 'socorro', 'sanpedro'}  # narradas aún con la voz de ordenador; quítala de aquí al grabarla con Cora
 pie = lambda m: ['metamaxct.github.io/cartagena-virtual', 'Recreación digital interpretativa · Narración: ' + ('voz sintética' if m in SIN_CORA else 'Cora (ElevenLabs)')]
 arg = sys.argv[1:]; opcion = lambda n: arg[arg.index(n) + 1] if n in arg else None
 fotos, tramo = opcion('--fotos'), opcion('--tramo'); base = opcion('--base') or 'http://localhost:8796/'

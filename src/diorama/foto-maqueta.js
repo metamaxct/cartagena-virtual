@@ -28,7 +28,7 @@ async function montar({ nivel, leer, avisar }, R, focos) {
   A.pon = (n, x, y, z, yaw = 0, s = 1, sy = s, sz = s) => A.k.poner(n, x, y, z, yaw, s, sy, sz);
   let techada = true; Obra.sencilla = ligera; try { for (const f of R.fases) { f(A); await respiro(); } Obra.junta(O, RO); O.meshes(mats, escena); RO.meshes(mats, capa.g); escena.add(capa.g); } finally { Obra.sencilla = false; }
   const lim = R.lod?.[nivel] || { alta: [4.2, 12, 27], media: [3.6, 10, 22], ligera: [8, 20, 46] }[nivel], todos = [];
-  const juego = (donde = escena, uPaso) => { const e = elenco({ tallas, escena: donde, uT, lod, rnd, uPaso, metal: R.metal ?? true, limites: lim, pueblo: (k) => /^[sw]_/.test(k), seda: (k) => (/^(w_g_|n_[afmrspcbt])/.test(k) ? 0.12 : /^[sw]_/.test(k) ? 0.45 : 0.8) }); todos.push(e); return e; };
+  const juego = (donde = escena, uPaso) => { const e = elenco({ tallas, escena: donde, uT, lod, rnd, uPaso, metal: R.metal ?? true, limites: lim, pueblo: (k) => /^[sw]_/.test(k), seda: (k) => (/^(w_g_|n_[afmrspcbt]|y_(?!pen|may))/.test(k) ? 0.12 : /^[sw]_/.test(k) ? 0.45 : 0.8) }); todos.push(e); return e; };
   const E = juego(), Ec = juego(capa.g), repite = (e, l) => { for (const [k, m] of Object.entries(l)) { if (!tallas.has(k)) { console.warn('sin talla', k); continue; } const o = R.piezas?.[k] || {}, d = o.lim || REPETIDAS[k]?.[1] || [9, 30]; e.repetir(k, m, mats[o.mat || 'libre'], ligera ? d.map((v) => v * 0.6) : d, { radio: o.radio || 1.2, sombra: o.sombra ?? true, alto: o.alto || 0 }); } };
   const dato = R.dato || {}, S = await R.construir({ dato, A, E, Ec, juego, tallas, mats, escena, uT, nivel, lod, rnd, soltar, avisar, respiro, focos, ligera, det });
   repite(E, piezas); repite(Ec, pc);

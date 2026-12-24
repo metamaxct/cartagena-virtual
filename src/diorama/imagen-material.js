@@ -19,11 +19,17 @@ const TRAZA = {
       float a=abs(m.x), l=clamp(.7-a,0.,.17); s=min(s,length(vec2(a-.70+l,m.y-1.546+.33*l+.0022*sin(a*150.)))-.0024*(1.-3.*l)); s=min(s,length(vec2(a-.712,m.y-1.549))-.0125); vec2 e=m-vec2(.004,.215); s=min(s,min(gota(e,vec2(.0),.09,.0024),gota(e,vec2(.012,-.004),.06,.0018)));
       float k=cor(s,.0006+w); vec2 r1=m-vec2(-.142,.655), r2=m-vec2(.052,.68); float rz=max(1.-length(r1)/.034,1.-length(r2)/.034)*step(.4,vObj.z); float roce=smoothstep(.05,.45,rz+.9*(texture2D(uTrama,m*7.).r-.5))*step(.01,rz); base=mix(base,base*vec3(.62,.30,.25),.75*roce); base=mix(base,vec3(.15,.010,.007),.86*k); gRug=mix(gRug,.16,k); gAlt+=k*.0005;
       base=mix(base,base*vec3(.92,.80,.74),.55*smoothstep(.52,.72,texture2D(uTrama,m*1.7+.3).r)); }` },
+  // San Pedro: columna bordada delante, ramos en la falda y galón; mangas y manto con roleos propios
+  pedro: { tela: `float a=abs(m.x); if(a<.095){ bordar(b_panel(vec2(m.x*.78+.0675,mod(m.y-.10,.54)),vec2(0.))); if(abs(a-.088)<.0028||abs(a-.094)<.0012) linea(); } else { vec2 q=vec2(mod(m.x+.36,.72)*1.333,(m.y-.115)*1.5); if(m.y<.62) bordar(b_ramo(q,vec2(1.,0.))); else bordar(b_campo(m*1.35,vec2(1.))); } bordar(b_orla(vec2(m.x,m.y-.012)*1.15,vec2(1.,0.)));`,
+    manga: `if(m.x>.6){ if(m.y>.45) bordar(b_greca(vec2(m.x,m.y-.465),vec2(1.,0.))); else if(m.y>.2) bordar(b_campo(m*1.3,vec2(1.))); } else if(abs(m.x)<.2){ float x=abs(m.x); if(x<.068){ bordar(b_panel(vec2(m.x+.0675,m.y-1.0),vec2(0.))); if(abs(x-.065)<.002) linea(); } else bordar(b_campo(m*1.5,vec2(1.))); }`,
+    manto: `if(m.x<-.7&&m.x>-1.01){ float e=m.x+1.; bordar(b_panel(vec2(e-.026,mod(m.y-.05,.54)),vec2(0.))); if(e>.17&&e<.176) linea(); if(e<.010||(e>.018&&e<.0215)) linea(); } else { bordar(b_orla(vec2(m.x,m.y-.012),vec2(1.,0.))); if(m.y>.17&&m.y<1.4){ vec2 q=vec2(mod(m.x+.45,.9),m.y-.2); if(abs(m.x)<.45) bordar(b_manto(q,vec2(0.))); } }`,
+    panel: `if(m.x<.5&&m.y<.24){ if(abs(m.y-.03)<.004||abs(m.y-.045)<.002||abs(m.y-.205)<.004) linea(); bordar(b_greca(vec2(m.x,(m.y-.07)*.9),vec2(1.,0.))); }` },
+  gallo: { tela: '', manga: '', manto: '', panel: '' },
   // Soledad: madera pintada, con filete de oro en el borde del manto
   soledad: { tela: '', manga: '', manto: '', panel: '' },
 };
 // Telas que son madera pintada y barnizada: el color se aclara en la arista, se oscurece en el fondo del pliegue y brilla
-const TALLA = { soledad: 1, cristo: 1 };
+const TALLA = { soledad: 1, cristo: 1, gallo: 1 };
 const CARA = /* glsl */ `
   float cor(float d, float w){ return 1.-smoothstep(-w,w,d); }
   vec3 carnacion(vec3 c, vec2 q, float w){ float x=abs(q.x), y=q.y; vec3 rojo=c*vec3(1.04,.66,.56), k=c;
