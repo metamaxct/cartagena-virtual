@@ -26,5 +26,4 @@ Las fuentes no coinciden en cómo subía el agua el molino; el engranaje es una 
 - `marmenor-datos.js` fija terreno, medidas, rutas y viento. `-obra.js` construye; `-escena.js` anima; `-sonido.js` y `-ficha.js`, lo demás.
 - `VIENTO` es uno solo: orienta el molino, la caza de las velas y las bordadas de los barcos. Si se cambia, el timón del molino puede chocar con una rueda; mira la vista `ruedas`.
 - Las figuras salen de `marmenor.bin.gz` (`node scripts/escultura/hacer.mjs marmenor`).
-- La voz española es sintética por ahora. Al grabarla con Cora, quita `marmenor` de `SIN_CORA` en `scripts/videos-maquetas.py` y de la nota de `scripts/videos-textos.py`, y actualiza el README y [recorridos](recorridos-maquetas.md).
 - Pruebas: `node --test tests/diorama-marmenor.test.mjs`. Comprueban, entre otras cosas, que las velas no rozan nada, que los barcos no se tocan y que quien se baña hace pie.

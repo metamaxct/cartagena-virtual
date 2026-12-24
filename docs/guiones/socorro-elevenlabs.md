@@ -53,7 +53,7 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 
 ### 02 · Los dos tronos
 
-Entra hacia 0:17. Guárdalo como `02.mp3`.
+Entra hacia 0:18. Guárdalo como `02.mp3`.
 
 ```text
 Salió a las tres y media, como vía crucis, con catorce paradas para rezar.
@@ -65,7 +65,7 @@ Los dos llegan ahora ante la basílica, para la primera misa del día.
 
 ### 03 · Un solo tambor
 
-Entra hacia 0:32. Guárdalo como `03.mp3`.
+Entra hacia 0:34. Guárdalo como `03.mp3`.
 
 ```text
 [softly] Este es el que marca el paso. Un golpe hondo, [pause] y dos más leves.
@@ -75,19 +75,19 @@ Se toca destemplado, con la voz apagada, en señal de luto.
 
 ### 04 · Filas de luces
 
-Entra hacia 0:41. Guárdalo como `04.mp3`.
+Entra hacia 0:44. Guárdalo como `04.mp3`.
 
 ```text
 [slowly] Los penitentes llevan faroles de cuatro vidrios en astas negras.
 
 [curious] El capuz no lleva cono: cae blando sobre los hombros. Y la túnica se ciñe con una soga.
 
-Aquí ves menos de los que salen. [warmly] No hemos encontrado la cifra exacta.
+[whispers] Escucha un momento. Pasos, y poco más.
 ```
 
 ### 05 · La Soledad
 
-Entra hacia 0:57. Guárdalo como `05.mp3`.
+Entra hacia 1:01. Guárdalo como `05.mp3`.
 
 ```text
 [softly] La Virgen de la Soledad del Consuelo no va de pie. Está sentada sobre una peña.
@@ -99,7 +99,7 @@ La original es de José Hernández Navarro, y salió por primera vez en dos mil 
 
 ### 06 · Cristal y flor
 
-Entra hacia 1:14. Guárdalo como `06.mp3`.
+Entra hacia 1:19. Guárdalo como `06.mp3`.
 
 ```text
 [warmly] Su trono es de madera clara, con cartelas, conchas y volutas.
@@ -109,7 +109,7 @@ Las copas de cristal se llaman guardabrisas. [softly] Protegen la llama del aire
 
 ### 07 · La cruz tosca
 
-Entra hacia 1:25. Guárdalo como `07.mp3`.
+Entra hacia 1:31. Guárdalo como `07.mp3`.
 
 ```text
 Entre los dos tronos, alguien lleva una cruz de troncos, sin adornos.
@@ -121,7 +121,7 @@ Entre los dos tronos, alguien lleva una cruz de troncos, sin adornos.
 
 ### 08 · El Cristo del Socorro
 
-Entra hacia 1:37. Guárdalo como `08.mp3`.
+Entra hacia 1:44. Guárdalo como `08.mp3`.
 
 ```text
 [awe] Y detrás, el Cristo del Socorro. La cruz no va derecha: va RECLINADA.
@@ -133,29 +133,29 @@ La talla original, de mil novecientos sesenta y cinco, es de Manuel Ardil Pagán
 [sorrowful] La anterior, el Cristo Moreno, se destruyó en mil novecientos treinta y seis.
 ```
 
-### 09 · Una talla propia
+### 09 · La talla, de cerca
 
-Entra hacia 1:58. Guárdalo como `09.mp3`.
+Entra hacia 2:07. Guárdalo como `09.mp3`.
 
 ```text
 [softly] Costillas, tendones, venas, espinas. La luz baja descubre cada volumen.
 
-[warmly] Esta escultura la hemos hecho para la maqueta. No copia la imagen ni su rostro.
+[warmly] Acércate sin prisa. De lejos, casi todo esto se pierde.
 ```
 
 ### 10 · Las sogas y los faroles
 
-Entra hacia 2:09. Guárdalo como `10.mp3`.
+Entra hacia 2:20. Guárdalo como `10.mp3`.
 
 ```text
-De los brazos de la cruz bajan dos sogas gruesas hasta las varas. [curious] Mira cómo se mecen con el paso.
+De los brazos de la cruz cuelgan dos sogas gruesas. [curious] Mira cómo se mecen con el paso.
 
 En las esquinas, faroles de hierro forjado. En el centro, un monte de claveles rojos.
 ```
 
 ### 11 · Quienes lo llevan
 
-Entra hacia 2:22. Guárdalo como `11.mp3`.
+Entra hacia 2:33. Guárdalo como `11.mp3`.
 
 ```text
 [warmly] No hay ruedas ni motor. Hay hombros, y horas de camino.
@@ -165,7 +165,7 @@ Los bomberos escoltan al Cristo, con el casco en el brazo.
 
 ### 12 · Una promesa
 
-Entra hacia 2:31. Guárdalo como `12.mp3`.
+Entra hacia 2:42. Guárdalo como `12.mp3`.
 
 ```text
 [curious] La historia empieza en mil seiscientos ochenta y nueve, con un niño enfermo: el hijo del duque de Veragua.
@@ -177,24 +177,24 @@ Se refundó en mil novecientos sesenta y uno. Desde entonces, la ciudad madruga 
 
 ### 13 · La Caridad
 
-Entra hacia 2:49. Guárdalo como `13.mp3`.
+Entra hacia 3:01. Guárdalo como `13.mp3`.
 
 ```text
 La basílica de la Caridad los recibe con la puerta abierta y la fachada encendida.
 
 [softly] Al fondo está la Patrona de la ciudad, con el Hijo muerto en los brazos.
 
-Del interior solo hemos hecho lo que se alcanza a ver desde la calle, muy simplificado.
+El templo se terminó en mil ochocientos noventa y tres. [curious] Su gran cúpula recuerda a la del Panteón de Roma.
 ```
 
 ### 14 · Viene el día
 
-Entra hacia 3:05. Guárdalo como `14.mp3`.
+Entra hacia 3:19. Guárdalo como `14.mp3`.
 
 ```text
 [slowly] Sobre la cúpula, el cielo empieza a azulear. La luna ya se ha puesto.
 
-La campana que oyes es cosa nuestra: no sabemos si suena a esta hora.
+[warmly] Suena una campana. En la calle, nadie se mueve todavía.
 
 [softly] Después de la misa seguirán hasta que amanezca. [whispers] Y la Semana Santa habrá empezado.
 ```

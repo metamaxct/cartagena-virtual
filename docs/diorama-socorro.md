@@ -25,5 +25,4 @@ Las medidas de fachada, cúpula y tronos están estimadas; la planta sale de Ope
 - `socorro-datos.js` fija plantas, medidas, avance y vistas. `-tronos.js`, `-obra.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `socorro.js` es la receta de `foto-maqueta.js`.
 - Imágenes: `MODULO=./imagenes-socorro.mjs node scripts/escultura/hacer-imagenes.mjs`. La anatomía común está en `anatomia.mjs`. Figuras: `node scripts/escultura/hacer.mjs socorro`.
 - El paquete fino de las tallas (7,7 MB) solo se descarga en calidad media y alta.
-- La voz española es sintética por ahora. Al grabarla con Cora, quita `socorro` de `SIN_CORA` en `scripts/videos-maquetas.py` y de la nota de `scripts/videos-textos.py`, y actualiza el README y [recorridos](recorridos-maquetas.md).
 - Pruebas: `node --test tests/diorama-socorro.test.mjs`.

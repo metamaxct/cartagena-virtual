@@ -28,5 +28,4 @@ La fachada sigue la composición real, pero sus medidas, los adornos, el campana
 
 - `resucitado-datos.js` fija medidas, formación, avance, reverencia y vistas. `-tronos.js`, `-obra.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `resucitado.js` es la receta de `foto-maqueta.js`.
 - Imágenes: `MODULO=./imagenes-resucitado.mjs node scripts/escultura/hacer-imagenes.mjs`. Las figuras salen de los paquetes `sanpedro`, `encuentro` y `verano`.
-- La voz española es sintética por ahora. Al grabarla con Cora, quita `resucitado` de `SIN_CORA` en `scripts/videos-maquetas.py` y de la nota de `scripts/videos-textos.py`, y actualiza el README y [recorridos](recorridos-maquetas.md).
 - Pruebas: `node --test tests/diorama-resucitado.test.mjs`.

@@ -1,4 +1,4 @@
-// Recorrido guiado de La carrera de la Virgen. Datos: los de su ficha (cofradía, Ayuntamiento, prensa). Lo inventado se dice.
+// Recorrido guiado de La carrera de la Virgen. Datos: los de su ficha (cofradía, Ayuntamiento, prensa). Lo interpretado se explica en la ficha.
 import { vistas } from '../resucitado-datos.js';
 import { escena, planosDe } from '../tomas.js';
 const p = planosDe(vistas);
@@ -22,13 +22,13 @@ export const recorrido = [
   ]),
   escena('resucitado', ['El Resucitado', 'The Risen Christ', 'Le Ressuscité'], [p(0, 'resucitado', { g: 0.3, corte: true }), p(2, 'rostro', { g: 0.35, z: [1.15, 0.95] })], [
     ['La imagen de la cofradía es de Juan González Moreno, de {1943|mil novecientos cuarenta y tres}.', 'The brotherhood’s image is by Juan González Moreno, from {1943|nineteen forty-three}.', 'L’image de la confrérie est de Juan González Moreno, de {1943|mille neuf cent quarante-trois}.'],
-    ['Esta la hemos esculpido nosotros. [softly] No copia aquella ni su rostro.', 'We sculpted this one ourselves. It copies neither that image nor its face.', 'Celle-ci, nous l’avons sculptée nous-mêmes. Elle ne copie ni l’autre ni son visage.'],
+    ['[softly] Ya no hay clavos ni corona de espinas. Solo alguien que se levanta.', 'No more nails, no crown of thorns. Only someone who is rising.', 'Plus de clous, plus de couronne d’épines. Seulement quelqu’un qui se relève.'],
     ['Un brazo en alto, un manto dorado y una nube bajo los pies.', 'One arm raised, a golden mantle and a cloud beneath his feet.', 'Un bras levé, un manteau doré et un nuage sous les pieds.'],
   ]),
   escena('tulipas', ['Flor blanca y cristal azul', 'White flowers, blue glass', 'Fleurs blanches et verre bleu'], [p(0, 'tulipas', { g: 0.35, corte: true }), p(1, 'canastilla', { g: 0.25 })], [
-    ['[awe] Lo rodean torres de flor blanca, con lirios y tulipas de cristal azul.', 'Around him rise towers of white flowers, with lilies and tulip lamps of blue glass.', 'Autour de lui, des tours de fleurs blanches, avec des lys et des tulipes de verre bleu.'],
+    ['[awe] Lo rodean grandes ramos de flor blanca, con lirios y tulipas de cristal azul.', 'Around him rise great sprays of white flowers, with lilies and tulip lamps of blue glass.', 'Autour de lui, de grands bouquets blancs, avec des lys et des tulipes de verre bleu.'],
     ['El trono es de talla dorada con aplicaciones de caoba. Se hizo en {1999|mil novecientos noventa y nueve}.', 'The float is gilded carving with mahogany inlays. It was made in {1999|nineteen ninety-nine}.', 'Le trône est en bois sculpté doré, avec des applications d’acajou. Il date de {1999|mille neuf cent quatre-vingt-dix-neuf}.'],
-    ['Pesa unos mil seiscientos kilos, y lo llevan cien portapasos. Aquí caben menos.', 'It weighs some sixteen hundred kilos, and a hundred bearers carry it. Fewer fit here.', 'Il pèse environ mille six cents kilos, et cent porteurs le portent. Ici, il y en a moins.'],
+    ['Pesa unos mil seiscientos kilos. [warmly] Lo llevan cien portapasos.', 'It weighs some sixteen hundred kilos. A hundred bearers carry it.', 'Il pèse environ mille six cents kilos. Cent porteurs le portent.'],
   ]),
   escena('virgen', ['La Virgen del Amor Hermoso', 'The Virgin of Fair Love', 'La Vierge du Bel Amour'], [p(0, 'virgen', { g: 0.3, corte: true }), p(1, 'amor', { g: 0.35, z: [1.15, 0.95] })], [
     ['[warmly] Y esta es ella. No llora: su gesto es sereno.', 'And this is her. She is not weeping: her expression is serene.', 'Et la voici. Elle ne pleure pas : son visage est serein.'],
@@ -38,7 +38,7 @@ export const recorrido = [
   escena('corona', ['Corona y palio', 'Crown and canopy', 'Couronne et dais'], [p(0, 'corona', { g: 0.4 }), p(1, 'palio', { g: 0.3, corte: true })], [
     ['Lleva corona, y detrás una ráfaga de rayos y estrellas.', 'She wears a crown, and behind it a burst of rays and stars.', 'Elle porte une couronne et, derrière, une gloire de rayons et d’étoiles.'],
     ['El palio es de terciopelo azul, con flecos, cordones y borlas de oro.', 'The canopy is of blue velvet, with golden fringes, cords and tassels.', 'Le dais est en velours bleu, avec des franges, des cordons et des glands d’or.'],
-    ['[softly] Los bordados son dibujo nuestro. No reproducen los suyos.', 'The embroidery is our own design. It does not reproduce hers.', 'Les broderies sont de notre dessin. Elles ne reproduisent pas les siennes.'],
+    ['Por dentro también está bordado. [softly] Esa parte casi solo la ve ella.', 'It is embroidered on the inside too. Hardly anyone but her ever sees that part.', 'Il est brodé à l’intérieur aussi. Cette partie-là, il n’y a guère qu’elle qui la voit.'],
   ]),
   escena('portapasos', ['A hombros', 'On their shoulders', 'À dos d’hommes'], [p(0, 'portapasos', { g: 0.25, corte: true })], [
     ['Debajo, los portapasos: túnica blanca y fajín azul.', 'Beneath, the bearers: white tunic and blue sash.', 'Dessous, les porteurs : tunique blanche et ceinture bleue.'],
@@ -46,15 +46,16 @@ export const recorrido = [
   ]),
   escena('tercio', ['Treinta y nueve mujeres', 'Thirty-nine women', 'Trente-neuf femmes'], [p(0, 'azules', { g: 0.3, corte: true }), p(1, 'blancos', { g: 0.25, corte: true })], [
     ['Aquel año, treinta y nueve mujeres formaron su tercio. [curious] La cofradía las considera *pioneras* en España.', 'That year, thirty-nine women formed her company of penitents. The brotherhood regards them as pioneers in Spain.', 'Cette année-là, trente-neuf femmes formèrent son cortège. La confrérie les considère comme des pionnières en Espagne.'],
-    ['Visten de azul, con cordón blanco. Los penitentes del Resucitado van de blanco, con capa.', 'They wear blue, with a white cord. The penitents of the Risen Christ wear white, with a cape.', 'Elles sont en bleu, avec un cordon blanc. Les pénitents du Ressuscité sont en blanc, avec une cape.'],
+    ['Entonces iban enteras de azul. Hoy el tercio viste de blanco, con capa azul.', 'Back then they were all in blue. Today the company wears white, with a blue cape.', 'À l’époque, tout était bleu. Aujourd’hui, le cortège est en blanc, avec une cape bleue.'],
   ]),
   escena('romanos', ['Soldados y banda', 'Soldiers and band', 'Soldats et fanfare'], [p(0, 'romanos', { g: 0.25, corte: true }), p(1, 'banda', { g: 0.25, corte: true })], [
     ['Los soldados romanos desfilan con la cofradía desde los años cuarenta.', 'The Roman soldiers have paraded with the brotherhood since the nineteen forties.', 'Les soldats romains défilent avec la confrérie depuis les années quarante.'],
-    ['La marcha que oyes es nuestra. No pudimos confirmar los autores de las que toca la cofradía.', 'The march you hear is our own. We could not confirm who wrote the ones the brotherhood uses.', 'La marche que vous entendez est de nous. Nous n’avons pas pu confirmer les auteurs de celles de la confrérie.'],
+    ['[happy] Y la música también ha cambiado. Hoy suena a fiesta.', 'And the music has changed as well. Today it sounds like a celebration.', 'Et la musique a changé, elle aussi. Aujourd’hui, elle a un air de fête.'],
   ]),
   escena('iglesia', ['Santa María de Gracia', 'Santa María de Gracia', 'Santa María de Gracia'], [p(0, 'fachada', { g: 0.25, corte: true }), p(1, 'hornacina', { g: 0.3 })], [
     ['La iglesia es Santa María de Gracia: ladrillo, puertas verdes y un remate de curvas con su cruz.', 'The church is Santa María de Gracia: brick, green doors and a curved gable with its cross.', 'L’église est Santa María de Gracia : brique, portes vertes et un fronton courbe avec sa croix.'],
-    ['Hemos seguido su composición. [softly] Las medidas, el campanario y las casas vecinas son interpretación.', 'We followed its composition. The measurements, the belfry and the houses next door are interpretation.', 'Nous avons suivi sa composition. Les mesures, le clocher et les maisons voisines sont une interprétation.'],
+    ['Se empezó en {1713|mil setecientos trece}. [curious] Y la fachada nunca se terminó: el ladrillo se quedó a la vista.', 'It was begun in {1713|seventeen thirteen}. And the façade was never finished: the brick was left bare.', 'On la commença en {1713|mille sept cent treize}. Et la façade ne fut jamais achevée : la brique est restée nue.'],
+    ['Arriba, la Virgen. [softly] Y junto a las puertas laterales, cuatro santos de piedra.', 'Above, the Virgin. And beside the side doors, four saints in stone.', 'En haut, la Vierge. Et près des portes latérales, quatre saints de pierre.'],
   ]),
   escena('publico', ['La cofradía más joven', 'The youngest brotherhood', 'La plus jeune confrérie'], [p(0, 'balcones', { g: 0.25, corte: true }), p(1, 'publico', { g: 0.25, corte: true })], [
     ['La del Resucitado es la más joven de las cuatro cofradías. Salió por primera vez en {1943|mil novecientos cuarenta y tres}.', 'This is the youngest of the four brotherhoods. It first went out in {1943|nineteen forty-three}.', 'C’est la plus jeune des quatre confréries. Elle sortit pour la première fois en {1943|mille neuf cent quarante-trois}.'],

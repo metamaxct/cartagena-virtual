@@ -25,7 +25,7 @@ Español, inglés y francés. Se usa el idioma elegido en el menú de salida o e
 
 ## Grabar con ElevenLabs
 
-La voz elegida para todas es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. Treinta están grabadas en español; el Mar Menor (`marmenor`), el Socorro (`socorro`) y el Resucitado (`resucitado`) llevan de momento la voz sintética y se grabarán cuando se renueven los créditos. No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
+La voz elegida para todas es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. Las treinta y tres están grabadas en español. No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
 
 Hay un guion por maqueta en [guiones](guiones/), con las indicaciones de tono, énfasis y pausas; por ejemplo, el del [Teatro](guiones/teatro-elevenlabs.md). Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA` (cambia el nombre de la maqueta), que vuelve a sincronizar la cámara y los subtítulos.
 

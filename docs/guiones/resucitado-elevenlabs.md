@@ -63,7 +63,7 @@ Va al encuentro de su hijo.
 
 ### 03 · El encuentro
 
-Entra hacia 0:22. Guárdalo como `03.mp3`.
+Entra hacia 0:23. Guárdalo como `03.mp3`.
 
 ```text
 [slowly] Él ha vuelto a salir de la iglesia para recibirla.
@@ -73,7 +73,7 @@ Los dos tronos quedan frente a frente, ante la puerta de Santa María de Gracia.
 
 ### 04 · La reverencia
 
-Entra hacia 0:32. Guárdalo como `04.mp3`.
+Entra hacia 0:33. Guárdalo como `04.mp3`.
 
 ```text
 [softly] Entonces se inclinan los dos a la vez. Es un saludo.
@@ -83,31 +83,31 @@ En la maqueta lo repiten cada medio minuto, para que no te lo pierdas.
 
 ### 05 · El Resucitado
 
-Entra hacia 0:41. Guárdalo como `05.mp3`.
+Entra hacia 0:42. Guárdalo como `05.mp3`.
 
 ```text
 La imagen de la cofradía es de Juan González Moreno, de mil novecientos cuarenta y tres.
 
-Esta la hemos esculpido nosotros. [softly] No copia aquella ni su rostro.
+[softly] Ya no hay clavos ni corona de espinas. Solo alguien que se levanta.
 
 Un brazo en alto, un manto dorado y una nube bajo los pies.
 ```
 
 ### 06 · Flor blanca y cristal azul
 
-Entra hacia 0:56. Guárdalo como `06.mp3`.
+Entra hacia 0:58. Guárdalo como `06.mp3`.
 
 ```text
-[awe] Lo rodean torres de flor blanca, con lirios y tulipas de cristal azul.
+[awe] Lo rodean grandes ramos de flor blanca, con lirios y tulipas de cristal azul.
 
 El trono es de talla dorada con aplicaciones de caoba. Se hizo en mil novecientos noventa y nueve.
 
-Pesa unos mil seiscientos kilos, y lo llevan cien portapasos. Aquí caben menos.
+Pesa unos mil seiscientos kilos. [warmly] Lo llevan cien portapasos.
 ```
 
 ### 07 · La Virgen del Amor Hermoso
 
-Entra hacia 1:14. Guárdalo como `07.mp3`.
+Entra hacia 1:17. Guárdalo como `07.mp3`.
 
 ```text
 [warmly] Y esta es ella. No llora: su gesto es sereno.
@@ -119,19 +119,19 @@ La original, también de González Moreno, llegó en marzo de mil novecientos cu
 
 ### 08 · Corona y palio
 
-Entra hacia 1:28. Guárdalo como `08.mp3`.
+Entra hacia 1:32. Guárdalo como `08.mp3`.
 
 ```text
 Lleva corona, y detrás una ráfaga de rayos y estrellas.
 
 El palio es de terciopelo azul, con flecos, cordones y borlas de oro.
 
-[softly] Los bordados son dibujo nuestro. No reproducen los suyos.
+Por dentro también está bordado. [softly] Esa parte casi solo la ve ella.
 ```
 
 ### 09 · A hombros
 
-Entra hacia 1:41. Guárdalo como `09.mp3`.
+Entra hacia 1:48. Guárdalo como `09.mp3`.
 
 ```text
 Debajo, los portapasos: túnica blanca y fajín azul.
@@ -141,37 +141,39 @@ En mil novecientos cuarenta y seis eran treinta y dos trabajadores del puerto.
 
 ### 10 · Treinta y nueve mujeres
 
-Entra hacia 1:51. Guárdalo como `10.mp3`.
+Entra hacia 1:59. Guárdalo como `10.mp3`.
 
 ```text
 Aquel año, treinta y nueve mujeres formaron su tercio. [curious] La cofradía las considera PIONERAS en España.
 
-Visten de azul, con cordón blanco. Los penitentes del Resucitado van de blanco, con capa.
+Entonces iban enteras de azul. Hoy el tercio viste de blanco, con capa azul.
 ```
 
 ### 11 · Soldados y banda
 
-Entra hacia 2:05. Guárdalo como `11.mp3`.
+Entra hacia 2:12. Guárdalo como `11.mp3`.
 
 ```text
 Los soldados romanos desfilan con la cofradía desde los años cuarenta.
 
-La marcha que oyes es nuestra. No pudimos confirmar los autores de las que toca la cofradía.
+[happy] Y la música también ha cambiado. Hoy suena a fiesta.
 ```
 
 ### 12 · Santa María de Gracia
 
-Entra hacia 2:17. Guárdalo como `12.mp3`.
+Entra hacia 2:21. Guárdalo como `12.mp3`.
 
 ```text
 La iglesia es Santa María de Gracia: ladrillo, puertas verdes y un remate de curvas con su cruz.
 
-Hemos seguido su composición. [softly] Las medidas, el campanario y las casas vecinas son interpretación.
+Se empezó en mil setecientos trece. [curious] Y la fachada nunca se terminó: el ladrillo se quedó a la vista.
+
+Arriba, la Virgen. [softly] Y junto a las puertas laterales, cuatro santos de piedra.
 ```
 
 ### 13 · La cofradía más joven
 
-Entra hacia 2:31. Guárdalo como `13.mp3`.
+Entra hacia 2:42. Guárdalo como `13.mp3`.
 
 ```text
 La del Resucitado es la más joven de las cuatro cofradías. Salió por primera vez en mil novecientos cuarenta y tres.
@@ -181,7 +183,7 @@ Su color es el blanco. [warmly] Y su día, el más alegre de la semana.
 
 ### 14 · Hasta el año que viene
 
-Entra hacia 2:43. Guárdalo como `14.mp3`.
+Entra hacia 2:56. Guárdalo como `14.mp3`.
 
 ```text
 [slowly] A las tres, entre cohetes, la Virgen entrará en la iglesia.

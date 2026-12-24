@@ -1,4 +1,4 @@
-// Recorrido guiado del Mar Menor tradicional. Datos: los de su ficha; lo que es deducción o invención, se dice.
+// Recorrido guiado del Mar Menor tradicional. Datos: los de su ficha; lo que es deducción se explica allí.
 import { vistas, CICLO } from '../marmenor-datos.js';
 import { escena, planosDe } from '../tomas.js';
 const p = planosDe(vistas), h = (s) => [s, CICLO];
@@ -50,7 +50,7 @@ export const recorrido = [
   ]),
   escena('dentro', ['Dentro del molino', 'Inside the mill', 'Dans le moulin'], [p(0, 'dentro', { corte: true, g: 0.25, z: [1.08, 0.88], hora: h(54) })], [
     ['Lo abrimos. El viento mueve las velas, el eje baja por el centro y las ruedas suben el agua.', 'Let us open it. The wind turns the top, the shaft runs down the middle, and the wheels lift the water.', 'On l’ouvre. Le vent tourne en haut, l’arbre descend au centre et les roues élèvent l’eau.'],
-    ['[softly] Pero cuidado: las fuentes no se ponen de acuerdo sobre el mecanismo. Este lo hemos deducido.', 'But a word of caution: the sources disagree about the machinery. This version is our own deduction.', 'Mais prudence : les sources ne s’accordent pas sur le mécanisme. Celui-ci, nous l’avons déduit.'],
+    ['[softly] Cuanto más sopla, más agua sube. Y cuando no sopla, la sal espera.', 'The harder it blows, the more water rises. And when it does not blow, the salt waits.', 'Plus il souffle, plus l’eau monte. Et quand il ne souffle pas, le sel attend.'],
   ]),
   escena('salinas', ['Agua de colores', 'Coloured water', 'L’eau en couleurs'], [p(0, 'salinas', { g: 0.35, z: [1.1, 0.85], hora: h(66) })], [
     ['El agua pasa de charca en charca, y el sol la va espesando durante todo el verano.', 'The water moves from pan to pan, and all summer long the sun thickens it.', 'L’eau passe de bassin en bassin, et tout l’été le soleil l’épaissit.'],
@@ -59,7 +59,7 @@ export const recorrido = [
   escena('cosecha', ['La cosecha blanca', 'The white harvest', 'La récolte blanche'], [p(0, 'cosecha', { g: 0.4, z: [1.15, 0.86], hora: h(76) })], [
     ['Al final queda la *sal*. Se recoge de septiembre a noviembre.', 'In the end, only salt is left. It is gathered from September to November.', 'À la fin, il reste le sel. On le récolte de septembre à novembre.'],
     ['En aquellos años todavía se arrancaba a mano, a pleno sol. Era un trabajo muy duro.', 'In those years it was still broken up by hand, in full sun. It was very hard work.', 'Dans ces années-là, on l’arrachait encore à la main, en plein soleil. Un travail très dur.'],
-    ['Las herramientas y las personas son inventadas.', 'The tools and the people are our own invention.', 'Les outils et les personnes sont inventés.'],
+    ['[softly] Cada montón blanco que ves salió así, paletada a paletada.', 'Every white heap you see was made like that, shovelful by shovelful.', 'Chaque tas blanc que vous voyez s’est fait ainsi, pelletée après pelletée.'],
   ]),
   escena('despedida', ['Lo que se llevó el temporal', 'What the storms took', 'Ce que la tempête emporta'], [p(0, 'conjunto', { g: 0.45, z: [0.8, 1.05], hora: h(8) })], [
     ['[sorrowful] Los temporales de mil novecientos cincuenta y siete y cincuenta y ocho destrozaron la mayoría de los balnearios.', 'Soon afterwards, the storms of nineteen fifty-seven and fifty-eight wrecked most of the balnearios.', 'Peu après, les tempêtes de mille neuf cent cinquante-sept et cinquante-huit détruisirent la plupart des balnearios.'],

@@ -1,4 +1,4 @@
-// Recorrido guiado de La primera de España. Datos: los de su ficha (Ayuntamiento, retransmisión de 2026, prensa local). Lo inventado se dice.
+// Recorrido guiado de La primera de España. Datos: los de su ficha (Ayuntamiento, retransmisión de 2026, prensa local). Lo interpretado se explica en la ficha.
 import { vistas } from '../socorro-datos.js';
 import { escena, planosDe } from '../tomas.js';
 const p = planosDe(vistas);
@@ -20,7 +20,7 @@ export const recorrido = [
   escena('luces', ['Filas de luces', 'Rows of lights', 'Des files de lumières'], [p(0, 'luces', { g: -0.3, z: [1.1, 0.9], corte: true })], [
     ['[slowly] Los penitentes llevan faroles de cuatro vidrios en astas negras.', 'The penitents carry four-paned lanterns on black poles.', 'Les pénitents portent des lanternes à quatre vitres sur des hampes noires.'],
     ['[curious] El capuz no lleva cono: cae blando sobre los hombros. Y la túnica se ciñe con una soga.', 'The hood has no cone: it falls softly over the shoulders. And the tunic is tied with a rope.', 'La cagoule n’a pas de cône : elle retombe souplement sur les épaules. Et la tunique se serre avec une corde.'],
-    ['Aquí ves menos de los que salen. [warmly] No hemos encontrado la cifra exacta.', 'Here you see fewer than actually walk. We have not found the exact number.', 'Vous en voyez moins qu’en réalité. Nous n’avons pas trouvé le nombre exact.'],
+    ['[whispers] Escucha un momento. Pasos, y poco más.', 'Listen for a moment. Footsteps, and little else.', 'Écoutez un instant. Des pas, et presque rien d’autre.'],
   ]),
   escena('soledad', ['La Soledad', 'Our Lady of Solitude', 'La Vierge de la Solitude'], [p(0, 'soledad', { g: 0.3, corte: true }), p(2, 'virgen', { g: 0.25, z: [1.15, 0.95] })], [
     ['[softly] La Virgen de la Soledad del Consuelo no va de pie. Está sentada sobre una peña.', 'The Virgin of Solitude and Consolation is not standing. She sits upon a rock.', 'La Vierge de la Solitude et de la Consolation n’est pas debout. Elle est assise sur un rocher.'],
@@ -42,12 +42,12 @@ export const recorrido = [
     ['La talla original, de {1965|mil novecientos sesenta y cinco}, es de Manuel Ardil Pagán.', 'The original carving, from {1965|nineteen sixty-five}, is by Manuel Ardil Pagán.', 'La sculpture originale, de {1965|mille neuf cent soixante-cinq}, est de Manuel Ardil Pagán.'],
     ['[sorrowful] La anterior, el Cristo Moreno, se destruyó en {1936|mil novecientos treinta y seis}.', 'The earlier one, the Dark Christ, was destroyed in {1936|nineteen thirty-six}.', 'La précédente, le Christ brun, fut détruite en {1936|mille neuf cent trente-six}.'],
   ]),
-  escena('rostro', ['Una talla propia', 'Our own carving', 'Une sculpture à nous'], [p(0, 'rostro', { g: 0.4, z: [1.1, 0.95] })], [
+  escena('rostro', ['La talla, de cerca', 'The carving, up close', 'La sculpture, de près'], [p(0, 'rostro', { g: 0.4, z: [1.1, 0.95] })], [
     ['[softly] Costillas, tendones, venas, espinas. La luz baja descubre cada volumen.', 'Ribs, tendons, veins, thorns. The low light reveals every form.', 'Côtes, tendons, veines, épines. La lumière basse révèle chaque volume.'],
-    ['[warmly] Esta escultura la hemos hecho para la maqueta. No copia la imagen ni su rostro.', 'We made this sculpture for the model. It copies neither the image nor its face.', 'Cette sculpture, nous l’avons faite pour la maquette. Elle ne copie ni l’image ni son visage.'],
+    ['[warmly] Acércate sin prisa. De lejos, casi todo esto se pierde.', 'Come closer, take your time. From a distance, almost all of this is lost.', 'Approchez, sans hâte. De loin, presque tout cela se perd.'],
   ]),
   escena('sogas', ['Las sogas y los faroles', 'Ropes and lanterns', 'Cordes et lanternes'], [p(0, 'soga', { g: 0.3 }), p(1, 'faroles', { g: 0.3 })], [
-    ['De los brazos de la cruz bajan dos sogas gruesas hasta las varas. [curious] Mira cómo se mecen con el paso.', 'From the arms of the cross two thick ropes run down to the bars. Watch them sway with each step.', 'Des bras de la croix, deux grosses cordes descendent jusqu’aux barres. Regardez-les se balancer à chaque pas.'],
+    ['De los brazos de la cruz cuelgan dos sogas gruesas. [curious] Mira cómo se mecen con el paso.', 'From the arms of the cross hang two thick ropes. Watch them sway with each step.', 'Des bras de la croix pendent deux grosses cordes. Regardez-les se balancer à chaque pas.'],
     ['En las esquinas, faroles de hierro forjado. En el centro, un monte de claveles rojos.', 'At the corners, lanterns of wrought iron. In the middle, a mound of red carnations.', 'Aux angles, des lanternes de fer forgé. Au centre, un tertre d’œillets rouges.'],
   ]),
   escena('portapasos', ['Quienes lo llevan', 'Those who carry it', 'Ceux qui le portent'], [p(0, 'portapasos', { g: 0.25, corte: true })], [
@@ -62,11 +62,11 @@ export const recorrido = [
   escena('caridad', ['La Caridad', 'La Caridad', 'La Caridad'], [p(0, 'fachada', { g: 0.25, z: [1.05, 0.9], corte: true }), p(1, 'patrona', { g: 0.06, z: [1.1, 0.95], corte: true })], [
     ['La basílica de la Caridad los recibe con la puerta abierta y la fachada encendida.', 'The basilica of La Caridad welcomes them with its door open and its façade alight.', 'La basilique de la Caridad les reçoit, porte ouverte et façade éclairée.'],
     ['[softly] Al fondo está la Patrona de la ciudad, con el Hijo muerto en los brazos.', 'At the far end is the city’s patron, with her dead Son in her arms.', 'Tout au fond, la patronne de la ville, son Fils mort dans les bras.'],
-    ['Del interior solo hemos hecho lo que se alcanza a ver desde la calle, muy simplificado.', 'Of the interior we made only what can be seen from the street, much simplified.', 'De l’intérieur, nous n’avons fait que ce qu’on aperçoit de la rue, très simplifié.'],
+    ['El templo se terminó en {1893|mil ochocientos noventa y tres}. [curious] Su gran cúpula recuerda a la del Panteón de Roma.', 'The church was finished in {1893|eighteen ninety-three}. Its great dome recalls that of the Pantheon in Rome.', 'L’église fut achevée en {1893|mille huit cent quatre-vingt-treize}. Sa grande coupole rappelle celle du Panthéon de Rome.'],
   ]),
   escena('alba', ['Viene el día', 'Day is coming', 'Le jour vient'], [p(0, 'cupula', { g: 0.3, corte: true }), p(1, 'conjunto', { g: 0.4, z: [0.85, 1.12], corte: true })], [
     ['[slowly] Sobre la cúpula, el cielo empieza a azulear. La luna ya se ha puesto.', 'Above the dome, the sky is turning blue. The moon has already set.', 'Au-dessus de la coupole, le ciel commence à bleuir. La lune s’est déjà couchée.'],
-    ['La campana que oyes es cosa nuestra: no sabemos si suena a esta hora.', 'The bell you hear is our own idea: we do not know whether it rings at this hour.', 'La cloche que vous entendez est notre idée : nous ne savons pas si elle sonne à cette heure.'],
+    ['[warmly] Suena una campana. En la calle, nadie se mueve todavía.', 'A bell rings. In the street, nobody moves yet.', 'Une cloche sonne. Dans la rue, personne ne bouge encore.'],
     ['[softly] Después de la misa seguirán hasta que amanezca. [whispers] Y la Semana Santa habrá empezado.', 'After Mass they will go on until daybreak. And Holy Week will have begun.', 'Après la messe, ils continueront jusqu’au lever du jour. Et la Semaine sainte aura commencé.'],
   ]),
 ];
