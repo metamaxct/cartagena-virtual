@@ -5,14 +5,14 @@ import { Obra } from './obra.js';
 import { PELO } from './reparto.js';
 import { bombillas, lamparas, parpadeo } from './foto-maqueta.js';
 import { materialImagen } from './imagen-material.js';
-import { COLOR_SANPEDRO, AUREOLA, LLAVES } from './sanpedro-imagen-datos.js';
+import { COLOR_SANPEDRO, AUREOLA, LLAVES, OJOS } from './sanpedro-imagen-datos.js';
 import { mapaDe, materialTalla } from './talla-textura.js';
 import { construye, APOYO, TORRES } from './sanpedro-tronos.js';
 import { lejania } from './sanpedro-obra.js';
-import { PASO_T, COMPAS_T, EJE, AVANCE, casa, puerta, buque, tronos, trono, falta, andando, vaiven, portan, formacion as F, gentio, farolas } from './sanpedro-datos.js';
+import { PASO_T, COMPAS_T, EJE, AVANCE, casa, puerta, buque, tronos, trono, falta, andando, vaiven, portan, formacion as F, gentio, farolas, HACHOTE_SP } from './sanpedro-datos.js';
 const { sin, cos, PI, max, min, atan2, abs, floor } = Math, TAU = 2 * PI, H = PI / 2, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4;
-const PORTA = { tela: 0xe4dfd2, manto: 0x100f13, orla: 0x100f13 }, ROJO = { tela: 0x86101a, manto: 0x86101a, orla: 0xe4dfd2 };
+const PORTA = { tela: 0xe4dfd2, manto: 0x100f13, orla: 0x100f13 }, TERCIO = { tela: 0xe9e5dc, manto: 0x0e0d11, orla: 0x0e0d11 }, ROJO = { tela: 0x86101a, manto: 0x86101a, orla: 0xe4dfd2 };
 const ABRIGOS = [0x15171c, 0x1b2130, 0x22252b, 0x2c2f35, 0x1a2338, 0x3a3630, 0x4a4238, 0x24302c, 0x55565a, 0x2a2224, 0x6f6350, 0x35404e, 0x8a7d68, 0x5a1f22, 0x2f4a3a, 0xa7a196, 0x33383f, 0xb9a98c, 0x7a3030], TELAS = [0x2a2d33, 0x5a5f66, 0xb9b4a8, 0x1d2536, 0x6a2a2a, 0x3d4a5a, 0x8a8274, 0xd2cec4, 0x4a3a30, 0x2c3a33], VIVOS = [0x8f2f2a, 0x2b5a8a, 0xb58a2e, 0x3a6b4a, 0x9a4f6e, 0x27324a];
 const MEZCLA = ['s_hombre', 's_senoraB', 's_brazos', 's_senora', 's_movil', 's_bolsillos', 's_senora_brazos', 's_joven', 's_movil', 's_abuela', 's_senora', 's_mochila', 's_viejo', 's_senora_movil', 's_hombre', 's_senora_brazos', 's_bolsillos', 's_senoraB', 's_brazos', 's_joven', 's_senora', 's_viejo', 's_senora_movil', 's_senoraB', 's_senora', 's_abuela', 's_hombre'], ella = /senora|abuela/, PANTALLA = [0, 1.6, 0.3945], PIEL = [0xd9a27a, 0xc68a60, 0xcf946a, 0xb87a52];
 
@@ -28,9 +28,9 @@ export async function construir(X) {
   const B = { fino, ligera, rnd, s: 1, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flores[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
   obra((O) => { B.O = O; construye.pedro(B); }, alza);
   for (const [k, l] of Object.entries(flores)) ea.repetir('flor_' + k, l, mats.petalo, { alta: [4.2, 10], media: [2.6, 7], ligera: [0.8, 4] }[nivel], { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], ligera ? [3.6, 10] : [6, 17], { radio: 0.6 });
-  { const mapa = await mapaDe(`./assets/dioramas/tripo-sanpedro${ligera ? '-ligera' : ''}.webp`), figura = new T.Group(), cortes = ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34]; soltar.push(mapa); alza.add(figura); figura.position.set(...APOYO.pedro);
+  { const [mapa, cara] = await Promise.all(['', '-cara'].map((k) => mapaDe(`./assets/dioramas/tripo-sanpedro${k}${ligera ? '-ligera' : ''}.webp`))), figura = new T.Group(), cortes = ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34]; soltar.push(mapa, cara); alza.add(figura); figura.position.set(...APOYO.pedro);
     const pon = (n, mat, donde, [x, y, z] = [0, 0, 0], giro2 = 0, k = 1) => { const im = new T.LOD(); soltar.push(mat); tallas.get('s_' + n).forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; im.addLevel(m, [0, ...cortes][i] ?? 60, 0.06); }); im.position.set(x, y, z); im.rotation.y = giro2; im.scale.setScalar(k); donde.add(im); return im; }, orfebre = materialImagen('gallo', COLOR_SANPEDRO.atributos);
-    pon('pedro', materialTalla(mapa), figura); pon('aureola', orfebre, figura, AUREOLA.sitio); pon('llaves', orfebre, figura, LLAVES.sitio, LLAVES.giro).rotation.z = Math.PI; pon('gallo', materialImagen('gallo', COLOR_SANPEDRO.gallo), alza, APOYO.gallo, -0.35, 0.86); }
+    pon('pedro', materialTalla(mapa), figura); pon('pedrocara', materialTalla(cara, { ojos: OJOS, key: 'tallaCara' }), figura); pon('aureola', orfebre, figura, AUREOLA.sitio); pon('llaves', orfebre, figura, LLAVES.sitio, LLAVES.giro).rotation.z = Math.PI; pon('gallo', materialImagen('gallo', COLOR_SANPEDRO.gallo), alza, APOYO.gallo, -0.35, 0.86); }
   // Portapasos: todos con el mismo paso y la misma altura, y la vara en el hombro de dentro
   const CARGA = { fijo: 0.045, paso: PASO, fase: 0, c: PORTA }; portan().forEach(([x, z], i) => { if (ligera && abs(x) < 1 && abs(z) < 3.2) return; e.pon((x > 0 ? ['y_varaD', 'y_varaD3', 'y_varaD2'] : ['y_varaI', 'y_varaI3', 'y_varaI2'])[(i * 2 + floor(i / 6)) % 3], x, 0, z, 0, { ...CARGA, escala: rnd(0.993, 1.007) }); }); g.rotation.y = tronos.pedro.giro;
   const pedro = { n: 'pedro', g, alza, e, ea };
@@ -44,7 +44,10 @@ export async function construir(X) {
   { const [x, z, g2] = F.jefe; E.entra('y_oficialS', cara(3), (a, t) => { a.anda(0, 0); a.gira('torso', 0.006 * osc(t, 1.2), 0, 0); }, [x, 0, z, g2]); }
   // Formación: quieta de verdad
   const recta = { c: { tela: 0x14161f, manto: 0x14161f, orla: 0x14161f } }; F.guardias.forEach(([x, z, g2]) => Ef.pon('y_guardia', x, 0, z, g2, { ...firme(), ...recta })); F.granaderos.forEach(([x, z, g2]) => Ef.pon('y_granadero', x, 0, z, g2, { ...firme(), ...recta })); F.piquete.forEach(([x, z, g2]) => Ef.pon('y_infanteP', x, 0, z, g2, { ...firme(), ...recta })); F.ordenanzas.forEach(([x, z, g2]) => Ef.pon('y_infante', x, 0, z, g2, { ...firme(), ...recta })); F.centinela.forEach(([x, z, g2]) => Ef.pon('y_infanteD', x, 0, z, g2, { ...firme(), ...recta })); F.marineros.forEach(([x, z, g2]) => Ef.pon('y_marinero', x, 0, z, g2, { ...firme(), ...recta })); F.cubierta.forEach(([x, z, g2]) => Ef.pon('y_marinero', x, buque.cubierta, z, g2, { ...firme(), ...recta }));
-  F.penitentes.forEach(([x, z, g2]) => Em.pon('y_penitente', x, 0, z, g2, { ...marca(0), c: ROJO }));
+  const lote = (geo, mat, lista, donde = escena) => { const m = new T.InstancedMesh(geo, mat, max(1, lista.length)); lista.forEach((x, i) => m.setMatrixAt(i, x)); m.count = lista.length; m.frustumCulled = false; m.castShadow = false; donde.add(m); return m; }, molde = (fn) => obra(fn).children[0].geometry;
+  // Tercio de capirotes: firmes en dos filas, con el hachote hacia el centro. El tubo da luz azulada y las tres velas, amarilla
+  { const tubos = [], velas = [], H2 = HACHOTE_SP; F.penitentes.forEach(([x, z, g2]) => { const s = x < puerta.x ? -1 : 1, m = marca(0); Ef.pon(s > 0 ? 'y_capiroteI' : 'y_capiroteD', x, 0, z, g2, { ...m, fijo: 0, c: TERCIO }); const base = new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, g2), S.setScalar(m.escala)).multiply(M.makeTranslation(s * H2.x, 0, H2.z)); tubos.push(base); for (let i = 0; i < 3; i++) { const a = ((i + 0.5) * TAU) / 3; velas.push(base.clone().multiply(M.makeTranslation(0.058 * sin(a), H2.y0, 0.058 * cos(a)))); } });
+    const n = ligera ? 6 : 12; lote(molde((O) => O.lathe('tuboE', 0, H2.y0, 0, [[0.03, 0], [0.029, 0.1], [0.026, H2.y1 - H2.y0]], n)), mats.tuboE, tubos); lote(molde((O) => O.lathe('velaE', 0, 0, 0, [[0.006, 0], [0.007, 0.03], [0.0115, 0.042], [0.008, 0.062], [0, 0.078]], ligera ? 5 : 8)), mats.velaE, velas); }
   // ---------- banda ----------
   { const [x, z, g2] = F.director, u = (t) => (t / PASO_T) * TAU; E.entra('y_director', cara(2), (a, t) => { const k = u(t); a.anda(0, 0); a.gira('torso', 0.02, 0.05 * sin(k / 4), 0); a.gira('antebrazoD', -0.3 * abs(cos(k)), 0.24 * sin(k), 0); a.gira('antebrazoI', -0.16 * abs(cos(k)), -0.14 * sin(k), 0); a.gira('cabeza', -0.05, 0.22 * sin(k / 8), 0); }, [x, 0, z, g2]); }
   const golpe = (t, cada, a0 = 0) => { const v = (((t - a0) / cada) % 1 + 1) % 1, d = min(v, 1 - v); return min(1, d * cada / 0.13); };
@@ -57,7 +60,6 @@ export async function construir(X) {
   const abrigo = (i) => ({ tela: 0x15171c, manto: [0x1b2130, 0x5a1f22, 0x15171c, 0x3a3630][i % 4], orla: 0x15171c });
   F.porche.forEach(([dx, z, k], i) => { const x = casa.x + dx, y = casa.suelo; if (/^s_/.test(k)) E.pon(k, x, y, z, H + rnd(-0.12, 0.12), { mira: [C0[0], C0[1]], escala: 0.97, c: abrigo(i) }); else E.entra(k, k === 'y_mayordomo' ? { ...ROJO, piel: PIEL[1], pelo: PELO[2] } : cara(i + 1), (a, t) => (k === 'y_oficialS' ? (a.anda(0, 0), a.gira('cabeza', -0.1, 0, 0)) : alma(a, t, i * 2.3, 0.5)), [x, y, z, H + (z < EJE ? -0.1 : 0.1)]); });
   F.mirador.forEach((u, i) => E.pon(['s_senora', 's_hombre', 's_senoraB', 's_joven', 's_abuela'][i % 5], casa.x - 0.42, casa.piso + 0.08, EJE - u, H + rnd(-0.2, 0.2), { mira: [C0[0] - 1, C0[1]], escala: 0.96, c: abrigo(i) }));
-  const lote = (geo, mat, lista, donde = escena) => { const m = new T.InstancedMesh(geo, mat, max(1, lista.length)); lista.forEach((x, i) => m.setMatrixAt(i, x)); m.count = lista.length; m.frustumCulled = false; m.castShadow = false; donde.add(m); return m; }, molde = (fn) => obra(fn).children[0].geometry;
   for (const [l, d] of [[pantallas, escena], [pantallasC, A.capa.g]]) lote(molde((O) => O.quad('movilE', [0.071, -0.033, 0], [-0.071, -0.033, 0], [-0.071, 0.033, 0], [0.071, 0.033, 0])), mats.movilE, l, d);
   const viste = (k, a) => { if (a.c) return a.c; if (/^s_/.test(k)) { const m = uno(/nino/.test(k) ? VIVOS : ABRIGOS), t = uno(TELAS); return { tela: t, manto: m, orla: t }; } return null; };
   for (const q of [E, Eq, Ef, Em, Ep, Epf, e]) q.reparte(viste);

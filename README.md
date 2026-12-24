@@ -462,7 +462,7 @@ con una vista de la simulación. Los encuadres son aproximados.
 El tráfico cambia con el reloj. Consulta las [líneas urbanas y fuentes](docs/transit.md)
 para los recorridos y las franjas de servicio representados.
 
-En español, Cora narra las 53 balizas, las 18 etapas de Aventuras, las 56 vistas de Cartagena ayer y hoy y los documentales generales. También guía, con ElevenLabs, veintinueve de los treinta y tres recorridos de Cartagena en miniatura (los del Mar Menor, el Socorro, San Pedro y el Resucitado llevan de momento voz sintética); en inglés y francés llevan voz sintética local. Cada una de las diez figuras de Personajes ilustres tiene su propia voz en español de España, tanto en el documental como en la guía en primera persona. Son recreaciones interpretativas. Se conserva la alternativa A · Cercana donde estaba disponible.
+En español, Cora narra las 53 balizas, las 18 etapas de Aventuras, las 56 vistas de Cartagena ayer y hoy y los documentales generales. También guía, con ElevenLabs, treinta de los treinta y tres recorridos de Cartagena en miniatura (los del Mar Menor, el Socorro y el Resucitado llevan de momento voz sintética); en inglés y francés llevan voz sintética local. Cada una de las diez figuras de Personajes ilustres tiene su propia voz en español de España, tanto en el documental como en la guía en primera persona. Son recreaciones interpretativas. Se conserva la alternativa A · Cercana donde estaba disponible.
 
 Las voces anteriores se generaron localmente con Piper a partir de [SHARVARD](https://datashare.ed.ac.uk/handle/10283/574)
 (español, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)),

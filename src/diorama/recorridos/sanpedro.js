@@ -31,7 +31,7 @@ export const recorrido = [
     ['El vínculo es mucho más viejo. En {1763|mil setecientos sesenta y tres}, los calafates ya cuidaban de su trono.', 'The bond is much older. In {1763|seventeen sixty-three}, the ship caulkers were already looking after his float.', 'Le lien est bien plus ancien. En {1763|mille sept cent soixante-trois}, les calfats veillaient déjà sur son trône.'],
   ]),
   escena('rostro', ['El apóstol', 'The apostle', 'L’apôtre'], [p(0, 'rostro', { g: 0.4, z: [1.15, 0.95] }), p(1, 'llaves', { g: 0.16 })], [
-    ['[softly] Acércate. La mano en el pecho, la barba gris, la mirada perdida.', 'Come closer. A hand on his chest, a thick grey beard, a distant gaze.', 'Approchez. La main sur la poitrine, la barbe grise, le regard perdu.'],
+    ['[softly] Acércate. La mano en el pecho, la frente arrugada, la barba gris y rizada.', 'Come closer. A hand on his chest, a furrowed brow, a curly grey beard.', 'Approchez. La main sur la poitrine, le front plissé, la barbe grise et bouclée.'],
     ['Viste terciopelo rojo bordado en oro, bajo un manto negro.', 'He wears red velvet, richly embroidered in gold, under a black mantle.', 'Il porte du velours rouge brodé d’or, sous un manteau noir.'],
     ['Y en la mano izquierda, sus dos llaves: las del cielo.', 'And in his left hand, his two keys: the keys of heaven.', 'Et dans la main gauche, ses deux clefs : celles du ciel.'],
   ]),
@@ -55,10 +55,15 @@ export const recorrido = [
     ['[warmly] La marcha que oyes es «Mektub», de Mariano San Miguel, de {1925|mil novecientos veinticinco}.', 'The march you hear is “Mektub”, by Mariano San Miguel, from {1925|nineteen twenty-five}.', 'La marche que vous entendez est « Mektub », de Mariano San Miguel, de {1925|mille neuf cent vingt-cinq}.'],
     ['[softly] Es la marcha de San Pedro.', 'It is Saint Peter’s march.', 'C’est la marche de saint Pierre.'],
   ]),
-  escena('puerta', ['La puerta y el reloj', 'The gate and the clock', 'La porte et l’horloge'], [p(0, 'reloj', { g: 0.2, corte: true }), p(1, 'penitentes', { g: 0.2, corte: true })], [
+  escena('puerta', ['La puerta y el reloj', 'The gate and the clock', 'La porte et l’horloge'], [p(0, 'reloj', { g: 0.2, corte: true })], [
     ['Y esta es la puerta que quiere cruzar, con su torre del reloj.', 'And this is the gate he wants to pass, with its clock tower.', 'Et voici la porte qu’il veut franchir, avec sa tour de l’horloge.'],
     ['El reloj da la hora desde febrero de {1866|mil ochocientos sesenta y seis}. Tiene cuatro esferas.', 'The clock has been telling the time since February {1866|eighteen sixty-six}. It has four faces.', 'L’horloge donne l’heure depuis février {1866|mille huit cent soixante-six}. Elle a quatre cadrans.'],
-    ['[slowly] Los penitentes, de terciopelo rojo, ya salen. El rojo es el color de los californios.', 'The penitents, in red velvet, are already going out. Red is the colour of the Californios.', 'Les pénitents, en velours rouge, sortent déjà. Le rouge est la couleur des Californios.'],
+  ]),
+  escena('tercio', ['El tercio de capirotes', 'The hooded penitents', 'Les pénitents en capirote'], [p(0, 'penitentes', { g: 0.2, corte: true }), p(1, 'capirote', { g: 0.3, corte: true })], [
+    ['[awe] Delante, en dos filas, forma el tercio de San Pedro.', 'In front, in two files, stand the penitents of Saint Peter.', 'Devant, sur deux files, se tiennent les pénitents de saint Pierre.'],
+    ['Túnica de terciopelo blanco, capa negra y un capirote blanco, muy alto.', 'A white velvet tunic, a black cape and a very tall white hood.', 'Tunique de velours blanc, cape noire et très haute cagoule blanche.'],
+    ['[curious] Mira el hachote: tres ángeles rodean la luz, bajo la tiara y las llaves.', 'Look at the torch: three angels surround the light, beneath the tiara and the keys.', 'Regardez la torche : trois anges entourent la lumière, sous la tiare et les clefs.'],
+    ['[slowly] Mañana, Miércoles Santo, los colores se invierten: túnica negra y capa blanca.', 'Tomorrow, Holy Wednesday, the colours are reversed: black tunic and white cape.', 'Demain, Mercredi saint, les couleurs s’inversent : tunique noire et cape blanche.'],
   ]),
   escena('salida', ['Permiso concedido', 'Leave granted', 'Permission accordée'], [p(0, 'permiso', { g: -0.25, corte: true }), p(2, 'conjunto', { g: 0.35, z: [0.88, 1.12], corte: true })], [
     ['[playfully] Pero San Pedro no siempre cumple. En {2023|dos mil veintitrés} volvió tarde de la procesión.', 'But Saint Peter does not always obey. In {2023|twenty twenty-three} he came back late from the procession.', 'Mais saint Pierre n’obéit pas toujours. En {2023|deux mille vingt-trois}, il rentra en retard de la procession.'],

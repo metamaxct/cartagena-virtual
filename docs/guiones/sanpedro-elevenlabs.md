@@ -1,6 +1,6 @@
 # San Pedro pide permiso: guion para ElevenLabs
 
-Voz: **Cora - Relaxed & Natural** (`Sp57wugtIMQc3lhms94f`). Modelo: **Eleven v4**. Idioma: español de España. Son 14 bloques, uno por escena.
+Voz: **Cora - Relaxed & Natural** (`Sp57wugtIMQc3lhms94f`). Modelo: **Eleven v4**. Idioma: español de España. Son 15 bloques, uno por escena.
 
 Este archivo sale de `src/diorama/recorridos/sanpedro.js`. Para cambiar una frase, cámbiala allí y ejecuta `node scripts/recorridos-guion.mjs sanpedro`.
 
@@ -65,7 +65,7 @@ Llega a hombros, con todos los portapasos al mismo paso.
 
 ### 03 · Ante la residencia
 
-Entra hacia 0:26. Guárdalo como `03.mp3`.
+Entra hacia 0:27. Guárdalo como `03.mp3`.
 
 ```text
 El trono se detiene ante la residencia del Almirante, engalanada con banderas.
@@ -75,7 +75,7 @@ Todavía está en recinto militar. [curious] Sin licencia, no puede cruzar la pu
 
 ### 04 · La petición
 
-Entra hacia 0:37. Guárdalo como `04.mp3`.
+Entra hacia 0:38. Guárdalo como `04.mp3`.
 
 ```text
 Quien habla por él es el Ayudante Mayor del Arsenal.
@@ -85,7 +85,7 @@ Quien habla por él es el Ayudante Mayor del Arsenal.
 
 ### 05 · La respuesta
 
-Entra hacia 0:45. Guárdalo como `05.mp3`.
+Entra hacia 0:47. Guárdalo como `05.mp3`.
 
 ```text
 [mischievously] El Almirante contesta con un discurso. Un año empezó haciéndose de rogar.
@@ -95,7 +95,7 @@ Entra hacia 0:45. Guárdalo como `05.mp3`.
 
 ### 06 · Pedro Marina Cartagena
 
-Entra hacia 0:57. Guárdalo como `06.mp3`.
+Entra hacia 1:00. Guárdalo como `06.mp3`.
 
 ```text
 [mischievously] Aquí tiene hasta apellidos: Pedro Marina Cartagena, carpintero del Arsenal.
@@ -107,10 +107,10 @@ El vínculo es mucho más viejo. En mil setecientos sesenta y tres, los calafate
 
 ### 07 · El apóstol
 
-Entra hacia 1:13. Guárdalo como `07.mp3`.
+Entra hacia 1:17. Guárdalo como `07.mp3`.
 
 ```text
-[softly] Acércate. La mano en el pecho, la barba gris, la mirada perdida.
+[softly] Acércate. La mano en el pecho, la frente arrugada, la barba gris y rizada.
 
 Viste terciopelo rojo bordado en oro, bajo un manto negro.
 
@@ -119,7 +119,7 @@ Y en la mano izquierda, sus dos llaves: las del cielo.
 
 ### 08 · El gallo
 
-Entra hacia 1:26. Guárdalo como `08.mp3`.
+Entra hacia 1:33. Guárdalo como `08.mp3`.
 
 ```text
 [curious] A sus pies, un gallo. Recuerda la noche en que Pedro negó tres veces a Jesús.
@@ -127,7 +127,7 @@ Entra hacia 1:26. Guárdalo como `08.mp3`.
 
 ### 09 · Una cúpula de plata
 
-Entra hacia 1:32. Guárdalo como `09.mp3`.
+Entra hacia 1:40. Guárdalo como `09.mp3`.
 
 ```text
 [awe] Lo sostiene una cúpula plateada, que recuerda a la del Vaticano.
@@ -137,7 +137,7 @@ Alrededor, torres de flor blanca y más de ciento cincuenta luces.
 
 ### 10 · Oro y caoba
 
-Entra hacia 1:42. Guárdalo como `10.mp3`.
+Entra hacia 1:51. Guárdalo como `10.mp3`.
 
 ```text
 Debajo, talla dorada, terciopelo y plata sobre madera oscura.
@@ -147,7 +147,7 @@ Debajo, talla dorada, terciopelo y plata sobre madera oscura.
 
 ### 11 · La formación
 
-Entra hacia 1:52. Guárdalo como `11.mp3`.
+Entra hacia 2:02. Guárdalo como `11.mp3`.
 
 ```text
 Lo escoltan granaderos con uniforme de la antigua artillería de marina.
@@ -159,7 +159,7 @@ Y desde el muelle, la dotación de un buque mira en silencio.
 
 ### 12 · La marcha
 
-Entra hacia 2:05. Guárdalo como `12.mp3`.
+Entra hacia 2:15. Guárdalo como `12.mp3`.
 
 ```text
 [warmly] La marcha que oyes es «Mektub», de Mariano San Miguel, de mil novecientos veinticinco.
@@ -169,19 +169,31 @@ Entra hacia 2:05. Guárdalo como `12.mp3`.
 
 ### 13 · La puerta y el reloj
 
-Entra hacia 2:14. Guárdalo como `13.mp3`.
+Entra hacia 2:24. Guárdalo como `13.mp3`.
 
 ```text
 Y esta es la puerta que quiere cruzar, con su torre del reloj.
 
 El reloj da la hora desde febrero de mil ochocientos sesenta y seis. Tiene cuatro esferas.
-
-[slowly] Los penitentes, de terciopelo rojo, ya salen. El rojo es el color de los californios.
 ```
 
-### 14 · Permiso concedido
+### 14 · El tercio de capirotes
 
-Entra hacia 2:30. Guárdalo como `14.mp3`.
+Entra hacia 2:35. Guárdalo como `14.mp3`.
+
+```text
+[awe] Delante, en dos filas, forma el tercio de San Pedro.
+
+Túnica de terciopelo blanco, capa negra y un capirote blanco, muy alto.
+
+[curious] Mira el hachote: tres ángeles rodean la luz, bajo la tiara y las llaves.
+
+[slowly] Mañana, Miércoles Santo, los colores se invierten: túnica negra y capa blanca.
+```
+
+### 15 · Permiso concedido
+
+Entra hacia 2:58. Guárdalo como `15.mp3`.
 
 ```text
 [playfully] Pero San Pedro no siempre cumple. En dos mil veintitrés volvió tarde de la procesión.

@@ -32,6 +32,7 @@ export const VAIVEN = 0.021;
 export const vaiven = (t) => (0.12 + 0.88 * andando(t)) * VAIVEN * Math.sin((t / PASO_T) * 2 * PI);
 // ---------- quién forma y dónde: [x, z, giro] ----------
 const W = -H, fila = (x0, x1, n, z, g) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / (n - 1), z, g]), columna = (z0, z1, n, x, g) => fila(z0, z1, n, x, g).map(([z, a, b]) => [a, z, b]);
+export const HACHOTE_SP = { x: 0.262, z: 0.285, y0: 1.458, y1: 1.665 }; // hachote del tercio: eje, y dónde empieza y acaba el tubo de luz
 export const formacion = {
   ayudante: [-5.7, EJE, W], almirante: [casa.x + 0.62, casa.suelo, EJE, H], atril: [casa.x + 1.14, casa.suelo, EJE],
   mayordomos: [[-4.6, EJE - 1.15, W], [-4.6, EJE + 1.15, W], [-3.2, EJE - 2.5, W], [-4.2, EJE - 2.5, W]], cabo: ['pedro', 0, 5.25],
@@ -42,7 +43,7 @@ export const formacion = {
   granaderos: [...columna(-1.4, -6.2, 5, -8.1, H), ...columna(5.4, 10.2, 5, -8.1, H)],
   piquete: [...fila(-5.2, 4.6, 9, -5.0, 0), ...fila(-5.2, 4.6, 9, -6.3, 0)], jefe: [-6.6, -4.6, 0.25],
   director: [9.9, 9.0, H], banda: [],
-  penitentes: [...columna(-4.4, -24.2, 12, puerta.x - 1.0, PI), ...columna(-4.4, -24.2, 12, puerta.x + 1.0, PI)], // [D] los penitentes salen por la puerta
+  penitentes: [...columna(-4.4, -24.2, 13, puerta.x - 1.0, PI), ...columna(-4.4, -24.2, 13, puerta.x + 1.0, PI)], // tercio de capirotes de San Pedro, en dos filas hacia la puerta: va delante del trono [D]; número y sitio exactos [H]
   marineros: columna(-6.4, 3.6, 6, 21.9, -H), cubierta: columna(-17.5, -3.6, 9, buque.x - buque.manga / 2 + 0.62, -H), ordenanzas: [[21.9, -8.4, -H], [21.9, 5.6, -H]], centinela: [[puerta.x - puerta.col, -13.7, 0], [puerta.x + puerta.col, -13.7, 0]],
 };
 { const F = [['clarinete', 'clarinete', 'clarinete', 'clarinete', 'clarinete'], ['clarinete', 'clarinete', 'clarinete', 'trompeta', 'trompeta'], ['trompeta', 'trompeta', 'trompeta', 'trombon', 'trombon'], ['tuba', 'trombon', 'trombon', 'tuba', 'tuba'], ['caja', 'platos', 'bombo', 'caja', 'caja']]; F.forEach((f, i) => f.forEach((q, j) => formacion.banda.push(['y_' + q, 11.4 + i * 1.12, 7.0 + j * 1.0 + 0.02 * i, W]))); }
@@ -77,7 +78,7 @@ export const vistas = {
   almirante: { texto: 'El Almirante responde', a: 1.05, b: 0.03, d: 3.4, ancho: 1.3, t: [-9.2, 1.75, EJE] },
   ayudante: { texto: 'El Ayudante Mayor', a: -0.94, b: 0.05, d: 2.3, ancho: 1.0, t: [-5.6, 1.5, EJE] },
   pedro: { ancla: 'pedro', texto: 'San Pedro', a: -1.36, b: 0.06, d: 6.6, ancho: 1.12, t: [C[0], 4.35, C[1]] },
-  rostro: { ancla: 'pedro', texto: 'El rostro', a: -1.2, b: 0.02, d: 1.3, ancho: 1.3, t: [C[0], 5.4, C[1]] },
+  rostro: { ancla: 'pedro', texto: 'El rostro', a: -1.24, b: 0.0, d: 0.92, ancho: 1.3, t: [C[0], 5.36, C[1]] },
   llaves: { ancla: 'pedro', texto: 'Las llaves', a: -1.5, b: 0.05, d: 2.3, ancho: 1.3, t: [C[0] - 0.1, 4.75, C[1] + 0.08] },
   gallo: { ancla: 'pedro', texto: 'El gallo', a: -1.25, b: 0.08, d: 1.7, ancho: 1.3, t: [C[0] - 0.66, 3.66, C[1]] },
   cupula: { ancla: 'pedro', texto: 'La cúpula de plata', a: -1.42, b: 0.08, d: 3.6, ancho: 1.3, t: [C[0] - 0.6, 3.3, C[1]] },
@@ -88,7 +89,8 @@ export const vistas = {
   piquete: { texto: 'El piquete', a: -0.42, b: 0.1, d: 8.0, ancho: 1.5, t: [-1.6, 1.4, -5.4] },
   banda: { texto: 'La banda', a: -1.8, b: 0.16, d: 8.4, ancho: 1.5, t: [13.0, 1.4, 9.0] },
   guardias: { texto: 'Los guardiamarinas', a: -0.85, b: 0.09, d: 6.4, ancho: 1.3, t: [2.0, 1.4, EJE + 2.95] },
-  penitentes: { texto: 'Los penitentes salen', a: 0.1, b: 0.13, d: 12, ancho: 1.3, t: [12, 2.8, -11] },
+  penitentes: { texto: 'El tercio de capirotes', a: 0.1, b: 0.13, d: 12, ancho: 1.3, t: [12, 2.8, -11] },
+  capirote: { texto: 'El traje y el hachote', a: 3.62, b: 0.04, d: 2.7, ancho: 1.3, t: [12.8, 1.5, -6.05] },
   reloj: { texto: 'La puerta del Arsenal', a: -0.2, b: 0.02, d: 36, ancho: 1.6, t: [12, 11.6, -15] },
   fachada: { texto: 'La residencia', a: 1.25, b: 0.12, d: 25, ancho: 1.5, t: [-10, 5.4, 2] },
   buque: { texto: 'El buque amarrado', a: -0.5, b: 0.14, d: 26, ancho: 1.5, t: [27, 3.4, 2] },
