@@ -29,6 +29,7 @@ const cargar = {
   minas: () => import('./minas.js'),
   canton: () => import('./canton.js'),
   peral: () => import('./peral.js'),
+  molinete: () => import('./molinete.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),
