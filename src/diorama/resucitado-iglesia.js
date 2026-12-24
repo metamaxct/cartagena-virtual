@@ -112,6 +112,7 @@ export function fachada(A) {
   // Ático: recuadros, pilastrillas y la peana donde se posa la Virgen (la talla la pone la escena)
   for (const s of [-1, 1]) { recuadro(s * 2.15, 0.95, 12.1, 13.7, zc); recuadro(s * 6.4, 1.5, 11.95, 12.15 + 0.02, 0); for (const x of [C - 0.4, C - 1.5]) { O.box(M, s * x, Y + 0.57, zc + 0.06, 0.5, I.atico - Y - 0.75, 0.12, { bevel: 0.01, skip: 'bn' }); almohada(O, s * x, I.atico + 0.2, zc - 0.25, 0.62, 0.78, fino); } }
   O.sweep(M, linePath([[-C, zc], [C, zc]]), I.atico - 0.3, LADRILLOS(0.08, 3, 0.06)); O.sweep('piedraC', linePath([[-C, zc], [C, zc]]), I.atico - 0.03, [[0, 0], [0.24, 0], [0.28, 0.05], [0.28, 0.1], [-0.6, 0.2]]);
+  for (const s of [-1, 1]) O.box('piedraC', (s * (C + 1.7)) / 2, I.atico - 0.02, zc - 0.275, C - 1.7, 0.2, 0.62, { bevel: 0.02, skip: 'b' });
   O.box('piedraC', 0, Y + 0.56, zc + 0.24, 0.95, 0.2, 0.7, { bevel: 0.03, skip: 'n' }); O.box('piedraC', 0, Y + 0.76, zc + 0.24, 0.75, 0.12, 0.6, { bevel: 0.04, skip: 'n' }); for (const s of [-1, 1]) A.pon('p_consola', s * 0.3, Y + 0.12, zc + 0.3, 0, 0.28, 0.44, 0.45);
   // Albardilla que sigue las curvas, remates de pilastra y cruz
   { const n = fino ? 230 : 90, l = []; for (let i = 0; i <= n; i++) l.push(-L + (2 * L * i) / n); for (const a of [L - 1.54, C, 1.75]) l.push(-a - 1e-3, -a + 1e-3, a - 1e-3, a + 1e-3); l.sort((a, b) => a - b); const tramo = (a, b, z) => albardilla(O, l.filter((x) => x >= a - 1e-6 && x <= b + 1e-6).map((x) => [x, remate(x)]), z); tramo(-L, -C - 1e-4, 0); tramo(-1.75 - 1e-3, 1.75 + 1e-3, zc); tramo(C + 1e-4, L, 0); }

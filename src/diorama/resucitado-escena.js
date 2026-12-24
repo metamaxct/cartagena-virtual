@@ -38,7 +38,7 @@ export async function construir(X) {
   };
   const naves = [monta('resucitado', 'resucitado', 1.02)]; await respiro(); naves.push(monta('amor', 'amor', 1));
   // La Virgen de piedra que preside el ático, sin hornacina: la misma talla propia, en piedra
-  { const g = tallas.get(`s_amor`), v = new T.LOD(); g.slice(0, 3).forEach((q, i) => { const m = new T.Mesh(q, mats.santoR); m.castShadow = m.receiveShadow = true; v.addLevel(m, [0, 14, 40][i], 0.06); }); v.position.set(0, iglesia.alero + 0.88, 0.56); v.scale.setScalar(1.02); escena.add(v); }
+  { const g = tallas.get('s_amor'), v = new T.LOD(); g.slice(0, 3).forEach((q, i) => { const m = new T.Mesh(q, mats.santoR); m.castShadow = m.receiveShadow = true; v.addLevel(m, [0, 14, 40][i], 0.06); }); v.position.set(0, iglesia.alero + 0.88, 0.56); v.scale.setScalar(1.02); escena.add(v); }
   // ---------- tercios ----------
   avisar('Forman los tercios…'); await respiro();
   for (const [l, c] of [[F.azules, AZUL], [F.blancos, BLANCO]]) l.forEach(([x, z, g2]) => Ef.pon('s_hachotecapa', x, 0, z, g2, { fijo: 0, escala: 1, c })); // firmes: el tercio está parado, en formación
