@@ -29,7 +29,7 @@ export const ficha = {
     'Las hélices giran más despacio que las de verdad.',
   ],
   fuentes: [
-    ['El submarino Peral en la prensa y los archivos, Náyades 18, 2025 (PDF)', 'https://www.regmurcia.com/docs/nayades/N018/N18-002.pdf'],
+    ['Diego Victoria Moreno: Isaac Peral y el mito de la navegación submarina, Náyades 18, 2025 (PDF)', 'https://www.regmurcia.com/docs/nayades/N018/N18-002.pdf'],
     ['Las pruebas del prototipo de sumergible Peral, Vida Marítima', 'https://vidamaritima.com/2010/11/las-pruebas-del-prototipo-de-sumergible-peral/'],
     ['Isaac Peral y el primer submarino eléctrico, Fundación Museo Naval (en inglés)', 'https://artsandculture.google.com/story/isaac-peral-and-the-invention-of-the-first-electric-submarine-fundaci%C3%B3n-museo-naval/zQXxety-tI4XIQ?hl=en'],
     ['Plano y perfil del submarino, Museo Naval de Madrid (en inglés)', 'https://artsandculture.google.com/asset/drawing-of-the-isaac-peral-submarine-plan-and-profile/BQGaiV8Wim_vZw'],
