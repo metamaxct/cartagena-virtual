@@ -18,6 +18,7 @@ export const catalogo = [
   { id: 'foro', epoca: 'romana', nombre: 'Foro y Augusteum', fecha: 'finales del siglo I', texto: 'Día de mercado, ceremonia en la plaza y la curia en sesión.' },
   { id: 'termas', epoca: 'romana', nombre: 'Termas del Puerto', fecha: 'hacia el 90', texto: 'El patio, las salas de baño y los hornos bajo el suelo.' },
   { id: 'anfiteatro', epoca: 'romana', nombre: 'Anfiteatro romano', fecha: 'hacia 125 d. C.', texto: 'Una cacería en la arena, con las fieras, el graderío y las cloacas en corte.' },
+  { id: 'fortuna', epoca: 'romana', nombre: 'Casa de la Fortuna', fecha: 'hacia 150 d. C.', texto: 'Una vivienda romana por dentro, con sus pinturas, sus suelos y una cena en marcha.' },
   { id: 'alcazaba', epoca: 'medieval', nombre: 'Alcazaba', fecha: 'hacia 1200', texto: 'La puerta en recodo, un tapial en obras, el aljibe y los arqueros.' },
   { id: 'casas', epoca: 'medieval', nombre: 'Casas con patio', fecha: 'hacia 1200', texto: 'Cuatro casas que se destapan, sobre el teatro enterrado.' },
   { id: 'arsenal', epoca: 'ilustrada', nombre: 'El Arsenal', fecha: 'octubre de 1775', texto: 'Dos diques secos, las bombas, la máquina de fuego y un navío en la grada.' },
@@ -34,7 +35,7 @@ export const catalogo = [
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

@@ -8,6 +8,7 @@ export const catalogoFr = {
   foro: { nombre: 'Forum et Augusteum', fecha: 'fin du Ier siècle', texto: 'Jour de marché, cérémonie sur la place et séance à la curie.' },
   termas: { nombre: 'Thermes du port', fecha: 'vers 90', texto: 'La cour, les salles de bain et les fours sous le sol.' },
   anfiteatro: { nombre: 'Amphithéâtre romain', fecha: 'vers 125 apr. J.-C.', texto: 'Une chasse dans l’arène, avec les fauves, les gradins et les égouts en coupe.' },
+  fortuna: { nombre: 'Maison de la Fortune', fecha: 'vers 150 apr. J.-C.', texto: 'Une demeure romaine vue de l’intérieur, avec ses peintures, ses sols et un dîner en cours.' },
   alcazaba: { nombre: 'Alcazaba', fecha: 'vers 1200', texto: 'La porte coudée, un mur de pisé en chantier, la citerne et les archers.' },
   casas: { nombre: 'Maisons à patio', fecha: 'vers 1200', texto: 'Quatre maisons qui se découvrent, au-dessus du théâtre enseveli.' },
   arsenal: { nombre: 'L’Arsenal', fecha: 'octobre 1775', texto: 'Deux cales sèches, les pompes, la machine à feu et un vaisseau en chantier.' },
@@ -31,6 +32,7 @@ export const vistasFr = {
   foro: { conjunto: 'Vue d’ensemble', plaza: 'Place', templo: 'Temple', ceremonia: 'Cérémonie', mercado: 'Marché', curia: 'Curie', augusteum: 'Augusteum', patio: 'Cour', ninfeo: 'Nymphée', antefija: 'Antéfixes' },
   termas: { conjunto: 'Vue d’ensemble', patio: 'Péristyle', pelota: 'Jeu de balle', diosa: 'La déesse', frigidarium: 'Salle froide', hipocausto: 'Hypocauste', caldarium: 'Salle chaude', sudatio: 'Étuve', masaje: 'Massage', horno: 'Les fours', calle: 'Entrée' },
   anfiteatro: { conjunto: 'L’amphithéâtre', arena: 'L’arène', venatio: 'La chasse', corredor: 'Le couloir du sud-ouest', carceres: 'Les cellules des fauves', podio: 'Le podium peint', sillas: 'Les sièges d’honneur', gradas: 'Les gradins', vomitorio: 'Un vomitoire', inscripcion: 'L’inscription', fosa: 'La fosse', salas: 'Les salles du sud-est', cloacas: 'Les deux égouts', fachada: 'La façade', cerro: 'Appuyé sur la colline', planta: 'Les fondations' },
+  fortuna: { conjunto: 'La maison et ses rues', planta: 'La maison ouverte', entrada: 'La porte principale', atrio: 'L’atrium', fortuna: 'Fortuna propitia', triclinio: 'La salle à manger', techo: 'Le plafond aux paons', tablino: 'La salle rouge et noire', candelabros: 'Candélabres et cygnes', meandro: 'Le sol de tesselles', fauces: 'Le couloir de derrière', cocina: 'La cuisine', cubiculos: 'Les chambres et le métier', telar: 'Le métier à tisser', capilla: 'La petite pièce du fond', calle: 'La rue pavée', cloaca: 'L’égout', trasera: 'La rue de derrière', muros: 'De quoi elle est faite' },
   alcazaba: { conjunto: 'Vue d’ensemble', subida: 'La montée', puerta: 'La porte coudée', tapial: 'Le pisé', residencia: 'La résidence', patio: 'La cour', aljibe: 'La citerne', cuartel: 'La caserne', arqueros: 'Archers', fragua: 'La forge', esparto: 'Le sparte', huerto: 'Le jardin', pabellon: 'Le pavillon', horno: 'Le four', cuadra: 'L’écurie', torre: 'La tour sud', ronda: 'Chemin de ronde', linterna: 'La lanterne' },
   casas: { conjunto: 'Vue d’ensemble', calle: 'La rue', portico: 'Le patio au portique', salon: 'Le salon', cocina: 'La cuisine', zaguan: 'Vestibule et latrines', cuadra: 'L’écurie', algorfa: 'La chambre haute', taller: 'Le métier à tisser', naranjo: 'Le patio de l’oranger', pozo: 'Le puits', esparto: 'L’atelier de sparte', obras: 'La maison en chantier', tapial: 'Le pisé', techo: 'Un toit à moitié fait', huerto: 'Le jardin', teatro: 'Le théâtre enseveli' },
   arsenal: { conjunto: 'L’Arsenal', dique: 'La grande cale sèche', carena: 'Le carénage', popa: 'La poupe du vaisseau', chico: 'La petite cale sèche', compuerta: 'Les portes', bombas: 'Les pompes', bajas: 'Les hommes des pompes', maquina: 'La machine à feu', grada: 'Le vaisseau en chantier', cuadernas: 'Les membrures', sierra: 'Les scieurs', fragua: 'La forge', rancho: 'Le repas', galera: 'La galère-dortoir', lancha: 'La chaloupe' },
@@ -47,6 +49,7 @@ export const vistasFr = {
   museo: { conjunto: 'Vue d’ensemble', teatro: 'Le Théâtre aujourd’hui', gradas: 'Les gradins', escena: 'Les colonnes', orchestra: 'L’orchestra', visitantes: 'Visiteurs dans les gradins', seccion: 'Le musée en coupe', palacio: 'Le palais Riquelme', vestibulo: 'Le hall', paso: 'Le passage sous la rue', sala1: 'La salle des sculptures', sala2: 'La salle des autels', corredor: 'Le couloir sous l’église', pasarela: 'La sortie vers le Théâtre', iglesia: 'Santa María la Vieja', fachada: 'Le bâtiment de Moneo', cerro: 'Depuis le parc' },
 };
 export const botonesFr = {
+  'Quitar los techos': 'Enlever les plafonds',
   'Abrir el edificio': 'Ouvrir le bâtiment',
   'Quitar el carapacho': 'Retirer la carapace',
   'Abrir la torre de la puerta': 'Ouvrir la tour de la porte',
@@ -54,6 +57,7 @@ export const botonesFr = {
   'Levantar la cubierta': 'Soulever le toit', 'Abrir los almacenes': 'Ouvrir les entrepôts', Tornavoz: 'Auvent de scène', 'Abrir el museo': 'Ouvrir le musée', 'Abrir El Batel': 'Ouvrir El Batel', 'Quitar las carpas': 'Enlever les tentes', 'Quitar las casas de este lado': 'Retirer les maisons de ce côté', 'Ver el rescate': 'Voir le sauvetage',
 };
 export const avisosFr = {
+  'Levantando los muros…': 'Construction des murs…', 'Se sirve la cena…': 'Le dîner est servi…',
   'Levantando el graderío…': 'Construction des gradins…', 'Se llena el graderío…': 'Les gradins se remplissent…', 'Se abre la jaula…': 'La cage s’ouvre…',
   'Excavando los túneles…': 'Creusement des tunnels…', 'Montando el cañón…': 'Montage du canon…', 'Los artilleros ocupan sus puestos…': 'Les artilleurs prennent leur poste…',
   'Levantando la muralla…': 'Construction de la muraille…', 'Entran en la laguna…': 'Ils entrent dans la lagune…', 'Forman los manípulos del istmo…': 'Les troupes se forment sur l’isthme…', 'Golpean la puerta…': 'On frappe à la porte…',

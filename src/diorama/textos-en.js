@@ -8,6 +8,7 @@ export const catalogoEn = {
   foro: { nombre: 'Forum and Augusteum', fecha: 'late 1st century', texto: 'Market day, a ceremony in the square and the curia in session.' },
   termas: { nombre: 'Harbour Baths', fecha: 'around AD 90', texto: 'The courtyard, the bathing rooms and the furnaces beneath the floor.' },
   anfiteatro: { nombre: 'Roman Amphitheatre', fecha: 'around AD 125', texto: 'A hunt in the arena, with the beasts, the seating and the drains laid open.' },
+  fortuna: { nombre: 'House of Fortuna', fecha: 'around AD 150', texto: 'A Roman home from the inside, with its paintings, its floors and a dinner under way.' },
   alcazaba: { nombre: 'Alcazaba', fecha: 'around 1200', texto: 'The bent entrance, a rammed-earth wall being built, the cistern and the archers.' },
   casas: { nombre: 'Courtyard Houses', fecha: 'around 1200', texto: 'Four houses that open up, above the buried theatre.' },
   arsenal: { nombre: 'The Arsenal', fecha: 'October 1775', texto: 'Two dry docks, the pumps, the fire engine and a ship on the slipway.' },
@@ -31,6 +32,7 @@ export const vistasEn = {
   foro: { conjunto: 'Overview', plaza: 'Square', templo: 'Temple', ceremonia: 'Ceremony', mercado: 'Market', curia: 'Curia', augusteum: 'Augusteum', patio: 'Courtyard', ninfeo: 'Nymphaeum', antefija: 'Antefixes' },
   termas: { conjunto: 'Overview', patio: 'Peristyle', pelota: 'Ball game', diosa: 'The goddess', frigidarium: 'Cold room', hipocausto: 'Hypocaust', caldarium: 'Hot room', sudatio: 'Sweat room', masaje: 'Massage', horno: 'The furnaces', calle: 'Entrance' },
   anfiteatro: { conjunto: 'The amphitheatre', arena: 'The arena', venatio: 'The hunt', corredor: 'The south-west passage', carceres: 'The beasts’ cells', podio: 'The painted podium', sillas: 'The seats of honour', gradas: 'The seating', vomitorio: 'A vomitorium', inscripcion: 'The inscription', fosa: 'The pit', salas: 'The south-east rooms', cloacas: 'The two drains', fachada: 'The façade', cerro: 'Resting on the hill', planta: 'The foundations' },
+  fortuna: { conjunto: 'The house and its streets', planta: 'The house opened up', entrada: 'The front door', atrio: 'The atrium', fortuna: 'Fortuna propitia', triclinio: 'The dining room', techo: 'The peacock ceiling', tablino: 'The red and black room', candelabros: 'Candelabra and swans', meandro: 'The tessellated floor', fauces: 'The back passage', cocina: 'The kitchen', cubiculos: 'The bedrooms and the loom', telar: 'The loom', capilla: 'The little back room', calle: 'The paved street', cloaca: 'The drain', trasera: 'The back street', muros: 'What it is made of' },
   alcazaba: { conjunto: 'Overview', subida: 'The way up', puerta: 'The bent entrance', tapial: 'Rammed earth', residencia: 'The residence', patio: 'The courtyard', aljibe: 'The cistern', cuartel: 'The barracks', arqueros: 'Archers', fragua: 'The forge', esparto: 'Esparto work', huerto: 'The garden', pabellon: 'The pavilion', horno: 'The oven', cuadra: 'The stable', torre: 'The south tower', ronda: 'Wall walk', linterna: 'The lantern' },
   casas: { conjunto: 'Overview', calle: 'The street', portico: 'The portico courtyard', salon: 'The hall', cocina: 'The kitchen', zaguan: 'Entrance and latrine', cuadra: 'The stable', algorfa: 'The upper room', taller: 'The loom', naranjo: 'The orange-tree courtyard', pozo: 'The well', esparto: 'The esparto workshop', obras: 'The house being built', tapial: 'Rammed earth', techo: 'A half-finished roof', huerto: 'The garden', teatro: 'The buried theatre' },
   arsenal: { conjunto: 'The Arsenal', dique: 'The large dock', carena: 'Caulking the hull', popa: 'The ship’s stern', chico: 'The small dock', compuerta: 'The gates', bombas: 'The pumps', bajas: 'The men at the pumps', maquina: 'The fire engine', grada: 'The ship on the slip', cuadernas: 'The frames', sierra: 'The sawyers', fragua: 'The forge', rancho: 'Mealtime', galera: 'The dormitory galley', lancha: 'The launch' },
@@ -47,6 +49,7 @@ export const vistasEn = {
   museo: { conjunto: 'Overview', teatro: 'The Theatre today', gradas: 'The seating', escena: 'The columns', orchestra: 'The orchestra', visitantes: 'Visitors in the seating', seccion: 'The museum in cross-section', palacio: 'The Riquelme Palace', vestibulo: 'The entrance hall', paso: 'The passage under the street', sala1: 'The sculpture room', sala2: 'The altar room', corredor: 'The corridor under the church', pasarela: 'The way out to the Theatre', iglesia: 'Santa María la Vieja', fachada: 'Moneo’s building', cerro: 'From the park' },
 };
 export const botonesEn = {
+  'Quitar los techos': 'Lift off the ceilings',
   'Abrir el edificio': 'Open the building',
   'Quitar el carapacho': 'Remove the gun shield',
   'Abrir la torre de la puerta': 'Open the gate tower',
@@ -54,6 +57,7 @@ export const botonesEn = {
   'Levantar la cubierta': 'Lift the roof', 'Abrir los almacenes': 'Open the warehouses', Tornavoz: 'Stage canopy', 'Abrir el museo': 'Open the museum', 'Abrir El Batel': 'Open El Batel', 'Quitar las carpas': 'Remove the tents', 'Quitar las casas de este lado': 'Remove the houses on this side', 'Ver el rescate': 'See the rescue',
 };
 export const avisosEn = {
+  'Levantando los muros…': 'Raising the walls…', 'Se sirve la cena…': 'Dinner is being served…',
   'Levantando el graderío…': 'Building the seating…', 'Se llena el graderío…': 'The seats fill up…', 'Se abre la jaula…': 'The cage opens…',
   'Excavando los túneles…': 'Digging the tunnels…', 'Montando el cañón…': 'Mounting the gun…', 'Los artilleros ocupan sus puestos…': 'The gunners take their posts…',
   'Levantando la muralla…': 'Building the wall…', 'Entran en la laguna…': 'They wade into the lagoon…', 'Forman los manípulos del istmo…': 'The troops form up on the isthmus…', 'Golpean la puerta…': 'They hammer at the gate…',

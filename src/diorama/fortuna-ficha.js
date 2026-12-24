@@ -1,0 +1,42 @@
+// Ficha de la Casa de la Fortuna: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'La Casa de la Fortuna', lugar: 'Actual plaza del Risueño, Carthago Nova · una casa entre dos calles, hacia 150 d. C.',
+  documentado: [
+    'La planta. Estancias alrededor de un atrio, con la puerta principal al este y otra trasera al oeste.',
+    'El nombre. Viene de un letrero de teselas del suelo: FORTVNA PROPITIA, «Fortuna favorable».',
+    'Los suelos. Son de mortero rojizo con teselas incrustadas: puntos, rombos, meandros y un medallón con una estrella de ocho rombos.',
+    'La sala roja y negra. Se conservan paneles rojos, franjas negras con candelabros, pájaros, cisnes de frente y sátiros.',
+    'El comedor. Tenía un zócalo que imita mármoles, cuadros de frutas, una cornisa con espirales y un techo con guirnaldas, plumas de pavo real y una cabeza masculina.',
+    'El pasillo trasero. Zócalo ocre con manchas rojas, paneles blancos con marco rojo y grafitos.',
+    'Los muros. Zócalo de piedra y adobe por dentro; en las fachadas, andesita abajo y caliza encima.',
+    'Las calles. Las dos bajan hacia el norte. La del este tiene losas de caliza, una cloaca debajo y tres metros de calzada.',
+    'Los objetos. Aparecieron pesas de telar, lucernas, vajilla roja, agujas de hueso, monedas, un herma, vidrio y pesas de romana.',
+    'El abandono. La casa se dejó a finales del siglo II o a comienzos del III.',
+  ],
+  interpretado: [
+    'La fecha de la maqueta. Hacia 150 pueden convivir todas las pinturas que se ven aquí.',
+    'El uso de cada estancia. El comedor es seguro para los arqueólogos; la cocina con letrina, los dormitorios y la sala del telar son propuestas.',
+    'El cuartito tras la sala roja y negra pudo ser un pequeño lugar de culto.',
+    'El letrero. La orientación exacta sobre el plano es aproximada; aquí se lee mirando hacia el oeste.',
+    'El techo plano. Se propone porque salieron muy pocas tejas.',
+    'Las ventanas altas con vidrio. Hay fragmentos de vidrio, pero no se sabe dónde estaban.',
+    'La cabeza del techo. No se sabe a quién representa.',
+  ],
+  imaginado: [
+    'Las personas. Ninguna es un retrato, y no se sabe quién vivió aquí.',
+    'La escena: la visita de unos clientes y una cena con música a la misma hora.',
+    'El tercio sur. Quedó fuera de la excavación, y la maqueta lo completa. También el patio, el almacén y sus puertas.',
+    'La planta se ha puesto a escuadra; la real es algo torcida.',
+    'Los muebles, los tejidos y la forma del telar siguen modelos romanos generales.',
+    'El dibujo exacto de las pinturas. Los sátiros se conservan mal y aquí van vestidos con un paño.',
+    'Las casas vecinas, cortadas a un metro de altura. En la del este se ha supuesto una panadería.',
+    'El corte: el botón quita los techos para ver el interior.',
+  ],
+  fuentes: [
+    ['Arquitectura doméstica en Carthago Nova: la domus de la Fortuna, B. Soler Huertas, 2000 (PDF)', 'https://revistas.um.es/apa/article/view/61391'],
+    ['Las pinturas de la Casa de la Fortuna, A. Fernández Díaz (PDF)', 'https://casarompruebaticum.wordpress.com/wp-content/uploads/2016/12/f6.pdf'],
+    ['Casa de la Fortuna, Cartagena Puerto de Culturas', 'https://puertodeculturas.cartagena.es/ficha_casa_fortuna.asp'],
+    ['Las pinturas de la Casa de la Fortuna, Región de Murcia Digital', 'https://www.regmurcia.com/servlet/s.Sl?sit=a%2C75%2Cc%2C522%2Cm%2C1075&r=CeAP-14012-R_988_DETALLE_REPORTAJES'],
+    ['Los objetos de la Casa de la Fortuna, Región de Murcia Digital', 'https://www.regmurcia.com/servlet/s.Sl?sit=a%2C75%2Cc%2C522%2Cm%2C1075&r=CeAP-14013-R_988_DETALLE_REPORTAJES'],
+  ],
+};
