@@ -18,7 +18,7 @@
 
 ## Qué es interpretación o invención
 
-Las medidas de fachada, cúpula y tronos están estimadas; la planta sale de OpenStreetMap. No hemos encontrado cuántos portapasos y penitentes salen. En la calle los tronos van más separados. Son inventados la campana, los rótulos, el dibujo del sudario y de los escapularios, y la colocación del público. Nadie es un retrato.
+La fachada (columna y pilastra a cada lado, gran arco con medallón, frontón curvo) y la cúpula de nervios con óculos siguen fotografías; sus medidas y las de los tronos están estimadas; la planta sale de OpenStreetMap. No hemos encontrado cuántos portapasos y penitentes salen. En la calle los tronos van más separados. Son inventados la campana, los rótulos, el dibujo del sudario y de los escapularios, y la colocación del público. Nadie es un retrato.
 
 ## Cómo está hecho
 

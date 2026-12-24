@@ -12,7 +12,7 @@ export const ficha = {
   ],
   interpretado: [
     'Las tallas. Son esculturas propias, hechas para esta maqueta. Siguen la postura y los colores que se ven en público, pero no copian las imágenes ni sus rostros.',
-    'Las medidas de la fachada, la cúpula y los tronos. Se han estimado a partir de fotografías; la planta de la iglesia y de la calle sale de OpenStreetMap.',
+    'Las medidas de la fachada, la cúpula y los tronos. La composición (columna y pilastra a cada lado, arco con medallón, frontón curvo, cúpula de nervios con óculos) sigue fotografías; las medidas se han estimado, y la planta de la iglesia y de la calle sale de OpenStreetMap.',
     'El número de portapasos y de luces. No hemos encontrado la cifra; la maqueta lleva menos penitentes que la procesión.',
     'El interior de la iglesia. Solo se ha hecho lo que se alcanza a ver por la puerta, muy simplificado.',
     'El momento. Los tronos llegan ante la puerta y no entran en el templo; aquí se han juntado más de lo que van en la calle.',
