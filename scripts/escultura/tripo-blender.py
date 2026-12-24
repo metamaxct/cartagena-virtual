@@ -3,7 +3,7 @@
 import bpy, sys, os, json
 import numpy as np
 glb, sale, alto, caras, *alisa = sys.argv[sys.argv.index('--') + 1:]   # alisa: x,y,z,rx,ry,rz de un óvalo que conviene dejar liso
-glb, sale = os.path.abspath(glb), os.path.abspath(sale); os.makedirs(sale, exist_ok=True); alto = float(alto); caras = [int(v) for v in caras.split(',')]
+glb, sale = os.path.abspath(glb), os.path.abspath(sale); os.makedirs(sale, exist_ok=True); sitio = os.path.join(sale, 'sitio.npy'); os.path.exists(sitio) and os.remove(sitio); alto = float(alto); caras = [int(v) for v in caras.split(',')]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=glb)
 objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']; bpy.context.view_layer.objects.active = objs[0]
 for o in objs: o.select_set(True)

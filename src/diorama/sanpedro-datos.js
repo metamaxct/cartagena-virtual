@@ -34,7 +34,7 @@ export const vaiven = (t) => (0.12 + 0.88 * andando(t)) * VAIVEN * Math.sin((t /
 const W = -H, fila = (x0, x1, n, z, g) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / (n - 1), z, g]), columna = (z0, z1, n, x, g) => fila(z0, z1, n, x, g).map(([z, a, b]) => [a, z, b]);
 export const formacion = {
   ayudante: [-5.7, EJE, W], almirante: [casa.x + 0.62, casa.suelo, EJE, H], atril: [casa.x + 1.14, casa.suelo, EJE],
-  mayordomos: [[-4.6, EJE - 1.15, W], [-4.6, EJE + 1.15, W], [-4.2, EJE + 2.5, W], [-4.2, EJE - 2.5, W]], cabo: ['pedro', 0, 5.25],
+  mayordomos: [[-4.6, EJE - 1.15, W], [-4.6, EJE + 1.15, W], [-3.2, EJE - 2.5, W], [-4.2, EJE - 2.5, W]], cabo: ['pedro', 0, 5.25],
   oficiales: [[-6.6, -1.3, 0.5], [-7.4, -1.9, 0.7], [-6.2, -2.4, 0.4], [-6.6, 5.4, PI - 0.5], [-7.4, 6.1, PI - 0.7], [-6.1, 6.5, PI - 0.4]],
   porche: [[0.3, EJE - 1.0, 'y_oficialS'], [0.35, EJE + 1.05, 'y_mayordomo'], [0.0, EJE + 1.75, 's_senoraB'], [-0.1, EJE - 2.7, 's_hombre'], [-0.9, EJE + 0.55, 'y_oficial2'], [-1.0, EJE - 0.5, 'y_oficial'], [-0.7, EJE + 3.4, 's_senora'], [-0.5, EJE + 4.2, 's_viejo'], [-0.6, EJE + 5.0, 'y_oficial2'], [-0.7, EJE - 3.6, 'y_oficial'], [-0.5, EJE - 4.3, 's_senora'], [-0.7, EJE - 5.1, 's_hombre']], // [V] autoridades bajo los soportales
   mirador: [-8.6, -7.7, -4.6, -3.5, -0.7, 0.3, 1.1, 3.4, 4.5, 5.2], // gente asomada, en metros a lo largo de la fachada
@@ -78,7 +78,7 @@ export const vistas = {
   ayudante: { texto: 'El Ayudante Mayor', a: -0.94, b: 0.05, d: 2.3, ancho: 1.0, t: [-5.6, 1.5, EJE] },
   pedro: { ancla: 'pedro', texto: 'San Pedro', a: -1.36, b: 0.06, d: 6.6, ancho: 1.12, t: [C[0], 4.35, C[1]] },
   rostro: { ancla: 'pedro', texto: 'El rostro', a: -1.2, b: 0.02, d: 1.3, ancho: 1.3, t: [C[0], 5.4, C[1]] },
-  llaves: { ancla: 'pedro', texto: 'Las llaves', a: -1.5, b: 0.05, d: 1.6, ancho: 1.3, t: [C[0] - 0.1, 4.7, C[1] + 0.08] },
+  llaves: { ancla: 'pedro', texto: 'Las llaves', a: -1.5, b: 0.05, d: 2.3, ancho: 1.3, t: [C[0] - 0.1, 4.75, C[1] + 0.08] },
   gallo: { ancla: 'pedro', texto: 'El gallo', a: -1.25, b: 0.08, d: 1.7, ancho: 1.3, t: [C[0] - 0.66, 3.66, C[1]] },
   cupula: { ancla: 'pedro', texto: 'La cúpula de plata', a: -1.42, b: 0.08, d: 3.6, ancho: 1.3, t: [C[0] - 0.6, 3.3, C[1]] },
   torres: { ancla: 'pedro', texto: 'Las torres de flor', a: -0.62, b: 0.12, d: 5.4, ancho: 1.3, t: [C[0] - 0.4, 3.9, C[1] + 0.3] },

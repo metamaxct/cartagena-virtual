@@ -12,13 +12,19 @@ export const APOYO = { pedro: [0, 3.66, -0.1], gallo: [0, 3.36, 0.74] }; // dón
 export const TORRES = [[0.9, 0.52, 5.2], [-0.9, 0.52, 5.2], [0.9, -0.72, 5.0], [-0.9, -0.72, 5.0]]; // [V] las de delante, más altas; llegan al hombro de la imagen
 export const ESQUINAS = [[1.14, 1.62, 3.95], [-1.14, 1.62, 3.95], [1.14, -1.66, 3.75], [-1.14, -1.66, 3.75]]; // [V] macizos de color
 const volcado = (O, x, y, z, s, fn) => O.at(x, y, z, s > 0 ? 0 : PI, () => { O.stack.push(O.stack.at(-1).clone().multiply(new T.Matrix4().makeRotationX(H))); O.normals.push(new T.Matrix3().getNormalMatrix(O.stack.at(-1))); fn(); O.stack.pop(); O.normals.pop(); });
-// Remate de bronce en forma de pez: cabeza roma, ojos, boca, agallas y escamas hasta el casquillo
+// Remate de bronce en forma de cabeza de pez: boca abierta con labios, ojos saltones, opérculo, escamas y aleta
 const remate = (O, x, s, fino) => O.at(x, V.y, s * (V.vara / 2 - 0.3), s > 0 ? 0 : PI, () => {
-  const m = 'bronceP', R = (t) => [0.062 + 0.026 * sin(min(1, t * 1.25) * PI * 0.62), 0.066 + 0.03 * sin(min(1, t * 1.25) * PI * 0.62)].map((v) => v * (t > 0.8 ? sqrt(max(0.02, 1 - ((t - 0.8) / 0.2) ** 2)) : 1)), N = fino ? 14 : 7, S = fino ? 18 : 9, L = 0.36;
-  piel(O, m, Array.from({ length: N + 1 }, (_, i) => { const t = i / N, [a, b] = R(t); return Array.from({ length: S + 1 }, (_, j) => { const f = (j / S) * TAU, e = t < 0.55 && fino ? 0.004 * abs(sin(t * 40 + (j % 2) * H)) : 0; return [(a + e) * sin(f), (b + e) * cos(f), t * L]; }); }));
-  O.box(m, 0, -0.068, -0.02, 0.145, 0.136, 0.07, { bevel: 0.012, skip: '' }); if (!fino) return;
-  for (const q of [-1, 1]) { O.lathe(m, q * 0.074, 0.02, 0.26, [[0, 0], [0.017, 0.008], [0.017, 0.02], [0, 0.028]], 8); tubo(O, m, curva([[q * 0.03, 0.09, 0.16], [q * 0.092, 0.03, 0.175], [q * 0.07, -0.06, 0.165]], 4), 0.008, 4); tubo(O, m, curva([[0, -0.022, 0.366], [q * 0.05, -0.03, 0.335], [q * 0.082, -0.012, 0.27]], 4), 0.008, 4); }
-  tubo(O, m, curva([[0, 0.08, 0.05], [0, 0.135, 0.1], [0, 0.12, 0.17], [0, 0.095, 0.2]], 4), 0.011, 5);
+  const m = 'bronceP', L = 0.4, N = fino ? 30 : 7, S = fino ? 24 : 9, R = (t) => { const c = t < 0.42 ? 0.8 + 0.2 * sin((t / 0.42) * H) : 1 - 0.56 * ((t - 0.42) / 0.58) ** 1.7; return [0.079 * c, 0.1 * c]; };
+  piel(O, m, Array.from({ length: N + 1 }, (_, i) => { const t = i / N, [a, b] = R(t), y0 = -0.012 * t; return Array.from({ length: S + 1 }, (_, j) => {
+    const f = (j / S) * TAU, k = t / 0.052, e = fino && t < 0.4 ? 0.009 * (1 - (k % 1)) * abs(cos(f * 6 + (Math.floor(k) % 2) * H)) : t < 0.5 && t >= 0.4 ? 0.009 : 0; return [(a + e) * sin(f), y0 + (b + e) * cos(f), t * L]; }); }));
+  O.box(m, 0, -0.068, -0.02, 0.145, 0.136, 0.07, { bevel: 0.012, skip: '' });
+  const boca = Array.from({ length: 13 }, (_, i) => { const f = (i / 12) * TAU; return [0.036 * sin(f), -0.013 + 0.045 * cos(f), L + 0.004 - 0.02 * abs(sin(f))]; });
+  volcado(O, 0, -0.013, L - 0.012, 1, () => O.lathe('oscP', 0, 0, 0, [[0.034, 0], [0.034, 0.004], [0, 0.005]], 10)); tubo(O, m, boca, 0.0125, fino ? 6 : 4);
+  for (const q of [-1, 1]) {
+    O.at(q * 0.063, 0.026, 0.268, q * 1.35, () => volcado(O, 0, 0, 0, 1, () => { O.lathe(m, 0, 0, 0, [[0.031, 0], [0.031, 0.012], [0.022, 0.018], [0.02, 0.012]], fino ? 14 : 7); O.lathe('oscP', 0, 0.01, 0, [[0.019, 0], [0.016, 0.008], [0, 0.013]], fino ? 12 : 6); }));
+    if (fino) { tubo(O, m, curva([[q * 0.02, 0.1, 0.17], [q * 0.076, 0.06, 0.215], [q * 0.092, -0.01, 0.222], [q * 0.07, -0.07, 0.2], [q * 0.02, -0.105, 0.16]], 4), 0.009, 5); tubo(O, m, curva([[q * 0.086, -0.045, 0.16], [q * 0.125, -0.06, 0.1], [q * 0.115, -0.085, 0.05]], 4), 0.011, 5); }
+  }
+  tubo(O, m, curva([[0, 0.085, 0.03], [0, 0.15, 0.07], [0, 0.135, 0.15], [0, 0.098, 0.2]], 4), 0.012, 5);
 });
 // Recorre una planta cada «paso» metros y da el punto, el giro y la dirección del lado
 const corre = (P, paso, sal, fn) => { const m = P.length; let r = paso / 2, k = 0; for (let i = 0; i < m; i++) { const p = P[i], n = P[(i + 1) % m], L = hypot(n[0] - p[0], n[1] - p[1]) || 1e-6, d = [(n[0] - p[0]) / L, (n[1] - p[1]) / L]; let q = [d[1], -d[0]]; if (q[0] * p[0] + q[1] * p[1] < 0) q = [-q[0], -q[1]]; let t = r; for (; t < L; t += paso) fn(p[0] + d[0] * t + q[0] * sal, p[1] + d[1] * t + q[1] * sal, Math.atan2(q[0], q[1]), d, k++, q); r = t - L; } };

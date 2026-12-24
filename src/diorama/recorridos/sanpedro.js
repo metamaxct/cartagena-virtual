@@ -31,7 +31,7 @@ export const recorrido = [
     ['El vínculo es mucho más viejo. En {1763|mil setecientos sesenta y tres}, los calafates ya cuidaban de su trono.', 'The bond is much older. In {1763|seventeen sixty-three}, the ship caulkers were already looking after his float.', 'Le lien est bien plus ancien. En {1763|mille sept cent soixante-trois}, les calfats veillaient déjà sur son trône.'],
   ]),
   escena('rostro', ['El apóstol', 'The apostle', 'L’apôtre'], [p(0, 'rostro', { g: 0.4, z: [1.15, 0.95] }), p(1, 'llaves', { g: 0.16 })], [
-    ['[softly] Acércate. La mano en el pecho, la frente arrugada, la mirada perdida.', 'Come closer. A hand on his chest, a furrowed brow, a distant gaze.', 'Approchez. La main sur la poitrine, le front plissé, le regard perdu.'],
+    ['[softly] Acércate. La mano en el pecho, la barba gris, la mirada perdida.', 'Come closer. A hand on his chest, a thick grey beard, a distant gaze.', 'Approchez. La main sur la poitrine, la barbe grise, le regard perdu.'],
     ['Viste terciopelo rojo bordado en oro, bajo un manto negro.', 'He wears red velvet, richly embroidered in gold, under a black mantle.', 'Il porte du velours rouge brodé d’or, sous un manteau noir.'],
     ['Y en la mano izquierda, sus dos llaves: las del cielo.', 'And in his left hand, his two keys: the keys of heaven.', 'Et dans la main gauche, ses deux clefs : celles du ciel.'],
   ]),

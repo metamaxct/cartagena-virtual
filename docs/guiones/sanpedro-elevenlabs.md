@@ -110,7 +110,7 @@ El vínculo es mucho más viejo. En mil setecientos sesenta y tres, los calafate
 Entra hacia 1:13. Guárdalo como `07.mp3`.
 
 ```text
-[softly] Acércate. La mano en el pecho, la frente arrugada, la mirada perdida.
+[softly] Acércate. La mano en el pecho, la barba gris, la mirada perdida.
 
 Viste terciopelo rojo bordado en oro, bajo un manto negro.
 
@@ -119,7 +119,7 @@ Y en la mano izquierda, sus dos llaves: las del cielo.
 
 ### 08 · El gallo
 
-Entra hacia 1:27. Guárdalo como `08.mp3`.
+Entra hacia 1:26. Guárdalo como `08.mp3`.
 
 ```text
 [curious] A sus pies, un gallo. Recuerda la noche en que Pedro negó tres veces a Jesús.
@@ -127,7 +127,7 @@ Entra hacia 1:27. Guárdalo como `08.mp3`.
 
 ### 09 · Una cúpula de plata
 
-Entra hacia 1:33. Guárdalo como `09.mp3`.
+Entra hacia 1:32. Guárdalo como `09.mp3`.
 
 ```text
 [awe] Lo sostiene una cúpula plateada, que recuerda a la del Vaticano.
@@ -181,7 +181,7 @@ El reloj da la hora desde febrero de mil ochocientos sesenta y seis. Tiene cuatr
 
 ### 14 · Permiso concedido
 
-Entra hacia 2:31. Guárdalo como `14.mp3`.
+Entra hacia 2:30. Guárdalo como `14.mp3`.
 
 ```text
 [playfully] Pero San Pedro no siempre cumple. En dos mil veintitrés volvió tarde de la procesión.
