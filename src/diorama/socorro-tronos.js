@@ -81,9 +81,19 @@ export const construye = {
       loma(A, ['blanco', 'lirioB', 'blanco', 'morada'], s * (a - 0.17), 2.0, 0, 0.17, b * 0.74, 0.3, 0.074); loma(A, ['lirioB', 'blanco', 'morada', 'blanco'], 0, 2.0, s * (b - 0.22), a * 0.72, 0.22, 0.3, 0.074); for (const t of [-1, 1]) loma(A, ['lirioB', 'morada', 'blanco', 'nube'], s * (a - 0.36), 2.02, t * (b - 0.4), 0.22, 0.26, 0.46, 0.074); }
   },
 };
-// Cada soga va aparte, porque se mece: del atado del brazo de la cruz a la vara de fuera. Devuelve sus dos extremos
-export const extremos = (s) => [enCruz(s * CR.soga, CR.y, 0.07), [s * 1.06, 1.63, V.vara / 2 - 0.55]];
-export function sogaColgada(O, s, fino) {
-  const [p, q] = extremos(s), n = fino ? 40 : 16, c = 0.62; soga(O, 'sogaS', Array.from({ length: n + 1 }, (_, i) => { const t = i / n, h = 4 * t * (1 - t); return [p[0] + (q[0] - p[0]) * t + s * 0.05 * h, p[1] + (q[1] - p[1]) * t - c * h * 0.62, p[2] + (q[2] - p[2]) * t]; }), 0.036, fino ? 12 : 6);
+// Las sogas cuelgan de los brazos de la cruz, combadas, hasta el canto del trono; doblan por fuera de la moldura y se atan a una argolla, entre dos portapasos.
+// La comba se mece (tramo libre, alrededor de la recta que une sus extremos); lo que apoya en el canto va fijo.
+const BORDE = { x: 1.355, y: 2.27, z: 0.93 };
+export const VAIVEN = 0.165; // giro máximo de la comba a cada lado
+export const extremos = (s) => [enCruz(s * CR.soga, CR.y, 0.07), [s * BORDE.x, BORDE.y, BORDE.z]];
+export const libre = (s, n) => { const [p, q] = extremos(s); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, h = 4 * t * (1 - t); return [p[0] + (q[0] - p[0]) * t + s * 0.17 * h, p[1] + (q[1] - p[1]) * t - 0.36 * h, p[2] + (q[2] - p[2]) * t + 0.04 * h]; }); };
+export const caida = (s) => [[BORDE.x, BORDE.y, BORDE.z], [1.392, 2.235, BORDE.z + 0.03], [1.4, 2.15, BORDE.z + 0.035], [1.385, 2.02, BORDE.z + 0.02], [1.372, 1.93, BORDE.z]].map(([x, y, z]) => [s * x, y, z]);
+export function sogaColgada(O, s, fino) { soga(O, 'sogaS', libre(s, fino ? 40 : 16), 0.036, fino ? 12 : 6); }
+export function amarres(O, fino) {
+  for (const s of [-1, 1]) {
+    const z = BORDE.z, k = fino ? 6 : 2; soga(O, 'sogaS', curva(caida(s), k), 0.036, fino ? 12 : 6); O.lathe('sogaS', s * BORDE.x, BORDE.y - 0.036, z, [[0, 0], [0.036, 0.012], [0.036, 0.06], [0, 0.072]], fino ? 12 : 6);
+    O.box('forja', s * 1.235, 1.84, z, 0.05, 0.13, 0.13, { bevel: 0.012, skip: '' }); tubo(O, 'forja', Array.from({ length: 21 }, (_, i) => { const a = (i / 20) * TAU; return [s * (1.325 + 0.062 * cos(a)), 1.9 + 0.062 * sin(a), z]; }), 0.012, 6); // argolla
+    for (let i = 0; i < 4; i++) soga(O, 'sogaS', Array.from({ length: (fino ? 14 : 7) + 1 }, (_, j) => { const a = (j / (fino ? 14 : 7)) * TAU; return [s * (1.378 + 0.045 * cos(a)), 1.985 + i * 0.05, z + 0.012 + 0.045 * sin(a)]; }), 0.024, fino ? 8 : 5); // vueltas del nudo
+    soga(O, 'sogaS', curva([[1.385, 1.93, z], [1.415, 1.82, z + 0.01], [1.4, 1.66, z - 0.01], [1.41, 1.5, z]].map(([x, y, w]) => [s * x, y, w]), k), (0.033), fino ? 10 : 6); O.lathe('sogaS', s * 1.41, 1.4, z, [[0.012, 0], [0.05, 0.02], [0.038, 0.1], [0, 0.11]], 8); // cabo suelto, rematado
+  }
 }
-export function amarres(O, fino) { for (const s of [-1, 1]) { rollo(O, s * 1.06, 1.53, V.vara / 2 - 0.72, 0.098, 5, 0.036, fino); soga(O, 'sogaS', curva([[s * 1.06 + s * 0.09, 1.55, V.vara / 2 - 0.4], [s * 1.2, 1.3, V.vara / 2 - 0.36], [s * 1.17, 0.95, V.vara / 2 - 0.38], [s * 1.19, 0.72, V.vara / 2 - 0.35]], fino ? 8 : 3), 0.034, fino ? 10 : 6); } }

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as D from '../src/diorama/socorro-datos.js';
 import { CRUZ_SOCORRO as CR } from '../src/diorama/socorro-imagen-datos.js';
-import { APOYO, enCruz, extremos } from '../src/diorama/socorro-tronos.js';
+import { APOYO, VAIVEN, caida, enCruz, extremos, libre } from '../src/diorama/socorro-tronos.js';
 import { FAROL } from '../src/diorama/socorro-escena.js';
 import { ficha } from '../src/diorama/socorro-ficha.js';
 import { sonidos } from '../src/diorama/socorro-sonido.js';
@@ -18,9 +18,15 @@ import { dice } from '../src/diorama/obra.js';
 const { abs, hypot, sin, cos, PI, max, min } = Math, lee = (r) => readFileSync(new URL(r, import.meta.url), 'utf8'), abre = (n) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${n}.bin.gz`, import.meta.url))); return new Map(unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))); };
 const M = abre('socorro'), N = abre('imagenes-socorro'), F = abre('imagenes-socorro-fino');
 test('las dos imágenes tienen talla fina y tres niveles más', () => { for (const k of ['s_cristo', 's_soledad']) { const t = (g) => g.index.count / 3; assert.ok(t(F.get(k)[0]) > 250000, `${k} ${t(F.get(k)[0])}`); assert.ok(N.get(k).length >= 3, k); assert.ok(t(N.get(k)[0]) < t(F.get(k)[0])); } });
-test('la cruz va reclinada y las sogas bajan de sus brazos a las varas de delante', () => {
+test('la cruz va reclinada y las sogas cuelgan de sus brazos hasta el canto del trono, por fuera', () => {
   assert.ok(CR.inclina > 0.6 && CR.inclina < 1.05); const alto = enCruz(0, CR.alto), bajo = enCruz(0, CR.pie); assert.ok(alto[1] > bajo[1] + 1 && alto[2] < bajo[2] - 1); assert.ok(bajo[1] < APOYO.cristo[1] && bajo[1] > 2.3, `${bajo[1]}`);
-  for (const s of [-1, 1]) { const [p, q] = extremos(s); assert.ok(p[1] > q[1] + 1.5 && q[2] > p[2] + 2); assert.ok(abs(q[0]) === 1.06 && q[2] < D.trono.vara / 2); }
+  for (const s of [-1, 1]) { const [p, q] = extremos(s); assert.ok(p[1] > q[1] + 1.3 && q[2] > p[2] + 1); }
+});
+test('las sogas no atraviesan el trono, ni la flor, ni los faroles, tampoco al mecerse', () => {
+  const T = D.tronos.cristo, a = T.w / 2, b = T.l / 2, r = 0.036, choca = ([x, y, z]) => { const u = abs(x), v = abs(z); // cuerpo con sus molduras; orla de flor; monte de claveles; faroles
+    if (y < 2.21 + r && y > 1.55 && u < a + 0.07 * (1 - (z / b) ** 2) + 0.12 + r && v < b + 0.13 + r) return 'cuerpo'; if (y < 2.42 + r && y >= 2.21 + r && u < a * 0.86 + 0.1 + r && v < b * 0.88 + 0.1) return 'grada'; if (((u - (a - 0.25)) / (0.21 + r)) ** 2 + ((y - 2.38) / (0.22 + r)) ** 2 < 1 && v < b * 0.62 + 0.1) return 'orla';
+    if ((x / (a * 0.66)) ** 2 + ((y - 2.4) / 0.5) ** 2 + ((z - 0.12) / (b * 0.7)) ** 2 < 1) return 'monte'; if (y > 2.2 && y < 3.4 && hypot(u - (a - 0.16), v - (b - 0.2)) < 0.3 + r) return 'farol'; return ''; };
+  for (const s of [-1, 1]) { const [p, q] = extremos(s).map((v) => new Vector3(...v)), eje = q.clone().sub(p).normalize(); for (const g of [-VAIVEN, -VAIVEN / 2, 0, VAIVEN / 2, VAIVEN]) for (const v of libre(s, 60)) { const w = new Vector3(...v).sub(p).applyAxisAngle(eje, g).add(p), c = choca(w.toArray()); assert.equal(c, '', `${c} en ${w.toArray().map((e) => e.toFixed(2))}`); } for (const v of caida(s)) assert.equal(choca(v), '', `${v}`); for (const [x, z] of D.portan(T)) assert.ok(hypot(abs(x) - 1.4, z - q.z) > 0.28); }
 });
 test('la Madre va delante del Hijo, los tronos no se tocan y el del Cristo se detiene ante la puerta', () => {
   for (let t = 0; t < 60; t += 0.25) { const s = D.falta(t), [a] = D.tronos.soledad.en(s), [c] = D.tronos.cristo.en(s); assert.ok(a < c); assert.ok(c - a > D.trono.vara + 0.8, `${(c - a).toFixed(1)}`); assert.ok(D.falta(t + 0.25) <= s + 1e-9); } assert.equal(D.falta(60), 0); assert.ok(D.andando(10) > 0.8 && D.andando(50) === 0); assert.equal(Math.round((D.CICLO / D.PASO_T) * 100) % 100, 0);

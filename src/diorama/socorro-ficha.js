@@ -7,7 +7,7 @@ export const ficha = {
     'El Cristo del Socorro. Talla de madera policromada de Manuel Ardil Pagán, de 1965. La antigua, conocida como el Cristo Moreno, se destruyó en 1936.',
     'La Soledad del Consuelo. Es obra de José Hernández Navarro y salió por primera vez en 2003.',
     'El orden. Abre el sudario y la Virgen va delante de su Hijo. Entre los dos tronos, una cruz tosca lleva los escapularios de los hermanos muertos ese año. Los bomberos dan escolta al Cristo.',
-    'Los tronos. En la retransmisión de 2026 se ven la cruz reclinada, las sogas que bajan a las varas, los cuatro faroles de forja, el monte de clavel rojo y la orla morada; y en el de la Virgen, madera clara, guardabrisas y flor blanca.',
+    'Los tronos. En la retransmisión de 2026 se ven la cruz reclinada, las sogas que cuelgan de los brazos de la cruz, los cuatro faroles de forja, el monte de clavel rojo y la orla morada; y en el de la Virgen, madera clara, guardabrisas y flor blanca.',
     'La luz. A esa hora el sol estaba unos ocho grados bajo el horizonte y la luna ya se había puesto.',
   ],
   interpretado: [

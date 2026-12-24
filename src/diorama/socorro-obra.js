@@ -1,4 +1,4 @@
-// La basílica de la Caridad (1893, Tomás Rico), sus vecinas y la calle. Fachada y cúpula según fotografías y la retransmisión de 2026; medidas aproximadas.
+// La basílica de la Caridad (terminada en 1893), sus vecinas y la calle. Fachada y cúpula según fotografías y la retransmisión de 2026; medidas aproximadas.
 import * as T from '../../vendor/three.module.js';
 import { painted } from './pintura.js';
 import { linePath } from './obra.js';

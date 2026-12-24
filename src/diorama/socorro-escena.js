@@ -7,7 +7,7 @@ import { tubo } from './puerto-barcos.js';
 import { lamparas, parpadeo } from './foto-maqueta.js';
 import { materialImagen } from './imagen-material.js';
 import { COLOR_SOCORRO, CRUZ_SOCORRO as CR } from './socorro-imagen-datos.js';
-import { construye, APOYO, extremos, sogaColgada, amarres } from './socorro-tronos.js';
+import { construye, APOYO, VAIVEN, extremos, sogaColgada, amarres } from './socorro-tronos.js';
 import { lejania } from './socorro-obra.js';
 import { X0, CICLO, PASO_T, EJE, NAVE, PUERTA, trono as V, tronos, falta, andando, portan, cortejo, gentio, farolas, brazos } from './socorro-datos.js';
 const { sin, cos, PI, max, min, hypot, atan2, abs, floor } = Math, TAU = 2 * PI, H = PI / 2, osc = (t, w, f = 0) => sin(t * w + f);
@@ -79,7 +79,7 @@ export async function construir(X) {
   const camL = { position: new T.Vector3(), fov: 36 }, inv = new T.Matrix4(), mv = new T.Matrix4(), frL = new T.Frustum(), v = new T.Vector3(), R1 = new T.Matrix4(), T1 = new T.Matrix4(), propios = new Set(Object.values(naves).flatMap((n) => [n.e, n.ea]));
   for (const e of propios) { const real = e.actualiza.bind(e); e.actualizaReal = real; e.actualiza = () => {}; } // los lleva su trono, con la cámara en su sistema
   const mueve = (t) => { const k = andando(t), s = falta(t); uAnda.value.set(0.05 + 0.26 * k, 0, 0.36 + 0.24 * k, 0.12); for (const n of Object.values(naves)) { const [x, z] = tronos[n.n].en(s), a = n.n === 'cristo' ? 1 : 0.8; n.g.position.set(x, 0, z); n.alza.position.set(0.016 * a * osc(t, COMPAS), 0.01 * abs(osc(t, COMPAS)) - 0.005, 0); n.alza.rotation.z = -0.008 * a * osc(t, COMPAS); (dato[n.n] ||= [0, 1, 0])[0] = x; dato[n.n][2] = z; n.g.updateMatrixWorld(true); }
-    for (const c of cuerdas) { const a = 0.13 * osc(t, COMPAS, -0.9) + 0.035 * osc(t, COMPAS * 2.3, c.s); R1.makeRotationAxis(c.d, a); c.g.matrix.makeTranslation(c.o.x, c.o.y, c.o.z).multiply(R1).multiply(T1.makeTranslation(-c.o.x, -c.o.y, -c.o.z)); c.g.matrixWorldNeedsUpdate = true; }
+    for (const c of cuerdas) { const a = VAIVEN * 0.788 * osc(t, COMPAS, -0.9) + VAIVEN * 0.212 * osc(t, COMPAS * 2.3, c.s); R1.makeRotationAxis(c.d, a); c.g.matrix.makeTranslation(c.o.x, c.o.y, c.o.z).multiply(R1).multiply(T1.makeTranslation(-c.o.x, -c.o.y, -c.o.z)); c.g.matrixWorldNeedsUpdate = true; }
     sigue.forEach(({ i, n, p }, j) => { v.copy(p).applyMatrix4(naves[n].g.matrixWorld); uP[i].set(v.x, v.y, v.z, uP[i].w); focos.brilla(i, j < 2 ? 1 : parpadeo(t * 0.6, j * 1.7)); }); pano.rotation.z = 0.01 * osc(t, COMPAS); };
   mueve(uT.value); void brazos; void PUERTA; void EJE; void CICLO; void CAMPO; void V; void hypot;
   return {
