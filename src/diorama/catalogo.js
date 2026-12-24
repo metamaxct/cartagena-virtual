@@ -39,6 +39,7 @@ export const catalogo = [
   { id: 'castillitos', epoca: 'xx', nombre: 'La batería de Castillitos', fecha: 'junio de 1977', texto: 'Los túneles en corte y el cañón de 38 centímetros, del pañol al disparo.' },
   { id: 'socorro', epoca: 'hoy', nombre: 'La primera de España', fecha: 'Viernes de Dolores de 2026, antes de amanecer', texto: 'El Cristo del Socorro y la Soledad, con sus luces y un tambor, ante la Caridad.' },
   { id: 'sanpedro', epoca: 'hoy', nombre: 'San Pedro pide permiso', fecha: 'Martes Santo de 2026, al anochecer', texto: 'Ante la residencia del Almirante, el trono de San Pedro espera licencia para salir del Arsenal.' },
+  { id: 'resucitado', epoca: 'hoy', nombre: 'La carrera de la Virgen', fecha: 'Domingo de Resurrección de 2026', texto: 'La Virgen del Amor Hermoso llega casi a la carrera a Santa María, y el Resucitado sale a recibirla.' },
   { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
   { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
   { id: 'batel', epoca: 'hoy', nombre: 'El puerto y El Batel', fecha: 'verano de 2026', texto: 'Atardecer con concierto en el auditorio, veleros y un crucero.' },
@@ -46,7 +47,7 @@ export const catalogo = [
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

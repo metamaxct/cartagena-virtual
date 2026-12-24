@@ -66,7 +66,7 @@ La [figura 1 de Cerezo, paleotopografía portuaria](https://www.ancientportsanti
 
 ## Hoy
 
-**Dioramas hechos.** [El Encuentro](diorama-encuentro.md) lleva la colección al presente: la Semana Santa de 2026 en la plaza de la Merced. El [campamento de Carthagineses y Romanos](diorama-campamento.md) recoge la última noche de las fiestas de 2026. [El puerto y El Batel](diorama-batel.md) muestra el auditorio y los muelles un atardecer de verano. [El Teatro Romano y su museo](diorama-museo.md) recorre la visita actual, con el museo de Moneo abierto en sección.
+**Dioramas hechos.** [El Encuentro](diorama-encuentro.md) lleva la colección al presente: la Semana Santa de 2026 en la plaza de la Merced. Otras tres maquetas siguen esa Semana Santa: [el Cristo del Socorro](diorama-socorro.md), [San Pedro pide permiso](diorama-sanpedro.md) y [La carrera de la Virgen](diorama-resucitado.md). El [campamento de Carthagineses y Romanos](diorama-campamento.md) recoge la última noche de las fiestas de 2026. [El puerto y El Batel](diorama-batel.md) muestra el auditorio y los muelles un atardecer de verano. [El Teatro Romano y su museo](diorama-museo.md) recorre la visita actual, con el museo de Moneo abierto en sección.
 
 ## Cómo pasar del atlas a la ciudad
 

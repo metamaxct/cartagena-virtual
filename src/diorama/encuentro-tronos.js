@@ -14,7 +14,7 @@ const TIRA = 0.28, uvs = { vertexHead: 'varying vec2 vPl;', vertexBody: 'vPl=uv;
 // Oro bordado sobre terciopelo: q en metros, desde la esquina de abajo
 const HILO = 'if(gB.a>.02){ base*=1.-.45*smoothstep(.05,.45,gB.a); borda(base,gB,q,vec3(.86,.56,.20)); } antes=base;';
 
-export function materialesTrono(uT) {
+export function materialesTrono(uT, propios) { // propios: recibe las recetas de tela y metal y devuelve los materiales de más de otro trono
   const uBor = { value: atlasBordado() }, tela = (hex, tinta, op = {}) => painted({ color: tono(hex), strokes: 2, tone: 0.3, bump: 0.6, rough: 0.86, sombra2: true, side: T.DoubleSide, ...uvs, ...op, uniforms: { uBor, ...op.uniforms }, defines: { IMAGEN: '' }, fragmentColor: `{ vec2 q=vPl; gB=vec4(0.,.5,.5,0.); gMet=0.; gRug=.86; gSeda=1.; ${tinta} ${HILO} }` });
   const faldon = (hex, key) => tela(hex, 'bordar(b_orla(vec2(q.x,q.y-.05)*.72,vec2(1.,0.))); vec2 m=vec2(mod(q.x,1.25)*.768,(q.y-.27)*1.25); bordar(b_ramo(m,vec2(0.))); if(q.y<.032){ base=vec3(.72,.46,.16)*(.45+.75*step(.4,fract(q.x/.011))); gMet=.8; gRug=.45; }', { key });
   // Tira de metal calado sobre un fondo encendido
@@ -31,6 +31,7 @@ export function materialesTrono(uT) {
     tallaN: relieve(0x54200f, '.80,.81,.85', 'taN'), tallaD: relieve(0xb57a26, '.95,.66,.26', 'taD', 1), tallaJ: relieve(0x54200f, '.92,.62,.24', 'taJ'), tapete: painted({ color: tono(0x10160c), strokes: 5, tone: 0.8, bump: 1.4, rough: 0.95 }),
     oroT: metal(0xd9993a, 'oroT', '.20'), plataT: metal(0xc9ccd2, 'plataT', '.16'), paja: painted({ color: tono(0xb99a55), strokes: 2, tone: 0.5, rough: 0.6, side: T.DoubleSide }), madera: painted({ color: tono(0x2e150c), strokes: 1, tone: 0.8, bump: 1.2, rough: 0.34, env: 1.2 }),
     petalo: painted({ color: tono(0x9c9c9c), strokes: 9, tone: 0.18, bump: 0.25, rough: 0.72, side: T.DoubleSide, sombra2: true }),
+    ...propios?.({ tela, faldon, calado, relieve, metal }),
   };
 }
 // Planta con esquinas entrantes y frentes abombados; se recorre con el exterior a la derecha
