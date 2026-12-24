@@ -41,6 +41,10 @@ El código del juego, el coche, las fachadas dibujadas y los modelos dibujados p
 Romano, fuentes, estanque del Peral y las versiones de reserva de los monumentos) son propios y
 aproximados. No hay audio. No se ha usado nada de Murcia Driver.
 
+## Figura generada con inteligencia artificial
+
+La figura de San Pedro de la maqueta «San Pedro pide permiso» (`assets/dioramas/tripo-sanpedro*`) se generó con Tripo Studio (modelo H2.5, plan gratuito) el 24 de diciembre de 2026, a partir de un texto propio. Después se retocó aquí. No se usaron fotos de la talla real. Se rige por las [condiciones de Tripo](https://www.tripo3d.ai/terms): su página de [precios](https://www.tripo3d.ai/pricing) describe los modelos del plan gratuito como públicos y de uso no comercial.
+
 ## Modelos 3D de terceros (`assets/models/`)
 
 Adaptaciones de los modelos de Sketchfab abajo acreditados. Se simplificó la geometría y se trasladó

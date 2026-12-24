@@ -51,140 +51,140 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 [warmly] El trabajador es San Pedro.
 ```
 
-### 02 · Ante el balcón
+### 02 · A hombros
 
 Entra hacia 0:13. Guárdalo como `02.mp3`.
 
 ```text
-El trono se ha parado ante la residencia del Almirante, de cara al balcón principal.
+Llega a hombros, con todos los portapasos al mismo paso.
+
+[awe] Son ciento sesenta para mover dos mil kilos.
+
+[curious] Fíjate en las varas: acaban en cabeza de pez, como manda un pescador.
+```
+
+### 03 · Ante la residencia
+
+Entra hacia 0:26. Guárdalo como `03.mp3`.
+
+```text
+El trono se detiene ante la residencia del Almirante, engalanada con banderas.
 
 Todavía está en recinto militar. [curious] Sin licencia, no puede cruzar la puerta.
 ```
 
-### 03 · La petición
+### 04 · La petición
 
-Entra hacia 0:24. Guárdalo como `03.mp3`.
+Entra hacia 0:37. Guárdalo como `04.mp3`.
 
 ```text
-Quien habla por él es el Ayudante Mayor, su jefe en el Arsenal.
+Quien habla por él es el Ayudante Mayor del Arsenal.
 
 [slowly] Saluda, y pide que San Pedro pueda salir hasta el jueves.
 ```
 
-### 04 · La respuesta
+### 05 · La respuesta
 
-Entra hacia 0:33. Guárdalo como `04.mp3`.
-
-```text
-[warmly] Desde el balcón, el Almirante contesta con un discurso y le concede el permiso.
-
-El acto es joven: se celebra desde la segunda década de este siglo.
-
-[softly] Las figuras son inventadas. Ninguna retrata a un mando real.
-```
-
-### 05 · Pedro Marina Cartagena
-
-Entra hacia 0:48. Guárdalo como `05.mp3`.
+Entra hacia 0:45. Guárdalo como `05.mp3`.
 
 ```text
-[mischievously] Aquí tiene hasta apellidos: Pedro Marina Cartagena, operario del Arsenal.
+[mischievously] El Almirante contesta con un discurso. Un año empezó haciéndose de rogar.
 
-Y tiene NÓMINA. [chuckles] El sueldo es la ayuda de la Marina a la agrupación.
-
-El vínculo es viejo. En mil setecientos sesenta y tres, los calafates se hicieron cargo de su trono.
+[chuckles] Al final concedió el permiso, con una condición: nada de volver a ritmo de pasodoble.
 ```
 
-### 06 · Una talla propia
+### 06 · Pedro Marina Cartagena
 
-Entra hacia 1:05. Guárdalo como `06.mp3`.
+Entra hacia 0:57. Guárdalo como `06.mp3`.
 
 ```text
-La imagen que sale es de José Sánchez Lozano, de mil novecientos cuarenta.
+[mischievously] Aquí tiene hasta apellidos: Pedro Marina Cartagena, carpintero del Arsenal.
 
-[softly] Esta la hemos esculpido nosotros. No copia aquella ni su rostro.
+Y tiene NÓMINA, desde mil novecientos cuarenta y uno.
 
-Sí lleva lo suyo: túnica roja bordada en oro, manto negro y las dos llaves.
+El vínculo es mucho más viejo. En mil setecientos sesenta y tres, los calafates ya cuidaban de su trono.
 ```
 
-### 07 · El gallo
+### 07 · El apóstol
 
-Entra hacia 1:20. Guárdalo como `07.mp3`.
+Entra hacia 1:13. Guárdalo como `07.mp3`.
+
+```text
+[softly] Acércate. La mano en el pecho, la frente arrugada, la mirada perdida.
+
+Viste terciopelo rojo bordado en oro, bajo un manto negro.
+
+Y en la mano izquierda, sus dos llaves: las del cielo.
+```
+
+### 08 · El gallo
+
+Entra hacia 1:27. Guárdalo como `08.mp3`.
 
 ```text
 [curious] A sus pies, un gallo. Recuerda la noche en que Pedro negó tres veces a Jesús.
 ```
 
-### 08 · Una cúpula de plata
+### 09 · Una cúpula de plata
 
-Entra hacia 1:26. Guárdalo como `08.mp3`.
-
-```text
-[awe] Lo sostiene una cúpula plateada. Reproduce la del Vaticano.
-
-Alrededor, cuatro torres de flor blanca con luces dentro.
-```
-
-### 09 · Oro y hombros
-
-Entra hacia 1:35. Guárdalo como `09.mp3`.
+Entra hacia 1:33. Guárdalo como `09.mp3`.
 
 ```text
-Debajo, volutas, conchas y guirnaldas doradas. [softly] Acércate y verás hasta las perlas de la moldura.
+[awe] Lo sostiene una cúpula plateada, que recuerda a la del Vaticano.
 
-Una carta del Almirante habla de ciento sesenta portapasos y dos mil kilos.
-
-Van de blanco, con fajín negro. En la maqueta caben menos.
+Alrededor, torres de flor blanca y más de ciento cincuenta luces.
 ```
 
-### 10 · La formación
+### 10 · Oro y caoba
 
-Entra hacia 1:52. Guárdalo como `10.mp3`.
+Entra hacia 1:42. Guárdalo como `10.mp3`.
+
+```text
+Debajo, talla dorada, terciopelo y plata sobre madera oscura.
+
+[softly] Las varas atraviesan el trono de punta a punta. Así se reparte el peso.
+```
+
+### 11 · La formación
+
+Entra hacia 1:52. Guárdalo como `11.mp3`.
 
 ```text
 Lo escoltan granaderos con uniforme de la antigua artillería de marina.
 
-Y a los lados del trono, veintitrés guardiamarinas de la Escuela Naval, como en la carta de dos mil veinticuatro.
+Junto al trono forman veintitrés guardiamarinas.
+
+Y desde el muelle, la dotación de un buque mira en silencio.
 ```
 
-### 11 · Una marcha de verdad
+### 12 · La marcha
 
-Entra hacia 2:04. Guárdalo como `11.mp3`.
+Entra hacia 2:05. Guárdalo como `12.mp3`.
 
 ```text
 [warmly] La marcha que oyes es «Mektub», de Mariano San Miguel, de mil novecientos veinticinco.
 
-Es la marcha de San Pedro. La toca un sintetizador nuestro, con acordes propios.
-
-[curious] No sabemos qué suena durante el permiso. Aquí hemos elegido esta.
-```
-
-### 12 · Lo que es y lo que no
-
-Entra hacia 2:21. Guárdalo como `12.mp3`.
-
-```text
-La fachada es interpretación: no hemos encontrado una descripción de la residencia.
-
-También hemos juntado los edificios. Y el buque es inventado, sin nombre ni número.
+[softly] Es la marcha de San Pedro.
 ```
 
 ### 13 · La puerta y el reloj
 
-Entra hacia 2:33. Guárdalo como `13.mp3`.
+Entra hacia 2:14. Guárdalo como `13.mp3`.
 
 ```text
-Esta es la puerta del Arsenal, con su torre del reloj. Es el camino a la ciudad.
+Y esta es la puerta que quiere cruzar, con su torre del reloj.
 
-[slowly] Los penitentes, de terciopelo rojo, ya la cruzan. El rojo es el color de los californios.
+El reloj da la hora desde febrero de mil ochocientos sesenta y seis. Tiene cuatro esferas.
+
+[slowly] Los penitentes, de terciopelo rojo, ya salen. El rojo es el color de los californios.
 ```
 
 ### 14 · Permiso concedido
 
-Entra hacia 2:45. Guárdalo como `14.mp3`.
+Entra hacia 2:31. Guárdalo como `14.mp3`.
 
 ```text
-[playfully] Pero San Pedro no siempre cumple. En dos mil veintitrés se retrasó al volver de la procesión.
+[playfully] Pero San Pedro no siempre cumple. En dos mil veintitrés volvió tarde de la procesión.
 
 [chuckles] El Almirante lo ARRESTÓ hasta la primavera siguiente.
 
