@@ -26,6 +26,7 @@ const cargar = {
   castillitos: () => import('./castillitos.js'),
   anfiteatro: () => import('./anfiteatro.js'),
   fortuna: () => import('./fortuna.js'),
+  minas: () => import('./minas.js'),
   campamento: () => import('./campamento.js'),
   batel: () => import('./batel.js'),
   museo: () => import('./museo.js'),
@@ -107,7 +108,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
     for (const [n, s] of salas) s.abierta = !tejados || (guiadas ? guiadas.has(n) : sala?.[0] === n && !dentro); obra.cubre?.();
     cuela = dentro ? (dt ? Math.min(1, cuela + dt * 1.6) : 1) : 0;
     if (dentro) { const s = sala[1]; aux.set(...s.min).max(p); aux.set(Math.min(aux.x, s.max[0]), Math.min(aux.y, s.max[1]), Math.min(aux.z, s.max[2])); p.lerp(aux, cuela); }
-    const suelo = !dentro && solar(p.x, p.z) ? obra.macizo(p.x, p.z) + Math.min(0.55, 0.12 * ver.d) : -4.5, falta = Math.max(0, suelo - p.y);
+    const suelo = !dentro && solar(p.x, p.z) ? obra.macizo(p.x, p.z) + Math.min(0.55, 0.12 * ver.d) : lim.suelo ?? -4.5, falta = Math.max(0, suelo - p.y);
     ojo = falta > ojo ? falta : dentro ? ojo * (1 - cuela) : ojo + (falta - ojo) * k; p.y += ojo; camara.lookAt(ver.t);
     camara.near = limita(ver.d * 0.05, 0.05, 3); camara.updateProjectionMatrix(); camara.updateMatrixWorld();
     // La sombra se ciñe a lo que se mira.

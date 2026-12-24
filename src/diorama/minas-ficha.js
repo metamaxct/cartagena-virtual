@@ -1,0 +1,41 @@
+// Ficha de las minas romanas de plata: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'Las minas romanas de plata', lugar: 'Sierra minera de Cartagena y La Unión · una mina compuesta, hacia el año 100 a. C.',
+  documentado: [
+    'La escala. Polibio, citado por Estrabón, habla de 40.000 hombres en todo el distrito y de 25.000 dracmas al día para el pueblo romano.',
+    'Los pozos. En el Cabezo Rajao solían medir dos metros de diámetro. Uno mayor, de tres, bajaba más de cien.',
+    'Los forros. Unos pozos se forraban de piedra, y otros con marcos hexagonales de seis tablones.',
+    'Las cámaras. En Sancti Spiritus la mayor medía 36 por 25 metros y 30 de alto, entre pilares de mineral sin sacar.',
+    'Las herramientas. Los mineros del siglo XIX encontraron picos, mazos, lucernas, poleas de madera, cestos de esparto y también cadenas y grilletes.',
+    'Los calderos. En 1866 aparecieron cinco, de plomo, en fila y unidos por tubos. Pesaban unos 150 kilos cada uno.',
+    'El lavado. Polibio cuenta que el mineral se machacaba y se cribaba en agua varias veces antes de fundirlo.',
+    'La casa. En el Barranco del Francés salieron dos salas con suelos de losetas, unas en escama y otras cuadradas.',
+    'Los hornos. En el escorial Roma se contaron cinco hornos grandes y cincuenta pequeños, excavados en el suelo.',
+    'Los lingotes. Los de plomo pesaban unos 36 kilos y llevaban sellos con nombres de familias. Se conocen cerca de 970 de Carthago Nova.',
+  ],
+  interpretado: [
+    'El torno de engranaje. Se dedujo en el siglo XIX a partir de piezas sueltas: un cilindro, una rueda de clavijas y una palanca.',
+    'Los hornos pequeños. Quizá servían para separar la plata del plomo.',
+    'La casa. Quien la encontró pensó en una sala para el encargado y otra para los trabajadores.',
+    'Los calderos. No se sabe con seguridad para qué servían; aquí forman parte del lavado.',
+    'Los trabajadores. Diodoro habla de muchos esclavos en las minas de Iberia y de su sufrimiento, pero no nombra Cartagena.',
+  ],
+  imaginado: [
+    'La mina entera. Reúne en un solo cerro hallazgos de lugares distintos de la sierra.',
+    'El corte de la montaña, las galerías y la profundidad: el pozo de la maqueta baja solo unos 24 metros.',
+    'La forma de la noria, de los fuelles, de los tornos y de los andamios. De una noria de desagüe solo queda la noticia.',
+    'El viaje del cesto, que en la maqueta dura menos de dos minutos.',
+    'Las personas. Ninguna es un retrato, y no se sabe cómo se repartían las tareas.',
+    'Los sellos de los lingotes, que aquí son lisos, y los muebles de la casa.',
+    'La recua de burros, las terrazas y el paisaje de alrededor.',
+  ],
+  fuentes: [
+    ['La minería romana en la sierra de Cartagena, J. A. Antolinos y B. Soler, Mastia 6, 2007 (PDF)', 'https://www.regmurcia.com/docs/mastia/rev6-pg125.pdf'],
+    ['Geografía de Estrabón, libro III, capítulo 2 (traducción inglesa de Hamilton y Falconer)', 'https://www.gutenberg.org/ebooks/44884'],
+    ['Diodoro de Sicilia, libro V, 36-38 (traducción inglesa)', 'https://www.philipharland.com/Blog/2023/07/celtiberians-iberians-and-lusitanians-diodoros-on-their-customs-and-military-skill-mid-first-century-bce/'],
+    ['Los lingotes de plomo de Carthago Nova, F. Cerezo Andreo (PDF)', 'https://um.es/arqueologia/wp-content/uploads/2016/01/Felipe-Cerezo-Andreo-Comercialización-de-los-lingotes-de-plomo-de-Carthago-Nova-en-el-periodo-tardorrepublicana.pdf'],
+    ['El Gorguel, un taller de plomo y plata, Casa de Velázquez', 'https://books.openedition.org/cvz/17379'],
+    ['El Cabezo Rajao, Lista Roja de Hispania Nostra', 'https://listaroja.hispanianostra.org/?p=17448'],
+    ['Cesto minero de esparto, Universidad de Sevilla', 'https://patrimoniocultural.us.es/pdf-ficha/9718'],
+  ],
+};

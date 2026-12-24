@@ -11,7 +11,7 @@ VISTAS = {
     'muralla': ('conjunto', 0, 0.72, 4), 'puerto': ('conjunto', 0, 0.7, 6), 'teatro': ('conjunto', 0, 0.8, 5), 'foro': ('conjunto', 0, 0.72, 5),
     'termas': ('conjunto', 0, 0.75, 5), 'alcazaba': ('conjunto', 0, 0.75, 5), 'casas': ('conjunto', 0, 0.75, 5), 'puertas': ('conjunto', 0, 0.7, 5),
     'palacio': ('conjunto', 0, 0.75, 5), 'mayor': ('conjunto', 0, 0.72, 5), 'hotel': ('conjunto', 0, 0.78, 5), 'encuentro': ('encuentro', 0, 1, 28),
-    'olite': ('conjunto', 0.0, 0.62, 20), 'arsenal': ('dique', 0.0, 1.05, 8), 'escipion': ('istmo', 0.0, 1.0, 7), 'castillitos': ('conjunto', 0.1, 0.62, 28), 'anfiteatro': ('conjunto', 0.0, 0.7, 20), 'fortuna': ('planta', 0.0, 0.8, 20), 'bombardeo': ('socavon', 0.1, 1.25, 8),
+    'olite': ('conjunto', 0.0, 0.62, 20), 'arsenal': ('dique', 0.0, 1.05, 8), 'escipion': ('istmo', 0.0, 1.0, 7), 'castillitos': ('conjunto', 0.1, 0.62, 28), 'anfiteatro': ('conjunto', 0.0, 0.7, 20), 'fortuna': ('planta', 0.0, 0.8, 20), 'minas': ('sala', 0.0, 1.0, 35), 'bombardeo': ('socavon', 0.1, 1.25, 8),
     'campamento': ('escenario', 0, 0.94, 4),
     'batel': ('puerto', 0, 1, 30),
     'museo': ('teatro', 0, 1, 6),
