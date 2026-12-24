@@ -53,7 +53,7 @@ Pero fíjate en el muro. Tiene BOCAS.
 
 ### 02 · La sirena
 
-Entra hacia 0:13. Guárdalo como `02.mp3`.
+Entra hacia 0:14. Guárdalo como `02.mp3`.
 
 ```text
 [quietly] ¿La oyes? Es la sirena, en lo alto del castillo.
@@ -63,7 +63,7 @@ Avisa de que vienen aviones. Su forma la hemos IMAGINADO.
 
 ### 03 · Qué había que hacer
 
-Entra hacia 0:21. Guárdalo como `03.mp3`.
+Entra hacia 0:23. Guárdalo como `03.mp3`.
 
 ```text
 Las instrucciones eran claras. Deja lo que estés haciendo. Baja del tranvía.
@@ -75,7 +75,7 @@ No intentes llegar a casa. No corras. No grites.
 
 ### 04 · Una boca
 
-Entra hacia 0:35. Guárdalo como `04.mp3`.
+Entra hacia 0:40. Guárdalo como `04.mp3`.
 
 ```text
 Este refugio tenía veinte bocas a lo largo de la acera. Aquí hemos hecho cuatro.
@@ -87,7 +87,7 @@ Entrar con calma era importante. El pánico también MATABA.
 
 ### 05 · Bajo el cerro
 
-Entra hacia 0:51. Guárdalo como `05.mp3`.
+Entra hacia 0:58. Guárdalo como `05.mp3`.
 
 ```text
 [awe] Quitamos la cima del cerro… y ESTO había debajo.
@@ -103,7 +103,7 @@ Este no es su plano. El trazado es nuestro, para explicar cómo funcionaba.
 
 ### 06 · Los bancos
 
-Entra hacia 1:15. Guárdalo como `06.mp3`.
+Entra hacia 1:22. Guárdalo como `06.mp3`.
 
 ```text
 Los refugios de la ciudad se pensaban con bancos corridos, pegados a la pared.
@@ -115,7 +115,7 @@ Unos juegan a las cartas. Otra hace punto. Cualquier cosa, con tal de no pensar.
 
 ### 07 · La espera
 
-Entra hacia 1:29. Guárdalo como `07.mp3`.
+Entra hacia 1:37. Guárdalo como `07.mp3`.
 
 ```text
 [whispers] Escucha. Esos golpes sordos son las bombas, ahí fuera.
@@ -129,7 +129,7 @@ Al caer la tarde, mucha gente se marchaba, y Cartagena parecía una ciudad aband
 
 ### 08 · Agua, mantas y curas
 
-Entra hacia 1:48. Guárdalo como `08.mp3`.
+Entra hacia 1:58. Guárdalo como `08.mp3`.
 
 ```text
 Para aguantar hacía falta agua, luz propia y mantas.
@@ -139,7 +139,7 @@ Y un sitio donde curar. Este refugio tenía su BOTIQUÍN.
 
 ### 09 · Seguir cavando
 
-Entra hacia 1:57. Guárdalo como `09.mp3`.
+Entra hacia 2:08. Guárdalo como `09.mp3`.
 
 ```text
 [curious] Al fondo suenan picos. ¿Sabes por qué?
@@ -153,7 +153,7 @@ Aquí la tierra sale en espuertas y en carretilla, hasta aquel montón.
 
 ### 10 · Sin terminar
 
-Entra hacia 2:14. Guárdalo como `10.mp3`.
+Entra hacia 2:26. Guárdalo como `10.mp3`.
 
 ```text
 Esta se quedó a medias. El refugio de Gisbert NUNCA llegó a terminarse.
@@ -163,7 +163,7 @@ Donde la roca era firme, podía dejarse desnuda. Los maderos los hemos puesto no
 
 ### 11 · Ha pasado
 
-Entra hacia 2:26. Guárdalo como `11.mp3`.
+Entra hacia 2:38. Guárdalo como `11.mp3`.
 
 ```text
 [warmly] Y ahora, el toque que todos esperaban. Se puede SALIR.
@@ -173,7 +173,7 @@ Cada uno vuelve a lo que dejó. Hasta la próxima sirena.
 
 ### 12 · Más de sesenta años
 
-Entra hacia 2:34. Guárdalo como `12.mp3`.
+Entra hacia 2:47. Guárdalo como `12.mp3`.
 
 ```text
 Al acabar la guerra, el refugio quedó cerrado más de sesenta años.
