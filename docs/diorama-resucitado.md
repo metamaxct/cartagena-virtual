@@ -22,10 +22,10 @@ Es una composición propia, en `resucitado-sonido.js`. La [página de marchas de
 
 ## Qué es interpretación o invención
 
-La fachada sigue la composición real, pero sus medidas, los adornos, el campanario y el interior son interpretación. La calle está condensada y las casas vecinas son inventadas. No se ve la salida del Resucitado por la puerta. La reverencia se repite cada 28,8 segundos. Falta el resto del cortejo. Nadie es un retrato.
+La iglesia sigue la composición real: ladrillo sin terminar entre pilastras dobles, tres puertas verdes claveteadas, cuatro santos, la Virgen y la cruz en el ático, y la torre a la izquierda. A la derecha no hay casas, porque hace esquina con la calle San Miguel. La anchura sale del plano; las alturas, el dibujo de las tallas y el interior son interpretación. La escena está condensada, el costado se corta a los once metros y la casa de la izquierda es inventada. Los dos tronos se han dibujado de nuevo a partir de fotografías. Los penitentes esperan quietos, en formación. No se ve la salida del Resucitado por la puerta. La reverencia se repite cada 28,8 segundos. Falta el resto del cortejo. Nadie es un retrato.
 
 ## Cómo está hecho
 
-- `resucitado-datos.js` fija medidas, formación, avance, reverencia y vistas. `-tronos.js`, `-obra.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `resucitado.js` es la receta de `foto-maqueta.js`.
+- `resucitado-datos.js` fija medidas, formación, avance, reverencia y vistas. `-iglesia.js` (el exterior de Santa María de Gracia), `-obra.js` (materiales, interior, casa y calle), `-tronos.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `resucitado.js` es la receta de `foto-maqueta.js`.
 - Imágenes: `MODULO=./imagenes-resucitado.mjs node scripts/escultura/hacer-imagenes.mjs`. Las figuras salen de los paquetes `sanpedro`, `encuentro` y `verano`.
 - Pruebas: `node --test tests/diorama-resucitado.test.mjs`.

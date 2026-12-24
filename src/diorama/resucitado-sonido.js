@@ -26,7 +26,7 @@ export const sonidos = ({ amor = [V[0], 1, V[1]], resucitado = [R[0], 1, R[1]] }
   { id: 'marcha', crea: marcha, pos: [-18, 1.5, EJE], cerca: 32, vol: 0.62, eco: 0.35, compas: true },
   { id: 'trono de la Virgen', crea: andar(821, PASO_T), pos: amor, cerca: 9, vol: 0.8, compas: true },
   { id: 'trono del Resucitado', crea: andar(823, PASO_T), pos: resucitado, cerca: 8, vol: 0.55, compas: true },
-  { id: 'campanas', crea: repique, pos: [iglesia.torre.x, 14.4, -1.5], cerca: 40, vol: 0.34, eco: 0.4, compas: true },
+  { id: 'campanas', crea: repique, pos: [iglesia.torre.x, 14.8, iglesia.torre.z], cerca: 40, vol: 0.34, eco: 0.4, compas: true },
   { id: 'cohetes', crea: cohetes, pos: [30, 60, -50], cerca: 90, vol: 0.4, eco: 0.6 },
   { id: 'aplausos', crea: () => palmas(9, { gente: 150, semilla: 827, sr: 22050 }), pos: [2, 1.8, 10.6], cerca: 16, vol: 0.2, eco: 0.2 },
   { id: 'público', crea: () => murmullo(13, { voces: 12, semilla: 829 }), pos: [0, 1.6, 10.4], cerca: 24, vol: 0.3, eco: 0.2 },

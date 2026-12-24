@@ -8,10 +8,10 @@ import { materialImagen } from './imagen-material.js';
 import { COLOR_RESUCITADO } from './resucitado-imagen-datos.js';
 import { construye, APOYO } from './resucitado-tronos.js';
 import { lejania } from './resucitado-obra.js';
-import { PASO_T, COMPAS_T, EJE, NAVE, casas, tronos, trono, falta, andando, saludo, portan, formacion as F, gentio } from './resucitado-datos.js';
+import { PASO_T, COMPAS_T, EJE, NAVE, iglesia, casas, tronos, trono, falta, andando, saludo, portan, formacion as F, gentio } from './resucitado-datos.js';
 const { sin, cos, PI, max, min, atan2, abs, floor } = Math, TAU = 2 * PI, H = PI / 2, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4;
-const COBALTO = 0x1b3f9c, PORTA = { tela: 0xe9e4d8, manto: COBALTO, orla: COBALTO }, BLANCO = { tela: 0xece7db, manto: 0xefeae0, orla: 0x18398e }, AZUL = { tela: 0x1c3f94, manto: 0x1c3f94, orla: 0xe9e4d8 }, ROMA = { tela: 0x7c1a20, manto: 0x961c22, orla: 0xe0ac48 };
+const COBALTO = 0x1b3f9c, PORTA = { tela: 0xe9e4d8, manto: COBALTO, orla: COBALTO }, BLANCO = { tela: 0xece7db, manto: 0xefeae0, orla: 0x18398e }, AZUL = { tela: 0xece7db, manto: 0x1c3f94, orla: 0xece7db }, ROMA = { tela: 0x7c1a20, manto: 0x961c22, orla: 0xe0ac48 };
 // Domingo de primavera: ropa clara y de color, con alguna chaqueta
 const ABRIGOS = [0xc9bda2, 0x7d93ad, 0xe3ddcf, 0x36486a, 0xa9b7a0, 0xd6a9a0, 0x5c6f86, 0xf0ebe0, 0x8a6f58, 0xb9c6d2, 0xc7785e, 0x2b3346, 0xe8cf9a, 0x6f8a74, 0xb0a596, 0xd9c3c9, 0x495a4c, 0x9c3f3a], TELAS = [0x3a4a66, 0xcfc6b2, 0x2a2f3a, 0x8a94a2, 0xe6e0d2, 0x5a4a3c, 0xb59f7c, 0x6a7f99], VIVOS = [0xd0553f, 0x3f7fc0, 0xe6b63c, 0x4fa071, 0xd9799c, 0xf0e9dc];
 const MEZCLA = ['s_hombre', 'w_vestido', 's_senoraB', 'w_camisa', 's_senora', 's_movil', 'w_blusa', 's_brazos', 'w_ella_movil', 's_viejo', 'w_vestido2', 's_bolsillos', 'w_polo', 's_senora_brazos', 'w_abuela', 's_joven', 'w_movil', 's_senora', 'w_camisa', 's_abuela', 'w_brazos', 's_senora_movil', 'w_marinera', 's_mochila', 'w_nina', 's_hombre', 'w_camiseta', 'w_nino', 's_abraza'];
@@ -20,8 +20,8 @@ const ella = /senora|abuela|ella|vestido|blusa|marinera|nina/, PANTALLA = { s_: 
 export async function construir(X) {
   const { A, tallas, mats, escena, uT, nivel, rnd, soltar, avisar, respiro, focos, ligera, dato, juego } = X, fino = !ligera, uno = (l) => l[floor(rnd() * l.length * 0.9999)];
   const obra = (fn, donde) => { const O = new Obra(), g = new T.Group(); Obra.sencilla = ligera; try { fn(O); O.meshes(mats, g); } finally { Obra.sencilla = false; } donde?.add(g); return g; }, M = new T.Matrix4(), P = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0), giro = new T.Quaternion(), eje = new T.Vector3();
-  const uQuieto = { value: new T.Vector4(0.05, 0, 0.36, 0.12) }, uFirme = { value: new T.Vector4(0, 0, 0, 0.12) }, uMarca = { value: new T.Vector4(0.24, 0, 0.5, 0.12) };
-  const E = juego(escena), Eq = juego(escena, uQuieto), Ef = juego(escena, uFirme), Em = juego(escena, uMarca), marca = (k = 0.05) => ({ paso: PASO, fase: rnd(-0.14, 0.14), fijo: k, escala: rnd(0.985, 1.015) }), firme = () => ({ fijo: 0.02, escala: rnd(0.985, 1.02) });
+  const uQuieto = { value: new T.Vector4(0.05, 0, 0.36, 0.12) }, uFirme = { value: new T.Vector4(0, 0, 0, 0.12) };
+  const E = juego(escena), Eq = juego(escena, uQuieto), Ef = juego(escena, uFirme), marca = (k = 0.05) => ({ paso: PASO, fase: rnd(-0.14, 0.14), fijo: k, escala: rnd(0.985, 1.015) }), firme = () => ({ fijo: 0.02, escala: rnd(0.985, 1.02) });
   const alma = (a, t, f = 0, k = 1) => { a.anda(0, 0); a.gira('torso', 0.012 * osc(t, 1.4, f), 0.05 * k * osc(t, 0.33, f), 0); a.gira('cabeza', 0.03 + 0.03 * osc(t, 0.5, f), 0.2 * k * osc(t, 0.37, f * 2), 0); }, cara = (i, tela = 0x1a1d28) => ({ piel: PIEL[i % 4], pelo: PELO[i % 4], tela, manto: tela });
   // ---------- tronos ----------
   avisar('Suben los tronos a hombros…'); await respiro();
@@ -37,15 +37,16 @@ export async function construir(X) {
     return T0;
   };
   const naves = [monta('resucitado', 'resucitado', 1.02)]; await respiro(); naves.push(monta('amor', 'amor', 1));
+  // La Virgen de piedra que preside el ático, sin hornacina: la misma talla propia, en piedra
+  { const g = tallas.get(`s_amor`), v = new T.LOD(); g.slice(0, 3).forEach((q, i) => { const m = new T.Mesh(q, mats.santoR); m.castShadow = m.receiveShadow = true; v.addLevel(m, [0, 14, 40][i], 0.06); }); v.position.set(0, iglesia.alero + 0.88, 0.56); v.scale.setScalar(1.02); escena.add(v); }
   // ---------- tercios ----------
   avisar('Forman los tercios…'); await respiro();
-  F.azules.forEach(([x, z, g2]) => Em.pon('s_hachote', x, 0, z, g2, { ...marca(0), c: AZUL })); F.blancos.forEach(([x, z, g2]) => Em.pon('s_hachotecapa', x, 0, z, g2, { ...marca(0), c: BLANCO })); F.romanos.forEach(([x, z, g2]) => Ef.pon('s_romano', x, 0, z, g2, { ...firme(), c: ROMA }));
+  for (const [l, c] of [[F.azules, AZUL], [F.blancos, BLANCO]]) l.forEach(([x, z, g2]) => Ef.pon('s_hachotecapa', x, 0, z, g2, { fijo: 0, escala: 1, c })); // firmes: el tercio está parado, en formación
+  F.romanos.forEach(([x, z, g2]) => Ef.pon('s_romano', x, 0, z, g2, { ...firme(), c: ROMA }));
   F.mayordomos.forEach(([x, z, g2], i) => E.entra('y_mayordomo', { ...BLANCO, piel: PIEL[i], pelo: PELO[(i + 2) % 4] }, (a, t) => { alma(a, t, i * 1.7, 0.6); a.gira('cabeza', -0.16, (i % 2 ? 1 : -1) * 0.2 * osc(t, 0.3, i), 0); }, [x, 0, z, g2], 0.98 + 0.01 * i));
   { const l = [...F.azules, ...F.blancos].map(([x, z, g2]) => new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, g2), S.setScalar(1)).multiply(M.makeTranslation(-0.235, 2.02, 0.27))); const m = new T.InstancedMesh(obra((O) => O.lathe('ceraR', 0, -0.02, 0, [[0.03, 0], [0.052, 0.05], [0.058, 0.14], [0.05, 0.23], [0.036, 0.29], [0.05, 0.335]], fino ? 12 : 7)).children[0].geometry, mats.vidrioV, l.length); l.forEach((x, i) => m.setMatrixAt(i, x)); m.frustumCulled = false; m.castShadow = false; escena.add(m); }
-  // Fajín de terciopelo azul de los penitentes blancos: en la talla comparte color con la capa, así que se ciñe encima
-  { const mat = new T.MeshPhysicalMaterial({ color: COBALTO, roughness: 0.75, sheen: 0.8, sheenRoughness: 0.4, sheenColor: 0x5f7fd0, side: T.DoubleSide }), aro = new T.LatheGeometry([[0.98, -0.07], [1.02, -0.066], [1.035, -0.03], [1.025, 0], [1.035, 0.03], [1.02, 0.066], [0.98, 0.07]].map(([r, y]) => new T.Vector2(r, y)), fino ? 48 : 20).scale(0.186, 1, 0.15).translate(0, 1.035, -0.004);
-    const caida = (x, y) => new T.BoxGeometry(0.07, 1 - y, 0.026).rotateX(-0.05).translate(x, (1 + y) / 2, 0.121 - (x - 0.12) * 0.9 + 0.025 * (1 - y));
-    for (const g of [aro, caida(0.125, 0.55), caida(0.17, 0.62)]) { const m = new T.InstancedMesh(g, mat, F.blancos.length); F.blancos.forEach(([x, z, g2], i) => m.setMatrixAt(i, new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, g2), S.setScalar(1)))); m.frustumCulled = false; m.receiveShadow = true; escena.add(m); } }
+  // Fajín ancho de terciopelo azul de noche bordado en oro, ceñido sobre la túnica: bordado propio
+  { const n = fino ? 36 : 16, F2 = [[-0.085, 0.99, 0.13], [-0.05, 1.02, 0.2], [0, 1.03, 0.303], [0.05, 1.02, 0.41], [0.085, 0.99, 0.476]], P3 = (a, [y, r]) => [0.186 * r * sin(a), 1.035 + y, 0.15 * r * cos(a) - 0.004], g = obra((O) => { for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU, u = (t) => (t / TAU) * 3, p = F2[j], q = F2[j + 1]; O.quad('bambalina', P3(a, p), P3(b, p), P3(b, q), P3(a, q), 1, 1, [[u(a), p[2]], [u(b), p[2]], [u(b), q[2]], [u(a), q[2]]]); } }).children[0].geometry, l = [...F.azules, ...F.blancos], m = new T.InstancedMesh(g, mats.bambalina, l.length); l.forEach(([x, z, g2], i) => m.setMatrixAt(i, new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, g2), S.setScalar(1)))); m.frustumCulled = false; m.receiveShadow = true; escena.add(m); }
   // ---------- banda ----------
   const recta = { c: { tela: 0x16203c, manto: 0x16203c, orla: 0x16203c } };
   { const [x, z, g2] = F.director, u = (t) => (t / PASO_T) * TAU; E.entra('y_director', cara(2), (a, t) => { const k = u(t); a.anda(0, 0); a.gira('torso', 0.02, 0.05 * sin(k / 4), 0); a.gira('antebrazoD', -0.3 * abs(cos(k)), 0.24 * sin(k), 0); a.gira('antebrazoI', -0.16 * abs(cos(k)), -0.14 * sin(k), 0); a.gira('cabeza', -0.05, 0.22 * sin(k / 8), 0); }, [x, 0, z, g2]); }
@@ -61,7 +62,7 @@ export async function construir(X) {
   const lote = (geo, mat, lista, donde = escena) => { const m = new T.InstancedMesh(geo, mat, max(1, lista.length)); lista.forEach((x, i) => m.setMatrixAt(i, x)); m.count = lista.length; m.frustumCulled = false; m.castShadow = false; donde.add(m); return m; }, molde = (fn) => obra(fn).children[0].geometry;
   for (const [l, d] of [[pantallas, escena], [pantallasC, A.capa.g]]) lote(molde((O) => O.quad('movilE', [0.071, -0.033, 0], [-0.071, -0.033, 0], [-0.071, 0.033, 0], [0.071, 0.033, 0])), mats.movilE, l, d);
   const viste = (k, a) => { if (a.c) return a.c; if (/^[sw]_/.test(k)) { const m = uno(/nin[oa]/.test(k) ? VIVOS : ABRIGOS), t = uno(TELAS); return { tela: t, manto: m, orla: rnd() < 0.4 ? uno(VIVOS) : t }; } return null; };
-  for (const q of [E, Eq, Ef, Em, Ep, Epf, ...naves.map((n) => n.e)]) q.reparte(viste);
+  for (const q of [E, Eq, Ef, Ep, Epf, ...naves.map((n) => n.e)]) q.reparte(viste);
 
   // ---------- luz: de día solo se encienden la iglesia por dentro y las velas ----------
   const L = lamparas(escena, nivel), CAL = 0xffcf9c, z1 = (NAVE.z0 + NAVE.z1) / 2, uP = focos.uFocoP.value, cara2 = focos.pon(0xffe6c4, 9, 0, -900, 0, 3.4); focos.pon(CAL, 60, 0, 5.4, z1 + 1.6, 12); focos.pon(CAL, 44, 0, 4.2, NAVE.z0 + 2.4, 9); focos.pon(CAL, 26, 0, 7.6, z1, 10); focos.pon(CAL, 24, -2.6, 3, -3, 7); focos.pon(CAL, 24, 2.6, 3, -3, 7);
