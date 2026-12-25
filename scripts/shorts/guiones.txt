@@ -459,6 +459,17 @@
 12 | [sorrowful] Había más de doscientos molinos. De los de agua, la mitad ya no existe.
 12 | [warmly] ¿Queda alguno cerca de tu casa?
 
+## alfonsi | TRES BARCOS | SIN CAPITÁN | Los tres barcos que volvieron sin capitán | En 1279, tres barcos de la flota de Alfonso X llegaron a Cartagena sin sus capitanes. Venían del desastre de Algeciras. | AlfonsoX EdadMedia CastilloDeLaConcepción
+11 | [quietly] Tres barcos entran en la bahía. Y ninguno trae *capitán*.
+0 | Es Cartagena, en {1279|mil doscientos setenta y nueve}. Reina Alfonso, el Sabio.
+7 | El rey quería dominar el mar. Y creó algo muy raro: una orden de monjes guerreros… *marinos*.
+8 | Su emblema era una estrella de ocho puntas. Y su casa principal estaba aquí.
+1 2 | [curious] Arriba, los canteros levantaban una torre con muros de cuatro metros.
+10 10.1 | La flota salió a cerrar el paso de Algeciras. Ochenta velas y veinticuatro galeras.
+11 | [sighs] Se perdió. Solo se salvaron tres naos, y volvieron a Cartagena.
+12 | La Orden de la estrella desapareció poco después.
+4 | [warmly] La torre no. Sigue en el castillo. ¿Has entrado alguna vez?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
 mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.

@@ -37,6 +37,7 @@ const cargar = {
   bizantina: () => import('./bizantina.js'),
   catedral: () => import('./catedral.js'),
   galeras: () => import('./galeras.js'),
+  alfonsi: () => import('./alfonsi.js'),
   marina: () => import('./marina.js'),
   pecio: () => import('./pecio.js'),
   sanfrancisco: () => import('./sanfrancisco.js'),

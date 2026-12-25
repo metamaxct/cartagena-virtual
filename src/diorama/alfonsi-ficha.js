@@ -1,0 +1,41 @@
+// Ficha de la Cartagena de Alfonso X: qué consta, qué se ha deducido y qué se ha imaginado.
+export const ficha = {
+  titulo: 'La Cartagena de Alfonso X', lugar: 'Cartagena · hacia 1275, con la vuelta de las naos en 1279',
+  documentado: [
+    'La conquista. El infante Alfonso, futuro Alfonso X, tomó Cartagena en 1245, por tierra y por mar.',
+    'El fuero. Fernando III dio a la villa el fuero de Córdoba, en Jaén, el 16 de enero de 1246, con normas propias sobre el botín del mar y las salinas.',
+    'La torre. Es de planta rectangular, con muros de unos cuatro metros, un pilar central, bóvedas de crucería y un aljibe en la planta baja. Se levantó dentro del antiguo alcázar andalusí y ya estaba en obras en 1272.',
+    'La lápida. El dintel de la puerta es una inscripción romana dedicada a Lucio Emilio Recto.',
+    'La iglesia. La diócesis se restauró en 1250. Una lápida de 1252 es el testimonio más antiguo del templo, levantado sobre el teatro romano, que nadie sabía que estaba allí.',
+    'La Orden de Santa María de España. Existía ya en noviembre de 1272 y nació para la guerra en el mar. Su convento mayor estaba en Cartagena.',
+    'El emblema. En su sello aparece la Virgen sentada con el Niño dentro de una estrella de ocho puntas.',
+    'El pasaje a Ultramar. En 1271 el rey mandó que se hiciera solo por Alicante y Cartagena.',
+    'El desastre. En 1279 se perdió la flota que bloqueaba Algeciras. Se salvaron tres naos, que llegaron a Cartagena sin sus capitanes.',
+    'El final de la Orden. Tras la derrota de Moclín, en 1280, se integró en la de Santiago.',
+  ],
+  interpretado: [
+    'La torre a medio construir. La altura de cada muro, el andamio y la grúa de rueda siguen la forma de trabajar de la época.',
+    'Las medidas de la torre, el recinto y las torres del castillo. Se han simplificado.',
+    'El hábito negro con capa roja y estrella dorada. Se cita en obras de divulgación; no se ha encontrado un documento de la época que lo describa.',
+    'La iglesia. Se cree que fue un templo pequeño; su forma se ha supuesto.',
+    'La galera, con dos remeros por banco, dos palos y dos timones laterales, y las naves de vela. Son tipos del Mediterráneo del siglo XIII, sin un modelo concreto.',
+    'La torre con luz. Hay noticia de una linterna andalusí en el castillo; su lugar y su forma se han supuesto.',
+  ],
+  imaginado: [
+    'El trazado de la villa, sus casas, la plaza y el muelle.',
+    'El lugar y la forma de la casa de la Orden.',
+    'La lectura del fuero en la plaza. El fuero era ya de treinta años antes.',
+    'El momento: se han juntado las obras de hacia 1275 con la llegada de las naos de 1279.',
+    'Los daños de las naos, los colores y los sonidos.',
+    'Las personas. Ninguna es un retrato.',
+  ],
+  fuentes: [
+    ['La Orden de Santa María de España, J. Torres Fontes, 1977', 'https://revistas.um.es/mimemur/article/view/j4281'],
+    ['Castillo de la Concepción, propuesta didáctica, Puerto de Culturas (PDF)', 'https://puertodeculturas.cartagena.es/gestion/documentos/actividades/24508.pdf'],
+    ['El fuero de Cartagena, Ayuntamiento de Cartagena (PDF)', 'https://www.cartagena.es/gestion/documentos/69457.pdf'],
+    ['Conquista y repoblación, Archivo Municipal de Cartagena', 'https://archivo.cartagena.es/edadMedia_conquistaRepoblacion.asp'],
+    ['Cartagena Histórica, Archivo Municipal (PDF)', 'https://archivo.cartagena.es/gestion/documentos/21135.pdf'],
+    ['Castillo de la Concepción, Wikipedia', 'https://es.wikipedia.org/wiki/Castillo_de_la_Concepci%C3%B3n'],
+    ['Orden de Santa María de España, Wikipedia', 'https://es.wikipedia.org/wiki/Orden_de_Santa_Mar%C3%ADa_de_Espa%C3%B1a'],
+  ],
+};
