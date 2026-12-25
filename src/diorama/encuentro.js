@@ -17,7 +17,7 @@ import { FLORES, talla } from './flores.js';
 import { sueltaBordado } from './bordado.js';
 // Única maqueta con revelado de fotografía en vez del acabado de lámina
 export const luz = { ...noche, foto: { cielo: cieloNoche, acabado: Revelado, reflejo: [0.6, 3.3, -3.4], entorno: 1 } };
-const IMAGENES = ['imagenes', 'tripo-nazareno'].map((n) => ['', '-fino'].map((s) => `./assets/dioramas/${n}${s}.bin.gz`)); // la talla fina sólo se baja en calidad media y alta
+const IMAGENES = ['tripo-nazareno', 'tripo-dolorosa', 'tripo-sanjuan'].map((n) => ['', '-fino'].map((s) => `./assets/dioramas/${n}${s}.bin.gz`)); // la talla fina sólo se baja en calidad media y alta
 export const recursos = [...['encuentro', 'palacio-adornos'].map((n) => `./assets/dioramas/${n}.bin.gz`), ...IMAGENES.map((l) => l[0])], finos = IMAGENES.map((l) => l[1]);
 // Lo encendido, en proporción a lo que alumbra: así el objetivo lo quema y le saca halo
 const BRILLO = { tulipaE: 0.5, velaE: 9, hachoteE: 5.5, movilE: 0.9, farolS: 3.4, globo: 3, esfera: 4, ventanaM: 0.8, ventanaS: 0.42, caladoN: 0.1, caladoD: 0.09, caladoJ: 0.12 };

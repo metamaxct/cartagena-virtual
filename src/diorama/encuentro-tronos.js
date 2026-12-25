@@ -6,10 +6,11 @@ import { linePath } from './obra.js';
 import { tubo, curva } from './puerto-barcos.js';
 import { atlasBordado, LEE } from './bordado.js';
 import { brazoFlor } from './flores.js';
-import { CRUZ, PALMA, CORONA, enCabeza } from './imagenes-datos.js';
+import { CRUZ, PALMA, CORONA, enCabeza, CABEZA_DOLOROSA, CABEZA_JUAN } from './imagenes-datos.js';
 import { trono as V } from './encuentro-datos.js';
 const { sin, cos, PI, max, min, round, hypot, atan2, abs } = Math, TAU = 2 * PI, K = 1.634, tono = (h) => new T.Color(h).multiplyScalar(K);
 export const PEANA = 3.36; // altura a la que pisa la imagen
+const sobre = (p, s) => p.map((v, i) => v * s + (i === 1 ? PEANA : 0)); // de la imagen al trono
 const TIRA = 0.28, uvs = { vertexHead: 'varying vec2 vPl;', vertexBody: 'vPl=uv;', fragmentHead: 'varying vec2 vPl; ' + LEE + ' vec4 gB; void bordar(vec4 b){ gB=mas(gB,b); } void linea(){ gB=vec4(.8,1.,.5,1.); }' };
 // Oro bordado sobre terciopelo: q en metros, desde la esquina de abajo
 const HILO = 'if(gB.a>.02){ base*=1.-.45*smoothstep(.05,.45,gB.a); borda(base,gB,q,vec3(.86,.56,.20)); } antes=base;';
@@ -129,7 +130,7 @@ export const construye = {
       const e2 = curva([[0.95, 2.62, 1.0], [1.14, 2.86, 0.72], [1.12, 3.22, 0.42], [0.98, 3.46, 0.26]].map(G), 5); florido(A, e2, (t) => 0.17 - 0.1 * t, (p, n) => A.flor(rnd() < 0.18 ? 'blanco' : 'coral', p, n, 0.98), { rnd, paso: ligeroPaso(A, 0.092) });
       const T8 = [[1.36, 3.22, 1.98], [1.42, 3.52, 1.66], [0.98, 3.36, 1.96], [1.4, 3.86, 1.42], [0.86, 3.7, 1.62], [1.3, 4.2, 1.3], [0.8, 4.12, 1.32], [1.12, 4.76, 1.2], [1.4, 4.56, 1.0], [0.82, 4.46, 1.05], [1.32, 3.3, 0.86], [1.3, 3.62, 0.5], [0.94, 3.68, 0.6]]; for (const p of T8) { const q = G(p), k = min(eje.length - 1, max(0, round(((p[1] - 3.0) / 1.7) * eje.length * 0.75))), o = p[2] < 0.95 ? e2[round(e2.length * 0.5)] : eje[k]; brazo(O, 'oroT', [o, [(o[0] + q[0]) / 2, min(o[1], q[1]) - 0.1, (o[2] + q[2]) / 2], [q[0], q[1] - 0.17, q[2]], [q[0], q[1] - 0.04, q[2]]], 0.0085, fino); tulipa(O, ...q, 1.05, 'oroT', fino); }
       loma(A, ['coral', 'coral', 'lirioR', 'nube'], sx * 0.8, 2.54, sz * 1.5, 0.4, 0.75, 0.16); }
-    for (const s of [-1, 1]) { loma(A, ['coral', 'blanco', 'nube'], 0, 2.54, s * (b - 0.3), 0.62, 0.24, 0.2); loma(A, ['coral', 'nube', 'lirioR', 'coral'], 0, 2.93, s * 1.2, 0.66, 0.46, 0.13); loma(A, ['coral', 'nube', 'blanco'], s * (a - 0.22), 2.5, 0, 0.18, 1.5, 0.13); loma(A, ['coral', 'nube'], 0, 2.5, s * (b - 0.68), 0.6, 0.22, 0.12); } aureola(O, [0, PEANA + 1.66 * A.s, -0.13 * A.s], fino);
+    for (const s of [-1, 1]) { loma(A, ['coral', 'blanco', 'nube'], 0, 2.54, s * (b - 0.3), 0.62, 0.24, 0.2); loma(A, ['coral', 'nube', 'lirioR', 'coral'], 0, 2.93, s * 1.2, 0.66, 0.46, 0.13); loma(A, ['coral', 'nube', 'blanco'], s * (a - 0.22), 2.5, 0, 0.18, 1.5, 0.13); loma(A, ['coral', 'nube'], 0, 2.5, s * (b - 0.68), 0.6, 0.22, 0.12); } aureola(O, sobre(enCabeza([0, 0.38, -0.150], CABEZA_DOLOROSA), A.s), fino);
   },
   // Volutas en S de clavel rojo oscuro, masas de lirio naranja entre tulipas, águila de plata y flor blanca al pie; palma muy alta
   sanJuan(A) {
@@ -140,7 +141,7 @@ export const construye = {
       loma(A, ['lirioN', 'lirioN', 'hoja', 'lirioN', 'nube'], sx * 0.68, 2.72, sz * 1.15, 0.4, 0.42, 0.62, 0.115); loma(A, ['burdeos'], sx * 0.92, 2.53, sz * 1.5, 0.3, 0.72, 0.13);
       for (const p of [[1.36, 3.0, 2.0], [1.4, 3.38, 1.62], [0.94, 3.24, 2.02], [1.28, 4.1, 1.56], [0.88, 4.02, 1.86], [1.26, 3.6, 1.05], [0.72, 3.62, 1.55], [0.98, 3.74, 0.9], [1.34, 3.22, 0.98], [0.62, 3.5, 0.86], [1.06, 4.34, 1.34]]) { const q = G(p); brazo(O, 'oroT', [G([0.8, 2.75, 1.35]), G([(0.8 + p[0]) / 2, 2.75 + (p[1] - 2.75) * 0.4, (1.35 + p[2]) / 2]), [q[0], q[1] - 0.2, q[2]], [q[0], q[1] - 0.04, q[2]]], 0.0095, fino); tulipa(O, ...q, 1.08, 'oroT', fino); } }
     for (const s of [-1, 1]) { loma(A, ['lirioN', 'burdeos', 'hoja'], s * (a - 0.26), 2.53, 0, 0.18, 0.66, 0.16); loma(A, ['burdeos', 'burdeos', 'nube'], 0, 2.93, s * 1.18, 0.64, 0.46, 0.12); loma(A, ['burdeos', 'blanco'], 0, 2.5, s * (b - 0.72), 0.62, 0.24, 0.12); }
-    disco(O, [0, PEANA + 1.655 * A.s, -0.135 * A.s], 0.215, fino); palma(O, PALMA.map((v, i) => v * A.s + (i === 1 ? PEANA : 0)), fino);
+    disco(O, sobre(enCabeza([0, 0.25, -0.135], CABEZA_JUAN), A.s), 0.215, fino); palma(O, sobre(PALMA, A.s), fino);
   },
 };
 const ligeroPaso = (A, p) => (A.ligera ? p * 1.5 : p);

@@ -64,8 +64,9 @@ Apuntes tomados mirando fotos de la Cofradía Marraja, la agrupación de San Jua
 
 ## Cómo están hechas las imágenes
 
-- **Talla**: `node scripts/escultura/hacer-imagenes.mjs` esculpe cada imagen por piezas (cara, mechones, manos, túnica, encajes) y guarda `imagenes.bin.gz` (1,5 MB) e `imagenes-fino.bin.gz` (6,5 MB). El segundo solo se descarga en calidad media y alta. Con un nombre (`i_jesus/cara`) rehace solo esa pieza.
-- **Nazareno**: cuerpo y cabeza generados aparte con Tripo (H2.5). `tripo-blender.py` los reduce a cuatro calidades, `tripo-nazareno.py` les retoca la textura, gira la cabeza a su derecha y pone el cordón del escote, y `tripo-paquete.mjs` guarda `tripo-nazareno.bin.gz` (1,2 MB) y `-fino` (2,9 MB). La corona y la cruz se construyen en `encuentro-tronos.js` con las medidas de `imagenes-datos.js`. La figura anterior (`i_jesus`) sigue en `imagenes.bin.gz`, sin uso.
-- **Materia**: `imagen-material.js` da a cada pieza su acabado: carnación al óleo con barniz, pelo tallado, terciopelo, encaje y metal.
+- **Origen**: cuerpo y cabeza de cada imagen se generaron aparte con Tripo (H2.5), a partir de imágenes hechas con Gemini. No se usó ninguna foto de las tallas.
+- **Retoque**: `tripo-blender.py` reduce cada modelo a cuatro calidades. Después, `tripo-nazareno.py`, `tripo-dolorosa.py` y `tripo-sanjuan.py` ponen la cabeza en su sitio, corrigen la postura y limpian la textura; lo común está en `tripo_comun.py`. `tripo-paquete.mjs` guarda `tripo-<imagen>.bin.gz` (1,3 MB) y `-fino` (unos 3 MB, solo en calidad media y alta).
+- **Atributos**: la corona, la cruz, las aureolas y la palma se construyen en `encuentro-tronos.js`, colocadas con las medidas de `imagenes-datos.js`. Si cambia el giro de una cabeza en su script, hay que cambiarlo también ahí.
+- **Materia**: `talla-textura.js` reconoce por el color la piel, el terciopelo y el oro de la lámina, y da a cada uno su brillo.
 - **Bordados**: `bordado.js` dibuja al arrancar un atlas de roleos, flores y anagramas propios, con el relieve y el rumbo del hilo.
 - **Flores**: `flores.js` modela clavel, lirio y flor menuda pétalo a pétalo y las reparte sobre los brazos de cada trono.

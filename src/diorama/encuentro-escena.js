@@ -5,9 +5,8 @@ import { PELO } from './reparto.js';
 import { elenco } from './elenco.js';
 import { tubo, comba } from './puerto-barcos.js';
 import { entorno, paseos, calleLibre } from './encuentro-entorno.js';
-import { materialImagen } from './imagen-material.js';
 import { materialTalla, mapaDe } from './talla-textura.js';
-import { COLOR, OJOS_NAZARENO } from './imagenes-datos.js';
+import { OJOS_NAZARENO, OJOS_DOLOROSA, OJOS_JUAN } from './imagenes-datos.js';
 import { construye, PEANA } from './encuentro-tronos.js';
 import { SAETA, CICLO, toques, ejes, PASO_T, trono as V, falta, andando, tronos, enTrono, portan, tercio, blancos, banda, cabos, encuentro, fachadas, frenteContiguo, frenteEsquina, gentio, salida, lado, farolas, candelabros } from './encuentro-datos.js';
 const { sin, cos, PI, max, min, hypot, atan2, sqrt, abs, floor, round } = Math, TAU = 2 * PI, osc = (t, w, f = 0) => sin(t * w + f);
@@ -40,14 +39,15 @@ export async function construir(ctx) {
   // ---------- tronos ----------
   avisar('Subiendo los tronos a hombros…'); await respiro();
   // Cada imagen es una talla quieta con sus propias calidades; la flor, matas sueltas orientadas según la superficie del brazo
-  const IMAGEN = { nazareno: [null, 1.08], dolorosa: ['dolorosa', 1.0], sanJuan: ['sanjuan', 1.06] }, giro = new T.Quaternion(), eje = new T.Vector3();
+  const IMAGEN = { nazareno: ['nazareno', 1.08, OJOS_NAZARENO, [0.6, 0.47, 0.37]], dolorosa: ['dolorosa', 1.0, OJOS_DOLOROSA, [0.72, 0.6, 0.5]], sanJuan: ['sanjuan', 1.06, OJOS_JUAN, [0.66, 0.53, 0.42]] }, giro = new T.Quaternion(), eje = new T.Vector3();
   for (const n of Object.keys(tronos)) {
-    const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s] = IMAGEN[n], flores = {}, metal = {};
+    const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s, ojos, piel] = IMAGEN[n], flores = {}, metal = {};
     const B = { fino, ligera, rnd, s, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flores[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
     Obra.sencilla = ligera; try { obra((O) => { B.O = O; construye[n](B); }, alza); } finally { Obra.sencilla = false; }
     const lim = (l) => (ligera ? l.map((x) => x * 0.6) : l); for (const [k, l] of Object.entries(flores)) ea.repetir('flor_' + k, l, mats.petalo, { alta: [3.4, 9], media: [2.4, 7], ligera: [0.8, 4] }[nivel], { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], lim([6, 17]), { radio: 0.6 });
     const im = new T.Group(), figura = (niveles, mat) => { const lo = new T.LOD(); soltar.push(mat); niveles.forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; lo.addLevel(m, [0, ...(ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34])][i], 0.06); }); im.add(lo); }; im.position.y = PEANA; im.scale.setScalar(s); alza.add(im);
-    if (fig) { const l = tallas.get('i_' + fig); figura(ligera ? l.slice(1) : l, materialImagen(fig, COLOR[fig])); } else { const [ropa, cara] = await Promise.all(['', '-cara'].map((k) => mapaDe(`./assets/dioramas/tripo-nazareno${k}${ligera ? '-ligera' : ''}.webp`))); soltar.push(ropa, cara); figura(tallas.get('i_nazareno'), materialTalla(ropa, { cuello: 9, morado: 1, deFrente: true, key: 'tallaNazareno' })); figura(tallas.get('i_nazarenocara'), materialTalla(cara, { cuello: 0, ojos: OJOS_NAZARENO, env: 0.5, cristal: 0.4, deFrente: true, key: 'tallaNazarenoCara' })); }
+    const [ropa, cara] = await Promise.all(['', '-cara'].map((k) => mapaDe(`./assets/dioramas/tripo-${fig}${k}${ligera ? '-ligera' : ''}.webp`))); soltar.push(ropa, cara);
+    figura(tallas.get('i_' + fig), materialTalla(ropa, { cuello: 9, morado: +(fig !== 'sanjuan'), deFrente: true, piel, key: 'talla_' + fig })); figura(tallas.get(`i_${fig}cara`), materialTalla(cara, { cuello: 0, ojos, env: 0.5, cristal: 0.4, deFrente: true, piel, key: 'cara_' + fig }));
     // Portapasos: la mitad de cada lado carga sobre el hombro que mira al centro
     const color2 = { nazareno: NAZ_P, dolorosa: DOL, sanJuan: JUAN }[n];
     portan.forEach(([x, z], i) => { const costado = abs(x) > V.w / 2, k = x > 0 ? ['s_portaD', 's_portaD2', 's_portaD3'][(i * 5 + floor(i / 6)) % 3] : n === 'dolorosa' && i % 3 === 1 ? 's_portaV' : ['s_portaI', 's_portaI', 's_portaI2'][(i + floor(i / 6)) % 3]; e.pon(k, x, 0, z, costado ? 0 : rnd(-0.03, 0.03), { ...marca(0.1), c: color2 }); });
