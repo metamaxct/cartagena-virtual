@@ -41,4 +41,5 @@ for i in range(4):
     P, Q, U, I = nivel(pieza('cabeza'), i); x0, y0 = P[:, 0].copy(), P[:, 1].copy(); g = en(U, mantoC); P = gira(P - EJE, GIRO, ALZA, LADEA) * K + EJE * K + SITIO; Q = gira(Q, GIRO, ALZA, LADEA); h, t, n = S.mide(P); rojaC = en(U, LC.hay & (LC.y < 0.18) & (LC.C[..., 0] > 3 * LC.C[..., 1]))
     if i == 0: print('cara sobre la otra', np.percentile(h[(~g) & (y0 > 0.24)], [5, 25, 50, 75, 95]).round(3), 'capucha', np.percentile(h[g & (y0 > 0.24)], [5, 50, 95]).round(3))
     P -= n * (np.clip(h + 0.003, 0, 0.05) * suave(0.405, 0.432, y0) * ~g)[:, None]
+    I = I[~((h[I].max(1) > 0.018) & (y0[I].max(1) > 0.395) & ~(g[I].sum(1) > 1))]
     I = I[(y0[I].min(1) > 0.150) & (rojaC[I].sum(1) < 2) & ~((g[I].sum(1) > 1) & (h[I].max(1) > -0.002)) & ~((h[I].max(1) > 0.001) & (np.abs(x0[I]).max(1) > 0.074) & (y0[I].min(1) > 0.21)) & ~((g[I].sum(1) > 0) & (y0[I].min(1) < 0.24)) & (np.abs(x0[I]).max(1) < 0.115) & ~((x0[I].min(1) < -0.098) & (y0[I].min(1) < 0.23)) & ~((x0[I].max(1) > 0.07) & (y0[I].min(1) < 0.20))]; k = 1 - suave(0.160, 0.205, y0); P -= n * ((h - 0.0015) * k * (np.abs(h) < 0.06))[:, None]; escribe(pieza('cabeza-puesta'), i, P, Q, U, I)

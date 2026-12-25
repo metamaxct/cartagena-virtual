@@ -63,7 +63,8 @@ function soledad() {
   return acaba(T, [46000, 10000, 1800]);
 }
 // La corona de espinas del regazo: también la lleva la talla hecha con Tripo (adornos-tallas.mjs)
-export function espinas(T, ct, rnd = azar(83)) {
-  const E = []; for (let k = 0; k < 6; k++) { const an = (a) => add(ct, [(0.083 + 0.007 * sin(a * 3 + k)) * sin(a), 0.004 + 0.009 * sin(a * (2 + (k % 2)) + k * 1.1) - 0.1 * 0.083 * sin(a), (0.083 + 0.007 * cos(a * 4 + k)) * cos(a)]), tr2 = []; for (let i = 0; i <= 72; i++) { const a = (i / 72) * TAU; tr2.push({ p: an(a), n: [sin(a), 0.4, cos(a)], r: 0.0029, pl: 1 }); } E.push(tr2); for (let j = 0; j < 8; j++) { const a = ((j + rnd()) / 8) * TAU, q = an(a), v = uni([sin(a) + rnd() - 0.5, 0.9 * rnd(), cos(a) + rnd() - 0.5]), l = 0.018 + 0.022 * rnd(); E.push([0, 0.35, 1].map((t) => ({ p: add(q, v, l * t), n: [0.3, 1, 0.2], r: 0.0021 * (1 - 0.88 * t), pl: 1 }))); } } const cor = mechones(E, { surcos: 0, k: 0.0006 }); T.pon('espinas', M.espina, cor, cor.box, { cell: 0.0014, tris: 20000, e: 0.0008, uv: cor.uv });
+// `cae(a)`: lo que sube o baja el aro en cada ángulo, para posarlo sobre un regazo que no es plano
+export function espinas(T, ct, rnd = azar(83), cae = (a) => -0.1 * 0.083 * sin(a)) {
+  const E = []; for (let k = 0; k < 6; k++) { const an = (a) => add(ct, [(0.083 + 0.007 * sin(a * 3 + k)) * sin(a), 0.004 + 0.009 * sin(a * (2 + (k % 2)) + k * 1.1) + cae(a), (0.083 + 0.007 * cos(a * 4 + k)) * cos(a)]), tr2 = []; for (let i = 0; i <= 72; i++) { const a = (i / 72) * TAU; tr2.push({ p: an(a), n: [sin(a), 0.4, cos(a)], r: 0.0029, pl: 1 }); } E.push(tr2); for (let j = 0; j < 8; j++) { const a = ((j + rnd()) / 8) * TAU, q = an(a), v = uni([sin(a) + rnd() - 0.5, 0.9 * rnd(), cos(a) + rnd() - 0.5]), l = 0.018 + 0.022 * rnd(); E.push([0, 0.35, 1].map((t) => ({ p: add(q, v, l * t), n: [0.3, 1, 0.2], r: 0.0021 * (1 - 0.88 * t), pl: 1 }))); } } const cor = mechones(E, { surcos: 0, k: 0.0006 }); T.pon('espinas', M.espina, cor, cor.box, { cell: 0.0014, tris: 20000, e: 0.0008, uv: cor.uv });
 }
 export const trabajos = { s_cruz: cruz_, s_soledad: soledad };
