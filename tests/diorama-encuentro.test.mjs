@@ -47,7 +47,7 @@ test('el Nazareno trae cuerpo y cabeza con sus cuatro calidades, y la cruz le qu
   for (const f of ['', '-ligera', '-cara', '-cara-ligera']) assert.ok(readFileSync(new URL(`../assets/dioramas/tripo-nazareno${f}.webp`, import.meta.url)).length > 50000, f);
   // Distancia de cada punto al madero que baja por delante: los dedos llegan por los dos lados
   const lejos = (q) => { const w = q.map((v, i) => v - CRUZ.p[i]), t = -max(0, min(CRUZ.brazo, -w.reduce((s, v, i) => s + v * CRUZ.d[i], 0))); return hypot(...w.map((v, i) => v - CRUZ.d[i] * t)); }, dedos = puntos('i_nazareno').filter(([, y, z]) => z > 0.2 && y > 1.12 && y < 1.36);
-  for (const lado of [-1, 1]) assert.ok(min(...dedos.filter(([x]) => (x - CRUZ.p[0]) * lado > 0).map(lejos)) < CRUZ.g + 0.06, 'mano ' + lado);
+  for (const lado of [-1, 1]) assert.ok(min(...dedos.filter(([x]) => (x - CRUZ.p[0]) * lado > 0).map(lejos)) < CRUZ.g + 0.03, 'mano ' + lado);
   const cara = puntos('i_nazarenocara'); for (let i = 0; i < 12; i++) { const t = (i / 12) * 2 * Math.PI, c = enCabeza([CORONA.rx * sin(t), CORONA.y - CORONA.cae * (1 - cos(t)), CORONA.z + CORONA.rz * cos(t)]); let d = 9; for (const q of cara) d = min(d, hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2])); assert.ok(d < 0.03, 'corona suelta ' + i); }
 });
 test('las flores de los tronos bajan de detalle y cubren el brazo sin mirar al suelo', () => {
