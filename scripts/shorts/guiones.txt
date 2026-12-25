@@ -116,11 +116,11 @@
 ## encuentro | EL MOMENTO EN QUE | CALLA TODA LA PLAZA | El instante en que calla toda la plaza | Madrugada de Viernes Santo en Cartagena. La madre y el hijo, una plaza llena y un silencio que hay que vivir. | SemanaSanta SemanaSantaCartagena ElEncuentro
 6 | [softly] Hay un momento en que esta plaza entera contiene la respiración.
 0 | Es Viernes Santo en Cartagena, y todavía no ha amanecido. La plaza se llama la Merced. Aquí todos la llaman el Lago.
-1 | Por un lado llega Jesús Nazareno, con la cruz a cuestas.
-4 | Por el otro, entre flores y tulipas, la Virgen Dolorosa. Los cartageneros la llaman «la Pequeñica».
+1 1.1@1^Jesús | Por un lado llega Jesús Nazareno, con la cruz a cuestas.
+4 4.1@1^Virgen | Por el otro, entre flores y tulipas, la Virgen Dolorosa. Los cartageneros la llaman «la Pequeñica».
 2 | [curious] Los tronos no llevan ruedas. En la calle, uno puede necesitar más de cien personas.
 3 | El orden es la seña de esta Semana Santa: luz, silencio y paso igual.
-6 | [slowly] Y entonces, frente a frente. La madre y el hijo.
+6 4.1@1^madre 1.1@1^hijo | [slowly] Y entonces, frente a frente. La madre y el hijo.
 7 8 | Alguien canta una saeta. Y la Salve la canta la plaza entera.
 10 | [warmly] Hay cosas que no caben en una maqueta. Esta hay que vivirla.
 
