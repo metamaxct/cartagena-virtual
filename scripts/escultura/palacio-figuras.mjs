@@ -71,7 +71,8 @@ function obra(spec) {
     const upper = x.upper !== false;
     const sdf = upper && (sit || o.lean) ? (p) => x.sdf(back(p)) : x.sdf;
     const nsdf = x.nsdf && upper && (sit || o.lean) ? { nsdf: (p) => x.nsdf(back(p)) } : {};
-    const pts = x.box.map((q) => (upper && (sit || o.lean) ? world(q) : q));
+    let esq = x.box; if (upper && o.lean > 0.5) { const c = caja(x.box, 0); esq = Array.from({ length: 8 }, (_, i) => [c[i & 1 ? 3 : 0], c[i & 2 ? 4 : 1], c[i & 4 ? 5 : 2]]); } // muy doblados, la caja se toma por sus ocho esquinas
+    const pts = esq.map((q) => (upper && (sit || o.lean) ? world(q) : q));
     pieces.push({ tris: 200, cell: 0.007, c: [1, 1, 1], t: TELA, far: 1, ...x, ...nsdf, upper, sdf, box: caja(pts, x.m ?? 0.02) });
   };
   return { o, sit, hipY, W, S, pose, put, pieces, world, back };

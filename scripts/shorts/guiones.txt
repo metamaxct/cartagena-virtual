@@ -481,6 +481,17 @@
 12 | [softly] Los últimos vecinos se fueron en mil novecientos setenta y cuatro.
 0 | [warmly] ¿Alguien de tu familia nació en Escombreras?
 
+## aviones | ROJO CON PURPURINA | HACE 115.000 AÑOS | El maquillaje más antiguo apareció en Cartagena | Una cueva de Cartagena guardaba conchas con agujero y polvo rojo con brillo. Los dejaron allí neandertales. | Neandertales Prehistoria Arqueologia
+9 | [awe] Esto es rojo con *purpurina*. Y tiene más de cien mil años.
+0 | Estaba en una cueva de Cartagena, dentro de una concha.
+1 | No eran como nosotros. Eran *neandertales*.
+7 | [curious] También guardaban conchas vacías con un agujero. El agujero era natural, pero las *eligieron*.
+8 | Quizá, para colgárselas del cuello.
+10 | Y tenían amarillo. Un buen montón, como si lo llevaran en una bolsa.
+11 | ¿Para qué? Los investigadores creen que para pintarse la *piel*.
+3 | [chuckles] Y de comer, marisco. Pero solo en los meses de frío.
+12 | [warmly] ¿Tú también guardas conchas de la playa?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
 mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.

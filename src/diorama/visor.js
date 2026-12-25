@@ -38,6 +38,7 @@ const cargar = {
   catedral: () => import('./catedral.js'),
   galeras: () => import('./galeras.js'),
   alfonsi: () => import('./alfonsi.js'),
+  aviones: () => import('./aviones.js'),
   refineria: () => import('./refineria.js'),
   marina: () => import('./marina.js'),
   pecio: () => import('./pecio.js'),

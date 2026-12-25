@@ -1,6 +1,7 @@
 import { deCatalogo, di } from './idioma.js';
 // Cartagena en miniatura: qué dioramas hay, en qué época van y qué se cuenta de cada uno. Lo usan la portada, el selector y el visor.
 export const epocas = [
+  { id: 'prehistoria', nombre: 'Prehistoria', fechas: 'hace unos 115.000 años' },
   { id: 'punica', nombre: 'Púnica', fechas: 'siglo III a. C.' },
   { id: 'romana', nombre: 'Romana', fechas: 'del siglo II a. C. al II d. C.' },
   { id: 'spania', nombre: 'Bizantina', fechas: 'siglos VI y VII' },
@@ -15,6 +16,7 @@ export const epocas = [
   { id: 'hoy', nombre: 'Hoy', fechas: 'siglo XXI' },
 ];
 export const catalogo = [
+  { id: 'aviones', epoca: 'prehistoria', nombre: 'Neandertales en la cueva', fecha: 'hace unos 115.000 años', texto: 'Un fuego junto al mar, conchas con agujero y polvo rojo que brilla.' },
   { id: 'muralla', epoca: 'punica', nombre: 'Muralla púnica', fecha: '210 a. C.', texto: 'Casamatas a la vista, la ronda, una grúa en marcha y un elefante.' },
   { id: 'puerto', epoca: 'punica', nombre: 'Puerto púnico', fecha: '215 a. C.', texto: 'Un mercante en descarga, una nave de guerra y tres almacenes abiertos.' },
   { id: 'escipion', epoca: 'punica', nombre: 'La toma de Cartago Nova', fecha: '209 a. C.', texto: 'Escipión ataca por el istmo mientras quinientos hombres cruzan la laguna.' },
@@ -62,7 +64,7 @@ export const catalogo = [
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

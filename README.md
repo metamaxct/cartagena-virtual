@@ -4,7 +4,7 @@
 
 En cada época puedes alternar entre el corte y la restitución del tramo púnico, el teatro y las termas, Gomera y la alcazaba, o la Casa Cervantes aislada y su calle. Consulta [cómo se han reconstruido estos sectores y qué falta por contrastar](docs/sectores-epocas.md).
 
-Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los cuarenta y cinco dioramas por época. Se pueden ver en español, inglés y francés, y cada uno tiene un [recorrido guiado de unos tres minutos, con voz y subtítulos](docs/recorridos-maquetas.md). Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
+Abre `cartagena-en-miniatura.cmd` o entra en **Cartagena en miniatura** desde el menú de inicio. [La portada](miniatura.html) reúne los cuarenta y seis dioramas por época. Se pueden ver en español, inglés y francés, y cada uno tiene un [recorrido guiado de unos tres minutos, con voz y subtítulos](docs/recorridos-maquetas.md). Dentro de cada uno, **Todas las maquetas** y las flechas llevan a los demás, y **Menú principal** vuelve al inicio.
 
 Las maquetas de la bahía de las cuatro épocas se conservan en [maquetas-bahia.html](maquetas-bahia.html), fuera de los menús. [El visor](maquetas-bahia.html) se carga por separado y solo mantiene una maqueta a la vez. Pulsa **N ↑** para superponer el contorno actual en planta. Activa **Mismo lugar** en el teatro y cambia a **Andalusí** para comparar la ladera sin mover la cámara. Si cambias a un sector lejano, pulsa **Conjunto** para volver a centrarlo.
 
@@ -14,7 +14,7 @@ En la época púnica, **Diorama animado: Muralla púnica** abre un [tramo de la 
 
 **Dos plazas y un campo**: [la plaza de San Francisco](diorama.html#sanfrancisco) hoy, con el foro, el convento y el jardín que tuvo antes ([datos](docs/diorama-sanfrancisco.md)), [la plaza del Icue](diorama.html#icue) con el Palacio Pedreño por dentro, la muralla, 1905 y 1969 ([datos](docs/diorama-icue.md)) y [el Campo de Cartagena](diorama.html#campo) hacia 1900, con un molino de harina y otro de agua que se abren ([datos](docs/diorama-campo.md)).
 
-**Los vacíos de la historia**, en maquetas nuevas: [la Cartagena de Alfonso X](diorama.html#alfonsi) hacia 1275, con la torre del castillo en obras y las tres naos de Algeciras ([datos](docs/diorama-alfonsi.md)); [la Cartagena industrial](diorama.html#refineria), en Escombreras, hacia 1960 ([datos](docs/diorama-refineria.md)).
+**Los vacíos de la historia**, en maquetas nuevas: [la Cartagena de Alfonso X](diorama.html#alfonsi) hacia 1275, con la torre del castillo en obras y las tres naos de Algeciras ([datos](docs/diorama-alfonsi.md)); [la Cartagena industrial](diorama.html#refineria), en Escombreras, hacia 1960 ([datos](docs/diorama-refineria.md)); [los neandertales de la Cueva de los Aviones](diorama.html#aviones), hace unos 115.000 años, con sus conchas y sus pigmentos ([datos](docs/diorama-aviones.md)).
 
 **Siete maquetas más** completan la línea del tiempo: [la Torre Ciega](diorama.html#ciega) y su necrópolis ([datos](docs/diorama-ciega.md)), [el barrio bizantino](diorama.html#bizantina) sobre las gradas del Teatro ([datos](docs/diorama-bizantina.md)), [la Catedral Vieja](diorama.html#catedral) en 1910, en 1939 y hoy ([datos](docs/diorama-catedral.md)), [las galeras del rey](diorama.html#galeras) en 1601 ([datos](docs/diorama-galeras.md)), [el Hospital de Marina](diorama.html#marina) en 1785 ([datos](docs/diorama-marina.md)), [el barco fenicio Mazarrón II](diorama.html#pecio) y su laboratorio ([datos](docs/diorama-pecio.md)) y [Santa Lucía](diorama.html#lucia) hacia 1900, con la fábrica de vidrio y el barrio de pescadores ([datos](docs/diorama-lucia.md)).
 
@@ -468,7 +468,7 @@ con una vista de la simulación. Los encuadres son aproximados.
 El tráfico cambia con el reloj. Consulta las [líneas urbanas y fuentes](docs/transit.md)
 para los recorridos y las franjas de servicio representados.
 
-En español, Cora narra las 53 balizas, las 18 etapas de Aventuras, las 56 vistas de Cartagena ayer y hoy y los documentales generales. También guía, con ElevenLabs, los cuarenta y cinco recorridos de Cartagena en miniatura; en inglés y francés llevan voz sintética local. Cada una de las diez figuras de Personajes ilustres tiene su propia voz en español de España, tanto en el documental como en la guía en primera persona. Son recreaciones interpretativas. Se conserva la alternativa A · Cercana donde estaba disponible.
+En español, Cora narra las 53 balizas, las 18 etapas de Aventuras, las 56 vistas de Cartagena ayer y hoy y los documentales generales. También guía, con ElevenLabs, los cuarenta y seis recorridos de Cartagena en miniatura; en inglés y francés llevan voz sintética local. Cada una de las diez figuras de Personajes ilustres tiene su propia voz en español de España, tanto en el documental como en la guía en primera persona. Son recreaciones interpretativas. Se conserva la alternativa A · Cercana donde estaba disponible.
 
 Las voces anteriores se generaron localmente con Piper a partir de [SHARVARD](https://datashare.ed.ac.uk/handle/10283/574)
 (español, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)),
