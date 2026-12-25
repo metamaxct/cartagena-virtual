@@ -16,7 +16,7 @@ for i, d in enumerate(cat):
 {d['nombre']} ({d['fecha']}) · Cartagena en miniatura
 
 DESCRIPCIÓN
-{d['texto']} Un paseo guiado por una maqueta digital animada de Cartagena (España): {d['nombre']}, {d['fecha'].rstrip('.')}.
+{d['texto']} Un paseo guiado por una maqueta digital animada de {'Mazarrón y del laboratorio de Cartagena' if d['id'] == 'pecio' else 'Cartagena'} (España): {d['nombre']}, {d['fecha'].rstrip('.')}.
 
 Explórala tú mismo, gratis y desde el navegador:
 https://metamaxct.github.io/cartagena-virtual/diorama.html#{d['id']}
