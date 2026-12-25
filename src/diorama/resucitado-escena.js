@@ -5,7 +5,8 @@ import { Obra } from './obra.js';
 import { PELO } from './reparto.js';
 import { lamparas } from './foto-maqueta.js';
 import { materialImagen } from './imagen-material.js';
-import { COLOR_RESUCITADO } from './resucitado-imagen-datos.js';
+import { materialTalla, mapaDe } from './talla-textura.js';
+import { COLOR_RESUCITADO, OJOS_RESUCITADO, OJOS_AMOR, PUESTO } from './resucitado-imagen-datos.js';
 import { construye, APOYO } from './resucitado-tronos.js';
 import { lejania } from './resucitado-obra.js';
 import { PASO_T, COMPAS_T, EJE, NAVE, iglesia, casas, tronos, trono, AVANCE, falta, andando, saludo, portan, formacion as F, gentio } from './resucitado-datos.js';
@@ -25,18 +26,22 @@ export async function construir(X) {
   const alma = (a, t, f = 0, k = 1) => { a.anda(0, 0); a.gira('torso', 0.012 * osc(t, 1.4, f), 0.05 * k * osc(t, 0.33, f), 0); a.gira('cabeza', 0.03 + 0.03 * osc(t, 0.5, f), 0.2 * k * osc(t, 0.37, f * 2), 0); }, cara = (i, tela = 0x1a1d28) => ({ piel: PIEL[i % 4], pelo: PELO[i % 4], tela, manto: tela });
   // ---------- tronos ----------
   avisar('Suben los tronos a hombros…'); await respiro();
-  const monta = (n, fig, k0) => {
+  const monta = async (n, k0) => {
     const g = new T.Group(), alza = new T.Group(), uAnda = { value: new T.Vector4(0.05, 0, 0.36, 0.5) }, uCarga = { value: new T.Vector4() }; escena.add(g); g.add(alza); const e = juego(g, uAnda, { uCarga }), ea = juego(alza, uAnda), flores = {}, metal = {};
     const B = { fino, ligera, rnd, s: 1, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flores[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
     obra((O) => { B.O = O; construye[n](B); }, alza);
     for (const [k, l] of Object.entries(flores)) ea.repetir('flor_' + k, l, mats.petalo, { alta: [4.2, 10], media: [2.6, 7], ligera: [0.8, 4] }[nivel], { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], ligera ? [3.6, 10] : [6, 17], { radio: 0.6 });
-    const im = new T.LOD(), mat = materialImagen(fig, COLOR_RESUCITADO[fig]); soltar.push(mat); tallas.get('s_' + fig).forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; im.addLevel(m, [0, ...(ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34])][i] ?? 60, 0.06); }); im.position.set(...APOYO[n]); im.scale.setScalar(k0); alza.add(im);
+    const im = new T.Group(), figura = (niveles, mat) => { const lo = new T.LOD(); soltar.push(mat); niveles.forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; lo.addLevel(m, [0, ...(ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34])][i] ?? 60, 0.06); }); im.add(lo); return lo; }; im.position.set(...APOYO[n]); im.scale.setScalar(k0); alza.add(im);
+    // Las tallas llevan el color en láminas; potencias, corona y ráfaga son piezas aparte
+    const [ropa, cara] = await Promise.all(['', '-cara'].map((k) => mapaDe(`./assets/dioramas/tripo-${n}${k}${ligera ? '-ligera' : ''}.webp`))); soltar.push(ropa, cara); const piel = n === 'amor' ? [0.8, 0.64, 0.51] : [0.66, 0.5, 0.39];
+    figura(tallas.get('i_' + n), materialTalla(ropa, { cuello: 9, deFrente: true, piel, key: 'talla_' + n })); figura(tallas.get(`i_${n}cara`), materialTalla(cara, { cuello: n === 'amor' ? 1.36 : 0, ojos: n === 'amor' ? OJOS_AMOR : OJOS_RESUCITADO, env: 0.5, cristal: 0.4, deFrente: true, piel, key: 'cara_' + n }));
+    const joya = n === 'amor' ? 'corona' : 'potencias', oro = materialImagen(n, COLOR_RESUCITADO[n]); for (const [p, k, [rx, ry, rz], q = joya] of PUESTO[joya]) { const a = figura(tallas.get('a_' + q), oro); a.position.set(...p); a.scale.setScalar(k); a.rotation.set(rx, ry, rz, 'YXZ'); }
     portan(tronos[n]).forEach(([x, z], i) => e.pon((x > 0 ? ['r_portaD', 'r_portaD3', 'r_portaD2'] : ['r_portaI', 'r_portaI3', 'r_portaI2'])[(i * 2 + (z > 0)) % 3], x, 0, z, rnd(-0.02, 0.02), { ...marca(0.16), escala: 1, c: PORTA })); g.rotation.y = tronos[n].giro;
     const T0 = { n, g, alza, e, ea, uAnda, uCarga };
     e.entra('y_cabo', { ...PORTA, piel: PIEL[n === 'amor' ? 1 : 2], pelo: PELO[n === 'amor' ? 2 : 1] }, (a, t) => { const k = n === 'amor' ? andando(t) : 0.25 * andando(t); a.anda(t * COMPAS, 0.05 + 0.24 * k, 0.4); a.gira('antebrazoD', -0.12 * (0.5 + 0.5 * osc(t, COMPAS)) - 0.25 * saludo(t), 0, 0); a.gira('cabeza', -0.08, 0.1 * osc(t, 0.5), 0); }, [F.cabo[0], 0, F.cabo[1], PI - 0.35]);
     return T0;
   };
-  const naves = [monta('resucitado', 'resucitado', 1.02)]; await respiro(); naves.push(monta('amor', 'amor', 1));
+  const naves = [await monta('resucitado', 1.02)]; await respiro(); naves.push(await monta('amor', 1));
   // La Virgen de piedra que preside el ático, sin hornacina: la misma talla propia, en piedra
   { const g = tallas.get('s_amor'), v = new T.LOD(); g.slice(0, 3).forEach((q, i) => { const m = new T.Mesh(q, mats.santoR); m.castShadow = m.receiveShadow = true; v.addLevel(m, [0, 14, 40][i], 0.06); }); v.position.set(0, iglesia.alero + 0.88, 0.56); v.scale.setScalar(1.02); escena.add(v); }
   // ---------- tercios ----------

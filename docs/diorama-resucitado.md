@@ -2,7 +2,7 @@
 
 [diorama.html#resucitado](../diorama.html#resucitado) es una maqueta animada del encuentro del Resucitado y la Virgen del Amor Hermoso ante Santa María de Gracia, el Domingo de Resurrección de 2026 (5 de abril), a las 14:45. Se abre desde **Cartagena en miniatura → Hoy**. El manejo es el del [Teatro](diorama-teatro.md#manejo) y el acabado, el de [El Encuentro](diorama-encuentro.md), pero a pleno sol.
 
-- **Las tallas son esculturas propias.** No copian las imágenes ni sus rostros.
+- **Las tallas se generaron con Tripo** a partir de imágenes también generadas, sin fotos de las originales, y se retocaron. Siguen la postura, los colores y los atributos que se ven en público; los rostros son una interpretación.
 - **Apartar al público de delante** despeja la vista de los tronos.
 - **Sonido** (o **M**): marcha, pasos, campanas, cohetes, voces y aplausos. Empieza apagado.
 
@@ -28,6 +28,8 @@ La iglesia sigue la composición real: ladrillo sin terminar entre pilastras dob
 ## Cómo está hecho
 
 - `resucitado-datos.js` fija medidas, formación, avance, reverencia y vistas. `-iglesia.js` (el exterior de Santa María de Gracia), `-obra.js` (materiales, interior, casa y calle), `-tronos.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `resucitado.js` es la receta de `foto-maqueta.js`.
-- Imágenes: `MODULO=./imagenes-resucitado.mjs node scripts/escultura/hacer-imagenes.mjs`. Portapasos, capirotes y romanos: `node scripts/escultura/hacer.mjs resucitado`. El resto de figuras sale de los paquetes `sanpedro`, `encuentro` y `verano`.
+- Resucitado y Amor Hermoso: cuerpo y cabeza generados aparte con Tripo (H2.5). `tripo-resucitado.py` y `tripo-amor.py` ponen la cabeza y limpian la textura; `tripo-paquete.mjs` guarda los paquetes. El sitio y el giro de las cabezas está en `resucitado-imagen-datos.js` y debe coincidir con los scripts.
+- Potencias, corona, ráfaga y la corona de espinas de la Soledad: `MODULO=./adornos-tallas.mjs node scripts/escultura/hacer-imagenes.mjs`.
+- La Virgen de piedra del ático: `MODULO=./imagenes-resucitado.mjs node scripts/escultura/hacer-imagenes.mjs`. Portapasos, capirotes y romanos: `node scripts/escultura/hacer.mjs resucitado`. El resto de figuras sale de los paquetes `sanpedro`, `encuentro` y `verano`.
 - Portapasos: cada uno va por fuera de su vara (`trono.hombro`), que descansa en el hombro. `uCarga` (en `pintura.js`) le hace seguir el balanceo y la reverencia del trono; las piernas absorben la diferencia. `vivo` es la brisa en la ropa.
 - Pruebas: `node --test tests/diorama-resucitado.test.mjs`.

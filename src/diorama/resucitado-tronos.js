@@ -6,7 +6,7 @@ import { tubo, curva } from './puerto-barcos.js';
 import { planta, tapa, rayos, voluta, espiga, brazo, loma, florido, giraY, salomonica, aroEn, ligeroPaso } from './encuentro-tronos.js';
 import { trono as V, tronos } from './resucitado-datos.js';
 const { sin, cos, PI, max, min, round, hypot, abs, floor } = Math, H = PI / 2, TAU = 2 * PI;
-export const APOYO = { resucitado: [0, 3.78, -0.05], amor: [0, 3.36, -0.42] }, PALIO = { y: 6.02, a: 1.0, b: 1.82, cae: 0.5 };
+export const APOYO = { resucitado: [0, 3.576, -0.05], amor: [0, 3.36, -0.42] }, PALIO = { y: 6.02, a: 1.0, b: 1.82, cae: 0.5 };
 const BARRAS = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((i) => i * V.sep);
 
 // ---------- piezas comunes ----------

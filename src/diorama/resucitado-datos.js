@@ -64,7 +64,7 @@ export const vistas = {
   saludo: { texto: 'La reverencia', a: 0.42, b: 0.3, d: 13, ancho: 1.6, t: [0, 3.2, EJE] },
   resucitado: { ancla: 'resucitado', texto: 'El Resucitado', a: 1.12, b: 0.02, d: 6.8, ancho: 1.12, t: [R[0], 4.75, R[1]] },
   rostro: { ancla: 'resucitado', texto: 'El rostro', a: 1.3, b: 0.0, d: 1.05, ancho: 1.3, t: [R[0] + 0.03, 5.43, R[1]] },
-  mano: { ancla: 'resucitado', texto: 'La mano en alto', a: 1.0, b: -0.06, d: 1.3, ancho: 1.3, t: [R[0] + 0.16, 5.56, R[1] + 0.3] },
+  mano: { ancla: 'resucitado', texto: 'La mano en alto', a: 1.0, b: -0.06, d: 1.3, ancho: 1.3, t: [R[0] + 0.1, 5.52, R[1] + 0.3] },
   tulipas: { ancla: 'resucitado', texto: 'Las tulipas azules', a: 0.55, b: 0.1, d: 3.6, ancho: 1.3, t: [R[0] + 0.9, 3.65, R[1] + 0.7] },
   canastilla: { ancla: 'resucitado', texto: 'La talla dorada', a: 0.1, b: 0.2, d: 3.9, ancho: 1.4, t: [R[0], 3.1, R[1] + 0.5] },
   virgen: { ancla: 'amor', texto: 'La Virgen bajo palio', a: -1.2, b: 0.0, d: 7.8, ancho: 1.12, t: [V[0], 4.6, V[1]] },

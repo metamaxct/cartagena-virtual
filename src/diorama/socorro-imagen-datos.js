@@ -8,6 +8,9 @@ export const CORONA_CRISTO = { rx: 0.098, rz: 0.103, z: -0.004, y: 0.318, cae: 0
 export const CLAVOS = [[-0.753, 1.56, 0.13], [0.742, 1.56, 0.13], [-0.012, 0.285, 0.28]];
 // Dónde se asienta la cabeza y cuánto gira, como en scripts/escultura/tripo-cristo.py
 export const CABEZA_CRISTO = { sitio: [0, 1.368, 0.24], eje: [0, 0.09, -0.02], giro: -0.1, alza: -0.24, ladea: 0.05 };
+// La cabeza de la Soledad, como en tripo-soledad.py, que además la agranda un poco (k); espinas: la corona que tiene en el regazo, sitio y vuelco
+export const CABEZA_SOLEDAD = { k: 1.04, sitio: [0.020, 1.115, -0.160], eje: [0, 0.175 * 1.04, 0], giro: -0.32, alza: 0.12, ladea: 0.14 }, ESPINAS_SOLEDAD = { p: [-0.035, 0.865, 0.20], vuelco: [0.16, 0.4, 0.05] };
+export const OJOS_SOLEDAD = ojosDe([-0.034 * 1.04, 0.034 * 1.04, 0.350 * 1.04, 0.105 * 1.04], CABEZA_SOLEDAD);
 export const OJOS_CRISTO = ojosDe([-0.036, 0.036, 0.254, 0.085], CABEZA_CRISTO);
 // Colores: los mismos campos que en imagenes-datos.js; panel es el paño blanco (sudario)
 export const COLOR_SOCORRO = {

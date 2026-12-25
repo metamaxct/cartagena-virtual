@@ -1,21 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as D from '../src/diorama/resucitado-datos.js';
 import { APOYO, PALIO } from '../src/diorama/resucitado-tronos.js';
+import { PUESTO } from '../src/diorama/resucitado-imagen-datos.js';
 import { ficha } from '../src/diorama/resucitado-ficha.js';
 import { sonidos, LLAMADA, TEMA, FINAL, compases } from '../src/diorama/resucitado-sonido.js';
 import { ganancia } from '../src/diorama/sonido.js';
-import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
+import { Object3D, PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
 import { cabe, dioramas } from '../src/diorama/visor.js';
 import { catalogo } from '../src/diorama/catalogo.js';
 import { unpack } from '../src/diorama/piezas.js';
 import { dice } from '../src/diorama/obra.js';
 const { abs, hypot, sin, cos, PI, max } = Math, lee = (r) => readFileSync(new URL(r, import.meta.url), 'utf8'), abre = (n) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${n}.bin.gz`, import.meta.url))); return new Map(unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))); };
-const N = abre('imagenes-resucitado'), F = abre('imagenes-resucitado-fino'), packs = ['resucitado', 'sanpedro', 'encuentro', 'verano'].map(abre);
-test('las dos imágenes tienen talla fina y niveles más ligeros', () => { const t = (g) => g.index.count / 3; for (const k of ['s_resucitado', 's_amor']) { assert.ok(t(F.get(k)[0]) > 200000, `${k} ${t(F.get(k)[0])}`); assert.ok(N.get(k).length >= 3, k); assert.ok(t(N.get(k)[0]) < t(F.get(k)[0]), k); } });
-test('la Virgen y su corona caben bajo el palio, y el palio pasa por debajo de los balcones', () => { const g = F.get('s_amor')[0]; g.computeBoundingBox(); assert.ok(APOYO.amor[1] + g.boundingBox.max.y < PALIO.y - 0.1, `${g.boundingBox.max.y}`); assert.ok(PALIO.a < D.tronos.amor.w / 2 && PALIO.b < D.tronos.amor.l / 2); });
+const N = abre('imagenes-resucitado'), packs = ['resucitado', 'sanpedro', 'encuentro', 'verano'].map(abre), tallas = ['tripo-resucitado', 'tripo-amor', 'adornos-tallas'].map((n) => [abre(n), abre(n + '-fino')]);
+test('las dos imágenes tienen talla fina, niveles más ligeros y sus láminas', () => { const t = (g) => g.index.count / 3; for (const [i, k, min0] of [[0, 'i_resucitado', 90000], [0, 'i_resucitadocara', 90000], [1, 'i_amor', 90000], [1, 'i_amorcara', 30000], [2, 'a_corona', 40000], [2, 'a_rafaga', 30000], [2, 'a_potencias', 4000]]) { const [n, f] = tallas[i]; assert.ok(t((f.get(k) || n.get(k))[0]) > min0, k); assert.ok(n.get(k).length >= 3 || f.get(k), k); }
+  for (const n of ['resucitado', 'amor']) for (const k of ['', '-cara']) for (const l of ['', '-ligera']) assert.ok(existsSync(new URL(`../assets/dioramas/tripo-${n}${k}${l}.webp`, import.meta.url))); assert.ok(N.get('s_amor').length >= 3); });
+// Una pieza de orfebrería puesta donde va, en metros de la imagen
+const puesta = ([p, k, [x, y, z], n]) => { const o = new Object3D(); o.position.set(...p); o.scale.setScalar(k); o.rotation.set(x, y, z, 'YXZ'); o.updateMatrix(); return tallas[2][0].get('a_' + n)[0].clone().applyMatrix4(o.matrix); };
+test('la ráfaga va por detrás del velo y las potencias salen del pelo', () => {
+  const R = puesta(PUESTO.corona[1]).getAttribute('position'), V = tallas[1][1].get('i_amor')[0].getAttribute('position'), detras = new Map(), cel = (x, y) => `${Math.round(x / 0.015)},${Math.round(y / 0.015)}`; for (let i = 0; i < V.count; i++) { const k = cel(V.getX(i), V.getY(i)); detras.set(k, Math.min(detras.get(k) ?? 9, V.getZ(i))); }
+  let peor = -9; for (let i = 0; i < R.count; i++) { const z = detras.get(cel(R.getX(i), R.getY(i))); if (z !== undefined) peor = max(peor, R.getZ(i) - z); } assert.ok(peor < 0.012, `${peor}`);
+  const H = tallas[0][1].get('i_resucitadocara')[0], P = puesta([...PUESTO.potencias[0].slice(0, 3), 'potencias']); H.computeBoundingBox(); P.computeBoundingBox(); assert.ok(P.boundingBox.min.y < H.boundingBox.max.y && P.boundingBox.max.y < H.boundingBox.max.y + 0.12); });
+test('la Virgen y su corona caben bajo el palio, y el palio pasa por debajo de los balcones', () => { for (const [q, n] of [[PUESTO.corona[0], 'corona'], [PUESTO.corona[1], 'rafaga']]) { const g = puesta([...q.slice(0, 3), n]); g.computeBoundingBox(); assert.ok(APOYO.amor[1] + g.boundingBox.max.y < PALIO.y - 0.1, `${g.boundingBox.max.y}`); } assert.ok(PALIO.a < D.tronos.amor.w / 2 && PALIO.b < D.tronos.amor.l / 2); });
 test('la Virgen llega casi a la carrera, no retrocede y se detiene frente al Resucitado', () => {
   let v = 0; for (let t = 0; t < 60; t += 0.25) { assert.ok(D.falta(t + 0.25) <= D.falta(t) + 1e-9); v = max(v, (D.falta(t) - D.falta(t + 0.25)) / 0.25); } assert.ok(v > 1 && v < 1.6, `${v}`); assert.equal(D.falta(60), 0); assert.ok(D.andando(10) > 0.8 && D.andando(50) === 0);
   for (const s of [D.AVANCE.largo, 7, 0]) { const [a, b] = D.tronos.amor.en(s), [c, d] = D.tronos.resucitado.en(s); assert.ok(a - c > D.trono.vara + 1.2, `${s} ${a - c}`); assert.equal(b, D.EJE); assert.equal(d, D.EJE); }
@@ -45,6 +53,6 @@ test('la marcha ocupa veinticuatro compases justos', () => { for (const l of [LL
 test('cada sonido es finito, no satura y cierra el bucle', () => {
   const cam = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 4, 20, 1]; for (const c of sonidos()) { const { g, pan } = ganancia({ ...c, nivel: undefined }, cam); assert.ok(g > 0 && abs(pan) <= 1, c.id); const { datos: d, sr } = c.crea(); if (c.compas) assert.ok(abs(((d.length / sr / D.PASO_T) % 1 + 0.5) % 1 - 0.5) < 0.01, `${c.id} no va al paso`); let pico = 0, s = 0, salto = 0; for (let i = 0; i < d.length; i++) { if (!Number.isFinite(d[i])) assert.fail(c.id); pico = max(pico, abs(d[i])); s += d[i] ** 2; if (i) salto = max(salto, abs(d[i] - d[i - 1])); } const rms = Math.sqrt(s / d.length); assert.ok(pico < 0.98 && rms > 0.005, `${c.id} pico ${pico.toFixed(2)} rms ${rms.toFixed(3)}`); assert.ok(abs(d[0] - d.at(-1)) <= salto * 1.01, c.id + ': costura'); }
 });
-test('la ficha da los datos y sus dudas', () => { for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /no copian las imágenes/.test(t)) && ficha.interpretado.some((t) => /condensada/.test(t)) && ficha.imaginado.some((t) => /compuesta para esta maqueta/.test(t)) && ficha.imaginado.some((t) => /Ninguna es un retrato/.test(t))); assert.ok(dioramas.resucitado); assert.equal(catalogo.find((d) => d.id === 'resucitado').epoca, 'hoy'); });
+test('la ficha da los datos y sus dudas', () => { for (const k of ['documentado', 'interpretado', 'imaginado', 'fuentes']) assert.ok(ficha[k].length, k); for (const [, u] of ficha.fuentes) assert.match(u, /^https?:\/\//); assert.ok(ficha.interpretado.some((t) => /los rostros son una interpretación/.test(t)) && ficha.interpretado.some((t) => /condensada/.test(t)) && ficha.imaginado.some((t) => /compuesta para esta maqueta/.test(t)) && ficha.imaginado.some((t) => /Ninguna es un retrato/.test(t))); assert.ok(dioramas.resucitado); assert.equal(catalogo.find((d) => d.id === 'resucitado').epoca, 'hoy'); });
 test('los penitentes esperan firmes, sin marcar el paso', () => { const e = lee('../src/diorama/resucitado-escena.js'), l = e.match(/F\.azules, AZUL\], \[F\.blancos, BLANCO\]\]\) l\.forEach\(.*?\)\);/s)?.[0]; assert.ok(l && /Ev\.pon\(CAPIROTES/.test(l) && !/marca\(/.test(l)); assert.match(e, /uFirme = \{ value: new T\.Vector4\(0, 0, 0,/); assert.match(e, /uVivo = \{ value: new T\.Vector4\(0, 0, 0,/); });
 test('a la derecha de la iglesia no hay casas: se abre la calle San Miguel', () => { const L = D.iglesia.x; assert.ok(D.X1 - L > 6); for (const c of D.casas) assert.ok(c.x + c.L <= -L + 1e-6); for (let x = L + 0.6; x < D.X1; x += 0.5) for (let z = D.Z0; z < 2; z += 0.5) assert.equal(D.macizo(x, z), 0, `${x},${z}`); for (const [x, z] of D.gentio(dice(1943), 520)) assert.ok(z > 0.7 || x > L + 0.5); });

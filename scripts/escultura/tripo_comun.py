@@ -60,3 +60,16 @@ def anade(P, Q, U, I, X, uv):
     # Añade una tela en rejilla X[filas, columnas, 3] del color que hay en uv
     a, b = np.gradient(X, axis=0), np.gradient(X, axis=1); n = np.cross(a, b); n /= np.maximum(np.linalg.norm(n, axis=-1), 1e-9)[..., None]; j = np.arange(X.shape[0] * X.shape[1]).reshape(X.shape[:2]) + len(P)
     J = np.concatenate([np.stack([j[:-1, :-1], j[1:, :-1], j[:-1, 1:]], -1).reshape(-1, 3), np.stack([j[1:, :-1], j[1:, 1:], j[:-1, 1:]], -1).reshape(-1, 3)]); return np.vstack([P, X.reshape(-1, 3)]), np.vstack([Q, n.reshape(-1, 3)]), np.vstack([U, np.tile(uv, (j.size, 1))]), np.vstack([I, J])
+def puntos(P, Q, I, n=400000, semilla=3):
+    # Puntos sueltos repartidos por la superficie, con su normal
+    a = np.random.default_rng(semilla); T = P[I]; s = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1); j = a.choice(len(I), n, p=s / s.sum()); u = a.random((n, 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1 - u, u); w = np.column_stack([1 - u.sum(1), u])[..., None]; q = (Q[I[j]] * w).sum(1); return (P[I[j]] * w).sum(1), q / np.maximum(np.linalg.norm(q, axis=1), 1e-9)[:, None]
+class Suelo:
+    # Superficie sobre la que se asienta otra pieza: hunde lleva bajo ella lo que asoma, y se suaviza donde ya no hay superficie (el hueco del cuello)
+    def __init__(s, P, Q, I, n=300000): s.B, s.N = puntos(P, Q, I, n); s.K = cKDTree(s.B)
+    def mide(s, P): d, j = s.K.query(P, k=12); w = 1 / np.maximum(d, 1e-4) ** 2; w /= w.sum(1, keepdims=True); b = (s.B[j] * w[..., None]).sum(1); n = (s.N[j] * w[..., None]).sum(1); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; h = ((P - b) * n).sum(1); return h, np.linalg.norm(P - b - n * h[:, None], axis=1), n
+    def hunde(s, P, k=1, fondo=0.004, a=0.004, b=0.03): h, t, n = s.mide(P); return P - n * (np.maximum(0, h + fondo) * (1 - suave(a, b, t)) * k)[:, None]
+    def posa(s, P, k=1, alto=0.002, hondo=0.05): h, t, n = s.mide(P); return P + n * (np.maximum(0, alto - h) * (h > -hondo) * (1 - suave(0.004, 0.02, t)) * k)[:, None]
+def vota(L, v, donde, k=40, paso=3):
+    # Media de un valor entre los puntos más cercanos de la talla (no de la lámina): quita motas al separar materias. donde: qué puntos votan
+    D = np.zeros((N, N), bool); D[::paso, ::paso] = True; q = donde & D; T = cKDTree(L.p[q]); w = v[q]; r = np.zeros((N, N), np.float32); H = np.zeros((N, N), bool); H[::2, ::2] = True; H &= L.hay; _, j = T.query(L.p[H], k=k, workers=-1); r[H] = w[j].mean(1); s = L.hay & ~H
+    i = distance_transform_edt(~H, return_distances=False, return_indices=True); r[s] = r[i[0][s], i[1][s]]; return r
