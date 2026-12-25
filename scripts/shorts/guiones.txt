@@ -471,7 +471,7 @@ peral:1 | [excited] ¡Y un submarino eléctrico!
 estacion:2 palacio:2^cúpulas lucia:4^vidrio hotel:6^gran molinete:9^noche | Trenes, cúpulas, vidrio soplado, un gran hotel y una noche de flamenco.
 bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
 castillitos:2 pecio:6^barco cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. Un barco cosido. El fondo del mar. Un balneario sobre el agua.
-campo:2 icue:1^niño sanfrancisco:0^ciudad museo:8^con batel:5^guarda | [curious] Velas en mitad del campo. Un niño con un pez. Y la ciudad de hoy, con todo lo que guarda.
+campo:2 icue:1^niño sanfrancisco:0^ciudad museo:8^todo batel:5^guarda | [curious] Velas en mitad del campo. Un niño con un pez. Y la ciudad de hoy, con todo lo que guarda.
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
 casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas, *gratis*, desde el navegador. Cartagena en miniatura. ¿Por cuál empiezas?

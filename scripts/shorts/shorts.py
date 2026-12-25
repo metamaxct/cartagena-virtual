@@ -65,6 +65,7 @@ def monta(m):
             if p['voz']: t[q] = next(w[2] for w in P if w[0] == k and llano(w[1]) == llano(p['voz'])) + ENTRA - 0.12
         cortes += [{**p, 'desde': t[q], 'hasta': t[q + 1]} for q, p in enumerate(f['planos'])]
     for i, c in enumerate(cortes): c['desde'] = round(c['desde'] * FPS) / FPS; c['hasta'] = round(c['hasta'] * FPS) / FPS
+    for c in cortes: assert c['hasta'] - c['desde'] > 0.3, f"{m}: el plano {c['m']}:{c['e']} no tiene tiempo; ¿^{c['voz']} sale antes en la frase?"
     juntos = []  # dos frases seguidas con el mismo plano: una sola toma, sin salto
     for c in cortes:
         if juntos and all(juntos[-1][z] == c[z] for z in ('m', 'e', 'n', 'tope', 'mueve')) and not c['mas']: juntos[-1]['hasta'] = c['hasta']
