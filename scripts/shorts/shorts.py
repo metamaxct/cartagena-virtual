@@ -95,13 +95,24 @@ def graba(nav, m):
     crudo, amb = TALLER / f'{m}{suf}.h264', TALLER / f'{m}{suf}.f32'; fotos = {}
     with open(crudo, 'wb') as fv, open(amb, 'wb') as fa:
         for num, tanda in enumerate(tandas):
-            if num and num % 8 == 0: otro = nav.browser_type.launch(**CHROME); nav.close(); nav = otro  # tantas escenas seguidas agotan la memoria de un solo navegador
-            d = tanda[0]['m']; ctx = nav.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, service_workers='block'); g = ctx.new_page(); g.set_default_timeout(0)
-            g.on('pageerror', lambda e: print('  ERROR', e, flush=True)); g.expose_function('escribe', lambda s: fv.write(base64.b64decode(s)) and None); g.expose_function('ambiente', lambda s: fa.write(base64.b64decode(s)) and None)
-            g.expose_function('foto', lambda n, s: fotos.__setitem__(n, base64.b64decode(s))); g.goto('http://localhost:8796/scripts/shorts/graba.html'); g.wait_for_function('window.lista')
-            q = {**o, 'id': d, 'cortes': tanda, 'nombre': CAT[d][1]['nombre'], 'fecha': CAT[d][1]['fecha'][0].upper() + CAT[d][1]['fecha'][1:], 'conAmbiente': not col, 'tiempos': json.loads((RAIZ / 'assets/dioramas/voz' / f'{d}-es.json').read_text('utf8'))}
-            if LAMINA: q['fotos'] = sorted({round((c['desde'] + (c['hasta'] - c['desde']) * k) * FPS) / FPS for c in tanda for k in ((0.5,) if col else (0.04, 0.9))} | ({o['dur'] - 0.5} if tanda[-1] is o['cortes'][-1] else set()))
-            r = g.evaluate('(o) => graba(o)', q); ctx.close()
+            if num and num % 4 == 0: otro = nav.browser_type.launch(**CHROME); nav.close(); nav = otro  # tantas escenas seguidas agotan la memoria de un solo navegador
+            for intento in range(3):
+                pv, pa = fv.tell(), fa.tell()
+                try:
+                    d = tanda[0]['m']; ctx = nav.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1, service_workers='block'); g = ctx.new_page(); g.set_default_timeout(0)
+                    g.on('pageerror', lambda e: print('  ERROR', e, flush=True)); g.expose_function('escribe', lambda s: fv.write(base64.b64decode(s)) and None); g.expose_function('ambiente', lambda s: fa.write(base64.b64decode(s)) and None)
+                    g.expose_function('foto', lambda n, s: fotos.__setitem__(n, base64.b64decode(s))); g.goto('http://localhost:8796/scripts/shorts/graba.html'); g.wait_for_function('window.lista')
+                    q = {**o, 'id': d, 'cortes': tanda, 'nombre': CAT[d][1]['nombre'], 'fecha': CAT[d][1]['fecha'][0].upper() + CAT[d][1]['fecha'][1:], 'conAmbiente': not col, 'tiempos': json.loads((RAIZ / 'assets/dioramas/voz' / f'{d}-es.json').read_text('utf8'))}
+                    if LAMINA: q['fotos'] = sorted({round((c['desde'] + (c['hasta'] - c['desde']) * k) * FPS) / FPS for c in tanda for k in ((0.5,) if col else (0.04, 0.9))} | ({o['dur'] - 0.5} if tanda[-1] is o['cortes'][-1] else set()))
+                    r = g.evaluate('(o) => graba(o)', q); ctx.close()
+                    break
+                except Exception as e:  # la escena se ha caído: navegador nuevo y se repite desde su principio
+                    if intento == 2: raise
+                    print('  se repite', tanda[0]['m'], str(e).splitlines()[0][:90], flush=True); otro = nav.browser_type.launch(**CHROME)
+                    try: nav.close()
+                    except Exception: pass
+                    nav = otro
+                    for f, n in ((fv, pv), (fa, pa)): f.seek(n); f.truncate()
     if LAMINA:
         from PIL import Image; import io
         ims = [Image.open(io.BytesIO(b)) for _, b in (fotos.items() if col else sorted(fotos.items()))]; w, h = (480, 270) if APAISADO else (225, 400); n = 5 if APAISADO else 11; L = Image.new('RGB', (w * n, h * -(-len(ims) // n)))

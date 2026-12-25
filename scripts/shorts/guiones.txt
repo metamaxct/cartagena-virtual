@@ -397,7 +397,7 @@
 ## marina | 1.492 ENFERMOS | EN UN HOSPITAL PARA 1.000 | La epidemia que llenó el Hospital de Marina | Otoño de 1785: la fiebre llena el Hospital de Marina de Cartagena. Y nadie sospecha del verdadero culpable. | HospitalDeMarina UPCT SigloXVIII
 3 | [softly] Este hospital se pensó para mil enfermos. Este otoño tiene casi *mil quinientos*.
 0 | Es el Hospital de Marina de Cartagena, en {1785|mil setecientos ochenta y cinco}.
-4 | La fiebre sube, tiemblas, sudas y parece que se va. A los dos días, vuelve.
+4@1 | La fiebre sube, tiemblas, sudas y parece que se va. A los dos días, vuelve.
 7 | [curious] El remedio es la corteza de un árbol de América: la quina. Amarga, pero baja la fiebre.
 9 | ¿Y la culpa? Miran hacia aquí: una laguna que lame las murallas.
 10 | Un regidor culpa a los vapores del agua estancada. Casi acierta. Eran los *mosquitos*.
@@ -432,13 +432,13 @@ teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran
 mayor:0 palacio:0^todas | Cuarenta maquetas. Y todas están *vivas*.
 muralla:2 puerto:10^Un escipion:10^ejército | Una muralla que son dos. Un puerto lleno de plata. Un ejército en una laguna.
 foro:2 termas:5^Unas anfiteatro:8^Fieras | [curious] Un foro. Unas termas. ¡Fieras en la arena!
-minas:4 fortuna:4^y ciega:3^una | Las minas de Roma, un suelo que te desea suerte y una tumba sin puerta.
+minas:4 fortuna:4^un ciega:3^una | Las minas de Roma, un suelo que te desea suerte y una tumba sin puerta.
 alcazaba:0 galeras:5^galeras | Un castillo de tierra. ¡Las galeras del rey!
 marina:3 canton:3^una puertas:3^puerta | Un hospital, una ciudad sitiada, una puerta que ya no existe.
 peral:1 | [excited] ¡Y un submarino eléctrico!
 estacion:2 palacio:2^cúpulas lucia:4^vidrio hotel:6^gran molinete:9^noche | Trenes, cúpulas, vidrio soplado, un gran hotel y una noche de flamenco.
 bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
-castillitos:2 pecio:6^Un cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. Un barco cosido. El fondo del mar. Un balneario sobre el agua.
+castillitos:2 pecio:6^barco cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. Un barco cosido. El fondo del mar. Un balneario sobre el agua.
 museo:8 batel:5^con | La ciudad de hoy, con todo lo que guarda.
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!

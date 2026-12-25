@@ -43,6 +43,6 @@ Vídeo: {'cartagena-en-miniatura.mp4 (vertical) o cartagena-en-miniatura-horizon
 {una(ig)}
 
 AL SUBIRLO
-Portada: portada.jpg · Enlace para la bio: {enlace} · Texto alternativo: Recreación en 3D, a modo de maqueta, de {d['nombre'] + ' (' + d['fecha'].rstrip('.') + ')' + ('' if m in ('marmenor', 'peral') else ', en Cartagena') if d else 'la historia de Cartagena en 40 escenas'}.
+Portada: portada.jpg · Enlace para la bio: {enlace} · Texto alternativo: Recreación en 3D, a modo de maqueta, de {d['nombre'] + ' (' + d['fecha'].rstrip('.') + ')' + ('' if m in ('marmenor', 'peral', 'pecio') else ', en Cartagena') if d else 'la historia de Cartagena en 40 escenas'}.
 """, 'utf8', newline='\n')
 print(len(CAT) + 1, 'carpetas')
