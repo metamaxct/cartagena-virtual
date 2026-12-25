@@ -3,7 +3,7 @@ import { deCatalogo, di } from './idioma.js';
 export const epocas = [
   { id: 'punica', nombre: 'Púnica', fechas: 'siglo III a. C.' },
   { id: 'romana', nombre: 'Romana', fechas: 'del siglo II a. C. al II d. C.' },
-  { id: 'bizantina', nombre: 'Bizantina', fechas: 'siglos VI y VII' },
+  { id: 'spania', nombre: 'Bizantina', fechas: 'siglos VI y VII' },
   { id: 'medieval', nombre: 'Andalusí', fechas: 'hacia 1200' },
   { id: 'austrias', nombre: 'De los Austrias', fechas: 'hacia 1600' },
   { id: 'ilustrada', nombre: 'Ilustrada', fechas: 'siglo XVIII' },
@@ -24,7 +24,7 @@ export const catalogo = [
   { id: 'anfiteatro', epoca: 'romana', nombre: 'Anfiteatro romano', fecha: 'hacia 125 d. C.', texto: 'Una cacería en la arena, con las fieras, el graderío y las cloacas en corte.' },
   { id: 'minas', epoca: 'romana', nombre: 'Las minas romanas de plata', fecha: 'hacia 100 a. C.', texto: 'La sierra cortada por la mitad: pozos, galerías y hornos, de la veta al lingote.' },
   { id: 'fortuna', epoca: 'romana', nombre: 'Casa de la Fortuna', fecha: 'hacia 150 d. C.', texto: 'Una vivienda romana por dentro, con sus pinturas, sus suelos y una cena en marcha.' },
-  { id: 'bizantina', epoca: 'bizantina', nombre: 'El barrio bizantino', fecha: 'hacia 590', texto: 'Casas diminutas sobre las gradas del teatro, con el Mediterráneo entero en las ánforas.' },
+  { id: 'bizantina', epoca: 'spania', nombre: 'El barrio bizantino', fecha: 'hacia 590', texto: 'Casas diminutas sobre las gradas del teatro, con el Mediterráneo entero en las ánforas.' },
   { id: 'alcazaba', epoca: 'medieval', nombre: 'Alcazaba', fecha: 'hacia 1200', texto: 'La puerta en recodo, un tapial en obras, el aljibe y los arqueros.' },
   { id: 'casas', epoca: 'medieval', nombre: 'Casas con patio', fecha: 'hacia 1200', texto: 'Cuatro casas que se destapan, sobre el teatro enterrado.' },
   { id: 'galeras', epoca: 'austrias', nombre: 'El puerto de las galeras', fecha: 'diciembre de 1601', texto: 'Diez galeras en el puerto, corsarios en la costa y una ciudad que pide ayuda.' },

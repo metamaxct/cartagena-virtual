@@ -4,13 +4,14 @@ import { escena, planosDe } from '../tomas.js';
 const p = planosDe(vistas), h = (s) => [s, CICLO];
 export const recorrido = [
   escena('llegada', ['La ciudad de los muertos', 'The city of the dead', 'La cité des morts'], [p(0, 'conjunto', { g: 0.4, z: [1.0, 0.72], hora: h(4) })], [
-    ['[softly] Afueras de Carthago Nova, hacia el año veinte.', 'The outskirts of Carthago Nova, around the year 20.', 'Aux portes de Carthago Nova, vers l’an 20.'],
+    ['[softly] Afueras de Carthago Nova, hacia el año veinte.', 'The outskirts of Carthago Nova, around the year {20|twenty}.', 'Aux portes de Carthago Nova, vers l’an {20|vingt}.'],
     ['Los romanos enterraban a los suyos *fuera* de la ciudad, junto a los caminos.', 'The Romans buried their dead outside the city, beside the roads.', 'Les Romains enterraient leurs morts hors de la ville, au bord des routes.'],
     ['Así, cualquiera que pasaba tenía que acordarse de ellos.', 'That way, anyone passing by had to remember them.', 'Ainsi, tous ceux qui passaient devaient se souvenir d’eux.'],
   ]),
   escena('camino', ['El camino de Tarraco', 'The road to Tarraco', 'La route de Tarraco'], [p(0, 'camino', { g: 0.25, z: [1.1, 0.85], hora: h(16) })], [
     ['Por aquí se iba hacia Tarraco, la actual Tarragona.', 'This was the way to Tarraco, today’s Tarragona.', 'Par ici, on allait vers Tarraco, l’actuelle Tarragone.'],
-    ['Quien tenía dinero levantaba su tumba lo más cerca posible de la calzada.', 'Those with money built their tombs as close to the road as they could.', 'Ceux qui avaient de l’argent élevaient leur tombe au plus près de la chaussée.'],
+    ['Quien tenía dinero levantaba su tumba lo más cerca posible de la calzada.', 'Those with money built their tombs as close to the road as they could.', 'Les plus riches élevaient leur tombe tout près de la chaussée.'],
+    ['Hoy pasa por aquí un barrio entero, con sus coches y sus semáforos.', 'Today a whole neighbourhood stands on this very spot, with all its cars and its traffic lights.', 'Aujourd’hui, il y a ici tout un quartier, avec ses voitures et ses feux.'],
   ]),
   escena('torre', ['La Torre Ciega', 'The Blind Tower', 'La Tour aveugle'], [p(0, 'torre', { g: -0.5, z: [1.12, 0.9], hora: h(26) })], [
     ['Y ninguna se veía tanto como esta.', 'And none stood out like this one.', 'Et aucune ne se voyait autant que celle-ci.'],
@@ -19,8 +20,8 @@ export const recorrido = [
   ]),
   escena('nombre', ['Ni puerta ni ventana', 'No door, no window', 'Ni porte ni fenêtre'], [p(0, 'remate', { g: 0.9, z: [1.35, 1.05], hora: h(38) })], [
     ['Por ninguna parte. No tiene puerta, ni ventana, ni un respiradero.', 'Nowhere. There is no door, no window, not even an air vent.', 'Nulle part. Ni porte, ni fenêtre, pas même une bouche d’air.'],
-    ['Un documento de mil quinientos noventa y siete ya lo cuenta, y sospecha que dentro hay un *tesoro*.', 'A document from 1597 already says so, and suspects there is treasure inside.', 'Un document de 1597 le raconte déjà, et soupçonne qu’elle cache un trésor.'],
-    ['[amused] En el siglo dieciocho no aguantaron más, y la agujerearon.', 'In the eighteenth century they could wait no longer, and broke a hole in it.', 'Au XVIIIe siècle, n’y tenant plus, on la perça.'],
+    ['Un documento de mil quinientos noventa y siete ya lo cuenta, y sospecha que dentro hay un *tesoro*.', 'A document from {1597|fifteen ninety-seven} already says so, and suspects there is treasure inside.', 'Un document de {1597|mille cinq cent quatre-vingt-dix-sept} le raconte déjà, et soupçonne qu’elle cache un trésor.'],
+    ['[mischievously] En el siglo dieciocho no aguantaron más, y la agujerearon.', 'In the eighteenth century they could wait no longer, and broke a hole in it.', 'Au XVIIIe siècle, n’y tenant plus, on la perça.'],
   ]),
   escena('piedra', ['Piedras del volcán', 'Stones from a volcano', 'Des pierres de volcan'], [p(0, 'reticulado', { g: 0.35, z: [1.1, 0.8], hora: h(48) })], [
     ['La pared parece una red. Los romanos la llamaban obra reticulada.', 'The wall looks like a net. Romans called it reticulate work.', 'Le mur ressemble à un filet. C’est l’appareil réticulé des Romains.'],
@@ -45,7 +46,7 @@ export const recorrido = [
     ['[warmly] Otra lápida recuerda a Lalo. Llegó a los setenta y tres años.', 'Another stone remembers Lalus, who lived to be seventy-three.', 'Une autre pierre rappelle Lalus, qui vécut jusqu’à soixante-treize ans.'],
     ['En aquella época, *muy* pocos podían presumir de tanto.', 'In those days, very few could boast of that.', 'À l’époque, bien peu pouvaient en dire autant.'],
   ]),
-  escena('pira', ['La pira', 'The pyre', 'Le bûcher'], [p(0, 'pira', { g: -0.4, z: [1.1, 0.9], hora: h(98) })], [
+  escena('pira', ['La pira', 'The pyre', 'Le bûcher'], [p(0, 'pira', { corte: true, g: -0.4, z: [1.1, 0.9], hora: h(98) })], [
     ['Lo normal entonces era la cremación.', 'At that time, cremation was the custom.', 'À cette époque, la crémation était la coutume.'],
     ['Cuando el fuego se apagaba, la familia recogía las cenizas y las guardaba en una urna.', 'When the fire died down, the family gathered the ashes and placed them in an urn.', 'Une fois le feu éteint, la famille recueillait les cendres dans une urne.'],
   ]),

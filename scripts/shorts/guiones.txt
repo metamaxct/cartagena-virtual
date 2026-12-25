@@ -351,18 +351,94 @@
 13 | A las tres, entre cohetes, las puertas se cerrarán. Y con ellas, la Semana Santa.
 3 | [warmly] Pero ese último saludo se queda en la calle.
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 33 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+## ciega | UN EDIFICIO | SIN PUERTA | La torre romana en la que no se puede entrar | Más de once metros, sin puerta, sin ventanas y con dos mil años encima. ¿Qué escondía la Torre Ciega de Cartagena? | TorreCiega CarthagoNova RomaAntigua
+3 | [mysterious] Este edificio no tiene puerta. Ni ventana. Ni un respiradero.
+2 | Es la Torre Ciega: una *tumba* romana de más de once metros, en Cartagena.
+1 | Los romanos enterraban a los suyos fuera de la ciudad, junto al camino. Así, quien pasaba se acordaba de ellos.
+5 | [curious] Esta lleva un nombre: Tito Didio. Quién fue exactamente, no lo sabemos.
+3@1.1 | En {1597|mil quinientos noventa y siete}, un documento ya sospechaba que dentro había un tesoro. En el siglo dieciocho no aguantaron más, y la agujerearon.
+4 | Mira la pared: rombos de piedra volcánica, tallados uno a uno.
+0 | Un cronista contó aquí otros diez monumentos. Han desaparecido *todos*.
+13 | [warmly] Este sigue en pie, entre coches y semáforos. ¿Has pasado por delante sin saberlo?
+
+## bizantina | CARTAGENA OBEDECÍA | A CONSTANTINOPLA | Cuando Cartagena era bizantina | Un barrio entero levantado sobre las gradas del Teatro Romano, con aceite de África, vajilla fina y un emperador muy lejano. | Bizancio Spania TeatroRomano
+0 | [curious] Hubo un tiempo en que Cartagena obedecía a un emperador de *Constantinopla*.
+1 | Hacia el año {590|quinientos noventa}, era la capital de la provincia bizantina de Spania.
+2 | Y encima del Teatro Romano había crecido un barrio. Casas de dos o tres habitaciones.
+4 | [excited] En algunas, el suelo es la *grada*. Donde se sentaba el público, ahora se vive.
+3 | Por eso las calles hacen curva: siguen la forma del teatro.
+7 | Aquí llegaba medio Mediterráneo: vino y aceite de África, ánforas de Palestina.
+8 | Se pagaba con monedas más pequeñas que una uña.
+9 | [softly] Y en el suelo de una habitación, alguien perdió un anillo.
+12 | Hacia el año {625|seiscientos veinticinco}, el barrio ardió. La ceniza lo guardó todo. [warmly] También el anillo.
+
+## catedral | SIN TEJADO | DESDE HACE 80 AÑOS | La catedral de Cartagena que perdió el cielo | Medieval, modernista, cárcel y ruina. Así fue Santa María la Vieja antes de quedarse sin tejado. | CatedralVieja SantaMaríaLaVieja GuerraCivil
+8 | [softly] Esta iglesia lleva más de ochenta años sin tejado.
+0 | Pero así era hacia {1910|mil novecientos diez}: entera.
+2 | [curious] Parece medieval, y en buena parte es del siglo *veinte*. La levantó otra vez el arquitecto Víctor Beltrí.
+3 | Tres naves, capillas a los lados y piedras que ya eran viejas cuando se pusieron.
+5 | [softly] Llegó la guerra. La saquearon, fue cárcel, y las bombas se llevaron los tejados.
+8 | Y así se quedó.
+9 | [excited] Lo que nadie imaginaba es lo que tenía debajo: un *teatro romano*. Apareció en {1988|mil novecientos ochenta y ocho}.
+9@1.1 | De sus gradas salió parte de la piedra de la iglesia.
+12 | [warmly] En Cartagena la siguen llamando «la Catedral». Y todo el mundo sabe adónde mirar.
+
+## galeras | AQUÍ SE DORMÍA | ENCADENADO | Así se vivía dentro de una galera del rey | Casi doscientos hombres, cuatro por remo, encadenados a su banco. Cartagena, diciembre de 1601. | Galeras SigloDeOro Corsarios
+2 | [softly] En este banco se rema, se come y se duerme.
+1 | Es una galera del rey, en Cartagena, en {1601|mil seiscientos uno}. Casi cincuenta metros de largo, y solo cinco de ancho.
+2 | Cuatro hombres por remo, *encadenados*. Condenados, esclavos y unos pocos a sueldo.
+3 | El cómitre manda con un silbato. Un pitido, y entran todos los remos.
+5 | [excited] Con el mar en calma, nada corre como ella.
+11 | Y falta hace: muy cerca hay corsarios. Llegan, roban, capturan gente y se van.
+7 | La ciudad ofrece cuatrocientos soldados para salir a por ellos. El conde que manda las galeras dice que *no*.
+10 | [curious] ¿Y cómo se avisa a la costa? Con una torre y una hoguera.
+12 | [softly] Cervantes llamó a este puerto «cerrado». Para muchos, lo que estaba cerrado era el banco.
+
+## marina | 1.492 ENFERMOS | EN UN HOSPITAL PARA 1.000 | La epidemia que llenó el Hospital de Marina | Otoño de 1785: la fiebre llena el Hospital de Marina de Cartagena. Y nadie sospecha del verdadero culpable. | HospitalDeMarina UPCT SigloXVIII
+3 | [softly] Este hospital se pensó para mil enfermos. Este otoño tiene casi *mil quinientos*.
+0 | Es el Hospital de Marina de Cartagena, en {1785|mil setecientos ochenta y cinco}.
+4 | La fiebre sube, tiemblas, sudas y parece que se va. A los dos días, vuelve.
+7 | [curious] El remedio es la corteza de un árbol de América: la quina. Amarga, pero baja la fiebre.
+9 | ¿Y la culpa? Miran hacia aquí: una laguna que lame las murallas.
+10 | Un regidor culpa a los vapores del agua estancada. Casi acierta. Eran los *mosquitos*.
+9@1.1 | Pero eso no se sabrá hasta un siglo después.
+6 | Pidió desaguar la laguna. Se hizo en {1926|mil novecientos veintiséis}.
+11 | [warmly] Y el hospital sigue en pie. Donde hubo mil camas, hoy hay aulas: es la universidad.
+
+## pecio | ESTE BARCO | ESTÁ COSIDO | El barco fenicio cosido como un zapato | 2.600 años bajo la arena, a cincuenta metros de la playa. El Mazarrón II ya está en Cartagena, y esto es lo que le hacen. | MazarrónII Fenicios ARQVA
+6 | [excited] Este barco está *cosido*. Como un zapato.
+1 | Es fenicio, mide ocho metros y navegaba hace unos dos mil seiscientos años.
+3 | [softly] Se hundió en Mazarrón, a cincuenta metros de la playa. No sabemos por qué.
+4 | Y la arena lo tapó. Sin aire no viven los bichos que se comen la madera. Se quedó dormido.
+7 | En {2024|dos mil veinticuatro}, un equipo de catorce personas bajó a buscarlo.
+8 | [curious] No salió entero: salió en *veintidós piezas*, cada una en su cuna.
+10 | Ahora está en Cartagena. Primero, un baño para quitarle la sal. Después, una especie de cera.
+11 | Y al final, lo mismo que se hace con el café soluble: quitarle el hielo sin que se moje.
+13 | [warmly] Todo, para que un día podamos verlo entero.
+
+## lucia | ESTAS COPAS | NACÍAN EN CARTAGENA | La fábrica de vidrio de Santa Lucía | Un horno que no se enfriaba nunca y más de 360 personas alrededor. La fábrica de vidrio de los Valarino, en Cartagena. | SantaLucía Vidrio PatrimonioIndustrial
+4 | [excited] Tiene unos segundos. Después, el vidrio ya no obedece.
+0 | Es Santa Lucía, el barrio de pescadores de Cartagena, hacia {1900|mil novecientos}.
+2 | Aquí hay una de las grandes fábricas de vidrio de España. Más de *trescientas sesenta* personas.
+3 | El horno no se deja enfriar. Dentro, la arena se ha vuelto una miel que quema.
+5 | [curious] Al principio, casi todos los maestros vinieron de Francia. El oficio se quedó, de padres a hijos.
+6 | Un mal pulso, y hay que volver a empezar.
+10 | [playful] Y fuera, el otro olor del barrio: el pescado. Sin hielo, hay que venderlo *ya*.
+13 | La fábrica cerró en {1955|mil novecientos cincuenta y cinco}.
+7 | [warmly] Mira en la alacena de tu abuela. Quizá haya un vaso nacido aquí.
+
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 40 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
-mayor:0 palacio:0^todas | Treinta y tres maquetas. Y todas están *vivas*.
-muralla:2 puerto:10^Un escipion:10^ejército | Una muralla que en realidad son dos. Un puerto lleno de plata. Un ejército que cruza una laguna.
+mayor:0 palacio:0^todas | Cuarenta maquetas. Y todas están *vivas*.
+muralla:2 puerto:10^Un escipion:10^ejército | Una muralla que son dos. Un puerto lleno de plata. Un ejército en una laguna.
 foro:2 termas:5^Unas anfiteatro:8^Fieras | [curious] Un foro. Unas termas. ¡Fieras en la arena!
-minas:4 fortuna:4^y | Las minas de Roma, y un suelo que te desea suerte.
-alcazaba:0 casas:4^Unas | Un castillo de tierra. Unas casas sobre un teatro olvidado.
-arsenal:1 canton:3^una puertas:3^puerta | Un arsenal, una ciudad sitiada, una puerta que ya no existe.
+minas:4 fortuna:4^y ciega:3^una | Las minas de Roma, un suelo que te desea suerte y una tumba sin puerta.
+alcazaba:0 galeras:5^galeras | Un castillo de tierra. ¡Las galeras del rey!
+marina:3 canton:3^una puertas:3^puerta | Un hospital, una ciudad sitiada, una puerta que ya no existe.
 peral:1 | [excited] ¡Y un submarino eléctrico!
-estacion:2 palacio:2^cúpulas mayor:1^miradores hotel:6^gran molinete:9^noche | Trenes, cúpulas, miradores, un gran hotel y una noche de flamenco.
+estacion:2 palacio:2^cúpulas lucia:4^vidrio hotel:6^gran molinete:9^noche | Trenes, cúpulas, vidrio soplado, un gran hotel y una noche de flamenco.
 bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
-castillitos:2 cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. El fondo del mar. Un balneario sobre el agua.
+castillitos:2 pecio:6^Un cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. Un barco cosido. El fondo del mar. Un balneario sobre el agua.
 museo:8 batel:5^con | La ciudad de hoy, con todo lo que guarda.
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!

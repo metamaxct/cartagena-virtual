@@ -15,6 +15,7 @@ VISTAS = {
     'campamento': ('escenario', 0, 0.94, 4),
     'batel': ('puerto', 0, 1, 30),
     'museo': ('teatro', 0, 1, 6),
+    'ciega': ('torre', 0.0, 1.05, 5), 'bizantina': ('casas', 0.0, 1.0, 5), 'catedral': ('puerto', 0.0, 1.0, 5), 'galeras': ('popas', 0.0, 1.0, 8), 'marina': ('fachada', 0.0, 1.0, 5), 'pecio': ('navega', 0.0, 1.0, 14), 'lucia': ('muelle', 0.0, 1.0, 8),
 }
 base = sys.argv[1]
 with sync_playwright() as P:
