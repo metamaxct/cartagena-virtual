@@ -62,7 +62,7 @@ export async function construir(ctx) {
   avisar('Forman los tercios…'); await respiro();
   const luces = [], cirios = [], cera = (k, [x, z, giro], c, l) => { const m = marca(0.02); Eq.pon(k, x, 0, z, giro, { ...m, c, fijo: 0 }); l.push(new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, giro), S.setScalar(m.escala)).multiply(M.makeTranslation(...TULIPA))); };
   for (const p of tercio.hachotes) cera('s_hachote', p, NAZ, luces); for (const p of blancos.hachotes) cera('s_hachotecapa', p, DOL, cirios);
-  // Paños bordados: cuelgan de la barra con unas ondas suaves
+  // Paños bordados: cuelgan de la barra con unas ondas suaves, siempre hacia delante. Quien lleva la vara va firme (Ef): si se balancea, la vara atraviesa la tela
   const lamina = await mapaDe(`./assets/dioramas/encuentro-enseres${ligera ? '-ligera' : ''}.webp`), bordado = { liso: materialBordado(lamina, { reverso: '.020,.007,.032', key: 'L' }), ondea: materialBordado(lamina, { reverso: '.030,.010,.050', uT, key: 'O' }), calado: materialBordado(lamina, { uT, key: 'C' }) }; soltar.push(lamina, ...Object.values(bordado));
   const pano = (casilla, mat, ancho, [x, z, giro], y, fuera) => {
     const [cx, cy, cw, ch] = ENSERES[casilla], alto = (ancho * ch) / cw, n = fino ? 20 : 8, p = [], uv = [], cae = [], idx = [], nn = [];
@@ -70,9 +70,9 @@ export async function construir(ctx) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); g.setAttribute('aUv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('aCae', new T.Float32BufferAttribute(cae, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new T.Mesh(g, mat); m.position.set(x + sin(giro) * fuera, y, z + cos(giro) * fuera); m.rotation.y = giro; m.castShadow = mat === bordado.ondea; m.receiveShadow = true; escena.add(m); return m;
   };
-  tercio.banderines.forEach(([x, z, g], i) => { Eq.pon('s_banderin', x, 0, z, g, { ...marca(0), escala: 1, c: NAZ }); pano('g' + i, bordado.liso, 1.04, [x, z, g], 1.034, 0.352); });
+  tercio.banderines.forEach(([x, z, g], i) => { Ef.pon('s_banderin', x, 0, z, g, { ...marca(0), escala: 1, c: NAZ }); pano('g' + i, bordado.liso, 1.04, [x, z, g], 1.034, 0.352); });
   const insignia = (casilla, mat, [x, z, giro], cordones, c, v = '') => {
-    Eq.pon('s_estandarte' + v, x, 0, z, giro, { ...marca(0), escala: 1, c }); pano(casilla, mat, 1.06, [x, z, giro], 2.852, 0.345);
+    Ef.pon('s_estandarte' + v, x, 0, z, giro, { ...marca(0), escala: 1, c }); pano(casilla, mat, 1.06, [x, z, giro], 2.852, 0.36);
     const en = (a, y, b) => [x + sin(giro) * b + cos(giro) * a, y, z + cos(giro) * b - sin(giro) * a]; for (const s of [-1, 1]) obra((O) => tubo(O, 'oros', comba(en(0, 3.03, 0.31), en(0.55 * s, 2.87, 0.31), 0.05, fino ? 9 : 5), 0.007, 5), escena);
     cordones.forEach(([cx, cz, cg], i) => { Eq.pon('s_cordon' + v, cx, 0, cz, cg, { ...marca(0), escala: 1, c }); const q = [cx + MANO[0] * cos(cg) + MANO[2] * sin(cg), MANO[1], cz - MANO[0] * sin(cg) + MANO[2] * cos(cg)], a = en(0.59 * Math.sign((cx - x) * cos(giro) - (cz - z) * sin(giro)), 2.84, 0.31); obra((O) => { tubo(O, 'oros', comba(a, q, 0.3, fino ? 14 : 6), 0.0095, 5); tubo(O, 'oros', [q, [q[0], q[1] - 0.28, q[2]], [q[0], q[1] - 0.44, q[2]]], (k2) => 0.012 + 0.018 * k2, 6); }, escena); });
   };
