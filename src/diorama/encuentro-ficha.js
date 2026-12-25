@@ -7,6 +7,7 @@ export const ficha = {
     'Jesús Nazareno (1945) y San Juan (1943) son obra de José Capuz. La Dolorosa, «la Pequeñica», se atribuye a Francisco Salzillo.',
     'El Palacio de Aguirre es de 1901, del arquitecto Víctor Beltrí. Hoy forma parte del Museo Regional de Arte Moderno (MURAM).',
     'La plaza se reabrió en marzo de 2023 después de una reforma.',
+    'El tercio del Nazareno viste en la madrugada túnica de terciopelo morado, capuz de raso morado, cíngulo blanco, guantes blancos y zapatos con hebilla dorada, sin capa. Lo abren cinco banderines. El de la Virgen va de blanco, con capa y fajín de raso azul y un sudario calado con el Ave María.',
     'En la retransmisión de 2026 los tres tronos van a hombros, hay público en los balcones y se canta una saeta desde el mirador de la esquina.',
   ],
   interpretado: [
@@ -14,11 +15,13 @@ export const ficha = {
     'Las manzanas de alrededor tienen su contorno (OpenStreetMap) y su altura (Catastro) reales, pero las fachadas son genéricas.',
     'Las tres imágenes se han hecho para esta maqueta mirando fotografías: postura, vestiduras, aureolas y cruz siguen lo que se ve, pero no copian las tallas ni sus rostros. Se generaron con inteligencia artificial a partir de imágenes también generadas, sin usar fotos de las tallas, y se retocaron después.',
     'Los tronos siguen lo que se ve en la retransmisión: medias lunas de clavel rojo y faroles de plata en el del Nazareno, grandes brazos de flor rosa entre tulipas en el de la Virgen, y volutas de clavel oscuro, lirios naranjas y un águila de plata en el de San Juan, que lleva su palma. Sus medidas y adornos son aproximados.',
+    'El escudo (cruz entre la J y la N, corona de espinas, rayos y corona real), el estandarte con el letrero de la Cruz, los banderines, el sudario y los hachotes siguen la descripción de la cofradía y sus fotografías. Se han dibujado de nuevo: la composición es la suya, pero los roleos y las medidas son aproximados.',
     'La colocación de los tercios resume el momento. En la calle son mucho más largos. Tampoco aparecen las mujeres con túnica negra que desfilan esa noche.',
     'Cada trono lleva cincuenta portapasos. El de San Juan lleva unos 105 en la realidad.',
   ],
   imaginado: [
-    'Los dibujos de los bordados, los escudos, el estandarte y el sudario. Son propios y no reproducen los de la cofradía.',
+    'Los bordados de los faldones y el escudo de plata del trono. Son dibujos propios.',
+    'Los lemas de los dos últimos banderines morados. Continúan el texto latino de los otros, pero no se han podido leer en las fotografías.',
     'Las caras, la ropa, la cantidad y el lugar de cada persona. No representan a nadie real.',
     'La marcha y la saeta se han compuesto para este proyecto. No suenan la Salve cartagenera ni el himno, que sí forman parte del acto.',
     'El avance de los tronos dura aquí medio minuto. En la calle es mucho más lento.',

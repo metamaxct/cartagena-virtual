@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as D from '../src/diorama/encuentro-datos.js';
+const { ENSERES } = D;
 import { ficha } from '../src/diorama/encuentro-ficha.js';
 import { sonidos, pulsos, respira } from '../src/diorama/encuentro-sonido.js';
 import { PALETAS, COMPAS, PASO } from '../src/diorama/encuentro-escena.js';
@@ -36,6 +37,11 @@ test('el público está en su sitio: ni dentro de nada, ni en el paso, ni encima
     for (let s = 0; s <= AVANCE.largo; s += 0.9) for (const n of Object.keys(tronos)) for (const [a, b] of gente(n, s)) for (const [x, z] of g) assert.ok(hypot(x - a, z - b) > 0.42, `${n} pisa al público en ${x.toFixed(1)}, ${z.toFixed(1)}`); }
 });
 test('el tercio cabe en la calle y nadie se toca', () => { assert.equal(tercio.hachotes.length, 20); fijos.forEach(([x, z], i) => { assert.ok(libre(x, z), `${x.toFixed(1)}, ${z.toFixed(1)}`); for (const [a, b] of fijos.slice(i + 1)) assert.ok(hypot(x - a, z - b) > 0.85, `${x.toFixed(1)}, ${z.toFixed(1)} con ${a.toFixed(1)}, ${b.toFixed(1)}`); }); for (const [d, f] of [[25.6, 1.3], [27.4, -1.3]]) { const [x, z] = lado(salida, d, f); assert.ok(libre(x, z), 'romano fuera'); } });
+test('los paños bordados tienen su casilla en la lámina, sin pisarse, y abren el tercio cinco banderines', () => {
+  assert.equal(tercio.banderines.length, 5); const L = Object.entries(ENSERES).filter(([, v]) => Array.isArray(v)); for (let i = 0; i < 5; i++) assert.ok(ENSERES['g' + i]);
+  L.forEach(([k, [x, y, w, h]], i) => { assert.ok(x >= 0 && y >= 0 && x + w <= ENSERES.lado && y + h <= ENSERES.lado, k); for (const [q, [a, b, c, d]] of L.slice(i + 1)) assert.ok(x + w <= a || a + c <= x || y + h <= b || b + d <= y, k + ' pisa ' + q); });
+  const py = lee('../scripts/escultura/enseres-marrajos.py'); for (const [k, v] of L) assert.ok(py.includes(`'${k}': (${v.join(', ')})`), k); for (const f of ['', '-ligera']) assert.ok(readFileSync(new URL(`../assets/dioramas/encuentro-enseres${f}.webp`, import.meta.url)).length > 100000, f);
+});
 test('la cruz apoya en el hombro izquierdo y deja libre la cara', () => { const { p, f, d, arriba, abajo, brazo, cruce } = CRUZ, cara = [-0.02, 1.62, 0.09], dist = (o, u, L0, L1) => { const w = cara.map((v, i) => v - o[i]), t = max(L0, min(L1, w.reduce((s, v, i) => s + v * u[i], 0))); return hypot(...w.map((v, i) => v - u[i] * t)); }; assert.ok(abs(hypot(...f) - 1) < 0.01 && abs(hypot(...d) - 1) < 0.01 && abs(f.reduce((s, v, i) => s + v * d[i], 0)) < 0.01, 'brazos en ángulo recto'); assert.ok(p[0] > 0.1 && dist(p, f, -abajo, arriba) > 0.13 && dist(p.map((v, i) => v + f[i] * cruce), d, -brazo, brazo) > 0.13); assert.ok(PEANA > 3); });
 test('la Dolorosa y San Juan traen cuerpo y cabeza con sus cuatro calidades, y cada atributo en su sitio', () => {
   for (const [n, C, O] of [['dolorosa', CABEZA_DOLOROSA, OJOS_DOLOROSA], ['sanjuan', CABEZA_JUAN, OJOS_JUAN]]) { const [M, F] = ['', '-fino'].map((s) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/tripo-${n}${s}.bin.gz`, import.meta.url))); return unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }), puntos = (k) => { const a = F.get(k)[0].attributes.position.array; return Array.from({ length: a.length / 3 }, (_, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]); };
@@ -52,6 +58,10 @@ test('el Nazareno trae cuerpo y cabeza con sus cuatro calidades, y la cruz le qu
   // Distancia de cada punto al madero que baja por delante: los dedos llegan por los dos lados
   const lejos = (q) => { const w = q.map((v, i) => v - CRUZ.p[i]), t = -max(0, min(CRUZ.brazo, -w.reduce((s, v, i) => s + v * CRUZ.d[i], 0))); return hypot(...w.map((v, i) => v - CRUZ.d[i] * t)); }, dedos = puntos('i_nazareno').filter(([, y, z]) => z > 0.2 && y > 1.12 && y < 1.36);
   for (const lado of [-1, 1]) assert.ok(min(...dedos.filter(([x]) => (x - CRUZ.p[0]) * lado > 0).map(lejos)) < CRUZ.g + 0.03, 'mano ' + lado);
+  // Ni un punto de las manos entra en la madera, en ninguna calidad, y las dos la tocan
+  const n = [CRUZ.f[1] * CRUZ.d[2] - CRUZ.f[2] * CRUZ.d[1], CRUZ.f[2] * CRUZ.d[0] - CRUZ.f[0] * CRUZ.d[2], CRUZ.f[0] * CRUZ.d[1] - CRUZ.f[1] * CRUZ.d[0]], prod = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], caja = (l) => { const m = max(...l); return m > 0 ? hypot(...l.map((v) => max(0, v))) : m; };
+  const hueco = (q) => { const w = q.map((v, i) => v - CRUZ.p[i]), a = prod(w, CRUZ.f), b = prod(w, CRUZ.d), c = abs(prod(w, n)) - CRUZ.g; return min(caja([abs(a) - CRUZ.g, abs(b) - CRUZ.brazo, c]), caja([max(a - CRUZ.arriba, -CRUZ.abajo - a), abs(b) - CRUZ.g, c])); };
+  for (const g of [F.get('i_nazareno')[0], ...M.get('i_nazareno')]) { const a = g.attributes.position.array, I = g.index.array, l = [[], []]; for (let i = 0; i < I.length; i += 3) { const v = [0, 1, 2].map((k) => [0, 1, 2].map((e) => a[I[i + k] * 3 + e])); for (const w of [[1, 0, 0], [1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) { const q = [0, 1, 2].map((e) => v[0][e] * w[0] + v[1][e] * w[1] + v[2][e] * w[2]); if (q[2] > 0.19 && q[1] > 1.1 && q[1] < 1.4 && q[0] > -0.1) l[q[0] > CRUZ.p[0] ? 1 : 0].push(hueco(q)); } } l.forEach((d, i) => { const m = d.reduce((x, y) => min(x, y), 9); assert.ok(m > -0.001 && m < 0.01, `mano ${i}: ${m}`); }); }
   const cara = puntos('i_nazarenocara'); for (let i = 0; i < 12; i++) { const t = (i / 12) * 2 * Math.PI, c = enCabeza([CORONA.rx * sin(t), CORONA.y - CORONA.cae * (1 - cos(t)), CORONA.z + CORONA.rz * cos(t)]); let d = 9; for (const q of cara) d = min(d, hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2])); assert.ok(d < 0.03, 'corona suelta ' + i); }
 });
 test('las flores de los tronos bajan de detalle y cubren el brazo sin mirar al suelo', () => {

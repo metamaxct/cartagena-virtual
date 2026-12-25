@@ -5,25 +5,25 @@ import { PELO } from './reparto.js';
 import { elenco } from './elenco.js';
 import { tubo, comba } from './puerto-barcos.js';
 import { entorno, paseos, calleLibre } from './encuentro-entorno.js';
-import { materialTalla, mapaDe } from './talla-textura.js';
+import { materialTalla, materialBordado, mapaDe } from './talla-textura.js';
 import { OJOS_NAZARENO, OJOS_DOLOROSA, OJOS_JUAN } from './imagenes-datos.js';
 import { construye, PEANA } from './encuentro-tronos.js';
-import { SAETA, CICLO, toques, ejes, PASO_T, trono as V, falta, andando, tronos, enTrono, portan, tercio, blancos, banda, cabos, encuentro, fachadas, frenteContiguo, frenteEsquina, gentio, salida, lado, farolas, candelabros } from './encuentro-datos.js';
+import { SAETA, CICLO, toques, ejes, PASO_T, trono as V, falta, andando, tronos, enTrono, portan, tercio, blancos, ENSERES, banda, cabos, encuentro, fachadas, frenteContiguo, frenteEsquina, gentio, salida, lado, farolas, candelabros } from './encuentro-datos.js';
 const { sin, cos, PI, max, min, hypot, atan2, sqrt, abs, floor, round } = Math, TAU = 2 * PI, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4; // el sombreador multiplica la velocidad por 4,4
-const blanco = 0xeeeadf, NAZ = { tela: 0x43175a, manto: 0x5c2484, orla: 0xe9e4d6 }, NAZ_P = { tela: 0x33134a, manto: 0x6a3292, orla: 0xe9e4d6 }, DOL = { tela: blanco, manto: 0x2450b0, orla: 0x2450b0 }, JUAN = { tela: blanco, manto: 0xa01c28, orla: 0xa01c28 };
+const blanco = 0xeeeadf, NAZ = { tela: 0x2c1350, manto: 0x64279a, orla: 0xe9e4d6 }, NAZ_P = { tela: 0x33134a, manto: 0x6a3292, orla: 0xe9e4d6 }, DOL = { tela: blanco, manto: 0x2450b0, orla: 0x2450b0 }, JUAN = { tela: blanco, manto: 0xa01c28, orla: 0xa01c28 };
 // Ropa de madrugada de abril: casi todo negro, marino, gris y pardo, y algún color suelto
 const ABRIGOS = [0x15171c, 0x1b2130, 0x22252b, 0x15171c, 0x2c2f35, 0x1a2338, 0x3a3630, 0x4a4238, 0x24302c, 0x55565a, 0x15171c, 0x2a2224, 0x6f6350, 0x1b2130, 0x35404e, 0x8a7d68, 0x5a1f22, 0x2f4a3a, 0xa7a196, 0x33383f], TELAS = [0x2a2d33, 0x5a5f66, 0xb9b4a8, 0x1d2536, 0x6a2a2a, 0x3d4a5a, 0x8a8274, 0xd2cec4, 0x4a3a30, 0x2c3a33], VIVOS = [0x8f2f2a, 0x2b5a8a, 0xb58a2e, 0x3a6b4a, 0x9a4f6e, 0x27324a];
 const PUEBLO = ['s_hombre', 's_joven', 's_viejo', 's_movil', 's_senora', 's_senoraB', 's_senora_movil', 's_nino', 's_brazos', 's_bolsillos', 's_mochila', 's_gorro', 's_capuchon', 's_abuela', 's_senora_brazos', 's_abraza', 's_padre', 's_nino_hombros'], ella = /senora|abuela/;
 export const PALETAS = Object.fromEntries([...PUEBLO, 's_policia'].map((k) => [k, /nino/.test(k) ? VIVOS : ABRIGOS]));
 const MEZCLA = ['s_hombre', 's_senoraB', 's_brazos', 's_senora', 's_bolsillos', 's_gorro', 's_senora_brazos', 's_joven', 's_movil', 's_abuela', 's_capuchon', 's_senora', 's_mochila', 's_viejo', 's_senora_movil', 's_hombre', 's_senora_brazos', 's_bolsillos', 's_senoraB', 's_brazos', 's_joven', 's_senora', 's_viejo', 's_padre', 's_senoraB', 's_gorro', 's_senora', 's_mochila', 's_abuela', 's_hombre'];
-const TULIPA = [-0.235, 2.02, 0.27], PANTALLA = [0, 1.6, 0.3945], MANO = [-0.17, 1.47, 0.29];
+const TULIPA = [-0.235, 2.02, 0.27], PANTALLA = [0, 1.6, 0.3945], MANO = [-0.235, 1.21, 0.27];
 
 export async function construir(ctx) {
   const { tallas, mats, escena, uT, nivel, rnd, soltar, avisar, respiro, lod, A } = ctx, ligera = nivel === 'ligera', fino = nivel !== 'ligera', todos = [], naves = {}, uno = (l) => l[floor(rnd() * l.length * 0.9999)];
   const obra = (fn, donde) => { const o = new Obra(), g = new T.Group(); fn(o); o.meshes(mats, g); donde?.add(g); return g; }, M = new T.Matrix4(), P = new T.Vector3(), Q = new T.Quaternion(), S = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
   const uQuieto = { value: new T.Vector4(0.06, 0, 0.42, 0.14) }, uAnda = { value: new T.Vector4(0.06, 0, 0.42, 0.14) }, uFirme = { value: new T.Vector4(0, 0, 0, 0.12) };
-  const juego = (donde, uPaso) => { const e = elenco({ tallas, escena: donde, uT, lod, rnd, uPaso, limites: { alta: [4.2, 12, 27], media: [3.6, 10, 22], ligera: [8, 20, 46] }[nivel], pueblo: (k) => PUEBLO.includes(k), seda: (k) => (PUEBLO.includes(k) ? 0.45 : 0.8) }); todos.push(e); return e; };
+  const juego = (donde, uPaso) => { const e = elenco({ tallas, escena: donde, uT, lod, rnd, uPaso, limites: { alta: [4.2, 12, 27], media: [3.6, 10, 22], ligera: [8, 20, 46] }[nivel], pueblo: (k) => PUEBLO.includes(k), seda: (k) => (PUEBLO.includes(k) ? 0.45 : 0.8), raso: (k) => /hachote|banderin|estandarte|cordon/.test(k) }); todos.push(e); return e; };
   const E = juego(escena), Eq = juego(escena, uQuieto), Ef = juego(escena, uFirme), marca = (k = 0.05) => ({ paso: PASO, fase: rnd(-0.12, 0.12), fijo: k, escala: rnd(0.985, 1.015) });
   // La mano busca un punto: hombro y codo se resuelven como un compás
   const v = Array.from({ length: 8 }, () => new T.Vector3()), q1 = new T.Quaternion(), q2 = new T.Quaternion(), M1 = new T.Matrix4(), M2 = new T.Matrix4();
@@ -60,16 +60,27 @@ export async function construir(ctx) {
 
   // ---------- tercios ----------
   avisar('Forman los tercios…'); await respiro();
-  const luces = [], cera = (k, [x, z, giro], c) => { const m = marca(0.02); Eq.pon(k, x, 0, z, giro, { ...m, c, fijo: 0 }); luces.push(new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, giro), S.setScalar(m.escala)).multiply(M.makeTranslation(...TULIPA))); };
-  for (const p of tercio.hachotes) cera('s_hachote', p, NAZ); for (const p of blancos.hachotes) cera('s_hachotecapa', p, DOL); for (const [x, z, g] of tercio.banderines) Eq.pon('s_banderin', x, 0, z, g, { ...marca(0), c: NAZ });
-  const insignia = (k, mat, [x, z, giro], cordones, c) => {
-    Eq.pon(k, x, 0, z, giro, { ...marca(0), escala: 1, c }); const g = obra((O) => { const X = 0.52, n = fino ? 10 : 5, y1 = 0.75, fondo = (u) => -0.75 + 0.2 * (1 - abs(2 * u - 1)); for (const s of [1]) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const p = (a, b) => { const u = a / n, w = b / n, yy = y1 + (fondo(u) - y1) * (1 - w); return [[(u - 0.5) * 2 * X, yy, 0.02 * s], [(u - 0.5) * 2 * X, yy]]; }, q = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)]; O.quad(mat, ...q.map((e) => e[0]), 1, 1, q.map((e) => e[1])); } for (const s of [-1, 1]) O.lathe('oros', s * 0.5, -0.92, 0.02, [[0.004, 0], [0.028, 0.02], [0.018, 0.12], [0.026, 0.15], [0.006, 0.18]], 7); }, escena); g.position.set(x + sin(giro) * 0.33, 2.1, z + cos(giro) * 0.33); g.rotation.y = giro;
-    cordones.forEach(([cx, cz, cg], i) => { Eq.pon('s_cordon', cx, 0, cz, cg, { ...marca(0), escala: 1, c }); const q = [cx + MANO[0] * cos(cg) + MANO[2] * sin(cg), MANO[1], cz - MANO[0] * sin(cg) + MANO[2] * cos(cg)], s = i ? -1 : 1, a = [x + sin(giro) * 0.31 + cos(giro) * 0.5 * s, 2.86, z + cos(giro) * 0.31 - sin(giro) * 0.5 * s]; obra((O) => { tubo(O, 'oros', comba(a, q, 0.16, fino ? 12 : 6), 0.011, 5); tubo(O, 'oros', [q, [q[0], q[1] - 0.28, q[2]], [q[0], q[1] - 0.44, q[2]]], (k2) => 0.012 + 0.018 * k2, 6); }, escena); });
+  const luces = [], cirios = [], cera = (k, [x, z, giro], c, l) => { const m = marca(0.02); Eq.pon(k, x, 0, z, giro, { ...m, c, fijo: 0 }); l.push(new T.Matrix4().compose(P.set(x, 0, z), Q.setFromAxisAngle(Y, giro), S.setScalar(m.escala)).multiply(M.makeTranslation(...TULIPA))); };
+  for (const p of tercio.hachotes) cera('s_hachote', p, NAZ, luces); for (const p of blancos.hachotes) cera('s_hachotecapa', p, DOL, cirios);
+  // Paños bordados: cuelgan de la barra con unas ondas suaves
+  const lamina = await mapaDe(`./assets/dioramas/encuentro-enseres${ligera ? '-ligera' : ''}.webp`), bordado = { liso: materialBordado(lamina, { reverso: '.020,.007,.032', key: 'L' }), ondea: materialBordado(lamina, { reverso: '.030,.010,.050', uT, key: 'O' }), calado: materialBordado(lamina, { uT, key: 'C' }) }; soltar.push(lamina, ...Object.values(bordado));
+  const pano = (casilla, mat, ancho, [x, z, giro], y, fuera) => {
+    const [cx, cy, cw, ch] = ENSERES[casilla], alto = (ancho * ch) / cw, n = fino ? 20 : 8, p = [], uv = [], cae = [], idx = [], nn = [];
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n, v = j / n; p.push((u - 0.5) * ancho, -v * alto, 0.013 * v * sin(u * 19 + 1)); nn.push(0, 0, 1); uv.push((cx + 1 + u * (cw - 2)) / ENSERES.lado, (cy + 1 + v * (ch - 2)) / ENSERES.lado); cae.push(u * ancho * 2, v); if (i < n && j < n) { const a = j * (n + 1) + i; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); g.setAttribute('aUv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('aCae', new T.Float32BufferAttribute(cae, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new T.Mesh(g, mat); m.position.set(x + sin(giro) * fuera, y, z + cos(giro) * fuera); m.rotation.y = giro; m.castShadow = mat === bordado.ondea; m.receiveShadow = true; escena.add(m); return m;
   };
-  insignia('s_estandarte', 'panoN', tercio.estandarte, tercio.cordones, NAZ); insignia('s_estandarte', 'panoD', blancos.sudario, blancos.cordones, { tela: blanco, manto: blanco, orla: 0x2450b0 });
+  tercio.banderines.forEach(([x, z, g], i) => { Eq.pon('s_banderin', x, 0, z, g, { ...marca(0), escala: 1, c: NAZ }); pano('g' + i, bordado.liso, 1.04, [x, z, g], 1.034, 0.352); });
+  const insignia = (casilla, mat, [x, z, giro], cordones, c, v = '') => {
+    Eq.pon('s_estandarte' + v, x, 0, z, giro, { ...marca(0), escala: 1, c }); pano(casilla, mat, 1.06, [x, z, giro], 2.852, 0.345);
+    const en = (a, y, b) => [x + sin(giro) * b + cos(giro) * a, y, z + cos(giro) * b - sin(giro) * a]; for (const s of [-1, 1]) obra((O) => tubo(O, 'oros', comba(en(0, 3.03, 0.31), en(0.55 * s, 2.87, 0.31), 0.05, fino ? 9 : 5), 0.007, 5), escena);
+    cordones.forEach(([cx, cz, cg], i) => { Eq.pon('s_cordon' + v, cx, 0, cz, cg, { ...marca(0), escala: 1, c }); const q = [cx + MANO[0] * cos(cg) + MANO[2] * sin(cg), MANO[1], cz - MANO[0] * sin(cg) + MANO[2] * cos(cg)], a = en(0.59 * Math.sign((cx - x) * cos(giro) - (cz - z) * sin(giro)), 2.84, 0.31); obra((O) => { tubo(O, 'oros', comba(a, q, 0.3, fino ? 14 : 6), 0.0095, 5); tubo(O, 'oros', [q, [q[0], q[1] - 0.28, q[2]], [q[0], q[1] - 0.44, q[2]]], (k2) => 0.012 + 0.018 * k2, 6); }, escena); });
+  };
+  insignia('estandarte', bordado.ondea, tercio.estandarte, tercio.cordones, NAZ); insignia('sudario', bordado.calado, blancos.sudario, blancos.cordones, DOL, 'V');
   for (const [d, f] of [[25.6, 1.3], [25.6, -1.3], [27.4, 1.3], [27.4, -1.3]]) { const [x, z, g] = lado(salida, d, f); Eq.pon('s_romano', x, 0, z, g, { ...marca(0.05), c: { tela: 0x7c1a20, manto: 0x961c22, orla: 0xe0ac48 } }); }
   const lote = (geo, mat, lista) => { const m = new T.InstancedMesh(geo, mat, lista.length); lista.forEach((x, i) => m.setMatrixAt(i, x)); m.frustumCulled = false; m.castShadow = false; escena.add(m); return m; }, molde = (fn) => obra(fn).children[0].geometry;
-  lote(molde((O) => O.lathe('hachoteE', 0, -0.02, 0, [[0.03, 0], [0.052, 0.05], [0.058, 0.14], [0.05, 0.23], [0.036, 0.29], [0.05, 0.335]], fino ? 12 : 7)), mats.hachoteE, luces);
+  // Tulipa facetada con su tubo encendido, y la vela opaca de los hachotes de la Virgen
+  lote(molde((O) => O.lathe('hachoteE', 0, -0.03, 0, [[0.03, 0], [0.047, 0.03], [0.043, 0.1], [0.052, 0.26], [0.058, 0.32], [0.05, 0.35]], 8)), mats.hachoteE, luces); lote(molde((O) => O.lathe('hachoteE', 0, -0.02, 0, [[0.03, 0], [0.052, 0.05], [0.058, 0.14], [0.05, 0.23], [0.036, 0.29], [0.05, 0.335]], fino ? 12 : 7)), mats.hachoteE, cirios);
 
   // ---------- público ----------
   avisar('Se llena la plaza…'); await respiro();

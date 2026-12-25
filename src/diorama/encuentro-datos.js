@@ -52,10 +52,12 @@ export const lado = (r, d, f) => { // punto a d metros por una polilínea y f a 
   for (let i = 1; i < r.length; i++) { const [a, b] = [r[i - 1], r[i]], L = hypot(b[0] - a[0], b[1] - a[1]); if (d <= L || i === r.length - 1) { const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return [a[0] + u[0] * d + u[1] * f, a[1] + u[1] * d - u[0] * f, atan2(u[0], u[1])]; } d -= L; } };
 export const salida = [[3.2, -0.6], [-8.7, 16.5], [-14, 24]];
 export const tercio = { // el del Nazareno, ya dentro de la plaza [V]
-  hachotes: Array.from({ length: 20 }, (_, i) => lado(salida, 1.2 + floorDiv(i) * 2.15, i % 2 ? 2.55 : -2.55)), banderines: [4.4, 10.6, 16.8].map((d) => lado(salida, d, 0)), estandarte: lado(salida, 22.4, 0), cordones: [lado(salida, 22.9, 1.05), lado(salida, 22.9, -1.05)],
+  hachotes: Array.from({ length: 20 }, (_, i) => lado(salida, 1.2 + floorDiv(i) * 2.15, i % 2 ? 2.55 : -2.55)), banderines: [22.9, 20.6, 18.3, 16, 13.7].map((d) => lado(salida, d, 0)), estandarte: lado(salida, 8.4, 0), cordones: [lado(salida, 8.9, 1.05), lado(salida, 8.9, -1.05)], // cinco banderines abren el tercio y el estandarte va detrás [V]
 };
 function floorDiv(i) { return Math.floor(i / 2); }
 export const blancos = { hachotes: Array.from({ length: 8 }, (_, i) => [...F.p(-0.6 + i * 2.05, 6.95), tronos.dolorosa.giro]), sudario: [-0.55, -4.1, 0.5], cordones: [[-1.45, -3.7, 0.5], [0.35, -4.45, 0.5]] }; // [H] el sitio exacto
+// Bordados de las insignias: casillas de assets/dioramas/encuentro-enseres.webp (las mismas de scripts/escultura/enseres-marrajos.py)
+export const ENSERES = { lado: 2048, estandarte: [0, 0, 800, 1280], sudario: [800, 0, 800, 1200], escudo: [1600, 0, 448, 640], avemaria: [1600, 640, 448, 640], g0: [0, 1280, 680, 380], g1: [680, 1280, 680, 380], g2: [1360, 1280, 680, 380], g3: [0, 1660, 680, 380], g4: [680, 1660, 680, 380] };
 export const banda = Array.from({ length: 20 }, (_, i) => ({ x: (i % 4 - 1.5) * 0.98, z: -(5.9 + Math.floor(i / 4) * 1.25), que: ['tambor', 'tambor', 'corneta', 'corneta', 'bombo'][Math.floor(i / 4)] })); // sigue al Nazareno
 export const cabos = [['nazareno', -0.7, 5.75], ['dolorosa', 0.6, 5.7], ['sanJuan', 0, 5.7]]; // quien manda el trono va delante, de cara a él
 export const encuentro = [2.3, -5.6]; // donde se miran
@@ -110,8 +112,9 @@ export const vistas = {
   apostol: { ancla: 'sanJuan', texto: 'San Juan, de cerca', a: 1.2, b: 0.02, d: 3, ancho: 1.2, t: [T2[0], 4.95, T2[1]] },
   portapasos: { ancla: 'nazareno', texto: 'Portapasos', a: -0.55, b: 0.07, d: 5.4, ancho: 1.3, t: [T0[0] - 1.7, 1.75, T0[1] + 2.4] },
   tercio: { texto: 'El tercio morado', a: -0.38, b: 0.16, d: 12, ancho: 1.5, t: [-3.6, 1.8, 9.2] },
-  estandarte: { texto: 'El estandarte', a: -0.6, b: 0.12, d: 8, ancho: 1.3, t: [tercio.estandarte[0], 2.1, tercio.estandarte[1]] },
-  sudario: { texto: 'Nazarenos de la Virgen', a: 0.42, b: 0.14, d: 8.4, ancho: 1.4, t: [-1.2, 1.9, -4.8] },
+  estandarte: { texto: 'El estandarte', a: -0.42, b: 0.07, d: 5, ancho: 1.3, t: [tercio.estandarte[0], 2.05, tercio.estandarte[1]] },
+  escudo: { texto: 'El escudo marrajo', a: -0.68, b: 0.09, d: 3.7, ancho: 1.2, t: [tercio.banderines[0][0], 1.25, tercio.banderines[0][1]] },
+  sudario: { texto: 'Nazarenos de la Virgen', a: 0.5, b: 0.07, d: 4.3, ancho: 1.4, t: [-0.8, 2.1, -4.3] },
   palacio: { texto: 'Palacio de Aguirre', a: 0.12, b: 0.1, d: 38, ancho: 1.5, t: [1.6, 9.6, -14] },
   cupula: { texto: 'La cúpula', a: 0.1, b: 0.16, d: 17, ancho: 1.3, t: [2.3, 17.6, -13.6] },
   saeta: { texto: 'La saeta', a: 0.17, b: 0.02, d: 7.2, ancho: 1.3, t: [2.7, 7.4, -11] },

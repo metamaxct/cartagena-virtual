@@ -20,7 +20,7 @@ export const recorrido = [
     ['[warmly] El capataz va delante, de cara al trono, y los guía con la voz.', 'The foreman walks ahead, facing the float, and guides them with his voice.', 'Le contremaître marche devant, face au trône, et les guide de la voix.'],
     ['[slowly] Un paso. [pause] Y otro. [softly] Todos a la vez.', 'One step. And another. All at the same time.', 'Un pas. Et un autre. Tous en même temps.'],
   ]),
-  escena('tercio', ['El tercio', 'The tercio', 'Le tercio'], [p(0, 'tercio', { g: 0.3 }), p(2, 'estandarte', { g: 0.3 })], [
+  escena('tercio', ['El tercio', 'The tercio', 'Le tercio'], [p(0, 'tercio', { g: 0.3 }), p(2, 'estandarte', { g: 0.3 }), p(3, 'escudo', { g: 0.25 })], [
     ['Delante van los penitentes, en dos filas exactas. Es el tercio.', 'Ahead go the penitents, in two precise lines. This is the tercio.', 'Devant marchent les pénitents, en deux files exactes. C’est le tercio.'],
     ['[softly] El orden es la seña de esta Semana Santa: luz, silencio [short pause] y paso igual.', 'Order is the hallmark of this Holy Week: light, silence and a single step.', 'L’ordre est la marque de cette Semaine sainte : lumière, silence et un même pas.'],
     ['[dramatically] Los tambores marcan el paso, y *nadie* se adelanta.', 'The drums mark the step, and nobody gets ahead.', 'Les tambours marquent le pas, et personne ne prend d’avance.'],

@@ -71,8 +71,8 @@ for i in range(4):
     w = suave(0.045, 0.150, P[:, 1] + 2.2 * np.maximum(P[:, 2] - 0.042, 0) * (P[:, 1] > 0.062)); o = np.array([0, 0.115, -0.03]); escribe('cabeza-puesta', i, gira(P - o, GIRO * w, ALZA * w, LADEA * w) + o + SITIO, gira(Q, GIRO * w, ALZA * w, LADEA * w), U, I)
     P, Q, U, I = lee('cuerpo', 'pos', i, '<f4', 3).copy(), lee('cuerpo', 'nor', i, '<f4', 3), lee('cuerpo', 'uv', i, '<f4', 2), lee('cuerpo', 'idx', i, '<u4', 3); m = P[I].mean(1)
     r = np.hypot((m[:, 0] + 0.031) / 0.084, (m[:, 2] + 0.035) / 0.077); I = I[~((m[:, 1] > 1.535) | ((m[:, 1] > 1.40) & (r < 1)) | ((m[:, 1] > 1.428) & (m[:, 2] > 0.052)) | ((m[:, 1] > 1.452) & (m[:, 2] > 0.030)))]
-    # Las dos manos se cierran sobre el madero
-    P[:, 0] += 0.040 * suave(-0.10, 0.03, P[:, 0]) * suave(0.17, 0.21, P[:, 2]) * (P[:, 0] < 0.2) * suave(1.12, 1.17, P[:, 1]) * (P[:, 1] < 1.38) - 0.112 * suave(0.27, 0.34, P[:, 0]) * suave(0.02, 0.20, P[:, 2]) * suave(0.96, 1.08, P[:, 1]); 
+    # Las dos manos se apoyan en el madero, una por dentro y otra por fuera, sin meterse en él
+    P[:, 0] += 0.030 * suave(-0.10, 0.03, P[:, 0]) * suave(0.17, 0.21, P[:, 2]) * (P[:, 0] < 0.2) * suave(1.12, 1.17, P[:, 1]) * (P[:, 1] < 1.38) - 0.071 * suave(0.27, 0.34, P[:, 0]) * suave(0.02, 0.20, P[:, 2]) * suave(0.96, 1.08, P[:, 1]); 
     # Cordón de oro por todo el borde del escote: tapa el corte
     e = np.sort(np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]), 1)
     if i == 0:

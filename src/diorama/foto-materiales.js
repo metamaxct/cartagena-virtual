@@ -78,6 +78,9 @@ export const modo = {
         #ifdef METALES // corazas, cascos e insignias
           gOro=max(gOro,step(.5,max(0.,1.-dot(vTint,vec4(1.))))*(1.-step(.5,vBanda.x)));
         #endif
+        #ifdef RASO // el manto es raso, con brillo de hilo tendido; el oro y la plata de varas y barras, metal
+          { float ra=step(.5,vTint.w), cr=step(.5,max(0.,1.-dot(vTint,vec4(1.)))); gRug=mix(gRug,.37+.10*pin2.r,ra); gSeda*=1.-.8*ra; gOro=max(gOro,cr*max(smoothstep(.45,.6,(base.r-base.b)/max(base.r,.01))*smoothstep(.38,.5,base.r),step(base.r+.02,base.b)*step(.4,base.g))); }
+        #endif
       #else
         gAlt+=clamp(dot(base,vec3(.3,.59,.11))/max(dot(antes,vec3(.3,.59,.11)),.02),0.,1.6)*.0035;
       #endif

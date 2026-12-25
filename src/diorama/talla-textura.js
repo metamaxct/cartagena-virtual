@@ -13,3 +13,10 @@ export const materialTalla = (mapa, { cuello = 1.5, ojos = [0, -9, 0, 0], morado
     base=mix(base,vec3(.90,.60,.22)*(.35+1.15*dot(c,vec3(.35,.5,.15))*1.7)*(1.-.35*cerca*(1.-h)),oro); gMet=.92*oro; gRug=mix(gRug,.36+.12*h,oro); gAlt+=.0011*oro+.0002*h*cerca*tela;
     { vec2 o=vec2(abs(vObj.x-uOjos.x)-uOjos.w,vObj.y-uOjos.y); float ojo=1.-smoothstep(.0052,.0080,length(o*vec2(.62,1.))); ojo*=step(uOjos.z,vObj.z); gRug=mix(gRug,uCristal,ojo); }
     antes=base; }` });
+// Paño bordado que cuelga: el dibujo está en la lámina de enseres y lo que no tiene hilo ni tela es hueco. reverso: color del forro (null: se ve igual por las dos caras); uT: si se da, ondea
+export const materialBordado = (mapa, { reverso = null, uT = null, key }) => painted({ color: 0xffffff, strokes: 2, tone: 0.1, bump: 0.3, rough: 0.8, metal: 0, env: 1.1, side: T.DoubleSide, sombra2: true, key: 'bordado' + key, uniforms: { uMapa: { value: mapa }, ...(uT ? { uTe: uT } : {}) },
+  vertexHead: 'attribute vec2 aUv; attribute vec2 aCae; varying vec2 vMapa; uniform float uTe;', vertexBody: `vMapa=aUv; ${uT ? 'transformed.z+=aCae.y*(.022*sin(aCae.x*5.+uTe*1.1)+.014*sin(aCae.x*9.-uTe*.8+aCae.y*5.));' : ''}`, fragmentHead: 'varying vec2 vMapa; uniform sampler2D uMapa;',
+  fragmentColor: `{ vec4 t=texture2D(uMapa,vMapa); if(t.a<.45) discard; vec3 c=t.rgb, s=pow(c,vec3(1./2.2)); float M=max(s.r,max(s.g,s.b)), N=min(s.r,min(s.g,s.b)), sat=(M-N)/max(M,.01);
+    float oro=smoothstep(.30,.45,sat)*smoothstep(.28,.42,M)*step(s.b,s.g), plata=(1.-smoothstep(.10,.20,sat))*smoothstep(.40,.60,M), hilo=max(oro,plata), h=texture2D(uTrama,vMapa*90.).r;
+    base=mix(c*vec3(.80,.70,.85),mix(c*vec3(1.30,1.10,.86),c,plata),hilo)*(.86+.24*h); gMet=.55*hilo; gRug=mix(.94,.40+.10*h,hilo); gSeda=1.-hilo; gAlt+=.0016*hilo*dot(c,vec3(.4));
+    ${reverso ? `if(!gl_FrontFacing){ base=vec3(${reverso})*(.8+.4*h); gMet=0.; gRug=.95; gSeda=1.; }` : ''} antes=base; }` });
