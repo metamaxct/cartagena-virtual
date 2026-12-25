@@ -7,7 +7,7 @@ import { ficha } from '../src/diorama/encuentro-ficha.js';
 import { sonidos, pulsos, respira } from '../src/diorama/encuentro-sonido.js';
 import { PALETAS, COMPAS, PASO } from '../src/diorama/encuentro-escena.js';
 import { PEANA } from '../src/diorama/encuentro-tronos.js';
-import { CRUZ } from '../src/diorama/imagenes-datos.js';
+import { CRUZ, CORONA, enCabeza } from '../src/diorama/imagenes-datos.js';
 import { FLORES, talla, brazoFlor } from '../src/diorama/flores.js';
 import { dice } from '../src/diorama/obra.js';
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js';
@@ -40,6 +40,15 @@ test('la cruz apoya en el hombro izquierdo y deja libre la cara', () => { const 
 test('las tres imágenes traen todas sus calidades y sus coordenadas de pintura', () => {
   const abre = (n) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${n}.bin.gz`, import.meta.url))); return unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }, M = abre('imagenes'), F = abre('imagenes-fino');
   for (const k of ['i_jesus', 'i_dolorosa', 'i_sanjuan']) { const l = [F.get(k)[0], ...M.get(k)]; assert.equal(l.length, 4, k); l.forEach((g, i) => { const n = g.attributes.position.count; if (i) assert.ok(g.index.count < l[i - 1].index.count * 0.5, k); assert.ok(g.index.array.every((q) => q < n) && g.attributes.aUv.count === n && g.attributes.aBanda.count === n, k); assert.ok([0, 1, 2, 7, 9].every((c) => g.attributes.aBanda.array.some((v, q) => q % 4 === 0 && v === c)), k + ': falta una clase'); }); }
+});
+test('el Nazareno trae cuerpo y cabeza con sus cuatro calidades, y la cruz le queda entre las manos', () => {
+  const abre = (n) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${n}.bin.gz`, import.meta.url))); return unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); }, M = abre('tripo-nazareno'), F = abre('tripo-nazareno-fino'), puntos = (k) => { const a = F.get(k)[0].attributes.position.array; return Array.from({ length: a.length / 3 }, (_, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]); };
+  for (const k of ['i_nazareno', 'i_nazarenocara']) { const l = [F.get(k)[0], ...M.get(k)]; assert.equal(l.length, 4, k); l.forEach((g, i) => { const n = g.attributes.position.count; assert.ok(g.index.array.every((q) => q < n) && g.attributes.aUv.count === n, k); if (i) assert.ok(g.index.count < l[i - 1].index.count * 0.5, k); }); }
+  for (const f of ['', '-ligera', '-cara', '-cara-ligera']) assert.ok(readFileSync(new URL(`../assets/dioramas/tripo-nazareno${f}.webp`, import.meta.url)).length > 50000, f);
+  // Distancia de cada punto al madero que baja por delante: los dedos llegan por los dos lados
+  const lejos = (q) => { const w = q.map((v, i) => v - CRUZ.p[i]), t = -max(0, min(CRUZ.brazo, -w.reduce((s, v, i) => s + v * CRUZ.d[i], 0))); return hypot(...w.map((v, i) => v - CRUZ.d[i] * t)); }, dedos = puntos('i_nazareno').filter(([, y, z]) => z > 0.2 && y > 1.12 && y < 1.36);
+  for (const lado of [-1, 1]) assert.ok(min(...dedos.filter(([x]) => (x - CRUZ.p[0]) * lado > 0).map(lejos)) < CRUZ.g + 0.06, 'mano ' + lado);
+  const cara = puntos('i_nazarenocara'); for (let i = 0; i < 12; i++) { const t = (i / 12) * 2 * Math.PI, c = enCabeza([CORONA.rx * sin(t), CORONA.y - CORONA.cae * (1 - cos(t)), CORONA.z + CORONA.rz * cos(t)]); let d = 9; for (const q of cara) d = min(d, hypot(q[0] - c[0], q[1] - c[1], q[2] - c[2])); assert.ok(d < 0.03, 'corona suelta ' + i); }
 });
 test('las flores de los tronos bajan de detalle y cubren el brazo sin mirar al suelo', () => {
   for (const k of Object.keys(FLORES)) { const l = talla(k); assert.equal(l.length, 3); l.forEach((g, i) => { assert.ok(g.attributes.position.array.every(Number.isFinite) && g.index.array.every((q) => q < g.attributes.position.count), k); if (i) assert.ok(g.index.count < l[i - 1].index.count, k); }); }

@@ -17,8 +17,8 @@ import { FLORES, talla } from './flores.js';
 import { sueltaBordado } from './bordado.js';
 // Única maqueta con revelado de fotografía en vez del acabado de lámina
 export const luz = { ...noche, foto: { cielo: cieloNoche, acabado: Revelado, reflejo: [0.6, 3.3, -3.4], entorno: 1 } };
-const IMAGENES = ['imagenes', 'imagenes-fino'].map((n) => `./assets/dioramas/${n}.bin.gz`); // la talla fina sólo se baja en calidad media y alta
-export const recursos = [...['encuentro', 'palacio-adornos'].map((n) => `./assets/dioramas/${n}.bin.gz`), IMAGENES[0]];
+const IMAGENES = ['imagenes', 'tripo-nazareno'].map((n) => ['', '-fino'].map((s) => `./assets/dioramas/${n}${s}.bin.gz`)); // la talla fina sólo se baja en calidad media y alta
+export const recursos = [...['encuentro', 'palacio-adornos'].map((n) => `./assets/dioramas/${n}.bin.gz`), ...IMAGENES.map((l) => l[0])], finos = IMAGENES.map((l) => l[1]);
 // Lo encendido, en proporción a lo que alumbra: así el objetivo lo quema y le saca halo
 const BRILLO = { tulipaE: 0.5, velaE: 9, hachoteE: 5.5, movilE: 0.9, farolS: 3.4, globo: 3, esfera: 4, ventanaM: 0.8, ventanaS: 0.42, caladoN: 0.1, caladoD: 0.09, caladoJ: 0.12 };
 const respiro = () => new Promise((r) => setTimeout(r, 0));
@@ -26,7 +26,7 @@ const respiro = () => new Promise((r) => setTimeout(r, 0));
 export async function crear(op) { painted.foto = modo; try { return await montar(op); } finally { painted.foto = null; } }
 async function montar({ nivel, leer, avisar }) {
   const uT = { value: 6 }, escena = new T.Group(), soltar = [], rnd = dice(2026), ligera = nivel === 'ligera', lod = { alta: 1, media: 0.62, ligera: 0.36 }[nivel];
-  avisar('Desembalando las figuras…'); const tallas = prototipos(); for (const k of Object.keys(FLORES)) tallas.set('flor_' + k, talla(k)); for (const u of ligera ? recursos : [...recursos, IMAGENES[1]]) { for (const [k, l] of unpack(await leer(u))) if (u === IMAGENES[1]) tallas.set(k, [l[0], ...tallas.get(k)]); else if (!tallas.has(k)) tallas.set(k, l); await respiro(); }
+  avisar('Desembalando las figuras…'); const tallas = prototipos(); for (const k of Object.keys(FLORES)) tallas.set('flor_' + k, talla(k)); for (const u of ligera ? recursos : [...recursos, ...finos]) { for (const [k, l] of unpack(await leer(u))) if (finos.includes(u)) tallas.set(k, [l[0], ...tallas.get(k)]); else if (!tallas.has(k)) tallas.set(k, l); await respiro(); }
   avisar('Levantando el palacio…'); const mats = { ...materiales(uT), ...materialesTrono(uT) }; for (const [k, v] of Object.entries(BRILLO)) if (mats[k]) mats[k].emissiveIntensity *= v; let A, techada = true; Obra.sencilla = ligera;
   try { A = base(escena, { nivel }); for (const f of [terreno, elPalacio, vecinos, casaEsquina, jardines, pie]) { f(A); await respiro(); } Obra.junta(A.O, A.capa.R); A.O.meshes(mats, escena); A.capa.R.meshes(mats, A.capa.g); escena.add(A.capa.g); } finally { Obra.sencilla = false; }
   soltar.push(...A.fuera);

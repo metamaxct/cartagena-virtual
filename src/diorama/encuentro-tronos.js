@@ -6,7 +6,7 @@ import { linePath } from './obra.js';
 import { tubo, curva } from './puerto-barcos.js';
 import { atlasBordado, LEE } from './bordado.js';
 import { brazoFlor } from './flores.js';
-import { CRUZ, PALMA } from './imagenes-datos.js';
+import { CRUZ, PALMA, CORONA, enCabeza } from './imagenes-datos.js';
 import { trono as V } from './encuentro-datos.js';
 const { sin, cos, PI, max, min, round, hypot, atan2, abs } = Math, TAU = 2 * PI, K = 1.634, tono = (h) => new T.Color(h).multiplyScalar(K);
 export const PEANA = 3.36; // altura a la que pisa la imagen
@@ -29,7 +29,7 @@ export function materialesTrono(uT, propios) { // propios: recibe las recetas de
     faldonN: faldon(0x32104f, 'faN'), faldonD: faldon(0x14235c, 'faD'), faldonJ: faldon(0x5a0a18, 'faJ'), caladoN: calado('.80,.82,.86', '.10,.03,.16', 0x5a22b8, 'caN'), caladoD: calado('.95,.64,.22', '.08,.07,.10', 0xff9a3a, 'caD'), caladoJ: calado('.95,.64,.22', '.12,.02,.03', 0xb0281c, 'caJ'),
     panoN: tela(0x3a1458, PANO('bordar(b_medalla((q-vec2(0.,.12))*.42+vec2(.085),vec2(0.)));'), { key: 'paN', ...ondea }), panoD: tela(0x1b3478, PANO('bordar(b_ave((q-vec2(0.,.10))*.5+vec2(.11),vec2(0.)));'), { key: 'paD', ...ondea }),
     tallaN: relieve(0x54200f, '.80,.81,.85', 'taN'), tallaD: relieve(0xb57a26, '.95,.66,.26', 'taD', 1), tallaJ: relieve(0x54200f, '.92,.62,.24', 'taJ'), tapete: painted({ color: tono(0x10160c), strokes: 5, tone: 0.8, bump: 1.4, rough: 0.95 }),
-    oroT: metal(0xd9993a, 'oroT', '.20'), plataT: metal(0xc9ccd2, 'plataT', '.16'), paja: painted({ color: tono(0xb99a55), strokes: 2, tone: 0.5, rough: 0.6, side: T.DoubleSide }), madera: painted({ color: tono(0x2e150c), strokes: 1, tone: 0.8, bump: 1.2, rough: 0.34, env: 1.2 }),
+    oroT: metal(0xd9993a, 'oroT', '.20'), plataT: metal(0xc9ccd2, 'plataT', '.16'), paja: painted({ color: tono(0xb99a55), strokes: 2, tone: 0.5, rough: 0.6, side: T.DoubleSide }), madera: painted({ color: tono(0x2e150c), strokes: 1, tone: 0.8, bump: 0.8, rough: 0.62, env: 0.9 }),
     petalo: painted({ color: tono(0x9c9c9c), strokes: 9, tone: 0.18, bump: 0.25, rough: 0.72, side: T.DoubleSide, sombra2: true }),
     ...propios?.({ tela, faldon, calado, relieve, metal }),
   };
@@ -112,6 +112,10 @@ export const construye = {
         for (let i = 0; i < 4 - (k > 2); i++) { const m = 4 - (k > 2), t = ((i + 0.5) / m - 0.5) * 2 * ap * 0.92, w = [cos(t), sin(t)], P = (r, y) => giraY([c0[0] + r * w[0], y, c0[1] + r * 1.18 * w[1]], sx, sz), q = P(R - 0.06, y0 + 0.29 + 0.05 * (i % 2)); brazo(O, 'plataT', [P(0.12, y0 - 0.02), P(R * 0.55, y0 + 0.1), P(R - 0.05, y0 + 0.13), [q[0], q[1] - 0.04, q[2]]], 0.009, fino); farol(O, ...q, 0.95, fino); if (i && k < 3) A.flor('morada', P(R - 0.19, y0 + 0.2), [w[0] * sx, 0.7, w[1] * sz], 0.95); } }
       loma(A, ['rojo'], sx * 0.62, 2.54, sz * 1.25, 0.46, 0.66, 0.1); loma(A, ['morada', 'hoja'], sx * 0.46, 2.62, sz * 1.22, 0.2, 0.34, 0.62, 0.12); }
     for (const s of [-1, 1]) { loma(A, ['rojo'], s * (a - 0.24), 2.53, 0, 0.17, 0.6, 0.13); loma(A, ['morada', 'nube'], s * 0.72, 2.95, 0, 0.12, 0.62, 0.12); }
+    // Corona de espinas: cuatro varas trenzadas y púas largas hacia fuera
+    { const s = A.s, K = CORONA, en = (t, r, h) => enCabeza([(K.rx + r) * sin(t), K.y + h - K.cae * (1 - cos(t)), K.z + (K.rz + r) * cos(t)]).map((v, i) => v * s + (i === 1 ? PEANA : 0)), m = fino ? 72 : 32;
+      for (let v = 0; v < 4; v++) tubo(O, 'madera', Array.from({ length: m + 1 }, (_, i) => { const t = (i / m) * TAU, f = t * (5 + (v % 2)) + v * 1.57; return en(t, 0.003 + 0.006 * cos(f), 0.011 * sin(f)); }), 0.0033 * s, fino ? 6 : 4);
+      for (let i = 0; i < 46; i++) { const t = (i / 46) * TAU + rnd(-0.05, 0.05), h = rnd(-0.012, 0.014), g = rnd(-0.22, 0.22), l = rnd(0.022, 0.044); tubo(O, 'madera', [en(t, 0.004, h), en(t + g * 0.3, 0.004 + l * 0.5, h + rnd(0, 0.01)), en(t + g * 0.6, 0.004 + l, h + rnd(-0.012, 0.026))], (k) => [0.0022, 0.0015, 0.0002][round(k * 2)] * s, 4); } }
     // La cruz: madera oscura de sección cuadrada, con remates calados de metal dorado
     { const s = A.s, C = CRUZ, M = (u, v) => [0, 1, 2].map((i) => (C.p[i] + C.f[i] * u + C.d[i] * v) * s + (i === 1 ? PEANA : 0)), n = [C.f[1] * C.d[2] - C.f[2] * C.d[1], C.f[2] * C.d[0] - C.f[0] * C.d[2], C.f[0] * C.d[1] - C.f[1] * C.d[0]], g = C.g * s; const baja = min(C.abajo, (PEANA + C.p[1] * s - 2.62) / (C.f[1] * s));
       const viga = (p, q, d, e, w) => { const V8 = (o, i, j) => o.map((v, k) => v + d[k] * i * w + e[k] * j * w); for (const [i, j, k, l] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) O.quad('madera', V8(p, i, j), V8(p, k, l), V8(q, k, l), V8(q, i, j)); O.quad('madera', V8(q, -1, -1), V8(q, 1, -1), V8(q, 1, 1), V8(q, -1, 1)); O.quad('madera', V8(p, -1, 1), V8(p, 1, 1), V8(p, 1, -1), V8(p, -1, -1)); }; viga(M(-baja, 0), M(C.arriba, 0), C.d, n, g); viga(M(C.cruce, -C.brazo), M(C.cruce, C.brazo), n.map((v) => -v), C.f, g * 1.001);
