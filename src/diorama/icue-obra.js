@@ -76,12 +76,12 @@ export function casas(A) {
 }
 
 // ---------- la fuente del Icue y la plaza de hoy ----------
-export const PEZ = [-0.23, 3.12, 0.42]; // boca del pez, de donde sale el agua
+export const PEZ = [-0.128, 3.055, 0.235]; // boca del pez, de donde sale el agua
 export function icue(A) {
   const E = A.E.icue, { O, pon, rnd } = E, borde = [[-3.4, -1.0], [-2.4, -1.9], [2.4, -1.9], [3.4, -1.0], [3.4, 1.0], [2.4, 1.9], [-2.4, 1.9], [-3.4, 1.0]], dentroB = borde.map(([x, z]) => [x * 0.88, z * 0.8]), q = deFuera(borde), d = q.map(([x, z]) => [x * 0.88, z * 0.8]);
   q.forEach((a, i) => { const j = (i + 1) % q.length, b = q[j], c = d[j], e = d[i], V = ([x, z], y) => [x, y, z]; O.quad('marmolRojo', V(a, 0), V(b, 0), V(b, 0.52), V(a, 0.52), 1, 1, [[0, 0], [2, 0], [2, 0.5], [0, 0.5]]); O.quad('marmolRojo', V(a, 0.52), V(b, 0.52), V(c, 0.52), V(e, 0.52), 1.1, 1, [[0, 0], [2, 0], [2, 0.4], [0, 0.4]]); O.quad('canto', V(c, 0.08), V(e, 0.08), V(e, 0.52), V(c, 0.52), lin(0x4a7a66)); }); tapa(O, 'canto', dentroB, 0.1, lin(0x3f6a5a)); tapa(O, 'espejo', dentroB, 0.33, lin(0x4f8674)); tapa(O, 'marmolRojo', q.map(([x, z]) => [x * 1.08, z * 1.12]), 0.05, lin(0xd8b0a4));
   // Bloques de escollera: los del rompeolas del puerto [D]
-  const bloque = (x, y, z, w, h, l, g) => O.box('granito', x, y, z, w, h, l, { yaw: g, bevel: 0.07, skip: '', color: lin(0xf4e4cc, rnd(0.85, 1.12)) }); for (const p of [[-0.95, 0.1, -0.25, 1.2, 0.72, 1.1, 0.2], [0.75, 0.1, 0.2, 1.35, 0.62, 1.2, -0.25], [0.1, 0.1, -0.7, 1.2, 0.9, 0.9, 0.5], [-0.35, 0.1, 0.65, 1.0, 0.56, 0.8, -0.4], [1.45, 0.1, -0.45, 0.8, 0.42, 0.8, 0.6], [-1.6, 0.1, 0.35, 0.7, 0.4, 0.8, -0.7], [-0.4, 0.75, -0.1, 1.1, 0.52, 1.0, -0.15], [0.45, 0.68, -0.15, 0.95, 0.5, 1.05, 0.35], [0.0, 1.18, -0.08, 1.0, 0.42, 0.95, 0.1]]) bloque(...p);
+  const bloque = (x, y, z, w, h, l, g) => O.box('granito', x, y, z, w, h, l, { yaw: g, bevel: 0.04, skip: '', color: lin(0xd2ccc0, rnd(0.85, 1.12)) }); for (const p of [[-0.95, 0.1, -0.25, 1.2, 0.72, 1.1, 0.2], [0.75, 0.1, 0.2, 1.35, 0.62, 1.2, -0.25], [0.1, 0.1, -0.7, 1.2, 0.9, 0.9, 0.5], [-0.35, 0.1, 0.65, 1.0, 0.56, 0.8, -0.4], [1.45, 0.1, -0.45, 0.8, 0.42, 0.8, 0.6], [-1.6, 0.1, 0.35, 0.7, 0.4, 0.8, -0.7], [-0.4, 0.75, -0.1, 1.1, 0.52, 1.0, -0.15], [0.45, 0.68, -0.15, 0.95, 0.5, 1.05, 0.35], [0.0, 1.18, -0.08, 1.0, 0.42, 0.95, 0.1]]) bloque(...p);
   pon('z_icue', 0, 1.6, 0.02, 0.1, 1.2); for (const s of [-1, 1]) { tubo(O, 'laton', [[s * 2.35, 0.4, -1.1], [s * 2.35, 0.4, 1.1]], 0.035, 6); for (let i = 0; i < 6; i++) O.lathe('laton', s * 2.35, 0.42, -1 + i * 0.4, [[0.035, 0], [0.02, 0.08]], 6); }
 }
 export function plaza(A) {
