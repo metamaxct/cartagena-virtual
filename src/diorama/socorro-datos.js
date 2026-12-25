@@ -64,7 +64,7 @@ export const vistas = {
   conjunto: { texto: 'Conjunto', a: -0.42, b: 0.36, d: 72, t: [-1, 9.5, -4], vertical: { a: -0.42, b: 0.46, d: 118, t: [0, 9, -5] } },
   llegada: { texto: 'Los dos tronos', a: -0.5, b: 0.14, d: 21, ancho: 1.8, t: [-0.8, 3.4, 4.6], vertical: { a: -0.5, b: 0.2, d: 30, t: [-0.6, 4, 4] } },
   cristo: { ancla: 'cristo', texto: 'Cristo del Socorro', a: -0.98, b: 0.16, d: 8.4, ancho: 1.4, t: [C[0], 3.0, C[1]] },
-  rostro: { ancla: 'cristo', texto: 'El rostro', a: -1.0, b: 0.2, d: 1.2, ancho: 1.3, t: [C[0] + 0.28, 4.0, C[1]] },
+  rostro: { ancla: 'cristo', texto: 'El rostro', a: -1.0, b: 0.2, d: 1.4, ancho: 1.3, t: [C[0] + 0.28, 4.0, C[1]] },
   talla: { ancla: 'cristo', texto: 'La talla', a: -1.45, b: 0.42, d: 3.3, ancho: 1.3, t: [C[0], 3.35, C[1]] },
   soga: { ancla: 'cristo', texto: 'Las sogas', a: -0.55, b: 0.14, d: 5.2, ancho: 1.4, t: [C[0] - 1.2, 2.8, C[1] + 0.4] },
   faroles: { ancla: 'cristo', texto: 'Faroles de forja', a: -0.35, b: 0.06, d: 3.1, ancho: 1.3, t: [C[0] - 1.35, 2.95, C[1] + 0.8] },
