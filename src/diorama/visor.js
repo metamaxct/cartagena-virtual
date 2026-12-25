@@ -33,6 +33,13 @@ const cargar = {
   refugio: () => import('./refugio.js'),
   estacion: () => import('./estacion.js'),
   cabo: () => import('./cabo.js'),
+  ciega: () => import('./ciega.js'),
+  bizantina: () => import('./bizantina.js'),
+  catedral: () => import('./catedral.js'),
+  galeras: () => import('./galeras.js'),
+  marina: () => import('./marina.js'),
+  pecio: () => import('./pecio.js'),
+  lucia: () => import('./lucia.js'),
   marmenor: () => import('./marmenor.js'),
   socorro: () => import('./socorro.js'),
   sanpedro: () => import('./sanpedro.js'),
@@ -90,7 +97,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   const abre = (v) => { if (v ? tejados : autoabierto) { tejados = !v; autoabierto = !!v; obra.ponTecho?.(tejados); return true; } return false; }; // hay vistas que piden la maqueta abierta
   const encaja = (d) => d * Math.max(1, Math.min(1.6 / camara.aspect, 2.9));
   function ir(k, ya) { const erguida = camara.aspect < 1 && obra.vistas[k].vertical, v = { ...obra.vistas[k], ...erguida }; // en un móvil de pie, otro encuadre
-     abre(v.abre);
+     abre(v.abre); if (v.momento) { const [m, ciclo, dura] = v.momento, van = (((obra.tiempo - m) % ciclo) + ciclo) % ciclo; if (van > dura) obra.actualiza(ciclo - van, camara); } // vistas de un momento concreto del ciclo
      vista = k; meta.t.set(...v.t); ancla = v.ancla && obra.ancla ? v.ancla : null; if (ancla) { atado = obra.ancla(ancla); meta.t.x += atado[0]; meta.t.y += atado[2] || 0; meta.t.z += atado[1]; } const n = Math.round((ver.a - v.a) / (2 * Math.PI)); meta.a = v.a + n * 2 * Math.PI; meta.b = v.b; meta.d = Math.min(erguida ? v.d : v.d > 20 ? encaja(v.d) : v.d * Math.min(v.ancho || 1.45, Math.max(1, 1 / camara.aspect)), v.max || 1e3); // en vertical, sin salirse del graderío
     giro = k === 'conjunto' && !quieto; if (ya) { ver.t.copy(meta.t); ver.a = meta.a; ver.b = meta.b; ver.d = meta.d; ojo = 0; } alCambiar({ vista, giro, marcha, techo: tejados }); }
   const tocar = () => { if (guiado) alTocar(); giro = false; tocado = 1; vista = ''; alCambiar({ vista, giro, marcha }); };

@@ -3,7 +3,9 @@ import { deCatalogo, di } from './idioma.js';
 export const epocas = [
   { id: 'punica', nombre: 'Púnica', fechas: 'siglo III a. C.' },
   { id: 'romana', nombre: 'Romana', fechas: 'del siglo II a. C. al II d. C.' },
+  { id: 'bizantina', nombre: 'Bizantina', fechas: 'siglos VI y VII' },
   { id: 'medieval', nombre: 'Andalusí', fechas: 'hacia 1200' },
+  { id: 'austrias', nombre: 'De los Austrias', fechas: 'hacia 1600' },
   { id: 'ilustrada', nombre: 'Ilustrada', fechas: 'siglo XVIII' },
   { id: 'xix', nombre: 'Siglo XIX', fechas: '1873 – 1890' },
   { id: '1899', nombre: 'Modernista', fechas: '1899 – 1916' },
@@ -15,18 +17,23 @@ export const catalogo = [
   { id: 'muralla', epoca: 'punica', nombre: 'Muralla púnica', fecha: '210 a. C.', texto: 'Casamatas a la vista, la ronda, una grúa en marcha y un elefante.' },
   { id: 'puerto', epoca: 'punica', nombre: 'Puerto púnico', fecha: '215 a. C.', texto: 'Un mercante en descarga, una nave de guerra y tres almacenes abiertos.' },
   { id: 'escipion', epoca: 'punica', nombre: 'La toma de Cartago Nova', fecha: '209 a. C.', texto: 'Escipión ataca por el istmo mientras quinientos hombres cruzan la laguna.' },
+  { id: 'ciega', epoca: 'romana', nombre: 'La Torre Ciega', fecha: 'hacia el año 20', texto: 'Una torre sin puerta ni ventana, y a su alrededor la ciudad de los muertos junto al camino.' },
   { id: 'teatro', epoca: 'romana', nombre: 'Teatro Romano', fecha: '90 d. C.', texto: 'La función en marcha ante dos mil espectadores.' },
   { id: 'foro', epoca: 'romana', nombre: 'Foro y Augusteum', fecha: 'finales del siglo I', texto: 'Día de mercado, ceremonia en la plaza y la curia en sesión.' },
   { id: 'termas', epoca: 'romana', nombre: 'Termas del Puerto', fecha: 'hacia el 90', texto: 'El patio, las salas de baño y los hornos bajo el suelo.' },
   { id: 'anfiteatro', epoca: 'romana', nombre: 'Anfiteatro romano', fecha: 'hacia 125 d. C.', texto: 'Una cacería en la arena, con las fieras, el graderío y las cloacas en corte.' },
   { id: 'minas', epoca: 'romana', nombre: 'Las minas romanas de plata', fecha: 'hacia 100 a. C.', texto: 'La sierra cortada por la mitad: pozos, galerías y hornos, de la veta al lingote.' },
   { id: 'fortuna', epoca: 'romana', nombre: 'Casa de la Fortuna', fecha: 'hacia 150 d. C.', texto: 'Una vivienda romana por dentro, con sus pinturas, sus suelos y una cena en marcha.' },
+  { id: 'bizantina', epoca: 'bizantina', nombre: 'El barrio bizantino', fecha: 'hacia 590', texto: 'Casas diminutas sobre las gradas del teatro, con el Mediterráneo entero en las ánforas.' },
   { id: 'alcazaba', epoca: 'medieval', nombre: 'Alcazaba', fecha: 'hacia 1200', texto: 'La puerta en recodo, un tapial en obras, el aljibe y los arqueros.' },
   { id: 'casas', epoca: 'medieval', nombre: 'Casas con patio', fecha: 'hacia 1200', texto: 'Cuatro casas que se destapan, sobre el teatro enterrado.' },
+  { id: 'galeras', epoca: 'austrias', nombre: 'El puerto de las galeras', fecha: 'diciembre de 1601', texto: 'Diez galeras en el puerto, corsarios en la costa y una ciudad que pide ayuda.' },
   { id: 'arsenal', epoca: 'ilustrada', nombre: 'El Arsenal', fecha: 'octubre de 1775', texto: 'Dos diques secos, las bombas, la máquina de fuego y un navío en la grada.' },
+  { id: 'marina', epoca: 'ilustrada', nombre: 'El Hospital de Marina', fecha: 'otoño de 1785', texto: 'Las salas abiertas en corte, la muralla en obras y las fiebres que venían del Almarjal.' },
   { id: 'canton', epoca: 'xix', nombre: 'La sublevación cantonal', fecha: 'diciembre de 1873', texto: 'Una ciudad sitiada que acuña moneda, y la lancha que saca a las familias.' },
   { id: 'peral', epoca: 'xix', nombre: 'El submarino Peral', fecha: '7 de junio de 1890', texto: 'Abierto por la mitad, a diez metros, con sus once tripulantes dentro.' },
   { id: 'molinete', epoca: '1899', nombre: 'El Molinete de los cafés cantantes', fecha: 'una noche, hacia 1900', texto: 'La cuesta, los marineros y un café con su tablado, al compás de la guitarra.' },
+  { id: 'lucia', epoca: '1899', nombre: 'Santa Lucía', fecha: 'una mañana hacia 1900', texto: 'El barrio de las redes y del vidrio: la pesca en el muelle y el horno en marcha.' },
   { id: 'puertas', epoca: '1899', nombre: 'Puertas del Muelle', fecha: '1899', texto: 'El carro bajo los arcos, un falucho y la dársena de botes.' },
   { id: 'estacion', epoca: '1899', nombre: 'La estación de ferrocarril', fecha: 'una mañana hacia 1908', texto: 'La fachada que se quita, el vestíbulo y sus viviendas en sección, y los andenes con el vapor a punto.' },
   { id: 'palacio', epoca: '1899', nombre: 'Palacio Consistorial', fecha: '1908', texto: 'El Ayuntamiento al anochecer, con su escalera imperial.' },
@@ -43,11 +50,13 @@ export const catalogo = [
   { id: 'encuentro', epoca: 'hoy', nombre: 'El Encuentro', fecha: 'Viernes Santo de 2026', texto: 'Tres tronos y una plaza llena, de madrugada en el Lago.' },
   { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
   { id: 'batel', epoca: 'hoy', nombre: 'El puerto y El Batel', fecha: 'verano de 2026', texto: 'Atardecer con concierto en el auditorio, veleros y un crucero.' },
+  { id: 'catedral', epoca: 'hoy', nombre: 'La Catedral Vieja', fecha: 'hacia 1910, 1939 y hoy', texto: 'El mismo templo en tres momentos: en pie, herido y en ruinas.' },
+  { id: 'pecio', epoca: 'hoy', nombre: 'El barco fenicio', fecha: 'otoño de 2024 y 2026', texto: 'Mazarrón II bajo dos metros de agua y, al lado, las cubas del laboratorio.' },
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

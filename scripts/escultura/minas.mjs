@@ -42,4 +42,4 @@ const defs = {
   w_m_arriero: () => { const B = obrero({ seed: 916, step: 0.06, beard: 0.6, mustache: 0.6, armR: [[-0.28, 1.14, 0.02], [-0.22, 1.05, 0.26]], armL: abajoL, curl: [0.4, 0.95], dir: [null, [0, 0, 1]] }, { y: 0.52 }); capa(B, 0.78); return B; },
 };
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 9500, [2300, 440, 130])])); void along; void smin; void smax; void TELA; void MANTO; void barro; void manoR; void PI;
-export { pico, DOS };
+export { pico, DOS, FRENTE, capa, regazo, costal, mandil, obrero };
