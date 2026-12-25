@@ -28,7 +28,7 @@ export function elenco({ tallas, escena, uT, lod, rnd, uPaso, limites = [6.5, 24
       });
       const m = materialMultitud(j, { uT, mujer, andante: true, ...(uPaso ? { uPaso } : {}), pueblo: pueblo?.(k), seda: seda?.(k), metal, vivo, uCarga }); soltar.push(m);
       repetir(k, matrices, m, limites, { radio: 1.05, alto: sentado ? 0.35 : 0.9, movil: mueve, extra: { iPiel: { size: 4, data: piel }, iPelo: { size: 3, data: pelo }, iTela: { size: 4, data: tela }, iManto: { size: 4, data: manto }, iOrla: { size: 4, data: orla } } });
-      if (mueve) reloj.push((t) => lista.forEach((a, i) => { const g = a.camino.en(a.s0 + t * a.v, v3); a.rumbo = (a.rumbo ?? g) + dif(g, a.rumbo ?? g) * (a.t0 === undefined ? 1 : 1 - exp(-max(0, t - a.t0) * 5)); a.t0 = t; a.x = v3.x; a.z = v3.z; matrices[i].compose(v3, qu.setFromEuler(eu.set(0, a.rumbo, 0)), e3.setScalar(escalas[i])); }));
+      if (mueve) reloj.push((t) => lista.forEach((a, i) => { const g = a.camino.en(a.s0 + t * a.v, v3); a.rumbo = (a.rumbo ?? g) + dif(g, a.rumbo ?? g) * (a.t0 === undefined ? 1 : 1 - exp(-max(0, t - a.t0) * 5)); a.t0 = t; a.x = v3.x; a.z = v3.z; matrices[i].compose(v3, qu.setFromEuler(eu.set(a.cabeceo?.(t) || 0, a.rumbo, 0, 'YXZ')), e3.setScalar(escalas[i])); }));
     }
   }
   const entra = (nombre, colores, gesto, sitio, escala = 1) => { const a = new Actor(tallas.get(nombre), colores, gesto); if (sitio) { a.g.position.set(sitio[0], sitio[1], sitio[2]); a.g.rotation.y = sitio[3] || 0; } a.g.scale.setScalar(escala); actores.push(a); escena.add(a.g); return a; };
