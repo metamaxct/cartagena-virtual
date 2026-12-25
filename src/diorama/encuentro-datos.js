@@ -113,7 +113,7 @@ export const vistas = {
   portapasos: { ancla: 'nazareno', texto: 'Portapasos', a: -0.55, b: 0.07, d: 5.4, ancho: 1.3, t: [T0[0] - 1.7, 1.75, T0[1] + 2.4] },
   tercio: { texto: 'El tercio morado', a: -0.38, b: 0.16, d: 12, ancho: 1.5, t: [-3.6, 1.8, 9.2] },
   estandarte: { texto: 'El estandarte', a: -0.42, b: 0.07, d: 5, ancho: 1.3, t: [tercio.estandarte[0], 2.05, tercio.estandarte[1]] },
-  escudo: { texto: 'El escudo marrajo', a: -0.68, b: 0.09, d: 3.7, ancho: 1.2, t: [tercio.banderines[0][0], 1.25, tercio.banderines[0][1]] },
+  escudo: { texto: 'El escudo marrajo', a: -0.68, b: 0.07, d: 2.75, ancho: 1.2, t: [tercio.banderines[0][0], 1.25, tercio.banderines[0][1]] },
   sudario: { texto: 'Nazarenos de la Virgen', a: 0.5, b: 0.07, d: 4.3, ancho: 1.4, t: [-0.8, 2.1, -4.3] },
   palacio: { texto: 'Palacio de Aguirre', a: 0.12, b: 0.1, d: 38, ancho: 1.5, t: [1.6, 9.6, -14] },
   cupula: { texto: 'La cúpula', a: 0.1, b: 0.16, d: 17, ancho: 1.3, t: [2.3, 17.6, -13.6] },
