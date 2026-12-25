@@ -470,6 +470,17 @@
 12 | La Orden de la estrella desapareció poco después.
 4 | [warmly] La torre no. Sigue en el castillo. ¿Has entrado alguna vez?
 
+## refineria | ESTE PUEBLO | YA NO EXISTE | El pueblo de Cartagena que se tragó la industria | Escombreras era un pueblo de pescadores a las puertas de Cartagena. En 1949 llegó el petróleo. | Escombreras Refinería HistoriaIndustrial
+10 | [quietly] En esta playa de Cartagena había un pueblo. Hoy no queda *nadie*.
+11 | Se llamaba Escombreras. Aquí se pescaba tirando de la red desde la arena.
+1 | [dramatically] Y en mil novecientos cuarenta y nueve llegó el *petróleo*.
+5 4.1 | Levantaron torres que separan la gasolina del fuel.
+7 8 | Al lado, una central térmica. Su luz llegaba hasta Valencia.
+9 9.1 | Para los obreros hicieron un pueblo nuevo, con más de cuatrocientas casas. También ha *desaparecido*.
+10 | [curious] ¿Y el estanco de los pescadores? Lo quitaron para poner las bombas de la central.
+12 | [softly] Los últimos vecinos se fueron en mil novecientos setenta y cuatro.
+0 | [warmly] ¿Alguien de tu familia nació en Escombreras?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
 mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.

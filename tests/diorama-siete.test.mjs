@@ -12,9 +12,9 @@ import { catalogoFr } from '../src/diorama/textos-fr.js';
 import { nuevas } from '../src/diorama/fichas-nuevas.js';
 import { unpack } from '../src/diorama/piezas.js';
 const { abs, sin, cos, PI, max } = Math, lee = (r) => readFileSync(new URL(r, import.meta.url), 'utf8');
-const EPOCA = { ciega: 'romana', bizantina: 'spania', catedral: 'hoy', galeras: 'austrias', marina: 'ilustrada', pecio: 'hoy', lucia: '1899', sanfrancisco: 'hoy', icue: 'hoy', alfonsi: 'castellana', campo: '1899' }, PAQUETE = { sanfrancisco: 'plazas', icue: 'plazas' }, JUNTAS = { sanfrancisco: ['sanfrancisco', 'icue'], icue: ['sanfrancisco', 'icue'] };
+const EPOCA = { ciega: 'romana', bizantina: 'spania', catedral: 'hoy', galeras: 'austrias', marina: 'ilustrada', pecio: 'hoy', lucia: '1899', sanfrancisco: 'hoy', icue: 'hoy', alfonsi: 'castellana', refineria: 'xx', campo: '1899' }, PAQUETE = { sanfrancisco: 'plazas', icue: 'plazas' }, JUNTAS = { sanfrancisco: ['sanfrancisco', 'icue'], icue: ['sanfrancisco', 'icue'] };
 // Datos que no pueden desaparecer de cada ficha
-const DATO = { ciega: /reticulatum/, bizantina: /Spania/, catedral: /Beltrí/, galeras: /diez galeras/, marina: /1\.492/, pecio: /8,10/, lucia: /1834/, sanfrancisco: /Coquillat/, icue: /Manuel Ardil/, alfonsi: /1272/, campo: /224 molinos/ };
+const DATO = { ciega: /reticulatum/, bizantina: /Spania/, catedral: /Beltrí/, galeras: /diez galeras/, marina: /1\.492/, pecio: /8,10/, lucia: /1834/, sanfrancisco: /Coquillat/, icue: /Manuel Ardil/, alfonsi: /1272/, refineria: /447 viviendas/, campo: /224 molinos/ };
 for (const id of Object.keys(EPOCA)) {
   const D = await import(`../src/diorama/${id}-datos.js`), { ficha } = await import(`../src/diorama/${id}-ficha.js`), { sonidos } = await import(`../src/diorama/${id}-sonido.js`);
   const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${PAQUETE[id] || id}.bin.gz`, import.meta.url))), M = new Map(unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)));

@@ -51,3 +51,4 @@ const defs = {
   w_c_guardia: () => fig({ seed: 717, armR: [[-0.26, 1.17, 0.05], [-0.19, 1.36, 0.17]], dir: [null, [0, 0.7, -0.3]], palm: [null, [1, 0, 0]], curl: [0.45, 0.9] }, inst, casco, fusil),
 }; void ellipsoid; void MANTO; void cuero;
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8000, [1700, 340, 110])]));
+export { fig, mono, manga, inst, boina, faena, gorro };
