@@ -4,7 +4,7 @@ import sys, os
 import numpy as np
 from tripo_comun import *
 D = sys.argv[1]; pieza = lambda c: os.path.join(D, c)
-SITIO, EJE, GIRO, ALZA, LADEA, SUELO = np.array([0.0, 1.222, 0.086]), np.array([0, 0.23, 0.0]), -0.20, -0.08, 0.05, 0.040   # como CABEZA_DOLOROSA en imagenes-datos.js
+SITIO, EJE, GIRO, ALZA, LADEA, SUELO = np.array([0.0, 1.222, 0.086]), np.array([0, 0.23, 0.0]), -0.10, -0.17, 0.05, 0.040   # como CABEZA_DOLOROSA en imagenes-datos.js
 AZUL, GRANATE = [0.058, 0.108, 0.285], [0.42, 0.045, 0.10]
 def blanco(L, k, sube=1.06): g = (L.C @ LUZ)[..., None]; k = k[..., None]; L.C = L.C * (1 - k) + np.clip((0.12 + 0.88 * g) * np.array([1.04, 1.01, 0.95]) * sube, 0, 0.94) * k
 # ---------- cabeza ----------

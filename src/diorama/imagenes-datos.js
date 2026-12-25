@@ -4,7 +4,7 @@ export const CRUZ = (() => { const m = (v) => { const l = Math.hypot(...v); retu
 export const PALMA = [0.234, 1.085, 0.272]; // el puño de San Juan
 // Las cabezas se generaron aparte, de frente; aquí, dónde se asientan y cuánto giran, como en tripo-nazareno.py, tripo-dolorosa.py y tripo-sanjuan.py
 export const CABEZA = { sitio: [-0.031, 1.45, -0.012], eje: [0, 0.115, -0.03], giro: -0.74, alza: -0.23, ladea: 0.06 };
-export const CABEZA_DOLOROSA = { sitio: [0, 1.222, 0.086], eje: [0, 0.23, 0], giro: -0.2, alza: -0.08, ladea: 0.05 };
+export const CABEZA_DOLOROSA = { sitio: [0, 1.222, 0.086], eje: [0, 0.23, 0], giro: -0.1, alza: -0.17, ladea: 0.05 };
 export const CABEZA_JUAN = { sitio: [0, 1.398, -0.112], eje: [0, 0.1, -0.02], giro: -0.14, alza: 0.13, ladea: 0.05 };
 export const enCabeza = ([x, y, z], { sitio, eje, giro, alza, ladea } = CABEZA) => { const { sin, cos } = Math; x -= eje[0]; y -= eje[1]; z -= eje[2]; [x, y] = [x * cos(ladea) - y * sin(ladea), x * sin(ladea) + y * cos(ladea)]; [y, z] = [y * cos(alza) - z * sin(alza), y * sin(alza) + z * cos(alza)]; [x, z] = [x * cos(giro) + z * sin(giro), z * cos(giro) - x * sin(giro)]; return [x + eje[0] + sitio[0], y + eje[1] + sitio[1], z + eje[2] + sitio[2]]; };
 // Dónde brilla el cristal de los ojos: centro, altura, fondo y media separación

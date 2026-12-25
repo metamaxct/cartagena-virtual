@@ -39,7 +39,7 @@ export async function construir(ctx) {
   // ---------- tronos ----------
   avisar('Subiendo los tronos a hombros…'); await respiro();
   // Cada imagen es una talla quieta con sus propias calidades; la flor, matas sueltas orientadas según la superficie del brazo
-  const IMAGEN = { nazareno: ['nazareno', 1.08, OJOS_NAZARENO, [0.6, 0.47, 0.37]], dolorosa: ['dolorosa', 1.0, OJOS_DOLOROSA, [0.72, 0.6, 0.5]], sanJuan: ['sanjuan', 1.06, OJOS_JUAN, [0.66, 0.53, 0.42]] }, giro = new T.Quaternion(), eje = new T.Vector3();
+  const IMAGEN = { nazareno: ['nazareno', 1.08, OJOS_NAZARENO, [0.6, 0.47, 0.37]], dolorosa: ['dolorosa', 1.0, OJOS_DOLOROSA, [0.72, 0.6, 0.5]], sanJuan: ['sanjuan', 1.06, OJOS_JUAN, [0.8, 0.65, 0.52]] }, giro = new T.Quaternion(), eje = new T.Vector3();
   for (const n of Object.keys(tronos)) {
     const g = new T.Group(), alza = new T.Group(); escena.add(g); g.add(alza); const e = juego(g, uAnda), ea = juego(alza, uAnda), [fig, s, ojos, piel] = IMAGEN[n], flores = {}, metal = {};
     const B = { fino, ligera, rnd, s, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flores[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
