@@ -59,7 +59,7 @@ export async function construir(X) {
 }
 
 // Burbujas: cada bocanada nace en la boca del buzo y se ensancha al subir
-class Burbujas {
+export class Burbujas {
   constructor(uT, bocas, n) {
     let s = 23; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, N = bocas.length, o = [], a = [], k = []; for (let j = 0; j < N; j++) for (let i = 0; i < n; i++) { o.push((r() - 0.5) * 0.3, r(), (r() - 0.5) * 0.3); a.push(r(), r(), r()); k.push(j); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(o, 3)); g.setAttribute('aA', new T.Float32BufferAttribute(a, 3)); g.setAttribute('aI', new T.Float32BufferAttribute(k, 1)); this.u = { uT, uB: { value: bocas.map((b) => b.clone()) }, uAlto: { value: 500 } };
