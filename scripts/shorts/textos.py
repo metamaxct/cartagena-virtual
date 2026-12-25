@@ -8,7 +8,7 @@ NOTA = 'Recreación digital interpretativa: la ficha «Qué es real» de cada ma
 for i, d in enumerate([None] + CAT):
     m = d['id'] if d else 'coleccion'; s = G[m]; c = RAIZ / 'maquetas' / 'shorts' / (f'{i:02d}-{m}'); c.mkdir(parents=True, exist_ok=True)
     enlace = WEB + (f'diorama.html#{m}' if d else 'miniatura.html'); nota = NOTA + (' Figura de San Pedro generada con Tripo y retocada.' if m in ('sanpedro', 'coleccion') else ''); t = s['tags']
-    donde = f"{d['nombre']} · {d['fecha'][0].upper() + d['fecha'][1:]}".rstrip('.') + '.' if d else 'Cartagena en miniatura · 40 maquetas.'; fin = s['frases'][-1]['es']; duda = '¿' + fin.split('¿')[-1] if fin.endswith('?') else ''
+    donde = f"{d['nombre']} · {d['fecha'][0].upper() + d['fecha'][1:]}".rstrip('.') + '.' if d else 'Cartagena en miniatura · 43 maquetas.'; fin = s['frases'][-1]['es']; duda = '¿' + fin.split('¿')[-1] if fin.endswith('?') else ''
     yt = ['Shorts', 'Cartagena'] + t; ig = ['Cartagena', 'CartagenaEspaña', 'RegiónDeMurcia', 'CartagenaEnMiniatura'] + t + ['HistoriaDeEspaña', 'Diorama', 'Maqueta', 'Reels']; una = lambda l: ' '.join('#' + x for x in dict.fromkeys(l))
     titulo = s['titulo']; assert len(titulo) <= 90, titulo
     (c / 'youtube.txt').write_text(f"""TÍTULO
@@ -43,6 +43,6 @@ Vídeo: {'cartagena-en-miniatura.mp4 (vertical) o cartagena-en-miniatura-horizon
 {una(ig)}
 
 AL SUBIRLO
-Portada: portada.jpg · Enlace para la bio: {enlace} · Texto alternativo: Recreación en 3D, a modo de maqueta, de {d['nombre'] + ' (' + d['fecha'].rstrip('.') + ')' + ('' if m in ('marmenor', 'peral', 'pecio') else ', en Cartagena') if d else 'la historia de Cartagena en 40 escenas'}.
+Portada: portada.jpg · Enlace para la bio: {enlace} · Texto alternativo: Recreación en 3D, a modo de maqueta, de {d['nombre'] + ' (' + d['fecha'].rstrip('.') + ')' + ('' if m in ('marmenor', 'peral', 'pecio', 'campo') else ', en Cartagena') if d else 'la historia de Cartagena en 43 escenas'}.
 """, 'utf8', newline='\n')
 print(len(CAT) + 1, 'carpetas')

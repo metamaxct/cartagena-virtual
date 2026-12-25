@@ -16,6 +16,7 @@ VISTAS = {
     'batel': ('puerto', 0, 1, 30),
     'museo': ('teatro', 0, 1, 6),
     'ciega': ('torre', 0.0, 1.05, 5), 'bizantina': ('casas', 0.0, 1.0, 5), 'catedral': ('puerto', 0.0, 1.0, 5), 'galeras': ('popas', 0.0, 1.0, 8), 'marina': ('fachada', 0.0, 1.0, 5), 'pecio': ('navega', 0.0, 1.0, 14), 'lucia': ('muelle', 0.0, 1.0, 8),
+    'sanfrancisco': ('conjunto', 0.0, 0.62, 5), 'icue': ('conjunto', 0.0, 0.66, 5), 'campo': ('conjunto', 0.0, 0.66, 5),
 }
 base = sys.argv[1]
 with sync_playwright() as P:

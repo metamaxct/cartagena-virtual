@@ -1,5 +1,8 @@
 // Textos en inglés de las maquetas: tarjetas, vistas, botones y mensajes de carga.
 export const catalogoEn = {
+  sanfrancisco: { nombre: 'Plaza de San Francisco', fecha: 'today, and four earlier moments', texto: 'Máiquez, Augustus, the great fig trees and Casa Maestre. And beneath them, the forum, the friary and the old garden.' },
+  icue: { nombre: 'Plaza del Icue', fecha: 'today, and three earlier moments', texto: 'Palacio Pedreño, which opens at the front, and the boy with the fish. And before them, a gate in the city wall.' },
+  campo: { nombre: 'Campo de Cartagena', fecha: 'around 1900', texto: 'Two sail windmills that open up, one for flour and one for water, with a waterwheel, pond, cistern and threshing floor.' },
   spania: { nombre: 'Byzantine', fechas: '6th and 7th centuries' }, austrias: { nombre: 'Habsburg', fechas: 'around 1600' }, punica: { nombre: 'Punic', fechas: '3rd century BC' }, romana: { nombre: 'Roman', fechas: '2nd century BC to 2nd century AD' }, xix: { nombre: '19th century', fechas: '1873 – 1890' }, medieval: { nombre: 'Andalusi', fechas: 'around 1200' }, ilustrada: { nombre: 'Enlightenment', fechas: '18th century' }, 1899: { nombre: 'Modernista', fechas: '1899 – 1916' }, guerra: { nombre: 'Civil War', fechas: '1936 – 1939' }, xx: { nombre: '20th century', fechas: '1955 – 1977' }, hoy: { nombre: 'Today', fechas: '21st century' },
   muralla: { nombre: 'Punic Wall', fecha: '210 BC', texto: 'Casemates laid open, the wall walk, a working crane and an elephant.' },
   puerto: { nombre: 'Punic Harbour', fecha: '215 BC', texto: 'A merchant ship unloading, a warship and three open warehouses.' },
@@ -43,6 +46,9 @@ export const catalogoEn = {
   museo: { nombre: 'The Roman Theatre and its Museum', fecha: 'a morning in 2026', texto: 'Moneo’s museum in cross-section, the corridor under the church and a visit to the seating.' },
 };
 export const vistasEn = {
+  sanfrancisco: { conjunto: 'The square today', maestre: 'Casa Maestre', copete: 'Crest and bay window', gorguera: 'Casa Gorguera', latorre: 'The Latorre stores', maiquez: 'Isidoro Máiquez', augusto: 'The Augustus', ficus: 'Under the fig trees', norte: 'The north side', terraza: 'Kiosk and terraces', foro: 'The Roman forum', convento: 'The friary of San Francisco', jardin: 'The garden of 1900', estreno: '1927: Máiquez in the centre' },
+  icue: { conjunto: 'The square today', pedreno: 'Palacio Pedreño', coronacion: 'Mercury and the urns', dentro: 'Inside the palace', icue: 'El Icue', sagasta: 'Sagasta and Puerta de Murcia', florentina: 'The Santa Florentina corner', carmen: 'The Carmen corner', jabonerias: 'The Jabonerías side', muralla: 'The wall and the gate', novecientos: 'Around 1905', sesenta: '1969: El Icue arrives' },
+  campo: { conjunto: 'The whole estate', harina: 'The flour mill', muelas: 'Inside the flour mill', piedras: 'The millstones', agua: 'The water mill', engranaje: 'The gears and the wheel', arcaduces: 'The clay pots', balsa: 'The pond', noria: 'The mule-driven wheel', era: 'The threshing floor', aljibe: 'The cistern', casa: 'The house' },
   muralla: { conjunto: 'Overview', ciudad: 'From the city', corte: 'Inside the wall', cuartel: 'Barracks', armeria: 'Stores and weapons', dormitorio: 'Upper floor', ronda: 'Wall walk', puerta: 'The gate', elefante: 'The elephant', grua: 'The crane', honderos: 'Slingers', adobes: 'The mud bricks', rancho: 'The mess' },
   puerto: { conjunto: 'Overview', mercante: 'The merchant ship', grua: 'The crane', pasarela: 'Unloading amphorae', anforas: 'Amphora store', metales: 'Silver and lead', velas: 'Sails and ropes', grada: 'A hull being built', brea: 'Pitch and lead', redes: 'Nets and fishermen', guerra: 'The warship', remos: 'The rowing bench', embarcadero: 'The jetty', bote: 'From the water' },
   escipion: { conjunto: 'The assault', istmo: 'The attack on the isthmus', puerta: 'Shields at the gate', hachas: 'The axes', tranca: 'Behind the gate', escalas: 'The ladders', defensores: 'The defenders', escipion: 'Scipio', campamento: 'The camp', laguna: 'Crossing the lagoon', vado: 'Waist-deep in water', guias: 'The fishermen', barro: 'At the foot of the wall', ronda: 'The empty wall', colina: 'The hill of Aletes' },
@@ -85,6 +91,7 @@ export const vistasEn = {
   museo: { conjunto: 'Overview', teatro: 'The Theatre today', gradas: 'The seating', escena: 'The columns', orchestra: 'The orchestra', visitantes: 'Visitors in the seating', seccion: 'The museum in cross-section', palacio: 'The Riquelme Palace', vestibulo: 'The entrance hall', paso: 'The passage under the street', sala1: 'The sculpture room', sala2: 'The altar room', corredor: 'The corridor under the church', pasarela: 'The way out to the Theatre', iglesia: 'Santa María la Vieja', fachada: 'Moneo’s building', cerro: 'From the park' },
 };
 export const botonesEn = {
+  'Quitar los ficus': 'Remove the ficus trees', 'Abrir el palacio': 'Open the palace', 'Abrir los molinos': 'Open the windmills',
   'Apartar al público de delante': 'Clear the crowd in front',
   'Abrir el molino y las casetas': 'Open the mill and cabins',
   'Abrir el faro': 'Open the lighthouse',
@@ -103,6 +110,7 @@ export const botonesEn = {
   'Levantar la cubierta': 'Lift the roof', 'Abrir los almacenes': 'Open the warehouses', Tornavoz: 'Stage canopy', 'Abrir el museo': 'Open the museum', 'Abrir El Batel': 'Open El Batel', 'Quitar las carpas': 'Remove the tents', 'Quitar las casas de este lado': 'Remove the houses on this side', 'Ver el rescate': 'See the rescue',
 };
 export const avisosEn = {
+  'Levantando la plaza…': 'Building the square…', 'Llega gente de cinco épocas…': 'People arrive from five periods…', 'Llega gente de cuatro épocas…': 'People arrive from four periods…', 'Levantando los molinos…': 'Building the windmills…', 'Sopla el lebeche…': 'The south-west wind blows…',
   'Levantando la torre…': 'Building the tower…', 'Pasan los caminantes…': 'Travellers go by…', 'Se reúne la familia…': 'The family gathers…', 'Levantando el barrio…': 'Building the quarter…', 'Se despierta el barrio…': 'The quarter wakes up…', 'Levantando la Catedral…': 'Building the Cathedral…', 'Llega gente de tres épocas…': 'People from three periods arrive…', 'Amarrando las galeras…': 'Mooring the galleys…', 'Suena el silbato del cómitre…': 'The boatswain’s whistle sounds…', 'Levantando el hospital…': 'Building the hospital…', 'Pasa visita el médico…': 'The doctor makes his rounds…', 'Llenando el mar…': 'Filling the sea…', 'Bajan los buzos…': 'The divers go down…', 'Encendiendo los hornos…': 'Lighting the furnaces…', 'Los sopladores toman la caña…': 'The blowers take up their pipes…',
   'Abriendo las puertas de Santa María…': 'Opening the doors of Santa María…',
   'Abriendo la puerta del Arsenal…': 'Opening the Arsenal gate…', 'Sube el trono a hombros…': 'The float is lifted…', 'Forma la guardia…': 'The guard falls in…', 'Entra el público en el Arsenal…': 'The public enters the Arsenal…',

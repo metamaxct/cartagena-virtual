@@ -427,9 +427,41 @@
 13 | La fábrica cerró en {1955|mil novecientos cincuenta y cinco}.
 7 | [warmly] Mira en la alacena de tu abuela. Quizá haya un vaso nacido aquí.
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 40 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+## sanfrancisco | BAJO ESTA PLAZA | HAY UN FORO ROMANO | La plaza de Cartagena que esconde otras tres | Un foro, un convento, un jardín y la plaza de hoy: las cuatro vidas de la plaza de San Francisco, la Glorieta. | PlazaSanFrancisco LaGlorieta Modernismo
+7 | [excited] Debajo de esta plaza hay otra. De hace casi *dos mil* años.
+0 | Es la plaza de San Francisco, en Cartagena. Muchos la llaman la Glorieta.
+7 | Donde hoy hay terrazas estuvo el foro romano: templo, tiendas y curia.
+8 | Después, un convento. De él le viene el nombre.
+9 10 | Luego, un jardín con verja. Y en {1927|mil novecientos veintisiete} llegó Máiquez, el actor, al mismísimo centro.
+5 | [playfully] Pero ya no está ahí: lo mudaron junto a un ficus.
+2 3 | Enfrente, la Casa Maestre, inspirada en una casa de Gaudí.
+6 | [curious] Y este romano sin cabeza es Augusto. Lo encontraron *así*.
+12 | [warmly] La próxima vez que te sientes a la sombra, mira al suelo. ¿Ves las líneas del foro?
+
+## icue | ¿QUIÉN ES | EL NIÑO DEL PEZ? | El niño del pez de Cartagena | Se llama Icue, y su nombre viene de los críos descalzos del puerto. Su plaza fue muralla, calle de carros y cruce de coches. | ElIcue PalacioPedreño CartagenaAntigua
+1 | [curious] ¿Quién es este niño, y por qué lleva un *pez*?
+1 | Es el Icue. Así llamaban a los críos pobres del puerto: iban descalzos y recogían pescado menudo.
+9 | Está aquí desde el {22|veintidós} de mayo de {1969|mil novecientos sesenta y nueve}. Entonces todavía lo rodeaban los coches.
+7 | [awe] Pero cuatro siglos antes, esto era el final de la ciudad: una muralla y una puerta, la de Murcia.
+2 | Detrás del niño está el Palacio Pedreño. Y por dentro…
+4 | [excited] ¡Esta escalera! Oval, de mármol blanco. Y encima, un salón de baile.
+3 | Arriba vigila Mercurio, el dios del comercio.
+11 | [warmly] Hoy el Icue es un símbolo de la ciudad. ¿Le has saludado alguna vez?
+
+## campo | ESTAS VELAS | NUNCA VIERON EL MAR | Los molinos de vela del Campo de Cartagena | Molinos con velas de barco, unos para moler y otros para sacar agua. Así funcionaba el Campo de Cartagena hacia 1900. | CampoDeCartagena Molinos PatrimonioRural
+2 | [curious] ¿Velas de barco, en mitad del *campo*?
+0 | Es el Campo de Cartagena, hacia {1900|mil novecientos}. Mucho viento y muy poca agua.
+3 4 | [excited] Lo abrimos: el viento mueve la rueda, la rueda mueve el árbol, y el árbol, la piedra. Sale *harina*.
+5 | Pero este otro no muele nada. Saca agua.
+6.1 | Con vasijas de barro atadas con sogas. Bajan vacías, suben llenas.
+7 | Y el agua se guarda en la balsa, para regar mañana.
+8 | [playfully] ¿Que no sopla el viento? Pues le toca a la mula.
+12 | [sorrowful] Había más de doscientos molinos. De los de agua, la mitad ya no existe.
+12 | [warmly] ¿Queda alguno cerca de tu casa?
+
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
-mayor:0 palacio:0^todas | Cuarenta maquetas. Y todas están *vivas*.
+mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.
 muralla:2 puerto:10^Un escipion:10^ejército | Una muralla que son dos. Un puerto lleno de plata. Un ejército en una laguna.
 foro:2 termas:5^Unas anfiteatro:8^Fieras | [curious] Un foro. Unas termas. ¡Fieras en la arena!
 minas:4 fortuna:4^un ciega:3^una | Las minas de Roma, un suelo que te desea suerte y una tumba sin puerta.
@@ -439,7 +471,7 @@ peral:1 | [excited] ¡Y un submarino eléctrico!
 estacion:2 palacio:2^cúpulas lucia:4^vidrio hotel:6^gran molinete:9^noche | Trenes, cúpulas, vidrio soplado, un gran hotel y una noche de flamenco.
 bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
 castillitos:2 pecio:6^barco cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. Un barco cosido. El fondo del mar. Un balneario sobre el agua.
-museo:8 batel:5^con | La ciudad de hoy, con todo lo que guarda.
+campo:2 icue:1^niño sanfrancisco:0^ciudad museo:8^con batel:5^guarda | [curious] Velas en mitad del campo. Un niño con un pez. Y la ciudad de hoy, con todo lo que guarda.
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
 casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas, *gratis*, desde el navegador. Cartagena en miniatura. ¿Por cuál empiezas?

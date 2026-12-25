@@ -51,12 +51,15 @@ export const catalogo = [
   { id: 'campamento', epoca: 'hoy', nombre: 'Carthagineses y Romanos', fecha: '27 de septiembre de 2026', texto: 'El campamento festero, el Fuego Sagrado y el castillo de fuegos.' },
   { id: 'batel', epoca: 'hoy', nombre: 'El puerto y El Batel', fecha: 'verano de 2026', texto: 'Atardecer con concierto en el auditorio, veleros y un crucero.' },
   { id: 'catedral', epoca: 'hoy', nombre: 'La Catedral Vieja', fecha: 'hacia 1910, 1939 y hoy', texto: 'El mismo templo en tres momentos: en pie, herido y en ruinas.' },
+  { id: 'sanfrancisco', epoca: 'hoy', nombre: 'La plaza de San Francisco', fecha: 'hoy, y cuatro momentos anteriores', texto: 'Máiquez, el Augusto, los ficus y la Casa Maestre. Y debajo, el foro, el convento y el viejo jardín.' },
+  { id: 'icue', epoca: 'hoy', nombre: 'La plaza del Icue', fecha: 'hoy, y tres momentos anteriores', texto: 'El Palacio Pedreño, que se abre por la fachada, y el niño del pez. Y antes, una puerta de la muralla.' },
+  { id: 'campo', epoca: '1899', nombre: 'El Campo de Cartagena', fecha: 'hacia 1900', texto: 'Dos molinos de velas que se abren, uno de harina y otro de agua, con noria, balsa, aljibe y era.' },
   { id: 'pecio', epoca: 'hoy', nombre: 'El barco fenicio', fecha: 'otoño de 2024 y 2026', texto: 'Mazarrón II bajo dos metros de agua y, al lado, las cubas del laboratorio.' },
   { id: 'museo', epoca: 'hoy', nombre: 'El Teatro Romano y su museo', fecha: 'una mañana de 2026', texto: 'El museo de Moneo abierto en sección, el corredor bajo la iglesia y la visita a las gradas.' },
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto
