@@ -23,6 +23,13 @@ test('la Soledad, la cruz y el Cristo tienen talla fina y tres niveles más', ()
   { const S1 = abre('tripo-soledad'), S0 = abre('tripo-soledad-fino'); for (const [k, min0] of [['i_soledad', 90000], ['i_soledadcara', 30000]]) { assert.ok(tri(S0.get(k)[0]) > min0, `${k} ${tri(S0.get(k)[0])}`); assert.ok(tri(S1.get(k)[0]) < tri(S0.get(k)[0])); } assert.ok(abre('adornos-tallas').get('a_espinas')); }
   for (const n of ['cristo', 'soledad']) for (const k of ['', '-cara']) for (const l of ['', '-ligera']) assert.ok(existsSync(new URL(`../assets/dioramas/tripo-${n}${k}${l}.webp`, import.meta.url)));
 });
+test('las manos de la Soledad no son más largas que su cara', () => {
+  for (const g of [...abre('tripo-soledad-fino').get('i_soledad'), abre('tripo-soledad').get('i_soledad')[0]]) {
+    const p = g.getAttribute('position'); let der = 0, izq = 0;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (x < -0.3 && y > 0.66 && y < 0.87 && z > 0.11) der = max(der, hypot(x + 0.335, y - 0.828, z - 0.11)); if (x > 0.085 && x < 0.23 && y > 0.835 && y < 0.93) izq = max(izq, z); }
+    assert.ok(der > 0.13 && der < 0.18, `derecha ${der.toFixed(3)}`); assert.ok(izq > 0.33 && izq < 0.39, `izquierda ${izq.toFixed(3)}`);
+  }
+});
 test('el Cristo toca la cruz por manos y pies sin que lo crucen ni la viga ni las sogas', () => {
   const p = C0.get('i_cristo')[0].getAttribute('position'), cerca = CLAVOS.map(() => 9); let palo = 9, dedos = 0, viga = 9;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); CLAVOS.forEach((c, j) => { cerca[j] = min(cerca[j], hypot(x - c[0], y - c[1], z - c[2])); }); if (y < 0.45) palo = min(palo, hypot(x, z)); if (abs(x) > 0.3) viga = min(viga, hypot(y - CR.y, z - CR.zt)); dedos = max(dedos, abs(x)); }

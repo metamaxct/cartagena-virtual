@@ -17,7 +17,7 @@ rojea = (sat > 0.52) & (tono < 0.24) & (M > 0.12); encarna = (M > 0.45) & (sat >
 def region(caja, si, no, k=40): return caja & (vota(L, si * 1.0 - no * 1.0, caja & (si | no), k) > 0)
 suelo = 0.194 + 0.035 * x - 0.05 * (z - 0.2)
 mano1 = region(hay & (x < -0.30) & (y > 0.68) & (y < 0.875) & (z > 0.02), encarna | ~rojea, rojea, 110)
-mano2 = hay & (z > 0.185) & (x > np.interp(z, [0.19, 0.2, 0.26, 0.3], [0.145, 0.135, 0.105, 0.07])) & (x < 0.26) & (y > np.interp(z, [0.185, 0.2, 0.26, 0.32], [0.86, 0.85, 0.812, 0.80])) & (y < 0.96); mano2 = region(mano2, encarna | ~rojea, rojea, 110)
+mano2 = hay & (z > 0.185) & (x > np.interp(z, [0.21, 0.23, 0.25, 0.27, 0.29, 0.31, 0.33], [0.155, 0.140, 0.133, 0.125, 0.118, 0.090, 0.070])) & (x < np.where(z < 0.225, 0.236, 0.26)) & (y > np.interp(z, [0.19, 0.21, 0.23, 0.25, 0.27, 0.29, 0.32], [0.868, 0.861, 0.855, 0.836, 0.827, 0.823, 0.815])) & (y < 0.96); mano2 = region(mano2, encarna | ~rojea, rojea, 110)
 pie1 = region(hay & (x > -0.19) & (x < -0.06) & (y > suelo - 0.004) & (y < 0.262) & (z > 0.22), ~rojea, rojea, 110); pie2 = region(hay & (x > 0.075) & (x < 0.205) & (y > suelo - 0.004) & (y < 0.252) & (z > 0.19), encarna | (M < 0.32), rojea & (M > 0.36), 90)
 carnes = mano1 | mano2 | pie1 | pie2; bien = carnes & encarna & (M > 0.55); mal = carnes & ~(encarna & (M > 0.42)); print('manos y pies', carnes.sum(), L.tapa(mal, bien, 40)); w = difuso(carnes, 5)[..., None]; suaves = np.stack([difuso(L.C[..., c] * carnes, 5) for c in range(3)], -1) / np.maximum(w, 1e-3); q = (np.clip(difuso(mal, 4) * 2.2, 0, 1) * carnes)[..., None]; L.C = L.C * (1 - q) + suaves * q; med = np.median(L.C[bien], 0); b = difuso(carnes, 0.8)[..., None]; L.C = L.C * (1 - b) + PIEL * np.array([1.0, 0.985, 0.97]) * np.clip(L.C / med, 0.35, 1.2) ** 0.7 * b
 pena = hay & ~carnes & ((y < suelo) | (y < 0.60) & ((z < -0.235) | region(hay & (y < 0.60) & (np.abs(x) > 0.24) & (z < 0.05), (tono > 0.24) & (sat > 0.25) & (M > 0.15), (verdea(L) | rojea), 40)))
@@ -31,8 +31,25 @@ g = L.C @ LUZ; base = difuso(g * pena, 12) / np.maximum(difuso(pena, 12), 1e-3);
 def en(U, M): j = np.clip((U * N - 0.5).round().astype(int), 0, N - 1); return M[j[:, 1], j[:, 0]]
 def onda(P, f, s): return np.sin(P[:, 0] * f + s) * np.sin(P[:, 1] * f * 1.13 + 2 * s) * np.sin(P[:, 2] * f * 0.91 + 3 * s) + 0.5 * np.sin(P[:, 0] * f * 2.1 + P[:, 1] * f * 1.7 + s)
 noverde = difuso(hay & (x > -0.10) & (x < 0.05) & (y > 1.30) & (y < 1.52) & (z > -0.13) | hay & (vota(L, np.where(C0[..., 1] > C0[..., 0] * 0.96, 1.0, -1.0), hay & (y > 1.2), 40) < 0), 2) > 0.5
+# El generador hizo las manos más largas que la cara: se reducen, la derecha hacia la muñeca y la izquierda hacia donde toca el paño
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components, dijkstra
+MANOS = [(mano1, np.array([-0.335, 0.828, 0.110]), 0.70, None), (mano2, np.array([0.125, 0.835, 0.270]), 0.64, np.array([0.205, 0.895, 0.180]))]   # la última, dónde empieza a afinarse el brazo
+def pesos():
+    # Cuánto es mano cada punto: distancia andando por la superficie hasta el borde de la carne, sin motas ni agujeros
+    P, Q, U, I = nivel(pieza('cuerpo'), 0); _, u, inv = np.unique(P.round(5), axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); V = P[u]; J = inv[I]; E = np.unique(np.sort(np.vstack([J[:, :2], J[:, 1:], J[:, [0, 2]]]), axis=1), axis=0); E = E[E[:, 0] != E[:, 1]]; n = len(V); W = []
+    def grupos(m): e = E[m[E].all(1)]; k, g = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), False); q = np.bincount(g[m], minlength=k); return g == q.argmax(), m
+    G = coo_matrix((np.linalg.norm(V[E[:, 0]] - V[E[:, 1]], axis=1) + 1e-9, (E[:, 0], E[:, 1])), (n, n)).tocsr()
+    for M, c, k, a in MANOS:
+        m = np.bincount(inv, en(U, M), n) / np.bincount(inv, minlength=n) > 0.5; g, _ = grupos(m); m &= g; g, _ = grupos(~m); m = ~(g & ~m); b = E[m[E[:, 0]] != m[E[:, 1]]]; d = dijkstra(G, False, np.unique(b), limit=0.08, min_only=True); d = np.minimum(d, 0.08); w = suave(-0.022, 0.022, np.where(m, d, -d)); w = w if a is None else w * np.clip((V - a) @ (c - a) / np.linalg.norm(c - a) / 0.085 + 0.1, 0, 1); print('mano', m.sum(), 'borde', len(b)); W.append(w[inv])
+    return cKDTree(np.hstack([P, Q * 0.02])), W
+ARBOL, PESOS = pesos()
+def reduce(P, Q, P0):
+    j = ARBOL.query(np.hstack([P0, Q * 0.02]))[1]
+    for (_, c, k, _), w in zip(MANOS, PESOS): P = P + (c - P) * ((1 - k) * w[j])[:, None]
+    return P
 for i in range(4):
-    P, Q, U, I = nivel(pieza('cuerpo'), i)
+    P, Q, U, I = nivel(pieza('cuerpo'), i); P = reduce(P, Q, P).astype(np.float32)
     if i == 0: S = Suelo(P, Q, I)
     m = P[I].mean(1); fuera = (m[:, 1] > 1.305) & (m[:, 1] < 1.562) & (en(U, noverde)[I].sum(1) > 1) & (m[:, 2] > -0.22); I = I[~fuera]
     # La peña: el bloque de atrás se redondea y se rompe en lajas
