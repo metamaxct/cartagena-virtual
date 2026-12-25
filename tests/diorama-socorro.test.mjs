@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import * as D from '../src/diorama/socorro-datos.js';
-import { CRUZ_SOCORRO as CR } from '../src/diorama/socorro-imagen-datos.js';
+import { CRUZ_SOCORRO as CR, CLAVOS } from '../src/diorama/socorro-imagen-datos.js';
 import { APOYO, VAIVEN, caida, enCruz, extremos, libre } from '../src/diorama/socorro-tronos.js';
 import { FAROL } from '../src/diorama/socorro-escena.js';
 import { ficha } from '../src/diorama/socorro-ficha.js';
@@ -17,7 +17,16 @@ import { unpack } from '../src/diorama/piezas.js';
 import { dice } from '../src/diorama/obra.js';
 const { abs, hypot, sin, cos, PI, max, min } = Math, lee = (r) => readFileSync(new URL(r, import.meta.url), 'utf8'), abre = (n) => { const b = gunzipSync(readFileSync(new URL(`../assets/dioramas/${n}.bin.gz`, import.meta.url))); return new Map(unpack(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))); };
 const M = abre('socorro'), N = abre('imagenes-socorro'), F = abre('imagenes-socorro-fino');
-test('las dos imágenes tienen talla fina y tres niveles más', () => { for (const k of ['s_cristo', 's_soledad']) { const t = (g) => g.index.count / 3; assert.ok(t(F.get(k)[0]) > 250000, `${k} ${t(F.get(k)[0])}`); assert.ok(N.get(k).length >= 3, k); assert.ok(t(N.get(k)[0]) < t(F.get(k)[0])); } });
+const C1 = abre('tripo-cristo'), C0 = abre('tripo-cristo-fino'), tri = (g) => g.index.count / 3;
+test('la Soledad, la cruz y el Cristo tienen talla fina y tres niveles más', () => {
+  for (const [n, f, k, min0] of [[N, F, 's_soledad', 250000], [N, F, 's_cruz', 40000], [C1, C0, 'i_cristo', 100000], [C1, C0, 'i_cristocara', 60000]]) { assert.ok(tri(f.get(k)[0]) > min0, `${k} ${tri(f.get(k)[0])}`); assert.ok(n.get(k).length >= 3, k); assert.ok(tri(n.get(k)[0]) < tri(f.get(k)[0])); }
+  for (const k of ['', '-cara']) for (const l of ['', '-ligera']) assert.ok(existsSync(new URL(`../assets/dioramas/tripo-cristo${k}${l}.webp`, import.meta.url)));
+});
+test('el Cristo toca la cruz por manos y pies sin que lo crucen ni la viga ni las sogas', () => {
+  const p = C0.get('i_cristo')[0].getAttribute('position'), cerca = CLAVOS.map(() => 9); let palo = 9, dedos = 0, viga = 9;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); CLAVOS.forEach((c, j) => { cerca[j] = min(cerca[j], hypot(x - c[0], y - c[1], z - c[2])); }); if (y < 0.45) palo = min(palo, hypot(x, z)); if (abs(x) > 0.3) viga = min(viga, hypot(y - CR.y, z - CR.zt)); dedos = max(dedos, abs(x)); }
+  for (const c of cerca) assert.ok(c < 0.012, `clavo a ${c.toFixed(3)}`); assert.ok(palo > CR.r - 0.012 && palo < CR.r + 0.02, `pies ${palo.toFixed(3)}`); assert.ok(viga > CR.r * 0.93 && viga < 0.1, `brazos ${viga.toFixed(3)}`); assert.ok(dedos < CR.soga - 0.06, `dedos ${dedos.toFixed(3)}`);
+});
 test('la cruz va reclinada y las sogas cuelgan de sus brazos hasta el canto del trono, por fuera', () => {
   assert.ok(CR.inclina > 0.6 && CR.inclina < 1.05); const alto = enCruz(0, CR.alto), bajo = enCruz(0, CR.pie); assert.ok(alto[1] > bajo[1] + 1 && alto[2] < bajo[2] - 1); assert.ok(bajo[1] < APOYO.cristo[1] && bajo[1] > 2.3, `${bajo[1]}`);
   for (const s of [-1, 1]) { const [p, q] = extremos(s); assert.ok(p[1] > q[1] + 1.3 && q[2] > p[2] + 1); }

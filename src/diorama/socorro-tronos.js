@@ -3,9 +3,10 @@ import * as T from '../../vendor/three.module.js';
 import { painted } from './pintura.js';
 import { linePath } from './obra.js';
 import { tubo, curva } from './puerto-barcos.js';
-import { planta, tapa, voluta, loma } from './encuentro-tronos.js';
+import { planta, tapa, voluta, loma, espinas } from './encuentro-tronos.js';
 import { trono as V, tronos } from './socorro-datos.js';
-import { CRUZ_SOCORRO as CR } from './socorro-imagen-datos.js';
+import { CRUZ_SOCORRO as CR, CABEZA_CRISTO, CORONA_CRISTO } from './socorro-imagen-datos.js';
+import { enCabeza } from './imagenes-datos.js';
 const { sin, cos, PI, max, min, round, hypot, abs } = Math, H = PI / 2, TAU = 2 * PI, K = 1.634, tono = (h) => new T.Color(h).multiplyScalar(K);
 export const APOYO = { cristo: [0, 2.78, 0.62], soledad: [0, 2.74, -0.16] }; // dónde se apoya cada imagen
 const VETA = '{ vec3 m=vObj*vec3(9.,2.2,2.2); float v=texture2D(uTrama,vec2(m.x+m.z*.7,m.y*3.+m.z)*.16).r, w=max(fwidth(vObj.x)+fwidth(vObj.z),1e-5), k=clamp(.006/w,0.,1.); base*=mix(1.,.62+.76*v,k); gRug=.24+.14*v; gAlt+=.0004*v*k; antes=base; }';
@@ -65,6 +66,7 @@ export const construye = {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const u = [sx * 0.71, sz * 0.71], x = sx * (a - 0.1), z = sz * (b - 0.1); voluta(O, m, [x, 2.16, z], u, -0.9, 0.95, 5.0, 0.052, fino); voluta(O, m, [x, 1.66, z], u, 0.9, 0.72, -5.0, 0.044, fino); farolon(O, sx * (a - 0.16), 2.4, sz * (b - 0.2), 0.98, fino, 0); O.lathe(m, sx * (a - 0.16), 2.2, sz * (b - 0.2), [[0.17, 0], [0.18, 0.04], [0.12, 0.08], [0.12, 0.14], [0.17, 0.2]], fino ? 16 : 8); }
     // Flor: monte de clavel rojo y orla de flor morada con verde
     loma(A, ['rojo', 'rojo', 'rojo', 'burdeos'], 0, 2.4, 0.12, a * 0.66, b * 0.7, 0.42, A.ligera ? 0.13 : 0.088); for (const s of [-1, 1]) { loma(A, ['morada', 'lirioM', 'hoja', 'morada'], 0, 2.38, s * (b - 0.36), a * 0.62, 0.2, 0.2, 0.1); loma(A, ['morada', 'hoja', 'lirioM'], s * (a - 0.25), 2.38, 0, 0.17, b * 0.62, 0.18, 0.1); loma(A, ['hoja', 'rojo', 'hoja'], s * (a - 0.4), 2.4, 0.95, 0.12, 0.24, 0.16, 0.1); }
+    espinas(O, 'espino', (p) => enCruz(...enCabeza(p, CABEZA_CRISTO)), CORONA_CRISTO, 1, fino, A.rnd);
     // Cuña que sostiene el madero
     O.at(0, 0, 0, 0, () => { const p = enCruz(0, 0.95, -0.12), q = enCruz(0, 0.25, -0.12); tubo(O, m, [[-0.13, 2.4, p[2]], p], 0.045, 7); tubo(O, m, [[0.13, 2.4, p[2]], p], 0.045, 7); tubo(O, m, [[0, 2.4, q[2] - 0.05], q], 0.05, 7); });
   },

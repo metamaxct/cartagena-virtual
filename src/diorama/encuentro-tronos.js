@@ -103,6 +103,12 @@ const giraY = ([x, y, z], sx, sz) => [x * sx, y, z * sz], ARRIBA = [0, 1, 0];
 // Macizo bajo de flor: una loma ovalada
 const loma = (A, tipos, x, y, z, a, b, h, paso = 0.095) => { const n = Math.ceil((2 * max(a, b)) / paso); let q = 0; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const u = (i + (j & 1) * 0.5) * paso, v = j * paso * 0.87, r2 = (u / a) ** 2 + (v / b) ** 2; if (r2 > 1 || abs(u) > a || abs(v) > b) continue; const k = sqrt(1 - r2); A.flor(tipos[q++ % tipos.length], [x + u, y + h * k, z + v], [(u / a / a) * h * 1.2, k + 0.25, (v / b / b) * h * 1.2]); } }, { sqrt } = Math;
 
+// Corona de espinas: cuatro varas trenzadas y púas largas hacia fuera. lleva: de la cabeza al trono; K: contorno del cráneo; s: escala
+export function espinas(O, mat, lleva, K, s, fino, rnd) {
+  const en = (t, r, h) => lleva([(K.rx + r) * sin(t), K.y + h - K.cae * (1 - cos(t)), K.z + (K.rz + r) * cos(t)]), m = fino ? 72 : 32;
+  for (let v = 0; v < 4; v++) tubo(O, mat, Array.from({ length: m + 1 }, (_, i) => { const t = (i / m) * TAU, f = t * (5 + (v % 2)) + v * 1.57; return en(t, 0.003 + 0.006 * cos(f), 0.011 * sin(f)); }), 0.0033 * s, fino ? 6 : 4);
+  for (let i = 0; i < 46; i++) { const t = (i / 46) * TAU + rnd(-0.05, 0.05), h = rnd(-0.012, 0.014), g = rnd(-0.22, 0.22), l = rnd(0.022, 0.044); tubo(O, mat, [en(t, 0.004, h), en(t + g * 0.3, 0.004 + l * 0.5, h + rnd(0, 0.01)), en(t + g * 0.6, 0.004 + l, h + rnd(-0.012, 0.026))], (k) => [0.0022, 0.0015, 0.0002][round(k * 2)] * s, 4); }
+}
 export const construye = {
   // Caoba y plata: medias lunas de clavel rojo apiladas, con faroles de plata y flor morada entre ellas
   nazareno(A) {
@@ -113,10 +119,7 @@ export const construye = {
         for (let i = 0; i < 4 - (k > 2); i++) { const m = 4 - (k > 2), t = ((i + 0.5) / m - 0.5) * 2 * ap * 0.92, w = [cos(t), sin(t)], P = (r, y) => giraY([c0[0] + r * w[0], y, c0[1] + r * 1.18 * w[1]], sx, sz), q = P(R - 0.06, y0 + 0.29 + 0.05 * (i % 2)); brazo(O, 'plataT', [P(0.12, y0 - 0.02), P(R * 0.55, y0 + 0.1), P(R - 0.05, y0 + 0.13), [q[0], q[1] - 0.04, q[2]]], 0.009, fino); farol(O, ...q, 0.95, fino); if (i && k < 3) A.flor('morada', P(R - 0.19, y0 + 0.2), [w[0] * sx, 0.7, w[1] * sz], 0.95); } }
       loma(A, ['rojo'], sx * 0.62, 2.54, sz * 1.25, 0.46, 0.66, 0.1); loma(A, ['morada', 'hoja'], sx * 0.46, 2.62, sz * 1.22, 0.2, 0.34, 0.62, 0.12); }
     for (const s of [-1, 1]) { loma(A, ['rojo'], s * (a - 0.24), 2.53, 0, 0.17, 0.6, 0.13); loma(A, ['morada', 'nube'], s * 0.72, 2.95, 0, 0.12, 0.62, 0.12); }
-    // Corona de espinas: cuatro varas trenzadas y púas largas hacia fuera
-    { const s = A.s, K = CORONA, en = (t, r, h) => enCabeza([(K.rx + r) * sin(t), K.y + h - K.cae * (1 - cos(t)), K.z + (K.rz + r) * cos(t)]).map((v, i) => v * s + (i === 1 ? PEANA : 0)), m = fino ? 72 : 32;
-      for (let v = 0; v < 4; v++) tubo(O, 'cruz', Array.from({ length: m + 1 }, (_, i) => { const t = (i / m) * TAU, f = t * (5 + (v % 2)) + v * 1.57; return en(t, 0.003 + 0.006 * cos(f), 0.011 * sin(f)); }), 0.0033 * s, fino ? 6 : 4);
-      for (let i = 0; i < 46; i++) { const t = (i / 46) * TAU + rnd(-0.05, 0.05), h = rnd(-0.012, 0.014), g = rnd(-0.22, 0.22), l = rnd(0.022, 0.044); tubo(O, 'cruz', [en(t, 0.004, h), en(t + g * 0.3, 0.004 + l * 0.5, h + rnd(0, 0.01)), en(t + g * 0.6, 0.004 + l, h + rnd(-0.012, 0.026))], (k) => [0.0022, 0.0015, 0.0002][round(k * 2)] * s, 4); } }
+    { const s = A.s; espinas(O, 'cruz', (p) => enCabeza(p).map((v, i) => v * s + (i === 1 ? PEANA : 0)), CORONA, s, fino, rnd); }
     // La cruz: madera oscura de sección cuadrada, con remates calados de metal dorado
     { const s = A.s, C = CRUZ, M = (u, v) => [0, 1, 2].map((i) => (C.p[i] + C.f[i] * u + C.d[i] * v) * s + (i === 1 ? PEANA : 0)), n = [C.f[1] * C.d[2] - C.f[2] * C.d[1], C.f[2] * C.d[0] - C.f[0] * C.d[2], C.f[0] * C.d[1] - C.f[1] * C.d[0]], g = C.g * s; const baja = min(C.abajo, (PEANA + C.p[1] * s - 2.62) / (C.f[1] * s));
       const viga = (p, q, d, e, w) => { const V8 = (o, i, j) => o.map((v, k) => v + d[k] * i * w + e[k] * j * w); for (const [i, j, k, l] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) O.quad('cruz', V8(p, i, j), V8(p, k, l), V8(q, k, l), V8(q, i, j)); O.quad('cruz', V8(q, -1, -1), V8(q, 1, -1), V8(q, 1, 1), V8(q, -1, 1)); O.quad('cruz', V8(p, -1, 1), V8(p, 1, 1), V8(p, 1, -1), V8(p, -1, -1)); }; viga(M(-baja, 0), M(C.arriba, 0), C.d, n, g); viga(M(C.cruce, -C.brazo), M(C.cruce, C.brazo), n.map((v) => -v), C.f, g * 1.001);

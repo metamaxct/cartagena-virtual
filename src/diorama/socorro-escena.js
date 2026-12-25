@@ -6,7 +6,8 @@ import { PELO } from './reparto.js';
 import { tubo } from './puerto-barcos.js';
 import { lamparas, parpadeo } from './foto-maqueta.js';
 import { materialImagen } from './imagen-material.js';
-import { COLOR_SOCORRO, CRUZ_SOCORRO as CR } from './socorro-imagen-datos.js';
+import { materialTalla, mapaDe } from './talla-textura.js';
+import { COLOR_SOCORRO, CRUZ_SOCORRO as CR, OJOS_CRISTO } from './socorro-imagen-datos.js';
 import { construye, APOYO, VAIVEN, extremos, sogaColgada, amarres } from './socorro-tronos.js';
 import { lejania } from './socorro-obra.js';
 import { X0, CICLO, PASO_T, EJE, NAVE, UMBRAL, PUERTA, trono as V, tronos, falta, andando, portan, cortejo, gentio, farolas, brazos } from './socorro-datos.js';
@@ -31,7 +32,10 @@ export async function construir(X) {
     const B = { fino, ligera, rnd, s: 1, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flores[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
     obra((O) => { B.O = O; construye[n](B); if (n === 'cristo') amarres(O, fino); }, alza);
     for (const [k, l] of Object.entries(flores)) ea.repetir('flor_' + k, l, mats.petalo, { alta: [4.2, 10], media: [2.6, 7], ligera: [0.8, 4] }[nivel], { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], ligera ? [3.6, 10] : [6, 17], { radio: 0.6 });
-    const im = new T.LOD(), mat = materialImagen(n, COLOR_SOCORRO[n]), niveles = tallas.get('s_' + n); soltar.push(mat); niveles.forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; im.addLevel(m, [0, ...(ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34])][i] ?? 60, 0.06); }); im.position.set(...APOYO[n]); if (n === 'cristo') im.rotation.x = -CR.inclina; alza.add(im);
+    const im = new T.Group(), figura = (niveles, mat) => { const lo = new T.LOD(); soltar.push(mat); niveles.forEach((q, i) => { const m = new T.Mesh(q, mat); m.castShadow = m.receiveShadow = true; lo.addLevel(m, [0, ...(ligera ? [9, 30] : nivel === 'alta' ? [6, 15, 40] : [4, 12, 34])][i] ?? 60, 0.06); }); im.add(lo); }; im.position.set(...APOYO[n]); alza.add(im);
+    figura(tallas.get(n === 'cristo' ? 's_cruz' : 's_soledad'), materialImagen(n, COLOR_SOCORRO[n]));
+    // El Cristo lleva el color en una lámina; la cruz va aparte y los dos se reclinan juntos
+    if (n === 'cristo') { im.rotation.x = -CR.inclina; const piel = [0.62, 0.5, 0.41], [ropa, cara] = await Promise.all(['', '-cara'].map((k) => mapaDe(`./assets/dioramas/tripo-cristo${k}${ligera ? '-ligera' : ''}.webp`))); soltar.push(ropa, cara); figura(tallas.get('i_cristo'), materialTalla(ropa, { cuello: -9, deFrente: true, piel, key: 'talla_cristo' })); figura(tallas.get('i_cristocara'), materialTalla(cara, { cuello: -9, ojos: OJOS_CRISTO, env: 0.5, cristal: 0.4, deFrente: true, piel, key: 'cara_cristo' })); }
     const c = n === 'cristo' ? CRISTO : VIRGEN; portan(tronos[n]).forEach(([x, z], i) => { const D = x > 0, k = D ? (i % 5 === 2 ? 'n_portaD2' : 'n_portaD') : i % 6 === 1 ? 'n_portaI2' : 'n_portaI'; e.pon(k, x, 0, z, rnd(-0.03, 0.03), { ...marca(0.1), c }); });
     naves[n] = { n, g, alza, e, ea, im }; g.rotation.y = tronos[n].giro;
   }

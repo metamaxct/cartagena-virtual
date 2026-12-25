@@ -11,7 +11,7 @@ export const ficha = {
     'La luz. A esa hora el sol estaba unos ocho grados bajo el horizonte y la luna ya se había puesto.',
   ],
   interpretado: [
-    'Las tallas. Son esculturas propias, hechas para esta maqueta. Siguen la postura y los colores que se ven en público, pero no copian las imágenes ni sus rostros.',
+    'Las tallas. Son esculturas propias, hechas para esta maqueta. Siguen la postura y los colores que se ven en público, pero no copian las imágenes ni sus rostros. El Cristo se generó con inteligencia artificial a partir de imágenes también generadas, sin usar fotos de la talla, y se retocó después.',
     'Las medidas de la fachada, la cúpula y los tronos. La composición (columna y pilastra a cada lado, arco con medallón, frontón curvo, cúpula de nervios con óculos) sigue fotografías; las medidas se han estimado, y la planta de la iglesia y de la calle sale de OpenStreetMap.',
     'El número de portapasos y de luces. No hemos encontrado la cifra; la maqueta lleva menos penitentes que la procesión.',
     'El interior de la iglesia. Solo se ha hecho lo que se alcanza a ver por la puerta, muy simplificado.',

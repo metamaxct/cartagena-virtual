@@ -23,6 +23,7 @@ La fachada (columna y pilastra a cada lado, gran arco con medallón, frontón cu
 ## Cómo está hecho
 
 - `socorro-datos.js` fija plantas, medidas, avance y vistas. `-tronos.js`, `-obra.js` y `-escena.js` construyen y animan; `-sonido.js` y `-ficha.js`, lo demás. `socorro.js` es la receta de `foto-maqueta.js`.
-- Imágenes: `MODULO=./imagenes-socorro.mjs node scripts/escultura/hacer-imagenes.mjs`. La anatomía común está en `anatomia.mjs`. Figuras: `node scripts/escultura/hacer.mjs socorro`.
-- El paquete fino de las tallas (7,7 MB) solo se descarga en calidad media y alta.
+- Cristo: cuerpo y cabeza generados aparte con Tripo (H2.5) a partir de imágenes hechas con Gemini, sin fotos de la talla. `tripo-cristo.py` lleva brazos y piernas a la cruz por sus articulaciones, pone la cabeza y limpia la textura; `tripo-paquete.mjs` guarda `tripo-cristo.bin.gz` (1,2 MB) y `-fino` (2,7 MB). La corona de espinas se trenza en `socorro-tronos.js`. Los sitios de los clavos y el giro de la cabeza están en `socorro-imagen-datos.js` y deben coincidir con el script.
+- Soledad y cruz: `MODULO=./imagenes-socorro.mjs node scripts/escultura/hacer-imagenes.mjs`. La anatomía común está en `anatomia.mjs`. Figuras: `node scripts/escultura/hacer.mjs socorro`.
+- El paquete fino de las tallas (3,6 MB la Soledad y la cruz, 2,7 MB el Cristo) solo se descarga en calidad media y alta.
 - Pruebas: `node --test tests/diorama-socorro.test.mjs`.
