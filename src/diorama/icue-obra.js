@@ -76,7 +76,7 @@ export function casas(A) {
 }
 
 // ---------- la fuente del Icue y la plaza de hoy ----------
-export const PEZ = [0.05, 3.09, 0.31]; // boca del pez, de donde sale el agua
+export const PEZ = [-0.23, 3.12, 0.42]; // boca del pez, de donde sale el agua
 export function icue(A) {
   const E = A.E.icue, { O, pon, rnd } = E, borde = [[-3.4, -1.0], [-2.4, -1.9], [2.4, -1.9], [3.4, -1.0], [3.4, 1.0], [2.4, 1.9], [-2.4, 1.9], [-3.4, 1.0]], dentroB = borde.map(([x, z]) => [x * 0.88, z * 0.8]), q = deFuera(borde), d = q.map(([x, z]) => [x * 0.88, z * 0.8]);
   q.forEach((a, i) => { const j = (i + 1) % q.length, b = q[j], c = d[j], e = d[i], V = ([x, z], y) => [x, y, z]; O.quad('marmolRojo', V(a, 0), V(b, 0), V(b, 0.52), V(a, 0.52), 1, 1, [[0, 0], [2, 0], [2, 0.5], [0, 0.5]]); O.quad('marmolRojo', V(a, 0.52), V(b, 0.52), V(c, 0.52), V(e, 0.52), 1.1, 1, [[0, 0], [2, 0], [2, 0.4], [0, 0.4]]); O.quad('canto', V(c, 0.08), V(e, 0.08), V(e, 0.52), V(c, 0.52), lin(0x4a7a66)); }); tapa(O, 'canto', dentroB, 0.1, lin(0x3f6a5a)); tapa(O, 'espejo', dentroB, 0.33, lin(0x4f8674)); tapa(O, 'marmolRojo', q.map(([x, z]) => [x * 1.08, z * 1.12]), 0.05, lin(0xd8b0a4));
