@@ -503,6 +503,17 @@
 11 | Quemaron el carro. Y en agosto, la ciudad decidió pagar para darle su libertad.
 11 | [softly] Su nombre no aparece. ¿Conocías su historia?
 
+## excavacion | BUSCABAN UN TEMPLO. | ERA UN TEATRO. | La piedra que delató un teatro romano en Cartagena | Durante siglos nadie supo que Cartagena tenía un teatro romano. En 1990 lo delató un dintel partido en dos. | TeatroRomano Arqueologia HistoriaRomana
+8 | [curious] Siete mil plazas romanas, en mitad de Cartagena. Y nadie sabía que estaban ahí.
+0 | Encima había un barrio entero.
+2 | Y debajo del barrio, un taller de tinte. Casas andalusíes. Habitaciones bizantinas.
+6 | Y un mercado hecho con trozos de algo mucho más antiguo.
+6 | Primero salieron capiteles de mármol. ¿Un templo?
+7 8 | El seis de febrero de mil novecientos noventa apareció esto: una puerta, y un dintel partido en dos.
+8 | Nombraba a la familia de Augusto. No era un templo. Era un teatro.
+9 | Su escenario había sido el suelo de un patio. A la vista de todos.
+12 | [softly] ¿Qué habrá debajo de tu calle?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
 mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.
