@@ -588,13 +588,13 @@ mayor:0 palacio:0^todas | Cincuenta y nueve maquetas. Y todas están *vivas*.
 aviones:5 muralla:2^muralla | Una cueva de neandertales. Una muralla que son dos.
 termas:5 anfiteatro:8+2.5^Fieras salazones:7^salsa | [curious] Unas termas. ¡Fieras en la arena! Y una salsa hecha de tripas.
 minas:4 excavacion:0^teatro excavacion:11^debajo | Las minas de Roma y un teatro escondido debajo de un barrio.
-alfonsi:11 galeras:5^galeras felipe:6^muralla | Tres barcos sin capitán. ¡Las galeras del rey! Una muralla de tierra.
-peste:11 darsena:4^puerto | La peste. Y un puerto hecho a mano, bajo el mar.
-puertas:3 peral:1^submarino | Una puerta que ya no existe… [excited] ¡y un submarino eléctrico!
+alfonsi:11 galeras:5^galeras baluarte:9^muralla | Tres barcos sin capitán. ¡Las galeras del rey! Una muralla rellena de tierra.
+peste:11 atalaya:2^jardín darsena:4^puerto | La peste. Un jardín perdido. Y un puerto hecho a mano, bajo el mar.
+peral:1 s80:3^otro | Un submarino del siglo diecinueve… [excited] ¡y otro de hoy, abierto por la mitad!
 sierra:5 almarjal:1^Y almarjal:9^debajo | Niños en la mina. Y un pantano debajo del Ensanche.
-hotel:6 molinete:9^noche | Un gran hotel y una noche de flamenco.
+espias:1 molinete:9^noche | Espías en el puerto y una noche de flamenco.
 bombardeo:6 olite:0^más asamblea:7^Para | [softly] También las horas más duras. Para no olvidarlas.
-refineria:10 castillitos:2^cañón pecio:6^barco marmenor:1^balneario | [warmly] Un pueblo que desapareció. Un cañón gigante. Un barco cosido. Un balneario sobre el agua.
+refineria:10 cavite:10^Flores pecio:6^barco marmenor:1^balneario | [warmly] Un pueblo que desapareció. Flores del antiguo enemigo. Un barco cosido. Un balneario sobre el agua.
 sanfrancisco:0 museo:8^todo | Y la ciudad de hoy, con todo lo que guarda.
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
