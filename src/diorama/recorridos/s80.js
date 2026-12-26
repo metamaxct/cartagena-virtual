@@ -45,11 +45,11 @@ export const recorrido = [
     ['Antes se dormía por turnos en la misma cama: uno salía y otro entraba. Aquí cada uno tiene la *suya*.', 'Crews used to share beds in shifts: one got out, another got in. Here everyone has their own.', 'Avant, on partageait le même lit à tour de rôle. Ici, chacun a le sien.'],
     ['Camarote individual solo hay *uno*: el de quien manda. Una cama, una mesita y poco más.', 'There is only one private cabin: the captain’s. A bed, a little desk and not much else.', 'Il n’y a qu’une cabine individuelle : celle du commandant. Un lit, une petite table et guère plus.'],
   ]),
-  escena('torpedos', ['Seis tubos', 'Six tubes', 'Six tubes'], [p(0, 'torpedos', { g: 0.3, z: [1.1, 0.88], hora: h(222) }), p(1, 'tubos', { g: 0.35, z: [1.1, 0.88], hora: h(228) })], [
+  escena('torpedos', ['Seis tubos', 'Six tubes', 'Six tubes'], [p(0, 'torpedos', { g: 0.3, z: [1.1, 0.88], hora: h(212) }), p(1, 'tubos', { g: 0.35, z: [1.1, 0.88], hora: h(219) })], [
     ['Delante, los *torpedos*. Son largos, pesan muchísimo y hay que moverlos por este pasillo.', 'Up front, the torpedoes. They are long and heavy, and they are moved about in this passage.', 'À l’avant, les torpilles. Longues et lourdes, on les déplace dans ce couloir.'],
     ['Salen por seis tubos de medio metro de ancho. Ojalá no *salgan* nunca.', 'They leave through six tubes half a metre wide. Let’s hope they never do.', 'Elles sortent par six tubes d’un demi-mètre de large. Espérons qu’elles n’en sortent jamais.'],
   ]),
-  escena('baterias', ['Lo que hay bajo el suelo', 'What lies under the floor', 'Ce qu’il y a sous le plancher'], [p(0, 'baterias', { g: 0.3, z: [1.1, 0.9], hora: h(234) })], [
+  escena('baterias', ['Lo que hay bajo el suelo', 'What lies under the floor', 'Ce qu’il y a sous le plancher'], [p(0, 'baterias', { g: 0.3, z: [1.1, 0.9], hora: h(214) })], [
     ['Bajo los pies, las *baterías*. Trescientas sesenta en total, entre proa y popa.', 'Under your feet, the batteries. Three hundred and sixty cells in all, between bow and stern.', 'Sous vos pieds, les batteries. Trois cent soixante éléments en tout, entre l’avant et l’arrière.'],
     ['Tu móvil también vive de una. Pero no lo metas en el *agua*.', 'Your phone lives off one too. But don’t try taking it underwater.', 'Votre téléphone aussi vit grâce à une batterie. Mais ne le plongez pas dans l’eau.'],
   ]),
