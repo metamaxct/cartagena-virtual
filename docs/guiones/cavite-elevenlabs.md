@@ -157,12 +157,12 @@ El país que hundió aquellos barcos trae FLORES para sus marinos.
 Después de eso, cualquier DISCURSO se queda corto.
 ```
 
-### 12 · El lado que mira al mar
+### 12 · El lado que mira a la ciudad
 
 Entra hacia 2:34. Guárdalo como `12.mp3`.
 
 ```text
-Por detrás, la PATRIA acompaña a un oficial y a un marinero que bajan hacia el muelle.
+Por detrás, la PATRIA acompaña a un oficial y a un marinero que bajan la escalinata de un muelle.
 
 Las figuras que ves hoy son copias en BRONCE de los años ochenta. Los fotógrafos pillaron las de piedra.
 ```

@@ -51,8 +51,8 @@ export const recorrido = [
     ['El país que hundió aquellos barcos trae *flores* para sus marinos.', 'The country that sank those ships brings flowers for their sailors.', 'Le pays qui a coulé ces navires apporte des fleurs à leurs marins.'],
     ['Después de eso, cualquier *discurso* se queda corto.', 'After that, any speech falls short.', 'Après cela, n’importe quel discours paraît bien court.'],
   ]),
-  escena('patria', ['El lado que mira al mar', 'The side that faces the sea', 'Le côté qui regarde la mer'], [p(0, 'patria', { g: 0.4, z: [1.12, 0.88], hora: h(128) }), p(1, 'fotografos', { g: 0.35, z: [1.12, 0.9], hora: h(224) })], [
-    ['Por detrás, la *Patria* acompaña a un oficial y a un marinero que bajan hacia el muelle.', 'At the back, the nation walks with an officer and a sailor, on their way down to the quay.', 'Derrière, la Patrie accompagne un officier et un marin qui descendent vers le quai.'],
+  escena('patria', ['El lado que mira a la ciudad', 'The side that faces the city', 'Le côté qui regarde la ville'], [p(0, 'patria', { g: 0.4, z: [1.12, 0.88], hora: h(128) }), p(1, 'fotografos', { g: 0.35, z: [1.12, 0.9], hora: h(224) })], [
+    ['Por detrás, la *Patria* acompaña a un oficial y a un marinero que bajan la escalinata de un muelle.', 'At the back, the nation walks with an officer and a sailor, coming down the steps of a quay.', 'Derrière, la Patrie accompagne un officier et un marin qui descendent les marches d’un quai.'],
     ['Las figuras que ves hoy son copias en *bronce* de los años ochenta. Los fotógrafos pillaron las de piedra.', 'The figures you see today are bronze copies from the {1980s|nineteen eighties}. These photographers caught the stone ones.', 'Les figures d’aujourd’hui sont des copies en bronze des années quatre-vingt. Ces photographes ont eu celles en pierre.'],
   ]),
   escena('final', ['Sigue ahí', 'It is still there', 'Il est toujours là'], [p(0, 'ciudad', { g: 0.4, z: [1.0, 0.86], hora: h(140) }), p(1, 'monumento', { g: 0.45, z: [0.86, 1.1], hora: h(232) })], [

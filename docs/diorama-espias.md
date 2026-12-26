@@ -14,7 +14,7 @@ Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Dudoso
 
-- No se ha encontrado dónde estaba el consulado en la Gran Guerra. El despacho es una recreación. La casa de la Muralla del Mar, 33, se asocia a Fricke, que fue cónsul después.
+- No se ha encontrado dónde estaba el consulado en la Gran Guerra. El despacho es una recreación. La [Casa del Cónsul Alemán](https://blogs.culturamas.es/miguelangelmontanaro/2013/06/08/la-casa-del-consul/), en la Muralla del Mar, se proyectó en 1900 (F. de P. Oliver Rolandi) y conserva la fachada, con viviendas acristaladas encima. Se asocia a Fricke, cónsul desde 1924. Ninguna fuente leída documenta que fuera ya el consulado en 1916, ni lo descarta.
 - Hora de salida del submarino: las dos o las tres de la madrugada. Se dice «de madrugada».
 - Qué llevaban las cajas de 1916: quinina, se dijo; explosivos y gérmenes contra el ganado, según Lang-Valchs. Se atribuye.
 - La red secreta que abastecía a los submarinos desde la costa es un mito, según ese estudio: traían ellos el correo, los agentes y los explosivos.

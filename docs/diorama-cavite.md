@@ -12,11 +12,21 @@ Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 - [Moción municipal](https://www.cartagena.es/gestion/documentos/69021.pdf).
 - [Visita de los reyes en 1923](http://fotosparalahistoria.blogspot.com/2011/11/visita-de-los-reyes-de-espana-cartagena.html).
 
+## El monumento, a partir de un escaneo
+
+- Forma, proporciones y postura de los grupos: [«HÉROES DE CAVITE»](https://sketchfab.com/3d-models/heroes-de-cavite-cc935e63b0ae48e99b8ea0d4648941f5), escaneo de [@lopzles](https://sketchfab.com/lopzles), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Cambios: se ha puesto a 15 m de altura; la arquitectura se ha vuelto a levantar limpia con las medidas del escaneo; los tres grupos (`s_cv_heroes`, `s_cv_patria`, `s_cv_glorias` en `assets/dioramas/cavite.bin.gz`) son sus volúmenes suavizados, con rostros, manos, pliegues, coronas y fusil tallados aquí. No se usa su textura. Esas tres piezas siguen siendo CC BY 4.0, no AGPL.
+- Orientación comprobada en fotografías: el escudo, la dedicatoria y el cañón miran al mar; la Patria, al Ayuntamiento.
+- El cerramiento (16 m de lado, zócalo, pilastras con salvavidas, dos anclas por lado y cadenas) sale de Melendreras. No se han puesto el estanque, las luces ni las placas de hoy.
+- Para rehacerlo: `python scripts/escultura/cavite-volumen.py` (con la malla en `raw/cavite3d/`) y `node scripts/escultura/hacer.mjs cavite --todo`.
+
 ## Dudoso
 
 - El embajador: Alexander P. Moore en el Archivo Municipal y en la moción; dos blogs dicen Cyrus Woods. Se sigue al Archivo.
 - Los grupos de la base eran de piedra en 1923. Los de bronce que se ven hoy son copias de los años ochenta.
 
+- Qué nombre de buque lleva cada jardinera y qué dibujan los relieves negros: se han leído a medias en fotografías.
+
 ## Lo que se ha supuesto
 
-El orden de la ceremonia, la tribuna, las banderas y el sitio de cada persona. Solo se conoce una fotografía aérea del acto. Los personajes no son retratos.
+Los rostros del monumento. El orden de la ceremonia, la tribuna, las banderas y el sitio de cada persona. Solo se conoce una fotografía aérea del acto. Los personajes no son retratos.

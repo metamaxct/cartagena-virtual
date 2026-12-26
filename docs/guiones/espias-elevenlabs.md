@@ -118,12 +118,12 @@ Entra hacia 1:32. Guárdalo como `08.mp3`.
 ```text
 ¿Y quién lo organizaba desde tierra? El consulado hacía papeles por la mañana y otras cosas DESPUÉS.
 
-No sabemos en qué casa estaba. Así que hemos montado UNA, y le quitamos la fachada.
+La CASA DEL CÓNSUL de la Muralla del Mar recuerda a uno posterior. La de entonces no la hallamos: montamos UNA, sin fachada.
 ```
 
 ### 09 · El cónsul que era capitán
 
-Entra hacia 1:45. Guárdalo como `09.mp3`.
+Entra hacia 1:48. Guárdalo como `09.mp3`.
 
 ```text
 Hacía de cónsul Nikolaus MEYER. ¿Su otro oficio? Capitán del Roma, el barco del puerto.
@@ -133,7 +133,7 @@ Desde ventanas como estas se apunta qué barco ENTRA, cuál sale y con qué carg
 
 ### 10 · Mensajes en clave
 
-Entra hacia 1:58. Guárdalo como `10.mp3`.
+Entra hacia 2:02. Guárdalo como `10.mp3`.
 
 ```text
 Después se pone en CLAVE y se manda. En esta guerra, un dato puede hundir un barco.
@@ -145,7 +145,7 @@ Años más tarde dirigiría el espionaje militar de HITLER.
 
 ### 11 · Cala Salitrona
 
-Entra hacia 2:16. Guárdalo como `11.mp3`.
+Entra hacia 2:20. Guárdalo como `11.mp3`.
 
 ```text
 [whispers] Febrero de mil novecientos diecisiete. El submarino VUELVE, esta vez sin público.
@@ -157,7 +157,7 @@ Deja a dos hombres en esta cala y unas cajas en el fondo, marcadas con BOYAS. Pl
 
 ### 12 · Lo que había abajo
 
-Entra hacia 2:36. Guárdalo como `12.mp3`.
+Entra hacia 2:40. Guárdalo como `12.mp3`.
 
 ```text
 Avisan a la Guardia Civil, y los BUZOS de la Armada bajan a mirar.
@@ -169,7 +169,7 @@ Suben las cajas y las abren: MIL SETECIENTOS tubos de explosivo, detonadores y b
 
 ### 13 · Neutrales, más o menos
 
-Entra hacia 2:54. Guárdalo como `13.mp3`.
+Entra hacia 2:58. Guárdalo como `13.mp3`.
 
 ```text
 Hubo varios detenidos, entre ellos el cónsul CAPITÁN. Nunca llegaron a juzgarlos.

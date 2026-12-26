@@ -596,6 +596,10 @@ El código propio se publica bajo la licencia [GNU Affero General Public License
 y publiques el código fuente de tus cambios con la misma licencia. Esto incluye ofrecer el juego
 modificado a otros a través de una web o de un servidor.
 
+Los tres grupos escultóricos de la maqueta de Cavite (`s_cv_heroes`, `s_cv_patria` y `s_cv_glorias`, en
+`assets/dioramas/cavite.bin.gz`) derivan de [«HÉROES DE CAVITE»](https://sketchfab.com/3d-models/heroes-de-cavite-cc935e63b0ae48e99b8ea0d4648941f5),
+de @lopzles, y se reparten con su licencia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los cambios están en `docs/diorama-cavite.md`.
+
 Los datos, las fotografías, los modelos 3D y Three.js son de terceros y conservan su propia
 licencia, detallada en [CREDITS.md](CREDITS.md).
 

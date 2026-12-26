@@ -17,7 +17,7 @@ export const ficha = {
     'La historia de una red secreta que abastecía a los submarinos desde la costa es, según ese estudio, un mito.',
   ],
   imaginado: [
-    'El consulado: no se ha encontrado en qué casa estaba durante la guerra. La oficina, el cuarto de la clave y el vigía del desván son una recreación.',
+    'El consulado: no se ha encontrado en qué casa estaba durante la guerra. La llamada Casa del Cónsul Alemán, en la Muralla del Mar, se proyectó en 1900 y se asocia a Enrique Fricke, cónsul desde 1924. La oficina, el cuarto de la clave y el vigía del desván son una recreación.',
     'El sitio exacto de cada barco, el puesto de postales y la escena de la carta tal y como se ve.',
     'Los tres lugares se han puesto sobre el mismo tablero. En realidad estaban separados.',
     'La forma de la cala y el orden en que aparecieron las personas en la playa.',
@@ -28,6 +28,7 @@ export const ficha = {
     ['El U-35 en Cartagena, Revista de Historia Naval 156', 'https://armada.defensa.gob.es/archivo/mardigitalrevistas/rhn/2022/156/07N156Art4.pdf'],
     ['Canaris en España, Revista de Historia Naval 165', 'https://armada.defensa.gob.es/archivo/mardigitalrevistas/rhn/2024/165/art2-165.pdf'],
     ['El cónsul Fricke, L. M. Franco', 'https://cronistasoficiales.com/wp-content/uploads/2016/09/EL-CONSUL-FRICKE.pdf'],
+    ['La Casa del Cónsul, M. Á. Montanaro', 'https://blogs.culturamas.es/miguelangelmontanaro/2013/06/08/la-casa-del-consul/'],
     ['Guerra submarina en España, J. Perea Ruiz', 'https://revistas.uned.es/index.php/ETFV/article/download/3089/2949/6377'],
     ['Características del U-35', 'https://en.wikipedia.org/wiki/SM_U-35_(Germany)'],
     ['Cruceros de la clase Princesa de Asturias', 'https://en.wikipedia.org/wiki/Princesa_de_Asturias-class_cruiser'],
