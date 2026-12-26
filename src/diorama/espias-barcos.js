@@ -72,4 +72,4 @@ export function crucero(E) {
   for (const k of [-1, 1]) { const x = b * cb(0.93) * 0.95 + 0.1; O.at(k * x, 3.4, zt(0.93), 0, () => { O.box('hierro', 0, 0, 0, 0.2, 1.9, 0.22, { color: G.oscuro, skip: '' }); O.box('hierro', 0, -0.2, 0, 0.35, 0.35, 1.5, { color: G.oscuro, bevel: 0.08, skip: '' }); }); }
   { const x = -mangaC(-28) - 0.75, N0 = 17; O.box('tabla', x, 1.5, -20.6, 1.1, 0.1, 1.4, { color: G.crema, skip: '' }); O.box('tabla', x, 5.4, -30.2, 1.1, 0.1, 1.4, { color: G.crema, skip: '' }); for (let i = 0; i < N0; i++) O.box('tabla', x, 1.68 + i * 0.225, -21.4 - i * 0.49, 1.0, 0.05, 0.34, { color: G.crema, skip: '' }); for (const s of [-0.52, 0.52]) { tubo(O, 'hierro', [[x + s, 1.5, -21.2], [x + s, 5.4, -29.7]], 0.05, 5, G.gris); tubo(O, 'hierro', [[x + s, 2.5, -20.0], [x + s, 2.6, -21.2], [x + s, 6.4, -29.6]], 0.02, 5, G.gris); } tubo(O, 'hierro', [[x, 1.6, -20], [x + 1.5, 8.2, -20]], 0.02, 4, G.cabo); }
 }
-export { bote, baranda, G }; void sqrt; void cos;
+export { bote, baranda, G, casco, toldo }; void sqrt; void cos;

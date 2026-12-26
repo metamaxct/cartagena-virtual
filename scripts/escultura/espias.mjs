@@ -57,3 +57,4 @@ const defs = {
 };
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8800, [2100, 420, 120])]));
 void smooth;
+export { fig, plato, cuelloMar, cartucheras, mauser, gorro, medio, dos, dcha, civil, oficial, aleman, bombin, pared };

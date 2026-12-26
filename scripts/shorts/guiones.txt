@@ -550,15 +550,25 @@
 12 | [softly] El castillo sigue ahí arriba. Del jardín no queda nada.
 
 ## espias | UN SUBMARINO | EN EL PUERTO. | El submarino alemán que aparcó en Cartagena | 21 de junio de 1916. Un submarino de guerra alemán amanece en el puerto de Cartagena. Trae una carta del káiser, treinta cajas y mucho público. | PrimeraGuerraMundial Submarino Espias HistoriaDeEspaña
-2 | [mysteriously] Un submarino de guerra alemán, en el puerto de Cartagena.
-1 | Junio de mil novecientos dieciséis. España es neutral. Él, no.
-3 | Descarga treinta cajas. Y una carta del káiser para el rey de España.
-7 | ¿La gente se esconde? Al contrario: suben a verlo.
-7 | Esa misma tarde ya venden postales.
-9 | El cónsul alemán tenía otro oficio: era el capitán del barco de al lado.
-11 | [mysteriously] Al año siguiente vuelve, de noche, y esconde unas cajas en una cala.
-12 | Las suben los buzos de la Armada. Mil setecientos tubos de explosivo.
-11 | [mischievously] ¿Quién los pilló? Unos pastores que madrugaban.
+1 | [mysteriously] Un submarino de guerra alemán, en el puerto de Cartagena.
+0 | Junio de mil novecientos dieciséis. España es neutral. Él, no.
+2 3 | Descarga treinta cajas. Y una carta del káiser para el rey de España.
+6 | ¿La gente se esconde? Al contrario: suben a verlo.
+6.1 | Esa misma tarde ya venden postales.
+8 | El cónsul alemán tenía otro oficio: era el capitán del barco de al lado.
+10 | [mysteriously] Al año siguiente vuelve, de noche, y esconde unas cajas en una cala.
+11 | Las suben los buzos de la Armada. Mil setecientos tubos de explosivo.
+10.1 | [mischievously] ¿Quién los pilló? Unos pastores que madrugaban.
+
+## cavite | UN MONUMENTO | A UNA DERROTA. | El día que Estados Unidos trajo flores a Cartagena | 9 de noviembre de 1923. Los reyes inauguran en Cartagena el monumento a los héroes de Cavite. Y el embajador del país que hundió los barcos trae una corona de flores. | HéroesDeCavite 1898 AcorazadoJaimeI HistoriaDeEspaña
+3 | [curious] ¿Quién levanta un monumento de quince metros a una derrota?
+4 | Mil ochocientos noventa y ocho. Estados Unidos hunde dos escuadras españolas: en Cavite y en Santiago de Cuba.
+5 | Este oficial murió sobre su cañón. Y el cuarto marinero sigue en pie.
+0 | Veinticinco años después, Cartagena los recuerda.
+1 | Los reyes llegan en un acorazado de ciento cuarenta metros.
+9 | Hay medallas para los que volvieron. Uno de ellos es ciego.
+10 | [surprised] Y ahora, mira quién trae las flores: el embajador de Estados Unidos.
+12.1 | [softly] Sigue ahí, enfrente del Ayuntamiento. Busca al que está de pie.
 
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 54 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
