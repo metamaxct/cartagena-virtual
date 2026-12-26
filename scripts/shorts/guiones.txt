@@ -542,3 +542,15 @@ campo:2 icue:1^niño sanfrancisco:0^ciudad museo:8^todo batel:5^guarda | [curiou
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
 casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas, *gratis*, desde el navegador. Cartagena en miniatura. ¿Por cuál empiezas?
+
+## asamblea | EL DÍA QUE ARDIÓ | EL PARLAMENTO. | El día que ardió el parlamento de Murcia, en Cartagena | 3 de febrero de 1992. Mientras España preparaba la Expo y los Juegos, Cartagena perdía sus fábricas. | Cartagena1992 AsambleaRegional HistoriaDeEspaña
+7 | [seriously] Esto es un parlamento español. Y está ardiendo.
+0 | Cartagena, febrero de mil novecientos noventa y dos.
+1 | España preparaba los Juegos y la Expo. Aquí cerraban las fábricas.
+2 | Los trabajadores pedían una sola cosa: seguir trabajando.
+6 | Por la mañana hubo una concentración. Por la tarde, dos mil personas frente a doscientos policías.
+7 | Una botella de gasolina entró por una ventana rota.
+9 | Los bomberos salvaron el edificio.
+10 | Hubo unos cuarenta heridos. No murió nadie.
+7 | Y nunca se supo quién la lanzó.
+12 | [softly] ¿Conocías esta historia?
