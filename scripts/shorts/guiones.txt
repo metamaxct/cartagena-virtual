@@ -511,7 +511,7 @@
 6 | Primero salieron capiteles de mármol. ¿Un templo?
 7 8 | El seis de febrero de mil novecientos noventa apareció esto: una puerta, y un dintel partido en dos.
 8 | Nombraba a la familia de Augusto. No era un templo. Era un teatro.
-9 | Su escenario había sido el suelo de un patio. A la vista de todos.
+9@1 | Su escenario había sido el suelo de un patio. A la vista de todos.
 12 | [softly] ¿Qué habrá debajo de tu calle?
 
 ## salazones | SALSA DE TRIPAS. | Y LA PAGABAN CARÍSIMA. | La salsa de tripas de pescado que enloquecía a Roma | Garum: vísceras de pescado, sal y paciencia. Así se hacía en la bahía de Mazarrón hacia el año 400. | Garum ImperioRomano Mazarrón
