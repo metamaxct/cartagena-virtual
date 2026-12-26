@@ -10,8 +10,8 @@ function madera() {
   const c = lienzo(2048, 2048), x = c.getContext('2d'), r = azar(31); x.fillStyle = '#4a2f20'; x.fillRect(0, 0, 2048, 2048);
   for (let i = 0; i < 5; i++) { // tablones
     const y = i * 410, h = 410, t = 0.8 + r() * 0.35; x.save(); x.beginPath(); x.rect(0, y, 2048, h); x.clip(); x.fillStyle = `rgb(${98 * t | 0},${70 * t | 0},${50 * t | 0})`; x.fillRect(0, y, 2048, h);
-    const kx = r() * 2048, ky = y + h * (0.25 + r() * 0.5);
-    for (let k = 0; k < 150; k++) { const b = y + k * h / 150 + r() * 3; x.strokeStyle = r() < 0.6 ? `rgba(18,8,4,${0.1 + r() * 0.24})` : `rgba(160,104,64,${0.05 + r() * 0.12})`; x.lineWidth = 0.6 + r() * 2.2; x.beginPath(); for (let px = 0; px <= 2048; px += 32) { const d = (px - kx) / 170, u = Math.exp(-d * d) * 46 * Math.sign(b - ky) * Math.exp(-Math.abs(b - ky) / 90); x.lineTo(px, b + u + Math.sin(px * 0.004 + i * 3) * 7); } x.stroke(); }
+    const kx = 500 + r() * 1048, ky = y + h * (0.25 + r() * 0.5);
+    for (let k = 0; k < 150; k++) { const b = y + k * h / 150 + r() * 3; x.strokeStyle = r() < 0.6 ? `rgba(18,8,4,${0.1 + r() * 0.24})` : `rgba(160,104,64,${0.05 + r() * 0.12})`; x.lineWidth = 0.6 + r() * 2.2; x.beginPath(); for (let px = 0; px <= 2048; px += 32) { const d = (px - kx) / 170, u = Math.exp(-d * d) * 46 * Math.sign(b - ky) * Math.exp(-Math.abs(b - ky) / 90); x.lineTo(px, b + u + Math.sin(px * Math.PI * 2 / 2048 * (1 + i % 2) + i * 3) * 7); } x.stroke(); }
     x.fillStyle = 'rgba(8,3,2,.85)'; x.fillRect(0, y, 2048, 5); x.fillStyle = 'rgba(190,130,84,.18)'; x.fillRect(0, y + 5, 2048, 3); x.restore(); }
   return c;
 }

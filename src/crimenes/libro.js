@@ -14,11 +14,12 @@ function encaja(caja, a, e) {
   for (let i = 0; i < 14; i++) { situa(prueba, q); prueba.updateMatrixWorld(); const b = [9, -9, 9, -9]; for (const X of caja[0]) for (const Y of caja[1]) for (const Z of caja[2]) { if (Y > 1 && Z > 0) continue; pt.set(X, Y, Z).project(prueba); b[0] = Math.min(b[0], pt.x); b[1] = Math.max(b[1], pt.x); b[2] = Math.min(b[2], pt.y); b[3] = Math.max(b[3], pt.y); } const t = Math.tan(cam.fov * Math.PI / 360) * q.d, up = (b[2] + b[3]) / 2 * t; q.x += (b[0] + b[1]) / 2 * t * w / h; q.y += up * Math.cos(e) * 0.9; q.z -= up * Math.sin(e) * 0.9; q.d *= Math.max((b[1] - b[0]) / 2 * w / (W - 20), (b[3] - b[2]) / 2 * h / H) ** 0.9; }
   return q;
 }
-const vertical = () => innerWidth / innerHeight < 0.8, cerrado = () => encaja(CAJA.tapa, 0.1, 0.98), abierta = () => encaja(vertical() ? [[-2.12, 2.12], ...CAJA.libro.slice(1)] : CAJA.libro, 0, vertical() ? 0.78 : 0.62), camara = {}, fin = {}, encuadra = (q) => Object.assign(fin, q);
+const vertical = () => innerWidth / innerHeight < 0.8, cerrado = () => encaja(CAJA.tapa, 0.1, 0.98), abierta = () => encaja(vertical() ? [[-2.2, 2.42], ...CAJA.libro.slice(1)] : CAJA.libro, 0, vertical() ? 0.78 : 0.62), camara = {}, fin = {}, encuadra = (q) => Object.assign(fin, q);
 function acerca(g) { const b = abierta(), [x, y, z] = g.foco, m = vertical(), k = m ? 0.85 : 0.4; encuadra({ ...b, x: b.x + x * k, y: b.y + (y - 0.3) * k, z: b.z + (z - 0.2) * k, d: b.d * (m ? 0.56 : 0.8) }); }
 function medida() { const w = innerWidth, h = innerHeight, t = $(pagina ? '#lectura' : '#portada'), tumbado = pagina && matchMedia('(max-height: 520px) and (min-aspect-ratio: 3/2)').matches; alto.arriba = tumbado ? 8 : 62; alto.lado = tumbado ? t.offsetWidth + 18 : 0; alto.abajo = tumbado ? 8 : pagina ? t.offsetHeight + 18 : t.offsetHeight - 30; E.r.setSize(w, h, false); cam.aspect = w / h; cam.setViewOffset(w, h, alto.lado / 2, (alto.abajo - alto.arriba) / 2, w, h); cam.updateProjectionMatrix(); }
 addEventListener('resize', () => { medida(); encuadra(pagina ? abierta() : cerrado()); });
 // ---------- sonido ----------
+const despierta = () => { if (!conVoz) return; try { ruido ||= new AudioContext(); if (ruido.state === 'suspended') ruido.resume(); } catch { /* sin sonido */ } };
 function roce(largo = 0.5, tono = 2600) { // papel: ruido filtrado, corto y suave
   if (!conVoz) return; try { ruido ||= new AudioContext(); const c = ruido, n = c.sampleRate * largo | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let k = 0; for (let i = 0; i < n; i++) { const t = i / n; if (Math.random() < 0.02) k = Math.random(); d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) ** 1.5 * (0.35 + k * 0.65); } const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = tono; f.Q.value = 0.6; g.gain.value = 0.07; s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start(); } catch { /* sin sonido */ }
 }
@@ -26,7 +27,7 @@ function habla(clave) { voz.pause(); if (!conVoz) return; voz.src = VOZ + clave 
 // ---------- textos ----------
 const P = () => pagina && E.monta(pagina - 1).P;
 function escribe(titulo, texto) { $('#lectura h2').textContent = titulo; $('#lectura p').textContent = limpio(texto); }
-function lee() { const p = P(); escribe(p.titulo, p.es); leido = null; habla(p.id); }
+function lee() { const p = P(); escribe(p.titulo, p.es); leido = null; }
 function botones() {
   const p = P(), caja = $('#piezas'); caja.replaceChildren(...p.gestos.map((g) => { const b = document.createElement('button'); b.textContent = g.titulo; b.dataset.g = g.id; b.onclick = () => alterna(g.id); return b; })); marca();
 }
@@ -35,7 +36,8 @@ function pon(id, abre) { const g = P().gestos.find((x) => x.id === id), antes = 
 const alterna = (id) => { if (!pasando) pon(id, !metas[id]); };
 // ---------- pasar página ----------
 function ve(k) {
-  if (pasando || k < 0 || k > N || k === pagina) return; const de = paso; voz.pause(); for (const i in metas) metas[i] = 0; const hay = pagina && Object.values(E.monta(pagina - 1).v).some((v) => v > 0.01);
+  if (pasando || k < 0 || k > N || k === pagina) return; const de = paso; voz.pause(); despierta(); if (k) habla(E.monta(k - 1).P.id); // la voz arranca con el propio toque: si no, los móviles la bloquean
+  for (const i in metas) metas[i] = 0; const hay = pagina && Object.values(E.monta(pagina - 1).v).some((v) => v > 0.01);
   pagina = k; $('#portada').hidden = k > 0; $('#lectura').hidden = !k; if (k) { E.monta(k - 1); escribe(P().titulo, P().es); for (const g of P().gestos) metas[g.id] = 0; }
   document.body.dataset.estado = 'pasando'; pasando = { de, a: k, t: hay ? -0.45 : 0, dura: quieto ? 0.01 : 1.9 + 0.35 * (Math.abs(k - de) - 1) }; if (k) botones(); medida(); encuadra(k ? abierta() : cerrado()); setTimeout(() => roce(0.8, 1900), hay ? 450 : 50);
 }
@@ -58,7 +60,7 @@ function bajo(e) { // qué hay bajo el dedo: una pieza que se mueve, la esquina 
   return null;
 }
 const enPantalla = (o, p, v) => { const c = E.monta(pagina - 1), id = o.userData.gesto, m = o.userData.q.marco({ media: Math.PI / 2, v: { ...c.v, [id]: v } }); tmp.set(...m.o).addScaledVector(new THREE.Vector3(...m.ex), p.x).addScaledVector(new THREE.Vector3(...m.ey), p.y).project(cam); return [(tmp.x + 1) / 2 * innerWidth, (1 - tmp.y) / 2 * innerHeight]; };
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { gesto = null; const [a, b] = [...dedos.values()]; pinza = Math.hypot(a[0] - b[0], a[1] - b[1]); return; } const q = bajo(e); gesto = { q, x: e.clientX, y: e.clientY, movido: 0, v0: q?.id ? E.monta(pagina - 1).v[q.id] : 0 }; if (!q) canvas.classList.add('arrastra'); });
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); if (dedos.size === 2) { if (gesto?.lleva) pon(gesto.q.id, metas[gesto.q.id] > 0.5); gesto = null; const [a, b] = [...dedos.values()]; pinza = Math.hypot(a[0] - b[0], a[1] - b[1]); return; } const q = bajo(e); gesto = { q, x: e.clientX, y: e.clientY, movido: 0, v0: q?.id ? E.monta(pagina - 1).v[q.id] : 0 }; if (!q) canvas.classList.add('arrastra'); });
 canvas.addEventListener('pointermove', (e) => {
   if (!dedos.has(e.pointerId)) { if (e.pointerType === 'mouse') canvas.classList.toggle('pieza', !!bajo(e)); return; }
   const u = dedos.get(e.pointerId), dx = e.clientX - u[0], dy = e.clientY - u[1]; dedos.set(e.pointerId, [e.clientX, e.clientY]);
@@ -86,4 +88,4 @@ function cuadro(t) {
 addEventListener('visibilitychange', () => { if (document.hidden) voz.pause(); });
 medida(); Object.assign(camara, cerrado()); Object.assign(fin, camara); E.coloca(0); E.monta(0); document.body.dataset.estado = 'cerrado'; $('#abrir').disabled = false; $('#abrir').textContent = 'Abrir el libro'; requestAnimationFrame(cuadro);
 // ganchos para las comprobaciones
-window.libro = { E, ve, alterna, estado: () => ({ pagina, paso, pasando: !!pasando, v: pagina ? { ...E.monta(pagina - 1).v } : {}, leido, voz: voz.src, vozError: voz.error?.code }), en: (p, v = {}) => { paso = p; pagina = Math.max(1, Math.ceil(p)); $('#portada').hidden = true; for (const i in metas) delete metas[i]; Object.assign(metas, v); const c = E.monta(pagina - 1); for (const i in c.v) { c.v[i] = v[i] ?? 0; metas[i] = v[i] ?? 0; } Object.assign(camara, abierta()); Object.assign(fin, abierta()); }, camara: fin, corta: (q) => Object.assign(camara, fin, q) && Object.assign(fin, q), enPantalla };
+window.libro = { E, ve, alterna, estado: () => ({ pagina, paso, pasando: !!pasando, v: pagina ? { ...E.monta(pagina - 1).v } : {}, leido, voz: voz.src, suena: !voz.paused && voz.currentTime > 0, vozError: voz.error?.code }), en: (p, v = {}) => { paso = p; pagina = Math.max(1, Math.ceil(p)); $('#portada').hidden = true; for (const i in metas) delete metas[i]; Object.assign(metas, v); const c = E.monta(pagina - 1); for (const i in c.v) { c.v[i] = v[i] ?? 0; metas[i] = v[i] ?? 0; } Object.assign(camara, abierta()); Object.assign(fin, abierta()); }, camara: fin, corta: (q) => Object.assign(camara, fin, q) && Object.assign(fin, q), enPantalla };
