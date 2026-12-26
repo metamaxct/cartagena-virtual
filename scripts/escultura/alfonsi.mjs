@@ -58,3 +58,4 @@ export const defs = {
 };
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 9500, [2300, 440, 130])])); void cos; void TELA; void MANTO; void uno;
 export { cofia, capiello, almofar, capacete, toca, e8p, larga, quieto, con };
+export { espuerta };

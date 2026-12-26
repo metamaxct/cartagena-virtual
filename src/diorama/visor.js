@@ -41,6 +41,7 @@ const cargar = {
   peste: () => import('./peste.js'),
   excavacion: () => import('./excavacion.js'),
   salazones: () => import('./salazones.js'),
+  felipe: () => import('./felipe.js'),
   sierra: () => import('./sierra.js'),
   asamblea: () => import('./asamblea.js'),
   aviones: () => import('./aviones.js'),

@@ -7,7 +7,7 @@ export const epocas = [
   { id: 'spania', nombre: 'Bizantina', fechas: 'siglos VI y VII' },
   { id: 'medieval', nombre: 'Andalusí', fechas: 'hacia 1200' },
   { id: 'castellana', nombre: 'Castellana', fechas: 'siglo XIII' },
-  { id: 'austrias', nombre: 'De los Austrias', fechas: 'siglo XVII' },
+  { id: 'austrias', nombre: 'De los Austrias', fechas: 'siglos XVI y XVII' },
   { id: 'ilustrada', nombre: 'Ilustrada', fechas: 'siglo XVIII' },
   { id: 'xix', nombre: 'Siglo XIX', fechas: '1873 – 1890' },
   { id: '1899', nombre: 'Modernista', fechas: '1899 – 1916' },
@@ -32,6 +32,7 @@ export const catalogo = [
   { id: 'alcazaba', epoca: 'medieval', nombre: 'Alcazaba', fecha: 'hacia 1200', texto: 'La puerta en recodo, un tapial en obras, el aljibe y los arqueros.' },
   { id: 'casas', epoca: 'medieval', nombre: 'Casas con patio', fecha: 'hacia 1200', texto: 'Cuatro casas que se destapan, sobre el teatro enterrado.' },
   { id: 'alfonsi', epoca: 'castellana', nombre: 'La Cartagena de Alfonso X', fecha: 'hacia 1275', texto: 'El castillo en obras, una orden de monjes guerreros del mar y tres barcos que vuelven sin capitán.' },
+  { id: 'felipe', epoca: 'austrias', nombre: 'La muralla de Felipe II', fecha: '1576', texto: 'Casas derribadas, vecinos a pisón y un muro de tierra: la ciudad se cierra a toda prisa.' },
   { id: 'galeras', epoca: 'austrias', nombre: 'El puerto de las galeras', fecha: 'diciembre de 1601', texto: 'Diez galeras en el puerto, corsarios en la costa y una ciudad que pide ayuda.' },
   { id: 'peste', epoca: 'austrias', nombre: 'La peste de 1648', fecha: 'verano de 1648', texto: 'Una ciudad cerrada, un barbero que se queda y el hombre que retiró a los muertos.' },
   { id: 'arsenal', epoca: 'ilustrada', nombre: 'El Arsenal', fecha: 'octubre de 1775', texto: 'Dos diques secos, las bombas, la máquina de fuego y un navío en la grada.' },
@@ -69,7 +70,7 @@ export const catalogo = [
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto
