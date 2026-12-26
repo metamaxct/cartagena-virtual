@@ -587,3 +587,15 @@ casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas,
 8 | Más de treinta años después, el agua lo tapa todo.
 10 | Hoy, en el Arsenal, amarran submarinos.
 11 | [softly] Y debajo sigue el muro de aquellos hombres. Solo que nadie lo ve.
+
+## almarjal | DEBAJO DE TU CALLE | HAY UN PANTANO. | El pantano que hay debajo del Ensanche de Cartagena | El Almarjal mató de paludismo a 1.882 personas en diez años. Lo taparon con tierra, carro a carro, y encima hicieron una ciudad. | Almarjal EnsancheDeCartagena HistoriaDeEspaña
+11 | [seriously] Debajo de esta calle hay un pantano. Y mataba.
+0 | Cartagena, mil ochocientos ochenta y siete. Esto es el Almarjal.
+1 | Agua quieta. Y mosquitos.
+2 | El paludismo mata aquí a casi una de cada diez personas que mueren.
+3 | Lavar en el canal queda prohibido. Pero no hay otro lavadero.
+6 | Así que tiran la muralla y deciden taparlo todo.
+8 | Barro, escombros, medio monte. Carro a carro, hasta subir el suelo.
+9 | Y encima, calles nuevas con las esquinas cortadas.
+12 | En mil novecientos diecinueve, una riada lo volvió a inundar.
+9 | [softly] Si vives en el Ensanche, ya sabes de quién es ese charco.

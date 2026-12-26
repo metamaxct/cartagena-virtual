@@ -1,0 +1,34 @@
+// Gente del Almarjal de Cartagena entre 1887 y los años veinte: lavanderas, brigada de limpieza, quien corta barrilla, topógrafo y paseante. Figuras inventadas: ninguna es un retrato.
+// tela = blusa o vestido; manto = calzón, mandil o chaqueta; orla = faja.
+import { capsule, roundBox } from './taller.mjs';
+import { carve, agarre, pz, sombrero, busto } from './palacio-figuras.mjs';
+import { fig, manga } from './castillitos.mjs';
+import { dama } from './ciega.mjs';
+import { mangaLarga } from './marina.mjs';
+import { panuelo } from './bizantina.mjs';
+import { mG } from './guerra.mjs';
+import { add } from './escipion.mjs';
+const { abs, max, min, hypot, atan2, sin } = Math, MANTO = 3, RAW = 4, uno = [1, 1, 1], esparto = [0.72, 0.6, 0.38], paja = [0.78, 0.67, 0.42], fresno = [0.52, 0.38, 0.24], hierro = [0.24, 0.23, 0.24], blanco = [0.9, 0.88, 0.82], laton = [0.7, 0.55, 0.26];
+const blusa = { ...manga, hem: 0.84, belt: null, faja: [2, [0.5, 0.36, 0.32], 1], legT: MANTO, legC: uno, legR: 0.014, shoes: { c: esparto } };
+const ancho = (B) => B.put({ name: 'ala', head: 1, t: RAW, c: paja, sdf: (p) => { const y = p[1] - 1.685, r = hypot(p[0] / 0.96, p[2] + 0.004), h = hypot(p[0] / 0.108, (p[2] + 0.004) / 0.128), copa = max(hypot(h, max(0, y - 0.03) / 0.085) * 0.108 - 0.108, -y - 0.006), ala = max(abs(y - 0.012 + 0.16 * max(0, r - 0.12)) - 0.008, r - 0.205); return min(copa, ala); }, box: [[-0.24, 1.62, -0.26], [0.24, 1.84, 0.26]], cell: 0.006, tris: 1000, bone: 'hat', fine: 'head' });
+const vestida = (spec, ...m) => { const B = mangaLarga(dama({ hair: 'corto', ...spec }, { falda: { bajo: 0.1, vuelo: 0.06, tirantes: 0, cinto: [0.3, 0.22, 0.16], pliegues: 18, escote: 1.5 } })); for (const f of m) f(B); return B; };
+const delantal = (B) => pz(B, 'delantal', uno, (p) => { const k = 1 + 0.55 * max(0, 0.96 - p[1]), r = hypot(p[0] / (0.17 * k), (p[2] - 0.01) / (0.15 * k)) * 0.15 * k - 0.15 * k; return max(abs(r) - 0.009, abs(p[0]) - 0.15 * k, 0.1 - p[1], p[1] - 1.0, -p[2]); }, [[-0.32, 0.08, -0.02], [0.32, 1.02, 0.34]], { tris: 420, bone: 'hips', t: MANTO, cell: 0.008 });
+// Prenda que se frota: un rollo de tela entre las dos manos
+const ropa = (B) => { const g = agarre(B, 1), h = agarre(B, 0), a = add(g, [-0.07, -0.03, 0.04]), b = add(h, [0.07, -0.03, 0.04]); pz(B, 'ropa', blanco, (p) => capsule(p, a, b, 0.05 + 0.008 * sin(p[0] * 70) + 0.006 * sin(p[2] * 60)), [a, b], { m: 0.09, tris: 260, bone: 'chest', arm: 1, cell: 0.008 }); };
+const azada = (B) => { const g = agarre(B, 1), h = agarre(B, 0), u = h.map((v, i) => v - g[i]), l = hypot(...u), k = u.map((v) => v / l), a = g.map((v, i) => v - k[i] * 0.3), b = h.map((v, i) => v + k[i] * 0.8); pz(B, 'mango', fresno, (p) => capsule(p, a, b, 0.016), [a, b], { m: 0.04, tris: 120, bone: 'chest', arm: 1, cell: 0.007 }); pz(B, 'pala', hierro, (p) => { const q = p.map((v, i) => v - b[i]), t = q[0] * k[0] + q[1] * k[1] + q[2] * k[2], y = q[1] - t * k[1], z = q[2] - t * k[2]; return max(abs(t) - 0.007, abs(q[0]) - 0.09, -y * 0.9 - z * 0 - 0.02 - 0.2 + 0 * z, y - 0.03); }, [add(b, [-0.12, -0.28, -0.16]), add(b, [0.12, 0.08, 0.16])], { tris: 80, bone: 'chest', arm: 1, cell: 0.007 }); };
+const hoz = (B) => { const g = agarre(B, 1), P = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1.05 + (1.2 * i) / 8); return add(g, [0, 0.02 + 0.085 * sin(a), 0.19 + 0.085 * Math.cos(a)]); }); pz(B, 'mango', fresno, (p) => capsule(p, add(g, [0, 0, -0.06]), P[0], 0.015), [add(g, [0, 0, -0.06]), P[0]], { m: 0.04, tris: 80, bone: 'foreR', arm: 1, cell: 0.006 }); pz(B, 'hoz', hierro, (p) => { let d = 9; for (let i = 0; i < 8; i++) d = min(d, capsule(p, P[i], P[i + 1], 0.012 - 0.0008 * i)); return d; }, [add(g, [0, -0.14, 0.06]), add(g, [0, 0.14, 0.36])], { m: 0.04, tris: 420, bone: 'foreR', arm: 1, cell: 0.005 }); };
+// Sombrero de campana de los años veinte
+const campana = (B) => B.put({ name: 'campana', head: 1, t: MANTO, c: uno, sdf: (p) => { const y = p[1] - 1.63, r = hypot(p[0] / 0.106, (p[2] + 0.006) / 0.124); return max(hypot(r, max(0, y) / 0.15) * 0.11 - 0.11 - 0.25 * max(0, -y - 0.01), -y - 0.045, 0.1 - hypot(p[0] / 0.098, (p[2] + 0.006) / 0.115, max(0, y) / 0.14) * 0.1); }, box: [[-0.17, 1.57, -0.2], [0.17, 1.8, 0.18]], cell: 0.0048, tris: 420, bone: 'hat', fine: 'head' });
+const bolsito = (B) => { const g = agarre(B, 0), c = add(g, [0, -0.13, 0.01]); pz(B, 'bolsito', [0.24, 0.13, 0.1], (p) => min(roundBox(p, c, [0.022, 0.07, 0.085], 0.015), max(abs(hypot(p[1] - g[1] + 0.05, p[2] - c[2]) - 0.05) - 0.005, abs(p[0] - c[0]) - 0.005)), [add(c, [-0.05, -0.1, -0.12]), add(c, [0.05, 0.17, 0.12])], { tris: 110, bone: 'foreL', arm: 1, cell: 0.006 }); };
+const libreta = (B) => { const g = agarre(B, 0), c = add(g, [-0.05, 0.03, 0.03]); pz(B, 'libreta', [0.86, 0.82, 0.7], (p) => max(abs(p[0] - c[0]) - 0.075, abs(p[2] - c[2]) - 0.1, abs(p[1] - c[1] - 0.35 * (p[2] - c[2])) - 0.009), [add(c, [-0.09, -0.06, -0.12]), add(c, [0.09, 0.07, 0.12])], { tris: 60, bone: 'foreL', arm: 1, cell: 0.006 }); }; void laton; void busto;
+const frota = (y, z) => ({ armL: [[0.25, y + 0.2, 0.3], [0.09, y, z]], armR: [[-0.25, y + 0.2, 0.3], [-0.09, y, z]], dir: [[-0.4, -0.4, 0.8], [0.4, -0.4, 0.8]], palm: [[0, -1, 0], [0, -1, 0]], curl: [0.8, 0.8] });
+const cavar = { armL: [[0.24, 1.08, 0.24], [0.06, 0.86, 0.46]], armR: [[-0.27, 1.2, 0.1], [-0.1, 1.12, 0.3]], dir: [[-0.6, 0.2, 0.7], [0.5, 0.1, 0.8]], palm: [[-0.3, -0.8, 0.2], [0.4, 0.8, 0]], curl: [0.95, 0.95] };
+const defs = {
+  w_al_lava: () => vestida({ seed: 4001, lean: 0.27, ...frota(0.86, 0.46) }, delantal, panuelo, ropa),
+  w_al_lava2: () => vestida({ seed: 4002, lean: 0.22, hair: 'corto', ...frota(0.88, 0.44) }, delantal, ropa),
+  w_al_azada: () => fig({ seed: 4003, mustache: 1, lean: 0.24, step: 0.16, ...cavar }, blusa, ancho, azada),
+  w_al_barrilla: () => fig({ seed: 4004, lean: 0.48, step: 0.14, beard: 0.5, armL: [[0.26, 0.98, 0.34], [0.12, 0.78, 0.55]], armR: [[-0.26, 0.98, 0.34], [-0.16, 0.74, 0.5]], dir: [[-0.2, -0.4, 0.8], [0.2, -0.3, 0.9]], palm: [[-1, 0, 0], [1, 0, 0]], curl: [0.8, 0.95] }, blusa, ancho, hoz),
+  w_al_nivel: () => fig({ seed: 4005, mustache: 1.1, lean: 0.2, step: 0.06, armR: [[-0.27, 1.22, 0.14], [-0.1, 1.32, 0.36]], armL: [[0.26, 1.14, 0.1], [0.14, 1.12, 0.32]], dir: [[-0.4, 0.2, 0.9], [0.4, 0.2, 0.9]], palm: [[0, 1, 0], [0.8, 0, 0]], curl: [0.5, 0.5] }, { ...manga, coat: 'chaqueta', hem: 0.8, belt: null, vtop: 0.055, vbot: 1.25, tie: null, legT: MANTO, legC: uno }, (B) => sombrero(B, 'canotier', {}), libreta),
+  w_al_campana: () => mG({ seed: 4006, armL: [[0.24, 1.12, -0.02], [0.2, 0.97, 0.16]], armR: [[-0.24, 1.12, 0], [-0.2, 0.92, 0.1]], curl: [0.9, 0.3] }, { bajo: 0.4, pelo: 'melena', tocado: campana, props: bolsito }),
+};
+export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8500, [2000, 400, 120])]));

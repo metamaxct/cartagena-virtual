@@ -44,6 +44,7 @@ export const catalogo = [
   { id: 'lucia', epoca: '1899', nombre: 'Santa Lucía', fecha: 'una mañana hacia 1900', texto: 'El barrio de las redes y del vidrio: la pesca en el muelle y el horno en marcha.' },
   { id: 'puertas', epoca: '1899', nombre: 'Puertas del Muelle', fecha: '1899', texto: 'El carro bajo los arcos, un falucho y la dársena de botes.' },
   { id: 'estacion', epoca: '1899', nombre: 'La estación de ferrocarril', fecha: 'una mañana hacia 1908', texto: 'La fachada que se quita, el vestíbulo y sus viviendas en sección, y los andenes con el vapor a punto.' },
+  { id: 'almarjal', epoca: '1899', nombre: 'La desecación del Almarjal', fecha: '1887, 1900 y 1928', texto: 'Del pantano de las fiebres a las calles del Ensanche, a fuerza de tierra.' },
   { id: 'palacio', epoca: '1899', nombre: 'Palacio Consistorial', fecha: '1908', texto: 'El Ayuntamiento al anochecer, con su escalera imperial.' },
   { id: 'mayor', epoca: '1899', nombre: 'Calle Mayor', fecha: '1916', texto: 'Casa Cervantes, Casino y Llagostera, con las tiendas abiertas.' },
   { id: 'hotel', epoca: '1899', nombre: 'Gran Hotel', fecha: '1916', texto: 'La cúpula, la plazuela y las habitaciones en sección.' },
@@ -71,7 +72,7 @@ export const catalogo = [
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe', 'darsena'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe', 'darsena', 'almarjal'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto
