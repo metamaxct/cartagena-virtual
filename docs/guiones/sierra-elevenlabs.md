@@ -63,7 +63,7 @@ Llegó a haber casi SEISCIENTOS en la sierra. Hoy queda uno.
 
 ### 03 · Bajar en cubo
 
-Entra hacia 0:31. Guárdalo como `03.mp3`.
+Entra hacia 0:34. Guárdalo como `03.mp3`.
 
 ```text
 En esa cuba sube el mineral. Y al principio también bajaban en ella los HOMBRES.
@@ -75,7 +75,7 @@ Muchos trabajan descalzos, o con alpargatas de esparto.
 
 ### 04 · El manto
 
-Entra hacia 0:46. Guárdalo como `04.mp3`.
+Entra hacia 0:51. Guárdalo como `04.mp3`.
 
 ```text
 El mineral de plomo se extiende como una manta entre las capas de roca. Por eso la cueva es ancha y BAJA.
@@ -85,7 +85,7 @@ Se arranca con pico, con maza y a fuerza de espalda. Y se dejan pilares, para qu
 
 ### 05 · La gavia
 
-Entra hacia 1:00. Guárdalo como `05.mp3`.
+Entra hacia 1:06. Guárdalo como `05.mp3`.
 
 ```text
 [slowly] Ahora mira esta fila. Son NIÑOS.
@@ -95,7 +95,7 @@ Se llama la gavia. Se pasan los capazos de mano en mano, desde el tajo hasta el 
 
 ### 06 · Once kilos y medio
 
-Entra hacia 1:10. Guárdalo como `06.mp3`.
+Entra hacia 1:19. Guárdalo como `06.mp3`.
 
 ```text
 [sorrowful] Cada capazo pesa más de once kilos. La ley prohíbe emplear a menores de diez años. Aquí se empieza con OCHO.
@@ -105,7 +105,7 @@ En las minas de plomo de Murcia, casi cuatro de cada diez trabajadores no han cu
 
 ### 07 · Llega el vapor
 
-Entra hacia 1:24. Guárdalo como `07.mp3`.
+Entra hacia 1:35. Guárdalo como `07.mp3`.
 
 ```text
 Algunas minas ya no necesitan mula. Tienen una máquina de VAPOR, traída de Inglaterra.
@@ -115,7 +115,7 @@ La caldera empuja, el volante gira y el tambor recoge el cable. Pero son pocas: 
 
 ### 08 · Separar el plomo
 
-Entra hacia 1:38. Guárdalo como `08.mp3`.
+Entra hacia 1:50. Guárdalo como `08.mp3`.
 
 ```text
 Arriba hay que separar lo que vale de lo que no. Estas son las cribas CARTAGENERAS.
@@ -125,7 +125,7 @@ Arriba hay que separar lo que vale de lo que no. Estas son las cribas CARTAGENER
 
 ### 09 · El horno
 
-Entra hacia 1:50. Guárdalo como `09.mp3`.
+Entra hacia 2:04. Guárdalo como `09.mp3`.
 
 ```text
 Y lo que queda va al fuego. El plomo sale líquido y se enfría en moldes.
@@ -135,7 +135,7 @@ A esos lingotes los llaman GALÁPAGOS, como las tortugas. Se embarcan rumbo al e
 
 ### 10 · El humo
 
-Entra hacia 2:02. Guárdalo como `10.mp3`.
+Entra hacia 2:17. Guárdalo como `10.mp3`.
 
 ```text
 ¿Y ese gusano de piedra que sube por el monte? Es una CHIMENEA tumbada.
@@ -145,7 +145,7 @@ Lleva los humos de los hornos hasta arriba, lejos de las casas y de la gente.
 
 ### 11 · Cobrar en vales
 
-Entra hacia 2:12. Guárdalo como `11.mp3`.
+Entra hacia 2:28. Guárdalo como `11.mp3`.
 
 ```text
 [quietly] El minero cobra cuando se vende el mineral. Pueden pasar MESES.
@@ -155,7 +155,7 @@ Mientras tanto le dan vales, que solo sirven en ciertas tiendas. Si los quiere c
 
 ### 12 · El tren y los burros
 
-Entra hacia 2:24. Guárdalo como `12.mp3`.
+Entra hacia 2:40. Guárdalo como `12.mp3`.
 
 ```text
 [warmly] Desde mil ochocientos setenta y cuatro hay un tranvía de vapor hasta CARTAGENA.
@@ -165,7 +165,7 @@ Pero los burros siguen ahí, con los serones llenos. El futuro llega, y lo de si
 
 ### 13 · Quién la vació
 
-Entra hacia 2:36. Guárdalo como `13.mp3`.
+Entra hacia 2:53. Guárdalo como `13.mp3`.
 
 ```text
 El plomo de esta sierra cruzó el MAR. Las manos que lo sacaron casi nunca salieron de aquí.

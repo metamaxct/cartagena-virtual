@@ -2,7 +2,7 @@
 
 Maqueta `salazones`, época romana (tardía): la bahía de Mazarrón hacia el año 400. El botón quita los tejados de la fábrica y del taller de alfareros.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

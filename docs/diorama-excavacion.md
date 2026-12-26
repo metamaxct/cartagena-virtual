@@ -2,7 +2,7 @@
 
 Maqueta `excavacion`, siglo XX: febrero de 1990. Al levantar la capa del barrio se ve el graderío que había debajo.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

@@ -51,7 +51,7 @@ Estamos hacia mil setecientos cincuenta y cuatro. Cartagena está construyendo u
 
 ### 02 · El plano
 
-Entra hacia 0:14. Guárdalo como `02.mp3`.
+Entra hacia 0:17. Guárdalo como `02.mp3`.
 
 ```text
 El rey quiere barcos de guerra, y los barcos necesitan una casa: el ARSENAL. Lo dirige el ingeniero Sebastián Feringán.
@@ -61,7 +61,7 @@ El rey quiere barcos de guerra, y los barcos necesitan una casa: el ARSENAL. Lo 
 
 ### 03 · Diez metros abajo
 
-Entra hacia 0:26. Guárdalo como `03.mp3`.
+Entra hacia 0:31. Guárdalo como `03.mp3`.
 
 ```text
 El problema está AQUÍ ABAJO. El muelle tiene que pisar suelo firme, y el suelo firme está casi diez metros bajo el agua.
@@ -71,7 +71,7 @@ Feringán escribió que no había obra IGUAL en Europa. Y no lo decía por presu
 
 ### 04 · La barrera
 
-Entra hacia 0:41. Guárdalo como `04.mp3`.
+Entra hacia 0:48. Guárdalo como `04.mp3`.
 
 ```text
 [curious] ¿Cómo se trabaja debajo del mar? Primero se le CIERRA EL PASO. Dos filas de troncos, y arcilla bien apretada en medio.
@@ -81,7 +81,7 @@ Eso se llama ATAGUÍA. Esos puntales de dentro aguantan el empujón del agua.
 
 ### 05 · Cinco bombas
 
-Entra hacia 0:55. Guárdalo como `05.mp3`.
+Entra hacia 1:03. Guárdalo como `05.mp3`.
 
 ```text
 Pero el agua es terca. Brota del suelo, por TODAS PARTES. Hay que sacarla sin parar.
@@ -93,7 +93,7 @@ Son bombas de CADENA. Giras la manivela y la cadena sube el agua por un tubo, co
 
 ### 06 · Espuerta a espuerta
 
-Entra hacia 1:15. Guárdalo como `06.mp3`.
+Entra hacia 1:26. Guárdalo como `06.mp3`.
 
 ```text
 Con el fondo ya seco, a PICO. Y la tierra, en espuertas, cuesta arriba.
@@ -103,7 +103,7 @@ Suben cargados y bajan vacíos. Una vez, y otra, y OTRA.
 
 ### 07 · El muro
 
-Entra hacia 1:25. Guárdalo como `07.mp3`.
+Entra hacia 1:38. Guárdalo como `07.mp3`.
 
 ```text
 Arriba, los canteros dejan cada piedra a su medida. MILES de piedras.
@@ -113,7 +113,7 @@ Abajo, el muro crece por escalones. Fíjate bien en él, porque dentro de un rat
 
 ### 08 · Cavar bajo el agua
 
-Entra hacia 1:37. Guárdalo como `08.mp3`.
+Entra hacia 1:52. Guárdalo como `08.mp3`.
 
 ```text
 [playfully] ¿Y se secó toda la dársena? ¡Qué va! La mayor parte se cavó CON EL AGUA PUESTA.
@@ -123,7 +123,7 @@ Desde un pontón, una cuchara enorme rasca el fondo y sube el FANGO. Y vuelta a 
 
 ### 09 · Que entre el mar
 
-Entra hacia 1:49. Guárdalo como `09.mp3`.
+Entra hacia 2:05. Guárdalo como `09.mp3`.
 
 ```text
 [awe] Enero de mil setecientos OCHENTA Y DOS. Se cierran las cuentas. Han pasado más de treinta años.
@@ -135,7 +135,7 @@ Feringán no llegó a verlo. Murió VEINTE AÑOS antes, con la obra a medias.
 
 ### 10 · Un navío al muelle
 
-Entra hacia 2:06. Guárdalo como `10.mp3`.
+Entra hacia 2:25. Guárdalo como `10.mp3`.
 
 ```text
 Y para esto era. Un navío de guerra, con sus SETENTA Y CUATRO cañones, pegado al muelle como si nada.
@@ -145,7 +145,7 @@ Maderas, cuerdas, anclas, barriles. Aquí se arma, se repara y se VUELVE al mar.
 
 ### 11 · El mismo muelle, hoy
 
-Entra hacia 2:19. Guárdalo como `11.mp3`.
+Entra hacia 2:40. Guárdalo como `11.mp3`.
 
 ```text
 [surprised] Y ahora, un salto de más de DOSCIENTOS AÑOS. El muelle sigue ahí. Lo que cambia es el barco.
@@ -155,7 +155,7 @@ Donde amarraban los navíos, hoy amarran SUBMARINOS. El Arsenal todavía es de l
 
 ### 12 · Lo que tapa el agua
 
-Entra hacia 2:31. Guárdalo como `12.mp3`.
+Entra hacia 2:54. Guárdalo como `12.mp3`.
 
 ```text
 [mischievously] ¿Quitamos el agua un momento? Ahí lo tienes. El muro de aquellos hombres, ENTERO, aguantando.
@@ -165,7 +165,7 @@ Sacar el agua, hacer el muelle, echar los cimientos: eso fue lo caro. Y es lo qu
 
 ### 13 · Un reloj con mala suerte
 
-Entra hacia 2:43. Guárdalo como `13.mp3`.
+Entra hacia 3:10. Guárdalo como `13.mp3`.
 
 ```text
 La puerta tiene una torre, y la torre un reloj de Londres. Llegó en mil ochocientos sesenta y dos… ROTO.

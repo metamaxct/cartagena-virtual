@@ -25,7 +25,7 @@ Español, inglés y francés. Se usa el idioma elegido en el menú de salida o e
 
 ## Grabar con ElevenLabs
 
-La voz elegida para todas es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. De las cincuenta y cuatro, cuarenta y seis están grabadas en español. `peste`, `excavacion`, `salazones`, `asamblea`, `sierra`, `felipe`, `darsena` y `almarjal` llevan una voz sintética provisional (`scripts/sin_cora.py`). No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
+La voz elegida para todas es «Cora - Relaxed & Natural» (`Sp57wugtIMQc3lhms94f`), con Eleven v4. Las cincuenta y cuatro están grabadas en español. Si una maqueta nueva espera su turno con voz provisional, se apunta en `scripts/sin_cora.py`. No uses en ellas el paso 3 sin `--grabado` ni sin decir idioma: volvería la voz sintética (para regenerar los otros, `… <maqueta> en fr`). El inglés y el francés siguen con voz sintética.
 
 Hay un guion por maqueta en [guiones](guiones/), con las indicaciones de tono, énfasis y pausas; por ejemplo, el del [Teatro](guiones/teatro-elevenlabs.md). Las grabaciones se incorporan con `python scripts/recorridos-voz.py teatro es --grabado CARPETA` (cambia el nombre de la maqueta), que vuelve a sincronizar la cámara y los subtítulos.
 

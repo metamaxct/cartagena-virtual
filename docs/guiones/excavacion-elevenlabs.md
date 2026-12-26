@@ -51,7 +51,7 @@ Las fábricas cierran, y la ciudad pasa un mal momento. Está a punto de encontr
 
 ### 02 · Arriba, el barrio
 
-Entra hacia 0:15. Guárdalo como `02.mp3`.
+Entra hacia 0:17. Guárdalo como `02.mp3`.
 
 ```text
 Este es el Barrio de Pescadores. Casas pequeñas en cuesta, muchas ya medio caídas.
@@ -61,7 +61,7 @@ Abajo hubo un palacio, el de la Condesa de Peralta. Ya no está. Aquí se va a c
 
 ### 03 · La escalera del tiempo
 
-Entra hacia 0:28. Guárdalo como `03.mp3`.
+Entra hacia 0:32. Guárdalo como `03.mp3`.
 
 ```text
 Pero antes hay que mirar debajo. Y debajo hay DE TODO.
@@ -71,7 +71,7 @@ Pero antes hay que mirar debajo. Y debajo hay DE TODO.
 
 ### 04 · Rojo, azul y amarillo
 
-Entra hacia 0:37. Guárdalo como `04.mp3`.
+Entra hacia 0:42. Guárdalo como `04.mp3`.
 
 ```text
 Hace unos cuatrocientos años, aquí se teñía ropa. Un horno redondo, de tres metros, y balsas alrededor.
@@ -81,7 +81,7 @@ El suelo sobre el que lo montaron era durísimo. Nadie se preguntó POR QUÉ.
 
 ### 05 · Una casa andalusí
 
-Entra hacia 0:50. Guárdalo como `05.mp3`.
+Entra hacia 0:56. Guárdalo como `05.mp3`.
 
 ```text
 Más abajo, una casa andalusí de hace ochocientos años. Paredes de cal, un patio, un horno de alfarero.
@@ -91,7 +91,7 @@ Y la vajilla: platos con vidriado verde y color miel.
 
 ### 06 · Venidos de Oriente
 
-Entra hacia 1:02. Guárdalo como `06.mp3`.
+Entra hacia 1:09. Guárdalo como `06.mp3`.
 
 ```text
 Otro escalón. Año seiscientos. Cartagena es BIZANTINA, y aquí viven apretados.
@@ -101,7 +101,7 @@ Un fogón, un molino de mano, ánforas de África. Todo quedó bajo un metro de 
 
 ### 07 · Piezas que no encajan
 
-Entra hacia 1:14. Guárdalo como `07.mp3`.
+Entra hacia 1:24. Guárdalo como `07.mp3`.
 
 ```text
 Y ahora, un mercado del siglo quinto. Tiendas estrechas, hechas con piedras MUY buenas. Demasiado buenas.
@@ -111,7 +111,7 @@ Columnas rosas. Capiteles de mármol blanco. ¿De dónde habían salido? Se pens
 
 ### 08 · Seis de febrero
 
-Entra hacia 1:27. Guárdalo como `08.mp3`.
+Entra hacia 1:41. Guárdalo como `08.mp3`.
 
 ```text
 [quietly] Llegamos al fondo. Un pasillo, dos muros de más de tres metros, y una PUERTA.
@@ -121,7 +121,7 @@ Y caída junto a ella, la piedra que la coronaba.
 
 ### 09 · Unas letras
 
-Entra hacia 1:37. Guárdalo como `09.mp3`.
+Entra hacia 1:52. Guárdalo como `09.mp3`.
 
 ```text
 Está partida en dos y le falta un trozo. Pero se lee: AUGUSTI. El emperador Augusto.
@@ -133,7 +133,7 @@ Seguramente nombra a su nieto Cayo César. Hace dos mil años, la ciudad le dedi
 
 ### 10 · A la vista de todos
 
-Entra hacia 1:57. Guárdalo como `10.mp3`.
+Entra hacia 2:14. Guárdalo como `10.mp3`.
 
 ```text
 [chuckles] ¿Y aquel suelo tan duro? Era el ESCENARIO. Hormigón romano, de unos cuarenta y cinco metros de largo.
@@ -143,7 +143,7 @@ Durante años fue el suelo de un patio. La gente lo pisaba sin saberlo.
 
 ### 11 · Pinceles y paciencia
 
-Entra hacia 2:09. Guárdalo como `11.mp3`.
+Entra hacia 2:28. Guárdalo como `11.mp3`.
 
 ```text
 Ahora toca medirlo todo. Lo que se saca de la tierra no se puede volver a poner.
@@ -153,7 +153,7 @@ Y cada trozo de plato se lava, se numera y se dibuja. Miles de veces.
 
 ### 12 · Lo que había debajo
 
-Entra hacia 2:20. Guárdalo como `12.mp3`.
+Entra hacia 2:40. Guárdalo como `12.mp3`.
 
 ```text
 [awe] Levantamos el barrio. Ahí está: un graderío para SIETE MIL personas.
@@ -163,7 +163,7 @@ En una esquina, la Catedral Vieja se apoya encima. Y nadie había escrito una so
 
 ### 13 · Los que miran
 
-Entra hacia 2:32. Guárdalo como `13.mp3`.
+Entra hacia 2:55. Guárdalo como `13.mp3`.
 
 ```text
 Harán falta casi veinte años para abrirlo al público. El museo llega en dos mil ocho.

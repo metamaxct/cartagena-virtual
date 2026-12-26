@@ -51,7 +51,7 @@ Lo que esta maqueta no puede enseñarte es el OLOR. Y se notaba desde lejos.
 
 ### 02 · Todos a tirar
 
-Entra hacia 0:13. Guárdalo como `02.mp3`.
+Entra hacia 0:15. Guárdalo como `02.mp3`.
 
 ```text
 [curious] Mira la orilla. Esos corchos en media luna no están ahí por casualidad.
@@ -63,7 +63,7 @@ Si hoy viene llena, esta noche no descansa NADIE.
 
 ### 03 · Contra el reloj
 
-Entra hacia 0:29. Guárdalo como `03.mp3`.
+Entra hacia 0:31. Guárdalo como `03.mp3`.
 
 ```text
 El pescado fresco no espera. Al sol, en unas horas, ya no vale nada.
@@ -73,7 +73,7 @@ Por eso la fábrica está a cuatro pasos de la orilla. De la arena, al cesto, y 
 
 ### 04 · Quitamos el tejado
 
-Entra hacia 0:41. Guárdalo como `04.mp3`.
+Entra hacia 0:45. Guárdalo como `04.mp3`.
 
 ```text
 Y esta es la fábrica. Le quitamos el tejado para verla trabajar.
@@ -83,7 +83,7 @@ Un patio, unas mesas, un almacén de sal, y alrededor, las piletas. Era una INDU
 
 ### 05 · Cuchillos rápidos
 
-Entra hacia 0:53. Guárdalo como `05.mp3`.
+Entra hacia 0:59. Guárdalo como `05.mp3`.
 
 ```text
 Primero, los cuchillos. Fuera tripas, fuera cabezas, y el pescado grande, en trozos.
@@ -93,7 +93,7 @@ Pero las tripas no se tiran. [mischievously] Guárdalas en la memoria, que vuelv
 
 ### 06 · Pescado y sal
 
-Entra hacia 1:04. Guárdalo como `06.mp3`.
+Entra hacia 1:12. Guárdalo como `06.mp3`.
 
 ```text
 A la pileta. Una capa de pescado, otra de sal. Otra de pescado, otra de sal. Hasta arriba.
@@ -105,7 +105,7 @@ Sin neveras ni latas, la sal era la GRAN manera de guardar tanto pescado.
 
 ### 07 · Hecha para no gotear
 
-Entra hacia 1:20. Guárdalo como `07.mp3`.
+Entra hacia 1:30. Guárdalo como `07.mp3`.
 
 ```text
 Esta la están fregando. Fíjate en las paredes: un mortero rojizo, que no deja pasar el agua.
@@ -115,7 +115,7 @@ Y los rincones, redondeados. Así no se queda nada pegado. Dieciséis siglos des
 
 ### 08 · Vuelven las tripas
 
-Entra hacia 1:34. Guárdalo como `08.mp3`.
+Entra hacia 1:45. Guárdalo como `08.mp3`.
 
 ```text
 [playfully] ¿Te acuerdas de las tripas? Aquí están. Con sal, peces pequeños, y mucho tiempo.
@@ -125,7 +125,7 @@ Sale una salsa: el GARUM. En Roma lo echaban a casi todo, lo usaban de medicina,
 
 ### 09 · Un regalo enterrado
 
-Entra hacia 1:47. Guárdalo como `09.mp3`.
+Entra hacia 2:01. Guárdalo como `09.mp3`.
 
 ```text
 [curious] Y esto apareció junto a una pileta. Una jarrita enterrada, con restos de algo dentro.
@@ -135,7 +135,7 @@ Quizá fue una ofrenda, para que la fábrica empezara con buena suerte.
 
 ### 10 · Hacen falta envases
 
-Entra hacia 1:58. Guárdalo como `10.mp3`.
+Entra hacia 2:12. Guárdalo como `10.mp3`.
 
 ```text
 Tanto pescado necesita ENVASES. Los hacían en El Mojón, en la misma bahía: ánforas de barro, una tras otra.
@@ -145,7 +145,7 @@ Del fondo de la bahía han salido muchas. Las que se torcían en el horno acabab
 
 ### 11 · Los que trabajaban aquí
 
-Entra hacia 2:13. Guárdalo como `11.mp3`.
+Entra hacia 2:27. Guárdalo como `11.mp3`.
 
 ```text
 [softly] Cerca del alfar hay un cementerio. Se excavaron cuarenta y nueve tumbas. Siete de los enterrados eran niños.
@@ -155,7 +155,7 @@ Quizá eran las familias de los alfareros. No sabemos sus nombres. Sabemos lo qu
 
 ### 12 · Rumbo a otras mesas
 
-Entra hacia 2:27. Guárdalo como `12.mp3`.
+Entra hacia 2:44. Guárdalo como `12.mp3`.
 
 ```text
 Un tapón, y que no entre ni una gota de aire. O eso esperaban.
@@ -167,7 +167,7 @@ El imperio se tambalea, pero la gente sigue queriendo comer BIEN.
 
 ### 13 · Debajo de un edificio
 
-Entra hacia 2:41. Guárdalo como `13.mp3`.
+Entra hacia 3:00. Guárdalo como `13.mp3`.
 
 ```text
 La fábrica se olvidó. En mil novecientos setenta y seis, al hacer los cimientos de un edificio, aparecieron las piletas.

@@ -51,7 +51,7 @@ Año mil ochocientos ochenta y siete. Se llama el ALMARJAL, y empieza donde acab
 
 ### 02 · Agua que no se va
 
-Entra hacia 0:13. Guárdalo como `02.mp3`.
+Entra hacia 0:14. Guárdalo como `02.mp3`.
 
 ```text
 Llueve, bajan las ramblas y el agua se queda aquí. El Arsenal le cerró la salida al mar. Y el agua QUIETA…
@@ -61,7 +61,7 @@ Llueve, bajan las ramblas y el agua se queda aquí. El Arsenal le cerró la sali
 
 ### 03 · Las tercianas
 
-Entra hacia 0:26. Guárdalo como `03.mp3`.
+Entra hacia 0:30. Guárdalo como `03.mp3`.
 
 ```text
 [sorrowful] Una manta, en pleno sol. Eso es el PALUDISMO: escalofríos, fiebre, y vuelta a empezar.
@@ -71,7 +71,7 @@ En diez años mató a mil ochocientas ochenta y dos personas. Casi UNA DE CADA D
 
 ### 04 · Prohibido lavar
 
-Entra hacia 0:40. Guárdalo como `04.mp3`.
+Entra hacia 0:47. Guárdalo como `04.mp3`.
 
 ```text
 Y aun así, aquí se lava la ropa. No es por gusto. Es que NO HAY otro lavadero.
@@ -81,7 +81,7 @@ En octubre llega una orden de Madrid: PROHIBIDO lavar en el canal. Y que el Ayun
 
 ### 05 · Azadas y eucaliptos
 
-Entra hacia 0:52. Guárdalo como `05.mp3`.
+Entra hacia 1:02. Guárdalo como `05.mp3`.
 
 ```text
 La orden pide más. Una brigada que limpie el canal, dos veces por semana COMO POCO.
@@ -91,7 +91,7 @@ La orden pide más. Una brigada que limpie el canal, dos veces por semana COMO P
 
 ### 06 · Una ciudad sin sitio
 
-Entra hacia 1:06. Guárdalo como `06.mp3`.
+Entra hacia 1:18. Guárdalo como `06.mp3`.
 
 ```text
 Mientras tanto, detrás de la muralla no cabe UN ALMA. La ciudad necesita crecer, y solo puede crecer hacia el pantano.
@@ -101,7 +101,7 @@ Así que las dos cosas se vuelven una. Curar el Almarjal y CONSTRUIR encima.
 
 ### 07 · Abajo el muro
 
-Entra hacia 1:20. Guárdalo como `07.mp3`.
+Entra hacia 1:33. Guárdalo como `07.mp3`.
 
 ```text
 [excited] Mil ochocientos noventa y uno. ¡Cae el PRIMER trozo de muralla!
@@ -111,7 +111,7 @@ Lo que protegió a la ciudad durante más de un siglo, ahora le ESTORBA.
 
 ### 08 · La salud del pueblo
 
-Entra hacia 1:30. Guárdalo como `08.mp3`.
+Entra hacia 1:42. Guárdalo como `08.mp3`.
 
 ```text
 Se convoca un concurso para diseñar la ciudad nueva. [chuckles] Se presenta UNO. Y gana.
@@ -121,7 +121,7 @@ Se titula «Salus Populi», la salud del pueblo. Calles rectas, canales para el 
 
 ### 09 · Tapar un pantano
 
-Entra hacia 1:44. Guárdalo como `09.mp3`.
+Entra hacia 1:59. Guárdalo como `09.mp3`.
 
 ```text
 ¿Y cómo se seca un pantano? Primero, un CANAL que se lleve el agua. Y después, tierra.
@@ -133,7 +133,7 @@ Mucha tierra. Hay que subir el suelo hasta CINCO METROS sobre el mar. Piensa en 
 
 ### 10 · Calles nuevas
 
-Entra hacia 2:03. Guárdalo como `10.mp3`.
+Entra hacia 2:21. Guárdalo como `10.mp3`.
 
 ```text
 [awe] Y ahora, mira. Hacia mil novecientos veintiocho. Donde había juncos hay ACERAS.
@@ -143,7 +143,7 @@ Fíjate en la esquina: está CORTADA. Las manzanas se dibujaron así, y así sig
 
 ### 11 · Sin prisa
 
-Entra hacia 2:15. Guárdalo como `11.mp3`.
+Entra hacia 2:35. Guárdalo como `11.mp3`.
 
 ```text
 [playfully] ¿Una ciudad entera de golpe? ¡Qué va! En casi veinte años se entregaron SIETE edificios.
@@ -153,7 +153,7 @@ Lo demás eran solares, estupendos para jugar a la pelota. Luego llegaron los HO
 
 ### 12 · Debajo de la calle
 
-Entra hacia 2:29. Guárdalo como `12.mp3`.
+Entra hacia 2:49. Guárdalo como `12.mp3`.
 
 ```text
 [mischievously] ¿Levantamos la calle? Arriba, el relleno, por capas. Y abajo, NEGRO, el fango del Almarjal.
@@ -163,7 +163,7 @@ El pantano no se fue. Está TAPADO. Por eso aquí las casas necesitan cimientos 
 
 ### 13 · El agua se acuerda
 
-Entra hacia 2:41. Guárdalo como `13.mp3`.
+Entra hacia 3:05. Guárdalo como `13.mp3`.
 
 ```text
 Y el agua tiene memoria. En septiembre de mil novecientos diecinueve, una riada volvió a hacer de esto una LAGUNA.

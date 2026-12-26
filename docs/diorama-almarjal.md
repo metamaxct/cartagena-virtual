@@ -2,7 +2,7 @@
 
 Maqueta `almarjal`: un mismo trozo de terreno en tres momentos, en un ciclo de 180 s. En 1887, el pantano con lavanderas, brigada de limpieza y enfermos de tercianas; hacia 1900, el terraplén, el canal y el derribo de la muralla; hacia 1928, las calles del Ensanche con casas en chaflán, hotelitos y solares. El botón levanta la calle y deja ver el relleno, el fango y el canal viejo.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

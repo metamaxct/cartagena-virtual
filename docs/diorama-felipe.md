@@ -2,7 +2,7 @@
 
 Maqueta `felipe`, siglo XVI: la muralla de Antonelli en obras, 1576, en la ladera norte del Molinete, vista desde el Almarjal. Ciclo de 100 s. El botón quita el tejado y medio muro del horno.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

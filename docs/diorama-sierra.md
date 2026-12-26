@@ -2,7 +2,7 @@
 
 Maqueta `sierra`, siglo XIX: una mina de plomo de la sierra de Cartagena-La Unión hacia 1880, en corte. Es un modelo compuesto. Ciclo de 100 s. El botón quita los tejados y el muro de delante de la casa de máquinas.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

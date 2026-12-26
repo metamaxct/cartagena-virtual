@@ -2,7 +2,7 @@
 
 Maqueta `peste`, época de los Austrias. El protagonista es el hombre esclavizado que retiró a los muertos. No se muestran cadáveres.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

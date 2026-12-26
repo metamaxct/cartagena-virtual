@@ -51,7 +51,7 @@ Es un puerto valioso, y por el mar llegan corsarios. Hace falta una muralla, y h
 
 ### 02 · La muralla que ya había
 
-Entra hacia 0:15. Guárdalo como `02.mp3`.
+Entra hacia 0:17. Guárdalo como `02.mp3`.
 
 ```text
 Muralla había. Esta es la del DEÁN, de piedra, con su torre redonda en medio. Pero se quedó a medias.
@@ -59,7 +59,7 @@ Muralla había. Esta es la del DEÁN, de piedra, con su torre redonda en medio. 
 
 ### 03 · Una muralla con puertas
 
-Entra hacia 0:22. Guárdalo como `03.mp3`.
+Entra hacia 0:26. Guárdalo como `03.mp3`.
 
 ```text
 [playfully] Y mira lo que han hecho los vecinos. Han pegado sus casas al muro y le han abierto PUERTAS Y VENTANAS.
@@ -69,7 +69,7 @@ Muy cómodo para tender la ropa. No tanto si vienen a atacarte. Y en mil quinien
 
 ### 04 · El ingeniero del rey
 
-Entra hacia 0:37. Guárdalo como `04.mp3`.
+Entra hacia 0:41. Guárdalo como `04.mp3`.
 
 ```text
 El rey mandó a un ingeniero: Juan Bautista ANTONELLI. Eso fue hace siete años.
@@ -79,7 +79,7 @@ El rey mandó a un ingeniero: Juan Bautista ANTONELLI. Eso fue hace siete años.
 
 ### 05 · La casa que estorba
 
-Entra hacia 0:50. Guárdalo como `05.mp3`.
+Entra hacia 0:56. Guárdalo como `05.mp3`.
 
 ```text
 [slowly] Al fin se empieza. Y lo primero es DERRIBAR. Si tu casa está donde va el muro, tu casa sobra.
@@ -89,7 +89,7 @@ Esta familia ya ha cargado el carro: el arcón, el colchón, una silla.
 
 ### 06 · Lo que había debajo
 
-Entra hacia 1:01. Guárdalo como `06.mp3`.
+Entra hacia 1:11. Guárdalo como `06.mp3`.
 
 ```text
 [curious] Después se cava la zanja. Y aquí, en cuanto cavas, aparece OTRA CIUDAD.
@@ -99,7 +99,7 @@ Columnas, vasijas, piedras labradas. ¿Se guardaron en un museo? No. Se SAQUEARO
 
 ### 07 · Un muro de tierra
 
-Entra hacia 1:13. Guárdalo como `07.mp3`.
+Entra hacia 1:26. Guárdalo como `07.mp3`.
 
 ```text
 La muralla nueva no es de piedra. Es de TIERRA. Se monta un cajón de tablas, se llena y se aprieta a golpes.
@@ -109,7 +109,7 @@ Cuando está dura, se quitan las tablas, se suben un poco y vuelta a empezar.
 
 ### 08 · Dos días a la semana
 
-Entra hacia 1:25. Guárdalo como `08.mp3`.
+Entra hacia 1:40. Guárdalo como `08.mp3`.
 
 ```text
 ¿Y quién sube la tierra? Los VECINOS. Están obligados a trabajar aquí dos días a la semana.
@@ -119,7 +119,7 @@ Entra hacia 1:25. Guárdalo como `08.mp3`.
 
 ### 09 · Después de la lluvia
 
-Entra hacia 1:38. Guárdalo como `09.mp3`.
+Entra hacia 1:53. Guárdalo como `09.mp3`.
 
 ```text
 La tierra tiene dos defectos. Uno: el muro mide unos TRES METROS. Con una buena escalera, se salta.
@@ -129,7 +129,7 @@ Y dos: aquí llueve poco, pero cuando llueve, llueve de VERDAD. Y la muralla se 
 
 ### 10 · El baluarte
 
-Entra hacia 1:50. Guárdalo como `10.mp3`.
+Entra hacia 2:09. Guárdalo como `10.mp3`.
 
 ```text
 Donde hacen falta cañones, sí hay piedra. Este es el baluarte de la SERRETA.
@@ -139,7 +139,7 @@ Esa esquina redonda se llama OREJÓN. Tapa como una oreja la boca de un cañón 
 
 ### 11 · Pan para los barcos
 
-Entra hacia 2:03. Guárdalo como `11.mp3`.
+Entra hacia 2:23. Guárdalo como `11.mp3`.
 
 ```text
 [warmly] Arriba, el viento trabaja gratis. Este cerro se llama MOLINETE, y ya ves por qué.
@@ -149,7 +149,7 @@ Muelen trigo para el BIZCOCHO. No es un pastel: es un pan duro como una piedra, 
 
 ### 12 · El foso que no costó nada
 
-Entra hacia 2:17. Guárdalo como `12.mp3`.
+Entra hacia 2:38. Guárdalo como `12.mp3`.
 
 ```text
 Y delante, la mejor defensa de todas. No la hizo nadie. Es el ALMARJAL, una laguna de barro y carrizo.
@@ -161,7 +161,7 @@ Y con el calor, FIEBRES. Pero esa es otra historia.
 
 ### 13 · La puerta del rey
 
-Entra hacia 2:32. Guárdalo como `13.mp3`.
+Entra hacia 2:58. Guárdalo como `13.mp3`.
 
 ```text
 La obra no se acabó nunca del todo. Se arreglaba, se caía y se volvía a ARREGLAR.

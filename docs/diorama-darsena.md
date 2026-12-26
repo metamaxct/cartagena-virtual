@@ -2,7 +2,7 @@
 
 Maqueta `darsena`: un rincón de la dársena en tres momentos, en un ciclo de 180 s. Hacia 1754, el hoyo achicado y el muro a medio subir; en 1782, el agua entra y atraca un navío; hoy, un submarino, un remolcador y la puerta del reloj. El botón quita el agua. Completa a `arsenal` (los diques secos en 1775).
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 

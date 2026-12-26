@@ -2,7 +2,7 @@
 
 Maqueta `asamblea`, siglo XX: la Asamblea Regional la mañana y la tarde del 3 de febrero de 1992, y hoy. Ciclo de 150 s con tres momentos. El botón quita la cubierta.
 
-Voz: sintética provisional en los tres idiomas (`scripts/sin_cora.py`). Falta grabarla con Cora.
+Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que consta
 
