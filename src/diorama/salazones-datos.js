@@ -22,8 +22,11 @@ export function suelo(x, z) {
   return P + 0.09 * N(x * 1.6, z * 1.6) * (1 - llano) + 4.4 * suave(-28, -40, z) * suave(12, 34, x) + 1.5 * suave(-30, -42, z) - 5.4 * suave(3, 37, z + 1.3 * N(x, z) - 0.03 * (x + 58));
 }
 const en = (x, z, a, b, w, d, m = 0.6) => abs(x - a) < w / 2 + m && abs(z - b) < d / 2 + m;
+// Pilares del pórtico [x, z]; la cámara no puede pasar por ellos
+export const PILARES = [...[-29.2, -25.1, -21, -16.9].map((x) => [x, -17.9]), ...[-13.4, -8.9, -4.2].map((z) => [-29.2, z])];
 export function macizo(x, z, techada = true) {
   if (x < B[0] - 1 || x > B[1] + 1 || z < B[2] - 1 || z > B[3] + 1) return -40;
+  for (const [a, b] of PILARES) if (hypot(x - a, z - b) < 0.75) return F + 3.2;
   if (x > FAB.x0 - 0.7 && x < FAB.x1 + 0.7 && z > FAB.z0 - 0.7 && z < FAB.z1 + 0.7) { const patio = x > -29 && x < -13.2 && z > -17.6 && z < FAB.z1 - 0.8; if (techada && !patio) return F + 5; if (x < FAB.x0 + 0.6 || x > FAB.x1 - 0.6 || z < FAB.z0 + 0.6 || z > FAB.z1 - 0.6 || abs(x + 12.6) < 0.6) return F + FAB.h + 0.2; return F + 0.9; }
   for (const h of HORNOS) if (hypot(x - h.x, z - h.z) < h.r + 0.7) return P + 4.4; if (en(x, z, TALLER.x, TALLER.z, TALLER.w, TALLER.d)) return techada ? P + 4.2 : P + 1;
   for (const [a, b, w, d] of CASAS) if (en(x, z, a, b, w, d)) return P + 4.6; if (en(x, z, NAVE.x, NAVE.z, NAVE.B, NAVE.L)) return 3.6; if (en(x, z, MUELLE.x, 19, MUELLE.w, 20)) return MUELLE.y + 0.4;
@@ -39,7 +42,7 @@ export const vistas = {
   sal: { texto: 'Una capa de pescado y otra de sal', a: 0.3, b: 0.8, d: 6.6, ancho: 1, t: [-31.4, 1.9, -22.3], abre: true },
   garum: { texto: 'La salsa', a: -0.5, b: 0.82, d: 6.6, ancho: 1, t: [-19, 1.9, -22.4], abre: true },
   vacia: { texto: 'Una pileta vacía', a: 0.75, b: 0.75, d: 6.4, ancho: 1, t: [-33.2, 1.1, -17.6], abre: true },
-  jarrita: { texto: 'La jarrita enterrada', a: 0.9, b: 0.62, d: 3.4, ancho: 1, t: [-30.9, 1.75, -11.3], abre: true },
+  jarrita: { texto: 'La jarrita enterrada', a: 1.25, b: 0.62, d: 3.4, ancho: 1, t: [-30.9, 1.75, -11.3], abre: true },
   envase: { texto: 'Llenar y tapar', a: -0.3, b: 0.85, d: 8.2, ancho: 1.1, t: [-9.3, 2.5, -8.4], abre: true },
   salero: { texto: 'El almacén de la sal', a: -0.15, b: 0.95, d: 9, ancho: 1.1, t: [-9.3, 2.3, -19.4], abre: true },
   alfar: { texto: 'El alfar', a: 0.2, b: 0.42, d: 32, ancho: 1.3, t: [35, 2.4, -15] },
