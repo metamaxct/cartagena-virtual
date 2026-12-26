@@ -1,4 +1,5 @@
 // El equipo en plena campaña: quien cava, quien mide, quien dibuja, quien lava tiestos y los vecinos que miran. Nadie es un retrato.
+import * as T from '../../vendor/three.module.js';
 import { alcanza } from './manos.js';
 import { gentio, ronda, lejania, grupo, osc, lin } from './aire.js';
 import { B, PASOS, talud, ESCENA as S, HORNO, DINTEL, CALLE, suelo } from './excavacion-datos.js';
