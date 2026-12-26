@@ -48,9 +48,9 @@ linchamiento.prensa | [softly] Era un hombre violento. Pero nunca llegó ante un
 ## aljorra | HAY ALGUIEN | DEBAJO DE LA CAMA. | Hay alguien debajo de la cama. La Aljorra, 1948 | José y Ginesa murieron aquella noche de mayo de 1948. Lo que hizo quien esperaba dentro se cuenta según la confesión de un detenido, tal como la publicó la prensa. Un año después hubo otra muerte en la misma calle; no consta que tuvieran relación. | LaAljorra HistoriaNegra TrueCrimeEspañol
 cama.bajo! | [whispers] Hay alguien debajo de la cama.
 noche | La Aljorra, mayo de {1948.|mil novecientos cuarenta y ocho.} Aquí viven José y Ginesa.
-noche.puerta | Ella sale un momento a casa de unos vecinos. Y deja la puerta abierta.
-noche.ventana! | Él estaba fuera. Mirando.
-cama.cocina | Entra, coge un hacha de la cocina y se esconde.
-cama.mecedora | Pero José no se acuesta. Se sienta en su mecedora. Y el otro se cansa de esperar.
-entierro.ataud= | En el entierro, uno de los que llevan el ataúd es quien luego confesará.
-josefa josefa.cine | [softly] Y un año después, en la misma calle, matan a otra mujer. De ese crimen no hemos encontrado ninguna condena.
+noche.puerta | Ella sale un momento. Y deja la puerta abierta.
+noche.ventana! | Según publicó la prensa, un detenido confesó que estaba fuera. Mirando.
+cama.cocina | Que entró, cogió un hacha de la cocina y se escondió.
+cama.mecedora | Pero José no se acostó. Se sentó en su mecedora. Y el otro se cansó de esperar.
+entierro.ataud= | José y Ginesa mueren esa noche. Y en el entierro, uno de los que llevan un ataúd es quien luego confesará.
+josefa josefa.cine | [softly] Un año después, en la misma calle, matan a otra mujer. No hemos encontrado ninguna condena.
