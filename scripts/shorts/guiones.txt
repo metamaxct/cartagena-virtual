@@ -526,19 +526,20 @@
 3 | La fábrica apareció en mil novecientos setenta y seis, al hacer los cimientos de un edificio.
 12 | [playfully] Y esa salsa de tripas… ¿tú la probarías?
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
-teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
-mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.
-muralla:2 puerto:10^Un escipion:10^ejército | Una muralla que son dos. Un puerto lleno de plata. Un ejército en una laguna.
-foro:2 termas:5^Unas anfiteatro:8^Fieras | [curious] Un foro. Unas termas. ¡Fieras en la arena!
-minas:4 fortuna:4^un ciega:3^una | Las minas de Roma, un suelo que te desea suerte y una tumba sin puerta.
-alcazaba:0 galeras:5^galeras | Un castillo de tierra. ¡Las galeras del rey!
-marina:3 canton:3^una puertas:3^puerta | Un hospital, una ciudad sitiada, una puerta que ya no existe.
-peral:1 | [excited] ¡Y un submarino eléctrico!
-estacion:2 palacio:2^cúpulas lucia:4^vidrio hotel:6^gran molinete:9^noche | Trenes, cúpulas, vidrio soplado, un gran hotel y una noche de flamenco.
-bombardeo:6 refugio:4 olite:0 | [softly] También las horas más duras. Para no olvidarlas.
-castillitos:2 pecio:6^barco cabo:10^El marmenor:1^balneario | [warmly] Un cañón gigante. Un barco cosido. El fondo del mar. Un balneario sobre el agua.
-campo:2 icue:1^niño sanfrancisco:0^ciudad museo:8^todo batel:5^guarda | [curious] Velas en mitad del campo. Un niño con un pez. Y la ciudad de hoy, con todo lo que guarda.
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 54 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
+mayor:0 palacio:0^todas | Cincuenta y cuatro maquetas. Y todas están *vivas*.
+aviones:5 muralla:2^muralla | Una cueva de neandertales. Una muralla que son dos.
+termas:5 anfiteatro:8+2.5^Fieras salazones:7^salsa | [curious] Unas termas. ¡Fieras en la arena! Y una salsa hecha de tripas.
+minas:4 excavacion:0^teatro excavacion:11^debajo | Las minas de Roma y un teatro escondido debajo de un barrio.
+alfonsi:11 galeras:5^galeras felipe:6^muralla | Tres barcos sin capitán. ¡Las galeras del rey! Una muralla de tierra.
+peste:11 darsena:4^puerto | La peste. Y un puerto hecho a mano, bajo el mar.
+puertas:3 peral:1^submarino | Una puerta que ya no existe… [excited] ¡y un submarino eléctrico!
+sierra:5 almarjal:1^Y almarjal:9^debajo | Niños en la mina. Y un pantano debajo del Ensanche.
+hotel:6 molinete:9^noche | Un gran hotel y una noche de flamenco.
+bombardeo:6 olite:0^más asamblea:7^Para | [softly] También las horas más duras. Para no olvidarlas.
+refineria:10 castillitos:2^cañón pecio:6^barco marmenor:1^balneario | [warmly] Un pueblo que desapareció. Un cañón gigante. Un barco cosido. Un balneario sobre el agua.
+sanfrancisco:0 museo:8^todo | Y la ciudad de hoy, con todo lo que guarda.
 resucitado:3 socorro:7^silencio sanpedro:2^luz encuentro:6^encuentro | [softly] Y la Semana Santa: silencio, luz y un encuentro.
 campamento:8+2~0,0,0,-0.2 | [excited] ¡Y fiesta!
 casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas, *gratis*, desde el navegador. Cartagena en miniatura. ¿Por cuál empiezas?

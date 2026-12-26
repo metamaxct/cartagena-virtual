@@ -8,8 +8,8 @@ CAT = node("import {catalogo as c, ordenVideo as o} from './src/diorama/catalogo
 NOTA = 'Recreación digital interpretativa: la ficha «Qué es real» de cada maqueta separa lo documentado de lo imaginado y cita las fuentes. Imagen 3D y sonidos creados por código para este proyecto.'
 for i, d in enumerate([None] + CAT):
     m = d['id'] if d else 'coleccion'; s = G[m]; c = RAIZ / 'maquetas' / 'shorts' / (f'{i:02d}-{m}'); c.mkdir(parents=True, exist_ok=True)
-    enlace = WEB + (f'diorama.html#{m}' if d else 'miniatura.html'); nota = NOTA + ' ' + credito(m) + (' Figura de San Pedro generada con Tripo y retocada.' if m in ('sanpedro', 'coleccion') else ' Tallas del Nazareno, la Dolorosa y San Juan generadas con Tripo y retocadas.' if m == 'encuentro' else ' Tallas del Cristo del Socorro y de la Soledad generadas con Tripo y retocadas.' if m == 'socorro' else ' Tallas del Resucitado y de la Virgen del Amor Hermoso generadas con Tripo y retocadas.' if m == 'resucitado' else ''); t = s['tags']
-    donde = f"{d['nombre']} · {d['fecha'][0].upper() + d['fecha'][1:]}".rstrip('.') + '.' if d else 'Cartagena en miniatura · 43 maquetas.'; fin = s['frases'][-1]['es']; duda = '¿' + fin.split('¿')[-1] if fin.endswith('?') else ''
+    enlace = WEB + (f'diorama.html#{m}' if d else 'miniatura.html'); nota = NOTA + ' ' + credito(m) + (' Tallas de Semana Santa generadas con Tripo y retocadas.' if m == 'coleccion' else ' Figura de San Pedro generada con Tripo y retocada.' if m == 'sanpedro' else ' Tallas del Nazareno, la Dolorosa y San Juan generadas con Tripo y retocadas.' if m == 'encuentro' else ' Tallas del Cristo del Socorro y de la Soledad generadas con Tripo y retocadas.' if m == 'socorro' else ' Tallas del Resucitado y de la Virgen del Amor Hermoso generadas con Tripo y retocadas.' if m == 'resucitado' else ''); t = s['tags']
+    donde = f"{d['nombre']} · {d['fecha'][0].upper() + d['fecha'][1:]}".rstrip('.') + '.' if d else f'Cartagena en miniatura · {len(CAT)} maquetas.'; fin = s['frases'][-1]['es']; duda = '¿' + fin.split('¿')[-1] if fin.endswith('?') else ''
     yt = ['Shorts', 'Cartagena'] + t; ig = ['Cartagena', 'CartagenaEspaña', 'RegiónDeMurcia', 'CartagenaEnMiniatura'] + t + ['HistoriaDeEspaña', 'Diorama', 'Maqueta', 'Reels']; una = lambda l: ' '.join('#' + x for x in dict.fromkeys(l))
     titulo = s['titulo']; assert len(titulo) <= 90, titulo
     (c / 'youtube.txt').write_text(f"""TÍTULO
@@ -44,6 +44,6 @@ Vídeo: {'cartagena-en-miniatura.mp4 (vertical) o cartagena-en-miniatura-horizon
 {una(ig)}
 
 AL SUBIRLO
-Portada: portada.jpg · Enlace para la bio: {enlace} · Texto alternativo: Recreación en 3D, a modo de maqueta, de {d['nombre'] + ' (' + d['fecha'].rstrip('.') + ')' + ('' if m in ('marmenor', 'peral', 'pecio', 'campo') else ', en Cartagena') if d else 'la historia de Cartagena en 43 escenas'}.
+Portada: portada.jpg · Enlace para la bio: {enlace} · Texto alternativo: Recreación en 3D, a modo de maqueta, de {d['nombre'] + ' (' + d['fecha'].rstrip('.') + ')' + ('' if m in ('marmenor', 'peral', 'pecio', 'campo') else ', en Cartagena') if d else f'la historia de Cartagena en {len(CAT)} escenas'}.
 """, 'utf8', newline='\n')
 print(len(CAT) + 1, 'carpetas')
