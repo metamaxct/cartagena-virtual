@@ -514,6 +514,18 @@
 9 | Su escenario había sido el suelo de un patio. A la vista de todos.
 12 | [softly] ¿Qué habrá debajo de tu calle?
 
+## salazones | SALSA DE TRIPAS. | Y LA PAGABAN CARÍSIMA. | La salsa de tripas de pescado que enloquecía a Roma | Garum: vísceras de pescado, sal y paciencia. Así se hacía en la bahía de Mazarrón hacia el año 400. | Garum ImperioRomano Mazarrón
+7 | [mischievously] Esto son tripas de pescado con sal. Y en Roma lo pagaban carísimo.
+0 | Bahía de Mazarrón, hacia el año cuatrocientos.
+1 | La red llega llena.
+4 | Se limpia y se trocea a toda prisa.
+5 | Y a la pileta: una capa de pescado, y otra de sal.
+7 | Con las vísceras y los peces pequeños se hacía el garum. Lo echaban a casi todo.
+9 | Para envasarlo hacían falta ánforas. Miles. Las hacían aquí al lado.
+8 | Y junto a una pileta apareció enterrada una jarrita. Quizá, un regalo a los dioses.
+8 | Se encontró al hacer los cimientos de un edificio.
+12 | [playfully] ¿Tú la probarías?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
 mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.
