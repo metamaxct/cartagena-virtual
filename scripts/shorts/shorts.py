@@ -7,7 +7,7 @@ Los guiones están en guiones.txt; las tomas de Cora, en raw/cora/shorts/<maquet
 import base64, difflib, json, os, re, subprocess as sp, sys, tempfile, time, unicodedata
 from pathlib import Path
 import numpy as np
-RAIZ = Path(__file__).resolve().parents[2]; SALE = RAIZ / 'maquetas' / 'shorts'; TALLER = Path(tempfile.gettempdir()) / 'maquetas-shorts'; TOMAS = RAIZ / 'raw' / 'cora' / 'shorts'
+RAIZ = Path(__file__).resolve().parents[2]; SALE = RAIZ / 'maquetas' / 'shorts'; TALLER = Path(tempfile.gettempdir()) / 'maquetas-shorts'; TOMAS = RAIZ / 'raw' / 'cora' / 'shorts'; sys.path.insert(0, str(RAIZ / 'scripts')); from sin_cora import SIN_CORA
 FPS, ENTRA, COLA, MAXVOZ = 30, 0.2, 2.6, 43.0; SR = 48000
 arg = sys.argv[1:]; LAMINA, APAISADO = '--lamina' in arg, '--ancho' in arg; W, H = (1920, 1080) if APAISADO else (1080, 1920)
 node = lambda c: json.loads(sp.run(['node', '--input-type=module', '-e', c], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
@@ -28,7 +28,7 @@ def oye(x16):
 
 def voz(m):
     """Recorta la toma, la ajusta si se pasa de largo y dice cuándo suena cada palabra del guion."""
-    f = TOMAS / f'{m}.mp3'; TALLER.mkdir(exist_ok=True); wav, js = TALLER / f'{m}.wav', TALLER / f'{m}.json'
+    f = (RAIZ / 'raw/provisional/shorts' if m in SIN_CORA else TOMAS) / f'{m}.mp3'; TALLER.mkdir(exist_ok=True); wav, js = TALLER / f'{m}.wav', TALLER / f'{m}.json'
     if js.exists() and js.stat().st_mtime > max(f.stat().st_mtime, (Path(__file__).parent / 'guiones.txt').stat().st_mtime): return wav, json.loads(js.read_text('utf8'))
     x = lee(f); i = np.flatnonzero(np.abs(x) > 0.012); x = x[max(0, i[0] - 1200):i[-1] + 4800]; tope = 56.4 if m == 'coleccion' else MAXVOZ; ritmo = max(1.0, min(1.12, len(x) / SR / tope))
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={ritmo:.4f}', str(wav)], input=x.tobytes(), check=True)
@@ -87,7 +87,7 @@ def monta(m):
         sig = grupos[i + 1]['a'] if i + 1 < len(grupos) else 1e9; q['b'] = min(q['b'] + 0.45, sig)
         for r, z in zip(q['p'], q['p'][1:]): r['b'] = z['a']
     fin1 = next(p[3] for p in reversed(P) if p[0] == 0) + ENTRA
-    return wav, v, {'cortes': juntos, 'grupos': grupos, 'dur': dur, 'finVoz': finvoz, 'finGancho': max(2.6, min(4.2, fin1 + 0.2)), 'gancho': g['gancho'], 'fps': FPS, 'ancho': W, 'alto': H, 'bitrate': 14_000_000, 'coleccion': m == 'coleccion'}
+    return wav, v, {'cortes': juntos, 'grupos': grupos, 'dur': dur, 'finVoz': finvoz, 'finGancho': max(2.6, min(4.2, fin1 + 0.2)), 'gancho': g['gancho'], 'fps': FPS, 'ancho': W, 'alto': H, 'bitrate': 14_000_000, 'coleccion': m == 'coleccion', 'provisional': m in SIN_CORA}
 
 CHROME = {'channel': 'chrome', 'headless': True, 'args': ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']}
 def graba(nav, m):

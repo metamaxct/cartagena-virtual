@@ -12,7 +12,7 @@
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); };
 
   // cortes: [{ e, n, mas, desde, hasta }] en segundos del vídeo; solo se graba de cortes[0].desde al último hasta
-  window.graba = async ({ id, tiempos, cortes, fps, ancho, alto, dur, bitrate, gancho, finGancho, nombre, fecha, grupos, finVoz, fotos = null, conAmbiente = true, coleccion = false }) => {
+  window.graba = async ({ id, tiempos, cortes, fps, ancho, alto, dur, bitrate, gancho, finGancho, nombre, fecha, grupos, finVoz, fotos = null, provisional = false, conAmbiente = true, coleccion = false }) => {
     const [{ abrir }, { monta, mezcla }, { recorrido }, { ganancia, azar }] = await Promise.all([trae('src/diorama/visor.js'), trae('src/diorama/recorrido.js'), trae(`src/diorama/recorridos/${id}.js`), trae('src/diorama/sonido.js')]);
     const lienzo = document.querySelector('canvas'), d = await abrir(lienzo, id, { nivel: 'alta', quieto: false }), G = monta(recorrido, tiempos);
     if (lienzo.width !== ancho || lienzo.height !== alto) throw Error(`Lienzo de ${lienzo.width}×${lienzo.height}`);
@@ -48,7 +48,7 @@
       if (f > 0) {
         sombra(0); x.globalAlpha = f * 0.6; x.fillStyle = '#140b06'; x.fillRect(0, 0, ancho, alto); x.globalAlpha = f; sombra(14); const y = H * 0.44;
         cabe('Explórala gratis', 96, 860, 'Georgia'); pinta(coleccion ? 'Explóralas gratis' : 'Explórala gratis', X, y, '#fff6e0'); letra(40, 'Georgia', 'italic'); pinta('desde el navegador, sin instalar nada', X, y + 66, '#f5e2bd');
-        cabe('metamaxct.github.io/cartagena-virtual', 48, 860, 'Segoe UI', '700'); pinta('metamaxct.github.io/cartagena-virtual', X, y + 158, '#ffcf70'); letra(25, 'Georgia', 'italic'); pinta('Recreación digital interpretativa · Voz: Cora (ElevenLabs)', X, y + 226, '#e9d6b4');
+        cabe('metamaxct.github.io/cartagena-virtual', 48, 860, 'Segoe UI', '700'); pinta('metamaxct.github.io/cartagena-virtual', X, y + 158, '#ffcf70'); letra(25, 'Georgia', 'italic'); pinta('Recreación digital interpretativa · Voz: ' + (provisional ? 'sintética' : 'Cora (ElevenLabs)'), X, y + 226, '#e9d6b4');
       }
       const q = grupos.find((q) => t >= q.a && t < q.b);
       if (q) {

@@ -492,6 +492,17 @@
 3 | [chuckles] Y de comer, marisco. Pero solo en los meses de frío.
 12 | [warmly] ¿Tú también guardas conchas de la playa?
 
+## peste | NADIE QUISO HACERLO. | ÉL SÍ. | El hombre sin nombre de la peste de Cartagena | En 1648 la peste vació Cartagena. Nadie quería retirar a los muertos. Lo hizo un hombre esclavizado, y le prometieron la libertad. | Peste HistoriaModerna SigloXVII
+10.1 | [quietly] En mil seiscientos cuarenta y ocho, este hombre hizo lo que nadie quiso hacer en Cartagena.
+0 | La peste había vaciado la ciudad.
+3 | No quedaban médicos. De cuatro boticarios, uno había muerto y tres habían desaparecido.
+5 | A los enfermos los cuidaba un barbero.
+9 9.1 | Las casas vacías se tapiaban, una tras otra.
+10 | ¿Y los muertos? Nadie quería llevárselos, por ningún dinero.
+10.1 | Lo hizo él: un hombre esclavizado. Le prometieron la libertad, y su dueño dijo que no, si no cobraba.
+11 | Quemaron el carro. Y en agosto, la ciudad decidió pagar para darle su libertad.
+11 | [softly] Su nombre no aparece. ¿Conocías su historia?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?
 mayor:0 palacio:0^todas | Cuarenta y tres maquetas. Y todas están *vivas*.

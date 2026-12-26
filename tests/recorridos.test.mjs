@@ -14,7 +14,7 @@ const datosDe = async (id) => { for (const s of ['-datos', '-escena', '-obra', '
 // Lo macizo bajo la cámara con la maqueta tal como la abre el visor: el cuarto al que se mira queda destapado, y de cerca se está dentro
 const obstaculo = (id, m) => (x, z, p) => {
   const s = Object.entries(m.salas || {}).find(([, s]) => p.t.every((c, i) => c > s.min[i] - 0.6 && c < s.max[i] + 0.6)); if (s && p.d < s[1].d) return -9;
-  if (['batel', 'museo', 'arsenal', 'escipion', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones'].includes(id)) return m.macizo(x, z, !p.abre); return s ? m.macizo(x, z, ['foro', 'termas', 'palacio'].includes(id) ? true : { [s[0]]: true }) : m.macizo(x, z);
+  if (['batel', 'museo', 'arsenal', 'escipion', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste'].includes(id)) return m.macizo(x, z, !p.abre); return s ? m.macizo(x, z, ['foro', 'termas', 'palacio'].includes(id) ? true : { [s[0]]: true }) : m.macizo(x, z);
 };
 
 test('todo lo que se lee en las maquetas está en español, inglés y francés', async () => {

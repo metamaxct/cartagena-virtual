@@ -34,3 +34,4 @@ const defs = {
   w_l_regidor: () => fig({ seed: 1608, hair: 'gris', old: 1, mustache: 1, beard: 1, armL: [[0.27, 1.13, 0.04], [0.22, 1.12, 0.3]], armR: [[-0.27, 1.13, 0.04], [-0.24, 1.2, 0.28]], dir: [[0, 0.3, 0.9], [0, 0.4, 0.9]], palm: [[-0.4, 0.9, 0], [0.4, 0.9, 0]], curl: [0.2, 0.2] }, jubon, sombrero([0.1, 0.08, 0.07]), gola, greguescos, capa),
 };
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 9500, [2300, 440, 130])]));
+export { fig, bonete, sombrero, gola, greguescos, capa, vara, jubon, pobre, negro, blanco, acero, madera };

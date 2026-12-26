@@ -1,13 +1,14 @@
 """Escribe youtube.txt e instagram.txt de cada short y de la colección. Uso: python scripts/shorts/textos.py"""
-import json, subprocess as sp
+import json, subprocess as sp, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1])); from sin_cora import credito
 RAIZ = Path(__file__).resolve().parents[2]; WEB = 'https://metamaxct.github.io/cartagena-virtual/'
 node = lambda c: json.loads(sp.run(['node', '--input-type=module', '-e', c], cwd=RAIZ, stdout=sp.PIPE, check=True).stdout)
 CAT = node("import {catalogo as c, ordenVideo as o} from './src/diorama/catalogo.js'; console.log(JSON.stringify(o.map(id=>c.find(d=>d.id===id))))"); G = {s['id']: s for s in node("import {shorts} from './scripts/shorts/lee.mjs'; console.log(JSON.stringify(shorts()))")}
-NOTA = 'Recreación digital interpretativa: la ficha «Qué es real» de cada maqueta separa lo documentado de lo imaginado y cita las fuentes. Imagen 3D y sonidos creados por código para este proyecto. Narración con voz sintética (Cora, ElevenLabs).'
+NOTA = 'Recreación digital interpretativa: la ficha «Qué es real» de cada maqueta separa lo documentado de lo imaginado y cita las fuentes. Imagen 3D y sonidos creados por código para este proyecto.'
 for i, d in enumerate([None] + CAT):
     m = d['id'] if d else 'coleccion'; s = G[m]; c = RAIZ / 'maquetas' / 'shorts' / (f'{i:02d}-{m}'); c.mkdir(parents=True, exist_ok=True)
-    enlace = WEB + (f'diorama.html#{m}' if d else 'miniatura.html'); nota = NOTA + (' Figura de San Pedro generada con Tripo y retocada.' if m in ('sanpedro', 'coleccion') else ' Tallas del Nazareno, la Dolorosa y San Juan generadas con Tripo y retocadas.' if m == 'encuentro' else ' Tallas del Cristo del Socorro y de la Soledad generadas con Tripo y retocadas.' if m == 'socorro' else ' Tallas del Resucitado y de la Virgen del Amor Hermoso generadas con Tripo y retocadas.' if m == 'resucitado' else ''); t = s['tags']
+    enlace = WEB + (f'diorama.html#{m}' if d else 'miniatura.html'); nota = NOTA + ' ' + credito(m) + (' Figura de San Pedro generada con Tripo y retocada.' if m in ('sanpedro', 'coleccion') else ' Tallas del Nazareno, la Dolorosa y San Juan generadas con Tripo y retocadas.' if m == 'encuentro' else ' Tallas del Cristo del Socorro y de la Soledad generadas con Tripo y retocadas.' if m == 'socorro' else ' Tallas del Resucitado y de la Virgen del Amor Hermoso generadas con Tripo y retocadas.' if m == 'resucitado' else ''); t = s['tags']
     donde = f"{d['nombre']} · {d['fecha'][0].upper() + d['fecha'][1:]}".rstrip('.') + '.' if d else 'Cartagena en miniatura · 43 maquetas.'; fin = s['frases'][-1]['es']; duda = '¿' + fin.split('¿')[-1] if fin.endswith('?') else ''
     yt = ['Shorts', 'Cartagena'] + t; ig = ['Cartagena', 'CartagenaEspaña', 'RegiónDeMurcia', 'CartagenaEnMiniatura'] + t + ['HistoriaDeEspaña', 'Diorama', 'Maqueta', 'Reels']; una = lambda l: ' '.join('#' + x for x in dict.fromkeys(l))
     titulo = s['titulo']; assert len(titulo) <= 90, titulo
