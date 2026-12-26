@@ -1,3 +1,4 @@
+import {modelsAt} from './mini-links.js';
 import { specials } from './beacon-stories.js';
 import { createPassport,showPassport } from './passport.js';
 import { secretAt, secrets } from './passport-collection.js';
@@ -289,6 +290,12 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
     lastChoice=state;
     districtButton.hidden=!films[0].includes(active);
     picker.replaceChildren();
+    const models=modelsAt(active), open=el('model-open');
+    if(open){
+      open.hidden=!models.length;
+      open.textContent=({es:'Maquetas',en:'Models',fr:'Maquettes'})[lang]+' · '+models.length;
+      open.onclick=()=>window.dispatchEvent(new CustomEvent('city-models',{detail:active}));
+    }
     history.hidden=!active;
     history.textContent={es:'Ayer y hoy',en:'Then and now',fr:'Hier et aujourd’hui'}[lang];
     if(active) {

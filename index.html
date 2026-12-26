@@ -168,19 +168,19 @@
   <button id="explore" aria-haspopup="dialog">Explorar</button>
   <dialog id="welcome" aria-labelledby="welcome-title">
     <section id="portal" aria-label="Inicio">
-      <small>CARTAGENA VIRTUAL　 /　 4.0</small>
-      <h2>Descubre Cartagena</h2>
+      <small>CARTAGENA VIRTUAL　 /　 6.0</small>
+      <h2>Explora Cartagena</h2>
       <button id="open-target" hidden></button>
       <div class="portal-grid">
         <button id="prepare">Explorar libremente<small>Vehículos, hora y clima</small></button>
-        <button data-hub="epocas">Viajar en el tiempo<small>Ocho épocas de la ciudad</small></button>
-        <a id="four-cities" href="./miniatura.html">Cartagena en miniatura<small>15 dioramas animados en 3D</small></a>
+        <button data-hub="epocas">Viajar en el tiempo<small>Historias y patrimonio</small></button>
+        <a id="four-cities" href="./miniatura.html">Cartagena en miniatura<small>Recorridos narrados en 3D</small></a>
         <button id="quick-tour">Visita guiada<small>Recorrido automático en tuk-tuk</small></button>
-        <button id="missions4" data-mode="missions">Misiones y desafíos<small>Repartos, tesoros y fotografía</small></button>
+        <button id="missions4" data-mode="missions">Misiones y desafíos<small>Rescates, carreras y tesoros</small></button>
         <button id="docs4">Documentales<small>Crónicas ilustradas</small></button>
       </div>
       <nav aria-label="Más experiencias">
-        <button id="intro-flight">▶ Primera visita · 3 min</button><button id="routes4">Rutas e interiores</button>
+        <button id="sea-start">⚓ Misiones en lancha</button><button id="intro-flight">▶ Primera visita · 3 min</button><button id="routes4">Rutas e interiores</button>
         <button data-hub="guias">Guías históricos</button><button data-hub="aventuras">Aventuras</button>
         <button data-hub="album">Mi álbum</button><button data-hub="share">Compartir y QR</button>
         <button data-hub="access">Accesibilidad</button><a href="./gps.html">Estoy en Cartagena · GPS</a>
@@ -246,7 +246,7 @@
     <div class="pair"><button id="save-game">Guardar partida</button><button id="load-game">Recuperar partida</button></div>
     <button id="home">Menú principal</button>
     <label>Calidad gráfica<select id="quality"><option value="auto">Automática</option><option value="low">Ahorro</option><option value="medium">Media</option><option value="high">Alta con sombras</option><option value="max">Máxima (vista lejana)</option></select></label>
-    <label>Tiempo<select id="weather"><option value="clear">Despejado</option><option value="cloud">Nublado</option><option value="rain">Lluvia</option><option value="storm">Temporal con rayos</option><option value="fog">Niebla</option></select></label>
+    <label>Tiempo<select id="weather"><option value="clear">Despejado</option><option value="cloud">Nublado</option><option value="rain">Lluvia</option><option value="storm">Temporal con rayos</option><option value="fog">Niebla</option><option value="dynamic">Clima cambiante</option></select></label>
     <label><input id="realism" type="checkbox"> Avisar de infracciones</label>
     <label>Idioma de la guía<select id="language"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>
     <label>Voz de la guía<select id="voice"><option value="original">Cora</option><option value="cercana">A · Cercana</option></select></label>
@@ -294,7 +294,7 @@
       <button id="guide-replay">Repetir</button><button id="guide-skip">Siguiente</button>
       <button id="guide-tour">Pausar ruta</button><button id="visit-next" hidden>Siguiente parada</button>
       <button id="visit-enter" hidden>Entrar</button>
-      <button id="beacon-history" hidden>Ayer y hoy</button><button id="beacon-follow" hidden>Seguir ruta</button><button id="time-enter" hidden>Viajar en el tiempo</button></div>
+      <button id="model-open" hidden>Maquetas</button><button id="beacon-history" hidden>Ayer y hoy</button><button id="beacon-follow" hidden>Seguir ruta</button><button id="time-enter" hidden>Viajar en el tiempo</button></div>
   </aside>
   <div id="camera-buttons"><button id="switch-view" title="Primera o tercera persona (V)">Vista · V</button><button type="button" id="drive-camera" title="Alternar cámara cercana, lejana y automática (C)" aria-label="Cámara cerca. Cambiar modo (C)">Cerca</button><button id="snap" hidden>Foto · F</button></div>
   <div id="dashboard" hidden><canvas id="mirror" width="360" height="90"></canvas><div id="instruments"></div></div>

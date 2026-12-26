@@ -1,4 +1,5 @@
 // Visor de dioramas: cámara de coleccionista, calidad y bucle propio.
+import {preparePieces} from './piezas.js';
 import * as T from '../../vendor/three.module.js';
 import { dropBrush } from './pintura.js';
 import { cae, dePie, destapadas } from './recorrido.js';
@@ -41,13 +42,13 @@ const cargar = {
   peste: () => import('./peste.js'),
   excavacion: () => import('./excavacion.js'),
   salazones: () => import('./salazones.js'),
-  almarjal: () => import('./almarjal.js'),
-  baluarte: () => import('./baluarte.js'),
-  atalaya: () => import('./atalaya.js'),
-  espias: () => import('./espias.js'),
-  cavite: () => import('./cavite.js'),
   s80: () => import('./s80.js'),
+  cavite: () => import('./cavite.js'),
+  espias: () => import('./espias.js'),
+  atalaya: () => import('./atalaya.js'),
+  almarjal: () => import('./almarjal.js'),
   darsena: () => import('./darsena.js'),
+  baluarte: () => import('./baluarte.js'),
   felipe: () => import('./felipe.js'),
   sierra: () => import('./sierra.js'),
   asamblea: () => import('./asamblea.js'),
@@ -101,7 +102,7 @@ export async function abrir(canvas, id, { nivel = calidadPropia(), avisar = () =
   const pm = new T.PMREMGenerator(r), ce = new T.Scene(), f2 = haz(); ce.add(f2); let ent = pm.fromScene(ce, 0, 1, 900); escena.environment = ent.texture; escena.environmentIntensity = luz.entorno; if (!foto) pm.dispose(); f2.geometry.dispose(); f2.material.dispose();
   const acabado = new (foto?.acabado || Acabado)(r, { nivel, ...luz.acabado });
   let obra;
-  try { obra = await modulo.crear({ nivel, leer: leerPieza, avisar }); }
+  try { obra = await modulo.crear({ nivel, leer: preparePieces, avisar }); }
   catch (e) { acabado.dispose(); ent.dispose(); dropBrush(); r.dispose(); throw e; }
   escena.add(obra.escena);
   // En modo fotográfico los metales y los ojos reflejan la propia plaza, vista desde media altura

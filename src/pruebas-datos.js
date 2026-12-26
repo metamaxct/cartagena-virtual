@@ -4,7 +4,9 @@
 const BAHIA = [[-20, 640], [-40, 800], [10, 960], [150, 1060], [320, 1030], [420, 900], [380, 760], [250, 690], [130, 760]];
 const FUERA = [[100, 2330], [70, 2560], [160, 2800], [330, 3000], [340, 3250], [180, 3430], [-40, 3400], [-150, 3200], [-90, 2960]];
 
+import {missions} from './salvamento.js';
 export const TRIALS = [
+  ...missions,
   { id: 'boyas-bahia', kind: 'boyas', vehicle: 'lancha', type: 'Lancha · eslalon', title: 'Eslalon de la bahía', weather: 'clear',
     description: 'Pasa entre cada pareja de boyas, dentro de la bahía y con buen tiempo.', line: BAHIA, cada: 96, vaiven: 10, ancho: 10 },
   { id: 'boyas-bahia-temporal', kind: 'boyas', vehicle: 'lancha', type: 'Lancha · eslalon', title: 'La bahía con temporal', weather: 'storm',

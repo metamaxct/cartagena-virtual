@@ -148,7 +148,10 @@ export function createDaylight(scene) {
     // Menos relleno de cielo y más sol: las caras en sombra se separan de las iluminadas.
     skyLight.intensity = 0.71 + state.day * 0.9;
     sun.position.copy(sunDirection).multiplyScalar(400).add(sun.target.position);
-    sun.color.copy(colors.noon).lerp(colors.dusk, dusk);
+    // Luz rasante cálida y relleno algo más frío al anochecer.
+    sun.color.copy(colors.noon).lerp(colors.dusk, dusk*(1.12-.12*dusk));
+    skyLight.color.r *= 1-.055*dusk;
+    skyLight.color.b *= 1+.045*dusk;
     sun.intensity = 2.75 * smooth(height, -0.025, 0.47);
     moon.position.copy(moonDirection).multiplyScalar(400);
     moon.intensity = 0.37 * state.moonlight;

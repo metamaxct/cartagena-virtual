@@ -832,15 +832,16 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch }
   // budget: bloques como máximo; ms: deja de levantar al pasar ese tiempo (siempre levanta uno si hay cola).
   // Los que quedan a menos de near (m) de la cámara se levantan aunque se pase el tiempo: tras un salto de la
   // cámara no se ve el mar por un hueco del suelo.
-  function update(pos, radius, budget = 1, ms = Infinity, near = 0) {
+  function update(pos, radius, budget = 1, ms = Infinity, near = 0, speed = 0) {
     const anticipate = prefetch();
     if (lastRadius !== radius || lastPrefetch !== anticipate || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
       // Tras un salto no hay trayectoria fiable. Se mantiene la prioridad
-      // de todo el radio visible y se anticipan hasta 110 m fuera de él.
+      // de todo el radio visible y se anticipan de 110 a 250 m fuera de él.
       const dx=pos.x-lastX, dz=pos.z-lastZ, travel=Math.hypot(dx,dz);
       const predict=anticipate && travel>0 && travel<150;
-      const aheadX=predict?pos.x+110*dx/travel:pos.x;
-      const aheadZ=predict?pos.z+110*dz/travel:pos.z;
+      const lead=110+Math.min(140,Math.abs(speed)*1.7);
+      const aheadX=predict?pos.x+lead*dx/travel:pos.x;
+      const aheadZ=predict?pos.z+lead*dz/travel:pos.z;
       lastRadius = radius;
       lastPrefetch = anticipate;
       lastX = pos.x;
@@ -915,11 +916,11 @@ export function streamGround(roads, far, group) {
   const streets = streamBlocks(tiles(roads), roads.build, group);
   const relief = streamBlocks(tiles(far), ids => far.build(ids), group);
   return {
-    update(pos, radius, budget, ms, near) {
+    update(pos, radius, budget, ms, near, speed) {
       // 200 m de precarga del gestor + 200 m adicionales cubren la semidiagonal
       // del cuadro (283 m) y el umbral de desplazamiento de 32 m.
       relief.update(pos, radius + TILE/2, Infinity);
-      streets.update(pos, radius, budget, ms, near);
+      streets.update(pos, radius, budget, ms, near, speed);
     },
     loadPinned() { relief.loadPinned(); streets.loadPinned(); },
     get pending() { return relief.pending + streets.pending; },

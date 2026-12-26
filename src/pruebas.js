@@ -1,5 +1,6 @@
 // Pruebas contra el reloj: eslalon en lancha, aros con el dron, carreras de coches y las dos de bicicleta.
 // El recorrido y las reglas están en pruebas-recorrido.js y los trazados en pruebas-datos.js; aquí, el juego y lo que se ve.
+import {approach,marineScene} from './salvamento.js';
 import * as THREE from '../vendor/three.module.js';
 import { TRIALS } from './pruebas-datos.js';
 import { buildCourse, createPedals, createRivals, crossGate, progress, skippedGate, smoothPoint, speedProfile, steerAlong } from './pruebas-recorrido.js';
@@ -24,7 +25,7 @@ function buoyGeometry(colour, red) {
     [red ? cyl(0.42, 0.42, 0.7, 2.95) : new THREE.ConeGeometry(0.5, 0.85, 12).translate(0, 3, 0), colour]]);
 }
 
-export function createTrials({ world, graph, car, sea, traffic, sound, lamps, moveTo, current, busy, setWeather, prepare = (m) => m, vehicleModel, onStart, onEnd, doc = globalThis.document }) {
+export function createTrials({ world, graph, car, sea, traffic, sound, lamps, moveTo, current, busy, setWeather, setHour, prepare = (m) => m, vehicleModel, onStart, onEnd, doc = globalThis.document }) {
   const group = new THREE.Group();
   group.name = 'pruebas';
   let records = {};
@@ -46,7 +47,10 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
     const { trial, gates, route } = course, root = new THREE.Group(), n = gates.length;
     const add = (mesh) => { mesh.frustumCulled = false; root.add(mesh); return mesh; };
     const v = { root, buoys: null, rings: null, posts: null, rivals: [], ribbon: null };
-    if (trial.kind === 'boyas') {
+    if (trial.kind === 'mar') {
+      v.mission=marineScene(course);
+      root.add(v.mission.root);
+    } else if (trial.kind === 'boyas') {
       v.buoys = [add(instances(buoyGeometry(RED, true), n)), add(instances(buoyGeometry(GREEN, false), n))];
       // Haz sobre las dos boyas de la puerta que toca.
       v.beams = [RED, GREEN].map((c) => add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 26, 10, 1, true).translate(0, 16, 0), glow(c, 0.5))));
@@ -117,6 +121,7 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
   function draw(dt, time) {
     if (!run || !view) return;
     const { gates } = run.course, next = run.next;
+    view.mission?.draw(run,sea,time,car);
     if (view.buoys) {
       gates.forEach((g, i) => {
         // De cara a la puerta, la roja a babor (izquierda) y la verde a estribor.
@@ -235,13 +240,13 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
     doc.body.classList?.toggle('trial-pedalling', !hud.pedals.hidden);
     set(hud.title, trial.title);
     set(hud.time, trial.kind === 'balizas' && !over ? `Quedan ${Math.max(0, run.left).toFixed(1).replace('.', ',')} s` : clock(run.time + run.penalty));
-    const names = { boyas: 'Puerta', aros: 'Aro', balizas: 'Baliza' };
+    const names = { mar:'Objetivo', boyas: 'Puerta', aros: 'Aro', balizas: 'Baliza' };
     const parts = [`${names[trial.kind] ?? 'Control'} ${Math.min(run.next + 1, gates.length)}/${gates.length}`];
     if (run.rivals) parts.unshift(`${run.place}.º de ${run.rivals.list.length + 1}`);
     if (run.penalty) parts.push(`+${run.penalty} s`);
     set(hud.gate, over ? run.result : parts.join(' · '));
     set(hud.leave, over ? 'Cerrar' : 'Abandonar');
-    hud.arrow.hidden = over;
+    hud.arrow.hidden = over || trial.id==='sonar';
     const target = run.course.route && run.course.trial.kind !== 'balizas' ? smoothPoint(run.course.route, run.s + 28) : gates[run.next];
     if (target) hud.arrow.style.transform = `rotate(${(car.heading - Math.atan2(target.x - car.x, target.z - car.z)).toFixed(2)}rad)`;
     hud.stamina.hidden = trial.kind !== 'pedales' || over;
@@ -251,7 +256,7 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
       hud.stamina.dataset.state = spent ? 'agotado' : stamina < 0.35 ? 'bajo' : 'bien';
       hud.pedals.dataset.next = side === -1 ? 'right' : side === 1 ? 'left' : 'both';
     }
-    const help = trial.kind === 'pedales' && run.time < 6 ? 'Alterna los dos pedales (Q y E, LB y RB). Si te pasas de ritmo, te agotas.' : '';
+    const help = run.message || (trial.kind === 'pedales' && run.time < 6 ? 'Alterna los dos pedales (Q y E, LB y RB). Si te pasas de ritmo, te agotas.' : '');
     set(hud.note, over ? run.detail : run.clock < run.noteUntil ? run.note : help);
     const counting = run.state === 'salida' ? String(Math.ceil(COUNTDOWN - run.clock)) : run.state === 'corre' && run.time < 0.8 ? '¡Ya!' : '';
     hud.count.hidden = !counting;
@@ -275,6 +280,7 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
     const vehicle = trial.vehicles?.includes(current()) ? current() : trial.vehicle;
     run = { course, vehicle, state: 'salida', clock: 0, time: 0, penalty: 0, missed: 0, next: 0, s: course.start.s ?? 0, side: 0, place: 1, beeps: 0, note: '', noteUntil: 0, left: 0 };
     last = id;
+    if(trial.night && setHour)run.previousHour=setHour(22);
     if (trial.weather) run.weather = setWeather(trial.weather);
     if (trial.rivals) {
       run.rivals = createRivals(world, course, 3, PACE[trial.rivals]);
@@ -301,6 +307,7 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
     const old = run;
     run = null;
     if (old.rivals) traffic.setRace(null);
+    if(old.previousHour!==undefined)setHour(old.previousHour);
     if (old.weather !== undefined) setWeather(old.weather);
     dropView();
     refresh();
@@ -364,10 +371,18 @@ export function createTrials({ world, graph, car, sea, traffic, sound, lamps, mo
         // Fuera del trazado no se avanza: atajar no sirve, hay que volver a la calle.
         if (at.d < 30) Object.assign(run, { s: at.s, side: at.side });
       }
-      const hit = crossGate(trial.kind, gates[run.next], from, to)
+      if(trial.id==='sonar' && run.time>=(run.ping??0)){
+        const g=gates[run.next];
+        run.ping=run.time+Math.min(1.8,.22+Math.hypot(car.x-g.x,car.z-g.z)/160);
+        sound.beep?.();
+      }
+      const hit = trial.kind==='mar' ? approach(run,car,dt) : crossGate(trial.kind, gates[run.next], from, to)
         ?? (route && trial.kind !== 'balizas' && skippedGate(route, gates[run.next], run.s) ? 'fuera' : null);
       if (hit) {
         run.next++;
+        if(trial.kind==='mar'){
+          say('✓ '+gates[run.next-1].task+' · Objetivo logrado',1);
+        }
         if (hit === 'fuera') {
           run.missed++;
           run.penalty += PENALTY;

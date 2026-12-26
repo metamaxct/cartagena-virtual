@@ -1,3 +1,4 @@
+import {completed,modelCount} from './mini-links.js';
 import { collectionProgress, secrets, showCollection } from './passport-collection.js';
 
 const key='cartagena-pasaporte-v1', galleryKey='cartagena-fotos-v1';
@@ -88,6 +89,11 @@ export function showPassport({page,node,button,book,places,album,stories,groups,
   const total=Object.keys(stories).length;
   const progress=collectionProgress({places,album,book,trails});
   node(page,'h3','Pasaporte de Cartagena');
+  const models=node(page,'a','Maquetas narradas · '+completed()+' / '+modelCount+' completadas ↗');
+  models.href='./miniatura.html';
+  models.target='_blank';
+  models.rel='noopener';
+  models.style.color='#ffdf97';
   if(book.temporary)node(page,'p','El navegador no permite guardar todos los recuerdos. Algunos solo estarán disponibles durante esta sesión.');
   const summary=node(page,'section');
   summary.className='passport-header';

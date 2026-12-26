@@ -1,3 +1,4 @@
+import {miniLabel} from './mini-links.js';
 import { storyFilms } from './story-films.js';
 import { documentaries, beaconId, additions } from './beacons.js';
 import { timeStops } from './visits.js';
@@ -345,7 +346,7 @@ export function openHistory(tab = 'epocas', api = {}) {
       const atlas = document.createElement('a');
       atlas.className = 'hh-epocas';
       atlas.href = './miniatura.html';
-      atlas.textContent = 'Cartagena en miniatura · 12 dioramas animados en 3D ↗';
+      atlas.textContent = 'Cartagena en miniatura · ' + miniLabel() + ' ↗';
       atlas.target = '_blank';
       atlas.rel = 'noopener';
       content.append(atlas);

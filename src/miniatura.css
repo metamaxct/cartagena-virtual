@@ -77,6 +77,22 @@ nav {
   gap: 8px;
   margin-bottom: 26px;
 }
+.linea {display:flex;gap:20px;align-items:center;margin-bottom:20px;padding:12px;background:#1a110b99;border:1px solid #e6b46555;border-radius:14px}
+#fecha {flex:1;min-width:0;accent-color:#ffc76d;cursor:ew-resize}
+#destino {display:flex;align-items:center;gap:14px;min-width:34%;text-decoration:none;color:#fff4db}
+#destino small {display:block;color:#ffce85;margin-bottom:4px}
+#destino img {border-radius:8px;object-fit:cover}
+@media(max-width:720px){.linea{flex-direction:column;align-items:stretch;gap:10px}#fecha{width:100%;margin:0;min-height:30px}}
+.busqueda {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0}
+.busqueda input,.busqueda select,.busqueda button,.estrella {font:inherit;padding:10px 14px;min-height:44px;border:1px solid #dcb38180;border-radius:10px;background:#301e13;color:#ffebcf}
+.busqueda input {flex:1;min-width:170px}
+.busqueda input::placeholder {color:#ebd3b6}
+.busqueda button {background:#f5ca82;color:#271404;cursor:pointer;font-weight:700}
+.busqueda output {color:#ffe6bb;font-size:14px}
+.modelo {position:relative;min-width:0}
+.modelo .tarjeta {height:100%;box-sizing:border-box}
+.estrella {position:absolute;right:9px;top:9px;cursor:pointer;border-radius:50%;font-size:25px;padding:0;width:44px;color:#ffd47d;background:#211509df}
+.modelo .avance {color:#9fe6d7;font-weight:700}
 footer {
   margin-top: 30px;
   color: #d9c19c;

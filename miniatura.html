@@ -16,6 +16,18 @@
       </div>
       <h1 data-t="miniatura">Cartagena en miniatura</h1>
       <p data-t="portada">Elige una maqueta. Dentro puedes girarla, acercarte a sus personajes y pasar de una a otra.</p>
+      <div class="busqueda">
+        <input type="search" id="buscar" autocomplete="off">
+        <select id="estado"></select>
+        <button id="serie"></button>
+        <button id="offline"></button><button id="discard"></button>
+        <output id="saved" aria-live="polite"></output>
+        <output id="resumen" aria-live="polite"></output>
+      </div>
+      <div class="linea" hidden>
+        <a id="destino"><img width="112" height="70" alt=""><span><small></small><strong></strong></span></a>
+        <input type="range" min="0" step="1" value="0" id="fecha">
+      </div>
       <nav aria-label="Filtrar por época"></nav>
     </header>
     <main id="tarjetas"></main>

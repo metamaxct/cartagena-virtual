@@ -1,3 +1,4 @@
+import {completed,modelCount} from './mini-links.js';
 import { documentaries, beaconId } from './beacons.js';
 import { specials } from './beacon-stories.js';
 import { films, trails, timeStops } from './visits.js';
@@ -123,6 +124,15 @@ export function setupPortal({ guide, visits, cinematic, go, drive, archive }) {
     home.scrollTop = 0;
     (landing ? (target ? direct : el('prepare')) : el('play')).focus();
   }
+  const sea=el('sea-start');
+  if(sea)sea.onclick=()=>{
+    el('missions4').click();
+    const card=document.querySelector('[data-kind="mar"]');
+    card?.scrollIntoView({block:'start'});
+    card?.querySelector('button')?.focus({preventScroll:true});
+  };
+  const n=completed();
+  if(n)el('four-cities').dataset.progress=n+' / '+modelCount+' ✓';
   el('prepare').onclick = () => page(false);
   el('back-portal').onclick = () => page(true);
   el('quick-tour').onclick = () => drive('tuktuk');

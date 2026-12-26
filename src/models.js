@@ -72,6 +72,7 @@ export function createModelStreaming(world, monuments, manifest, { load = downlo
   }
 
   return {
+    get pending(){return busy;},
     // Se llama después del render, con las matrices de la cámara ya actualizadas.
     update(camera) {
       for (const { base, drawn, far, holder } of loaded) {

@@ -1,6 +1,19 @@
 import * as THREE from '../vendor/three.module.js';
 
 // Las cinco magnitudes evolucionan por separado. Tras la lluvia la calle tarda en secarse.
+// El ciclo es optativo. Los modos fijos de las pruebas lo suspenden.
+export function forecast(seconds) {
+  const phase=seconds%480;
+  if(phase<90)return 'clear';
+  if(phase<150)return 'cloud';
+  if(phase<210)return 'rain';
+  if(phase<265)return 'storm';
+  if(phase<305)return 'rain';
+  if(phase<360)return 'cloud';
+  if(phase<420)return 'fog';
+  return 'clear';
+}
+
 export function createClimate() {
   const state = { cloud:0, fog:0, rain:0, wet:0, storm:0 };
   function update(dt, weather) {

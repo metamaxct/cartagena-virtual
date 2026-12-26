@@ -1,5 +1,5 @@
 import { createStorm } from './tormenta.js';
-import { createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
+import { forecast, createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildElevations } from './elevations.js';
 import { addStreetDetail } from './texturas-calles.js';
@@ -118,7 +118,8 @@ export function facadeDistricts(world, plans, {
     lastZ = z;
     const queue=initial ? [] : null;
     for (const tile of tiles.values()) {
-      tile.distance = Math.hypot(tile.x - x, tile.z - z);
+      const dx=tile.x-x, dz=tile.z-z;
+      tile.distance = Math.sqrt(dx*dx+dz*dz);
       if (tile.mesh) { tile.mesh.visible = tile.distance < radius + 160; continue; }
       if (tile.distance >= radius + 120) continue;
       // Tras el arranque solo se construye una manzana por fotograma.
@@ -311,9 +312,11 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     apply(value === 'auto' ? initial : ['low','medium','high','max'].indexOf(value));
     time = count = 0;
   }
+  let changing=false, weatherSeconds=0;
   function setWeather(value) {
-    weather = value;
-    sea?.setWeather(value);
+    changing=value==='dynamic';
+    weather=changing?forecast(weatherSeconds):value;
+    sea?.setWeather(weather);
   }
   function update(dt, car) {
     const pos = camera.position;
@@ -345,6 +348,11 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
     surroundings?.(pos);
     windows.emissiveIntensity = 1.15 * (1 - daylight.state.day);
+    if(changing){
+      weatherSeconds=(weatherSeconds+dt)%480;
+      const next=forecast(weatherSeconds);
+      if(next!==weather){weather=next;sea?.setWeather(next);}
+    }
     const {cloud,fog,rain:drops,wet,storm}=climate.update(dt,weather);
     sway(dt,cloud,drops,storm);
     const mix=THREE.MathUtils.lerp;
@@ -414,7 +422,8 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     shadowTime = Math.max(0, shadowTime - dt);
     const cameraDelta = shadowCenter.distanceToSquared(center);
     const sunDelta = shadowDirection.distanceToSquared(direction);
-    const due = shadowTime === 0 && (!paused || shadowCastersChanged || cameraDelta > 0 || sunDelta > 0);
+    // Incluso con la cámara quieta puede pasar un vehículo bajo el sol.
+    const due = shadowTime === 0 && (!paused || shadowCastersChanged || cameraDelta > 0 || sunDelta > 1e-8);
     if (due || !sun.shadow.map || cameraDelta > 36 ** 2 || sunDelta > 0.01 ** 2) {
       renderer.shadowMap.needsUpdate = true;
       sun.target.position.copy(center);

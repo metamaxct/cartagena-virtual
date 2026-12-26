@@ -9,7 +9,7 @@ export const flights = [
 ];
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
-export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=()=>{}}) {
+export function createCinematic({world,car,traffic,camera,makeStudio,recordFlight,onStart=()=>{},onEnd=()=>{}}) {
   let active=false, visible=false, paused=false, elapsed=0, index=0, subject, aim, level;
   // Six 30-second orbits. The last seconds move to the next stop.
   const introStops=[['El Zulo',-106,265,90,52,'zulo'],['Palacio Consistorial',-80,122,78,56,'palacio'],
@@ -29,6 +29,7 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     nextButton.textContent='Siguiente parada';
     start(0);
   }
+  let director,stopClip;
   let picker, controls, title, pause, progress;
   const height=(x,z)=>Math.max(0,world.heightAt(x,z));
   function select(i) {
@@ -54,6 +55,17 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
         button.onclick=()=>start(i);
         picker.append(button);
       }
+      if(makeStudio){
+        const button=document.createElement('button');
+        button.className='flight-route';
+        button.innerHTML='<b>✦</b><span><strong>Estudio de cine</strong><small>Editar tomas · Grabar · Proyectos 4K</small></span><b>›</b>';
+        button.onclick=async()=>{
+          button.disabled=true;
+          try{await startStudio();}catch(e){console.error(e);button.querySelector('small').textContent='Error al abrir el estudio. Vuelve a intentarlo.';}
+          finally{button.disabled=false;}
+        };
+        picker.append(button);
+      }
       picker.oncancel=e=>{e.preventDefault();close();};
       controls=document.createElement('dialog');
       controls.className='flight-controls';
@@ -71,10 +83,35 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
         paused=false;pause.textContent='Pausar';update(0);
       };
       buttons[2].onclick=close;
+      if(recordFlight){
+        const clip=document.createElement('button');
+        const reset=()=>{clip.textContent='● Grabar';stopClip=null;};
+        reset();
+        clip.onclick=async()=>{
+          if(stopClip){stopClip();return;}
+          clip.disabled=true;
+          try{
+            stopClip=await recordFlight(reset);
+            clip.textContent='■ Terminar';
+            if(!controls.open)stopClip();
+          }catch{clip.textContent='Sin grabación';}
+          finally{clip.disabled=false;}
+        };
+        buttons[2].before(clip);
+      }
       controls.oncancel=e=>{e.preventDefault();close();};
       document.body.append(picker,controls);
     }
     picker.showModal();
+  }
+  async function startStudio(project){
+    if(!visible)return;
+    const mount=await makeStudio();
+    if(!visible)return;
+    picker?.close();visible=false;active=true;paused=false;
+    onStart();
+    try{director=mount(close,project);return director.duration;}
+    catch(e){close();throw e;}
   }
   function start(i=0){
     if(!visible||!flights[i])return;
@@ -86,6 +123,8 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     update(0);
   }
   function close(){
+    stopClip?.();
+    director?.close();director=null;
     endIntro();
     const playing=active;
     active=visible=false;
@@ -95,6 +134,7 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
   function update(dt){
     if(!active||paused||!Number.isFinite(dt)||dt<0)return;
     dt=Math.min(.1,dt);
+    if(director)return director.update(dt);
     elapsed+=dt;
     if(intro && elapsed>=180){close();return;}
     const {stops,name}=intro?{stops:introStops}:flights[index];
@@ -138,6 +178,6 @@ export function createCinematic({world,car,traffic,camera,onStart=()=>{},onEnd=(
     if(title&&title.textContent!==label)title.textContent=label;
     if(progress)progress.hidden=!stops.length;
   }
-  return {open,start,startIntro,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;},
+  return {open,start,startStudio,startIntro,close,update,get active(){return active;},get visible(){return visible;},get paused(){return paused;},
     get narrating(){return !!audio && !audio.paused && !audio.ended;}};
 }

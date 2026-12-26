@@ -1,3 +1,4 @@
+import {loadBakedLight} from './baked-light.js';
 import { createCustomRoutes } from './custom-routes.js';
 import { createDiscoveries } from './discoveries.js';
 import { createYesterday } from './yesterday.js';
@@ -175,9 +176,14 @@ const clockEl = document.getElementById('day-clock');
 
 function createRenderer() {
   try {
-    return new THREE.WebGLRenderer({ antialias: true });
+    const renderer=new THREE.WebGLRenderer({antialias:true});
+    if(!(renderer.getContext() instanceof WebGL2RenderingContext)){
+      renderer.dispose();
+      throw Error('Se necesita WebGL 2');
+    }
+    return renderer;
   } catch (cause) {
-    throw new Error('No se pudo iniciar WebGL. Prueba otro navegador o activa la aceleración gráfica.', { cause });
+    throw new Error('No se pudo iniciar WebGL 2. Prueba otro navegador o activa la aceleración gráfica.', { cause });
   }
 }
 
@@ -255,6 +261,8 @@ async function start() {
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
   progress(5, 'Descargando el mapa…');
+  // Los recursos opcionales se cargan en paralelo. La ciudad funciona sin el atlas.
+  const lightReady=loadBakedLight(renderer);
   const mapRequest = loadJson('data/cartagena.json', {
     useWorker: true,
     estimatedBytes: 6_000_000,
@@ -832,7 +840,16 @@ async function start() {
   const observer={x:0,z:0,level:1e4,heading:0,speed:0,vx:0,vz:0,spec:VEHICLES.dron,air:true};
   renderer.domElement.classList.add('flight-world');
   const cinematic = createCinematic({world,car,traffic,camera,
+    async recordFlight(done){
+      const {record}=await import('./film-studio.js');
+      return record(renderer.domElement,done);
+    },
+    async makeStudio(){
+      const {studio}=await import('./film-studio.js');
+      return (exit,project)=>studio({camera,renderer,daylight,visual,weather:weatherSelect,exit},project);
+    },
     onStart() {
+      stopRecording?.();
       returnHome=welcome.visible;
       enterExperience(true);
       for (const child of city.children) if(child.isSprite && child.visible) {
@@ -899,6 +916,11 @@ async function start() {
   trials = createTrials({ world, graph: nav.graph, car, sea, traffic, sound, lamps: traffic.lamps, vehicleModel, prepare: catchShade,
     moveTo: (at, id) => explorer.moveTo(at, id), current: () => vehicle,
     busy: () => auto.active || explorer.walking,
+    setHour(hour) {
+      const before=daylight.hour;
+      daylight.setHour(hour);
+      return before;
+    },
     // Devuelve el tiempo que hacía, para dejarlo igual al acabar.
     setWeather(value) {
       const before = weatherSelect.value;
@@ -971,11 +993,11 @@ async function start() {
   }
   // El navegador exige una pulsación antes de dejar sonar nada.
   for (const type of ['keydown', 'pointerdown']) addEventListener(type, () => {
-    if (!welcome.visible && !visits.paused) sound.unlock();
+    if (!modelDialog && !welcome.visible && !visits.paused) sound.unlock();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) sound.context?.suspend();
-    else if (!welcome.visible && !visits.paused) sound.context?.resume();
+    else if (!modelDialog && !welcome.visible && !visits.paused) sound.context?.resume();
   });
   // Interfaz simplificada por defecto: calle, mapa, velocidad y balizas. El ojo (o la tecla O)
   // abre la ayuda con el resto de controles. El modo fotografía usa `clean` para ocultarlo todo.
@@ -986,6 +1008,29 @@ async function start() {
   };
   helpButton.addEventListener('click', (e) => { toggleHelp(); e.currentTarget.blur(); });
   // El minimapa abre el mapa con destinos: en el móvil no hay tecla N.
+  let stopRecording,recordTimer;
+  const filmStatus=document.createElement('output');
+  filmStatus.className='film-status';filmStatus.hidden=true;
+  document.body.append(filmStatus);
+  function messageFilm(text){
+    filmStatus.hidden=false;filmStatus.textContent=text;
+    clearTimeout(recordTimer);
+    if(!stopRecording)recordTimer=setTimeout(()=>filmStatus.hidden=true,3000);
+  }
+  addEventListener('keydown',async event=>{
+    if(event.repeat||!['F8','F9'].includes(event.code))return;
+    if(event.code==='F9'&&stopRecording){event.preventDefault();stopRecording();return;}
+    if(welcome.visible||cinematic.active||document.querySelector('dialog[open]'))return;
+    event.preventDefault();
+    try{
+      const {capture,record}=await import('./film-studio.js');
+      if(event.code==='F8')messageFilm('Cine · Punto '+capture(camera,event.shiftKey)+' guardado');
+      else{
+        stopRecording=record(renderer.domElement,()=>{stopRecording=null;messageFilm('Grabación finalizada');});
+        messageFilm('● Grabando · F9 para terminar');
+      }
+    }catch(e){messageFilm(e.message);}
+  });
   mini.title = 'Abrir el mapa con destinos (N)';
   mini.style.cursor = 'pointer';
   mini.addEventListener('click', () => document.getElementById('map-open').click());
@@ -1329,10 +1374,38 @@ async function start() {
     if (explorer.interior) explorer.view(y + lift);
     else placeCamera(dt, y + lift * 0.5);
   }
-  function frame(now) {
-    const elapsed = Math.max(0, (now - last) / 1000);
+  // Un único visor por visita. Al cerrarlo se destruye el contexto del diorama.
+  let modelDialog;
+  addEventListener('city-models',({detail})=>{
+    if(modelDialog || detail!==guide.active?.id)return;
+    const modal=document.createElement('dialog'), frame=document.createElement('iframe');
+    modal.className='city-models';
+    frame.title='Cartagena en miniatura';
+    frame.src='./miniatura.html?site='+encodeURIComponent(detail);
+    const exit=document.createElement('button');
+    exit.textContent=({es:'Volver al juego',en:'Back to game',fr:'Retour au jeu'})[document.getElementById('language').value];
+    exit.onclick=()=>modal.close();
+    modal.append(exit,frame);
+    document.body.append(modal);
+    modelDialog=modal;
+    keys.clear();
+    sound.context?.suspend();
+    modal.onclose=()=>{
+      modal.remove();
+      modelDialog=null;
+      if(!document.hidden && !sound.muted)sound.context?.resume();
+    };
+    modal.showModal();
+  });
+  addEventListener('message',e=>{
+    if(modelDialog && e.origin===location.origin && e.source===modelDialog.querySelector('iframe').contentWindow && e.data==='return-city')modelDialog.close();
+  });
+  let offline=false, mapTime=0;
+  function frame(now,manualStep) {
+    if(offline && manualStep===undefined)return;
+    const elapsed = manualStep ?? Math.max(0, (now - last) / 1000);
     last = now;
-    const browsing=stories.visible || yesterday.visible || cinematic.visible || tourist.visible || challenges.visible;
+    const browsing=!!modelDialog || stories.visible || yesterday.visible || cinematic.visible || tourist.visible || challenges.visible;
     const modal=browsing || welcome.visible || visits.paused || nav.open || explorer.paused || document.hidden;
     if(modal && routes.narrating)routes.pauseNarration();
     ambient.pause(modal);
@@ -1422,8 +1495,11 @@ async function start() {
     }
     if (frames++ % 6 === 0 && !cinematic.active) drawHud();
     city.userData.blocks.update(camera.position, camera.far);
-    city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450);
-    if (!cinematic.active) drawMinimap();
+    city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450, car.speed);
+    if (!cinematic.active && now>=mapTime){
+      drawMinimap();
+      mapTime=now+1000/30;
+    }
     if(explorer.photo) contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
     visual.updateShadows(visualDt, explorer.photo || cinematic.paused && cinematic.active);
     performancePanel.beforeDraw();
@@ -1431,7 +1507,7 @@ async function start() {
     renderer.render(scene, camera);
     modelStreaming.update(camera);
     performancePanel.end();
-    requestAnimationFrame(frame);
+    if(!offline)requestAnimationFrame(frame);
   }
   await paintStage(96, 'Dibujando el primer fotograma…');
   update(0);
@@ -1460,6 +1536,25 @@ async function start() {
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
   window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
+  // El exportador usa una pestaña independiente y un reloj de paso fijo.
+  window.__debug.film={
+    async start(project){
+      await lightReady;
+      cinematic.open();
+      const duration=await cinematic.startStudio(project);
+      offline=true;
+      visual.setQuality('max');
+      renderer.setPixelRatio(1);
+      renderer.setSize(innerWidth,innerHeight);
+      frame(performance.now(),0);
+      return duration;
+    },
+    step(dt){
+      if(!offline)throw Error('Abre primero un proyecto');
+      frame(performance.now(),dt);
+      return city.userData.blocks.pending+city.userData.ground.pending+Number(districts.hasPending)+Number(modelStreaming.pending);
+    }
+  };
   Object.assign(window.__debug,{trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 

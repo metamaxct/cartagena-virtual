@@ -2,8 +2,9 @@
 // la avenida Reina Victoria Eugenia y la calle Real. Los muros del juego son colores por vértice sin
 // coordenadas de textura, así que el detalle se lee en coordenadas del mundo: grano del enlucido,
 // manchas de humedad y chorreones de lluvia en los paramentos, y desgaste del pavimento en el suelo.
-// Solo se nota cerca de esas cuatro calles: una máscara de 4 m por texel, calculada una vez al cargar,
+// En el centro, el frente portuario y esas cuatro calles: una máscara de 4 m por texel, calculada una vez al cargar,
 // guarda la distancia a sus ejes y el efecto se apaga entre 40 y 58 m. El sombreador no recorre tramos.
+import {baked,indirectLight} from './baked-light.js';
 import * as THREE from '../vendor/three.module.js';
 
 export const DETAIL_STREETS = [
@@ -131,6 +132,11 @@ export function prepareStreetDetail(data) {
   const segments = detailSegments(data);
   detailTexture();
   if (!segments.length) return null;
+  // Bandas contiguas en la misma máscara, sin añadir texturas ni mallas.
+  for(const [x0,z0,x1,z1] of [[-360,-655,570,140],[-285,155,720,330],[755,205,1110,460]]){
+    for(let z=z0;z<=z1;z+=68)segments.push([x0,z,x1,z]);
+    segments.push([x0,z1,x1,z1]);
+  }
   const mask = detailMask(segments);
   const texture = new THREE.DataTexture(mask.data, mask.nx, mask.nz, THREE.RedFormat, THREE.UnsignedByteType);
   texture.magFilter = texture.minFilter = THREE.LinearFilter;
@@ -158,15 +164,21 @@ const VERTEX_BODY = `
   vDetailN = normalize(mat3(modelMatrix) * objectNormal);`;
 
 const FRAGMENT_HEAD = `
+uniform sampler2D uBaked;
+uniform float uBakedStrength;
 uniform sampler2D uDetailMap;
 uniform sampler2D uDetailMask;
 uniform vec4 uDetailArea;
 varying vec3 vDetailPos;
 varying vec3 vDetailN;
 float streetDetail(float wall, float floorAmount) {
+  // Los detalles de unos centímetros se funden antes de llegar al horizonte.
+  vec3 eyeDelta = cameraPosition - vDetailPos;
+  float fade = 1.0 - smoothstep(22500.0, 90000.0, dot(eyeDelta,eyeDelta));
+  if (fade <= 0.0) return 1.0;
   vec2 maskUv = (vDetailPos.xz - uDetailArea.xy) / uDetailArea.zw;
   if (any(lessThan(maskUv, vec2(0.0))) || any(greaterThan(maskUv, vec2(1.0)))) return 1.0;
-  float vDetailMask = texture2D(uDetailMask, maskUv).r;
+  float vDetailMask = fade * texture2D(uDetailMask, maskUv).r;
   if (vDetailMask < 0.01) return 1.0;
   vec3 n = abs(vDetailN);
   vec3 p = vDetailPos;
@@ -193,12 +205,13 @@ export function addStreetDetail(material, { wall = 1, floor = 1 } = {}) {
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, baked);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERTEX_HEAD}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${VERTEX_BODY}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${FRAGMENT_HEAD}`)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n'+indirectLight)
       .replace('#include <color_fragment>',
         `#include <color_fragment>\n  diffuseColor.rgb *= streetDetail(${wall.toFixed(2)}, ${floor.toFixed(2)});`);
   };

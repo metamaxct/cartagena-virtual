@@ -97,6 +97,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   replay.onclick = () => { cancel(); auto.restartCommentary(); sound.unlock(); };
   skip.onclick = () => { cancel(); auto.skip(); };
 
+  let warmed='';
   async function buffer({id,cues}) {
     const key = cues && select.value !== 'es' ? 'cronicas/'+id+'-'+select.value :
       'guide/'+(!cues && useCercana() ? 'es-cercana' : select.value) + '/' + id;
@@ -176,6 +177,15 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       if (squared < nearestSquared) {nearestSquared=squared;near=p;}
     });
     const distance=Math.sqrt(nearestSquared);
+    if(near && distance<radius+30 && !guided && enable.checked && !sound.muted && sound.context
+        && !near.cues && Math.abs(car.speed)<8 &&
+       !globalThis.navigator?.connection?.saveData && !['2g','slow-2g'].includes(globalThis.navigator?.connection?.effectiveType)){
+      const request=near.id+select.value+voice.value;
+      if(request!==warmed){
+        warmed=request;
+        buffer(near).catch(()=>{});
+      }
+    }
     const inZone = enable.checked && !car.tunnel && distance<=radius;
     const point = guided ? auto.current : (inZone && settled>0.6 ? near : null);
     if (track && track.id!==point?.id) cancel();

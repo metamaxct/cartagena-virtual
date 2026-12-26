@@ -75,6 +75,7 @@ export function createPerformancePanel(renderer,stats) {
       cpuSum/count>16.7?'Trabajo de CPU elevado':fps<50?'Revisar el ritmo de fotogramas':'Ritmo estable';
     panel.textContent=[
       'Cartagena Virtual · F3',
+      'WebGL 2 · '+(renderer.userData?.lighting??'Luz dinámica'),
       'FPS '+fps.toFixed(1)+' · mín. '+(1000/worst).toFixed(1),
       'CPU '+avg(cpuSum)+' · GPU '+ms(gpu),
       'Tráfico '+avg(trafficSum)+' · sombras CPU '+avg(shadowSum),

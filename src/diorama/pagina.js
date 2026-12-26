@@ -1,5 +1,6 @@
 // Página de la maqueta: idioma, botones, ficha, recorrido guiado y estado de carga.
 import { abrir, dioramas } from './visor.js';
+import {sites} from '../mini-links.js';
 import { tarjetas } from './catalogo.js';
 import { di, idioma, idiomas, ponIdioma, deCatalogo, deVista, deBoton, deAviso } from './idioma.js';
 import { fichaDe } from './fichas.js';
@@ -34,6 +35,16 @@ function escribe() {
   for (const e of document.querySelectorAll('[data-etiqueta]')) { const t = di(e.dataset.etiqueta); e.setAttribute('aria-label', t); if (e.tagName === 'BUTTON') e.title = t; }
   document.title = di('titulo', { n: nombre() }); $('canvas').setAttribute('aria-label', di('lienzo', { n: nombre() })); $('#carga b').textContent = nombre(); $('#inicio').setAttribute('aria-label', di('menu'));
   for (const [q, n, t] of [['#anterior', -1, 'anterior'], ['#otra', 1, 'siguiente']]) { const a = $(q), k = junto(n); a.href = '#' + k; a.title = nombre(k); a.setAttribute('aria-label', di(t, { n: nombre(k) })); }
+  const home=$('#inicio');
+  const back=window.parent!==window;
+  const text=back ? {es:'Volver al juego',en:'Back to game',fr:'Retour au jeu'} :
+    {es:'Visitar baliza asociada',en:'Visit related beacon',fr:'Voir la balise associée'};
+  let link=$('#visitar-ciudad');
+  if(!link){ link=home.cloneNode(false);link.id='visitar-ciudad';home.after(link); }
+  link.textContent=link.ariaLabel=text[idioma()];
+  link.href='./index.html?lugar='+sites[id];
+  home.hidden=back;
+  if(back)link.onclick=e=>{e.preventDefault();parent.postMessage('return-city',location.origin);};
   if (coleccion.open) tarjetas($('#tarjetas'), id); if (aviso) $('#carga span').textContent = deAviso(aviso); if (muda) suena.textContent = di('sinSonido');
   if (!d) return; escribeFicha(); $('#techo').textContent = deBoton(d.obra.boton.texto); for (const [k, b] of botones) b.textContent = deVista(id, k, d.obra.vistas[k].texto); pinta(estado);
 }

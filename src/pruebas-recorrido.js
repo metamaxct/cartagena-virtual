@@ -1,4 +1,5 @@
 // Recorridos, puertas y rivales de las pruebas, sin nada de dibujo: aquí se decide si se ha pasado por una puerta.
+import {seaCourse} from './salvamento.js';
 import * as THREE from '../vendor/three.module.js';
 import { SEA_LIMIT } from './world.js';
 import { airBlocked, surface } from './drone.js';
@@ -76,6 +77,7 @@ const laneSide = (route, seg) => {
 
 // Recorrido listo: puertas en orden { x, z, y, dir, half }, salida y, si va por calles, la ruta.
 export function buildCourse(world, graph, trial) {
+  if(trial.kind==='mar')return seaCourse(trial);
   const gates = [];
   let start, route = null;
   if (trial.kind === 'boyas') {

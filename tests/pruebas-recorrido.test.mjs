@@ -1,3 +1,4 @@
+import {approach} from '../src/salvamento.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -150,4 +151,27 @@ test('en pleno salto se pasa sobre el mobiliario, pero no a través de las casas
   const flat = (reason) => ({ groundAt: () => 0, heightAt: () => 0, decks: { at: () => null }, blockedAt: () => reason });
   const at = (reason, over) => carBlocked(flat(reason), 0, 0, 0, [1, 2], null, 0, false, over);
   assert.deepEqual([at('objeto', false), at('objeto', true), at('edificio', true), at('mar', true)], ['objeto', null, 'edificio', 'mar']);
+});
+
+for(const course of of('mar'))test('Misión navegable · '+course.trial.title,()=>{
+  const run={course,next:0};
+  let a=course.start;
+  for(const b of course.gates){
+    const len=Math.hypot(b.x-a.x,b.z-a.z), dir=Math.atan2(b.x-a.x,b.z-a.z);
+    for(let i=0;i<=Math.ceil(len);i++){
+      const u=Math.min(i/len,1);
+      const x=a.x+(b.x-a.x)*u,z=a.z+(b.z-a.z)*u;
+      assert.equal(boatBlocked(world,x,z,dir,VEHICLES.lancha.half),null,JSON.stringify({x,z}));
+      const previous=run.escort&&{...run.escort};
+      assert.equal(approach(run,{x,z,speed:14},1/14),null);
+      if(run.escort){
+        assert.ok(Math.hypot(x-run.escort.x,z-run.escort.z)>39);
+        if(previous)assert.ok(Math.hypot(previous.x-run.escort.x,previous.z-run.escort.z)<1);
+      }
+    }
+    let hit;
+    for(let i=0;i<600&&!hit;i++)hit=approach(run,{...b,speed:0},.1);
+    assert.equal(hit,'dentro');
+    a=b;run.next++;
+  }
 });

@@ -1,5 +1,46 @@
 # Cartagena Virtual
 
+## WebGL 2 e iluminación precalculada
+
+Pulsa **F3** durante la partida para ver el formato y la resolución activos. El motor usa WebGL 2. Carga en paralelo un mapa KTX2 de iluminación indirecta del centro y el frente portuario. El cálculo usa el relieve y los edificios del mapa para estimar la luz del cielo, la oclusión junto a las fachadas y el rebote cálido de los muros. Se aplica a los materiales de detalle de calle y se atenúa en altura. El sol, los faros, los vehículos y las luces nocturnas mantienen sus ciclos.
+
+El navegador elige BC7 o ETC2 según las extensiones de la GPU. Usa 2048 × 2048 en escritorio o 1024 × 1024 en pantallas estrechas, dispositivos con puntero grueso o ahorro de datos. Si falta la extensión, prueba KTX2 RGBA de 1024 × 1024. Si el recurso falla, se puede seguir jugando con iluminación dinámica.
+
+Para recalcular el mapa al cambiar las huellas o alturas, ejecuta `python scripts/bake-light.py` desde la raíz con Node, NumPy, Pillow, SciPy y KTX-Software 4.4.2. Puedes indicar la ruta del ejecutable con `--ktx`. El generador valida cada archivo con la herramienta de Khronos. Las ediciones locales del mapa no regeneran la iluminación automáticamente.
+
+## Estudio de cine
+
+Abre **Dron cinematográfico → Estudio de cine**. Pulsa **Editar** para elegir una plantilla de documental o de short, añadir puntos, ajustar posición, giro, inclinación, campo de visión y segundos hasta el punto siguiente. La hora, el clima, el ritmo y el formato se aplican al proyecto entero. Revisa la trayectoria con el deslizador antes de grabar. La cámara puede atravesar edificios si colocas puntos a ambos lados de una fachada.
+
+- En la ciudad pulsa **Mayús + F8** para empezar una ruta desde la cámara actual y **F8** para añadir vistas. Cada pulsación guarda un punto. Necesitas al menos dos para reproducir. Se conserva un borrador local de hasta 120 puntos. Exporta el anterior con **Guardar JSON** antes de iniciar otro.
+- **F9** inicia o detiene la grabación de la partida. En los vuelos automáticos y el estudio usa **Grabar**. El vídeo incluye la imagen 3D sin menús ni sonido, a la resolución de dibujo del navegador. La fluidez depende del equipo. Usa clips cortos porque se guardan en memoria hasta terminar.
+- **Guardar JSON** permite editar de nuevo una ruta con **Abrir**. Guarda la trayectoria de cámara y los ajustes de la toma. El tráfico y los personajes se simulan de nuevo en cada reproducción.
+
+### Vídeo MP4 fotograma a fotograma
+
+Requiere Python con Playwright, Chrome y FFmpeg con libx264 disponible en el PATH. Ejecuta desde la raíz en una terminal. Elige un nombre de salida nuevo.
+
+```powershell
+python scripts/render-cine.py puerto.mp4 --project "Cartagena-cine.json" --size 2160 --fps 30
+python scripts/render-cine.py prueba.mp4 --short --size 720 --seconds 3
+```
+
+El primer comando genera 3840 × 2160 o 2160 × 3840 según el proyecto. El segundo usa la plantilla vertical. Si omites el proyecto y la opción `--short`, se usa la toma horizontal del puerto. La captura avanza con un reloj fijo y puede tardar varios segundos por fotograma. El MP4 sale sin audio, listo para montaje.
+
+## Maquetas sin conexión
+
+En **Cartagena en miniatura** filtra por época, baliza, favoritos o búsqueda. Elige el idioma y pulsa **Descargar selección**. Confirma el tamaño estimado y espera al mensaje de disponibilidad. La descarga guarda el visor, las geometrías y las narraciones seleccionadas en este navegador. Abre `miniatura.html` desde el mismo dispositivo. Requiere HTTPS o localhost. **Borrar descargas** elimina los paquetes de maquetas sin borrar favoritos ni progreso. Al cambiar de versión puede ser necesario descargarlos de nuevo.
+
+Para actualizar el inventario tras cambiar recursos o dependencias, ejecuta `node scripts/model-packs.mjs` y actualiza la versión de la caché de maquetas en `sw.js` y `src/miniatura.js`.
+
+## Visitas y misiones
+
+- **Cartagena en miniatura** permite buscar por lugar, época o fecha, guardar favoritas con la estrella y recorrer la línea del tiempo. **Ver en orden** reproduce la selección filtrada. Si el navegador bloquea el audio, pulsa **Continuar**.
+- Acércate a una baliza con **Maquetas** y abre una visita. **Volver al juego** recupera tu vehículo y posición. Algunas escenas se vinculan por tema, como el pecio de Mazarrón en el ARQVA.
+- El navegador guarda el punto de escucha y las favoritas en este dispositivo. Al terminar la narración, la maqueta cuenta una sola vez en el pasaporte.
+- En **Misiones en lancha**, sigue las indicaciones y permanece dos segundos a menos de 10 km/h dentro del círculo. En la escolta espera al crucero. En la búsqueda con sonar usa la distancia y la frecuencia de los pulsos hasta que aparezca el círculo.
+- En **Tiempo**, selecciona **Clima cambiante** para recorrer un ciclo de ocho minutos. Puedes volver a un tiempo fijo en cualquier momento.
+
 ## Cartagena en miniatura
 
 En cada época puedes alternar entre el corte y la restitución del tramo púnico, el teatro y las termas, Gomera y la alcazaba, o la Casa Cervantes aislada y su calle. Consulta [cómo se han reconstruido estos sectores y qué falta por contrastar](docs/sectores-epocas.md).
