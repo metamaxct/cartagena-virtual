@@ -27,7 +27,7 @@ export const recorrido = [
     ['La cabria sube los bloques y los albañiles los asientan, *hilada a hilada*.', 'The sheer legs lift the blocks and the masons bed them, course by course.', 'La chèvre lève les blocs et les maçons les posent, rang par rang.'],
     ['Fíjate en la pared: no sube recta. Se *echa hacia atrás*. Así aguanta mejor la tierra que lleva detrás, y los cañonazos.', 'See how the wall leans back? That helps it hold the earth behind it, and stand up to cannon fire.', 'Voyez : le mur penche en arrière. Il retient mieux la terre, et il résiste mieux aux boulets.'],
   ]),
-  escena('tapial', ['El secreto está dentro', 'The secret is inside', 'Le secret est dedans'], [p(0, 'tapial', { corte: true, g: 0.4, z: [1.12, 0.88], hora: h(52) }), p(1, 'tierra', { corte: true, g: 0.35, z: [1.1, 0.88], hora: h(58) })], [
+  escena('tapial', ['El secreto está dentro', 'The secret is inside', 'Le secret est dedans'], [p(0, 'tapial', { corte: true, g: 0.4, z: [1.12, 0.88], hora: h(48) }), p(1, 'tierra', { corte: true, g: 0.35, z: [1.1, 0.88], hora: h(54) })], [
     ['[whispers] Y ahora, el truco. Por dentro, la muralla es de *tierra*.', 'And now, the trick. Inside, the wall is made of earth.', 'Et maintenant, l’astuce. À l’intérieur, le rempart est en terre.'],
     ['Se echa entre dos tablas y se golpea hasta que queda dura. Se llama *tapial*. Y la tierra baja del monte, a espuertas.', 'It is poured between two boards and pounded hard. That is rammed earth. And it comes down the slope basket by basket.', 'On la verse entre deux planches et on la bat jusqu’à la durcir. C’est le pisé. Et elle descend de la pente, à pleins paniers.'],
   ]),
@@ -41,7 +41,7 @@ export const recorrido = [
     ['En la esquina, la *garita*. Tres rendijas para mirar y un techo para la lluvia.', 'On the corner stands the sentry box. Three slits to look through and a roof against the rain.', 'À l’angle, l’échauguette. Trois fentes pour regarder et un toit contre la pluie.'],
     ['Y a los lados, los cañones, asomados al mar. Preparados para un enemigo que podía llegar *cualquier* noche.', 'And on either side, the guns, looking out to sea. Ready for an enemy who might come any night.', 'Et de chaque côté, les canons, tournés vers la mer. Prêts pour un ennemi qui pouvait venir n’importe quelle nuit.'],
   ]),
-  escena('corte', ['La muralla, abierta', 'The wall, opened up', 'Le rempart ouvert'], [p(0, 'corte', { corte: true, g: 0.3, z: [1.12, 0.86], hora: h(100) })], [
+  escena('corte', ['La muralla, abierta', 'The wall, opened up', 'Le rempart ouvert'], [p(0, 'corte', { corte: true, g: 0.3, z: [1.12, 0.86], hora: h(98) })], [
     ['[mischievously] ¿La cortamos como una *tarta*? Venga.', 'Shall we slice it like a cake? Come on.', 'On le coupe comme un gâteau ? Allez.'],
     ['Fuera, los sillares. Detrás, piedra y mortero. Luego el tapial, por capas. Y al fondo, tierra y más *tierra*.', 'Outside, the cut stone. Behind it, rubble and mortar. Then rammed earth, in layers. And at the back, more earth.', 'Dehors, la pierre taillée. Derrière, moellons et mortier. Puis le pisé, par couches. Et au fond, encore de la terre.'],
     ['La piedra es la *cáscara*. El que para el golpe es el relleno.', 'The stone is the shell. It is the filling that takes the blow.', 'La pierre est la coquille. C’est la garniture qui encaisse le coup.'],

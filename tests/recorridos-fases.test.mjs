@@ -1,3 +1,4 @@
+// Solo comprueba las maquetas cuyos datos exportan FASES (55 a 59); las demás se revisaron a la vista.
 // Ningún plano debe empezar en una época de la maqueta y acabar en otra: el decorado cambiaría de golpe a media frase.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import { catalogo, conRecorrido } from '../src/diorama/catalogo.js';
 import { monta } from '../src/diorama/recorrido.js';
 const url = (p) => new URL('../' + p, import.meta.url), ids = catalogo.map((d) => d.id).filter((id) => conRecorrido.includes?.(id) ?? conRecorrido.has(id));
 
-test('cada plano del recorrido se queda en una sola época', async () => {
+test('cada plano del recorrido se queda en una sola época (maquetas con FASES)', async () => {
   const mal = [], vistos = new Set();
   for (const id of ids) {
     if (!existsSync(url(`src/diorama/${id}-datos.js`))) continue;
@@ -17,5 +18,5 @@ test('cada plano del recorrido se queda en una sola época', async () => {
       P.forEach((p, i) => { if (!p.hora) return; const fin = p.hora[0] + (P[i + 1] ? P[i + 1].desde - p.desde : 4) - 0.05; if (en(p.hora[0]) !== en(fin)) mal.push(`${id} ${l} plano ${i}: ${en(p.hora[0])} -> ${en(fin)} (${p.hora[0]}..${fin.toFixed(1)})`); });
     }
   }
-  assert.ok(vistos.has('s80') && vistos.has('cavite'), [...vistos].join()); assert.deepEqual(mal, []);
+  for (const id of ['baluarte', 'atalaya', 'espias', 'cavite', 's80']) assert.ok(vistos.has(id), id); assert.deepEqual(mal, []);
 });

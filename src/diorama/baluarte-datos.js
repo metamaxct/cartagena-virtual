@@ -30,6 +30,7 @@ export const VIAL = { z0: 44, z1: 52 }, SENDA = { z0: 37.4, z1: 40.6 }, CALLE = 
 export const cesped = (x, z) => 0.35 + 0.05 * N(x, z);
 export const sueloHoy = (x, z) => (plaza(x, z) ? TERRE + 0.04 : z > SENDA.z0 && z < SENDA.z1 ? 0.42 : z > VIAL.z0 - 2.2 ? 0.44 : cesped(x, z));
 export const estado = (t) => { const u = ((t % CICLO) + CICLO) % CICLO, s = (a, b) => suave(a, b, u); return { u, obra: 1 - s(66, 68) + s(178, 179.6), guardia: s(66, 68) - s(116, 118.5), hoy: s(118.5, 121.5) - s(177, 178.6) }; };
+export const FASES = [['obra', 0, 66], ['guardia', 68, 116], ['hoy', 121.5, 177]]; // entre una y otra, el cambio
 export const dato = { t: 0, cerrada: true }, HORA = { obra: 6, guardia: 72, hoy: 124 };
 // Dónde está cada cosa
 export const CABRIA = { x: 14.6, z: 26.4 }, CALERA = { x: 45, z: 19 }, BALSA = { x: 35, z: 26 }, MESA = { x: -8, z: -30 }, CARGA = { x: -31, z: 27 }, GARITA = [0, 27.6];
