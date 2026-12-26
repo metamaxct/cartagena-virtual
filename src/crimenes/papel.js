@@ -15,9 +15,12 @@ export class Pincel {
   // sub-marco: dibuja fn como si (x,y) fuera el origen y la unidad midiera k; sx −1 lo refleja
   en(x, y, k, fn, sx = 1) { const a = this.o; this.o = [a[0] + x * a[2], a[1] + y * a[3], a[2] * k * sx, a[3] * k]; fn(this); this.o = a; }
   X(x) { return (this.o[0] + x * this.o[2] - this.r[0]) * this.ppu; } Y(y) { return (this.r[3] - this.o[1] - y * this.o[3]) * this.ppu; } L(l) { return Math.abs(l * this.o[3]) * this.ppu; }
+  XY(x, y) { const a = this.X(x), b = this.Y(y), r = this.rot; return r ? [r[2] + (a - r[2]) * r[0] + (b - r[3]) * r[1], r[3] - (a - r[2]) * r[1] + (b - r[3]) * r[0]] : [a, b]; }
+  /** Dibuja fn con el origen en (x,y) y girado `ang` hacia la izquierda */
+  gira(x, y, ang, fn) { return this.en(x, y, 1, () => { const a = this.rot; this.rot = [Math.cos(ang), Math.sin(ang), this.X(0), this.Y(0)]; fn(this); this.rot = a; }); }
   traza(x, pts) { // [['M',x,y],['L',..],['Q',cx,cy,x,y],['C',..],['Z']] o lista de puntos [[x,y],…]
-    x.beginPath(); if (typeof pts[0][0] === 'number') { pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](this.X(p[0]), this.Y(p[1]))); x.closePath(); return; }
-    for (const [t, ...n] of pts) { const q = n.map((v, i) => (i % 2 ? this.Y(v) : this.X(v))); if (t === 'M') x.moveTo(...q); else if (t === 'L') x.lineTo(...q); else if (t === 'Q') x.quadraticCurveTo(...q); else if (t === 'C') x.bezierCurveTo(...q); else x.closePath(); }
+    x.beginPath(); if (typeof pts[0][0] === 'number') { pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...this.XY(p[0], p[1]))); x.closePath(); return; }
+    for (const [t, ...n] of pts) { const q = []; for (let i = 0; i < n.length; i += 2) q.push(...this.XY(n[i], n[i + 1])); if (t === 'M') x.moveTo(...q); else if (t === 'L') x.lineTo(...q); else if (t === 'Q') x.quadraticCurveTo(...q); else if (t === 'C') x.bezierCurveTo(...q); else x.closePath(); }
   }
   /** Recorte de papel: s = cuánta sombra echa sobre lo de debajo */
   rec(pts, color, s = 0.012, { luz = 0, borde = true } = {}) {
@@ -30,10 +33,10 @@ export class Pincel {
   caja(x0, y0, w, h, color, s, o) { if (this.brillo && !o?.luz) { const b = this.brillo.getContext('2d'); b.fillStyle = '#000'; this.traza(b, [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]]); b.fill(); } return this.rec([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], color, s, o); }
   arco(x0, y0, w, h, color, s, o) { const m = x0 + w / 2, q = Math.min(h, w / 2); return this.rec([['M', x0, y0], ['L', x0, y0 + h - q], ['C', x0, y0 + h - q * 0.45, m - w * 0.28, y0 + h, m, y0 + h], ['C', m + w * 0.28, y0 + h, x0 + w, y0 + h - q * 0.45, x0 + w, y0 + h - q], ['L', x0 + w, y0], ['Z']], color, s, o); }
   disco(x, y, rx, ry, color, s, o) { const p = []; for (let i = 0; i < 28; i++) p.push([x + Math.cos(i / 28 * TAU) * rx, y + Math.sin(i / 28 * TAU) * ry]); return this.rec(p, color, s, o); }
-  raya(pts, color, g = 0.006) { const x = this.x; x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](this.X(p[0]), this.Y(p[1]))); x.strokeStyle = color; x.lineWidth = Math.max(0.8, this.L(g)); x.stroke(); return this; }
+  raya(pts, color, g = 0.006) { const x = this.x; x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...this.XY(p[0], p[1]))); x.strokeStyle = color; x.lineWidth = Math.max(0.8, this.L(g)); x.stroke(); return this; }
   /** Quita papel: ventanas y huecos por los que se ve lo de detrás */
   hueco(pts) { const x = this.x; x.save(); x.globalCompositeOperation = 'destination-out'; this.traza(x, pts); x.fill(); x.restore(); return this; }
-  letra(t, x, y, alto, color = '#2a2119', { fuente = 'Georgia, serif', peso = '', al = 'center', ancho = 0, giro = 0 } = {}) { const c = this.x; c.save(); c.translate(this.X(x), this.Y(y)); c.rotate(-giro); c.font = `${peso} ${this.L(alto)}px ${fuente}`; c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = color; c.fillText(t, 0, 0, ancho ? ancho * this.ppu : undefined); c.restore(); return this; }
+  letra(t, x, y, alto, color = '#2a2119', { fuente = 'Georgia, serif', peso = '', al = 'center', ancho = 0, giro = 0 } = {}) { const c = this.x; c.save(); c.translate(...this.XY(x, y)); c.rotate(-giro - (this.rot ? Math.atan2(this.rot[1], this.rot[0]) : 0)); c.font = `${peso} ${this.L(alto)}px ${fuente}`; c.textAlign = al; c.textBaseline = 'alphabetic'; c.fillStyle = color; c.fillText(t, 0, 0, ancho ? ancho * this.ppu : undefined); c.restore(); return this; }
   parrafo(t, x, y, ancho, alto, color = '#2f261d', paso = 1.34, o = {}) { const c = this.x; c.font = `${o.peso || ''} ${this.L(alto)}px Georgia, serif`; let l = ''; const L = []; for (const p of t.split(' ')) { const q = l ? l + ' ' + p : p; if (c.measureText(q).width > ancho * this.ppu && l) { L.push(l); l = p; } else l = q; } L.push(l); L.forEach((s, i) => this.letra(s, x, y - i * alto * paso, alto, color, { al: 'left', ...o })); return y - L.length * alto * paso; }
   /** Aguada: manchas suaves solo sobre lo ya pintado */
   aguada(color, n = 14, fuerza = 0.16) { const x = this.x, { width: w, height: h } = this.c; x.save(); x.globalCompositeOperation = 'source-atop'; for (let i = 0; i < n; i++) { const px = this.az() * w, py = this.az() * h, q = (0.12 + this.az() * 0.3) * Math.max(w, h), g = x.createRadialGradient(px, py, q * 0.1, px, py, q); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = fuerza * (0.4 + this.az() * 0.6); x.fillStyle = g; x.fillRect(0, 0, w, h); } x.restore(); return this; }
