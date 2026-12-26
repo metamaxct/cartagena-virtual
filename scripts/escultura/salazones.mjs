@@ -6,7 +6,7 @@ import { dama, hombre, LLEVA, banco } from './ciega.mjs';
 import { regazo, mandil, DOS } from './minas.mjs';
 import { palo, tostado, fresno, hierro, add, lerp } from './escipion.mjs';
 import { panuelo, cesta } from './bizantina.mjs';
-const { sin, cos, min, max, hypot, abs } = Math, plata = [0.62, 0.67, 0.7], lomo = [0.2, 0.29, 0.36], barro = [0.66, 0.4, 0.26], blanco = [0.9, 0.89, 0.86], esparto = [0.62, 0.52, 0.32], corcho = [0.55, 0.4, 0.26];
+const { sin, cos, min, max, hypot, abs } = Math, plata = [0.62, 0.67, 0.7], lomo = [0.29, 0.32, 0.33], barro = [0.66, 0.4, 0.26], blanco = [0.9, 0.89, 0.86], esparto = [0.62, 0.52, 0.32], corcho = [0.55, 0.4, 0.26];
 // Pez: cuerpo de huso y cola en horquilla; e es la punta de la cola, c la cabeza
 const pez = (p, c, e, r) => { const d = add(e, c, -1), l = hypot(...d), u = d.map((v) => v / l), q = add(p, c, -1), k = q[0] * u[0] + q[1] * u[1] + q[2] * u[2], t = max(0, min(1, k / l)), R = hypot(q[0] - u[0] * k, q[1] - u[1] * k, q[2] - u[2] * k); return max(R - r * (t < 0.3 ? 0.35 + 0.65 * sin((t / 0.3) * 1.57) : t < 0.86 ? 1 - ((t - 0.3) / 0.56) ** 1.4 * 0.8 : 0.2 + (t - 0.86) * 4.6), -k, k - l) * 0.75; };
 const color = (y) => (p) => (p[1] > y ? lomo : plata);

@@ -12,10 +12,9 @@ export async function construir(X) {
   // Playa: dos cuadrillas tiran de la red
   const tiran = (x, z, g, n) => { for (let i = 0; i < n; i++) { const a = x + sin(g + PI) * i * 1.25, b = z + cos(g + PI) * i * 1.25; pon('w_sa_red', a, b, g, (q, t) => { const u = osc(t, 1.1, i * 0.5); q.anda(0, 0); q.gira('torso', -0.025 * u, 0, 0); q.gira('cabeza', 0, 0.12 * osc(t, 0.5, i), 0); }); } };
   for (const c of CUADRILLAS) tiran(...c); pon('w_z_oficial', -31, 9.4, 0.1, 'habla'); pon('p_chico', -29.4, 9.8, 0.3, 'quieto'); pon('perro', -27.6, 9.6, 0.4);
-  { const y = suelo(-9.2, 4.6); for (const [x, z, g, b] of [[-9.2, 4.6, -1.2, y], [36.0, -5.6, 0.6, P]]) A.O.at(x, b, z, g, () => A.O.box('tabla', 0, 0, -0.02, 0.5, 0.34, 0.36, { color: lin(0x6e5338), bevel: 0.02 })); }
   // El montón de pescado y los cestos que van a la fábrica
-  pon('w_sa_friega', -12.6, 6.6, -2.4, 'manos'); pon('w_sa_atun', -16.0, 3.4, 2.9, 'carga'); pon('w_z_cesta', -11.7, 5.6, -1.5, 'quieto'); pon('w_z_cuenta', -9.2, 4.6, -1.2, 'habla', { y: suelo(-9.2, 4.6) + 0.34 }); pon('p_viejo', -8.2, 6.6, -1.7, 'quieto'); A.pon('d_gato', -10.6, suelo(-10.6, 7.2), 7.2, -1.9);
-  { const r = ronda([[-16.4, 4.4], [-19.6, 1.2], [-21.6, -1.6], [-22.4, -7.2], [-20, -7.2], [-19.8, -1.6], [-17.6, 2.2]], (x, z) => (z < Q.z1 + 0.4 ? F : suelo(x, z)), 1); [['w_sa_cesto', 2], ['w_sa_cabeza', 9], ['w_sa_cesto', 15]].forEach(([k, s]) => anda(k, r, 0.62, s, { brazos: 0, falda: 0.4 })); }
+  pon('w_sa_friega', -12.6, 6.6, -2.4, 'manos'); pon('w_sa_atun', -12.2, 2.3, -1.9, 'carga'); pon('w_z_cesta', -11.7, 5.6, -1.5, 'quieto'); pon('w_z_cuenta', -9.2, 4.6, -1.2, 'habla', { y: suelo(-9.2, 4.6) + 0.34 }); pon('p_viejo', -8.2, 6.6, -1.7, 'quieto'); A.pon('d_gato', -10.6, suelo(-10.6, 7.2), 7.2, -1.9);
+  { const r = ronda([[-14.7, 3.4], [-19.6, 1.2], [-21.6, -1.6], [-22.4, -7.2], [-20, -7.2], [-19.8, -1.6], [-17.6, 2.2]], (x, z) => (z < Q.z1 + 0.4 ? F : suelo(x, z)), 1); [['w_sa_cesto', 2], ['w_sa_cabeza', 9], ['w_sa_cesto', 15]].forEach(([k, s]) => anda(k, r, 0.62, s, { brazos: 0, falda: 0.4 })); }
   // Mesas: cada cual frente al tablero
   for (const [x, z] of MESAS) { pon('w_sa_corta', x - 1.2, z - 1.05, 0.05, 'manos', I); pon('w_sa_limpia', x + 0.7, z - 1.02, -0.05, 'manos', I); pon('w_sa_limpia', x + 1.5, z + 1.05, PI, 'manos', I); pon('w_sa_corta', x - 0.2, z + 1.08, PI + 0.05, 'manos', I); }
   // Piletas: salan desde el pasillo; en la vacía friegan dentro

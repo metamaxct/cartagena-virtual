@@ -523,8 +523,8 @@
 7 | Con las vísceras y los peces pequeños se hacía el garum. Lo echaban a casi todo.
 9 | Para envasarlo hacían falta ánforas. Miles. Las hacían aquí al lado.
 8 | Y junto a una pileta apareció enterrada una jarrita. Quizá, un regalo a los dioses.
-8 | Se encontró al hacer los cimientos de un edificio.
-12 | [playfully] ¿Tú la probarías?
+3 | La fábrica apareció en mil novecientos setenta y seis, al hacer los cimientos de un edificio.
+12 | [playfully] Y esa salsa de tripas… ¿tú la probarías?
 
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | Más de 2.000 años de Cartagena en un minuto | 43 maquetas digitales animadas de Cartagena, de Qart Hadasht a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si más de dos mil años de Cartagena cupieran encima de una mesa?

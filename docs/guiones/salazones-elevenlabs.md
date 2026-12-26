@@ -140,7 +140,7 @@ Entra hacia 1:58. Guárdalo como `10.mp3`.
 ```text
 Tanto pescado necesita ENVASES. Los hacían en El Mojón, en la misma bahía: ánforas de barro, una tras otra.
 
-Dos de cada tres ánforas de la zona salieron de allí. Las que se torcían en el horno, al montón.
+Del fondo de la bahía han salido muchas. Las que se torcían en el horno acababan en ese montón.
 ```
 
 ### 11 · Los que trabajaban aquí
@@ -148,14 +148,14 @@ Dos de cada tres ánforas de la zona salieron de allí. Las que se torcían en e
 Entra hacia 2:13. Guárdalo como `11.mp3`.
 
 ```text
-[softly] Cerca del alfar hay un cementerio. Se excavaron cuarenta y nueve tumbas. Siete eran de niños.
+[softly] Cerca del alfar hay un cementerio. Se excavaron cuarenta y nueve tumbas. Siete de los enterrados eran niños.
 
 Quizá eran las familias de los alfareros. No sabemos sus nombres. Sabemos lo que hacían con las MANOS.
 ```
 
 ### 12 · Rumbo a otras mesas
 
-Entra hacia 2:26. Guárdalo como `12.mp3`.
+Entra hacia 2:27. Guárdalo como `12.mp3`.
 
 ```text
 Un tapón, y que no entre ni una gota de aire. O eso esperaban.
@@ -167,7 +167,7 @@ El imperio se tambalea, pero la gente sigue queriendo comer BIEN.
 
 ### 13 · Debajo de un edificio
 
-Entra hacia 2:40. Guárdalo como `13.mp3`.
+Entra hacia 2:41. Guárdalo como `13.mp3`.
 
 ```text
 La fábrica se olvidó. En mil novecientos setenta y seis, al hacer los cimientos de un edificio, aparecieron las piletas.
