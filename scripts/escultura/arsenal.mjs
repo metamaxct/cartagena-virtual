@@ -85,3 +85,4 @@ const defs = {
   w_a_sobrestante: () => fig({ seed: 544, mustache: 0, armR: [[-0.26, 1.12, 0.05], [-0.23, 0.98, 0.24]], dir: [null, [0, -0.3, 1]], palm: [[-1, 0, 0], [0, -1, 0]], curl: [0.4, 0.85] }, { ...casaca, vest: [RAW, [0.55, 0.47, 0.32]], legC: [0.5, 0.48, 0.44] }, tricornio(), coletilla, (B) => vara(B, 1, [0, 0.12, -0.02], [-0.02, -0.93, 0.1], 0.012, madera)),
 };
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8000, [1700, 340, 110])]));
+export { fig, camisa, forzado, chambergo, panuelo, mazo, hierroCala, vara };

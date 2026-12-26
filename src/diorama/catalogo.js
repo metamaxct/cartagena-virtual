@@ -35,6 +35,7 @@ export const catalogo = [
   { id: 'felipe', epoca: 'austrias', nombre: 'La muralla de Felipe II', fecha: '1576', texto: 'Casas derribadas, vecinos a pisón y un muro de tierra: la ciudad se cierra a toda prisa.' },
   { id: 'galeras', epoca: 'austrias', nombre: 'El puerto de las galeras', fecha: 'diciembre de 1601', texto: 'Diez galeras en el puerto, corsarios en la costa y una ciudad que pide ayuda.' },
   { id: 'peste', epoca: 'austrias', nombre: 'La peste de 1648', fecha: 'verano de 1648', texto: 'Una ciudad cerrada, un barbero que se queda y el hombre que retiró a los muertos.' },
+  { id: 'darsena', epoca: 'ilustrada', nombre: 'El Arsenal: la dársena', fecha: '1754, 1782 y hoy', texto: 'Un puerto cavado a mano: el hoyo con sus bombas, el muelle terminado y el mismo sitio hoy.' },
   { id: 'arsenal', epoca: 'ilustrada', nombre: 'El Arsenal', fecha: 'octubre de 1775', texto: 'Dos diques secos, las bombas, la máquina de fuego y un navío en la grada.' },
   { id: 'marina', epoca: 'ilustrada', nombre: 'El Hospital de Marina', fecha: 'otoño de 1785', texto: 'Las salas abiertas en corte, la muralla en obras y las fiebres que venían del Almarjal.' },
   { id: 'canton', epoca: 'xix', nombre: 'La sublevación cantonal', fecha: 'diciembre de 1873', texto: 'Una ciudad sitiada que acuña moneda, y la lancha que saca a las familias.' },
@@ -70,7 +71,7 @@ export const catalogo = [
   { id: 'cabo', epoca: 'hoy', nombre: 'Cabo de Palos', fecha: 'una tarde de verano de 2026', texto: 'El faro arriba y, bajo el agua en corte, la reserva marina, con meros, buceadores y un pecio.' },
 ];
 // Número de cada vídeo de YouTube, por orden de publicación: lo nuevo va al final para no renumerar lo ya entregado
-export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe'];
+export const ordenVideo = ['muralla', 'puerto', 'teatro', 'foro', 'termas', 'alcazaba', 'casas', 'puertas', 'palacio', 'mayor', 'hotel', 'encuentro', 'campamento', 'batel', 'museo', 'bombardeo', 'olite', 'arsenal', 'escipion', 'castillitos', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe', 'darsena'];
 export const conRecorrido = new Set(catalogo.map((d) => d.id)); // maquetas con recorrido guiado
 export const lamina = (id) => `./assets/dioramas/mini/${id}.jpg`;
 // Tarjetas agrupadas por época; actual: el diorama que ya está abierto

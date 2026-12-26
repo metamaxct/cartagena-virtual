@@ -576,3 +576,14 @@ casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas,
 8 | El muro mide tres metros. Y cuando llueve, se deshace.
 11 | La mejor defensa era gratis: una laguna de barro, con lobos.
 12 | [softly] Hoy queda una puerta con el escudo del rey. ¿Sabrías decir dónde está?
+
+## darsena | PRESOS BAJO | EL MAR. | El puerto de Cartagena que se hizo bajo el nivel del mar, a mano | La dársena del Arsenal se empezó con un hoyo, unas bombas y miles de cestas de tierra. Tardaron más de treinta años. | ArsenalDeCartagena HistoriaNaval Submarinos
+2 | [seriously] Estos hombres trabajan a casi diez metros bajo el mar. Y muchos no están aquí porque quieran.
+0 | Cartagena, siglo dieciocho. El rey quiere un puerto para sus navíos.
+3 | Primero cierran el paso al mar con troncos y arcilla.
+4 | Pero el agua brota del suelo. Presos y esclavos la sacan a brazo.
+5 | La tierra sube en cestas. Una a una.
+6 | Y abajo crece el muro, piedra a piedra.
+8 | Más de treinta años después, el agua lo tapa todo.
+10 | Hoy, en el Arsenal, amarran submarinos.
+11 | [softly] Y debajo sigue el muro de aquellos hombres. Solo que nadie lo ve.
