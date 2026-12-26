@@ -5,6 +5,7 @@
 //  - laneLayout / driveOffset: la disposición de carriles que comparten la pintura y el tráfico (traffic.js).
 // marks es data/marks.json (scripts/marks.mjs): límites de velocidad, calles sin marcas, rotondas y pasos de
 // peatones de OpenStreetMap. Sin él, todo se decide con la anchura y la clase de cada calle.
+import {inCentre} from './centro-vial.js';
 import * as THREE from '../vendor/three.module.js';
 import { isDrivable, SEA_LIMIT, tunnelFrame, tunnelFloor } from './world.js';
 import { buildSigns, speedType, SIGN_TRIANGLES } from './signs.js';
@@ -323,6 +324,9 @@ export function planMarkings(world, marks, options = {}) {
   const { radius = FULL_RADIUS, signRadius = SIGN_RADIUS, centre = [0, 0] } = options;
   const roads = world.data.roads;
   const attrs = matchMarks(roads, marks);
+  const surveyed=(x,z)=>!!marks?.controls && inCentre(x,z);
+  const unpainted=marks?.nodes?.filter(p=>p[2]==='U')??[];
+  const bySignal=marks?.nodes?.filter(p=>p[2]==='L'||p[2]==='s')??[];
   const surface = makeSurface(world);
   const record = options.record ? [] : null;
   const emitter = makeEmitter(record);
@@ -336,17 +340,19 @@ export function planMarkings(world, marks, options = {}) {
 
   // ----- 1. qué calles -----
   const major = (road) => rankOf(road) >= 4;
-  const include = (road) => road.p.some(([x, z]) => distance(x, z) < radius) || major(road);
+  const include = (road) => road.p.some(([x, z]) => surveyed(x,z) || distance(x, z) < radius) || major(road);
   const paths = [];
   const joiners = [];
   for (const road of roads) {
     if (!joins(road) || road.p.length < 2) continue;
     if (!include(road) && !road.p.some(([x, z]) => distance(x, z) < radius + 150)) continue;
-    const attr = attrs.get(road);
+    const survey=marks?.controls?.get(road);
+    const attr = survey ? {...attrs.get(road),s:survey.limit??attrs.get(road)?.s,m:survey.bare??attrs.get(road)?.m}:attrs.get(road);
     const ring = Boolean(road.r || attr?.r) || (road.o && road.p.length > 3 && road.p[0][0] === road.p.at(-1)[0] && road.p[0][1] === road.p.at(-1)[1]);
-    const path = makePath(world, road, { attr, ring });
+    const path = makePath(world, road, { attr, ring, survey });
     if (ring) path.rank = 9;
-    path.marked = MARKED.has(baseKind(road.k)) && include(road);
+    path.marked = !options.platforms?.has(road) && include(road) &&
+      (MARKED.has(baseKind(road.k)) || survey?.points.some(p=>['S','G'].includes(p[2])));
     path.speed = attr?.s ?? defaultSpeed(road);
     if (path.marked) paths.push(path);
     joiners.push(path);
@@ -423,6 +429,7 @@ export function planMarkings(world, marks, options = {}) {
   };
   const addZebra = (path, s, depth, source) => {
     const [x, z] = [pos(path, s, 0).x, pos(path, s, 0).z];
+    if(surveyed(x,z)&&(source==='heuristic'||unpainted.some(([u,v])=>(x-u)**2+(z-v)**2<6.25)))return null;
     if (path.zebras.some((zb) => Math.abs(zb.s - s) < depth + 1)) return null;
     const zebra = { path, s, depth, source, x, z, signals: false };
     path.zebras.push(zebra);
@@ -553,6 +560,7 @@ export function planMarkings(world, marks, options = {}) {
     const near = distance(node.x, node.z) < signRadius * 1.15;
     const ring = dom.path.ring;
     const domRank = dom.path.rank;
+    if(surveyed(node.x,node.z))return;
     const h = hash(node.x, node.z);
     const since = (zebra) => (zebra.s - sn) * -toward;
     const room = toward > 0 ? sn : path.len - sn;
@@ -588,6 +596,36 @@ export function planMarkings(world, marks, options = {}) {
     const s = dom.s + dir * g;
     if (s < depth / 2 + 1 || s > path.len - depth / 2 - 1 || hasZebraNear(pos(path, s, 0).x, pos(path, s, 0).z, 7)) return;
     addZebra(path, s, depth, 'heuristic');
+  }
+
+  // Los controles OSM se sitúan en el brazo de llegada y no en el centro del cruce.
+  for(const path of paths){
+    for(const [x,z,code,direction] of path.survey?.points??[]){
+      if(code!=='S'&&code!=='G')continue;
+      const i=path.pts.findIndex(([a,b])=>Math.hypot(a-x,b-z)<.15);
+      if(i<0||path.len<5)continue;
+      const at=path.cum[i];
+      const toward=path.road.o||direction==='forward'?1:direction==='backward'?-1:at<path.len/2?-1:1;
+      if((!i&&toward===1)||(i===path.pts.length-1&&toward===-1))continue;
+      let s=clamp(at,1.5,path.len-1.5);
+      const node=nodes.get(x+','+z);
+      if(node?.degree>2){
+        const cut=Math.max(2,...node.inc.filter(e=>e.path!==path).map(e=>halfOf(e)+.6));
+        s=at-cut*toward;
+      }
+      for(const zb of path.zebras){
+        if(Math.abs(zb.s-s)<zb.depth/2+1.1)s=zb.s-toward*(zb.depth/2+1.1);
+      }
+      if(s<.6||s>path.len-.6||path.approaches.some(a=>Math.abs(a.s-s)<4))continue;
+      const item={path,toward,node:node??{x,z},s,type:code==='S'?'stop':'ceda',source:'osm'};
+      plan.stops.push(item);path.approaches.push(item);
+      gap(path,s-.55,s+.55);
+    }
+    if(marks?.controls)for(const zb of path.zebras){
+      if(!inCentre(zb.x,zb.z))continue;
+      zb.signals ||= bySignal.some(([x,z])=>Math.hypot(zb.x-x,zb.z-z)<4);
+      gap(path,zb.s-zb.depth/2-.4,zb.s+zb.depth/2+.4);
+    }
   }
 
   // ----- 5. pintura de cada calle -----
@@ -683,6 +721,26 @@ export function planMarkings(world, marks, options = {}) {
       const p = pos(path, s + ds, off + lateral);
       return [p.x, surface(path, p.x, p.z, s + ds), p.z];
     };
+    const turn=path.survey?.turns?.split('|')[laneLayout(path.road).centres.indexOf(off)]??'through';
+    if(turn==='merge_to_right'){
+      // Flecha oblicua de incorporación, distinta del giro a la derecha.
+      emitter.quad(pt(-half,-.52),pt(-half,-.31),pt(.48,.22),pt(.48,.01),kind,path);
+      const tip=pt(half,.36);
+      emitter.tri(pt(.28,-.35),pt(.04,.44),tip,kind,path);
+      plan.arrows.push({path,road:path.road,s,off,...pos(path,s,off),tip,tail:pt(-half,-.42),turn});
+      infoOf(path).arrows++;
+      return;
+    }
+    if(turn!=='through'){
+      const side=turn.includes('right')?1:turn.includes('left')?-1:0;
+      if(!side)return;
+      const q=(a,b,c,d)=>emitter.quad(pt(...a),pt(...b),pt(...c),pt(...d),kind,path);
+      if(!turn.includes('through'))q([-half,-.1],[-half,.1],[.14,.1],[.14,-.1]);
+      q([-.06,0],[.14,0],[.14,.55*side],[-.06,.55*side]);
+      emitter.tri(pt(-.32,.48*side),pt(.40,.48*side),pt(.04,.97*side),kind,path);
+      plan.arrows.push({path,road:path.road,s,off,...pos(path,s,off),tip:pt(.04,.97*side),tail:pt(-half,0),turn});
+      if(!turn.includes('through')){infoOf(path).arrows++;return;}
+    }
     const w = 0.1;
     const neck = 0.3;
     emitter.quad(pt(-half, -w), pt(-half, w), pt(neck, w), pt(neck, -w), kind, path);
@@ -699,6 +757,7 @@ export function planMarkings(world, marks, options = {}) {
     const { road } = path;
     const layout = laneLayout(road);
     const kind = baseKind(road.k);
+    infoOf(path);
     const bare = Boolean(path.attr?.m) || path.ring;
     if (!bare && path.len > 2) {
       const dash = path.speed > 60 ? [3.5, 9] : [2, 5.5];
@@ -734,14 +793,16 @@ export function planMarkings(world, marks, options = {}) {
       }
     }
     // Flechas de sentido.
-    if (road.o && path.len >= 12 && !road.b) {
+    if (road.o && path.len >= 12 && !road.b && !path.attr?.m && path.rank>=2) {
+      let lastArrow=-Infinity;
       const every = path.ring ? 22 : path.rank >= 5 ? 110 : 60;
       const lanes = path.ring ? [layout.drive] : layout.centres;
       for (const [a, b] of subtract(path, 0, path.len, 1)) {
-        if (b - a < 8) continue;
+        if (b - a < 8 || a+5-lastArrow<Math.min(32,every*.8)) continue;
         let placed = false;
         for (let s = a + 5; s + 1.4 <= b - 1; s += every) {
           for (const off of lanes) arrow(path, s, off);
+          lastArrow=s;
           placed = true;
         }
         if (!placed && b - a >= 6) for (const off of lanes) arrow(path, (a + b) / 2, off);
@@ -772,7 +833,8 @@ export function planMarkings(world, marks, options = {}) {
   function drawStop(path, item) {
     const edge = path.width / 2 - 0.2;
     // Solo el carril de quien entra: a la derecha de su sentido de marcha.
-    const [a, b] = path.road.o ? [-edge, edge] : item.toward > 0 ? [0.15, edge] : [-edge, -0.15];
+    const bounds=laneLayout(path.road).separators??[0];
+    const [a,b]=path.road.o?[-edge,edge]:item.toward>0?[bounds.at(-1)+.15,edge]:[-edge,bounds[0]-.15];
     const corner = (s, off) => {
       const p = pos(path, s, off);
       return [p.x, surface(path, p.x, p.z, s), p.z];
@@ -855,13 +917,16 @@ export function planMarkings(world, marks, options = {}) {
 
     // Stop y ceda en la línea de detención, a la derecha de quien llega.
     for (const item of plan.stops) {
-      if (distance(item.node.x, item.node.z) > signRadius * 1.15) continue;
+      if (!surveyed(item.node.x,item.node.z)&&distance(item.node.x, item.node.z) > signRadius * 1.15) continue;
       const { toward } = item;
-      put(item.type, item.path, item.s + toward * 0.3, toward, -toward, { spacing: 2.5 });
+      // Si el poste cae en otra calzada, probar más atrás en la misma acera.
+      for(const delta of item.source==='osm'?[.3,-.6,-1.5,-2.4]:[.3]){
+        if(put(item.type,item.path,item.s+toward*delta,toward,-toward,{spacing:2.5}))break;
+      }
     }
     // Pasos de peatones: uno por sentido, a la derecha de quien se acerca.
     for (const zebra of plan.zebras) {
-      if (distance(zebra.x, zebra.z) > signRadius) continue;
+      if (surveyed(zebra.x,zebra.z)?zebra.signals:distance(zebra.x, zebra.z) > signRadius) continue;
       const { path } = zebra;
       if (path.rank < 2 || path.road.w < 4) continue;
       put('peatones', path, zebra.s - zebra.depth / 2 - 0.3, 1, -1);
@@ -872,12 +937,12 @@ export function planMarkings(world, marks, options = {}) {
     for (const path of paths) {
       const { road } = path;
       if (!road.o || path.ring || path.rank < 2 || path.rank > 4 || baseKind(road.k) !== road.k || path.len < 14) continue;
-      if (distance(path.pts[0][0], path.pts[0][1]) > signRadius * 0.9) continue;
+      if (!surveyed(...path.pts[0])&&distance(path.pts[0][0], path.pts[0][1]) > signRadius * 0.9) continue;
       const first = nodes.get(`${path.pts[0][0]},${path.pts[0][1]}`);
       const last = nodes.get(`${path.pts.at(-1)[0]},${path.pts.at(-1)[1]}`);
       if (first?.degree >= 3 && !onRing(first)) {
         const cut = path.gaps.filter((g) => g.a === 0).reduce((m, g) => Math.max(m, g.b), 0);
-        put(hash(first.x, first.z) % 2 ? 'obligatoria' : 'sentidoUnico', path, cut + 1.5, 1, -1);
+        put(!surveyed(first.x,first.z)&&hash(first.x, first.z) % 2 ? 'obligatoria' : 'sentidoUnico', path, cut + 1.5, 1, -1);
       }
       if (last?.degree >= 3 && !onRing(last)) {
         const cut = path.gaps.filter((g) => g.b === path.len).reduce((m, g) => Math.max(m, path.len - g.a), 0);
@@ -888,18 +953,19 @@ export function planMarkings(world, marks, options = {}) {
     // Límites de velocidad al empezar la calle, con una separación mínima.
     const speedAt = [];
     const speedNear = (x, z) => speedAt.some((p) => Math.hypot(p[0] - x, p[1] - z) < 70);
-    const candidates = paths.filter((p) => p.len >= 40 && (p.rank >= 3 || p.attr?.s || p.road.w < 5.5) && !p.ring && distance(p.pts[0][0], p.pts[0][1]) < signRadius);
+    const candidates = paths.filter((p) => p.len >= 40 && (p.rank >= 3 || p.attr?.s || p.road.w < 5.5) && !p.ring && (surveyed(...p.pts[0]) ? !!p.attr?.s : distance(p.pts[0][0], p.pts[0][1]) < signRadius));
     candidates.sort((a, b) => b.rank - a.rank || distance(a.pts[0][0], a.pts[0][1]) - distance(b.pts[0][0], b.pts[0][1]));
     for (const path of candidates) {
       const ends = path.road.o ? ['start'] : ['start', 'end'];
       for (const end of ends) {
         const node = nodes.get(end === 'start' ? `${path.pts[0][0]},${path.pts[0][1]}` : `${path.pts.at(-1)[0]},${path.pts.at(-1)[1]}`);
-        if (!node || node.degree < 2 || speedNear(node.x, node.z)) continue;
+        if (!node || (surveyed(node.x,node.z)&&!path.attr?.s) || node.degree < 2 || speedNear(node.x, node.z)) continue;
         // Si la calle sigue a la misma velocidad, no hace falta repetirla.
         const same = node.inc.some((e) => e.path !== path && e.path.speed === path.speed && baseKind(e.path.road.k) === baseKind(path.road.k) && node.degree === 2);
         if (same) continue;
         const forward = end === 'start' ? 1 : -1;
         const s = end === 'start' ? Math.min(12, path.len * 0.3) : path.len - Math.min(12, path.len * 0.3);
+        if (surveyed(node.x,node.z) && speedType(path.speed)!=="v"+path.speed)continue;
         if (put(speedType(path.speed), path, s, forward, -forward, { scale: path.rank >= 6 ? 1.3 : 1, spacing: 3 })) speedAt.push([node.x, node.z]);
       }
     }
@@ -909,7 +975,7 @@ export function planMarkings(world, marks, options = {}) {
       if (road.k !== 'pedestrian' || zones >= 30) continue;
       for (const end of [road.p[0], road.p.at(-1)]) {
         const node = nodes.get(`${end[0]},${end[1]}`);
-        if (!node || distance(node.x, node.z) > signRadius) continue;
+        if (!node || (!surveyed(node.x,node.z)&&distance(node.x,node.z)>signRadius)) continue;
         for (const e of node.inc) {
           const path = e.path;
           if (!path.marked || e.kind === 'pass' || (path.road.o && e.kind === 'start') || path.len < 14) continue;

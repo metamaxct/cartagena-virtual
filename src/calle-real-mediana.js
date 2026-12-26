@@ -75,6 +75,7 @@ export function separateCalleReal(map, marks = null) {
     }
   };
   for (const way of marks?.ways ?? []) shiftFlat(way.p);
+  for (const crossing of marks?.crossings ?? []) shiftFlat(crossing.p);
   for (const node of marks?.nodes ?? []) shiftFlat(node);
   return { vertices: moved.size, roads: count, narrowed: widened.size };
 }

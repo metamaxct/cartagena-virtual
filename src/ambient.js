@@ -136,6 +136,7 @@ function noiseBuffer(context, seconds, smooth, random) {
 
 // sound: lo que devuelve createSound. Hasta que no hay pulsación (sound.nodes) no se crea nada.
 export function createAmbient(world, sound, { random = Math.random } = {}) {
+  let lively=false;
   const shore = createShore(world);
   const roads = ambientRoads(world);
   let nodes = null, paused=false;
@@ -237,6 +238,7 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
       paused=value;
       if(nodes)nodes.out.gain.setTargetAtTime(value?0:1,nodes.out.context.currentTime,.065);
     },
+    setLive(value){ lively=value; },
     update(dt, car, hour=12, quiet=false) {
       if (!sound.nodes) return;
       if (!nodes) build();
@@ -252,9 +254,10 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
         nodes.surf.frequency.setTargetAtTime?.(openSea?1420:680,currentTime,.6);
         nodes.water.gain.setTargetAtTime(mix.water*(openSea?1:.74),currentTime,.5);
         nodes.spatial?.(car,hour,road?.d<10 && ['pedestrian','living_street','residential'].includes(road.road.k),quiet||sound.muted);
-        nodes.plaza.gain.setTargetAtTime(mix.plaza, currentTime, 0.7);
-        nodes.commerce.gain.setTargetAtTime(mix.commerce, currentTime, 0.7);
-        nodes.harbour.gain.setTargetAtTime(mix.harbour, currentTime, 0.7);
+        const crowd=lively?(hour<7||hour>=23?.45:hour>=19||hour>=12&&hour<15?1.32:1.08):1;
+        nodes.plaza.gain.setTargetAtTime(mix.plaza*crowd, currentTime, 0.7);
+        nodes.commerce.gain.setTargetAtTime(mix.commerce*crowd, currentTime, 0.7);
+        nodes.harbour.gain.setTargetAtTime(mix.harbour*(lively&&hour>=6&&hour<10?1.25:1), currentTime, 0.7);
       }
       // Sin sonido o con la pestaña en pausa no se encolan graznidos.
       if (sound.muted || sound.context.state === 'suspended') return;

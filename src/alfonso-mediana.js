@@ -30,7 +30,7 @@ function nearestOn(roads, x, z, dir) {
       const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / len2));
       const q = [a[0] + dx * t, a[1] + dz * t];
       const d = Math.hypot(x - q[0], z - q[1]);
-      if (!best || d < best.d) best = { d, q };
+      if (!best || d < best.d) best = { d, q, road };
     }
   }
   return best;
@@ -50,9 +50,11 @@ export function separateAlfonso(map, marks = null) {
   for (const road of roads) {
     road.p.forEach(([x, z], i) => {
       const other = nearestOn(roads.filter((r) => r !== road), x, z, directionAt(road, i));
-      if (!other || other.d > REACH || other.d >= SEPARATION) return;
+      if (!other || other.d < .01 || other.d > REACH) return;
+      const separation=SEPARATION+(road.lanes===3?1.25:0)+(other.road.lanes===3?1.25:0);
+      if(other.d>=separation)return;
       const away = [(x - other.q[0]) / other.d, (z - other.q[1]) / other.d];
-      const d = (SEPARATION - other.d) / 2;
+      const d = (separation - other.d) / 2;
       moved.set(key(x, z), [Math.round((x + away[0] * d) * 10) / 10, Math.round((z + away[1] * d) * 10) / 10]);
     });
   }
@@ -63,7 +65,8 @@ export function separateAlfonso(map, marks = null) {
     road.p = road.p.map(([x, z]) => moved.get(key(x, z)) ?? [x, z]);
     count++;
   }
-  for (const road of roads) road.w = WIDTH;
+  // El acceso desde Plaza de España tiene tres carriles señalizados.
+  for (const road of roads) road.w = road.lanes===3 ? 9.1 : WIDTH;
   const shiftFlat = (p) => {
     for (let i = 0; i + 1 < p.length; i += 2) {
       const to = moved.get(key(p[i], p[i + 1]));
@@ -71,6 +74,7 @@ export function separateAlfonso(map, marks = null) {
     }
   };
   for (const way of marks?.ways ?? []) shiftFlat(way.p);
+  for (const crossing of marks?.crossings ?? []) shiftFlat(crossing.p);
   for (const node of marks?.nodes ?? []) shiftFlat(node);
   medianRuns = planMedian(map, roads);
   return { vertices: moved.size, roads: count };
@@ -97,8 +101,10 @@ function planMedian(map, roads) {
       for (let s = 0; s <= len; s += 2) {
         const x = a[0] + u[0] * s, z = a[1] + u[1] * s;
         const other = nearestOn(roads.filter((r) => r !== road), x, z, u);
-        const ok = other && other.d > SEPARATION - 1.5 && other.d < SEPARATION + 2.5;
-        const mid = ok && [(x + other.q[0]) / 2, (z + other.q[1]) / 2];
+        const gap=other && other.d-(road.w+other.road.w)/2;
+        const ok = other && gap >= 1.5 && gap < 4.3;
+        const t=ok && (road.w+gap)/(2*other.d);
+        const mid = ok && [x+(other.q[0]-x)*t,z+(other.q[1]-z)*t];
         if (ok && !nearCross(...mid)) run.push(mid);
         else { if (run.length > 2) runs.push(run); run = []; }
       }

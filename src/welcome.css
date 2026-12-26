@@ -57,8 +57,8 @@
   width: 100%; min-width: 0; padding: 0 8px; height: 46px;
   margin-top: 8px; font-size: 14px; color: white; background: #183448;
 }
-#volume { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-#volume input { accent-color: var(--mint); width: 23px; height: 23px; margin: 0; }
+#volume, #life-setting { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+#volume input, #life-setting input { accent-color: var(--mint); width: 23px; height: 23px; margin: 0; }
 #settings button { min-height: 46px; font-weight: 700; }
 #settings #play { color: #062034; background: var(--mint); border: none; font-size: 18px; min-height: 54px; }
 #settings #play:hover { background: #a4ffea; }

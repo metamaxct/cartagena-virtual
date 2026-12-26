@@ -1,3 +1,5 @@
+import {setupLiveCity} from './live-city.js';
+import {prepareCentre} from './centro-vial.js';
 import {loadBakedLight} from './baked-light.js';
 import { createCustomRoutes } from './custom-routes.js';
 import { createDiscoveries } from './discoveries.js';
@@ -256,7 +258,7 @@ async function start() {
     ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
     ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true], ['data/vias.json', true], ['data/costa-ampliada.json', true],
-    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true], ['data/palos.json', true],
+    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true], ['data/palos.json', true], ['data/centro-vial.json', true],
   ];
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
@@ -270,12 +272,13 @@ async function start() {
   }).catch((cause) => {
     throw new Error('No se pudo cargar el mapa de Cartagena. Recarga la página para volver a intentarlo.', { cause });
   });
-  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario, palos] = await Promise.all([
+  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario, palos, centreSurvey] = await Promise.all([
     mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional, useWorker: /barrios|costa-ampliada|rutas|palos/.test(url) }).finally(() => { downloaded++; downloadProgress(); })),
   ]);
   await paintStage(67, 'Preparando el terreno…');
   // Pasos de peatones de OSM cartografiados como nodos, en todo el mapa (scripts/mobiliario.mjs).
   if (marks && mobiliario?.crossings) marks.nodes = [...(marks.nodes ?? []), ...mobiliario.crossings];
+  prepareCentre(map,marks,centreSurvey);
   let edits = fileEdits;
   try {
     const path = new URL('./tools/map-editor.html', location.href).pathname;
@@ -448,7 +451,7 @@ async function start() {
   const plazaSpaces = buildPlazaSpaces(world);
   const elLago = buildLago(world);
   prepareStreetDetail(world.data);
-  const streets = planStreets(world.data);
+  const streets = planStreets(world.data,marks?.controls);
   const portRoad = waterfront.userData.replacesRoad;
   const replacesRoad = (road, x, z) => portRoad(road, x, z) || streets.replacesRoad(road, x, z) ||
     replacesLagoPath(road, x, z) || replacesRectoradoPath(road, x, z) ||
@@ -481,7 +484,7 @@ async function start() {
   });
   scene.add(furniture, buildSports(world, sports));
   const portModels = buildHarbour(world);
-  const markings = buildMarkings(world, marks);
+  const markings = buildMarkings(world, marks, {platforms:streets.platforms});
   scene.add(markings, portModels, buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
   const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])]);
   const roadside = buildMobiliario(world, mobiliario);
@@ -540,8 +543,8 @@ async function start() {
   addEventListener('keydown', (event) => {
     if (museumView && event.key === 'Escape') visitPeral(false);
   });
-  const traffic = createTraffic(world, { marks });
-  const people = createPedestrians(world);
+  const traffic = createTraffic(world, { marks, reserve:6 });
+  const people = createPedestrians(world,{reserve:16});
   const streetlife = createStreetLife(world, { marks, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
   const walkers = [...people.walkers, ...streetlife.walkers];
   const harbour = createHarbourLife(world,sea,portModels.userData.plan);
@@ -676,7 +679,7 @@ async function start() {
     }
   }
   function scanRoofs() {
-    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, cityLife.group, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, trials?.group, model].includes(c)));
+    roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, life.group, cityLife.group, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, trials?.group, model].includes(c)));
   }
   // El Tesla vuela: con G (o el botón «Volar») despega y se maneja como el dron, más rápido y más alto;
   // con G otra vez se posa donde esté.
@@ -762,6 +765,7 @@ async function start() {
   try { silent = localStorage.getItem('silencio') === 'si'; } catch { /* sin almacenamiento */ }
   const sound = createSound({ muted: silent });
   const ambient = createAmbient(world, sound);
+  const life = setupLiveCity({world,scene,traffic,people,ambient,cityLife});
   // Radio del coche (B o el botón): apagada y cuatro emisoras de música sintetizada.
   let savedStation = 0;
   try { savedStation = Number(localStorage.getItem('emisora')) || 0; } catch { /* sin almacenamiento */ }
@@ -1309,10 +1313,11 @@ async function start() {
     traffic.update(dt, auto.active ? {...seen} : seen, walkers);
     streetlife.update(dt, seen, daylight.hour);
     cityLife.update(dt,seen,daylight.hour);
+    life.update(dt,seen,daylight.hour);
     harbour.update(dt);
     trains.userData.update(dt);
     terminal.userData.update(dt);
-    people.update(dt, seen, streetVehicles);
+    people.update(dt, seen, streetVehicles,daylight.hour);
     contacts(camera.position,car,model,visual.climate.wet,daylight.state.day);
     performancePanel.trafficEnd();
     const driving = !explorer.walking && !car.air && !car.spec.water;
@@ -1462,7 +1467,8 @@ async function start() {
         traffic.update(dt,observer,walkers);
         streetlife.update(dt,observer,daylight.hour);
         cityLife.update(dt,observer,daylight.hour);
-        people.update(dt,observer,streetVehicles);
+        life.update(dt,observer,daylight.hour);
+        people.update(dt,observer,streetVehicles,daylight.hour);
       }
       cinematic.update(dt);
       updateNight(dt);
@@ -1555,7 +1561,7 @@ async function start() {
       return city.userData.blocks.pending+city.userData.ground.pending+Number(districts.hasPending)+Number(modelStreaming.pending);
     }
   };
-  Object.assign(window.__debug,{trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,life,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

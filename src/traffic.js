@@ -648,7 +648,9 @@ function urbanBuses(world, graph, group, lamps) {
 // spawn: false para colocar los coches a mano (pruebas).
 export function createTraffic(world, options = {}) {
   // Menos coches que antes (36): el centro se veía atascado.
-  const { random = Math.random, max = 24, near = 60, far = 300, drop = 350, spawn = true, marks } = options;
+  const { random = Math.random, max: baseMax = 24, reserve = 0, near = 60, far = 300, drop = 350, spawn = true, marks } = options;
+  const max = baseMax + reserve;
+  let limit = baseMax;
   const graph = buildGraph(world.data.roads, carRoad);
   const usableCache = new Int8Array(graph.edges.length);
   const [halfW, halfL] = AI_HALF;
@@ -1228,19 +1230,19 @@ export function createTraffic(world, options = {}) {
     collide(player);
     readPlayer(player);
     if (!closed) buses?.update(dt, me, cars, signals.all, walkers, parked, hour);
-    const targetCount = closed ? 0 : Math.round(max * density * hourlyDensity);
+    const targetCount = closed ? 0 : Math.round(limit * density * hourlyDensity);
     if (spawn) {
       let activeCount = 0;
       for (const car of cars) if (car.active) activeCount++;
       if (first) {
         let n = 0;
-        for (let i = 0; i < max * 60 && n < targetCount; i++) {
+        for (let i = 0; i < limit * 60 && n < targetCount; i++) {
           const free = cars.find((c) => !c.active);
           if (!free) break;
           if (trySpawn(player, free, true)) n++;
         }
       } else if (activeCount < targetCount) {
-        for (let i = 0; i < max; i++) {
+        for (let i = 0; i < limit; i++) {
           if (cars[i].active) continue;
           for (let k = 0; k < 4; k++) if (trySpawn(player, cars[i], false)) break;
           break;
@@ -1331,6 +1333,10 @@ export function createTraffic(world, options = {}) {
   return {
     group, update, collide, cars, graph, usable, place, remove, parked, buses: buses?.vehicles ?? [],
     signals: signals.all, redViolation,
+    setLive(enabled) {
+      limit = enabled ? max : baseMax;
+      if (!enabled) for (const car of cars) if (car.id >= limit && car.active) remove(car);
+    },
     setDensity(fraction) { density = Math.max(0, Math.min(1, fraction)); },
     // Corta las calles: ni coches ni autobuses, sólo los rivales, que cuentan para los choques como los autobuses.
     setRace(rivals) {
