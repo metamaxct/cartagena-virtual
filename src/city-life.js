@@ -101,7 +101,7 @@ export function createCityLife(scene,world) {
     local.updateMatrix();
     m.setMatrixAt(m.count++,local.matrix.premultiply(obj.matrix));
   }
-  let batches;
+  let batches, lively=false;
   function update(dt,car,hour) {
     clock+=dt;
     if(clock<next && Math.abs(lastX-car.x)+Math.abs(lastZ-car.z)<5)return;
@@ -117,10 +117,11 @@ export function createCityLife(scene,world) {
     for(const g of gates) {
       if(!near(g.x,g.z,145))continue;
       const closed=Math.min(1,Math.max(0,(9+g.shift*.25-hour)*8,(hour-21-g.shift*.5-(late?1:0))*8));
+      if(lively && g.shift===1 && hour>=15 && hour<17){base(g.x,g.y,g.z,g.angle);put(shops,0,0,0,0,g.w,2.65);continue;}
       if(closed>0){base(g.x,g.y,g.z,g.angle);put(shops,0,0,0,0,g.w,2.65*closed);}
     }
     for (const [i,p] of spots.entries()) {
-      if(!near(p.x,p.z)||(!late && (p.extra||hour<8||hour>=22)))continue;
+      if(!near(p.x,p.z)||(!late && ((p.extra && !(lively && hour>=10 && hour<21))||hour<8||hour>=22)))continue;
       base(p.x,world.groundAt(p.x,p.z)+.065,p.z,p.angle);
       put(tourists);
       put(legs,-.11,.86);put(legs,.11,.86);
@@ -143,5 +144,5 @@ export function createCityLife(scene,world) {
       if(m.visible){m.instanceMatrix.needsUpdate=true;group.visible=true;}
     }
   }
-  return {group,update};
+  return {group,update,setLive(value){lively=value;next=0;}};
 }

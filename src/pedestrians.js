@@ -72,7 +72,9 @@ const closedToWalkers = (road) => ['private', 'no'].includes(road.footAccess)
   || (['private', 'no'].includes(road.access) && !['yes', 'designated', 'permissive'].includes(road.footAccess));
 
 export function createPedestrians(world, options = {}) {
-  const { random = Math.random, max = 44, near = 45, far = 170, drop = 200, spawn = true } = options;
+  const { random = Math.random, max: baseMax = 44, reserve = 0, near = 45, far = 170, drop = 200, spawn = true } = options;
+  const max = baseMax + reserve;
+  let limit = baseMax;
   const theatre = world.data.extras?.theatre;
   const urban = urbanIndex(world.data.buildings);
   const walkable = (road) => {
@@ -416,7 +418,7 @@ export function createPedestrians(world, options = {}) {
   let room = max;
   let recount = 0;
   // vehicles (opcional): traffic.cars, para no meterse delante de ellos.
-  function update(dt, car, vehicles) {
+  function update(dt, car, vehicles, hour=12) {
     readPlayer(car);
     activeVehicles.length = 0;
     dodgeByWalker.clear();
@@ -429,10 +431,11 @@ export function createPedestrians(world, options = {}) {
     }
     if (spawn) {
       if (first || --recount <= 0) { room = capacityNear(car.x, car.z); recount = 60; }
-      const target = Math.min(room, Math.round(max * density));
+      const busy = hour >= 7 && hour < 23 && !(hour >= 15 && hour < 17);
+      const target = Math.min(room, Math.round((busy ? limit : baseMax) * density));
       if (first) {
         let n = 0;
-        for (let i = 0; i < max * 60 && n < target; i++) {
+        for (let i = 0; i < limit * 60 && n < target; i++) {
           const w = walkers.find((o) => !o.active);
           if (!w) break;
           if (trySpawn(car, w, true)) {
@@ -444,11 +447,11 @@ export function createPedestrians(world, options = {}) {
       let activeCount = 0;
       if (!first) for (const w of walkers) if (w.active) activeCount++;
       if (!first && activeCount < target) {
-        for (let i = 0; i < max; i++) {
-          const w = walkers[(cursor + i) % max];
+        for (let i = 0; i < limit; i++) {
+          const w = walkers[(cursor + i) % limit];
           if (w.active) continue;
           for (let k = 0; k < 4; k++) if (trySpawn(car, w, false)) break;
-          cursor = (w.id + 1) % max;
+          cursor = (w.id + 1) % limit;
           break;
         }
       }
@@ -458,7 +461,7 @@ export function createPedestrians(world, options = {}) {
     for (const w of walkers) {
       if (!w.active) continue;
       const away = Math.hypot(w.x - car.x, w.z - car.z);
-      if (away > drop || (w.flips >= 3.5 && away > 30)) {
+      if ((w.id >= baseMax && (hour < 7 || hour >= 23 || (hour >= 15 && hour < 17)) && away > 30) || away > drop || (w.flips >= 3.5 && away > 30)) {
         remove(w);
         continue;
       }
@@ -489,6 +492,10 @@ export function createPedestrians(world, options = {}) {
 
   return {
     group, update, walkers, graph, free, place, remove, ejected, capacityNear,
+    setLive(enabled) {
+      limit = enabled ? max : baseMax;
+      if (!enabled) for (const w of walkers) if (w.id >= limit && w.active) remove(w);
+    },
     setDensity(fraction) { density = Math.max(0, Math.min(1, fraction)); },
   };
 }

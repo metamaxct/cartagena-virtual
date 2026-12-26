@@ -208,7 +208,7 @@ test('el sentido único tiene flechas, y señalan hacia donde se circula', () =>
     // En el carril por donde circulan los coches: el de driveOffset, o alguno de los de una calle ancha.
     assert.ok(laneLayout(arrow.road).centres.includes(arrow.off));
   }
-  const oneWays = plan.paths.filter((p) => p.road.o && !p.road.b && p.len >= 45 && !p.ring && Math.hypot(...p.pts[0]) < 600);
+  const oneWays = plan.paths.filter((p) => !p.attr?.m && p.road.o && !p.road.b && p.len >= 45 && !p.ring && Math.hypot(...p.pts[0]) < 600);
   const withArrows = oneWays.filter((p) => plan.info.get(p.road).arrows > 0);
   console.log(`sentido único con flechas: ${withArrows.length}/${oneWays.length}`);
   assert.ok(withArrows.length / oneWays.length > 0.8);

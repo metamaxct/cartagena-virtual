@@ -74,16 +74,20 @@ const halfLane = (road) => {
 const CELL = 35;
 const key = (x, z) => `${x}/${z}`;
 
-function crossSection(before, after, normal) {
+function crossSection(before, centre, after, normal) {
   if (!before || !after) return normal;
-  const len = Math.hypot(after[0] - before[0], after[1] - before[1]);
-  if (len < 0.1) return normal;
-  const x = (before[1] - after[1]) / len, z = (after[0] - before[0]) / len;
+  const a=centre[0]-before[0],b=centre[1]-before[1];
+  const c=after[0]-centre[0],d=after[1]-centre[1];
+  const l=Math.hypot(a,b),r=Math.hypot(c,d);
+  if(Math.min(l,r)<.1)return normal;
+  const nx=-b/l-d/r,nz=a/l+c/r,len=Math.hypot(nx,nz);
+  if(len<.1)return normal;
+  const x=nx/len,z=nz/len;
   const factor = Math.max(0.73, x * normal[0] + z * normal[1]);
   return [x / factor, z / factor];
 }
 
-export function planStreets(data) {
+export function planStreets(data, controls) {
   const runs = [];
   const grid = new Map();
   for (const road of data.roads) {
@@ -91,7 +95,10 @@ export function planStreets(data) {
     for (let i = 1; i < road.p.length; i++) {
       const a = road.p[i - 1], b = road.p[i];
       const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2;
-      const profile = streets.find(({ names, bounds }) => names.test(road.n) && inBounds(bounds, x, z));
+      const sidewalk=controls?.get(road)?.sidewalk;
+      const profile = streets.find(({ names, bounds }) => names.test(road.n) && inBounds(bounds, x, z))
+        ?? (['both','left','right'].includes(sidewalk) && !road.b && !isFoot(road.k)
+          ? {axis:'barrio',finish:'granite',width:1.75,side:sidewalk==='right'?1:sidewalk==='left'?-1:0}:null);
       if (!profile) continue;
       const historic = profile.platform || ((profile.axis === 'casco' || profile.axis === 'real') && road.k === 'pedestrian');
       if (!historic && isFoot(road.k)) continue;
@@ -100,10 +107,10 @@ export function planStreets(data) {
       const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
       const half = halfLane(road);
       const run = { a, b, ux, uz, len, road, ...profile, historic, half };
-      if (profile.platform) {
+      if (profile.platform || !historic) {
         const normal = [-uz, ux];
-        run.startSection = crossSection(road.p[i - 2], b, normal);
-        run.endSection = crossSection(a, road.p[i + 1], normal);
+        run.startSection = crossSection(road.p[i - 2], a, b, normal);
+        run.endSection = crossSection(a, b, road.p[i + 1], normal);
       }
       runs.push(run);
       run.reach = historic ? profile.width + 0.5
@@ -141,7 +148,8 @@ export function planStreets(data) {
   };
   const managesTrees = (x, z) => Boolean(at(x, z, 5)) ||
     inBounds(BATEL_GROVE, x, z) || inBounds(RIPOLL_GARDEN, x, z);
-  return { runs, at, replacesRoad, halfLane, managesTrees };
+  const platforms=new Set(runs.filter(r=>r.platform).map(r=>r.road));
+  return { runs, at, replacesRoad, halfLane, managesTrees, platforms };
 }
 
 // Cortes de las medianas en los pasos transversales levantados en la ortofoto.

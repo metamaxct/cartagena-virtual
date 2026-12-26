@@ -1,4 +1,5 @@
 // Construye las mallas de la ciudad, agrupadas por cuadros (tiles.js).
+import {roadCaps} from './centro-vial.js';
 import * as THREE from '../vendor/three.module.js';
 import { vertexData } from './vertex-data.js';
 import { pointInRing, SEA_LIMIT, TUNNEL_HEIGHT, tunnelFrame, tunnelFloor } from './world.js';
@@ -402,9 +403,9 @@ function roadMeshes(world, replacesRoad, halfLane) {
       if (len < 0.05) continue;
       const ux = (bx - ax) / len;
       const uz = (bz - az) / len;
-      // Prolonga cada tramo medio ancho para tapar las juntas en las curvas.
-      const from = -half * 0.5;
-      const to = len + half * 0.5;
+      const [before,after]=roadCaps(road,i,half,ux,uz);
+      const from = -before;
+      const to = len + after;
       // La calzada va por su perfil; las sendas siguen el terreno y suben a la calle que tocan.
       // Los extremos proyectados acotan todo el tramo. El margen abarca el
       // medio ancho lateral y la prolongación en ambos extremos, incluso en curva.

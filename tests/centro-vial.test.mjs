@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {activitySites} from '../src/live-city.js';
+import {prepareCentre,curbClipper,inCentre} from '../src/centro-vial.js';import {createWorld} from '../src/world.js';
+import {planMarkings,laneLayout} from '../src/markings.js';
+import {planStreets} from '../src/street-plan.js';
+import {separateCalleReal} from '../src/calle-real-mediana.js';
+import {separateAlfonso} from '../src/alfonso-mediana.js';
+import {readFileSync} from 'node:fs';
+const get=k=>JSON.parse(readFileSync(new URL('../data/'+k+'.json',import.meta.url)));
+const data=get('cartagena'),marks=get('marks');
+marks.nodes=[...(marks.nodes??[]),...get('mobiliario').crossings];
+prepareCentre(data,marks,get('centro-vial'));separateCalleReal(data,marks);separateAlfonso(data,marks);
+const area=inCentre;
+const roads=data.roads.filter(r=>r.p.some(p=>area(...p)));
+const streets=planStreets(data,marks.controls);
+const world=createWorld(data),plan=planMarkings(world,marks,{platforms:streets.platforms});
+const paths=plan.paths.filter(p=>roads.includes(p.road));
+const filter=a=>a.filter(p=>area(p.x,p.z));
+const narrow=paths.filter(p=>laneLayout(p.road).n>1&&laneLayout(p.road).width<2.5);
+const platforms=new Set(streets.runs.filter(r=>r.platform).map(r=>r.road));
+const arrows=filter(plan.arrows),signs=filter(plan.signs),z=filter(plan.zebras);
+const near=({x,z})=>marks.nodes.some(([a,b,c])=>c==='s'&&Math.hypot(a-x,b-z)<12);
+test('Alfonso XIII al puerto, incluidos los dos extremos y las calles interiores',()=>{
+  assert.ok(roads.length>2900 && paths.length>700);
+  assert.equal(narrow.length,0);
+  assert.ok(paths.every(p=>p.width===streets.halfLane(p.road)*2&&!platforms.has(p.road)));
+  assert.ok(streets.runs.some(r=>r.axis==='barrio'));
+  assert.ok(marks.controls.size>650);
+  for(const [road,entry] of marks.controls)if(entry.lanes)assert.equal(road.lanes,entry.lanes,road.n);
+});
+test('Las marcas respetan las restricciones del levantamiento y las plataformas',()=>{
+  assert.ok(arrows.every(a=>!a.path.attr?.m));
+  assert.ok(arrows.some(a=>a.turn?.includes('right')));
+  assert.ok(z.length>250 && z.every(p=>p.source==='osm'));
+  assert.ok(signs.filter(s=>s.type.startsWith('v')).every(s=>s.type==='v'+paths.find(p=>p.road===s.road)?.attr?.s));
+  const controls=plan.stops.filter(s=>area(s.node.x,s.node.z));
+  assert.ok(controls.length>=50 && controls.every(s=>s.source==='osm'&&!near(s.node)));
+});
+test('El corte de la acera conserva la pendiente y separa los dos lados de un cruce',()=>{
+  const clip=curbClipper([{k:'residential',p:[[0,-10],[0,10]],w:4}],new Set());
+  const parts=clip([[-5,-1,0],[5,1,0],[5,1,1],[-5,-1,1]],null);
+  assert.equal(parts.length,2);
+  assert.ok(parts.flat().every(([x,y])=>Math.abs(x)>=2&&Math.abs(y-x/5)<1e-6));
+});
+test('Ciudad viva coloca sus escenas fuera de la calzada y las fachadas',()=>{
+  const sites=activitySites(world);
+  for(const kind of ['dog','run','bus','fish'])assert.ok(sites.some(s=>s.kind===kind),kind);
+  for(const {x,z} of sites)assert.ok(!world.blockedAt(x,z)&&!world.onRoad(x,z));
+});
