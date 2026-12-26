@@ -27,6 +27,22 @@ header p {
   margin: 0 0 16px;
   color: #ead8ba;
 }
+.libro {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #c9a35a;
+  border-radius: 10px;
+  background: #1b2740;
+  color: #ecd9ac;
+  font: 600 17px Georgia;
+  text-decoration: none;
+}
+.libro:hover {
+  background: #2a3a5c;
+}
 .fila {
   display: flex;
   justify-content: space-between;

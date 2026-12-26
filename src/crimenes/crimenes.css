@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0a0c; color: #f6ead2; font: 16px/1.45 system-ui, sans-serif; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+canvas.pieza { cursor: pointer; }
+canvas.arrastra { cursor: grabbing; }
+:focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -4px; }
+.barra { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left)); pointer-events: none; }
+.barra > * { pointer-events: auto; } .hueco { flex: 1; pointer-events: none; }
+button, .boton { font: inherit; color: inherit; cursor: pointer; border: 1px solid rgba(255, 224, 170, .28); background: rgba(24, 16, 14, .78); border-radius: 10px; }
+.boton { padding: 8px 13px; min-height: 42px; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+button:hover, .boton:hover { background: rgba(66, 42, 28, .92); }
+.grande { padding: 13px 26px; font: 600 18px Georgia, serif; background: #e7d3a6; color: #2b1d12; border: 0; }
+.grande:hover { background: #fbe8bd; } .grande:disabled { opacity: .6; cursor: wait; }
+#portada { position: fixed; left: 0; right: 0; bottom: 0; padding: 40px 20px calc(30px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(10, 6, 8, .85) 45%); }
+#portada h1 { font: clamp(26px, 5vw, 42px)/1.1 Georgia, serif; margin: 0 0 6px; } #portada p { margin: 0 0 16px; color: #dcc9a6; }
+#lectura { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(900px, calc(100% - 20px)); display: flex; align-items: stretch; gap: 8px; }
+.texto { flex: 1; min-width: 0; background: rgba(20, 13, 13, .84); border: 1px solid rgba(255, 224, 170, .2); border-radius: 12px; padding: 10px 16px 12px; }
+.texto h2 { font: 600 18px Georgia, serif; margin: 0 0 2px; color: #ffd996; } .texto p { margin: 0 0 9px; min-height: 2.9em; }
+#piezas { display: flex; flex-wrap: wrap; gap: 6px; } #piezas button { font-size: 14px; padding: 7px 12px; min-height: 38px; }
+#piezas button::before { content: '○ '; color: #ffd27a; } #piezas button.vista::before { content: '● '; } #piezas button[aria-pressed='true'] { background: #6d3a28; }
+.paso { width: 52px; font: 34px/1 Georgia, serif; flex: none; } .paso:disabled { opacity: .3; cursor: default; }
+.paso.toca { background: #e7d3a6; color: #2b1d12; }
+dialog { width: min(660px, calc(100% - 24px)); max-height: min(84dvh, 760px); overflow: auto; border: 1px solid #a07c45; border-radius: 14px; background: #efe4cb; color: #2b2119; padding: 22px 26px; }
+dialog::backdrop { background: rgba(8, 5, 6, .66); }
+dialog h2 { font: 600 27px Georgia, serif; margin: 0 0 8px; color: #6d2321; } dialog h3 { font: 600 18px Georgia, serif; margin: 16px 0 4px; } dialog ul { padding-left: 20px; margin: 0 0 14px; } dialog li { margin: 5px 0; } dialog a { color: #75321f; }
+#indice ul { list-style: none; padding: 0; } #indice li button { width: 100%; text-align: left; padding: 12px 14px; background: #fff7e2; color: inherit; border-color: #c4a56d; } #indice li button:disabled { opacity: .62; cursor: default; } #indice small { display: block; color: #6b5a45; }
+dialog .grande { background: #6d2321; color: #fff1d6; } dialog .grande:hover { background: #8a312d; }
+@media (max-width: 640px) {
+  body { font-size: 15px; } .boton { padding: 8px 10px; font-size: 13px; } .boton[href] span { display: none; }
+  #lectura { flex-wrap: wrap; } .texto { order: -1; flex: 1 0 100%; padding: 9px 13px 10px; } .paso { flex: 1; height: 44px; font-size: 28px; } dialog { padding: 18px; }
+}
+dialog h2:focus { outline: none; }
+@media (max-height: 520px) { #portada { padding-bottom: 12px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 3/2) { /* móvil tumbado: el texto a un lado y el libro al otro */
+  #lectura { left: auto; right: calc(8px + env(safe-area-inset-right)); bottom: 8px; top: 60px; transform: none; width: 270px; flex-wrap: wrap; align-content: space-between; }
+  .texto { order: -1; flex: 1 0 100%; padding: 8px 12px; max-height: calc(100% - 52px); overflow: auto; } .texto p { min-height: 0; font-size: 14px; margin-bottom: 8px; } .texto h2 { font-size: 16px; }
+  #piezas button { min-height: 36px; padding: 4px 10px; font-size: 13px; } .paso { flex: 1; height: 44px; font-size: 28px; }
+}

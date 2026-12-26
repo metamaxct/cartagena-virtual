@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Crímenes de Cartagena, libro desplegable · Cartagena Virtual</title>
+    <meta name="description" content="Un libro desplegable en 3D con los crímenes históricos de Cartagena. Se abre, se tocan sus solapas y se escucha." />
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./src/crimenes/crimenes.css" />
+  </head>
+  <body data-estado="cargando">
+    <canvas id="libro" tabindex="0" aria-label="Libro desplegable en tres dimensiones. Los botones de la página hacen lo mismo que tocar las piezas."></canvas>
+    <div class="barra">
+      <a class="boton" href="./miniatura.html"><b aria-hidden="true">←</b> <span>Maquetas</span></a>
+      <span class="hueco"></span>
+      <button class="boton" id="casos">Casos</button>
+      <button class="boton" id="real">Qué es real</button>
+      <button class="boton" id="voz" aria-pressed="true">Voz: sí</button>
+    </div>
+    <div id="portada">
+      <h1>Crímenes de Cartagena</h1>
+      <p>Libro desplegable. Primer caso: la calle de San Roque, 1889.</p>
+      <button class="grande" id="abrir" disabled>Preparando el libro…</button>
+    </div>
+    <section id="lectura" hidden>
+      <button class="paso" id="atras" aria-label="Página anterior">‹</button>
+      <div class="texto">
+        <h2></h2>
+        <p aria-live="polite"></p>
+        <div id="piezas"></div>
+      </div>
+      <button class="paso" id="sigue" aria-label="Página siguiente">›</button>
+    </section>
+    <dialog id="indice"><h2 tabindex="-1">Casos</h2><ul></ul><button class="grande" data-cierra>Volver al libro</button></dialog>
+    <dialog id="ficha"><h2 tabindex="-1">Qué es real</h2><div></div><button class="grande" data-cierra>Volver al libro</button></dialog>
+    <noscript>Este libro necesita JavaScript.</noscript>
+    <script type="module">
+      import('./src/crimenes/libro.js').catch((e) => { console.error(e); document.querySelector('#portada p').textContent = 'No se ha podido abrir el libro: este navegador no muestra gráficos en 3D o ha fallado la conexión.'; document.querySelector('#abrir').hidden = true; });
+    </script>
+  </body>
+</html>
