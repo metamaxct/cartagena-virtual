@@ -44,6 +44,7 @@ const cargar = {
   almarjal: () => import('./almarjal.js'),
   baluarte: () => import('./baluarte.js'),
   atalaya: () => import('./atalaya.js'),
+  espias: () => import('./espias.js'),
   darsena: () => import('./darsena.js'),
   felipe: () => import('./felipe.js'),
   sierra: () => import('./sierra.js'),

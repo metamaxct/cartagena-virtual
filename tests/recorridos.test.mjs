@@ -14,7 +14,7 @@ const datosDe = async (id) => { for (const s of ['-datos', '-escena', '-obra', '
 // Lo macizo bajo la cámara con la maqueta tal como la abre el visor: el cuarto al que se mira queda destapado, y de cerca se está dentro
 const obstaculo = (id, m) => (x, z, p) => {
   const s = Object.entries(m.salas || {}).find(([, s]) => p.t.every((c, i) => c > s.min[i] - 0.6 && c < s.max[i] + 0.6)); if (s && p.d < s[1].d) return -9;
-  if (['batel', 'museo', 'arsenal', 'escipion', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe', 'darsena', 'almarjal', 'baluarte', 'atalaya'].includes(id)) return m.macizo(x, z, !p.abre); return s ? m.macizo(x, z, ['foro', 'termas', 'palacio'].includes(id) ? true : { [s[0]]: true }) : m.macizo(x, z);
+  if (['batel', 'museo', 'arsenal', 'escipion', 'anfiteatro', 'fortuna', 'minas', 'canton', 'peral', 'molinete', 'refugio', 'estacion', 'cabo', 'marmenor', 'socorro', 'sanpedro', 'resucitado', 'ciega', 'bizantina', 'catedral', 'galeras', 'marina', 'pecio', 'lucia', 'sanfrancisco', 'icue', 'campo', 'alfonsi', 'refineria', 'aviones', 'peste', 'excavacion', 'salazones', 'asamblea', 'sierra', 'felipe', 'darsena', 'almarjal', 'baluarte', 'atalaya', 'espias'].includes(id)) return m.macizo(x, z, !p.abre); return s ? m.macizo(x, z, ['foro', 'termas', 'palacio'].includes(id) ? true : { [s[0]]: true }) : m.macizo(x, z);
 };
 
 test('todo lo que se lee en las maquetas está en español, inglés y francés', async () => {
@@ -47,7 +47,7 @@ test('la cámara del recorrido va suave y no se mete en la piedra', async () => 
     for (const l of LANG) for (const aspecto of [16 / 9, 0.46]) {
       const G = monta(recorrido, JSON.parse(lee(`assets/dioramas/voz/${id}-${l}.json`))), ojo = (p) => { const d = p.d * Math.max(1, Math.min(1.6 / aspecto, p.tope)); return [p.t[0] + d * Math.sin(p.a) * Math.cos(p.b), p.t[1] + d * Math.sin(p.b), p.t[2] + d * Math.cos(p.a) * Math.cos(p.b), d]; }; let antes, vAntes = 0, malo = 0, peor = '';
       for (let t = 0; t < G.dur; t += 0.05) {
-        const p = aspecto < 1 ? dePie(G.pose(t)) : G.pose(t), e = ojo(p); assert.ok([...e, ...p.t].every(Number.isFinite)); if (m.macizo) { const falta = alto(e[0], e[2], { t: p.t, d: e[3], abre: G.planos[G.plano(t)].abre }) + Math.min(0.55, 0.12 * e[3]) - e[1]; if (falta > malo) { malo = falta; peor = `${l} ${aspecto.toFixed(1)} t=${t.toFixed(1)} escena ${recorrido[G.escena(t)].id}`; } }
+        const p = aspecto < 1 ? dePie(G.pose(t)) : G.pose(t), e = ojo(p); assert.ok([...e, ...p.t].every(Number.isFinite)); { const H = G.planos[G.plano(t)].hora; if (H && m.sitioDe) m.dato.t = H[0]; } if (m.macizo) { const falta = alto(e[0], e[2], { t: p.t, d: e[3], abre: G.planos[G.plano(t)].abre }) + Math.min(0.55, 0.12 * e[3]) - e[1]; if (falta > malo) { malo = falta; peor = `${l} ${aspecto.toFixed(1)} t=${t.toFixed(1)} escena ${recorrido[G.escena(t)].id}`; } }
         if (G.velo(t) >= 1) antes = vAntes = null; // el cambio de plano, tapado por el fundido
         if (antes) { const v = Math.hypot(e[0] - antes[0], e[1] - antes[1], e[2] - antes[2]) / 0.05 / Math.max(6, e[3]); assert.ok(v < 2.6 && (vAntes === null || Math.abs(v - vAntes) < 0.35), `${id}: salto en ${l} t=${t.toFixed(2)}: ${v.toFixed(2)}`); vAntes = v; } antes = e;
       }

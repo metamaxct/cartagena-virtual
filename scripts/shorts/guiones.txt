@@ -549,6 +549,17 @@
 11 | Y la ciudad acabó entregando las llaves.
 12 | [softly] El castillo sigue ahí arriba. Del jardín no queda nada.
 
+## espias | UN SUBMARINO | EN EL PUERTO. | El submarino alemán que aparcó en Cartagena | 21 de junio de 1916. Un submarino de guerra alemán amanece en el puerto de Cartagena. Trae una carta del káiser, treinta cajas y mucho público. | PrimeraGuerraMundial Submarino Espias HistoriaDeEspaña
+2 | [mysteriously] Un submarino de guerra alemán, en el puerto de Cartagena.
+1 | Junio de mil novecientos dieciséis. España es neutral. Él, no.
+3 | Descarga treinta cajas. Y una carta del káiser para el rey de España.
+7 | ¿La gente se esconde? Al contrario: suben a verlo.
+7 | Esa misma tarde ya venden postales.
+9 | El cónsul alemán tenía otro oficio: era el capitán del barco de al lado.
+11 | [mysteriously] Al año siguiente vuelve, de noche, y esconde unas cajas en una cala.
+12 | Las suben los buzos de la Armada. Mil setecientos tubos de explosivo.
+11 | [mischievously] ¿Quién los pilló? Unos pastores que madrugaban.
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 54 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
 mayor:0 palacio:0^todas | Cincuenta y cuatro maquetas. Y todas están *vivas*.
