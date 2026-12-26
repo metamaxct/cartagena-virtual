@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8" />
+<base href="../../" />
+<title>Grabadora del libro de crímenes</title>
+<!-- La abre scripts/crimenes/videos.py. Mismo libro que crimenes.html, pero con reloj propio: cada cuadro sale de t, sin esperas ni azar. -->
+<body style="margin:0;background:#000"><canvas></canvas>
+<script type="module">
+  const base = new URL(document.baseURI), trae = (f) => import(new URL(f, base).href);
+  const lim = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (u) => { const x = lim(u, 0, 1); return x * x * (3 - 2 * x); };
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); };
+  const ACECHO = 1.05, TOPE = 0.24;
+
+  /** Cada ruido del libro, sintetizado aparte: vuelve como estéreo de 48 kHz para colocarlo en su instante */
+  async function ruido(nombre, args, n) {
+    const SR = 48000, c = new OfflineAudioContext(2, SR * 3, SR), viejo = window.AudioContext; Object.defineProperty(c, 'state', { value: 'running' });
+    window.AudioContext = function () { return c; }; const m = await trae(`src/crimenes/ruidos.js?toma=${n}`); m[nombre](...args); window.AudioContext = viejo;
+    const r = await c.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), par = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { par[2 * i] = L[i]; par[2 * i + 1] = R[i]; } return b64(new Uint8Array(par.buffer));
+  }
+
+  // planos: [{ desde, hasta, k, foco|null|'tapa', corte }] · paginas: [{ t, de, a, dura }] · gestos: [{ k, id, t, hasta, cierra }] (t = arranque; en los sustos, el golpe cae ACECHO después)
+  window.graba = async (o) => {
+    const { caso, ancho, alto, fps, dur, bitrate, planos, paginas, gestos, fotos = null, rotulo } = o;
+    const [{ CASOS }, { crearEscena }] = await Promise.all([trae('src/crimenes/casos/todos.js'), trae('src/crimenes/escena.js')]), C = CASOS.find((c) => c.id === caso), lienzo = document.querySelector('canvas');
+    const E = crearEscena(lienzo, { movil: false, ppu: o.ppu || 860 }), { cam, THREE } = E; E.usa(C); E.r.setPixelRatio(1); E.r.setSize(ancho, alto, false); cam.aspect = ancho / alto; const alta = alto > ancho; cam.setViewOffset(ancho, alto, 0, alta ? alto * 0.02 : 0, ancho, alto); cam.updateProjectionMatrix(); await E.listo;
+    // ---------- cámara ----------
+    const CAJA = { ancha: [[-3.2, 2.5], [-0.25, 1.95], [-1.05, 1.32]], libro: [[-2.4, 2.4], [-0.25, 1.95], [-1.05, 1.32]], tapa: [[-0.05, 2.4], [-0.25, 0.25], [-1.33, 1.33]] }, prueba = new THREE.PerspectiveCamera(cam.fov, cam.aspect), pt = new THREE.Vector3();
+    const situa = (c, { a, e, d, x, y, z }) => { c.position.set(x + Math.sin(a) * Math.cos(e) * d, y + Math.sin(e) * d, z + Math.cos(a) * Math.cos(e) * d); c.lookAt(x, y, z); };
+    const encaja = (caja, a, e, aire) => { const q = { a, e, d: 8, x: (caja[0][0] + caja[0][1]) / 2, y: 0.3, z: 0 }; prueba.updateProjectionMatrix(); for (let i = 0; i < 14; i++) { situa(prueba, q); prueba.updateMatrixWorld(); const b = [9, -9, 9, -9]; for (const X of caja[0]) for (const Y of caja[1]) for (const Z of caja[2]) { if (Y > 1 && Z > 0) continue; pt.set(X, Y, Z).project(prueba); b[0] = Math.min(b[0], pt.x); b[1] = Math.max(b[1], pt.x); b[2] = Math.min(b[2], pt.y); b[3] = Math.max(b[3], pt.y); } const t = Math.tan(cam.fov * Math.PI / 360) * q.d, up = (b[2] + b[3]) / 2 * t; q.x += (b[0] + b[1]) / 2 * t * cam.aspect; q.y += up * Math.cos(e) * 0.9; q.z -= up * Math.sin(e) * 0.9; q.d *= (Math.max(b[1] - b[0], b[3] - b[2]) / 2 / aire) ** 0.9; } return q; };
+    const abierta = encaja(alta ? CAJA.libro : CAJA.ancha, 0, alta ? 0.7 : 0.56, alta ? 1.5 : 0.94), tapa = encaja(CAJA.tapa, 0.1, 0.95, alta ? 0.9 : 0.8);
+    /** De pie, casi a la altura del papel; lo que está tumbado en la página, desde arriba. En los sustos, un poco más lejos: la figura sale hacia la cámara */
+    const camara = (p) => { if (p.foco === 'tapa') return tapa; if (!p.foco) return abierta; const [x, y, z] = p.foco, plano = y < 0.25, k = !p.susto ? 1 : alta && Math.abs(x) < 0.1 ? 1.5 : 1.12; return { a: lim(x * 0.13, -0.2, 0.2), e: plano ? 0.88 : 0.44, d: (alta ? 5.5 : plano ? 4.9 : 4.35) * k * (p.zoom || 1), x: x * (alta ? 0.92 : 0.8) + (p.lado || 0), y: plano ? 0.15 : 0.55, z: plano ? z * (alta ? 0.85 : 0.5) : z * 0.5 }; };
+    const eventos = gestos.map((g) => { const G = E.monta(g.k).P.gestos.find((x) => x.id === g.id); if (!G) throw Error(`${caso}: no hay gesto ${g.id}`); return { ...g, susto: G.susto && !g.ya && !g.llano, oscuro: G.oscuro }; });
+    const valor = (g, t) => { const u = t - g.t; let v = u <= 0 ? 0 : g.ya ? 1 : !g.susto ? suave(u / 0.85) : u < ACECHO ? (() => { const x = u / ACECHO; return Math.max(0, TOPE * x * x * (3 - 2 * x) + 0.012 * Math.sin(u * 38) * x); })() : (() => { const q = u - ACECHO; return q < 0.11 ? TOPE + (1 - TOPE) * (q / 0.11) ** 1.6 : 1 - 0.09 * Math.exp(-(q - 0.11) * 9) * Math.abs(Math.sin((q - 0.11) * 21)); })(); if (g.cierra != null) v *= 1 - suave((t - g.cierra) / 0.45); return v; };
+    const nivelEn = (t) => { let n = 1; for (const g of eventos) if (g.susto && t < g.hasta) { const u = t - g.t; if (u > 0 && u < ACECHO) n = 1 - 0.8 * Math.min(1, u / ACECHO * 1.5); else if (u >= ACECHO && u < ACECHO + (g.oscuro ? 0.9 : 0.26)) n = g.oscuro ?? 1.55; } return n; };
+    const pasoEn = (t) => { let p = o.paso0 || 0; for (const q of paginas) if (t >= q.t) p = q.dura ? q.de + (q.a - q.de) * suave((t - q.t) / q.dura) : q.a; return p; };
+    // ---------- rótulos ----------
+    const mesa = new OffscreenCanvas(ancho, alto), x = mesa.getContext('2d', { alpha: false }), u = Math.min(ancho, alto) / 1080, X = ancho / 2 / u, H = alto / u; let t = 0;
+    const letra = (tam, f = 'Georgia', peso = 'bold') => { x.font = `${peso} ${tam * u}px "${f}"`; }, sombra = (n) => { x.shadowColor = n ? '#000000d0' : 'transparent'; x.shadowBlur = n * u; x.shadowOffsetY = n ? 3 * u : 0; }, pinta = (s, cx, y, color) => { x.fillStyle = color; x.fillText(s, cx * u, y * u); };
+    const cabe = (s, tam, max, f, peso) => { letra(tam, f, peso); while (x.measureText(s).width > max * u && tam > 20) letra(--tam, f, peso); return tam; }, marca = (y, al = X) => { x.letterSpacing = `${5 * u}px`; letra(29); pinta('CRÍMENES DE CARTAGENA', al, y, '#f5ca82'); x.letterSpacing = '0px'; };
+    const velo = (y0, y1, a0, a1) => { const g = x.createLinearGradient(0, y0 * u, 0, y1 * u); g.addColorStop(0, `rgba(10,5,3,${a0})`); g.addColorStop(1, `rgba(10,5,3,${a1})`); x.fillStyle = g; x.fillRect(0, y0 * u, ancho, (y1 - y0) * u); };
+    function cierre(f) {
+      if (f <= 0) return; sombra(0); x.globalAlpha = f * 0.62; x.fillStyle = '#0c0604'; x.fillRect(0, 0, ancho, alto); x.globalAlpha = f; sombra(14); const y = H * 0.42;
+      letra(alta ? 92 : 88); pinta('Ábrelo tú', X, y, '#fff6e0'); letra(40, 'Georgia', 'italic'); pinta('Gratis, en el navegador. Mejor a oscuras.', X, y + 68, '#f5e2bd'); const d = 'metamaxct.github.io/cartagena-virtual'; cabe(d, 48, 880, 'Segoe UI', '700'); pinta(d, X, y + 160, '#ffcf70'); letra(27, 'Georgia', 'italic'); pinta('Libro desplegable en 3D · Voz: Cora (ElevenLabs)', X, y + 226, '#e9d6b4'); x.globalAlpha = 1; sombra(0);
+    }
+    function corto(portada) {
+      x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = 1; const yT = 250; velo(0, yT + 330, 0.72, 0); sombra(14); marca(yT); const a = portada ? 1 : 1 - suave((t - o.finGancho) / 0.25);
+      if (a > 0) { x.globalAlpha = a; const e = portada ? 1 : 1 + 0.1 * Math.exp(-t * 9), tam = Math.min(...rotulo.gancho.map((s) => cabe(s, 104, 860, 'Georgia'))); x.save(); x.translate(X * u, (yT + 130) * u); x.scale(e, e); letra(tam); sombra(22); rotulo.gancho.forEach((s, i) => { x.fillStyle = i ? '#ff6a52' : '#fff6e0'; x.fillText(s, 0, i * (tam + 14) * u); }); x.restore(); }
+      const b = portada ? 0 : suave((t - o.finGancho - 0.25) / 0.35) * (1 - suave((t - o.finGancho - 5.2) / 0.4)); if (b > 0) { x.globalAlpha = b; cabe(rotulo.titulo, 58, 900, 'Georgia'); pinta(rotulo.titulo, X, yT + 78, '#fff6e0'); letra(34, 'Georgia', 'italic'); pinta(rotulo.fecha, X, yT + 128, '#f5e2bd'); }
+      x.globalAlpha = 1; if (portada) { sombra(0); return; } cierre(suave((t - o.finVoz - 0.35) / 0.4));
+      const q = o.grupos.find((q) => t >= q.a && t < q.b); if (!q) { sombra(0); return; }
+      let tam = 70; const F = 'Segoe UI Black', max = 820; letra(tam, F, '900'); const esp = () => x.measureText(' ').width, largo = (l) => l.reduce((s, p) => s + p.m, 0) + esp() * (l.length - 1), pareja = (L) => { if (L.length === 2) while (L[0].length > 1 && largo(L[0]) - largo(L[1]) > L[0].at(-1).m + esp()) L[1].unshift(L[0].pop()); return L; };
+      const parte = () => { const L = [[]]; let w = 0; for (const p of q.p) { const m = x.measureText(p.s).width; if (L.at(-1).length && w + esp() + m > max * u) { L.push([]); w = 0; } w += (w ? esp() : 0) + m; L.at(-1).push({ ...p, m }); } return pareja(L); };
+      let L = parte(); while ((L.length > 2 || L.some((l) => l.some((p) => p.m > max * u))) && tam > 40) { tam -= 4; letra(tam, F, '900'); L = parte(); }
+      const y0 = 1330 - (L.length - 1) * tam * 0.6; x.textAlign = 'left'; x.lineJoin = 'round'; L.forEach((l, i) => { let cx = X * u - largo(l) / 2; const y = (y0 + i * tam * 1.2) * u; for (const p of l) { sombra(10); x.strokeStyle = '#160a05'; x.lineWidth = 13 * u; x.strokeText(p.s, cx, y); sombra(0); x.fillStyle = t >= p.a && t < p.b ? '#ffcf4d' : '#ffffff'; x.fillText(p.s, cx, y); cx += p.m + esp(); } }); x.textAlign = 'center';
+    }
+    function largo() {
+      x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const a = suave((t - 0.5) / 0.7) * (1 - suave((t - o.entrada + 0.1) / 0.5));
+      if (a > 0) { x.globalAlpha = a; sombra(0); velo(620, 1080, 0, 0.86); sombra(16); cabe(rotulo.titulo, 84, 1640); pinta(rotulo.titulo, X, 930, '#fff6e0'); letra(44, 'Georgia', 'italic'); pinta(`Cartagena, ${rotulo.fecha}`, X, 1000, '#f5ca82'); }
+      for (const p of rotulo.paginas) { const b = suave((t - p.t) / 0.5) * (1 - suave((t - p.t - 3.6) / 0.6)); if (b > 0) { x.globalAlpha = b; x.textAlign = 'left'; sombra(16); letra(52); pinta(p.s, 90, 985, '#fff6e0'); x.shadowColor = 'transparent'; x.fillStyle = '#b3362a'; x.fillRect(90 * u, 1006 * u, 130 * u, 5 * u); x.textAlign = 'center'; } }
+      cierre(suave((t - o.finVoz) / 0.8)); sombra(0); const n = Math.max(1 - suave(t / 0.6), suave((t - dur + 0.7) / 0.65)); if (n > 0) { x.globalAlpha = n; x.fillStyle = '#000'; x.fillRect(0, 0, ancho, alto); } x.globalAlpha = 1;
+    }
+    function miniatura() { const g = x.createLinearGradient(0, 0, ancho * 0.66, 0); g.addColorStop(0, 'rgba(8,4,2,.9)'); g.addColorStop(0.55, 'rgba(8,4,2,.5)'); g.addColorStop(1, 'rgba(8,4,2,0)'); x.fillStyle = g; x.fillRect(0, 0, ancho, alto); x.textAlign = 'left'; sombra(16); marca(330, 84); const tam = Math.min(...rotulo.mini.map((s) => cabe(s, 158, 1120))); rotulo.mini.forEach((s, i) => { letra(tam); sombra(24); pinta(s, 80, 350 + (i + 1) * tam * 1.08, i === rotulo.mini.length - 1 ? '#ff6a52' : '#fff6e0'); }); const y = 350 + rotulo.mini.length * tam * 1.08 + 62; letra(78); const w = x.measureText(rotulo.fecha).width / u; sombra(0); x.fillStyle = '#b1271b'; x.beginPath(); x.roundRect(84 * u, y * u, (w + 76) * u, 122 * u, 16 * u); x.fill(); pinta(rotulo.fecha, 122, y + 88, '#fff6e0'); }
+    // ---------- grabación ----------
+    let fallo = null, listos = []; const enc = fotos ? null : new VideoEncoder({ output: (c) => { const b = new Uint8Array(c.byteLength); c.copyTo(b); listos.push(b); }, error: (e) => { fallo = e; } });
+    enc?.configure({ codec: 'avc1.640033', width: ancho, height: alto, bitrate, framerate: fps, bitrateMode: 'variable', latencyMode: 'quality', hardwareAcceleration: 'prefer-hardware', avc: { format: 'annexb' } });
+    const saca = async () => { if (!listos.length) return; const l = listos; listos = []; const todo = new Uint8Array(l.reduce((s, b) => s + b.length, 0)); let i = 0; for (const b of l) { todo.set(b, i); i += b.length; } await window.escribe(b64(todo)); }, captura = async (nom) => { const b = await mesa.convertToBlob({ type: 'image/jpeg', quality: 0.93 }); await window.foto(nom, b64(new Uint8Array(await b.arrayBuffer()))); };
+    const n0 = Math.round((o.desde || 0) * fps), n1 = Math.round((o.hasta ?? dur) * fps), dt = 1 / fps, PRE = Math.round(1.5 * fps), act = {}; let cual = -1, hechos = 0; const cuando = performance.now(), quiere = (s) => fotos && fotos.some((f) => Math.abs(f - s) < 0.5 / fps);
+    for (let n = Math.max(0, n0 - PRE); n < n1; n++) {
+      t = n / fps; let i = Math.max(0, planos.findLastIndex((p) => t >= p.desde - 0.001)); const p = planos[i], m = { ...camara(p) }, w = lim((t - p.desde) / Math.max(1, p.hasta - p.desde), 0, 1); m.d *= 1.03 - 0.075 * w; m.a += (i % 2 ? -1 : 1) * 0.055 * (w - 0.5);
+      if (i !== cual && (p.corte || cual < 0)) Object.assign(act, m); cual = i; const f = 1 - Math.exp(-dt * 2.6); for (const k in m) act[k] += (m[k] - act[k]) * f;
+      let temblor = 0; for (const g of eventos) if (g.susto && t < g.hasta) { const q = t - g.t - ACECHO; if (q >= 0) temblor = Math.max(temblor, Math.exp(-q * 6.5)); }
+      const ms = t * 1000; situa(cam, { ...act, a: act.a + Math.sin(ms * 0.071) * 0.012 * temblor, e: act.e + Math.sin(ms * 0.093 + 1) * 0.01 * temblor, d: act.d * (1 - 0.07 * temblor) }); E.s.fog.near = act.d + 3.5; E.s.fog.far = act.d + 16; E.vela.late(t, dt, nivelEn(t), false);
+      const mio = n >= n0 && (!fotos || quiere(t)); if (!mio) { if (n % 60 === 0) await new Promise((r) => setTimeout(r)); continue; }
+      const paso = pasoEn(t); for (const k of [Math.floor(paso) - 1, Math.ceil(paso) - 1]) if (k >= 0 && k < C.pliegos.length) { const v = E.monta(k).v; for (const id in v) v[id] = 0; } for (const g of eventos) if (E.cache.has(g.k) && t >= g.t && t < g.hasta) E.monta(g.k).v[g.id] = valor(g, t);
+      E.coloca(paso); E.r.render(E.s, cam); x.globalAlpha = 1; x.drawImage(lienzo, 0, 0); const pinta1 = () => (rotulo.tipo === 'corto' ? corto(false) : rotulo.tipo === 'largo' ? largo() : miniatura());
+      if (o.portada != null && Math.round(o.portada * fps) === n) { corto(true); await captura('portada'); x.drawImage(lienzo, 0, 0); } pinta1(); hechos++;
+      if (fotos) { await captura(t.toFixed(2).padStart(7, '0')); continue; }
+      const vf = new VideoFrame(mesa, { timestamp: Math.round((n * 1e6) / fps), duration: Math.round(1e6 / fps) }); enc.encode(vf, { keyFrame: hechos % (2 * fps) === 1 }); vf.close(); while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 1)); if (fallo) throw fallo; if (listos.length > 40) await saca();
+    }
+    if (enc) { await enc.flush(); await saca(); if (fallo) throw fallo; }
+    return { cuadros: hechos, seg: +((performance.now() - cuando) / 1000).toFixed(1) };
+  };
+  /** Los ruidos que tocan: [{ t, nombre, args }] → el mismo orden, en base64 */
+  window.ruidos = async (L) => { for (let i = 0; i < L.length; i++) await window.sonido(i, await ruido(L[i].nombre, L[i].args || [], i)); };
+  window.lista = true;
+</script>

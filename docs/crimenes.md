@@ -17,3 +17,14 @@ Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos
 Sustos: un gesto con `susto: true` (o el nombre de un ruido) cruje un segundo mientras baja la vela y después salta. Como mucho uno por pliego. Con «reducir movimiento» no hay salto. El mp3 de ese gesto lleva 1,5 s de silencio delante para que Cora no pise el golpe.
 
 Reglas de contenido: solo se afirma lo leído en las fuentes; las leyendas se llaman leyendas; quien fue acusado no se presenta como culpable; quien no consta condenado no se nombra. La sangre es solo papel rojo: ni heridas ni cuerpos. Las sombras y caras no son retrato de nadie, y la ficha lo dice.
+
+## Vídeos y shorts
+
+`scripts/crimenes/videos.py` los dibuja cuadro a cuadro desde el propio libro, con el servidor en marcha (`python scripts/serve.py 8796`). Salen en `maquetas/crimenes/N-<caso>/`, que no se sube a git: largo 4K con `.es.srt` y capítulos, short vertical, miniatura, portada y textos de publicación.
+
+- `videos.py largo <caso>`: usa las mismas tomas de Cora que el libro (`raw/cora/crimenes/`).
+- `videos.py short <caso>`: guion en `scripts/crimenes/guiones.txt`, toma en `raw/cora/crimenes-shorts/<caso>.mp3`. `gesto!` en el guion es un susto y deja hueco en la voz.
+- `videos.py mini` y `videos.py textos` (`textos_crimenes.py`): miniaturas, títulos, descripciones y etiquetas.
+- `--lamina` enseña un fotograma por plano sin grabar; `--supuesto` prueba un short sin voz.
+
+No más de dos grabaciones a la vez. Los datos de un short salen solo de los textos ya comprobados del libro.

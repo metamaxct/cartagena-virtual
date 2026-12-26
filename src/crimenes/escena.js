@@ -21,9 +21,9 @@ function cantos() { const c = lienzo(64, 256), x = c.getContext('2d'), r = azar(
 /** Fibra del papel en relieve: con la luz rasante de la vela se nota */
 function fibra(r) { const n = 256, c = lienzo(n, n), x = c.getContext('2d'), az = azar(77), h = new Float32Array(n * n), d = x.createImageData(n, n); for (let i = 0; i < 2600; i++) { const a = az() * 6.3, l = 3 + az() * 14, k = az() - 0.45; let px = az() * n, py = az() * n; for (let j = 0; j < l; j++) { h[((py | 0) + n) % n * n + ((px | 0) + n) % n] += k; px += Math.cos(a); py += Math.sin(a); } } const H = (i, j) => { let s = 0; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) s += h[((j + b + n) % n) * n + (i + a + n) % n]; return s / 5; }; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = (j * n + i) * 4; d.data[o] = 128 + (H(i - 1, j) - H(i + 1, j)) * 46; d.data[o + 1] = 128 + (H(i, j + 1) - H(i, j - 1)) * 46; d.data[o + 2] = 255; d.data[o + 3] = 255; } x.putImageData(d, 0, 0); const t = tela(c, r, false); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 
-export function crearEscena(canvas, { movil }) {
+export function crearEscena(canvas, { movil, ppu = movil ? 300 : 460 }) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : 2)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
-  const s = new THREE.Scene(); s.background = new THREE.Color('#050304'); s.fog = new THREE.Fog('#050304', 11, 24); const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 60), ppu = movil ? 300 : 460, suelo = -GRUESO - TAPA;
+  const s = new THREE.Scene(); s.background = new THREE.Color('#050304'); s.fog = new THREE.Fog('#050304', 11, 24); const cam = new THREE.PerspectiveCamera(34, 1, 0.1, 60), suelo = -GRUESO - TAPA;
   // una sola luz de verdad: la llama. Lo demás es el poco rebote que devuelve la habitación
   s.add(new THREE.HemisphereLight('#6d7690', '#7a4a28', 0.62)); const vela = crearVela(r, s, { suelo, movil });
   const mesa = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ color: '#7d6047', roughness: 0.6 })); mesa.rotation.x = -Math.PI / 2; mesa.position.set(0.3, suelo, 0.4); mesa.receiveShadow = true; s.add(mesa);

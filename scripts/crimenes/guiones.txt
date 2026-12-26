@@ -1,0 +1,56 @@
+# Shorts del libro «Crímenes de Cartagena». Cada bloque: ## caso | gancho en pantalla | título de YouTube | texto de la publicación | etiquetas propias
+# Cada línea: planos (pliego, pliego.gesto que se abre, pliego.gesto= ya abierto, pliego.gesto! susto al acabar la frase) | lo que dice Cora.
+# {escrito|dicho} y [tono] como en los recorridos. Los datos salen solo de los textos ya comprobados del libro (src/crimenes/casos).
+
+## sanroque | LAS LLAVES, | PUESTAS. | Las llaves estaban puestas. El crimen de la calle San Roque | Cartagena, 1889. Una vecina oye un quejido y no le hacen caso. Una hora después encuentra la puerta entreabierta. | CrimenDeSanRoque HistoriaNegra TrueCrimeEspañol
+calle.llaves! | [seriously] Esta puerta está entreabierta. Y las llaves, puestas.
+calle.reloj | Cartagena, {1889.|mil ochocientos ochenta y nueve.} Una hora antes, la vecina oyó un quejido. Su marido no le dio importancia.
+hallazgo | Ahora entra, con el alcalde de barrio.
+hallazgo.cuartos! | Y los encuentra.
+hallazgo.botin | Un matrimonio mayor, muerto a navajazos. Por el dinero de la casa.
+juicio.publico= | Al juicio llega gente hasta de Murcia y de Alhama.
+indulto indulto.indulto | El verdugo ya venía de Madrid. Y en el último momento, una firma: cadena perpetua.
+indulto.leyenda | [softly] Se cuenta que un siglo después apareció la caja fuerte, con las joyas. Pruebas, ninguna. ¿Tú lo habías oído?
+
+## piedra | ESE OLOR | NO ERA BASURA. | El olor que no se iba: el prestamista del Molinete | Cartagena, 1926. Los vecinos del Molinete notan un olor y le echan la culpa a la basura. Dos días después lo entienden. | Molinete HistoriaNegra TrueCrimeEspañol
+olor.puerta! | [seriously] Echan esta puerta abajo. Por el olor.
+olor | Cartagena, {1926.|mil novecientos veintiséis.} El Molinete. Aquí vive solo un prestamista.
+olor.hedor | Hace días que nadie lo ve. Y los vecinos culpan a la basura.
+cordel | Está muerto, con un cordel al cuello. ¿Un suicidio?
+cordel.lucha! | No. Se había defendido.
+cordel.cuerda | El cordel está engrasado. Como los que se usan en el Arsenal.
+taberna.nino | Un niño vio a dos hombres en su puerta. Uno iba de luto.
+taberna.chaqueta= | Y aparece una chaqueta con sangre. Su dueño jura que aquella noche no la llevaba.
+taberna.detenidos | [softly] Detienen a seis. Sentencia, no hemos encontrado ninguna. ¿Conocías esta historia?
+
+## habaneros | UN DISPARO. | DOS VERSIONES. | Un disparo en Los Habaneros: ¿a quién crees? | Cartagena, 1927. Una criada, un capitán retirado y una pistola en la mesilla. El periódico publicó dos versiones. | LosHabaneros HistoriaNegra TrueCrimeEspañol
+escalera.disparo! | [seriously] Un disparo en la escalera. Uno solo.
+hotel | Cartagena, {1927.|mil novecientos veintisiete.} Una casa de viajeros: Los Habaneros.
+hotel.huesped | En la habitación ocho vive un capitán retirado, viudo.
+hotel.dolores | Dolores, la criada, se asoma a su puerta.
+hotel.mesilla! | Y él guarda una pistola en la mesilla.
+escalera.tranvia | La bala le da en el cuello. Un revisor del tranvía desarma al capitán.
+versiones.el | ¿Por qué disparó? Él dice que ella le soltó una grosería.
+versiones.ella | Ella dice que la odiaba desde que un día lo manchó sin querer.
+versiones | [softly] Dolores mejoraba al día siguiente. De él no hemos encontrado ni una línea más. ¿A quién crees tú?
+
+## chipe | UNA MULTITUD | CONTRA UN HOMBRE. | La multitud que no lo dejó llegar a la cárcel | Cartagena, 19 de julio de 1936. Detienen a El Chipé tras apuñalar a dos jóvenes. Podría haber terminado ahí. | ElChipé GuerraCivilEspañola HistoriaNegra
+cerco.multitud! | [seriously] Toda esta gente viene a por un solo hombre.
+domingo | Cartagena, {19|diecinueve} de julio de {1936.|mil novecientos treinta y seis.} La guerra acaba de empezar.
+domingo.quien | Lo llaman El Chipé. Matón del Molinete. Ya había matado a su cuñado.
+domingo.navaja! | Ese domingo saca la navaja.
+domingo.palo | Apuñala a dos jóvenes socialistas. Y lo detienen.
+cerco.coche | Intentan llevarlo a la cárcel en coche. La gente les cierra el paso.
+linchamiento.disparo= | Suena un disparo.
+linchamiento.calles | Y arrastran su cuerpo por media ciudad, hasta el puerto.
+linchamiento.prensa | [softly] Era un hombre violento. Pero nunca llegó ante un juez. ¿Conocías esta historia?
+
+## aljorra | HAY ALGUIEN | DEBAJO DE LA CAMA. | Hay alguien debajo de la cama. La Aljorra, 1948 | José y Ginesa murieron aquella noche de mayo de 1948. Lo que hizo quien esperaba dentro se cuenta según la confesión de un detenido, tal como la publicó la prensa. Un año después hubo otra muerte en la misma calle; no consta que tuvieran relación. | LaAljorra HistoriaNegra TrueCrimeEspañol
+cama.bajo! | [whispers] Hay alguien debajo de la cama.
+noche | La Aljorra, mayo de {1948.|mil novecientos cuarenta y ocho.} Aquí viven José y Ginesa.
+noche.puerta | Ella sale un momento a casa de unos vecinos. Y deja la puerta abierta.
+noche.ventana! | Él estaba fuera. Mirando.
+cama.cocina | Entra, coge un hacha de la cocina y se esconde.
+cama.mecedora | Pero José no se acuesta. Se sienta en su mecedora. Y el otro se cansa de esperar.
+entierro.ataud= | En el entierro, uno de los que llevan el ataúd es quien luego confesará.
+josefa josefa.cine | [softly] Y un año después, en la misma calle, matan a otra mujer. De ese crimen no hemos encontrado ninguna condena.
