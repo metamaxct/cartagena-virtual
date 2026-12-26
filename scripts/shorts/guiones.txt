@@ -554,3 +554,14 @@ casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas,
 10 | Hubo unos cuarenta heridos. No murió nadie.
 7 | Y nunca se supo quién la lanzó.
 12 | [softly] ¿Conocías esta historia?
+
+## sierra | TENÍAN OCHO AÑOS | Y ESTO PESABA 11 KILOS. | Niños de ocho años en las minas de Cartagena | Así se trabajaba en la sierra minera hacia 1880: una mula, una fila de niños y un pozo. | SierraMinera LaUnión HistoriaDeEspaña
+5 | [seriously] Mira esta fila. Son niños. Algunos tienen ocho años.
+0 | Estamos en la sierra de Cartagena, hacia mil ochocientos ochenta.
+4 | Se pasan los capazos de mano en mano, desde el tajo hasta el pozo.
+5 | Cada uno pesa más de once kilos.
+1 | Arriba, una mula da vueltas y sube el mineral.
+8 | El plomo se funde y sale por mar.
+10 | Y el minero cobra en vales, que solo valen en ciertas tiendas.
+5 | La ley prohibía emplear a menores de diez años. Nadie la cumplía.
+12 | El plomo cruzó el mar. Las manos que lo sacaron eran así de pequeñas.
