@@ -4,6 +4,7 @@ import { unpack } from './piezas.js';
 import { dice } from './obra.js';
 import { Camino, materialFigura, PIEL, PELO } from './reparto.js';
 import { elenco } from './elenco.js';
+import { alcanza } from './manos.js';
 import { Humo } from './humo.js';
 import { construir, materiales } from './termas-patio.js';
 import { sonidos, PASE, PESA, MASAJE, CHAPUZON, PALA } from './termas-sonido.js';
@@ -11,6 +12,9 @@ import { medidas as M, contorno, macizo, piso, patioY, salas, vistas, ficha, pas
 
 const { sin, cos, PI, max, min, atan2 } = Math, H = PI / 2, suave = T.MathUtils.smoothstep, mezcla = T.MathUtils.lerp;
 export const recursos = './assets/dioramas/termas.bin.gz';
+// Dónde apoya las manos el masajista: lo alto de la espalda del tendido, y la planta de cada palma en la talla
+export const ESPALDA = { x: -12.5, y: 1.018, z: -5.37 }, PALMA = { I: [0.128, 1.026, 0.575], D: [-0.128, 1.026, 0.575] };
+const palma = new T.Vector3();
 const TALLADAS = { capitel: ['tallaCapitel', [8, 30]], z_jonico: ['tallaJonico', [7, 26]], z_clipeo: ['tallaPiedra', [5, 20]], z_jarra: ['tallaJarra', [4, 14], { radio: 0.4 }], z_zuecos: ['tallaTela', [4, 14], { radio: 0.4 }], z_ropa: ['tallaTela', [5, 16], { radio: 0.5 }], z_carbon: ['tallaCarbon', [9, 30], { radio: 1.6 }], cipres: ['tallaCipres', [18, 62], { radio: 4 }], olivo: ['tallaOlivo', [18, 62], { radio: 4 }], mata: ['tallaMata', [12, 50], { radio: 1.5 }] };
 const PANOS = [0xf1e8d4, 0xece0c6, 0xe6d3ac, 0xd8b98a, 0xc98a5a, 0xa8b4b0, 0xe9d9c4], respiro = () => new Promise((r) => setTimeout(r, 0));
 
@@ -58,7 +62,7 @@ export async function crear({ nivel, leer, avisar }) {
   // Pesas de plomo
   entra('t_pesas', { pelo: PELO[0], piel: PIEL[2], tela: 0xf1e8d4 }, (a, t) => { const u = (t % PESA) / PESA, s = sin(min(1, u / 0.72) * PI) ** 1.5, f = pulso(u * PESA, 2.5, 3.35, 0.3); a.anda(0, 0); a.gira('brazoI', -0.75 * s, 0, 0.14 * s); a.gira('brazoD', -0.75 * s, 0, -0.14 * s); a.gira('antebrazoI', -1.25 * s); a.gira('antebrazoD', -1.25 * s); a.gira('torso', 0.05 - 0.1 * s + 0.05 * f, 0.03 * osc(t, 0.5), 0); a.gira('cabeza', 0.1 - 0.2 * s, 0.2 * osc(t, 0.3), 0); }, [pesas[0], patioY(pesas[1]), pesas[1], 0.5], 1.04);
   // Masaje: el que da y el que recibe, tumbado
-  entra('t_masajista', { pelo: PELO[4], piel: PIEL[4], tela: 0xe6d3ac }, (a, t) => { const k = (t / MASAJE) * PI, s = sin(k); a.anda(0, 0); a.gira('brazoI', -0.32 * max(0, -s)); a.gira('brazoD', -0.32 * max(0, s)); a.gira('antebrazoI', -0.3 * max(0, -s)); a.gira('antebrazoD', -0.3 * max(0, s)); a.gira('torso', 0.05, 0.06 * s + 0.1 * osc(t, 0.3), 0); a.gira('cabeza', 0.22, 0.12 * osc(t, 0.42), 0); }, [-12.35, 0, -5.98, 0.02]);
+  entra('t_masajista', { pelo: PELO[4], piel: PIEL[4], tela: 0xe6d3ac }, (a, t) => { const k = (t / MASAJE) * PI, s = sin(k); a.anda(0, 0); a.gira('torso', 0.05, 0.05 * s, 0); a.gira('cabeza', 0.22, 0.12 * osc(t, 0.42), 0); for (const [l, x, q] of [['I', ESPALDA.x + 0.13, -s], ['D', ESPALDA.x - 0.13, s]]) alcanza(a, l, palma.set(x + 0.04 * osc(t, 0.3), ESPALDA.y + 0.07 * max(0, q), ESPALDA.z), PALMA[l]); }, [ESPALDA.x, 0, -5.98, 0]);
   { const a = entra('t_tendido', { pelo: PELO[1], piel: PIEL[0], tela: 0xf1e8d4 }, (b, t) => { b.gira('cabeza', -0.12, 1.15 + 0.04 * osc(t, 0.4), 0); b.gira('torso', 0.012 * osc(t, 1.6), 0, 0); b.gira('piernaI', 0.12 + 0.1 * max(0, osc(t, 0.5))); b.gira('piernaD', 0.1); }, [-11.32, 0.895, -5.35]); a.g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 0, 1), new T.Vector3(-1, 0, 0), new T.Vector3(0, -1, 0))); }
   entra('t_aceite', { pelo: PELO[2], piel: PIEL[1], tela: 0x5d7480, orla: 0xe8d3a0, cinto: 0x5a3320 }, (a, t) => { const u = pulso(t % 9, 3, 6.5, 0.9); alma(a, t, 2, 0.6); a.gira('brazoD', -0.2 * u, 0, 0.1 * u); a.gira('antebrazoD', -0.15 * u, 0, 0.5 * u); a.gira('cabeza', 0.2 * u, 0.2 * osc(t, 0.4), 0); }, [-10.55, 0, -4.35, -1.9]);
   // Sala fría: el que se raspa con el estrígilo, el guardarropa, el que baja a la piscina y el que chapotea

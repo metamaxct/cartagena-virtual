@@ -200,7 +200,7 @@ export function figure(o) {
     return smax(d, 0.93 - t[1], 0.01);
   }
   function towel(p, t) {
-    let d = smin(bust(t) - 0.015, skirtCore(p) - 0.008 - skirtFold(p) * 0.8, 0.035); const top = 1.005 + 0.02 * t[0], h = t[1] - (sit ? 0.3 * smooth(0.06, 0.2, p[2]) : 0); // sentados, los muslos no son cintura
+    let d = smin(bust(t) - 0.015, skirtCore(p) - 0.008 - skirtFold(p) * 0.8, 0.035); const top = 1.005 + 0.02 * t[0], h = t[1] - (sit ? 0.3 * smooth(0.06, 0.2, p[2]) * smooth(0.33, 0.23, p[1]) : 0); // sentados, los muslos no son cintura
     d += 0.034 * smooth(top - 0.13, top - 0.015, h); // ceñida a la cintura
     d -= 0.011 * exp(-(((h - top + 0.02) / 0.016) ** 2)) + 0.006 * exp(-(((h - top + 0.055) / 0.01) ** 2)) * (0.6 + 0.4 * sin(t[0] * 50));
     d = smin(d, max(ellipsoid(t, [0.09, 0.9, 0.125], [0.034, 0.13, 0.02]) - 0.004 * sin(t[0] * 160), 0.0), 0.012); // el pico remetido

@@ -18,6 +18,9 @@ export const CASAS = [
 ];
 const RUIDO = (x, z) => 0.04 * sin(x * 1.7 + z) + 0.03 * sin(z * 2.3 - x * 0.7);
 export const nivel = (r) => { let y = 0; ANILLOS.forEach(([r0, , n], i) => { const p = i ? ANILLOS[i - 1][2] : 0; y += (n - p) * suave(r0 - 1.45, r0 - 0.25, r); }); return y + 0.5 * floor(max(0, r - 27.9) / 0.74) * 0.76; };
+// Escalones entre callejones: [ángulo, anillo]; andar da la altura de quien pasa por encima
+export const ESCALONES = [[-0.75, 0], [0.85, 0], [-0.75, 1], [0.75, 1], [-0.245, 1], [0.255, 1], [-0.46, 2], [-0.04, 2], [0.375, 2]];
+export function andar(x, z) { const r = rad(x, z), a = ang(x, z); let y = suelo(x, z); for (const [b, i] of ESCALONES) { const [r0, , n] = ANILLOS[i], p = i ? ANILLOS[i - 1][2] : 0, k = floor((r - r0 + 1.77) / 0.34); if (k < 0 || k > 4) continue; const h = p + ((n - p) * (k + 1)) / 5 + 0.04, d = Math.abs(a - b) * r; y = Math.max(y, y + (h - y) * (1 - suave(0.55, 0.95, d))); } return y; }
 export function suelo(x, z) { const r = rad(x, z); return nivel(r) + (r < 27.9 ? RUIDO(x, z) : 0); }
 export const enCasa = (x, z, m = 0) => { const r = rad(x, z), a = ang(x, z); return CASAS.find((c) => { const [r0, r1] = ANILLOS[c.n], g = m / max(4, r); return r > r0 - m && r < r1 + m && a > c.a0 - g && a < c.a1 + g; }); };
 export function macizo(x, z, techada = true) { if (x < B[0] - 1 || x > B[1] + 1 || z < B[2] - 1 || z > B[3] + 1) return -40; const c = enCasa(x, z, 0.3); return suelo(x, z) + (c ? (techada ? 3.6 : 1.35) : 0.3); }

@@ -7,8 +7,10 @@ import { portico } from './palacio-datos.js';
 import { ZONAS, carrera, faroles, puestos, quietos, recado, rutaTotal, rutas, vueltas } from './palacio-paseos.js';
 import { creaAuto, creaCoche, rutaCoche } from './palacio-plaza.js';
 import { puestosDespacho } from './palacio-despacho.js';
+import { alcanza, PLUMILLA } from './manos.js';
 import { DESPACHO, PLUMA, VALS } from './palacio-sonido.js';
-const { sin, cos, max, min, abs, atan2, exp, PI } = Math, osc = (t, v, f = 0) => sin(t * v + f), dif = (a, b) => atan2(sin(a - b), cos(a - b));
+const { sin, cos, max, min, abs, atan2, exp, floor, PI } = Math, osc = (t, v, f = 0) => sin(t * v + f), dif = (a, b) => atan2(sin(a - b), cos(a - b));
+const punta = new T.Vector3(), PAPEL = 0.78 + 0.0095; // tablero más carta
 const suave = (x) => { x = max(0, min(1, x)); return x * x * (3 - 2 * x); }, pulso = (u, a, b, r) => suave((u - a) / r) * suave((b - u) / r);
 
 // tela: levita o vestido; manto: pantalón de ellos, sombrero de las damas o falda de las mujeres; orla: corbata, cinta o faja
@@ -91,7 +93,7 @@ export function construir(ctx) {
   // ---- despacho ----
   const D = puestosDespacho, en = ([x, y, z, g]) => [x, y, z, g];
   if (hay('v_alcalde_s')) { const [x, y, z, g, s] = D.alcalde;
-    solo('despacho', entra('v_alcalde_s', 4, { tela: 0x24222b, manto: 0x3a3638, orla: 0x8a2030, pelo: 0xb8b2a6 }, (a, t) => { const u = t % DESPACHO; let w = 0; for (const [i, d] of PLUMA) w = max(w, pulso(u, i - 0.15, i + d + 0.15, 0.15)); a.anda(0, 0); a.gira('brazoD', 0.02 * w * sin(t * 23), 0.05 * w * sin(t * 17) - 0.08 * w * ((u * 0.5) % 1), 0); a.gira('antebrazoD', -0.12 * (1 - w), 0, 0); a.gira('torso', 0.05 * w, 0, 0); a.gira('cabeza', 0.3 * w, 0.3 * (1 - w), 0); }, [x, y + s, z, g])); }
+    solo('despacho', entra('v_alcalde_s', 4, { tela: 0x24222b, manto: 0x3a3638, orla: 0x8a2030, pelo: 0xb8b2a6 }, (a, t) => { const u = t % DESPACHO; let w = 0; for (const [i, d] of PLUMA) w = max(w, pulso(u, i - 0.15, i + d + 0.15, 0.15)); a.anda(0, 0); a.gira('torso', 0.12 + 0.03 * w, 0, 0); a.gira('cabeza', 0.1 + 0.2 * w, 0.3 * (1 - w), 0); const q = u * 0.4, r = floor(q); alcanza(a, 'D', punta.set(x - 0.07 + 0.17 * (q - r) + 0.003 * w * sin(t * 17), y + PAPEL + 0.03 * (1 - w) + 0.002 * w * (1 + sin(t * 23)), -7.27 + 0.018 * r), PLUMILLA); alcanza(a, 'I', punta.set(x - 0.15, y + PAPEL + 0.052, -7.24)); }, [x, y + s, z, g])); }
   solo('despacho', entra('v_secretaria', 1, { tela: 0xeadcc0, manto: 0x4a3a44, orla: 0x6a2a3a }, (a, t) => { respira(a, t, 2, 0.4); a.gira('cabeza', 0.22 - 0.25 * pulso(t % 9, 3, 6, 0.6), 0.1 * osc(t, 0.7), 0); }, en(D.secretaria)));
   solo('despacho', entra('v_guardia', 0, { tela: 0x1f2a48, manto: 0x1f2a48, orla: 0xb08a3c }, (a, t) => respira(a, t, 7, 0.5), en(D.guardia)));
   solo('despacho', entra('v_senor', 5, SENOR[1], (a, t) => { respira(a, t, 4, 1); a.gira('torso', 0.02, 0.12 * osc(t, 0.5), 0); }, en(D.senor)));

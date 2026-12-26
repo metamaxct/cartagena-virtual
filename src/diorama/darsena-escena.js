@@ -1,4 +1,5 @@
 // La gente de los tres momentos: turnos en las bombas, canteros, peones en la rampa y pontón; el muelle en 1782; dotación y visita de hoy. Nadie es un retrato.
+import { manivela } from './manos.js';
 import { gentio, ronda, lejania, fondoMar, grupo, lin, tubo, osc, suave, T, H, TAU } from './aire.js';
 import { reparte, crece } from './plaza-kit.js';
 import { painted } from './pintura.js';
@@ -13,7 +14,7 @@ export async function construir(X) {
   // ---------- las obras ----------
   const Mr = BOMBAS.map(() => new T.Matrix4()), eu = new T.Euler(), qt = new T.Quaternion(), V = new T.Vector3(), uno = new T.Vector3(1, 1, 1), gira = (t) => BOMBAS.forEach((b, i) => { eu.set(0, 0, -(t / VUELTA) * TAU + i * 1.7); Mr[i].compose(V.set(b.x, DECK + 1.1, b.z), qt.setFromEuler(eu), uno); });
   { const P = corro('obra', xviii, sueloObra), { pon, anda, tono, e } = P, tallas = ['w_a_bomba', 'w_a_bomba2', 'w_a_bomba3']; gira(6); e.repetir('x_rueda', Mr, mats.libre, vivo ? [16] : [7], { radio: 1, movil: true });
-    let n = 0; BOMBAS.forEach((b, i) => { for (const [lado, k] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) { const x = b.x + lado * 0.68, z = b.z + k * 0.52, tl = tallas[(i + n++) % 3]; e.entra(tl, tono(tl), (a, t) => { const w = -(t / VUELTA) * TAU + i * 1.7, dx = -sin(w) * k, dy = cos(w) * k, f = -lado * dx; a.anda(0, 0); a.gira('torso', 0.1 + 0.2 * f - 0.1 * dy, 0.04 * dx, 0); a.gira('brazoI', -0.42 * dy - 0.1 * f, 0, 0); a.gira('brazoD', -0.42 * dy - 0.1 * f, 0, 0); a.gira('antebrazoI', 0.3 * f, 0, 0); a.gira('antebrazoD', 0.3 * f, 0, 0); a.gira('cabeza', 0.1 - 0.12 * f, 0.05 * osc(t, 0.5, i + k), 0); }, [x, DECK, z, lado > 0 ? -H : H], 0.98); } });
+    let n = 0; BOMBAS.forEach((b, i) => { for (const [lado, k] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) { const x = b.x + lado * 0.6, z = b.z + k * 0.52, tl = tallas[(i + n++) % 3]; e.entra(tl, tono(tl), (a, t) => { const w = -(t / VUELTA) * TAU + i * 1.7, f = lado * sin(w) * k; a.anda(0, 0); manivela(a, b.x, DECK + 1.1, b.z, w, lado, k); a.gira('cabeza', 0.1 - 0.12 * f, 0.05 * osc(t, 0.5, i + k), 0); }, [x, DECK, z, lado > 0 ? -H : H], 0.98); } });
     pon('w_a_sobrestante', 7.0, 7.4, 0.6, 'quieto', { y: DECK }); pon('w_a_soldado', 17.1, 7.6, -H - 0.3, 'quieto', { y: 1.74 }); pon('w_a_soldado', 17.1, 33, -H, 'quieto', { y: 1.74 }); pon('w_a_forzado', 17.0, 21.4, -2.0, 'quieto', { y: 1.74 }); pon('w_a_forzado', 17.4, 22.6, -1.0, 'habla', { y: 1.74 });
     // El plan: picos, espuertas y el muro
     const pica = (f) => (a, t) => { const u0 = (((t / 1.7 + f) % 1) + 1) % 1, u = u0 < 0.7 ? suave(0.1, 0.7, u0) : 1 - suave(0.7, 0.82, u0); a.anda(0, 0); a.gira('torso', 0.24 - 0.42 * u, 0, 0); a.gira('cabeza', 0.12, 0, 0); };

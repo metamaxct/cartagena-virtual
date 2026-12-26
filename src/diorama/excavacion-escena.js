@@ -1,4 +1,5 @@
 // El equipo en plena campaña: quien cava, quien mide, quien dibuja, quien lava tiestos y los vecinos que miran. Nadie es un retrato.
+import { alcanza } from './manos.js';
 import { gentio, ronda, lejania, grupo, osc, lin } from './aire.js';
 import { B, PASOS, talud, ESCENA as S, HORNO, DINTEL, CALLE, suelo } from './excavacion-datos.js';
 import { tripode } from './excavacion-obra.js';
@@ -14,7 +15,7 @@ export async function construir(X) {
   const D = DINTEL; rod('w_ex_cava2', D.x - 1.55, D.z + 1.1, PI - 0.5, 0.02); rod('w_ex_cava', D.x + 1.3, D.z - 1.15, -0.25, 0.55); pon('w_ex_lee', D.x + 1.95, D.z + 0.75, -1.9, 'quieto', { y: 0.02 }); pon('w_ex_senala', D.x - 2.3, D.z - 0.7, 1.45, 'quieto', { y: 0.02 }); pon('w_ex_foto', D.x + 3.0, D.z + 1.9, -2.1, 'quieto', { y: 0.02 }); pon('w_ex_dibuja', D.x - 0.9, D.z - 1.75, 0.35, 'quieto', { y: 0.19 });
   // La puerta del aditus y el fondo
   rod('w_ex_cava3', 15.4, -0.7, 1.9, 0.05); rod('w_ex_cava2', 11.2, -2.2, 1.2, 0.02); pon('w_ex_cubo', 13.8, -1.8, -1.6, 'carga', { y: 0.05 });
-  const G2 = gentio({ ...X, E: X.Ec }, viste, talud), t2 = (k, x, z, g, f, d = 0) => G2.pon(k, x, z, g, f, { y: talud(x, z) + d }); t2('w_ex_pico', 10.4, -8.2, 2.6, 'maza'); t2('w_ex_cava', 12.8, -6.6, 2.2, 'manos', -RODILLA + 0.02); t2('w_ex_carro', 13.62, -8.95, 2.0, 'quieto'); t2('w_ex_cubo', 7.8, -10.6, 0.9, 'carga'); G2.fin();
+  const G2 = gentio({ ...X, E: X.Ec }, viste, talud), t2 = (k, x, z, g, f, d = 0) => G2.pon(k, x, z, g, f, { y: talud(x, z) + d }); t2('w_ex_pico', 10.4, -8.2, 2.6, 'maza'); t2('w_ex_cava', 12.8, -6.6, 2.2, 'manos', -RODILLA + 0.02); { const s = Math.sin(2), c = Math.cos(2), y = talud(14.6, -9.4) + 0.655, L = new T.Vector3(); t2('w_ex_carro', 13.55, -8.92, 2.0, (a, t) => { a.anda(0, 0); a.gira('torso', 0.1, 0, 0); a.gira('cabeza', 0.05, 0.25 * Math.sin(t * 0.4), 0); for (const [l, k] of [['I', 1], ['D', -1]]) alcanza(a, l, L.set(14.6 + 0.27 * k * c - 0.93 * s, y, -9.4 - 0.27 * k * s - 0.93 * c)); }); } t2('w_ex_cubo', 7.8, -10.6, 0.9, 'carga'); G2.fin();
   // Las terrazas
   rod('w_ex_cava3', -11.9, -11.0, 2.4, p); pon('w_ex_cubo', -7.7, -10.6, 1.2, 'carga', { y: p }); rod('w_ex_cava2', -11.9, -6.9, -2.2, i); rod('w_ex_cava', -6.0, -7.6, -1.6, i); pon('w_ex_agacha', -1.0, -7.6, 1.6, 'manos', { y: i }); rod('w_ex_cava', -8.6, -2.8, 3.4, b); rod('w_ex_cava2', -5.5, -4.9, -1.4, b); pon('w_ex_dibuja', -9.8, -2.75, 0.2 + PI, 'quieto', { y: b }); rod('w_ex_cava3', -11.6, 0.6, -1.7, m); rod('w_ex_cava', -7.5, 1.1, 2.6, m); pon('w_ex_foto', -4.6, 1.5, -1.0, 'quieto', { y: m });
   // La plataforma: tinte, nivel y mira

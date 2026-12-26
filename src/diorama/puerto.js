@@ -98,7 +98,7 @@ export async function crear({ nivel, leer, avisar }) {
   // ---------- a bordo ----------
   avisar('Los remeros ensayan…'); await respiro();
   const abordo = (n, k, colores, gesto, u, v, giro = 0, dy = 0) => { const { b, E: e } = nave[n], [x, z] = enMundo(b, u, v); return e.entra(k, colores, gesto, [x, b.cub + dy, z, b.yaw + giro]); };
-  abordo('cabotaje', 'n_timon', { pelo: PELO[1], piel: PIEL[2], tela: 0xb0452e, orla: 0xe8d3a0, cinto: cuero }, (a, t) => { alma(a, t, 2, 0.9); a.gira('brazoD', 0.06 * osc(t, 0.7)); }, -5.0, 0.62);
+  abordo('cabotaje', 'n_timon', { pelo: PELO[1], piel: PIEL[2], tela: 0xb0452e, orla: 0xe8d3a0, cinto: cuero }, (a, t) => { alma(a, t, 2, 0.9); a.gira('brazoD', 0.06 * osc(t, 0.7)); }, -4.6, 0.2);
   abordo('guerra', 'n_timon', { pelo: PELO[0], piel: PIEL[1], tela: 0xe9dcc0, orla: 0x6a1a3a, cinto: cuero }, (a, t) => { alma(a, t, 4, 0.7); a.gira('brazoD', 0.05 * osc(t, 0.6)); }, -12.9, 0.95, 0, -0.1);
   abordo('guerra', 'u_oficial', { pelo: PELO[0], piel: PIEL[0], tela: 0xf1e6cf, manto: 0x5a1236, orla: 0xd9a441, cinto: 0xb8862f }, (a, t) => { const u = t % ENSAYO, w = suave(u, 0, 0.6) - suave(u, BRAZADAS * BOGA - 0.6, BRAZADAS * BOGA), s = cos((TAU * u) / BOGA); alma(a, t, 5, 0.5); a.gira('brazoD', 0.75 * (1 - w) - 0.25 * w * s, 0, 0.3 * (1 - w)); a.gira('antebrazoD', 0.35 * (1 - w) - 0.2 * w * s); }, -10.7, 0, 0, 0);
   // Nave de guerra: 17 remos por banda bogan a la vez y luego descansan

@@ -169,7 +169,7 @@ function hombre(B, { coat = 'levita', hem = 0.53, legs = {}, coatT = TELA, coatC
   });
   zapatos(B, { a: L.map((l) => l.a), ...(shoes || {}) });
   if (shorts) [0, 1].forEach((i) => { const { h, k } = L[i], e = lerp(h, k, 0.93); put({ name: 'calzon' + i, upper: false, t: shorts[0], c: shorts[1], sdf: (p) => max(capsule(p, h, e, 0.088, 0.064), (along(p, h, k) - 0.93) * 0.4), box: [h, k], m: 0.12, cell: 0.0065, tris: 170, bone: i ? 'legR' : 'legL' }); });
-  put({ name: 'cadera', upper: false, t: legT, c: legC, box: [[0, B.hipY, 0]], m: 0.2, cell: 0.008, tris: 140, bone: 'hips', far: S, sdf: (p) => {
+  put({ name: 'cadera', upper: false, t: shorts ? shorts[0] : legT, c: shorts ? shorts[1] : legC, box: [[0, B.hipY, 0]], m: 0.2, cell: 0.008, tris: 140, bone: 'hips', far: S, sdf: (p) => {
     if (S) return smin(ellipsoid(p, [0, 0.1, -0.02], [0.152, 0.098, 0.125]), min(capsule(p, L[0].h, lerp(L[0].h, L[0].k, 0.35), 0.082), capsule(p, L[1].h, lerp(L[1].h, L[1].k, 0.35), 0.082)), 0.04);
     return smin(ellipsoid(p, [0, 0.93, -0.008], [0.13, 0.095, 0.092]), min(capsule(p, L[0].h, lerp(L[0].h, L[0].k, 0.3), 0.07), capsule(p, L[1].h, lerp(L[1].h, L[1].k, 0.3), 0.07)), 0.03);
   } });
@@ -215,7 +215,7 @@ function hombre(B, { coat = 'levita', hem = 0.53, legs = {}, coatT = TELA, coatC
   }
   if (buttons) put({ name: 'botones', t: RAW, c: buttons.c, sdf: (p) => { let d = 9; for (const [x, y] of buttons.at) d = min(d, sphere(p, [x, y, (y < 1.0 ? skirt.front(y) : TORSO.front(y) + off) * sqrt(max(0.5, 1 - (x / 0.17) ** 2)) + 0.002], buttons.r ?? 0.0085)); return d; }, box: buttons.at.map(([x, y]) => [x, y, 0.11]), m: 0.06, cell: 0.0032, tris: 40 * buttons.at.length, bone: 'coat', far: 0 });
   if (faja) put({ name: 'faja', t: faja[0], c: faja[1], band: faja[2] ? 0.15 : 1, sdf: (p) => max(min(busto(p, off + 0.015, B.W), skirt(p, 0.024)), abs(p[1] - 1.03 - 0.012 * p[0]) - 0.052) - 0.0018 * sin(p[1] * 180 + p[0] * 12), box: [[-0.18, 0.95, -0.13], [0.18, 1.11, 0.13]], cell: 0.005, tris: 200, bone: 'coat' });
-  if (belt) put({ name: 'cinturon', t: RAW, c: belt, sdf: (p) => min(max(busto(p, off + 0.006, B.W), abs(p[1] - 1.055) - 0.024), roundBox(p, [0, 1.055, TORSO.front(1.055) + off + 0.008], [0.026, 0.026, 0.008], 0.004)), box: [[-0.17, 1.02, -0.13], [0.17, 1.09, 0.14]], cell: 0.0045, tris: 160, bone: 'coat', far: 0 });
+  if (belt) put({ name: 'cinturon', t: RAW, c: belt, sdf: (p) => min(max(busto(p, off + 0.011, B.W), abs(p[1] - 1.055) - 0.024), roundBox(p, [0, 1.055, TORSO.front(1.055) + off + 0.013], [0.026, 0.026, 0.008], 0.004)), box: [[-0.17, 1.02, -0.13], [0.17, 1.09, 0.14]], cell: 0.0045, tris: 160, bone: 'coat', far: 0 });
   mangas(B, { t: coatT, c: coatC, cuff: closed ? null : [0.96, 0.94, 0.9], ...sleeves });
 }
 
@@ -244,7 +244,7 @@ function dama(B, { shoes = {}, dress = [TELA, [1, 1, 1]], skirtC, width = 1, tra
       return max(q, -(skirt(p, -0.02)), p[1] - y1, y0 + 0.008 * abs(sin(a * ruffle * 0.5)) - p[1]);
     }, box: [[-0.38, max(0, y0 - 0.02), -0.48], [0.38, y1 + 0.02, 0.33]], cell: 0.006, tris: 560, bone: 'skirt', far: 0, aoMin: 0.9, nsdf: (p) => { const a = ang(p), k = clamp((y1 - p[1]) / (y1 - y0)); return SK(p, sticks * k + 0.008) - folds(p) - 0.0035 * k * sin(a * ruffle); } });
   });
-  if (apron) put({ name: 'delantal', t: RAW, c: apron, sdf: (p) => { let d = skirt(p, 0.011); d = max(d, -(skirt(p, -0.015)), p[1] - 1.1, 0.2 - p[1], abs(p[0]) - mix(0.17, 0.085, smooth(0.6, 1.1, p[1])), -p[2]); return d - 0.0025 * pleat(p[0] * 26); }, box: [[-0.2, 0.18, 0.0], [0.2, 1.11, 0.34]], cell: 0.0058, tris: 300, bone: 'skirt' });
+  if (apron) put({ name: 'delantal', t: RAW, c: apron, sdf: (p) => { let d = skirt(p, 0.018); d = max(d, -(skirt(p, -0.015)), p[1] - 1.1, 0.2 - p[1], abs(p[0]) - mix(0.17, 0.085, smooth(0.6, 1.1, p[1])), -p[2]); return d - 0.0025 * pleat(p[0] * 26); }, box: [[-0.2, 0.18, 0.0], [0.2, 1.11, 0.34]], cell: 0.0055, tris: 640, bone: 'skirt' });
   if (seams) put({ name: 'ribete', t: seams[0], c: seams[1], band: seams[2] ? 0.15 : 1, sdf: (p) => max(skirt(p, 0.0065), -(skirt(p, -0.01)), min(abs(p[1] - 0.085) - 0.016, abs(p[1] - 0.135) - 0.006)), box: [[-0.38, 0.05, -0.48], [0.38, 0.16, 0.33]], cell: 0.0062, tris: 380, bone: 'skirt', far: 0 });
   // cuerpo del vestido
   const corp = (p) => {
@@ -270,9 +270,9 @@ function dama(B, { shoes = {}, dress = [TELA, [1, 1, 1]], skirtC, width = 1, tra
 
 // Toquilla de punto: sobre los hombros, en pico por la espalda y cruzada por delante hasta el talle.
 function toquilla(B) {
-  const sobre = (p) => min(bustoF(p, 0.02), max(ellipsoid(p, [0, 1.33, -0.012], [0.225, 0.11, 0.115]), p[1] - 1.45));
+  const sobre = (p) => min(bustoF(p, 0.027), max(ellipsoid(p, [0, 1.34, -0.012], [0.245, 0.135, 0.13]), p[1] - 1.455));
   const zona = (p) => { const x = abs(p[0]); if (p[2] < -0.005) return max(1.13 + 1.45 * x - p[1], 1.27 - p[1] - 9 * max(0, 0.14 - x)); const vee = x - 0.01 - clamp((p[1] - 1.17) * 0.3, 0, 0.075); return max(-vee, 1.11 + 1.15 * x - p[1]); };
-  B.put({ name: 'toquilla', t: TELA, c: [1, 1, 1], band: 0.15, sdf: (p) => max(sobre(p) - 0.0022 * sin(p[1] * 120 + p[0] * 50), zona(p), p[1] - 1.458, abs(p[0]) - 0.235), box: [[-0.24, 1.1, -0.16], [0.24, 1.47, 0.19]], cell: 0.0055, tris: 560, bone: 'torso' });
+  B.put({ name: 'toquilla', t: TELA, c: [1, 1, 1], band: 0.15, sdf: (p) => max(sobre(p) - 0.0022 * sin(p[1] * 120 + p[0] * 50), zona(p), p[1] - 1.463, abs(p[0]) - 0.24), box: [[-0.25, 1.1, -0.17], [0.25, 1.48, 0.2]], cell: 0.005, tris: 900, bone: 'torso' });
 }
 
 // ---------- sombreros ----------
@@ -438,7 +438,7 @@ Object.assign(defs, {
 
   // ---- personajes ----
   v_alcalde_s: () => caballero({ sit: 1, lean: 0.1, armL: [[0.275, 1.14, 0.06], [0.14, 1.15, 0.29]], armR: [[-0.275, 1.14, 0.06], [-0.13, 1.17, 0.27]], palm: [[0, -1, 0], [0.7, -0.6, 0]], dir: [[-0.45, -0.05, 0.9], [0.45, -0.1, 0.9]], curl: [0.15, 0.75], seed: 31, hair: 'gris', mustache: 1.45, old: 1, smile: 0.1, legs: { kx: 0.13 }, body: { coat: 'levita', buttons: { c: [0.16, 0.13, 0.12], at: [[0.028, 1.17], [-0.035, 1.17]] } } }, null, { props: (B) => {
-    const h = [-0.085, 1.165, 0.345], a = add(h, [0.012, -0.045, 0.02]), b = add(h, [-0.075, 0.17, -0.07]);
+    const h = [-0.085, 1.165, 0.345], a = add(h, [0.022, -0.071, 0.031]), b = add(h, [-0.075, 0.17, -0.07]);
     pz(B, 'pluma', blanco, (p) => min(capsule(p, a, b, 0.0035, 0.0025), capsule([p[0], p[1], p[2]], lerp(a, b, 0.42), lerp(a, b, 0.93), 0.006, 0.014)), [a, b], { bone: 'foreR', arm: 1, tris: 130, cell: 0.0032 });
     pz(B, 'cadena', oro, chain([[0.0, 1.225, TORSO.front(1.225) + 0.012], [-0.045, 1.175, TORSO.front(1.175) + 0.017], [-0.085, 1.2, TORSO.front(1.2) + 0.006]], 0.0045), [[-0.1, 1.16, 0.08], [0.02, 1.24, 0.16]], { tris: 70, cell: 0.0028 });
   } }),
@@ -616,7 +616,16 @@ function simetrica(q, n) {
 
 // ---------- talla ----------
 const BUDGET = { crowd: 5600, actor: 8400 };
+// Lo que va debajo (calzón, caderas, piernas) queda 13 mm por dentro de la prenda de encima; si no, asoma a parches por la tela.
+function porDentro(B) {
+  if (B.sit) return; const fuera = B.pieces.find((q) => /^(levita|camiseta)$/.test(q.name)); if (!fuera) return;
+  const f = fuera.sdf, b = fuera.box; let bajo = 9;
+  for (let y = b[1]; y < b[4] && bajo > 8; y += 0.004) for (let a = 0; a < 16; a++) for (const r of [0.1, 0.14, 0.17]) if (f([r * sin(a * 0.3927), y, r * 0.75 * cos(a * 0.3927)]) < 0) bajo = min(bajo, y);
+  if (bajo > 8) return; const y1 = bajo + 0.035, doblada = B.pieces.some((q) => /^(pierna|pernil)/.test(q.name) && [0.24, 0.32].some((z) => [-0.14, -0.1, 0.1, 0.14].some((x) => [0, 0.06, 0.12, 0.18].some((y) => q.sdf([x, bajo - 0.06 + y, z]) < 0)))); // con el muslo adelantado (sentados) no se toca
+  for (const q of B.pieces) if (/^(pierna|calzon|pernil|cadera|greg)/.test(q.name) && !doblada) { const g = q.sdf; q.sdf = (p) => p[1] < bajo - 0.05 ? g(p) : max(g(p), f([p[0], max(p[1], y1), p[2]]) + 0.013 - 0.05 * smooth(bajo, bajo - 0.05, p[1])); }
+}
 export function carve(B, total, lodsN = [1500, 260]) {
+  porDentro(B);
   const { o, pieces } = B, s = o.s, hs = o.hs, n0 = B.world(NECK);
   // La cabeza puede crecer respecto al cuerpo (niños) alrededor de la base del cuello.
   for (const q of pieces) if (q.head && hs !== 1) { const f = q.sdf; q.sdf = (p) => f([n0[0] + (p[0] - n0[0]) / hs, n0[1] + (p[1] - n0[1]) / hs, n0[2] + (p[2] - n0[2]) / hs]) * hs; const b = q.box; q.box = b.map((v, i) => n0[i % 3] + (v - n0[i % 3]) * hs); }

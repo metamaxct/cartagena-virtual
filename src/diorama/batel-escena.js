@@ -1,4 +1,5 @@
 // Quién está en el puerto a esa hora: orquesta y público en la sala, paseantes, terraza, remeros, un velero que entra y pasajeros a bordo.
+import { coge } from './manos.js';
 import * as T from '../../vendor/three.module.js';
 import { vuelta, bombillas, afueras, uno } from './foto-maqueta.js';
 import { Obra } from './obra.js';
@@ -47,14 +48,14 @@ export async function construir(X) {
   A.puntos.push(...moviles); const puntos = bombillas(A.puntos, { radio: 0.055, k: 5 }); escena.add(puntos); soltar.push(puntos.material);
   // ---------- lo que navega ----------
   const nave = (fn) => { const O = new Obra(), n = new T.Group(); fn({ ...A, O, puntos: [] }); O.meshes(mats, n); escena.add(n); return n; }, Lv = 12.6, vel = nave((Q) => { velero(Q, Lv, 0, { navega: true }); for (const [x, c] of [[0.5, 0x20ff50], [-0.5, 0xff2818]]) Q.O.box('led', -x, Lv * 0.15, Lv * 0.43, 0.1, 0.1, 0.1, { color: lin(c), skip: '' }); }), bat = nave(batel), rutaV = vuelta(estela.velero, 15), rutaB = vuelta(estela.batel, 11);
-  const remos = REMEROS.map((z, i) => { const o = nave((Q) => remo(Q.O)); bat.add(o); const l = i % 2 ? 1 : -1; o.position.set(l * 0.77, 0.56, z - 0.28); o.userData.l = l; return o; }), BOGA = 2.3, monta = []; const sube = (n, k, c, [x, y, z], r, gesto, e = 1) => { const a = E.entra(k, { piel: PIELES[monta.length % 4], pelo: PELOS[monta.length % 5], mujer: ella.test(k), ...c }, gesto, [0, 0, 0, 0], e); monta.push([a, n, new T.Vector3(x, y, z), r]); return a; };
-  REMEROS.forEach((z) => sube(bat, 'p_rema', { tela: 0xd8dde0, manto: 0x1d3a6a }, [0, 0.335 - 0.85, z], PI, (a, t) => { const u = sin((t / BOGA) * 2 * PI); a.gira('torso', 0.16 + 0.34 * u, 0, 0); a.gira('brazoI', -0.3 * u, 0, 0); a.gira('brazoD', -0.3 * u, 0, 0); a.gira('antebrazoI', 0.12 - 0.3 * max(0, -u), 0, 0); a.gira('antebrazoD', 0.12 - 0.3 * max(0, -u), 0, 0); a.gira('cabeza', -0.2 * u, 0, 0); }));
+  const remos = REMEROS.map((z, i) => { const o = nave((Q) => remo(Q.O)); bat.add(o); const l = i % 2 ? 1 : -1; o.position.set(l * 0.77, 0.56, z - 0.42); o.userData.l = l; return o; }), BOGA = 2.3, monta = []; const sube = (n, k, c, [x, y, z], r, gesto, e = 1) => { const a = E.entra(k, { piel: PIELES[monta.length % 4], pelo: PELOS[monta.length % 5], mujer: ella.test(k), ...c }, gesto, [0, 0, 0, 0], e); monta.push([a, n, new T.Vector3(x, y, z), r]); return a; };
+  REMEROS.forEach((z, i) => sube(bat, 'p_rema', { tela: 0xd8dde0, manto: 0x1d3a6a }, [0, 0.335 - 0.85, z], PI, (a, t) => { const u = sin((t / BOGA) * 2 * PI); a.gira('torso', 0.16 + 0.34 * u, 0, 0); a.gira('cabeza', -0.2 * u, 0, 0); const l = remos[i].userData.l; coge(a, 'I', remos[i], l > 0 ? -0.68 : -0.42, 0, 0); coge(a, 'D', remos[i], l > 0 ? -0.42 : -0.68, 0, 0); }));
   sube(bat, 'w_sentado', { tela: 0xe2641c, manto: 0x2a3550 }, [0, 0.335 - 0.85, -3], 0, (a, t) => { a.gira('torso', 0.08 * osc(t, (2 * PI) / BOGA), 0, 0); a.gira('cabeza', 0, 0.2 * osc(t, 0.4), 0); });
   const yv = Lv * 0.105 - 0.03; sube(vel, 'p_patron', { tela: 0x24406a, manto: 0xd8d0c0 }, [0, yv, -Lv * 0.35 - 0.42], 0, (a, t) => { a.anda(0, 0); a.gira('brazoI', 0.08 * osc(t, 0.7), 0, 0); a.gira('brazoD', -0.08 * osc(t, 0.7), 0, 0); a.gira('cabeza', -0.05, 0.35 * osc(t, 0.3), 0); }); sube(vel, 'w_sentada', { tela: 0xe9e6de, manto: 0x2a3a5a }, [Lv * 0.108, yv + 0.36 - 0.85, -Lv * 0.24], -H, (a, t) => a.gira('cabeza', 0, 0.4 * osc(t, 0.35), 0)); sube(vel, 'w_sentado', { tela: 0xc8574a, manto: 0x3a3c40 }, [-Lv * 0.108, yv + 0.36 - 0.85, -Lv * 0.2], H, (a, t) => a.gira('cabeza', 0, 0.4 * osc(t, 0.31, 2), 0));
   const Vv = 1.5, Vb = 1.75, q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), mueve = (t) => {
     let r = rutaV.en(t * Vv + 20, P); vel.position.set(P.x, AGUA + 0.03 * osc(t, 0.8), P.z); vel.rotation.set(0.012 * osc(t, 0.9), r, -0.1 - 0.025 * osc(t, 0.55), 'YXZ'); dato.velero[0] = P.x; dato.velero[2] = P.z;
     r = rutaB.en(t * Vb + 14, P); const u = (t / BOGA) * 2 * PI; bat.position.set(P.x, AGUA + 0.02 * osc(t, 1.1), P.z); bat.rotation.set(0.012 * sin(u), r, 0.01 * osc(t, 0.8), 'YXZ'); dato.batel[0] = P.x; dato.batel[2] = P.z; uBarca.value.set(P.x, P.z, r);
-    for (const o of remos) { const l = o.userData.l; o.rotation.set(0, (l > 0 ? 0 : PI) - l * 0.5 * sin(u), 0, 'YXZ'); o.rotateZ(-0.23 + (cos(u) < 0 ? 0 : 0.17 * cos(u)) - 0.03); }
+    for (const o of remos) { const l = o.userData.l; o.rotation.set(0, (l > 0 ? 0 : PI) - l * 0.36 * sin(u), 0, 'YXZ'); o.rotateZ(-0.23 + (cos(u) < 0 ? 0 : 0.17 * cos(u)) - 0.03); }
     for (const [a, n, p, g2] of monta) { n.updateMatrixWorld(); a.g.position.copy(p).applyMatrix4(n.matrixWorld); a.g.quaternion.copy(n.quaternion).multiply(q.setFromAxisAngle(Y, g2)); }
   };
   // ---------- gaviotas ----------

@@ -1,4 +1,5 @@
 // Dos momentos del 7 de marzo de 1939: el buque que llega y el rescate. La explosión no se enseña: la tapa el humo.
+import { coge } from './manos.js';
 import * as T from '../../vendor/three.module.js';
 import { suave, uno } from './foto-maqueta.js';
 import { Obra } from './obra.js';
@@ -49,7 +50,7 @@ export async function construir(X) {
   sube(paca, 'w_g_pescador', pesca, [0.42, 0.06, -3.3], 0, (a, t) => { a.anda(0, 0); a.gira('torso', 0.05, 0.12 * osc(t, 0.4), 0); a.gira('cabeza', 0, 0.35 * osc(t, 0.33), 0); }); sube(paca, 'w_g_tiende', mar, [-0.35, 0.06, 2.3], 1.1, respira(4)); sube(paca, 'w_g_manta', abrigado(), [0.2, 0.06, 0.5], 0.4);
   sube(ciuta, 'w_g_pescador', pesca, [0, 0.06, -3], 0.6); sube(ciuta, 'w_g_tiende', mar, [0.5, 0.06, 1.8], H); for (const [x, z] of [[-0.45, 1.2], [0.4, 0.2], [-0.4, -0.1]]) sube(ciuta, 'w_g_manta', abrigado(), [x, 0.06, z], rnd(-1, 1));
   [-0.3, -0.16, -0.02, 0.12, 0.26].forEach((b, i) => { for (const x of i === 4 ? [-0.3, 0.32] : [-0.62, 0, 0.62]) { if (ligera && x === 0) continue; const i2 = monta.length; sube(balsa, i2 % 3 ? 'w_g_soldado_banco' : 'w_g_manta_banco', i2 % 3 ? tropa() : abrigado(), [x * (i ? 1 : 0.8), 0.3, b * 7.4], 0.1 * (i % 3) - 0.1); } });
-  const BOGA = 3.1; chicas.forEach((n, i) => { sube(n, 'w_g_remero', i ? mar : pesca, [0, 0.3, 0.12], PI, (a, t) => { const u = sin((t / BOGA) * 2 * PI + i * 2); a.gira('torso', 0.12 + 0.24 * u, 0, 0); a.gira('brazoI', -0.22 * u, 0, 0); a.gira('brazoD', -0.22 * u, 0, 0); a.gira('cabeza', -0.15 * u, 0.2 * osc(t, 0.4, i), 0); }); sube(n, 'w_g_tiende', gente(), [0.05, 0.06, 1.55], i ? -0.5 : 0.1, respira(i + 9)); if (i) sube(n, 'w_g_manta', abrigado(), [0, 0.06, -1.7], 0.2); });
+  const BOGA = 3.1; chicas.forEach((n, i) => { sube(n, 'w_g_remero', i ? mar : pesca, [0, 0.3, 0.12], PI, (a, t) => { const u = sin((t / BOGA) * 2 * PI + i * 2); a.gira('torso', 0.12 + 0.24 * u, 0, 0); a.gira('cabeza', -0.15 * u, 0.2 * osc(t, 0.4, i), 0); coge(a, 'I', pala[i * 2], -0.49, 0.055, 0); coge(a, 'D', pala[i * 2 + 1], -0.49, 0.055, 0); }); sube(n, 'w_g_tiende', gente(), [0.05, 0.06, 1.55], i ? -0.5 : 0.1, respira(i + 9)); if (i) sube(n, 'w_g_manta', abrigado(), [0, 0.06, -1.7], 0.2); });
   // Un náufrago sobre un tablero de escotilla
   const tablero = nave((O) => { for (let i = 0; i < 4; i++) O.O.box('tabla', 0, 0.02 - 0.03, -0.75 + i * 0.5, 2.6, 0.12, 0.47, { color: lin(0x8a6e4a), bevel: 0.02, skip: '' }); O.O.box('lonaO', 0, 0.09, -0.1, 0.7, 0.42, 0.6, { bevel: 0.14, color: lin(0x6a6048) }); }); sube(tablero, 'w_g_soldado_banco', tropa(), [0, 0.5, 0], 0.3);
   // Dos que bajan del palo, van en la barca y se quedan en el almacén

@@ -104,7 +104,7 @@ export function cabotaje(A) {
   tubo(O, 'tablazonL', [[0, -0.7, mz], [0, 8.6, mz]], (t) => 0.15 - 0.06 * t, 9, maderas.pino); O.lathe('ocreP', 0, 8.55, mz, [[0.1, 0], [0.14, 0.1], [0, 0.26]], 8); O.at(0, 0, mz + 0.2, 0.16, () => { verga(O, 6.4, 7.7, 0, 0.1); vela(A, { w: 5.9, y: 7.62, baja: 4.0, z: 0.08, bolsas: 5, viento: 0.85, pica: 0.16, c2: col(0.86, 0.6, 0.28) }); });
   for (const [x, z] of [[0, 6.0], [0, -5.9], [1.65, -0.4], [-1.65, -0.4], [1.6, 1.9], [-1.6, 1.9]]) cabo(O, [0, 8.3, mz], [x, abs(z) > 5 ? 2.2 : 1.25, z], 0.1, 0.018);
   C.punta(-1, [[0.25, 0.6], [0.1, 1.2], [-0.45, 1.4]], 0.13, 0.07, maderas.azul); C.punta(1, [[0.22, 0.55], [0.3, 1.0]], 0.13, 0.08, maderas.azul);
-  for (const s of [-1, 1]) remo(O, [s * 1.0, 2.5, -4.4], [s * 1.95, -0.8, -5.6], 1.6, 0.05, maderas.roble); ancla(O, k, 0.3, y + 0.1, 4.6, 0.3); O.box('canizo', 0, y + 0.85, -4.2, 1.9, 0.06, 1.5, { skip: '' }); for (const s of [-1, 1]) for (const z of [-4.8, -3.6]) tubo(O, 'tablazonL', [[s * 0.85, y, z], [s * 0.85, y + 0.86, z]], 0.035, 5, maderas.roble);
+  for (const s of [-1, 1]) remo(O, [s * 1.0, 2.5, -4.4], [s * 1.95, -0.8, -5.6], 1.6, 0.05, maderas.roble); ancla(O, k, 0.3, y + 0.1, 4.6, 0.3); O.box('canizo', 0, y + 0.85, -3.3, 1.9, 0.06, 1.3, { skip: '' }); for (const s of [-1, 1]) for (const z of [-3.8, -2.8]) tubo(O, 'tablazonL', [[s * 0.85, y, z], [s * 0.85, y + 0.86, z]], 0.035, 5, maderas.roble);
   return { F, C };
 }
 

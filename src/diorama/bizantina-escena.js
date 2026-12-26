@@ -2,15 +2,15 @@
 import { gentio, ronda, gestos, grupo, lejania, osc, lin, T, H } from './aire.js';
 import { Fuego, parpadeo } from './foto-maqueta.js';
 import { Humo } from './humo.js';
-import { B, C, ANILLOS, polar, suelo } from './bizantina-datos.js';
+import { B, C, ANILLOS, polar, suelo, andar } from './bizantina-datos.js';
 const { sin, cos, PI } = Math;
 export async function construir(X) {
   const { A, mats, escena, uT, soltar, avisar, respiro, focos, nivel } = X, LANA = [0xcfc2a4, 0x9a7048, 0x747a62, 0x7c5044, 0xb09a74, 0x666c70, 0x8f7e5c], G = gentio(X, (k, i) => (/oficial/.test(k) ? { tela: 0xdccfae, manto: 0x6d2f3c, orla: 0xb08a3c } : { tela: LANA[(i * 3) % 7], manto: LANA[(i * 4 + 2) % 7], orla: [0x7a3a2c, 0x4a5a48, 0x6a4a5a][i % 3] }), suelo), { pon, anda } = G;
   avisar('Se despierta el barrio…'); await respiro();
   // Vueltas por los callejones: por dentro de un anillo y de regreso por el mismo, algo más afuera
-  const vuelta = (r, a0, a1, d = 0.42) => { const p = []; for (let i = 0; i <= 12; i++) p.push(polar(r - d / 2, a0 + ((a1 - a0) * i) / 12)); for (let i = 12; i >= 0; i--) p.push(polar(r + d / 2, a0 + ((a1 - a0) * i) / 12)); return ronda(p, suelo, 0.3); };
+  const vuelta = (r, a0, a1, d = 0.42) => { const p = []; for (let i = 0; i <= 12; i++) p.push(polar(r - d / 2, a0 + ((a1 - a0) * i) / 12)); for (let i = 12; i >= 0; i--) p.push(polar(r + d / 2, a0 + ((a1 - a0) * i) / 12)); return ronda(p, andar, 0.3); };
   const c1 = vuelta(14.25, -1.12, 1.12, 0.6), c2 = vuelta(21.1, -0.66, 0.68, 0.5), c0 = ronda([[-6.4, 13.6], [-3.4, 11.3], [1.2, 12.9], [5.4, 13.6], [6.6, 15.6], [1.6, 15.4], [-4.4, 16], [-6.8, 14.8]], suelo, 1);
-  [['w_z_anfora', 0, 0.62], ['w_z_cesta', 11, 0.55], ['w_z_anfora', 24, 0.62], ['p_palio', 38, 0.6], ['w_z_lleva', 49, 0.6]].forEach(([k, s]) => anda(k, c1, 0.6, s, { brazos: 0, falda: 0.5 })); [['w_z_cesta', 3], ['w_z_anfora', 18], ['p_viejo', 33]].forEach(([k, s]) => anda(k, c2, 0.5, s, { brazos: 0, falda: 0.5 })); [['w_z_lleva', 2], ['w_z_anfora', 17]].forEach(([k, s]) => anda(k, c0, 0.55, s, { brazos: 0, falda: 0.5 }));
+  [['w_z_anfora', 0, 0.62], ['w_z_cesta', 11, 0.55], ['w_z_anfora', 24, 0.62], ['p_palio', 38, 0.6], ['w_z_lleva', 49, 0.6]].forEach(([k, s]) => anda(k, c1, 0.6, s, { brazos: 0, falda: /cesta/.test(k) ? 0.26 : 0.5 })); [['w_z_cesta', 3], ['w_z_anfora', 18], ['p_viejo', 33]].forEach(([k, s]) => anda(k, c2, 0.5, s, { brazos: 0, falda: /cesta/.test(k) ? 0.26 : 0.5 })); [['w_z_lleva', 2], ['w_z_anfora', 17]].forEach(([k, s]) => anda(k, c0, 0.55, s, { brazos: 0, falda: /cesta/.test(k) ? 0.26 : 0.5 }));
   // Plaza
   pon('w_z_oficial', -0.4, 13.2, 0.3); pon('p_palio', 0.7, 14, -2.2, 'habla'); pon('burro', -4.6, 12.7, 0.9, 'bestia'); pon('p_chico', 4.5, 12.9, -2.3); pon('p_viejo', 1.3, 12.0, 2.1); pon('p_senora', -1.9, 13.9, -1.2, 'habla'); pon('perro', 1.2, 12.2, 1);
   // Interiores y patios
