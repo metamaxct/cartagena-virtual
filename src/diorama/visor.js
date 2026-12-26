@@ -46,6 +46,7 @@ const cargar = {
   atalaya: () => import('./atalaya.js'),
   espias: () => import('./espias.js'),
   cavite: () => import('./cavite.js'),
+  s80: () => import('./s80.js'),
   darsena: () => import('./darsena.js'),
   felipe: () => import('./felipe.js'),
   sierra: () => import('./sierra.js'),

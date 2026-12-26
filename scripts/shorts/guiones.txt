@@ -570,6 +570,18 @@
 10 | [surprised] Y ahora, mira quién trae las flores: el embajador de Estados Unidos.
 12.1 | [softly] Sigue ahí, enfrente del Ayuntamiento. Busca al que está de pie.
 
+## s80 | ALGUIEN DUERME AHÍ | BAJO EL AGUA. | Así es por dentro el submarino que se construye en Cartagena | El S-80 Plus abierto de punta a punta: motor, bioetanol, periscopio, cocina, literas y torpedos. Con fuentes públicas. | S80Plus Submarino Cartagena Navantia Armada IsaacPeral Maqueta Ingenieria
+3 | Esto se construye en Cartagena. Y dentro viven unas cuarenta personas.
+0 | Un submarino S ochenta Plus. Ochenta y un metros.
+4 | Lo mueve un motor eléctrico, casi en silencio.
+6 | Y puede pasar semanas sin subir a por aire. ¿El truco? Alcohol.
+7 | Aquí no hay ventanas. Nadie ve el mar: lo escuchan.
+8 | La cocina es diminuta.
+9 | Pero cada uno tiene su cama. Antes se la turnaban.
+10 | Delante, los torpedos.
+1.1 | [mischievously] La forma real de la hélice no te la enseña nadie.
+13 | [softly] Mira el mar desde Cartagena. ¿No ves nada? Pues eso.
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 54 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
 mayor:0 palacio:0^todas | Cincuenta y cuatro maquetas. Y todas están *vivas*.
