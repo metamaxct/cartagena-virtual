@@ -61,7 +61,7 @@ La ARMADA desembarca plantas vivas. Aquí las cuidan para que se acostumbren a e
 
 ### 03 · Con su nombre
 
-Entra hacia 0:25. Guárdalo como `03.mp3`.
+Entra hacia 0:27. Guárdalo como `03.mp3`.
 
 ```text
 Cada planta lleva su PAPELETA, con el nombre escrito. Nada de «esa de ahí, la que pincha».
@@ -71,7 +71,7 @@ Y no están de adorno. De aquí salen REMEDIOS para la botica del Hospital de Ma
 
 ### 04 · Una escuela entre plantas
 
-Entra hacia 0:37. Guárdalo como `04.mp3`.
+Entra hacia 0:39. Guárdalo como `04.mp3`.
 
 ```text
 Levantamos el tejado: el jardín también era ESCUELA. Aula, biblioteca y plantas secas sobre la mesa.
@@ -81,7 +81,7 @@ Lo dirigía Gregorio BACAS. En aquella época, saber de plantas era saber de med
 
 ### 05 · Lo que siempre falta
 
-Entra hacia 0:51. Guárdalo como `05.mp3`.
+Entra hacia 0:55. Guárdalo como `05.mp3`.
 
 ```text
 Su problema fue el de siempre por aquí: el AGUA. Sin ella, el jardín cerró en mil setecientos noventa y cinco.
@@ -89,7 +89,7 @@ Su problema fue el de siempre por aquí: el AGUA. Sin ella, el jardín cerró en
 
 ### 06 · Marzo de 1808
 
-Entra hacia 0:58. Guárdalo como `06.mp3`.
+Entra hacia 1:03. Guárdalo como `06.mp3`.
 
 ```text
 [softly] Y luego vino MARZO DE MIL OCHOCIENTOS OCHO. Hay motín en Aranjuez, y la rabia llega hasta aquí.
@@ -103,7 +103,7 @@ Y dos años después, por miedo a un asedio francés, la Junta de Defensa derrib
 
 ### 07 · La Atalaya
 
-Entra hacia 1:23. Guárdalo como `07.mp3`.
+Entra hacia 1:29. Guárdalo como `07.mp3`.
 
 ```text
 [awe] Cambiamos de cerro. Este es el castillo de la ATALAYA, a doscientos cuarenta y dos metros de altura.
@@ -113,7 +113,7 @@ Tiene CINCO puntas, los baluartes. Así, desde cada una se ve y se defiende la d
 
 ### 08 · Una entrada con trampa
 
-Entra hacia 1:36. Guárdalo como `08.mp3`.
+Entra hacia 1:44. Guárdalo como `08.mp3`.
 
 ```text
 [playfully] ¿Buscas la puerta? Está ESCONDIDA, en un costado. Hay que cruzar el foso y torcer.
@@ -123,7 +123,7 @@ El foso está SECO. No hace falta agua: con la altura del muro ya es bastante.
 
 ### 09 · Doscientos hombres
 
-Entra hacia 1:48. Guárdalo como `09.mp3`.
+Entra hacia 1:56. Guárdalo como `09.mp3`.
 
 ```text
 Arriba, un cuartel en forma de U, con su patio y su aljibe para guardar la lluvia.
@@ -133,7 +133,7 @@ Quitamos el techo. Aquí cabían DOSCIENTOS hombres. Camas, cocina, pólvora y p
 
 ### 10 · Los franceses, otra vez
 
-Entra hacia 2:00. Guárdalo como `10.mp3`.
+Entra hacia 2:10. Guárdalo como `10.mp3`.
 
 ```text
 Contra Napoleón, Cartagena RESISTIÓ. Nunca llegó a tomarla.
@@ -145,7 +145,7 @@ Vienen a devolverle a Fernando Séptimo TODO el poder. Y la ciudad, que es liber
 
 ### 11 · Siete de agosto
 
-Entra hacia 2:18. Guárdalo como `11.mp3`.
+Entra hacia 2:30. Guárdalo como `11.mp3`.
 
 ```text
 El siete de agosto se combate en SAN ANTONIO ABAD, entre las casas. Los franceses tienen que retroceder.
@@ -155,7 +155,7 @@ Quedan tres meses de espera, con los cañones apuntando a la MURALLA.
 
 ### 12 · Las llaves
 
-Entra hacia 2:30. Guárdalo como `12.mp3`.
+Entra hacia 2:43. Guárdalo como `12.mp3`.
 
 ```text
 [softly] El tres de noviembre la ciudad se RINDE. Al día siguiente, un regidor entrega las llaves.
@@ -165,7 +165,7 @@ Por las Puertas de Madrid ENTRAN los franceses. Por las de San José salen los �
 
 ### 13 · Lo que queda
 
-Entra hacia 2:43. Guárdalo como `13.mp3`.
+Entra hacia 2:57. Guárdalo como `13.mp3`.
 
 ```text
 Hoy la Atalaya está VACÍA. Se sube andando, y desde arriba se ve toda la ciudad.

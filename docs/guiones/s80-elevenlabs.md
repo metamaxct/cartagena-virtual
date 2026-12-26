@@ -61,7 +61,7 @@ Por detrás, los timones forman una CRUZ. Del más alto sale un sonar que se rem
 
 ### 03 · A pie de casco
 
-Entra hacia 0:23. Guárdalo como `03.mp3`.
+Entra hacia 0:25. Guárdalo como `03.mp3`.
 
 ```text
 Visto desde abajo impone. El primero, el ISAAC PERAL, se entregó a la Armada en noviembre de dos mil veintitrés.
@@ -71,7 +71,7 @@ Lleva el nombre de un marino CARTAGENERO, que ya había hecho un submarino eléc
 
 ### 04 · Vamos a abrirlo
 
-Entra hacia 0:38. Guárdalo como `04.mp3`.
+Entra hacia 0:40. Guárdalo como `04.mp3`.
 
 ```text
 [curious] ¿Y si le quitamos un COSTADO? Dos pisos, máquinas detrás, gente en medio y torpedos delante.
@@ -81,7 +81,7 @@ Vamos a recorrerlo de POPA a proa. Agáchate en las puertas.
 
 ### 05 · Un motor que no se oye
 
-Entra hacia 0:49. Guárdalo como `05.mp3`.
+Entra hacia 0:52. Guárdalo como `05.mp3`.
 
 ```text
 Lo verde es el motor ELÉCTRICO. Él solo mueve casi tres mil toneladas, y sin hacer ruido.
@@ -91,7 +91,7 @@ Los tres diésel solo cargan las BATERÍAS. Pero respiran aire, así que hay que
 
 ### 06 · El momento peligroso
 
-Entra hacia 1:02. Guárdalo como `06.mp3`.
+Entra hacia 1:06. Guárdalo como `06.mp3`.
 
 ```text
 Para eso saca un tubo fuera del agua. Y mientras está ASOMADO, lo pueden descubrir.
@@ -101,7 +101,7 @@ Para eso saca un tubo fuera del agua. Y mientras está ASOMADO, lo pueden descub
 
 ### 07 · Alcohol para no respirar
 
-Entra hacia 1:12. Guárdalo como `07.mp3`.
+Entra hacia 1:17. Guárdalo como `07.mp3`.
 
 ```text
 La solución es BIOETANOL: alcohol. Aquí se convierte en hidrógeno, y el hidrógeno en electricidad.
@@ -113,7 +113,7 @@ El Isaac Peral aún no la lleva. El primero en estrenarla será el tercero de la
 
 ### 08 · Aquí se decide todo
 
-Entra hacia 1:31. Guárdalo como `08.mp3`.
+Entra hacia 1:38. Guárdalo como `08.mp3`.
 
 ```text
 La cámara de MANDO. No hay ventanas. Nadie ve el mar: lo escuchan.
@@ -125,7 +125,7 @@ Y en el centro, el clásico: el PERISCOPIO. Hay cosas que no pasan de moda.
 
 ### 09 · ¿Qué hay de comer?
 
-Entra hacia 1:46. Guárdalo como `09.mp3`.
+Entra hacia 1:56. Guárdalo como `09.mp3`.
 
 ```text
 Justo debajo, la COCINA. Pequeña de verdad, y para unas cuarenta personas.
@@ -135,7 +135,7 @@ Justo debajo, la COCINA. Pequeña de verdad, y para unas cuarenta personas.
 
 ### 10 · Adiós a la cama caliente
 
-Entra hacia 1:56. Guárdalo como `10.mp3`.
+Entra hacia 2:07. Guárdalo como `10.mp3`.
 
 ```text
 Antes se dormía por turnos en la misma cama: uno salía y otro entraba. Aquí cada uno tiene la SUYA.
@@ -145,7 +145,7 @@ Camarote individual solo hay UNO: el de quien manda. Una cama, una mesita y poco
 
 ### 11 · Seis tubos
 
-Entra hacia 2:10. Guárdalo como `11.mp3`.
+Entra hacia 2:24. Guárdalo como `11.mp3`.
 
 ```text
 Delante, los TORPEDOS. Son largos, pesan muchísimo y hay que moverlos por este pasillo.
@@ -155,7 +155,7 @@ Salen por seis tubos de medio metro de ancho. Ojalá no SALGAN nunca.
 
 ### 12 · Lo que hay bajo el suelo
 
-Entra hacia 2:21. Guárdalo como `12.mp3`.
+Entra hacia 2:36. Guárdalo como `12.mp3`.
 
 ```text
 Bajo los pies, las BATERÍAS. Trescientas sesenta en total, entre proa y popa.
@@ -165,7 +165,7 @@ Tu móvil también vive de una. Pero no lo metas en el AGUA.
 
 ### 13 · Todo oídos
 
-Entra hacia 2:31. Guárdalo como `13.mp3`.
+Entra hacia 2:47. Guárdalo como `13.mp3`.
 
 ```text
 Y en la punta, el SONAR. Los oídos del barco.
@@ -175,7 +175,7 @@ Y en la punta, el SONAR. Los oídos del barco.
 
 ### 14 · Y desaparece
 
-Entra hacia 2:39. Guárdalo como `14.mp3`.
+Entra hacia 2:56. Guárdalo como `14.mp3`.
 
 ```text
 Cerramos el casco, y SILENCIO.

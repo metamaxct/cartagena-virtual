@@ -51,7 +51,7 @@ Va a rodear Cartagena entera: casi CINCO KILÓMETROS de piedra.
 
 ### 02 · El plano
 
-Entra hacia 0:11. Guárdalo como `02.mp3`.
+Entra hacia 0:12. Guárdalo como `02.mp3`.
 
 ```text
 Es mil setecientos setenta y cinco. Reina Carlos Tercero, y en Cartagena está su gran ARSENAL. Hay que protegerlo.
@@ -61,7 +61,7 @@ El plan lo empuja el conde de Aranda. Y casi toda la obra la dirige un ingeniero
 
 ### 03 · Primero, hacia abajo
 
-Entra hacia 0:26. Guárdalo como `03.mp3`.
+Entra hacia 0:28. Guárdalo como `03.mp3`.
 
 ```text
 [curious] ¿Por dónde se empieza una muralla? Por un AGUJERO.
@@ -71,7 +71,7 @@ Dos cuerdas marcan la línea. Entre ellas se cava la zanja, y en el fondo van la
 
 ### 04 · Piedra a medida
 
-Entra hacia 0:37. Guárdalo como `04.mp3`.
+Entra hacia 0:41. Guárdalo como `04.mp3`.
 
 ```text
 Los canteros preparan los SILLARES. Mazo, cincel y paciencia, hasta que cada bloque encaja con el de al lado.
@@ -81,7 +81,7 @@ Los canteros preparan los SILLARES. Mazo, cincel y paciencia, hasta que cada blo
 
 ### 05 · Piedra que se quema
 
-Entra hacia 0:49. Guárdalo como `05.mp3`.
+Entra hacia 0:55. Guárdalo como `05.mp3`.
 
 ```text
 Este horno no hace pan. Cuece PIEDRA. Y la piedra caliza, bien cocida, se convierte en cal.
@@ -91,7 +91,7 @@ Al echarle agua, hierve SOLA. Luego se mezcla con arena, se bate, y ya tienes mo
 
 ### 06 · Hilada a hilada
 
-Entra hacia 1:04. Guárdalo como `06.mp3`.
+Entra hacia 1:12. Guárdalo como `06.mp3`.
 
 ```text
 La cabria sube los bloques y los albañiles los asientan, HILADA A HILADA.
@@ -101,7 +101,7 @@ Fíjate en la pared: no sube recta. Se ECHA HACIA ATRÁS. Así aguanta mejor la 
 
 ### 07 · El secreto está dentro
 
-Entra hacia 1:17. Guárdalo como `07.mp3`.
+Entra hacia 1:27. Guárdalo como `07.mp3`.
 
 ```text
 [whispers] Y ahora, el truco. Por dentro, la muralla es de TIERRA.
@@ -111,7 +111,7 @@ Se echa entre dos tablas y se golpea hasta que queda dura. Se llama TAPIAL. Y la
 
 ### 08 · Casi veinte años
 
-Entra hacia 1:29. Guárdalo como `08.mp3`.
+Entra hacia 1:41. Guárdalo como `08.mp3`.
 
 ```text
 [awe] Casi VEINTE AÑOS después, aquí está. Un baluarte: esa punta que se adelanta para vigilar los dos lados a la vez.
@@ -125,7 +125,7 @@ Y mientras tanto, en los cerros de alrededor suben los castillos: Galeras, los M
 
 ### 09 · El puesto del centinela
 
-Entra hacia 1:57. Guárdalo como `09.mp3`.
+Entra hacia 2:11. Guárdalo como `09.mp3`.
 
 ```text
 En la esquina, la GARITA. Tres rendijas para mirar y un techo para la lluvia.
@@ -135,7 +135,7 @@ Y a los lados, los cañones, asomados al mar. Preparados para un enemigo que pod
 
 ### 10 · La muralla, abierta
 
-Entra hacia 2:10. Guárdalo como `10.mp3`.
+Entra hacia 2:25. Guárdalo como `10.mp3`.
 
 ```text
 [mischievously] ¿La cortamos como una TARTA? Venga.
@@ -147,7 +147,7 @@ La piedra es la CÁSCARA. El que para el golpe es el relleno.
 
 ### 11 · Doscientos años después
 
-Entra hacia 2:24. Guárdalo como `11.mp3`.
+Entra hacia 2:41. Guárdalo como `11.mp3`.
 
 ```text
 [surprised] Y mira hoy. Donde llegaban las olas hay CÉSPED, palmeras y una carretera.
@@ -157,7 +157,7 @@ Cuando la ciudad necesitó crecer, parte de la muralla se derribó. Pero quedan 
 
 ### 12 · Tócala
 
-Entra hacia 2:37. Guárdalo como `12.mp3`.
+Entra hacia 2:55. Guárdalo como `12.mp3`.
 
 ```text
 Se hizo para que nadie ENTRARA. Y hoy subimos aquí a pasear y a mirar los barcos.

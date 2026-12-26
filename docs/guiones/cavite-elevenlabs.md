@@ -51,7 +51,7 @@ Es el nueve de noviembre de mil novecientos VEINTITRÉS, y media Cartagena se ha
 
 ### 02 · Los reyes llegan por mar
 
-Entra hacia 0:13. Guárdalo como `02.mp3`.
+Entra hacia 0:14. Guárdalo como `02.mp3`.
 
 ```text
 Los reyes han venido en esto: el acorazado JAIME PRIMERO. Ciento cuarenta metros de barco.
@@ -61,7 +61,7 @@ Ocho cañones enormes en cuatro torres. Para una visita DE CORTESÍA, no está m
 
 ### 03 · Alfombra hasta el agua
 
-Entra hacia 0:25. Guárdalo como `03.mp3`.
+Entra hacia 0:28. Guárdalo como `03.mp3`.
 
 ```text
 Del barco se baja en falúa. Y del agua, por una ALFOMBRA roja.
@@ -71,7 +71,7 @@ Enfrente espera el Ayuntamiento, con sus CÚPULAS recién estrenadas, como quien
 
 ### 04 · Quince metros de piedra
 
-Entra hacia 0:36. Guárdalo como `04.mp3`.
+Entra hacia 0:39. Guárdalo como `04.mp3`.
 
 ```text
 Y aquí está el protagonista. Lo firma el escultor Julio GONZÁLEZ POLA: quince metros de altura.
@@ -83,7 +83,7 @@ Lo pagó la gente, por SUSCRIPCIÓN. Más de trescientas treinta mil pesetas.
 
 ### 05 · 1898
 
-Entra hacia 0:52. Guárdalo como `05.mp3`.
+Entra hacia 0:56. Guárdalo como `05.mp3`.
 
 ```text
 ¿Qué pasó? Mil ochocientos NOVENTA Y OCHO. España y Estados Unidos, en guerra. Los barcos salen a combatir.
@@ -95,7 +95,7 @@ En Cavite, Filipinas, mueren SESENTA hombres. En Santiago de Cuba, trescientos t
 
 ### 06 · Los del cañón
 
-Entra hacia 1:09. Guárdalo como `06.mp3`.
+Entra hacia 1:16. Guárdalo como `06.mp3`.
 
 ```text
 Mira al frente. Un oficial ha caído sobre el CAÑÓN. Un marinero está en el suelo y otro se desploma.
@@ -105,7 +105,7 @@ El cuarto sigue EN PIE, con el fusil. No hay victoria. Solo gente que no se fue.
 
 ### 07 · Coronas y leones
 
-Entra hacia 1:22. Guárdalo como `07.mp3`.
+Entra hacia 1:30. Guárdalo como `07.mp3`.
 
 ```text
 A los lados, dos GLORIAS con coronas de laurel en las manos.
@@ -115,7 +115,7 @@ Metal hay poco, y tiene su porqué: junto al mar, el metal SUFRE. La piedra agua
 
 ### 08 · Primero, silencio
 
-Entra hacia 1:33. Guárdalo como `08.mp3`.
+Entra hacia 1:42. Guárdalo como `08.mp3`.
 
 ```text
 La ceremonia empieza con una MISA al pie del monumento.
@@ -125,7 +125,7 @@ Alfonso TRECE y Victoria Eugenia la siguen desde la tribuna, de pie, como todos.
 
 ### 09 · Nadie se mueve
 
-Entra hacia 1:43. Guárdalo como `09.mp3`.
+Entra hacia 1:53. Guárdalo como `09.mp3`.
 
 ```text
 La marinería forma, FIRME. Y a esperar, que hoy hay discursos.
@@ -135,7 +135,7 @@ La marinería forma, FIRME. Y a esperar, que hoy hay discursos.
 
 ### 10 · Los que volvieron
 
-Entra hacia 1:51. Guárdalo como `10.mp3`.
+Entra hacia 2:02. Guárdalo como `10.mp3`.
 
 ```text
 Ahora, los importantes. Los que VOLVIERON. Han pasado veinticinco años.
@@ -147,7 +147,7 @@ Entre ellos hay un marino CIEGO. Y un cabo de cañón que perdió el brazo izqui
 
 ### 11 · Flores del enemigo
 
-Entra hacia 2:06. Guárdalo como `11.mp3`.
+Entra hacia 2:19. Guárdalo como `11.mp3`.
 
 ```text
 [surprised] Y entonces ocurre lo que nadie OLVIDARÁ. Ese hombre de la corona es el embajador de Estados Unidos.
@@ -159,7 +159,7 @@ Después de eso, cualquier DISCURSO se queda corto.
 
 ### 12 · El lado que mira al mar
 
-Entra hacia 2:21. Guárdalo como `12.mp3`.
+Entra hacia 2:34. Guárdalo como `12.mp3`.
 
 ```text
 Por detrás, la PATRIA acompaña a un oficial y a un marinero que bajan hacia el muelle.
@@ -169,7 +169,7 @@ Las figuras que ves hoy son copias en BRONCE de los años ochenta. Los fotógraf
 
 ### 13 · Sigue ahí
 
-Entra hacia 2:34. Guárdalo como `13.mp3`.
+Entra hacia 2:48. Guárdalo como `13.mp3`.
 
 ```text
 La gente se irá, y mañana la explanada volverá a ser una EXPLANADA.
