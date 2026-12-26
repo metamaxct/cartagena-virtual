@@ -538,6 +538,17 @@
 7 | Tardaron casi veinte años.
 11 | [softly] Y siete de cada diez partes siguen en pie. ¿Cuántas veces has pasado al lado?
 
+## atalaya | NO FUERON | LOS FRANCESES. | ¿Quién destrozó el Jardín Botánico de Cartagena? | Cartagena tuvo un Jardín Botánico con plantas traídas de América. En 1808 lo arrasó un gentío. Y no eran franceses. | JardinBotanico Atalaya HistoriaDeEspaña
+5 | [mysteriously] Alguien destrozó este jardín. Y no fueron los franceses.
+1 | Cartagena, mil setecientos ochenta y siete. Los barcos traen plantas vivas de América.
+2 | Aquí las cuidan. Cada una, con su nombre.
+3 | Con ellas se hacen remedios para el Hospital de Marina. Y se enseña botánica.
+5 | [seriously] Marzo de mil ochocientos ocho. Un gentío de la propia ciudad entra y lo arranca todo.
+5 | Dos años después derriban lo que queda.
+9 | Los franceses llegaron más tarde, en mil ochocientos veintitrés.
+11 | Y la ciudad acabó entregando las llaves.
+12 | [softly] El castillo sigue ahí arriba. Del jardín no queda nada.
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 54 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
 mayor:0 palacio:0^todas | Cincuenta y cuatro maquetas. Y todas están *vivas*.

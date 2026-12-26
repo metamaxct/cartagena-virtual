@@ -3,6 +3,7 @@ import { suelo as malla, materiales as delAire, HIERBA, tablero, mar, muro, fald
 import { materiales as delKit, moldes as moldesKit, epoca, cierra, tapa, palmera, pino, ficus, banco } from './plaza-kit.js';
 import { cabrestante } from './arsenal-obra.js';
 import { turismo } from './coches-obra.js';
+import { moldeCanon } from './fortaleza.js';
 import { painted } from './pintura.js';
 import { B, BASE, CORTE, contorno, contornoT, rect, CORDON, TERRE, PARA, TALUD, GRUESO, HIL, LINEA, SEG, LARGO, off, en, cerca, ZANJA, tope, natural, relleno, sueloObra, sueloGuardia, sueloHoy, cesped, plaza, VIAL, SENDA, CALLE, CABRIA as CA, CALERA as CO, BALSA, MESA, CARGA, GARITA, CANONES, PALMAS, FICUS, PINOS, FAROLAS, COCHES, BANCOS } from './baluarte-datos.js';
 const { sin, cos, abs, max, min, hypot, floor, round, PI, atan2 } = Math, rb = (i) => abs(sin(i * 127.1 + 3.7) * 43758.5453) % 1;
@@ -11,7 +12,7 @@ export const C = { piedra: lin(0xcdb98f), clara: lin(0xdccba4), oscura: lin(0xb0
 const ladera = (uT) => painted({ color: new T.Color(0xffffff).multiplyScalar(1.634), strokes: 0.3, tone: 0.5, bump: 1.5, grime: 0.15, rough: 0.96, side: T.DoubleSide, uniforms: { uT }, key: 'camBaluarte', fragmentHead: 'uniform float uT; float azar(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }', fragmentColor: `{ vec3 a=trama(.045), b=trama(.21), d=trama(.8); float ll=normalize(vObjN).y; base*=mix(.86,1.1,a.b)*(.86+.28*d.r); ${HIERBA(0.12)} { float s=smoothstep(.86,.55,ll), v=.5+.5*sin(vObj.y*4.3+2.*a.r+.6*sin(vObj.x*.3)); base=mix(base,mix(vec3(.42,.29,.17),vec3(.56,.41,.25),v)*(.75+.5*b.r),s*.85); } gAlt+=.012*d.g; }` });
 export const materiales = (uT) => { const r = delAire(uT, { espejo: false }); return { ...r, ...delKit(uT), sillar: r.sillar, mampuesto: r.mampuesto, mar: r.mar, corteMar: r.corteMar, campo: ladera(uT) }; };
 export function epocas(A) { moldesKit(A); for (const [n, s] of [['obra', 1775], ['muro', 1788], ['guardia', 1790], ['hoy', 2026], ['corte', 3], ['cObra', 4], ['cGuardia', 5], ['cHoy', 6], ['tObra', 7], ['tMuro', 8], ['tGuardia', 9], ['tHoy', 10]]) epoca(A, n, s);
-  A.molde('x_canonB', (O) => { O.at(0, 0.92, 0, 0, () => { const p = [[0, -1.3], [0.06, -1.28], [0.08, -1.18], [0.22, -1.08], [0.22, -0.4], [0.19, -0.36], [0.17, 0.4], [0.14, 1.35], [0.18, 1.5], [0.1, 1.52]], n = A.fino ? 16 : 8; for (let i = 0; i + 1 < p.length; i++) for (let k = 0; k < n; k++) { const a = (k / n) * TAU, b = ((k + 1) / n) * TAU, q = ([r, z], t) => [r * sin(t), r * cos(t), z]; O.quad('x', q(p[i], b), q(p[i], a), q(p[i + 1], a), q(p[i + 1], b), lin(0x3a3d3e)); } }); for (const s of [-1, 1]) { O.box('x', s * 0.33, 0.3, -0.35, 0.13, 0.62, 1.1, { color: lin(0x7a5236), bevel: 0.02, skip: '' }); O.box('x', s * 0.33, 0.24, -0.95, 0.13, 0.4, 0.9, { color: lin(0x7a5236), bevel: 0.02, skip: '' }); for (const z of [0.05, -1.1]) tubo(O, 'x', [[s * 0.42, 0.22, z], [s * 0.56, 0.22, z]], 0.22, 12, lin(0x5e4030)); } for (const z of [0.05, -1.1]) O.box('x', 0, 0.16, z, 0.9, 0.12, 0.14, { color: lin(0x5e4030), skip: '' }); O.box('x', 0, 0.42, -0.95, 0.5, 0.1, 0.5, { color: lin(0x6a4830), skip: '' }); }); }
+  moldeCanon(A); }
 const con = (A, n) => ({ ...A, O: A.E[n].O, pon: A.E[n].pon, k: A.E[n].k }), fuera = (y) => (y < CORDON ? (CORDON - y) / TALUD : 0);
 
 // ---------- el muro ----------
