@@ -54,7 +54,7 @@ export const vistas = {
   chaflan: { texto: 'La esquina cortada', a: 0.62, b: 0.16, d: 34, ancho: 1.3, t: [-12, 8.4, -10], momento: m('hoy', 40) },
   hotelitos: { texto: 'Los hotelitos', a: 0.26, b: 0.24, d: 34, ancho: 1.3, t: [-27, 4, 24], momento: m('hoy', 40) },
   solar: { texto: 'Los solares vacíos', a: 0.4, b: 0.24, d: 24, ancho: 1.3, t: [26, 2.2, 21], momento: m('hoy', 40) },
-  calle: { texto: 'La calle nueva', a: 0.55, b: 0.13, d: 17, ancho: 1.3, t: [-4, 3, 7.6], momento: m('hoy', 40) },
+  calle: { texto: 'La calle nueva', a: 0.38, b: 0.13, d: 17, ancho: 1.15, t: [-4, 3, 7.6], momento: m('hoy', 40) },
   debajo: { texto: 'Lo que hay debajo', a: 0.42, b: 0.62, d: 27, ancho: 1.3, t: [0, 0, 22.5], abre: true, momento: m('hoy', 40) },
 };
 export const luz = { ...dia({ sol: 4.0, exposicion: 1.26 }) };
