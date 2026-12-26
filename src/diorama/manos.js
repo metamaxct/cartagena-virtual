@@ -16,7 +16,7 @@ export function coge(a, lado, o, x, y, z, sobre = 0.022) { o.updateWorldMatrix(t
 // Uno de los que dan a la manivela de una bomba: eje en (x, y, z), lado ±1 en x, extremo k ±1 del eje, w el giro.
 // La barra va de 0,2 a 0,86 del eje; los dos que la comparten alternan las manos.
 export function manivela(a, x, y, z, w, lado, k) {
-  const dx = -Math.sin(w) * k, dy = Math.cos(w) * k; a.gira('torso', 0.12 - 0.24 * lado * dx - 0.1 * dy, 0.04 * dx, 0);
+  const dx = -Math.sin(w) * k, dy = Math.cos(w) * k; a.gira('torso', 0.14 - 0.36 * lado * dx - 0.12 * dy, 0.04 * dx, 0);
   const p = lado > 0 ? [0.27, 0.62] : [0.45, 0.8], [lejos, cerca] = lado * k > 0 ? [p[1], p[0]] : [p[0], p[1]]; for (const [m, q] of [['I', lejos], ['D', cerca]]) alcanza(a, m, agarre.set(x + 0.23 * dx, y + 0.23 * dy + 0.02, z + k * q));
 }
 // Punta de la pluma de v_alcalde_s, en coordenadas de la talla

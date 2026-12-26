@@ -6,10 +6,11 @@ import { taller, col } from './orden.js';
 import { painted } from './pintura.js';
 import { Camino, PIEL, PELO } from './reparto.js';
 import { elenco } from './elenco.js';
+import { alcanza } from './manos.js';
 import { Humo } from './humo.js';
 import { materiales, base, costa, almacenes, suelta as peana } from './puerto-obra.js';
 import { escenario } from './puerto-escena.js';
-import { mercante, cabotaje, mazarron, guerra, pesca, botePropio, enTierra, tubo, maderas, REMOS, remoEn } from './puerto-barcos.js';
+import { CANAS, mercante, cabotaje, mazarron, guerra, pesca, botePropio, enTierra, tubo, maderas, REMOS, remoEn } from './puerto-barcos.js';
 import { sonidos, BOGA, ENSAYO, BRAZADAS, PALADA, AZUELA, MAZA, SIERRA, REZO } from './puerto-sonido.js';
 import { AGUA, MUELLE, FONDO, barcos, bote as BO, cobertizo as CO, contorno, macizo, suelo, piso, salas, vistas, ficha, luz, libre, grua as G, suelta as SU, caldera, altar, sierra as SI, balanza, puestos, asientos, tripulacion, enMundo, lazos, rutas, desvios, mirones } from './puerto-datos.js';
 
@@ -93,13 +94,14 @@ export async function crear({ nivel, leer, avisar }) {
   { const [bx, bz] = balanza, y = MUELLE + 2.08, brazo = pieza((o) => { tubo(o, 'bronceV', [[-0.62, 0, 0], [0, 0.035, 0], [0.62, 0, 0]], 0.022, 7); o.lathe('bronceV', 0, -0.12, 0, [[0, 0], [0.012, 0.02], [0.02, 0.12]], 6); }), platos = [-1, 1].map((s) => pieza((o) => { o.lathe('bronceV', 0, -0.95, 0, [[0, 0], [0.16, 0.012], [0.24, 0.05], [0.25, 0.06], [0.16, 0.025], [0, 0.014]], 18); for (let i = 0; i < 3; i++) tubo(o, 'cuerda', [[0, 0, 0], [0.24 * cos(i * 2.1), -0.89, 0.24 * sin(i * 2.1)]], 0.006, 4); if (s < 0) for (let i = 0; i < 2; i++) o.box('plata', 0, -0.93 + i * 0.08, 0, 0.3, 0.08, 0.13, { bevel: 0.03, yaw: i }); else for (let i = 0; i < 4; i++) o.box('bronceV', -0.08 + (i % 2) * 0.15, -0.93, -0.07 + (i >> 1) * 0.14, 0.1, 0.1, 0.1, { bevel: 0.015 }); })); brazo.position.set(bx, y, bz); reloj.push((t) => { const a = 0.07 * osc(t, 1.1) * (0.5 + 0.5 * osc(t, 0.23)); brazo.rotation.z = a; platos.forEach((p, i) => { const s = i ? 1 : -1; p.position.set(bx + s * 0.62 * cos(a), y + s * 0.62 * sin(a), bz); p.rotation.z = -0.4 * a; }); }); }
 
   // ---------- animales y recua ----------
-  for (let i = 0; i < 2; i++) E.caminar('burro', {}, ruta(rutas.recua), 0.6, 5 + i * 2.7, { animal: 1 }); for (const [x, g] of [[-2.2, 0], [-0.9, 0.15]]) entra('burro', {}, (a, t) => { a.gira('cabeza', 0.25 + 0.2 * osc(t, 0.6, x), 0.15 * osc(t, 0.35, x), 0); a.gira('torso', 0, 0.01 * osc(t, 0.9), 0); }, [CO.x + x, MUELLE, CO.z - 0.2, PI + g]); E.caminar('perro', {}, ruta(rutas.perro), 1.0, 3, { animal: 1 });
+  const recua = ruta(rutas.recua); recua.carril = 0.42; for (let i = 0; i < 2; i++) E.caminar('burro', {}, recua, 0.6, 5 + i * 2.7, { animal: 1 }); for (const [x, g] of [[-2.2, 0], [-0.9, 0.15]]) entra('burro', {}, (a, t) => { a.gira('cabeza', 0.25 + 0.2 * osc(t, 0.6, x), 0.15 * osc(t, 0.35, x), 0); a.gira('torso', 0, 0.01 * osc(t, 0.9), 0); }, [CO.x + x, MUELLE, CO.z - 0.2, PI + g]); E.caminar('perro', {}, ruta(rutas.perro), 1.0, 3, { animal: 1 });
 
   // ---------- a bordo ----------
   avisar('Los remeros ensayan…'); await respiro();
   const abordo = (n, k, colores, gesto, u, v, giro = 0, dy = 0) => { const { b, E: e } = nave[n], [x, z] = enMundo(b, u, v); return e.entra(k, colores, gesto, [x, b.cub + dy, z, b.yaw + giro]); };
-  abordo('cabotaje', 'n_timon', { pelo: PELO[1], piel: PIEL[2], tela: 0xb0452e, orla: 0xe8d3a0, cinto: cuero }, (a, t) => { alma(a, t, 2, 0.9); a.gira('brazoD', 0.06 * osc(t, 0.7)); }, -4.6, 0.2);
-  abordo('guerra', 'n_timon', { pelo: PELO[0], piel: PIEL[1], tela: 0xe9dcc0, orla: 0x6a1a3a, cinto: cuero }, (a, t) => { alma(a, t, 4, 0.7); a.gira('brazoD', 0.05 * osc(t, 0.6)); }, -12.9, 0.95, 0, -0.1);
+  const cana = new T.Vector3(), timon = (n, a, lado, [u, y, v]) => { const { b } = nave[n], [x, z] = enMundo(b, v, u); alcanza(a, lado, cana.set(x, AGUA + y + 0.02, z)); };
+  abordo('cabotaje', 'n_timon', { pelo: PELO[1], piel: PIEL[2], tela: 0xb0452e, orla: 0xe8d3a0, cinto: cuero }, (a, t) => { alma(a, t, 2, 0.9); timon('cabotaje', a, 'I', CANAS.cabotaje[0]); timon('cabotaje', a, 'D', CANAS.cabotaje[1]); }, -4.55, 0);
+  abordo('guerra', 'n_timon', { pelo: PELO[0], piel: PIEL[1], tela: 0xe9dcc0, orla: 0x6a1a3a, cinto: cuero }, (a, t) => { alma(a, t, 4, 0.7); const [u, y, v] = CANAS.guerra; timon('guerra', a, 'I', [u + 0.34, y + 0.27, v + 0.03]); timon('guerra', a, 'D', [u + 0.03, y + 0.02, v]); }, -12.9, 0.95, 0, -0.1);
   abordo('guerra', 'u_oficial', { pelo: PELO[0], piel: PIEL[0], tela: 0xf1e6cf, manto: 0x5a1236, orla: 0xd9a441, cinto: 0xb8862f }, (a, t) => { const u = t % ENSAYO, w = suave(u, 0, 0.6) - suave(u, BRAZADAS * BOGA - 0.6, BRAZADAS * BOGA), s = cos((TAU * u) / BOGA); alma(a, t, 5, 0.5); a.gira('brazoD', 0.75 * (1 - w) - 0.25 * w * s, 0, 0.3 * (1 - w)); a.gira('antebrazoD', 0.35 * (1 - w) - 0.2 * w * s); }, -10.7, 0, 0, 0);
   // Nave de guerra: 17 remos por banda bogan a la vez y luego descansan
   { const { b, E: e, g } = nave.guerra, largo = 3.9, m = new T.Matrix4().makeRotationY(b.yaw).setPosition(b.x, AGUA, b.z), l = [], M = [], P = new T.Vector3(), q = new T.Quaternion(), eu = new T.Euler(0, 0, 0, 'YXZ'), un = new T.Vector3(1, 1, 1); void g; for (const s of [-1, 1]) for (let i = 0; i < REMOS; i++) { l.push([s, i, rnd(-0.05, 0.05)]); M.push(new T.Matrix4()); }

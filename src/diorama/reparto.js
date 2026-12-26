@@ -97,11 +97,11 @@ export class Actor {
 
 // Camino recorrido a velocidad constante, con altura propia en cada punto.
 export class Camino {
-  constructor(pts, cerrado = false) { this.p = cerrado ? [...pts, pts[0]] : pts; this.cerrado = cerrado; this.l = [0]; for (let i = 1; i < this.p.length; i++) { const a = this.p[i - 1], b = this.p[i]; this.l.push(this.l[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); } this.largo = this.l.at(-1); }
+  constructor(pts, cerrado = false) { this.p = cerrado ? [...pts, pts[0]] : pts; this.cerrado = cerrado; this.l = [0]; for (let i = 1; i < this.p.length; i++) { const a = this.p[i - 1], b = this.p[i]; this.l.push(this.l[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); } this.largo = this.l.at(-1); this.carril = 0; } // carril: cuánto se aparta a su derecha quien va y vuelve
   en(s, out = pos) {
     const L = this.largo; let u, dir = 1; if (this.cerrado) u = ((s % L) + L) % L; else { u = ((s % (2 * L)) + 2 * L) % (2 * L); if (u > L) { u = 2 * L - u; dir = -1; } }
     let i = 1; while (i < this.l.length - 1 && this.l[i] < u) i++;
     const a = this.p[i - 1], b = this.p[i], t = (u - this.l[i - 1]) / (this.l[i] - this.l[i - 1] || 1); out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
-    return Math.atan2((b[0] - a[0]) * dir, (b[2] - a[2]) * dir);
+    const g = Math.atan2((b[0] - a[0]) * dir, (b[2] - a[2]) * dir); if (this.carril) { const k = this.carril * Math.min(1, u / 0.9, (L - u) / 0.9); out.x -= Math.cos(g) * k; out.z += Math.sin(g) * k; if (this.alto) out.y = this.alto(out.x, out.z); } return g;
   }
 }

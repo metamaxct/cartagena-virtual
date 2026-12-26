@@ -128,3 +128,10 @@ export const vigias = [['oeste', -1.4, 1.2, 0.2], ['noroeste', 1.2, 1.2, 0.4], [
 export const rondas = [[0, -7, 7], [1, -9.6, 9.6], [2, -7.4, 7.4], [3, 4, 15.6], [3, -15.4, -4], [4, -9.4, 7], [5, -6.4, 8.6]];
 export const libre = (x, z) => dentro(x, z) && !estorbos.some(([a, b, r]) => hypot(x - a, z - b) < r) && macizo(x, z) < suelo(x, z) + 0.1;
 export const ida = (r, s = 0.1) => { const out = []; for (let i = 1; i < r.length; i++) { const [a, b] = [r[i - 1], r[i]], n = ceil(hypot(b[0] - a[0], b[1] - a[1]) / s); for (let k = 0; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } return out; };
+// Altura que se pisa: el terreno y, en la puerta en recodo, las losas de la cámara, el umbral y sus tres peldaños
+export function pisa(x, z) {
+  const y = suelo(x, z), { w, n0, piso: p, camara: c, entrada: e } = puerta, [u, n] = dentroDe(puerta, x, z), U = w / 2, v = medidas.vano / 2;
+  if ((u > c.u0 && u < U && n > c.n0 && n < c.n1) || (abs(u) < v && n > n0 && n <= c.n0)) return max(y, p + 0.04);
+  if (abs(n - e) < 1.64 && u >= U && u < U + 3.6) return max(y, p + 0.04 - 0.07 * max(0, min(2, Math.floor((u - U - 1.09) / 0.82))));
+  return y;
+}

@@ -48,7 +48,7 @@ const defs = {
   w_c_oficial: () => fig({ seed: 714, mustache: 0.7, armL: [[0.26, 1.13, 0.05], [0.13, 1.1, 0.29]], armR: [[-0.26, 1.13, 0.06], [-0.05, 1.18, 0.3]], dir: [[-0.4, 0, 0.9], [0.5, 0, 0.8]], palm: [[-0.3, 1, 0], [0.3, -1, 0]], curl: [0.6, 0.7] }, inst, faena, carpeta),
   w_c_oidos: () => fig({ seed: 715, lean: 0.06, armL: [[0.3, 1.46, 0.05], [0.115, 1.6, 0.03]], armR: [[-0.3, 1.46, 0.05], [-0.115, 1.6, 0.03]], dir: [[-0.35, 0.9, -0.2], [0.35, 0.9, -0.2]], palm: [[-1, 0, 0], [1, 0, 0]], curl: [0.2, 0.2] }, inst, casco),
   w_c_mira: () => fig({ seed: 716, armL: [[0.27, 1.4, 0.16], [0.07, 1.6, 0.2]], armR: [[-0.27, 1.4, 0.16], [-0.07, 1.6, 0.2]], dir: [[-0.35, 0.5, 0.6], [0.35, 0.5, 0.6]], palm: [[-0.7, 0, 0.3], [0.7, 0, 0.3]], curl: [0.7, 0.7] }, inst, faena, gemelos),
-  w_c_guardia: () => fig({ seed: 717, armR: [[-0.26, 1.17, 0.05], [-0.19, 1.36, 0.17]], dir: [null, [0, 0.7, -0.3]], palm: [null, [1, 0, 0]], curl: [0.45, 0.9] }, inst, casco, fusil),
+  w_c_guardia: () => fig({ seed: 717 }, inst, casco, fusil),
 }; void ellipsoid; void MANTO; void cuero;
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8000, [1700, 340, 110])]));
 export { fig, mono, manga, inst, boina, faena, gorro };

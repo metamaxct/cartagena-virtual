@@ -66,12 +66,12 @@ export const VARADOS = [[-43.4, 14.6, 1.75], [-43.8, -8.6, 1.4], [-43, 34.6, 1.6
 export const LAMINA = 0; // el agua
 // de pie dentro del agua, junto a las plataformas
 export const EN_REMOJO = [['l_banista', -17.4, 32.4, 0.6], ['l_banista_moja', -15.7, 31.6, -1.6], ['l_hombre_moja', -20.6, 28.8, 1.2], ['l_banista', -21.4, -4.6, -0.9], ['l_hombre_moja', -23, -5.8, 0.8], ['l_banista_moja', -20.2, -7.4, 0.2], ['l_banista', -19.4, -22.6, 2.4]];
-export const PLAYA = [['w_g_senora_mayor', -47.6, 6.4, 1.4], ['l_verano', -46.8, 3.8, 1.2], ['l_nina', -44.8, 7.2, 1.9], ['l_nino', -43.6, 8, -1.8], ['l_verano', -47.6, 22, 1.6], ['l_paja', -48.8, 21.2, 1.2], ['l_paja', -45.2, -14.6, 1.5], ['l_nina', -46.2, 27.6, 1.5], ['w_g_viejo', -47.8, -2, 1.5], ['w_g_pescador', -44.2, -5.6, 2.6]];
+export const PLAYA = [['w_g_senora_mayor', -47.6, 6.4, 1.4], ['l_verano', -46.8, 3.8, 1.2], ['l_nina', -44.8, 7.2, 1.9], ['l_nino', -43.6, 8, -1.8], ['l_verano', -46.0, 22.2, 1.6], ['l_paja', -46.6, 21.0, 1.2], ['l_paja', -43.2, -14.6, 1.5], ['l_nina', -46.2, 27.6, 1.5], ['w_g_viejo', -45.4, -2, 1.5], ['w_g_pescador', -44.2, -5.6, 2.6]];
 // asiento: altura del asiento de la talla; los de verano lo llevan a 0,85
 export const SENTADOS = [['l_sentada', -52.4, 14.6, 1.5, 0.44], ['w_g_viejo_banco', -53.2, -16.2, 1.4, 0.44], ['q_senora_teje', -53.1, -18.4, 1.8, 0.42], ['q_redero', -45.9, -26.9, 0.9, 0.42], ['l_sentado', -53.3, 12.1, 1.2, 0.44]];
 export const SALINEROS = [['l_pico', 54.4, 34.4, 2.6], ['l_pico', 57, 36.4, 2.2], ['l_pala', 55.2, 30.6, -1.2], ['l_pala', 60.4, 33.6, 1.7], ['l_pala', 61.4, 24.4, -2.2], ['l_paja', 52.8, 24.2, 1.1]];
 export const MONTONES = [[53.4, 28.6, 0.9], [57.4, 28.2, 1.05], [61.8, 28.4, 0.95], [62.8, 34.2, 0.85], [53.6, 21.4, 1], [58, 21, 1.1], [62.6, 20.8, 0.9]]; // x, z, alto
-export const CAPACHOS = [[60, 31.6], [57.6, 24.6], [49.8, 24.6], [49.8, 14.9], [40.6, 14.9], [40.6, 17.9], [49.9, 17.9], [50, 32]]; // ida y vuelta de quien carga con la sal
+export const CAPACHOS = [[60, 31.6], [57.6, 24.6], [50.4, 24.6], [50.4, 14.9], [40.6, 14.9], [40.6, 17.9], [49.2, 17.9], [49.2, 32]]; // ida y vuelta de quien carga con la sal
 export const ACOPIO = [37.2, 21.6];
 // ---------- focos, luz y vistas ----------
 export const focosDe = { alta: 5, media: 4, ligera: 3 };

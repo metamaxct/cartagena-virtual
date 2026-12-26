@@ -9,10 +9,10 @@ export async function construir(X) {
   avisar('Se despierta el barrio…'); await respiro();
   // Vueltas por los callejones: por dentro de un anillo y de regreso por el mismo, algo más afuera
   const vuelta = (r, a0, a1, d = 0.42) => { const p = []; for (let i = 0; i <= 12; i++) p.push(polar(r - d / 2, a0 + ((a1 - a0) * i) / 12)); for (let i = 12; i >= 0; i--) p.push(polar(r + d / 2, a0 + ((a1 - a0) * i) / 12)); return ronda(p, andar, 0.3); };
-  const c1 = vuelta(14.25, -1.12, 1.12, 0.6), c2 = vuelta(21.1, -0.66, 0.68, 0.5), c0 = ronda([[-6.4, 13.6], [-3.4, 11.3], [1.2, 12.9], [5.4, 13.6], [6.6, 15.6], [1.6, 15.4], [-4.4, 16], [-6.8, 14.8]], suelo, 1);
+  const c1 = vuelta(14.25, -1.12, 1.12, 0.6), c2 = vuelta(21.3, -0.66, 0.68, 0.44), c0 = ronda([[-6.0, 14.2], [-2.9, 12.3], [1.2, 13.0], [5.4, 13.6], [6.6, 15.6], [1.6, 15.4], [-4.4, 16], [-6.8, 14.8]], andar, 1);
   [['w_z_anfora', 0, 0.62], ['w_z_cesta', 11, 0.55], ['w_z_anfora', 24, 0.62], ['p_palio', 38, 0.6], ['w_z_lleva', 49, 0.6]].forEach(([k, s]) => anda(k, c1, 0.6, s, { brazos: 0, falda: /cesta/.test(k) ? 0.26 : 0.5 })); [['w_z_cesta', 3], ['w_z_anfora', 18], ['p_viejo', 33]].forEach(([k, s]) => anda(k, c2, 0.5, s, { brazos: 0, falda: /cesta/.test(k) ? 0.26 : 0.5 })); [['w_z_lleva', 2], ['w_z_anfora', 17]].forEach(([k, s]) => anda(k, c0, 0.55, s, { brazos: 0, falda: /cesta/.test(k) ? 0.26 : 0.5 }));
   // Plaza
-  pon('w_z_oficial', -0.4, 13.2, 0.3); pon('p_palio', 0.7, 14, -2.2, 'habla'); pon('burro', -4.6, 12.7, 0.9, 'bestia'); pon('p_chico', 4.5, 12.9, -2.3); pon('p_viejo', 1.3, 12.0, 2.1); pon('p_senora', -1.9, 13.9, -1.2, 'habla'); pon('perro', 1.2, 12.2, 1);
+  pon('w_z_oficial', -0.4, 13.2, 0.3); pon('p_palio', 0.7, 14, -2.2, 'habla'); pon('burro', -3.6, 14.4, 0.9, 'bestia'); pon('p_chico', 4.5, 12.9, -2.3); pon('p_viejo', 1.3, 12.0, 2.1); pon('p_senora', -1.9, 13.9, -1.2, 'habla'); pon('perro', 0.55, 12.1, 1);
   // Interiores y patios
   const en = (n, u, v) => { const c = A.casas[n], [x, z] = c.q(u, v); return [x, z, c.y, c.giro]; }, dentro = (k, n, u, v, g, fn, dy = 0) => { const [x, z, y, r] = en(n, u, v); return pon(k, x, z, r + g, fn, { y: y + dy }); }, taburete = (x, y, z, g, h) => grupo(mats, escena, (O) => O.box('tabla', x, y - 0.02, z, 0.42, h, 0.38, { yaw: g, color: lin(0x7a5a3c), bevel: 0.02, skip: '' }));
   { const [x, y, z, g] = A.monedas, s = sin(g), c = cos(g), a = x + 0.62 * s, b = z + 0.62 * c; taburete(a, y, b, g, 0.42); pon('w_z_cuenta', a, b, g + PI, gestos.manos(1, 1.2), { y: y + 0.42 }); dentro('p_palio', 5, 0.9, 0.36, -1.3, 'habla'); }

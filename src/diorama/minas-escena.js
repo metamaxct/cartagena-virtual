@@ -49,7 +49,7 @@ export async function construir(X) {
   pon('w_m_capataz', -8.6, NIVEL, -2.0, 0.9); pon('p_viejo', 6.9, NIVEL, -3.7, 0.8);
   // Los tornos
   const alza = (f) => (a, t) => { const b = ciclo(t), k = b.g2 ? 1 : 0.1, u = osc(t, 2.6, f); a.anda(0, 0); a.gira('torso', 0.08 + 0.1 * k * u, 0, 0); a.gira('brazoI', -0.35 * k * u, 0, 0); a.gira('brazoD', 0.35 * k * u, 0, 0); a.gira('cabeza', 0.05, 0.1 * osc(t, 0.4, f), 0); };
-  for (const s of [-1, 1]) pon('w_m_gira', POZO.x + s * 2.18, CIMA + 0.02, POZO.z - 0.98, 0, alza(s)); pon('w_m_carga2', POZO.x + 4.1, CIMA, -3.0, -1.9); pon('w_m_capataz', POZO.x - 3.8, CIMA, -3.4, 1.1);
+  for (const s of [-1, 1]) pon('w_m_gira', POZO.x + s * 2.18, CIMA + 0.02, POZO.z - 0.98, 0, alza(s)); pon('w_m_carga2', POZO.x + 4.22, CIMA, -2.55, -1.9); pon('w_m_capataz', POZO.x - 3.8, CIMA, -3.4, 1.1);
   const vueltas = [0, PI].map((f) => pon('w_m_empuja', TORNO.x, NIVEL, TORNO.z, 0, () => {}));
   const tira = pon('w_m_gira', NORIA.x + 2.62, HONDO + 0.06, NORIA.z + 0.1, -H, (a, t) => { const u = osc(t, 1.9); a.anda(0, 0); a.gira('torso', 0.12 + 0.12 * u, 0, 0); a.gira('brazoI', -0.3 * u, 0, 0); a.gira('brazoD', 0.3 * u, 0, 0); a.gira('cabeza', 0.02, 0, 0); }); void tira;
   // Porteadores: dos por tramo, con medio ciclo entre ellos
@@ -58,7 +58,7 @@ export async function construir(X) {
   // ---------- la explanada ----------
   const piedra = (x, z, g, f, k = 'w_m_maza') => { const px = x + 0.92 * sin(g), pz = z + 0.92 * cos(g); if (k === 'w_m_maza') { asiento(px, T1, pz); pon(k, px, T1 + 0.4, pz, g + PI, maza(f)); } else pon(k, px, T1, pz, g + PI, maza(f)); };
   piedra(PIEDRA[0], PIEDRA[1], -2.7, 0); piedra(-4.6, -5.4, 2.6, 0.35); piedra(-1.2, -3.2, -2.8, 0.6, 'w_m_maza2'); piedra(-2.4, -7.6, 2.3, 0.8);
-  asiento(1.0, T1, -4.2); pon('w_m_estria', 1.0, T1 + 0.4, -4.2, 2.4, escoge(1)); asiento(-8.8, T1, -3.6); pon('w_m_estria', -8.8, T1 + 0.4, -3.6, -2.7, escoge(3.3)); pon('w_m_carga2', 2.4, T1, -6.2, -2.2); pon('aguador', -0.2, T1, -9.6, 0.5);
+  asiento(1.0, T1, -4.2); pon('w_m_estria', 1.0, T1 + 0.4, -4.2, 2.4, escoge(1)); asiento(-10.4, T1, -6.5); pon('w_m_estria', -10.4, T1 + 0.4, -6.5, -2.7, escoge(3.3)); pon('w_m_carga2', 2.4, T1, -6.2, -2.2); pon('aguador', -0.2, T1, -9.6, 0.5);
   pon('w_m_mujer', 5.9, T2, -3.2, 0, criba(0)); pon('w_m_criba', 8.9, T2, -3.2, 0, criba(1.7)); pon('w_m_criba', 12.0, T2, -3.25, 0.1, criba(3)); pon('w_m_mujer', 7.3, T2, -4.75, PI, criba(4)); pon('w_m_criba', 11.4, T2, -4.65, PI + 0.1, criba(5)); pon('w_m_carga2', 14.2, T2, -4.2, 0.4); pon('w_m_carga', 16.9, T2, -3.4, -1.0, (a, t) => { a.anda(0, 0); a.gira('cabeza', 0.05, 0.1 * osc(t, 0.5), 0); }); pon('porteador', 14.2, T2, -8.4, 0.9);
   const [hx, , hz] = A.horno; pon('w_m_cuela', hx + 1.05, T3, hz + 2.1, -1.3, (a, t) => { a.anda(0, 0); a.gira('torso', 0.06 + 0.04 * osc(t, 0.8), 0.12 * osc(t, 0.5), 0); a.gira('cabeza', 0.14, 0, 0); });
   const FU = (t, f = 0) => 0.5 + 0.5 * osc(t, 2.4, f), sopla = (f) => (a, t) => { const u = FU(t, f); a.anda(0, 0); a.gira('torso', 0.02 + 0.22 * u, 0, 0); a.gira('brazoI', -0.12 * u, 0, 0); a.gira('brazoD', -0.12 * u, 0, 0); a.gira('cabeza', -0.05, 0, 0); };

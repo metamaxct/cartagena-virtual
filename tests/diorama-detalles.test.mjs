@@ -7,6 +7,7 @@ import * as T from '../vendor/three.module.js';
 import { unpack } from '../src/diorama/piezas.js';
 import { Actor } from '../src/diorama/reparto.js';
 import { alcanza, coge, manivela, PLUMILLA } from '../src/diorama/manos.js';
+import { Camino } from '../src/diorama/reparto.js';
 import { ESPALDA, PALMA } from '../src/diorama/termas.js';
 import { ESCALONES, ANILLOS, andar, suelo, polar } from '../src/diorama/bizantina-datos.js';
 
@@ -31,8 +32,8 @@ test('el masajista apoya las palmas en la espalda, sin hundirlas', () => {
 test('remos, cañas y manivelas quedan dentro de la mano', () => {
   const a = actor(paquete('marmenor'), 'l_timon', [0, 0, 0]), o = new T.Group(); o.position.set(0.2, 1.05, 0.35); o.rotation.set(0.2, 0.4, 0); coge(a, 'D', o, -0.3, 0.02, 0); const q = o.localToWorld(new T.Vector3(-0.3, 0.02, 0)); assert.ok(enMano(a, 'D', palma(a, 'D')).distanceTo(q) < 0.03);
   const p = paquete('arsenal'); for (const lado of [1, -1]) for (const k of [1, -1]) for (let w = 0; w < 6.28; w += 0.4) {
-    const b = actor(p, 'w_a_bomba', [lado * 0.6, 0, k * 0.52, (-lado * Math.PI) / 2]); manivela(b, 0, 1.1, 0, w, lado, k); const [x, y] = [-0.23 * Math.sin(w) * k, 1.1 + 0.23 * Math.cos(w) * k];
-    for (const l of ['I', 'D']) { const m = enMano(b, l, palma(b, l)), d = Math.hypot(m.x - x, m.y - y - 0.02); assert.ok(d < 0.09 && k * m.z > 0.15 && k * m.z < 0.9, `${lado} ${k} ${w.toFixed(1)} ${l}: ${d.toFixed(3)}, ${m.z.toFixed(2)}`); }
+    const b = actor(p, 'w_a_bomba', [lado * 0.53, 0, k * 0.52, (-lado * Math.PI) / 2]); manivela(b, 0, 1.1, 0, w, lado, k); const [x, y] = [-0.23 * Math.sin(w) * k, 1.1 + 0.23 * Math.cos(w) * k];
+    for (const l of ['I', 'D']) { const m = enMano(b, l, palma(b, l)), d = Math.hypot(m.x - x, m.y - y - 0.02); assert.ok(d < 0.03 && k * m.z > 0.15 && k * m.z < 0.9, `${lado} ${k} ${w.toFixed(1)} ${l}: ${d.toFixed(3)}, ${m.z.toFixed(2)}`); }
   }
 });
 test('la ropa de debajo no asoma por la camisa', () => {
@@ -45,4 +46,9 @@ test('la ropa de debajo no asoma por la camisa', () => {
 });
 test('quien pasa por los escalones del barrio bizantino los pisa', () => {
   for (const [a, i] of ESCALONES) { const r0 = ANILLOS[i][0]; for (let r = r0 - 1.7; r < r0 - 0.1; r += 0.1) { const [x, z] = polar(r, a); assert.ok(andar(x, z) >= suelo(x, z) && andar(x, z) < suelo(x, z) + 2.5, `${a} ${r}`); } const [x, z] = polar(r0 - 1.6, a + 0.2); assert.ok(Math.abs(andar(x, z) - suelo(x, z)) < 1e-9); }
+});
+
+test('quien va y vuelve por el mismo camino se aparta a su derecha', () => {
+  const c = new Camino([[0, 0, 0], [0, 0, 10]]); c.carril = 0.4; const ida = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, vuelta = { set: ida.set };
+  c.en(5, ida); c.en(15, vuelta); assert.ok(Math.abs(ida.z - vuelta.z) < 1e-9 && Math.abs(ida.x - vuelta.x) > 0.79 && ida.x < 0); c.en(10, ida); assert.ok(Math.abs(ida.x) < 1e-9);
 });

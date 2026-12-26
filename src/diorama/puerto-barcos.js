@@ -50,6 +50,8 @@ export function casco(A, F, { color = () => 1, dentro = maderas.roble, tope = 1,
 }
 
 // Remo o espadilla de popa
+// Puño de las cañas del timón: del remo de popa a la mano del timonel [x, y, z] del barco
+export const CANAS = { cabotaje: [[0.24, 1.86, -4.18], [-0.24, 1.86, -4.18]], guerra: [0.72, 2.98, -12.5] };
 export const remo = (O, a, b, pala = 0.9, r = 0.035, c = maderas.pino) => { const d = b.map((v, i) => v - a[i]), L = hypot(...d), u = d.map((v) => v / L), p = (t) => a.map((v, i) => v + u[i] * t); tubo(O, 'tablazonL', [a, p(L - pala)], r, 6, c); tubo(O, 'tablazonL', [p(L - pala), p(L - pala * 0.7), p(L - 0.04), b], (t) => (t < 0.1 ? r : t > 0.97 ? r * 2 : r * 3.6), 6, c, 0.28); };
 
 const cabo = (O, a, b, cae = 0.1, r = 0.02) => tubo(O, 'cuerda', comba(a, b, cae), r, 5);
@@ -104,7 +106,7 @@ export function cabotaje(A) {
   tubo(O, 'tablazonL', [[0, -0.7, mz], [0, 8.6, mz]], (t) => 0.15 - 0.06 * t, 9, maderas.pino); O.lathe('ocreP', 0, 8.55, mz, [[0.1, 0], [0.14, 0.1], [0, 0.26]], 8); O.at(0, 0, mz + 0.2, 0.16, () => { verga(O, 6.4, 7.7, 0, 0.1); vela(A, { w: 5.9, y: 7.62, baja: 4.0, z: 0.08, bolsas: 5, viento: 0.85, pica: 0.16, c2: col(0.86, 0.6, 0.28) }); });
   for (const [x, z] of [[0, 6.0], [0, -5.9], [1.65, -0.4], [-1.65, -0.4], [1.6, 1.9], [-1.6, 1.9]]) cabo(O, [0, 8.3, mz], [x, abs(z) > 5 ? 2.2 : 1.25, z], 0.1, 0.018);
   C.punta(-1, [[0.25, 0.6], [0.1, 1.2], [-0.45, 1.4]], 0.13, 0.07, maderas.azul); C.punta(1, [[0.22, 0.55], [0.3, 1.0]], 0.13, 0.08, maderas.azul);
-  for (const s of [-1, 1]) remo(O, [s * 1.0, 2.5, -4.4], [s * 1.95, -0.8, -5.6], 1.6, 0.05, maderas.roble); ancla(O, k, 0.3, y + 0.1, 4.6, 0.3); O.box('canizo', 0, y + 0.85, -3.3, 1.9, 0.06, 1.3, { skip: '' }); for (const s of [-1, 1]) for (const z of [-3.8, -2.8]) tubo(O, 'tablazonL', [[s * 0.85, y, z], [s * 0.85, y + 0.86, z]], 0.035, 5, maderas.roble);
+  for (const s of [-1, 1]) { remo(O, [s * 1.0, 2.5, -4.4], [s * 1.95, -0.8, -5.6], 1.6, 0.05, maderas.roble); tubo(O, 'tablazonL', [[s * 1.03, 2.42, -4.43], CANAS.cabotaje[(1 - s) / 2]], 0.022, 6, maderas.roble); } ancla(O, k, 0.3, y + 0.1, 4.6, 0.3); O.box('canizo', 0, y + 0.85, -3.3, 1.9, 0.06, 1.3, { skip: '' }); for (const s of [-1, 1]) for (const z of [-3.8, -2.8]) tubo(O, 'tablazonL', [[s * 0.85, y, z], [s * 0.85, y + 0.86, z]], 0.035, 5, maderas.roble);
   return { F, C };
 }
 
@@ -136,7 +138,7 @@ export function guerra(A) {
   tubo(O, 'tablazonL', curva([[0, -0.2, 15.6], [0, 0.9, 16.2], [0, 2.0, 16.7], [0, 2.9, 16.7], [0, 3.3, 16.2]]), (t) => 0.22 - 0.11 * t, 9, maderas.purpura); C.ojo(13.6, 1.0, 0.32);
   for (let i = 0; i < 5; i++) tubo(O, 'tablazonL', curva([[(i - 2) * 0.06, 2.6, -16.2], [(i - 2) * 0.13, 4.3, -17.0 + i * 0.02], [(i - 2) * 0.22, 5.6 + 0.1 * i, -16.3 + i * 0.12], [(i - 2) * 0.3, 6.1 + 0.08 * i, -15.2 + i * 0.22]]), (t) => 0.13 - 0.085 * t, 7, [maderas.purpura, maderas.ocre, maderas.rojo, maderas.ocre, maderas.purpura][i]);
   // Toldo de popa, estandarte, palo abatido, cabos y espadillas
-  for (const s of [-1, 1]) { const w = 1.35, f = (a) => [s * w * cos(a), y + 0.4 + 1.5 * sin(a)]; void f; for (const z of [-14.4, -12.1]) tubo(O, 'tablazonL', curva([[s * w, y - 0.1, z], [s * w * 0.96, y + 1.2, z], [s * w * 0.55, y + 1.85, z], [0, y + 2.05, z]], 4), 0.045, 6, maderas.roble); remo(O, [s * 1.35, 3.6, -12.4], [s * 2.35, -0.9, -14.5], 2.1, 0.065, maderas.roble); }
+  for (const s of [-1, 1]) { const w = 1.35, f = (a) => [s * w * cos(a), y + 0.4 + 1.5 * sin(a)]; void f; for (const z of [-14.4, -12.1]) tubo(O, 'tablazonL', curva([[s * w, y - 0.1, z], [s * w * 0.96, y + 1.2, z], [s * w * 0.55, y + 1.85, z], [0, y + 2.05, z]], 4), 0.045, 6, maderas.roble); { remo(O, [s * 1.35, 3.6, -12.4], [s * 2.35, -0.9, -14.5], 2.1, 0.065, maderas.roble); if (s > 0) tubo(O, 'tablazonL', [[1.38, 3.5, -12.45], CANAS.guerra], 0.024, 6, maderas.roble); } }
   { const n = 10, a = (i) => { const t = (PI * i) / n; return [1.38 * cos(t), y + 0.75 + 1.36 * sin(t) ** 0.8]; }; for (let i = 0; i < n; i++) { const [p, q] = a(i), [r, u] = a(i + 1), c = i % 2 ? col(0.98, 0.88, 0.68) : col(0.52, 0.12, 0.27); O.quad('telaT', [p, q, -14.6], [r, u, -14.6], [r, u, -11.9], [p, q, -11.9], c); } }
   tubo(O, 'tablazonL', [[0, y + 0.55, -9.8], [0, y + 0.6, 7.5]], (t) => 0.15 - 0.05 * t, 9, maderas.pino); tubo(O, 'lonaL', Array.from({ length: 21 }, (_, i) => [0.34, y + 0.5 + 0.02 * sin(i * 2), -7 + i * 0.6]), (t) => 0.17 + 0.02 * sin(t * 60), 8, col(1.04, 0.95, 0.78)); for (const z of [-8.4, -1.6, 5.8]) O.box('tablazonL', 0.1, y, z, 0.95, 0.42, 0.16, { color: maderas.brea, bevel: 0.02 });
   for (const z of [-4.5, 2.6]) for (let i = 0; i < 4; i++) O.lathe('cuerda', -0.95, y + i * 0.05, z, [[0.32 - i * 0.02, 0], [0.37 - i * 0.02, 0.03], [0.32 - i * 0.02, 0.055], [0.12, 0.05]], 14); void rnd; void det; return { F, C };

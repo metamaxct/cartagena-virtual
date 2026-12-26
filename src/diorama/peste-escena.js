@@ -17,7 +17,7 @@ export async function construir(X) {
   // El caldero, con papeles del archivo
   pon('w_j_fraile_sirve', CALDERO.x + 0.5, CALDERO.z - 1.15, -0.3, 'manos', P); pon('w_j_fraile', CALDERO.x + 1.9, CALDERO.z + 1.3, -2.0, 'manos', P); pon('w_ps_aguadora', CALDERO.x - 1.5, CALDERO.z + 0.2, 1.5, 'quieto', P);
   // La fuente
-  const F = FUENTE; pon('w_ps_aguadora', F.x - 2.9, F.z + 1.0, 1.9, 'quieto', P); pon('w_ps_madre', F.x + 2.3, F.z + 2.4, -2.4, 'habla', P); pon('w_ps_aguadora', F.x + 3.1, F.z + 1.2, -1.9, 'quieto', P); pon('w_ps_nino', F.x - 2.2, F.z + 2.5, 2.4, 'quieto', P); pon('w_l_marinero', F.x + 0.2, F.z - 3.2, 0.1, 'manos', P);
+  const F = FUENTE; pon('w_ps_aguadora', F.x - 2.9, F.z + 1.0, 1.9, 'quieto', P); pon('w_ps_madre', F.x + 2.3, F.z + 2.4, -2.4, 'habla', P); pon('w_ps_aguadora', F.x + 3.1, F.z + 1.2, -1.9, 'quieto', P); pon('w_ps_nino', F.x - 2.2, F.z + 2.5, 2.4, 'quieto', P); pon('w_l_marinero', F.x + 0.2, F.z - 3.65, 0.1, 'manos', P);
   // La hoguera de ropa: obreros municipales y una vecina que mira
   const R = ROPA; pon('w_ps_peon', R.x + 1.9, R.z + 1.5, -2.25, 'tira', P); pon('w_ps_ropa', R.x - 2.3, R.z + 0.7, 1.9, 'carga', P); pon('w_ps_peon', R.x - 1.6, R.z - 2.0, 0.6, 'tira', P); pon('w_ps_vecina', R.x + 3.8, R.z - 2.6, -0.9, 'reza', P); pon('w_ps_nina', R.x + 4.4, R.z - 1.9, -1.0, 'quieto', P); pon('w_l_soldado', R.x - 4.4, R.z - 1.0, 1.3, 'quieto', P);
   // Hospital: el barbero con un convaleciente, frailes entre las camas

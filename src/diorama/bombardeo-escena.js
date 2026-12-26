@@ -14,8 +14,12 @@ export async function construir(X) {
   avisar('Salen los vecinos…'); await respiro();
   // ---------- los que van y vienen ----------
   const P = [0, 0, 0], tono = (n, c, i) => ({ piel: PIEL[i % 4], pelo: viejos.test(n) ? 0x8f8a84 : PELO[i % 3], mujer: ella.test(n), tela: c[0], manto: c[1], orla: 0xb9a98c, opciones: { seda: 0.08 } });
-  const personas = gente.filter((_, i) => !ligera || i % 3 < 2).map((p, i) => {
-    const c = camino(p), L = c.l.at(-1), v = p.v || 2.5, sale = SIRENA[0] + 0.6 + (i % 5) * 0.35, vuelve = FIN + 0.2 + (i % 4) * 0.3, f = i * 1.7;
+  // Por cada puerta pasan de uno en uno: quien coincidiría con otro sale un poco más tarde
+  const turno = gente.filter((_, i) => !ligera || i % 3 < 2).map((p, i) => { const c = camino(p), v = p.v || 2.5, n = c.pts.findIndex(([x, , z]) => hypot(x - p.puerta[1][0], z - p.puerta[1][1]) < 0.05); return { p, c, v, L: c.l.at(-1), umbral: n < 0 ? c.l.at(-1) : c.l[n], sale: SIRENA[0] + 0.6 + (i % 5) * 0.35, vuelve: FIN + 0.2 + (i % 4) * 0.3 }; });
+  // Se mira en el umbral y al pie de la rampa, porque no todos andan igual de deprisa
+  for (const [k, llega] of [['sale', (o) => [o.umbral, o.L - 1].map((d) => o.sale + d / o.v)], ['vuelve', (o) => [1, o.L - o.umbral].map((d) => o.vuelve + d / o.v)]]) { const ult = new Map(); for (const o of [...turno].sort((a, b) => llega(a)[0] - llega(b)[0])) { const q = String(o.p.puerta[1]), u = ult.get(q) || [-99, -99], d = max(...llega(o).map((h, j) => u[j] + 0.42 - h)); if (d > 0) o[k] += d; ult.set(q, llega(o)); } }
+  const personas = turno.map(({ p, c, v, L, sale, vuelve }, i) => {
+    const f = i * 1.7;
     return E.entra(p.t, tono(p.t, p.c, i), (a, t) => {
       const u = hora(t); let s, sentido = 1, quieto = false; if (u < sale) { s = 0; quieto = true; } else if (u < vuelve) s = (u - sale) * v; else { s = L - (u - vuelve) * v; sentido = -1; if (s <= 0) quieto = true; } const dentro = s >= L; a.g.visible = !dentro || !!p.baja; s = max(0, min(L, s));
       if (quieto) { a.g.position.set(c.pts[0][0], c.pts[0][1], c.pts[0][2]); a.g.rotation.y = p.en[2]; a.anda(0, 0); hace[p.gesto || 'mira'](a, t, f); a.gira('brazoI'); return; }
