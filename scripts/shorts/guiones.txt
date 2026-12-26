@@ -597,5 +597,5 @@ casas:0 estacion:0^gratis hotel:0^navegador teatro:0^miniatura | Entra en todas,
 6 | Así que tiran la muralla y deciden taparlo todo.
 8 | Barro, escombros, medio monte. Carro a carro, hasta subir el suelo.
 9 | Y encima, calles nuevas con las esquinas cortadas.
-12 | En mil novecientos diecinueve, una riada lo volvió a inundar.
+10 | En mil novecientos diecinueve, una riada lo volvió a inundar.
 9 | [softly] Si vives en el Ensanche, ya sabes de quién es ese charco.
