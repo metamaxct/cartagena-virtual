@@ -526,6 +526,18 @@
 3 | La fábrica apareció en mil novecientos setenta y seis, al hacer los cimientos de un edificio.
 12 | [playfully] Y esa salsa de tripas… ¿tú la probarías?
 
+## baluarte | ESTA MURALLA | NO ES DE PIEDRA. | El secreto que esconde por dentro la muralla de Carlos III de Cartagena | Por fuera parece de piedra. Por dentro es otra cosa. Así se levantó, golpe a golpe, durante casi veinte años. | MurallaDeCarlosIII Ingeniería HistoriaDeEspaña
+9 | [mischievously] Crees que esta muralla es de piedra. Pues no.
+0 | Cartagena, siglo dieciocho. Carlos Tercero manda cerrar la ciudad entera.
+2 | Primero, una zanja. Las primeras piedras no las verá nadie.
+3 | Los canteros tallan cada bloque a mano.
+4 | Este horno cuece piedra, para hacer cal.
+5 | Por fuera suben los sillares, hilada a hilada.
+6 | Y por dentro va el truco: tierra, apretada a golpes.
+9 | La piedra es la cáscara. La tierra es la que frena el cañonazo.
+7 | Tardaron casi veinte años.
+11 | [softly] Y siete de cada diez partes siguen en pie. ¿Cuántas veces has pasado al lado?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 54 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
 mayor:0 palacio:0^todas | Cincuenta y cuatro maquetas. Y todas están *vivas*.
