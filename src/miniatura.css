@@ -28,6 +28,8 @@ header p {
   color: #ead8ba;
 }
 .libro {
+  vertical-align: middle;
+  margin: 0 6px 10px 0;
   display: inline-flex;
   align-items: center;
   gap: 9px;

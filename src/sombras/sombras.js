@@ -45,7 +45,8 @@ function* faroViejo() {
 }
 function* cuatroDeLaTarde() {
   e.mar = -0.12; e.dia = 1; e.fondo = [0.62, 0.45, 0.24]; e.niebla = 0; e.oleaje = 0.06; e.sumergida = 1; e.foco = [-1.3, 0.2]; f.hondura = -0.72; f.brillo = e.brillo = 1; meta.x = 0.5; meta.y = 0.62; son.ambiente(0.5);
-  const isla = pieza('isla', -1.38, 0.72, { prof: 1 }), va1 = pieza('navega', -2.3, 1.5), roto = pieza('barco', 0.62, 1.5, { f: 0 }); e.piezas = [va1, isla, roto];
+  // la isla, lejos y detrás: el casco la tapa entera al pasar y el faro no asoma por la cubierta
+  const isla = pieza('isla', -1.3, 0.34, { f: 0.8 }), va1 = pieza('navega', -2.3, 1.5), roto = pieza('barco', 0.62, 1.5, { f: 0 }); e.piezas = [isla, va1, roto];
   Object.assign(h, { x: 1.08, y: -1.6, lado: 2, cuadro: 112, ver: 1 }); e.blanda = 0.035;
   f.mueve = () => { e.pluma = [va1.x - 0.02, va1.base + 0.34, va1.f * 0.95]; e.quilla = [va1.x + 0.02, 1.36, va1.f]; f.mira = f.puno ? 0.72 : Math.max(-0.9, va1.x + 0.25); }; f.puno = false;
   va(va1, 'x', -0.12, 18, (x) => 1 - (1 - x) ** 1.35); va(e, 'telon', 1, 2.5); yield 0.8; yield habla('2a') + 0.6; yield habla('2b') + 0.4;
@@ -106,7 +107,7 @@ function manoViva(dt) {
 function monta(n, ...a) {
   citas = []; tramos = []; voz.pause(); di(''); elige.hidden = true; final.hidden = true; delete document.body.dataset.fin; Object.assign(f, { n, brillo: 0, manda: null, mira: null, hondura: e.mar + 0.06, mueve: null, faroles: false }); dedo = null; tocado = false;
   Object.assign(e, { brillo: 0, faro: 0, telon: 0, temblor: 0, sumergida: 0, bajo: 0, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], fuente: 'mano', mar: -0.42 }); f.hondura = -0.36; h.ver = 0; e.garra[3] = 0; document.body.dataset.escena = n + 1; $('#salta').hidden = n > 3;
-  guion = ESCENAS[n](...a); espera = 0; avanza(0); luz.x = meta.x; luz.y = meta.y;
+  guion = ESCENAS[n](...a); espera = 0; hasta = 0; avanza(0); luz.x = meta.x; luz.y = meta.y;
 }
 let hasta = 0;
 function avanza(dt) {
@@ -150,4 +151,5 @@ function para(si) { if (manual || vivo === !si) return; vivo = !si; if (si) { so
 document.addEventListener('visibilitychange', () => para(document.hidden || $('#ficha').open));
 e.piezas = [pieza('barco', 0.78, 1.95), pieza('isla', -1.02, 1.62, { prof: 1.14 })]; f.faroles = true;
 $('#enciende').disabled = false; $('#enciende').textContent = 'Encender la luz'; requestAnimationFrame(bucle);
-window.sombras = { e, f, h, luz, meta, monta, empieza, toca(x, y) { tocado = true; dedo = null; meta.x = x; meta.y = y; }, avanza(s) { manual = true; vivo = false; for (let i = 0; i < Math.round(s * 60); i++) paso(1 / 60); tela.pinta(e); }, sigue() { manual = false; vivo = true; antes = performance.now(); requestAnimationFrame(bucle); }, get nitidez() { return nitidez; }, get reloj() { return reloj; } };
+/** taller: lo que usa scripts/sombras/videos.py para dirigir las escenas con otro montaje */
+window.sombras = { e, f, h, luz, meta, monta, empieza, taller: { va, manoViva, dirige(g) { guion = g; espera = 0; hasta = 0; } }, toca(x, y) { tocado = true; dedo = null; meta.x = x; meta.y = y; }, avanza(s) { manual = true; vivo = false; for (let i = 0; i < Math.round(s * 60); i++) paso(1 / 60); tela.pinta(e); }, sigue() { manual = false; vivo = true; antes = performance.now(); requestAnimationFrame(bucle); }, get nitidez() { return nitidez; }, get reloj() { return reloj; } };
