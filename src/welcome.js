@@ -67,8 +67,15 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     dialog.lang = field('language').value;
     field('voice').parentElement.hidden = dialog.lang !== 'es';
     words = copy[dialog.lang];
-    const mini = document.getElementById('four-cities'), [titulo, nota] = { es: ['Cartagena en miniatura', miniLabel('es')], en: ['Cartagena in miniature', miniLabel('en')], fr: ['Carthagène en miniature', miniLabel('fr')] }[dialog.lang];
-    if (mini) { mini.firstChild.data = titulo; mini.querySelector('small').textContent = nota; }
+    const tarjetas = {
+      es: { 'four-cities': ['Cartagena en miniatura', miniLabel('es')], crimes: ['Crímenes de Cartagena', 'Casos reales en un libro desplegable'], shadows: ['Teatro de sombras', 'Historias de miedo. La luz la llevas tú'] },
+      en: { 'four-cities': ['Cartagena in miniature', miniLabel('en')], crimes: ['Crimes of Cartagena', 'Real cases in a pop-up book (in Spanish)'], shadows: ['Shadow theatre', 'Ghost stories. You carry the light (in Spanish)'] },
+      fr: { 'four-cities': ['Carthagène en miniature', miniLabel('fr')], crimes: ['Crimes de Carthagène', 'Des affaires réelles dans un livre animé (en espagnol)'], shadows: ['Théâtre d’ombres', 'Histoires de peur. La lumière, c’est vous (en espagnol)'] },
+    }[dialog.lang];
+    for (const [id, [titulo, nota]] of Object.entries(tarjetas)) {
+      const tarjeta = document.getElementById(id);
+      if (tarjeta) { tarjeta.firstChild.data = titulo; tarjeta.querySelector('small').textContent = nota; }
+    }
     for (const node of dialog.querySelectorAll('[data-copy]')) node.textContent = words[node.dataset.copy];
     for (const name of ['weather','quality']) {
       for (const option of field(name).options) option.text = words[option.value] ?? el(name).options[option.index].text;

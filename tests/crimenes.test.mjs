@@ -38,4 +38,10 @@ test('no se nombra a quien no consta condenado', () => { for (const c of CASOS) 
 test('un susto a secas no se ve hasta que salta, no lleva voz y está contado como imaginado', () => { let n = 0; for (const P of pliegos) for (const g of P.gestos.filter((x) => x.mudo)) { n++; const p = P.piezas.find((x) => x.relampago && x.gesto === g.id); assert.ok(p.oculta >= 0.25, g.id); assert.ok(g.susto); assert.match(ficha(P.caso), /sustos|sombra/i); } assert.ok(n >= 5); });
 test('una lengüeta sin turno queda recogida dentro de la página', () => { for (const P of pliegos) for (const p of P.piezas.filter((x) => x.tirador)) { const x = Math.max(...esquinas(p.marco({ media: H, v: {}, u: { [p.gesto]: 0 } }), p.r).map(([a]) => Math.abs(a))); assert.ok(x < PAG.w + 0.01, `${P.id}/${p.id} asoma ${(x - PAG.w).toFixed(2)}`); } });
 test('los cortes de la sábana son cincuenta y tres', () => assert.match(readFileSync(new URL('../src/crimenes/casos/aljorra.js', import.meta.url), 'utf8'), /i < 53; i\+\+/));
-test('la página se enlaza desde las maquetas', () => assert.match(readFileSync(new URL('../miniatura.html', import.meta.url), 'utf8'), /href="\.\/crimenes\.html"/));
+test('crímenes y teatro de sombras tienen su apartado en el menú principal, no dentro de las maquetas', () => {
+  const lee = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  for (const f of ['crimenes.html', 'sombras.html']) {
+    assert.ok(lee('index.html').includes(`href="./${f}"`), f); assert.ok(!lee('miniatura.html').includes(f), f);
+    assert.match(lee(f), /href="\.\/index\.html"/, f); assert.ok(!lee(f).includes('miniatura.html'), f);
+  }
+});

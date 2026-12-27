@@ -33,7 +33,7 @@
 }
 .portal-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 #portal :is(button, a),
@@ -88,6 +88,12 @@
 }
 #four-cities {
   --cover: url('../assets/dioramas/mini/teatro.jpg');
+}
+#crimes {
+  --cover: url('../assets/crimenes/menu.webp');
+}
+#shadows {
+  --cover: url('../assets/sombras/menu.webp');
 }
 #quick-tour {
   --cover: url('../assets/time-tour/plates/zulo.webp');
@@ -181,9 +187,6 @@
   border-color: white !important;
 }
 @media (min-width: 821px) and (max-width: 1150px) {
-  .portal-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   #portal .portal-grid :is(button, a) {
     min-height: 145px;
   }
