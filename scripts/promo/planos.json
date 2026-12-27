@@ -228,7 +228,7 @@
    -90
   ],
   "hora": 16,
-  "dur": 3,
+  "dur": 1.5,
   "pre": 12,
   "cam": {
    "de": [
@@ -255,7 +255,12 @@
    "fov": 50,
    "lineal": true
   },
-  "clima": "storm"
+  "clima": "storm",
+  "rayo": [
+   0.12,
+   700,
+   216
+  ]
  },
  "noche": {
   "vehiculo": "coche",

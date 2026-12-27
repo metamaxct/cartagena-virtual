@@ -10,12 +10,15 @@ p = argparse.ArgumentParser(); p.add_argument('formato', choices=['ancho', 'alto
 class H(serve.Handler):
     def log_message(self, *x): pass
 P = json.loads((AQUI / 'planos.json').read_text('utf8')); a.taller.mkdir(parents=True, exist_ok=True); alto = a.formato == 'alto'
+# el rayo es el del juego, pero cae cuando y donde lo pide el plano (rayo: [segundo, metros, rumbo])
+TORMENTA = (a.copia / 'src/tormenta.js').read_text('utf8'); GANCHO = 'if (level > 0.6) {'; assert TORMENTA.count(GANCHO) == 1
+TORMENTA = TORMENTA.replace(GANCHO, 'if (window.sinRayos) next = 9; if (window.rayo) { const [d, r] = window.rayo; window.rayo = null; strike(eye, far, d, r); } ' + GANCHO)
 W, Hh = (540, 960) if alto and a.lamina else (1080, 1920) if alto else (960, 540) if a.lamina else (3840, 2160)
 srv = serve.LocalServer(('127.0.0.1', 0), functools.partial(H, directory=str(a.copia))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
     nav = pw.chromium.launch(**CHROME); g = nav.new_page(viewport={'width': W, 'height': Hh}, service_workers='block'); g.set_default_timeout(0); fallos = []; g.on('pageerror', lambda e: (fallos.append(str(e)), print('  ERROR', e, flush=True)))
     dest = {}; g.expose_function('escribe', lambda s: dest['f'].write(base64.b64decode(s)) and None); g.expose_function('foto', lambda t, s: dest['fotos'].append((t, base64.b64decode(s))))
-    g.add_init_script("localStorage.setItem('silencio','si');localStorage.setItem('cartagena-ciudad-viva','si')"); t0 = time.time(); g.goto(f'http://127.0.0.1:{srv.server_port}/', wait_until='commit'); g.wait_for_function('!!window.__debug?.film', timeout=240000)
+    g.add_init_script("localStorage.setItem('silencio','si');localStorage.setItem('cartagena-ciudad-viva','si')"); t0 = time.time(); g.route('**/src/tormenta.js*', lambda r: r.fulfill(content_type='text/javascript', body=TORMENTA)); g.goto(f'http://127.0.0.1:{srv.server_port}/', wait_until='commit'); g.wait_for_function('!!window.__debug?.film', timeout=240000)
     g.evaluate((AQUI / 'juego.js').read_text('utf8') + ';0'); print('listo', g.evaluate('prepara()'), g.evaluate("(()=>{const c=document.createElement('canvas').getContext('webgl2');return c.getParameter(c.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})()"), '%.0f s' % (time.time() - t0), flush=True)
     for n in a.planos or P:
         o = {**P[n]}; t0 = time.time(); dest['fotos'] = []

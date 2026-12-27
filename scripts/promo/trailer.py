@@ -31,6 +31,7 @@ CORTES = [('amanece', 0, 0), ('titulo', t('cartagena', 1, -.3), 0), ('calles', t
   ('maq-teatro', t('más', 1), .1), ('maq-galeras', t('cincuenta', 0, -.05), .5), ('maq-encuentro', t('miniaturas', 0, .1), .8), ('maq-aviones', t('los'), .5), ('maq-s80', t('hoy', 0, -.15), .5),
   ('crimenes', t('un', 0, -.35), 4.4), ('crimenes', t('reales', 0, -.05), None), ('sombras', t('y', 6, -.2), None), ('sombras', t('donde', 0, -.1), None), ('cierre', t('es', 0, -.25), 0)]
 ORIGEN = {('crimenes', 1): 44.0, ('sombras', 0): 5.0, ('sombras', 1): 36.95}  # segundo del tráiler del que sale cada plano; se ve en las láminas
+NIVELES = []
 CORTA = {'maq-s80': .36, 'maq-galeras': .22}  # en vertical salen del plano ancho, recortado desde esa fracción
 def planos():
     v = {}; L = []
@@ -151,14 +152,17 @@ def sonido(f):
     z = tt(1.5); pon(F, C['noche'] + .1, np.sin(2 * np.pi * 4300 * z) * (np.sin(2 * np.pi * 17 * z) > .2) * (np.sin(2 * np.pi * 2.2 * z) > -.2) * np.minimum(1, (1.5 - z) * 3), .02, .4)
     for n in ('calles', 'plaza', 'muralla', 'romano', 'docu', 'maq-teatro', 'maq-galeras', 'maq-encuentro', 'maq-aviones', 'maq-s80'): z = tt(.3); pon(F, C[n] - .12, ruido(.3, 700, 5000) * np.sin(np.pi * z / .3) ** 2, .13)
     # la voz: a trozos, con sus huecos, y todo lo demás se aparta
+    def iguala(q):  # Cora susurra alguna frase: cada trozo se acerca al mismo nivel
+        e = np.sqrt(np.convolve(q * q, np.ones(960) / 960, 'same')); hab = e > e.max() * .15; k = 10 ** (np.clip(20 * np.log10(.115 / np.sqrt(np.mean(q[hab] ** 2))), -3, 14) / 20); NIVELES.append((round(len(q) / SR, 2), round(20 * float(np.log10(k)), 1), round(20 * float(np.log10(np.sqrt(np.mean((q[hab] * k) ** 2)))), 1))); return q * k
     V = np.zeros(N + SR * 6); nv = lambda x: x * (.115 / np.sqrt(np.mean(x[np.abs(x) > .02] ** 2))); g = nv(lee(VOZ / 'guion.mp3')); ini, mas = 0, ENTRA
     for i in sorted(H) + [None]:
-        c = len(g) if i is None else int(((O[i - 1][2] + O[i][1]) / 2 if O[i][1] - O[i - 1][2] > .06 else O[i][1] - .02) * SR); q = g[ini:c].copy(); r = min(240, len(q) // 2); q[:r] *= np.linspace(0, 1, r); q[-r:] *= np.linspace(1, 0, r); d = int(mas * SR) + ini; V[d:d + len(q)] += q; ini = c
+        c = len(g) if i is None else int(((O[i - 1][2] + O[i][1]) / 2 if O[i][1] - O[i - 1][2] > .06 else O[i][1] - .02) * SR); q = iguala(g[ini:c].copy()); r = min(240, len(q) // 2); q[:r] *= np.linspace(0, 1, r); q[-r:] *= np.linspace(1, 0, r); d = int(mas * SR) + ini; V[d:d + len(q)] += q; ini = c
         if i is not None: mas += H[i]
     d = nv(lee(VOZ / 'direccion.mp3')); i = int(DIRE * SR); V[i:i + len(d)] += d
+    m = np.abs(V); print('picos de voz', round(float(m.max()), 2)); V = np.sign(V) * np.where(m > .4, .4 + .22 * np.tanh((m - .4) / .22), m)  # doma los golpes de las frases susurradas
     e = np.abs(V)[:len(V) // 480 * 480].reshape(-1, 480).max(1) > .012; e = np.convolve(e.astype(float), np.ones(31), 'same') > 0; e = np.convolve(e.astype(float), np.hanning(25) / np.hanning(25).sum(), 'same'); duck = np.interp(np.arange(N), np.arange(len(e)) * 480, 1 - e * .62)
     x = np.tanh(M[:N] * .9) * .34 * duck[:, None] + F[:N] * .8 * (duck[:, None] * .5 + .5); x *= np.interp(np.arange(N) / SR, [0, .25, DUR - .9, DUR], [0, 1, 1, 0])[:, None]; y = x + V[:N, None]
-    with wave.open(str(f), 'wb') as q: q.setnchannels(2); q.setsampwidth(2); q.setframerate(SR); q.writeframes((np.clip(y * .7, -1, 1) * 32767).astype('<i2').tobytes())
+    with wave.open(str(f), 'wb') as q: q.setnchannels(2); q.setsampwidth(2); q.setframerate(SR); q.writeframes((y * min(.7, .97 / np.abs(y).max()) * 32767).astype('<i2').tobytes())
 def nivel(f): s = sp.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(f), '-af', 'ebur128=peak=true', '-f', 'null', '-'], stderr=sp.PIPE).stderr.decode('utf8', 'replace').rsplit('Summary', 1)[1]; return float(re.search(r'I:\s+(-?[\d.]+)', s)[1]), float(re.search(r'Peak:\s+(-?[\d.]+)', s)[1])
 
 def haz(alta):
