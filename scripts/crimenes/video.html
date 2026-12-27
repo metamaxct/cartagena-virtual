@@ -59,7 +59,7 @@
     }
     function largo() {
       x.textAlign = 'center'; x.textBaseline = 'alphabetic'; const a = suave((t - 0.5) / 0.7) * (1 - suave((t - o.entrada + 0.1) / 0.5));
-      if (a > 0) { x.globalAlpha = a; sombra(0); velo(620, 1080, 0, 0.86); sombra(16); cabe(rotulo.titulo, 84, 1640); pinta(rotulo.titulo, X, 930, '#fff6e0'); letra(44, 'Georgia', 'italic'); pinta(`Cartagena, ${rotulo.fecha}`, X, 1000, '#f5ca82'); }
+      if (a > 0) { x.globalAlpha = a; sombra(0); velo(620, 1080, 0, 0.86); sombra(16); cabe(rotulo.titulo, 84, 1640); pinta(rotulo.titulo, X, 930, '#fff6e0'); letra(44, 'Georgia', 'italic'); pinta(`${rotulo.lugar || 'Cartagena'}, ${rotulo.fecha}`, X, 1000, '#f5ca82'); }
       for (const p of rotulo.paginas) if (p.frase) { const b = suave((t - p.t) / 0.35) * (1 - suave((t - p.t - p.frase) / 0.4)); if (b > 0) { x.globalAlpha = b; velo(600, 900, 0, 0.8); velo(900, 1080, 0.8, 0.95); sombra(18); cabe(p.s, 62, 1640, 'Georgia', 'italic'); pinta(p.s, X, 960, '#ffd9b8'); } } else { const b = suave((t - p.t) / 0.5) * (1 - suave((t - p.t - 3.6) / 0.6)); if (b > 0) { x.globalAlpha = b; x.textAlign = 'left'; sombra(16); letra(52); pinta(p.s, 90, 985, '#fff6e0'); x.shadowColor = 'transparent'; x.fillStyle = '#b3362a'; x.fillRect(90 * u, 1006 * u, 130 * u, 5 * u); x.textAlign = 'center'; } }
       cierre(suave((t - o.finVoz) / 0.8)); sombra(0); const n = Math.max(1 - suave(t / 0.6), suave((t - dur + 0.7) / 0.65)); if (n > 0) { x.globalAlpha = n; x.fillStyle = '#000'; x.fillRect(0, 0, ancho, alto); } x.globalAlpha = 1;
     }
