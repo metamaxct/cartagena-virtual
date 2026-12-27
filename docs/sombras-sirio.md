@@ -114,6 +114,8 @@ Las manos son vídeos generados con inteligencia artificial; los recortes y la v
 
 Con el servidor en marcha (`python scripts/serve.py 8796`): `python scripts/sombras/videos.py sirio largo`, `short`, `mini` y `textos`. Salen en `maquetas/sombras/1-sirio/`, que no se sube. `graba.js` lleva la obra cuadro a cuadro: apunta cada sonido y cada frase y monta después la banda con el `sonido.js` de verdad. El largo usa la voz de la obra y enseña el final de quien sigue alumbrando; el short tiene su propia toma de Cora.
 
+Tráiler de la serie: `python scripts/sombras/trailer.py ancho`, `alto` y `extras`; sale en `maquetas/sombras/0-trailer/`. No dice cuántas historias hay ni enseña finales, para que siga valiendo cuando haya más.
+
 ## Fuentes
 
 - Ignacio Jáuregui-Lobera, *El naufragio del Sirio*, JONNPR, 2020: https://jonnpr.com/article/view/3931/PDF3931

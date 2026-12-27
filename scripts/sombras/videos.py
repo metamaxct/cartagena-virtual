@@ -10,7 +10,7 @@ from pathlib import Path
 ID, *QUE = sys.argv[1:]; modo = QUE[0]; op = lambda n, d=None: (QUE[QUE.index(n) + 1] if QUE.index(n) + 1 < len(QUE) else d) if n in QUE else None
 RAIZ = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(RAIZ / 'scripts/crimenes')); sys.argv = ['videos.py', 'sombras']; import videos as V, numpy as np
 S, SR, FPS, SALE, TALLER = V.S, V.SR, V.FPS, RAIZ / 'maquetas/sombras' / json.loads((Path(__file__).with_name('guion') / f'{ID}.json').read_text('utf8'))['video']['carpeta'], V.TALLER / 'sombras' / ID; TALLER.mkdir(parents=True, exist_ok=True); S.MAXVOZ = 60; PAGINA = 'sombras.html' + ('' if ID == 'sirio' else f'?h={ID}'); WEB = 'https://metamaxct.github.io/cartagena-virtual/' + PAGINA
-G = json.loads((RAIZ / f'scripts/sombras/guion/{ID}.json').read_text('utf8')); C = G['video']; GANCHO, TITULO, FECHA, ENTRADA, COLA = C['gancho'], C['titulo'], C['fecha'], 5.4, 8.0; CORTO = list(zip(C['planos'], G['corto']))
+G = json.loads((RAIZ / f'scripts/sombras/guion/{ID}.json').read_text('utf8')); C = G['video']; GANCHO, TITULO, FECHA, ENTRADA, COLA = C['gancho'], C['titulo'], C['fecha'], 5.4, 8.0; CORTO = list(zip(C.get('planos', []), G['corto']))
 SONIDOS = re.findall(r'^export const (\w+)', (RAIZ / 'src/sombras/sonido.js').read_text('utf8'), re.M); VOCES = RAIZ / f'raw/cora/{ID}'
 MUDO = "const r=(n)=>(...a)=>window.anota?.(n,a);export const enciende=()=>{},calla=()=>{};" + ''.join(f"export const {n}=r('{n}');" for n in SONIDOS if n != 'calla')
 def abre(nav, w, h, crudo, fotos, trozos):
@@ -31,9 +31,9 @@ def corto():
         for m, q in M.items(): z = [float(round(di(k, w, c) + d - p['t'], 3)) for k, w, c, d in q]; p[m] = z if len(z) > 1 else z[0]
     print(f"voz {v['dur']:.1f} s x{v['ritmo']:.2f} acierto {v['acierto']:.2f} {v['raros']}", planos, flush=True)
     return {'tipo': 'corto', 'ancho': 1080, 'alto': 1920, 'fps': FPS, 'bitrate': 16_000_000, 'dur': round((o['finVoz'] + 4.0) * FPS) / FPS, 'finVoz': o['finVoz'], 'finGancho': o['finGancho'], 'gancho': GANCHO, 'titulo': TITULO, 'fecha': FECHA, 'cierre': C['cierre'], 'grupos': o['grupos'], 'planos': planos, 'portada': C.get('portada', 2.6)}, [(V.voz16(wav), E)], v
-def suena(g, trozos, r, voces, f):
+def suena(g, trozos, r, voces, f, musica=0):
     """Voz al frente y la banda de la obra debajo: se aparta mientras Cora habla"""
-    n = int(r['dur'] * SR); trozos.clear(); g.evaluate('([l,d])=>banda(l,d)', [r['ruidos'], r['dur']]); y = np.concatenate(trozos)[:n].astype('f8'); y = np.pad(y, ((0, n - len(y)), (0, 0))); hab = np.zeros((n, 1))
+    n = int(r['dur'] * SR); trozos.clear(); g.evaluate('([l,d])=>banda(l,d)', [r['ruidos'], r['dur']]); y = np.concatenate(trozos)[:n].astype('f8'); y = np.pad(y, ((0, n - len(y)), (0, 0))) + musica; hab = np.zeros((n, 1))
     for x, t in voces: a = int(t * SR); x = x[:max(0, n - a)]; hab[a:a + len(x), 0] += x
     k = int(0.3 * 1000); env = np.abs(hab[: n // 48 * 48, 0]).reshape(-1, 48).max(1); env = np.convolve(env, np.ones(k) / k, 'same'); env = np.interp(np.arange(n), np.arange(len(env)) * 48, env); t = np.arange(n) / SR
     y *= (1 - 0.5 * np.clip(env / 0.05, 0, 1))[:, None]; m = np.abs(hab[:, 0]) > 0.02; m[:9] = True; db = lambda z: 20 * np.log10(np.sqrt(np.mean(z ** 2)) + 1e-9); print(f'  voz {db(hab[m, 0]):.1f} dB sobre una banda de {db(y[m].mean(1)):.1f} dB; la banda llega a {np.abs(y).max():.2f}', flush=True)

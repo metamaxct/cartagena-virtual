@@ -1,0 +1,95 @@
+{
+ "corto": [
+  "Apaga la luz. Te vamos a dar otra.",
+  "En Cartagena hay historias que solo se cuentan de noche.",
+  "Un faro, solo, en una roca.",
+  "Una cama hecha, donde nadie duerme.",
+  "Un pozo, y lo que hay al fondo.",
+  "Una caja que nadie quiere velar.",
+  "Y una ronda de noche, con un farol.",
+  "Las sombras son de papel.",
+  "Las manos… no.",
+  "La luz la llevas tú. Tú decides dónde mirar… y dónde no.",
+  "Teatro de sombras. Historias de miedo de Cartagena.",
+  "Mueve la luz despacio."
+ ],
+ "video": {
+  "carpeta": "0-trailer",
+  "titulo": "Teatro de sombras",
+  "fecha": "Tráiler",
+  "gancho": [
+   "Apaga",
+   "la luz"
+  ],
+  "lema": [
+   "Teatro de sombras"
+  ],
+  "cierre": [
+   "Historias de miedo de Cartagena",
+   "Gratis, en el navegador. Mejor a oscuras."
+  ],
+  "nota": "Historias de miedo inspiradas en sitios, leyendas y sucesos de Cartagena y su comarca. Dentro, el botón «Qué es real» separa lo documentado de lo inventado y cita las fuentes.\n\nTeatro de sombras hecho por código. Manos y recortes generados con Gemini: no retratan a nadie. Narración con voz sintética (Cora, ElevenLabs). Música y sonidos creados por código.",
+  "texto": "En Cartagena hay historias que solo se cuentan de noche. Este teatro las cuenta con sombras: los recortes son de papel, las manos no, y la luz la llevas tú.",
+  "textos": {
+   "youtube.txt": [
+    "TÍTULO",
+    "Teatro de sombras: historias de miedo de Cartagena | Tráiler",
+    "",
+    "DESCRIPCIÓN",
+    "{TX}",
+    "",
+    "Entra gratis, en el navegador. Mejor a oscuras:",
+    "{WEB}",
+    "",
+    "Historias de miedo, sin sangre ni cuerpos.",
+    "",
+    "{NOTA}",
+    "",
+    "#Cartagena #HistoriasDeMiedo #TeatroDeSombras #LeyendasDeCartagena #RegiónDeMurcia",
+    "",
+    "ETIQUETAS",
+    "historias de miedo, cartagena, leyendas de cartagena, teatro de sombras, sombras chinas, misterio, cuentos de miedo, región de murcia, tráiler",
+    "",
+    "AL SUBIRLO",
+    "Vídeo: trailer.mp4 · Miniatura: miniatura.jpg · Subtítulos: trailer.es.srt · Público: «No, no está creado para niños»."
+   ],
+   "vertical-youtube.txt": [
+    "TÍTULO",
+    "Apaga la luz. Te vamos a dar otra 🕯️ Historias de miedo de Cartagena",
+    "",
+    "DESCRIPCIÓN",
+    "{TX}",
+    "",
+    "Gratis, en el navegador: {WEB}",
+    "",
+    "Historias de miedo, sin sangre ni cuerpos.",
+    "",
+    "{NOTA}",
+    "",
+    "#Shorts #Cartagena #HistoriasDeMiedo #TeatroDeSombras #LeyendasDeCartagena #RegiónDeMurcia",
+    "",
+    "ETIQUETAS",
+    "historias de miedo, cartagena, leyendas de cartagena, teatro de sombras, sombras chinas, misterio, cuentos de miedo, región de murcia, tráiler, shorts",
+    "",
+    "AL SUBIRLO",
+    "Vídeo: trailer-vertical.mp4 · Vídeo relacionado: trailer.mp4 · Público: «No, no está creado para niños»."
+   ],
+   "vertical-instagram.txt": [
+    "TEXTO",
+    "Apaga la luz. Te vamos a dar otra. 🕯️",
+    "",
+    "{TX}",
+    "",
+    "Es gratis y va en el navegador: enlace en la bio.",
+    "🔊 Mejor con sonido y a oscuras.",
+    "",
+    "{NOTA}",
+    "",
+    "#Cartagena #HistoriasDeMiedo #TeatroDeSombras #LeyendasDeCartagena #RegiónDeMurcia #Reels",
+    "",
+    "AL SUBIRLO",
+    "Vídeo: trailer-vertical.mp4 · Portada: portada.jpg · Enlace para la bio: {WEB} · Texto alternativo: Teatro de sombras. Una mano enorme sube detrás de un faro, a la luz de una llama."
+   ]
+  }
+ }
+}
