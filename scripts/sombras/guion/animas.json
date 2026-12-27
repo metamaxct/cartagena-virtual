@@ -1,0 +1,98 @@
+{
+ "voz": {
+  "1a": "En la verja del cementerio de los Remedios hay una frase en latín. Dice: todo eso pasó… como una sombra.",
+  "1b": "Pero una noche al año, contaban los viejos, las sombras vuelven a casa.",
+  "2a": "Del uno al dos de noviembre. En el campo de Cartagena se hacía una cama que nadie podía tocar. La mejor colcha. Las sábanas limpias.",
+  "2b": "Era para ellos.",
+  "2c": "Y se encendía una lamparilla de aceite por cada muerto de la casa. Acerca la luz. Enciende tres.",
+  "3a": "Esa noche no se salía. Pero uno dijo que no tenía miedo… y entró en el cementerio.",
+  "3b": "Al salir, algo le agarró la chaqueta.",
+  "3c": "Era el hierro de la puerta. Pero él ya se había muerto del susto.",
+  "4a": "Imagina que esta noche la cama la has hecho tú. Tres muertos. Tres luces.",
+  "4b": "Cuéntalas otra vez.",
+  "4c": "Cuatro. Y alguien busca a tientas la cerradura.",
+  "4d": "Las cerraduras no se podían tapar. Las ánimas tenían que entrar a ver su luz. ¿La dejas abierta… o la tapas?",
+  "4e": "Entra despacio. No mira a nadie. Se acuesta.",
+  "4f": "Por la mañana, la colcha está hundida. Y solo quedan tres luces.",
+  "4g": "Las luces se apagan una a una. Menos la cuarta.",
+  "4h": "Una por cada muerto de la casa. Esa… es la tuya.",
+  "5a": "Ya casi nadie hace esa cama.",
+  "5b": "Pero esta noche, antes de dormir, cuenta las luces de tu casa.",
+  "5c": "Por si sobra una."
+ },
+ "corto": [
+  "Cuenta las luces de esta habitación.",
+  "Noche de Ánimas en el campo de Cartagena. Se hacía una cama que nadie podía tocar. Era para los muertos.",
+  "Y una luz encendida por cada uno, para que encontraran el camino.",
+  "Contaban que uno que no tenía miedo entró esa noche en el cementerio. Al salir, algo le agarró la chaqueta.",
+  "Tú has encendido tres. Tres muertos, tres luces.",
+  "Vuelve a contar. Hay cuatro.",
+  "Y alguien busca la cerradura. ¿La dejas abierta, o la tapas?"
+ ],
+ "video": {
+  "carpeta": "2-animas",
+  "titulo": "La cama de las ánimas",
+  "sub": "Una historia de miedo de la noche de Ánimas",
+  "fecha": "Campo de Cartagena, 1 de noviembre",
+  "gancho": [
+   "Cuenta las luces",
+   "de esta habitación"
+  ],
+  "mini": [
+   "Era para",
+   "los muertos"
+  ],
+  "sello": "Noche de Ánimas",
+  "aire": [
+   1.1,
+   1,
+   0
+  ],
+  "planos": [
+   "cuenta",
+   "casa cama^cama",
+   "lamparas",
+   "reja agarra^algo",
+   "tres",
+   "cuarta",
+   "cerradura llave^dejas"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien deja la puerta abierta.",
+   "La cama y las luces son costumbre recogida de los vecinos. La cuarta luz es un cuento."
+  ],
+  "capitulos": [
+   "La verja",
+   "Una cama que nadie toca",
+   "Uno que no tenía miedo",
+   "La cuarta luz",
+   "Por si sobra una"
+  ],
+  "yt": "La cama de las ánimas: una historia de miedo de la noche de Ánimas en Cartagena",
+  "corto": "Cuenta las luces de esta habitación 🕯️ Noche de Ánimas",
+  "elige": "no",
+  "otro": "En la página la luz la llevas tú, y puedes dejar la puerta abierta.",
+  "ig": [
+   "Cuenta las luces de esta habitación. 🕯️",
+   "¿Dejarías la cerradura abierta, o la taparías?"
+  ],
+  "texto": "La noche de Ánimas, en el campo de Cartagena, se hacía una cama con la mejor colcha y nadie podía tocarla. Era para los muertos de la casa.",
+  "aviso": "Historia de miedo, sin sangre ni cuerpos.",
+  "nota": "La cama, las lamparillas y el cuento de la chaqueta los contaron vecinos mayores del campo de Cartagena. La cuarta luz, la mano y los dos finales son inventados.",
+  "tags": "#Cartagena #NocheDeÁnimas #HistoriasDeMiedo",
+  "etiquetas": "noche de ánimas, cartagena, campo de cartagena, historias de miedo, leyendas de cartagena, todos los santos, teatro de sombras, cementerio de los remedios",
+  "alt": "Teatro de sombras. Una cama antigua vacía y cuatro lamparillas encendidas sobre un arca, a la luz de una llama.",
+  "marcas": {
+   "cuarta": {
+    "hay": [
+     [
+      5,
+      "hay",
+      0,
+      -0.25
+     ]
+    ]
+   }
+  }
+ }
+}

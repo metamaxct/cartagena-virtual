@@ -1,0 +1,127 @@
+{
+ "voz": {
+  "1a": "Frente a Cabo de Palos hay una roca. La llaman la Hormiga. En la roca había un faro, y en el faro vivía una familia.",
+  "1b": "Una noche de 1869… el mar subió a buscarla.",
+  "1c": "Arrancó los cuatro muros. Al farero lo sacaron vivo. A su mujer y a sus hijos se los quedó el agua.",
+  "1d": "Levantaron otro faro. Redondo, para que el mar no tuviera de dónde agarrar.",
+  "2a": "Treinta y siete años después. Agosto. Sol, y el mar como un plato.",
+  "2b": "El Sirio viene de Génova y va a América. Lleva a cientos de emigrantes. Y va demasiado cerca de la costa.",
+  "2c": "Baja la luz. Mira debajo.",
+  "2d": "El crujido se oyó desde tierra.",
+  "3a": "El Joven Miguel, un velero pequeño, se amarró al barco que se hundía. Su patrón sacó a cientos de personas.",
+  "3b": "Y en la Hormiga, el farero José Acosta y su ayudante tiraban de los que llegaban nadando. Subieron a unas cien personas a una piedra donde apenas cabía el faro.",
+  "3c": "Cuentan que algunos subían solos. Como si alguien los levantara desde abajo.",
+  "4a": "El Sirio no se hundió aquel día. Se quedó nueve noches ahí, con la proa fuera. Y dentro, los que nadie pudo sacar.",
+  "4b": "Imagina que te toca guardar la luz.",
+  "4c": "La octava noche suena un golpe en el casco. Otro. Otro. Cuatro.",
+  "4d": "Cuatro golpes. Una mujer y tres niños. ¿Sigues alumbrando… o apagas?",
+  "4e": "No venía a llevarse a nadie.",
+  "4f": "Llevaba treinta y siete años devolviendo gente a la roca.",
+  "4g": "Los oyes subir por la escalera.",
+  "4h": "Y no vuelves a encender para ver quién era.",
+  "5a": "El lunes, a media mañana, el barco crujió por última vez y se fue al fondo.",
+  "5b": "El faro sigue encendido. Hoy nadie vive en él. Pero si pasas de noche en barco, cuenta los destellos.",
+  "5c": "Tres. Y luego espera… por si falta uno."
+ },
+ "corto": [
+  "Baja la luz. Mira lo que hay debajo de ese barco.",
+  "Es el Sirio. Cuatro de agosto de {1906.|mil novecientos seis} Cientos de emigrantes, y el mar como un plato.",
+  "Chocó frente a Cabo de Palos. El farero y su ayudante subieron a unas cien personas a su roca.",
+  "En esa misma roca, años antes, el mar se había llevado el faro. Y a la familia del farero.",
+  "El barco tardó días en hundirse. Imagina que una noche suena un golpe en el casco. Otro. Otro. Cuatro.",
+  "Una mujer y tres niños.",
+  "¿Sigues alumbrando, o apagas?"
+ ],
+ "video": {
+  "carpeta": "1-sirio",
+  "titulo": "La mano de la Hormiga",
+  "sub": "Una historia de miedo sobre el naufragio del Sirio",
+  "fecha": "El naufragio del Sirio, 1906",
+  "gancho": [
+   "Mira debajo",
+   "de ese barco"
+  ],
+  "mini": [
+   "Algo subió",
+   "del mar"
+  ],
+  "sello": "Cabo de Palos",
+  "aire": [
+   0.7,
+   1
+  ],
+  "planos": [
+   "debajo",
+   "cruza",
+   "choca! roca^ayudante",
+   "viejo ruina^y",
+   "noche",
+   "mano",
+   ""
+  ],
+  "marcas": {
+   "noche": {
+    "golpes": [
+     [
+      4,
+      "golpe",
+      0,
+      0
+     ],
+     [
+      4,
+      "otro",
+      0,
+      -0.34
+     ],
+     [
+      4,
+      "otro",
+      1,
+      -0.34
+     ],
+     [
+      4,
+      "cuatro",
+      0,
+      -0.34
+     ]
+    ]
+   },
+   "mano": {
+    "crece": [
+     [
+      6,
+      "",
+      0,
+      -0.3
+     ]
+    ]
+   }
+  },
+  "cierre": [
+   "Hay otro final: el de quien la apaga.",
+   "El naufragio es real. La mano, los golpes y el zapato son un cuento."
+  ],
+  "capitulos": [
+   "El faro viejo",
+   "Las cuatro de la tarde",
+   "Cien en la roca",
+   "Nueve noches",
+   "El último crujido"
+  ],
+  "yt": "La mano de la Hormiga: una historia de miedo sobre el naufragio del Sirio",
+  "corto": "Mira debajo de ese barco 🖐️ El Sirio, 1906",
+  "otro": "En la página la luz la llevas tú, y puedes apagarla.",
+  "ig": [
+   "Mira debajo de ese barco. 🖐️",
+   "¿Seguirías alumbrando, o apagarías?"
+  ],
+  "texto": "Agosto de 1906. Un barco lleno de emigrantes choca contra un bajo frente a Cabo de Palos y tarda días en hundirse. Una noche, alguien golpea el casco. Cuatro veces.",
+  "aviso": "Aviso: historia de miedo sobre un naufragio real. No muestra heridas ni cuerpos.",
+  "nota": "Qué es real: el naufragio del Sirio frente a Cabo de Palos (4 de agosto de 1906), el rescate del Joven Miguel, los náufragos que acogió el farero de la Hormiga y el temporal que destruyó el faro anterior (que murió la familia del farero lo cuenta una sola fuente). La fecha en que se hundió no está clara: unas fuentes dicen el 13 de agosto y otras, el 21. La mano, los golpes, el zapato y lo que «cuentan» son un cuento nuestro: no conocemos ninguna leyenda sobre esto.",
+  "tags": "#Cartagena #CaboDePalos #Sirio #HistoriasDeMiedo #TeatroDeSombras #RegiónDeMurcia",
+  "etiquetas": "Sirio, naufragio del Sirio, Cabo de Palos, islas Hormigas, Cartagena, historias de miedo, cuento de terror, teatro de sombras, sombras chinas, leyendas, faro, Región de Murcia, naufragios",
+  "alt": "Teatro de sombras. Una mano enorme sube del mar junto a un barco encallado, a la luz de una llama."
+ }
+}

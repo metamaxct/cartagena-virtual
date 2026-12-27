@@ -112,7 +112,7 @@ Las manos son vídeos generados con inteligencia artificial; los recortes y la v
 
 ## Vídeos
 
-Con el servidor en marcha (`python scripts/serve.py 8796`): `python scripts/sombras/videos.py largo`, `short`, `mini` y `textos`. Salen en `maquetas/sombras/1-sirio/`, que no se sube. `graba.js` lleva la obra cuadro a cuadro: apunta cada sonido y cada frase y monta después la banda con el `sonido.js` de verdad. El largo usa la voz de la obra y enseña el final de quien sigue alumbrando; el short tiene su propia toma de Cora.
+Con el servidor en marcha (`python scripts/serve.py 8796`): `python scripts/sombras/videos.py sirio largo`, `short`, `mini` y `textos`. Salen en `maquetas/sombras/1-sirio/`, que no se sube. `graba.js` lleva la obra cuadro a cuadro: apunta cada sonido y cada frase y monta después la banda con el `sonido.js` de verdad. El largo usa la voz de la obra y enseña el final de quien sigue alumbrando; el short tiene su propia toma de Cora.
 
 ## Fuentes
 

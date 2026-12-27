@@ -10,11 +10,67 @@ RAIZ = Path(__file__).resolve().parents[2]; ORI = RAIZ / 'raw/sombras'; SALE = R
 def guarda(a, nombre, q=88):
     Image.fromarray(np.clip(a, 0, 255).astype('u1')).save(SALE / f'{nombre}.webp', quality=q, method=6, lossless=nombre in ('mano', 'garra', 'toca'))  # las manos sin pérdida: comprimidas, el borde sale dentado
     print(nombre, a.shape[::-1], (SALE / f'{nombre}.webp').stat().st_size // 1024, 'KB', flush=True)
+SIRIO = ('barco', 'isla', 'viejo', 'ruina', 'navega', 'laud', 'rescate')
+AIRE = ('cubo', 'halcon')  # cuelgan o vuelan: dejan un margen debajo, porque la última fila de un recorte se alarga hasta el suelo
+def sinsuelo(a):
+    """Quita la raya de suelo del dibujo: las filas de abajo que sobresalen por los lados. El suelo lo pone la página"""
+    m = a > .5; F = [np.nonzero(f)[0] for f in m]; ancho = np.array([f[-1] - f[0] if len(f) else 0 for f in F]); n = len(a) // 10; tope = ancho[-n // 2:].max(); r = len(a) - 1
+    while r > 0 and (ancho[r] > tope * .95 or len(a) - r < 8): r -= 1
+    if len(a) - r < len(a) * .17: a = a[:r - 1]
+    ys, xs = np.nonzero(a > .5); return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 def recorte(nombre):
     tinta = lambda n: np.clip((255 - np.asarray(Image.open(ORI / f'{n}.jpg').convert('L')).astype('f4') - 60) / 135, 0, 1)
     a = tinta(nombre); ys, xs = np.nonzero(tinta({'ruina': 'viejo'}.get(nombre, nombre)) > .5); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]  # las ruinas usan la caja del faro viejo: es la misma roca
+    if nombre not in SIRIO + AIRE: a = sinsuelo(a)
     L, n = nd.label(a > .3); t = nd.sum(a > .3, L, range(1, n + 1)); a = a * ~np.isin(L, [i + 1 for i in range(n) if t[i] < 30])  # motas
-    W, H = 2048, 1152; k = min((W - 24) / a.shape[1], (H - 12) / a.shape[0]); im = Image.fromarray((a * 255).astype('u1')).resize((round(a.shape[1] * k), round(a.shape[0] * k)), Image.LANCZOS); o = Image.new('L', (W, H)); o.paste(im, ((W - im.width) // 2, H - im.height)); guarda(np.asarray(o), nombre)
+    W, H = 2048, 1152; aire = 26 if nombre in AIRE else 0; k = min((W - 24) / a.shape[1], (H - 12 - aire) / a.shape[0]); im = Image.fromarray((a * 255).astype('u1')).resize((round(a.shape[1] * k), round(a.shape[0] * k)), Image.LANCZOS); o = Image.new('L', (W, H)); o.paste(im, ((W - im.width) // 2, H - im.height - aire)); guarda(np.asarray(o), nombre)
+def deriva(de, nombre, fn):
+    """Una variante hecha a partir de otro recorte ya listo"""
+    guarda(fn(np.asarray(Image.open(SALE / f'{de}.webp').convert('L')).astype('f4')), nombre)
+def hundida(a):
+    """La cama después de que alguien haya dormido: la colcha y la almohada bajan en el centro"""
+    H, W = a.shape; y = np.arange(H)[:, None] * np.ones((1, W)); x = np.arange(W)[None] * np.ones((H, 1)); u = x / W; hoyo = 74 * np.exp(-((u - .50) / .17) ** 2) + 52 * np.exp(-((u - .80) / .045) ** 2); alto = np.clip((H * .80 - y) / (H * .30), 0, 1) * np.clip((u - .19) / .05, 0, 1) * np.clip((.90 - u) / .03, 0, 1)
+    return nd.map_coordinates(a, [y - hoyo * alto, x], order=1, mode='nearest')
+def marco(a):
+    """La puerta, abierta: se vacía la hoja y queda el marco de piedra"""
+    b = Image.fromarray(a.astype('u1')); W, H = b.size; ImageDraw.Draw(b).polygon([(round(W * x), round(H * y)) for x, y in HUECO], fill=0); return np.asarray(b).astype('f4')
+def abierta(a):
+    """La caja, con la tapa levantada: se separa la tapa y se pone de pie detrás, vista por dentro"""
+    ys, xs = np.nonzero(a > 128); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max(); corte = y0 + round((y1 - y0) * .275); b = Image.fromarray(a.astype('u1')); tapa = b.crop((x0, y0 + 8, x1 + 1, corte - 6)); tapa = tapa.transpose(Image.FLIP_TOP_BOTTOM).resize((tapa.width, round(tapa.height * 1.5))); b.paste(0, (0, 0, b.width, corte)); b.paste(tapa, (x0, corte - tapa.height - 7))
+    return np.asarray(b).astype('f4')
+def falta(a):
+    """La fila de mineros, con el hueco del segundo niño"""
+    a = a.copy(); a[:, 1250:1630] = 0; return a
+def octavo(a):
+    """El último de la fila, solo y sin farol"""
+    a = a.copy(); a[702:840, 1955:] = 0; a[:, :1745] = 0; m = nd.binary_dilation(a > 90, iterations=9); L, n = nd.label(m); t = nd.sum(m, L, range(1, n + 1)); a = a * (L == 1 + int(np.argmax(t))); ys, xs = np.nonzero(a > 90); im = Image.fromarray(a.astype('u1')).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)); k = 1140 / im.height; im = im.resize((round(im.width * k), 1140), Image.LANCZOS); o = Image.new('L', (2048, 1152)); o.paste(im, ((2048 - im.width) // 2, 12)); return np.asarray(o).astype('f4')
+def cupula():
+    """La tumba de la cúpula: un dado de piedra y media naranja con el ojo abierto arriba"""
+    W, H = 2048 * 2, 1152 * 2; im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im); cx = W // 2; d.rectangle((cx - 1010, 1420, cx + 1010, H), fill=255); d.rectangle((cx - 1070, 1360, cx + 1070, 1440), fill=255); d.ellipse((cx - 930, 380, cx + 930, 2240), fill=255); d.rectangle((cx - 1010, 1440, cx + 1010, H), fill=255); d.rectangle((cx - 300, 0, cx + 300, 560), fill=0); d.rectangle((cx - 360, 470, cx - 300, 640), fill=255); d.rectangle((cx + 300, 470, cx + 360, 640), fill=255)
+    d.pieslice((cx - 230, 1640, cx + 230, 2100), 180, 360, fill=0); d.rectangle((cx - 230, 1868, cx + 230, H), fill=0)
+    for r in (300, 330): d.arc((cx - r, 1870 - r, cx + r, 1870 + r), 180, 360, fill=0, width=7)
+    for k in range(1, 6):
+        y = 640 + k * 118; r = max(0, 930 ** 2 - (1310 - y) ** 2) ** .5; d.arc((cx - r, y - 70, cx + r, y + 70), 12, 168, fill=0, width=6)
+    for y in range(1530, H, 110):
+        for z in (-1, 1): d.line((cx + z * 370, y, cx + z * 1010, y), fill=0, width=6)
+        for x in range(430 + (y // 110 % 2) * 90, 1010, 190):
+            for z in (-1, 1): d.line((cx + z * x, y, cx + z * x, y + 110), fill=0, width=6)
+    a = np.asarray(im.resize((W // 2, H // 2), Image.LANCZOS)).astype('f4'); guarda(a, 'cupula')
+def pozo():
+    """Las paredes de un pozo de mina: roca a los dos lados y codales de madera. Casa consigo mismo por arriba y por abajo"""
+    W, H = 2048, 1152; rng = np.random.default_rng(7); im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im); n = 48
+    for lado in (0, 1):
+        r = rng.normal(0, 26, n) + 34 * np.sin(np.arange(n) / n * 2 * np.pi * 3 + lado); m = 610 + r; P = [(m[i % n], i * H / n + (rng.uniform(-7, 7) if 0 < i < n else 0)) for i in range(n + 1)]; Q = [(-5, 0)] + P + [(-5, H)]; d.polygon([(W - x if lado else x, y) for x, y in Q], fill=255)
+    for y in (150, 726):
+        for x in (560, W - 560 - 150): d.rectangle((x, y, x + 150, y + 34), fill=255)
+        for x in (690, W - 690 - 26): d.rectangle((x, y - 90, x + 26, y + 120), fill=255)
+    a = np.asarray(im).astype('f4'); veta = Image.new('L', (W, H), 0); v = ImageDraw.Draw(veta)
+    for _ in range(90):
+        x, y = rng.uniform(0, 560), rng.uniform(20, H - 90); x = x if rng.random() < .5 else W - x; q = [(x, y)]
+        for _ in range(4): q.append((q[-1][0] + rng.uniform(-34, 34), q[-1][1] + rng.uniform(4, 22)))
+        v.line(q, fill=255, width=3)
+    guarda(nd.gaussian_filter(np.where(np.asarray(veta) > 0, 0, a), .8, mode='wrap'), 'pozo')
+HUECO = [(.374, .235), (.41, .2), (.455, .18), (.5, .174), (.545, .18), (.59, .2), (.626, .235), (.626, 1), (.374, 1)]
 def nada():
     """Separa a los nadadores y los coloca a distinto tamaño y hondura, para que no parezcan un desfile"""
     a = np.clip((255 - np.asarray(Image.open(ORI / 'nada.jpg').convert('L')).astype('f4') - 60) / 135, 0, 1); L, n = nd.label(nd.binary_dilation(a > .3, iterations=3)); C = sorted([c for i, c in enumerate(nd.find_objects(L)) if (L == i + 1).sum() > 4000], key=lambda c: c[1].start); o = Image.new('L', (2048, 1152))
@@ -42,4 +98,4 @@ def mano(): guarda(atlas(distancia(cuadros('mano-abre.mp4', slice(270, 990)), (2
 def toca(): guarda(atlas(distancia(cuadros('mano-toca.mp4', slice(270, 990), slice(24, 144)), (256, 256), .16), 16), 'toca', 90)  # solo los golpes, sin saltar cuadros
 def garra(): guarda(atlas(distancia(cuadros('mano-garra.mp4', slice(None)), (320, 180), .16), 8), 'garra', 90)
 if __name__ == '__main__':
-    for q in sys.argv[1:] or ['barco', 'isla', 'viejo', 'ruina', 'navega', 'laud', 'rescate', 'nada', 'zapato', 'mano', 'garra', 'toca']: {'zapato': zapato, 'nada': nada, 'mano': mano, 'garra': garra, 'toca': toca}.get(q, lambda: recorte(q))()
+    for q in sys.argv[1:] or ['barco', 'isla', 'viejo', 'ruina', 'navega', 'laud', 'rescate', 'nada', 'zapato', 'mano', 'garra', 'toca']: {'zapato': zapato, 'nada': nada, 'mano': mano, 'garra': garra, 'toca': toca, 'camausada': lambda: deriva('cama', 'camausada', hundida), 'cajaabierta': lambda: deriva('caja', 'cajaabierta', abierta), 'pozo': pozo, 'cupula': cupula, 'octavo': lambda: deriva('enfermeros', 'octavo', octavo), 'falta': lambda: deriva('mineros', 'falta', falta), 'marco': lambda: deriva('puerta', 'marco', marco)}.get(q, lambda: recorte(q))()

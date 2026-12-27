@@ -1,0 +1,84 @@
+{
+ "voz": {
+  "1a": "Cuenta la leyenda que el hijo de un rey de Francia iba en barco a Santiago. Y el mar se volvió loco.",
+  "1b": "Creyó que la tormenta lo buscaba a él. Tendió su manto sobre el agua… y saltó.",
+  "1c": "No se hundió. Mira qué lo llevaba.",
+  "2a": "Llegó a Cabo de Palos. Y en el monte Miral, los ángeles le levantaron una ermita.",
+  "2b": "Se llamaba Ginés. Vivió allí veinticinco años.",
+  "3a": "Abajo, en el monasterio, eran veintitrés. Entonces llegó la peste.",
+  "3b": "Se apagaron todos. Ginés aguantó hasta que volvieron sus hermanos. Y murió.",
+  "4a": "Años después, un sobrino se llevó el cuerpo a Francia. Había prometido no hacerlo.",
+  "4b": "Imagina que te toca velar la caja, en la bodega del barco.",
+  "4c": "A medianoche, algo rasca la madera. Desde dentro.",
+  "4d": "¿La abres… o no?",
+  "4e": "Está vacía.",
+  "4f": "El santo ya iba de vuelta.",
+  "4g": "Llegas a Francia. Abren la caja delante de todos. No hay nadie.",
+  "4h": "Entonces… ¿con quién has viajado?",
+  "5a": "Dicen que volvió solo, y que está enterrado cerca de su ermita. Nadie sabe dónde.",
+  "5b": "Un geógrafo árabe escribió que cerca de Cartagena había una tumba con una cúpula. Ningún pájaro podía cruzarla. Caían dentro.",
+  "5c": "Las ermitas del monte se han caído. Si subes… mira si pasan pájaros."
+ },
+ "corto": [
+  "Algo rasca esta caja. Desde dentro.",
+  "Dentro va San Ginés de la Jara. Cuenta la leyenda que se tiró al mar en plena tormenta, y que su manto no se hundió.",
+  "Vivió veinticinco años en un monte de Cartagena, en una ermita que levantaron los ángeles.",
+  "Cuando murió, un sobrino se llevó el cuerpo a Francia. Había prometido no hacerlo.",
+  "Imagina que te toca velar la caja en el barco.",
+  "A medianoche, algo rasca la madera.",
+  "¿La abres, o no?"
+ ],
+ "video": {
+  "carpeta": "4-gines",
+  "titulo": "El santo que volvió",
+  "sub": "Una historia de miedo sobre San Ginés de la Jara",
+  "fecha": "La leyenda de San Ginés de la Jara",
+  "gancho": [
+   "Algo rasca",
+   "esta caja"
+  ],
+  "mini": [
+   "Algo rasca",
+   "desde dentro"
+  ],
+  "sello": "San Ginés de la Jara",
+  "aire": [
+   1.9,
+   1
+  ],
+  "planos": [
+   "rasca",
+   "caja nave^Cuenta manto^manto",
+   "ermita",
+   "sobrino",
+   "vela",
+   "rasca2^algo",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien no abre la caja.",
+   "La leyenda es antigua. La noche en la bodega es un cuento."
+  ],
+  "capitulos": [
+   "El manto",
+   "La ermita de los ángeles",
+   "Veintitrés luces",
+   "La caja",
+   "La cúpula"
+  ],
+  "yt": "El santo que volvió: una historia de miedo sobre San Ginés de la Jara",
+  "corto": "Algo rasca esta caja desde dentro ⚰️ San Ginés de la Jara",
+  "elige": "si",
+  "otro": "En la página la luz la llevas tú, y puedes dejar la caja cerrada.",
+  "ig": [
+   "Algo rasca esta caja. Desde dentro. ⚰️",
+   "¿La abrirías, o no?"
+  ],
+  "texto": "Cuenta la leyenda que San Ginés de la Jara cruzó el mar sobre su manto y vivió veinticinco años en un monte de Cartagena. Cuando murió, un sobrino se llevó el cuerpo a Francia. La caja llegó vacía.",
+  "aviso": "Historia de miedo, sin sangre ni cuerpos.",
+  "nota": "La vida del santo es la que cuenta la leyenda. La noche en la bodega, lo que rasca y los dos finales son inventados.",
+  "tags": "#Cartagena #SanGinésDeLaJara #HistoriasDeMiedo",
+  "etiquetas": "san ginés de la jara, cartagena, monte miral, cabo de palos, leyendas, historias de miedo, teatro de sombras, mar menor",
+  "alt": "Teatro de sombras. Una caja cerrada en la bodega de un barco medieval, a la luz de una llama."
+ }
+}

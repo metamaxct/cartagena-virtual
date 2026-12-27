@@ -1,14 +1,14 @@
-// Grabadora del teatro de sombras. La inyecta scripts/sombras/videos.py en sombras.html: la obra es la misma, pero el reloj lo lleva el número de cuadro.
+// Grabadora del teatro de sombras. La inyecta scripts/sombras/videos.py en sombras.html, junto al montaje/ de cada historia: la obra es la misma, pero el reloj lo lleva el número de cuadro.
 (() => {
   const lim = (v, a, b) => Math.min(b, Math.max(a, v)), suave = (u) => { const x = lim(u, 0, 1); return x * x * (3 - 2 * x); };
   const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); };
   let T = 0, mudo = true, ruidos = [], voces = [], amb = [1], golpes = 0;
   // sonido.js y la voz están sustituidos: en vez de sonar, apuntan cuándo
   window.anota = (nombre, args) => { if (nombre === 'casco') golpes++; if (nombre === 'ambiente') amb = args; if (!mudo) ruidos.push({ t: T, nombre, args }); };
-  HTMLMediaElement.prototype.play = function () { if (!mudo) voces.push({ t: T, id: this.src.split('/').pop().slice(0, 2) }); return Promise.resolve(); };
+  HTMLMediaElement.prototype.play = function () { if (!mudo) voces.push({ t: T, id: this.src.split('/').pop().split('.')[0] }); return Promise.resolve(); };
 
   window.graba = async (o) => {
-    const { ancho, alto, fps, fotos = null } = o, S = window.sombras, { e, f, h, taller } = S, tela = document.querySelector('#tela'), $ = (s) => document.querySelector(s), alta = alto > ancho, dt = 1 / fps; S.avanza(0);
+    const { ancho, alto, fps, fotos = null } = o, S = window.sombras, { e, f, h, taller } = S, tela = document.querySelector('#tela'), $ = (s) => document.querySelector(s), alta = alto > ancho, dt = 1 / fps; S.avanza(0); e.t = 0;
     if (tela.width !== ancho || tela.height !== alto) throw Error(`la tela mide ${tela.width}×${tela.height}`);
     // ---------- rótulos ----------
     const mesa = new OffscreenCanvas(ancho, alto), x = mesa.getContext('2d', { alpha: false }), u = Math.min(ancho, alto) / 1080, X = ancho / 2 / u, H = alto / u;
@@ -17,8 +17,8 @@
     const velo = (y0, y1, a0, a1) => { const g = x.createLinearGradient(0, y0 * u, 0, y1 * u); g.addColorStop(0, `rgba(4,6,10,${a0})`); g.addColorStop(1, `rgba(4,6,10,${a1})`); x.fillStyle = g; x.fillRect(0, y0 * u, ancho, (y1 - y0) * u); }, negro = (n) => { if (n > 0) { x.globalAlpha = n; x.fillStyle = '#000'; x.fillRect(0, 0, ancho, alto); x.globalAlpha = 1; } };
     function cierre(q) {
       if (q <= 0) return; sombra(0); x.globalAlpha = q * 0.66; x.fillStyle = '#05070b'; x.fillRect(0, 0, ancho, alto); x.globalAlpha = q; sombra(14); const y = H * 0.4, d = 'metamaxct.github.io/cartagena-virtual';
-      letra(alta ? 88 : 92); pinta('Ahora, la luz', X, y, '#fff3da'); pinta('la llevas tú', X, y + 102, '#fff3da'); letra(40, 'Georgia', 'italic'); pinta('Hay otro final: el de quien la apaga.', X, y + 176, '#f0dcb4'); cabe(d, 48, 900, 'Segoe UI', '700'); pinta(d, X, y + 268, '#ffcf70');
-      letra(27, 'Georgia', 'italic'); pinta('El naufragio es real. La mano, los golpes y el zapato son un cuento.', X, y + 338, '#e2cfa9'); pinta('Voz: Cora (ElevenLabs) · Manos y recortes: Gemini', X, y + 378, '#e2cfa9'); x.globalAlpha = 1; sombra(0);
+      letra(alta ? 88 : 92); pinta('Ahora, la luz', X, y, '#fff3da'); pinta('la llevas tú', X, y + 102, '#fff3da'); letra(40, 'Georgia', 'italic'); pinta(o.cierre[0], X, y + 176, '#f0dcb4'); cabe(d, 48, 900, 'Segoe UI', '700'); pinta(d, X, y + 268, '#ffcf70');
+      cabe(o.cierre[1], 27, 960, 'Georgia', 'italic'); pinta(o.cierre[1], X, y + 338, '#e2cfa9'); letra(27, 'Georgia', 'italic'); pinta('Voz: Cora (ElevenLabs) · Manos y recortes: Gemini', X, y + 378, '#e2cfa9'); x.globalAlpha = 1; sombra(0);
     }
     function palabras() {
       const q = o.grupos.find((g) => T >= g.a && T < g.b); if (!q) { sombra(0); return; }
@@ -37,48 +37,31 @@
     function papel(s, cx, y, oscuro, q) { letra(38); const w = x.measureText(s).width / u + 64; sombra(10); x.fillStyle = oscuro ? '#35261a' : '#ecc983'; x.beginPath(); x.roundRect((cx - w / 2) * u, (y - 50) * u, w * u, 76 * u, 8 * u); x.fill(); if (q > 0) { sombra(0); x.strokeStyle = `rgba(255,243,218,${q})`; x.lineWidth = 6 * u; x.stroke(); } sombra(0); pinta(s, cx, y, oscuro ? '#f0dcb4' : '#22160c'); }
     function rotuloLargo() {
       x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.globalAlpha = 1; const a = suave((T - 0.6) / 0.8) * (1 - suave((T - o.entrada + 0.9) / 0.5));
-      if (a > 0) { x.globalAlpha = a; velo(0, 1080, 0.3, 0.3); sombra(18); marca(420); letra(118); pinta('La mano de la Hormiga', X, 560, '#fff3da'); letra(46, 'Georgia', 'italic'); pinta('Una historia de miedo sobre el naufragio del Sirio', X, 640, '#f0dcb4'); x.globalAlpha = 1; }
+      if (a > 0) { x.globalAlpha = a; velo(0, 1080, 0.3, 0.3); sombra(18); marca(420); letra(118); pinta(o.titulo, X, 560, '#fff3da'); letra(46, 'Georgia', 'italic'); pinta(o.sub, X, 640, '#f0dcb4'); x.globalAlpha = 1; }
       if (T < o.entrada) negro(Math.max(1 - suave(T / 0.8), suave((T - o.entrada + 0.5) / 0.45)));
-      if (pregunta != null) { const q = suave((T - pregunta) / 0.35) * (1 - suave((T - pregunta - 4.3) / 0.4)); if (q > 0) { x.globalAlpha = q; papel('Seguir alumbrando', X - 200, 968, false, suave((T - pregunta - 3.3) / 0.3)); papel('Apagar la luz', X + 220, 968, true, 0); x.globalAlpha = 1; } }
+      if (pregunta != null) { const q = suave((T - pregunta) / 0.35) * (1 - suave((T - pregunta - 4.3) / 0.4)); if (q > 0) { x.globalAlpha = q; una('rotulos', () => { g.botones = ['#alumbra', '#apaga'].map((b) => $(b).textContent); }); const B = g.botones, w = B.map((b) => { letra(38); return x.measureText(b).width / u + 64; }), a0 = X - (w[0] + w[1] + 34) / 2, m = suave((T - pregunta - 3.3) / 0.3); papel(B[0], a0 + w[0] / 2, 968, false, o.elige === 'no' ? 0 : m); papel(B[1], a0 + w[0] + 34 + w[1] / 2, 968, true, o.elige === 'no' ? m : 0); x.globalAlpha = 1; } }
       if (fin != null) { cierre(suave((T - fin) / 0.9)); negro(suave((T - fin - o.cola + 0.8) / 0.75)); } sombra(0);
     }
     // ---------- montajes ----------
     const caps = [], texto = () => $('#texto').textContent; let hecho = {}; const una = (k, fn) => { if (!hecho[k]) { hecho[k] = T || 1e-6; fn(); } };
+    const g = { S, e, f, h, luz: S.luz, taller, texto, una, $, hecho, golpes: 0 };
     function dirigeLargo() {
-      if (T < o.entrada) { una('mar', () => window.anota('ambiente', [0.7, 1])); return; }
-      una('empieza', () => { S.empieza(0); golpes = 0; }); if (caps.length < f.n + 1) caps.push([T, f.n]);
-      if (f.n === 0) { const s = T - hecho.empieza; if (s > 2.5) una('v1', () => S.toca(0.42, 0.12)); if (s > 6) una('v2', () => S.toca(-0.02, 0.0)); if (s > 10) una('v3', () => S.toca(0.45, 0.25)); if (texto().startsWith('Arrancó')) una('v4', () => S.toca(-0.5, 0.12)); if (texto().startsWith('Redondo')) una('v5', () => S.toca(-0.42, 0.3)); }
-      if (f.n === 1 && texto() === 'Mira debajo.') una('bajo', () => S.toca(0.72, -0.38)); if (hecho.bajo && golpes) una('sube', () => S.toca(0.35, 0.5));
-      if (f.n === 2) { if (texto().startsWith('Su patrón')) una('p', () => S.toca(0.95, 0.35)); if (texto().startsWith('Y en la Hormiga')) una('q', () => S.toca(-0.55, 0.42)); if (texto() === 'Mira debajo de los que nadan.') una('nadan', () => S.toca(0.12, -0.5)); }
-      if (f.n === 3) { if (texto().startsWith('Se quedó')) una('w', () => S.toca(0.55, 0.15)); if (texto().startsWith('Imagina')) una('w2', () => S.toca(-0.6, 0.18)); if (texto() === 'Busca en la niebla.') { una('b', () => S.toca(0.95, 0.12)); if (T - hecho.b > 2.2) una('b2', () => S.toca(0.02, 0.05)); } if (!$('#elige').hidden) { una('elige', () => { pregunta = T; }); if (T - pregunta > 4) una('clic', () => $('#alumbra').click()); } }
+      if (T < o.entrada) { una('mar', () => window.anota('ambiente', o.aire)); return; }
+      una('empieza', () => { S.empieza(0); golpes = 0; }); if (caps.length < f.n + 1) caps.push([T, f.n]); g.golpes = golpes; obra.largo?.(T);
+      if (!$('#elige').hidden) { una('elige', () => { pregunta = T; }); if (T - pregunta > 4) una('clic', () => $(o.elige === 'no' ? '#apaga' : '#alumbra').click()); }
       if (document.body.dataset.fin && fin == null) fin = T;
     }
     const nadie = function* () { yield () => false; }, hasta = (c, tope = 60) => { for (let i = 0; i < tope * fps; i++) { S.avanza(dt); if (c()) return; } throw Error('no llega'); };
-    const PLANOS = {
-      debajo() { S.monta(1); S.avanza(19); return [[0.12, () => S.toca(0.72, -0.38)]]; },
-      cruza() { S.monta(1); S.avanza(9.5); S.toca(-0.35, 0.62); S.avanza(1); return []; },
-      choca() { S.monta(1); S.avanza(18); S.toca(0.72, -0.38); golpes = 0; hasta(() => golpes); return [[0, () => { window.anota('casco', [1]); window.anota('cruje', [4, 1]); }]]; },
-      roca() { S.monta(2); S.avanza(11.5); return []; },
-      viejo() { S.monta(0); hasta(() => h.ver && h.y > -1.5); return []; },
-      ruina() { S.monta(0); hasta(() => texto().startsWith('Arrancó')); S.avanza(1.6); S.toca(-0.45, 0.12); return []; },
-      noche(p) {
-        S.monta(3); S.avanza(3.5); taller.dirige(nadie()); S.toca(0.2, 0.12); S.avanza(1.5); const k = p.golpes;
-        const L = [[k[0] - 1.9, () => { e.fuente = 'toca'; e.blanda = 0.045; Object.assign(h, { x: 0.13, y: -1.15, lado: 0.64, cuadro: 27, ver: 1 }); taller.va(h, 'y', -0.5, 1.4); S.toca(0.06, 0.02); f.mira = 0.25; }]];
-        k.forEach((g, i) => L.push([g - 0.2, () => taller.va(h, 'cuadro', 34, 0.2, (z) => z * z)], [g, () => { window.anota('casco', [0.75 + i * 0.09]); e.temblor = 1; }], [g + 0.14, () => taller.va(h, 'cuadro', 28, 0.34)])); return L;
-      },
-      mano(p) {
-        S.monta(3); S.avanza(3.5); taller.dirige(nadie()); Object.assign(h, { cuadro: 100, ver: 0 }); f.alza = 0; f.mueve = taller.manoViva; taller.va(f, 'alza', 1, 1.6); S.toca(-0.55, 0.2); S.avanza(2);
-        return [[0.1, () => S.toca(0.02, 0.05)], [p.crece, () => { taller.va(f, 'enorme', 1, 6); taller.va(e, 'niebla', 0.5, 4); window.anota('crece', [6]); }]];
-      } };
+    Object.assign(g, { nadie, hasta: (c, t) => hasta(() => { g.golpes = golpes; return c(); }, t) }); Object.defineProperty(g, 'golpes', { get: () => golpes, set: (n) => { golpes = n; } }); const obra = window.MONTAJE(g), PLANOS = obra.planos; f.prisa = true;
     let plano = -1, cola = [];
     function dirigeCorto() {
-      const i = o.planos.findLastIndex((p) => T >= p.t - 1e-3); if (i !== plano) { plano = i; const p = o.planos[i]; mudo = true; cola = PLANOS[p.plano](p).map(([s, fn]) => ({ t: p.t + s, fn })).sort((a, b) => a.t - b.t); mudo = false; window.anota('ambiente', [amb[0], 0.25]); }
+      const i = o.planos.findLastIndex((p) => T >= p.t - 1e-3); if (i !== plano) { plano = i; const p = o.planos[i]; mudo = true; cola = PLANOS[p.plano](p).map(([s, fn]) => ({ t: p.t + s, fn })).sort((a, b) => a.t - b.t); mudo = false; window.anota('ambiente', [amb[0], 0.25, amb[2] ?? amb[0]]); }
       while (cola.length && T >= cola[0].t - 1e-3) cola.shift().fn();
     }
     // ---------- grabación ----------
     const captura = async (nom) => { const b = await mesa.convertToBlob({ type: 'image/jpeg', quality: 0.93 }); await window.foto(nom, b64(new Uint8Array(await b.arrayBuffer()))); };
     if (o.tipo === 'mini') {
-      S.monta(0); hasta(() => h.ver && h.y > -0.7); S.avanza(0.35); const D = 0.74; for (const p of e.piezas) p.x += D; e.pose[0] += D; e.luz[0] += D; e.brillo *= 1.4; e.foco = [e.foco[0] + D, e.foco[1]]; e.piezas[0].x -= 0; S.avanza(0); x.drawImage(tela, 0, 0);
+      obra.mini(); S.avanza(0); x.drawImage(tela, 0, 0);
       const g = x.createLinearGradient(0, 0, ancho * 0.6, 0); g.addColorStop(0, 'rgba(3,5,9,.85)'); g.addColorStop(1, 'rgba(3,5,9,0)'); x.fillStyle = g; x.fillRect(0, 0, ancho, alto); x.textAlign = 'left'; sombra(16); marca(330, 84); const tam = Math.min(...o.mini.map((s) => cabe(s, 158, 900))); o.mini.forEach((s, i) => { letra(tam); sombra(24); pinta(s, 80, 350 + (i + 1) * tam * 1.08, i ? '#ffb347' : '#fff3da'); }); const y = 350 + o.mini.length * tam * 1.08 + 62; letra(62); const w = x.measureText(o.sello).width / u; sombra(0); x.fillStyle = '#ecc983'; x.beginPath(); x.roundRect(84 * u, y * u, (w + 72) * u, 108 * u, 12 * u); x.fill(); pinta(o.sello, 120, y + 75, '#22160c'); await captura('mini'); return {};
     }
     let fallo = null, listos = [], hechos = 0; const enc = fotos ? null : new VideoEncoder({ output: (c) => { const b = new Uint8Array(c.byteLength); c.copyTo(b); listos.push(b); }, error: (q) => { fallo = q; } }), cuando = performance.now();

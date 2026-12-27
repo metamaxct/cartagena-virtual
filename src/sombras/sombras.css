@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #050608; col
 #tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; outline: none; } body[data-fase=portada] #tela { cursor: default; }
 :focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; } #tela:focus-visible { outline-offset: -5px; }
 button, a.mando { font: inherit; color: inherit; cursor: pointer; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; border: 0; background: none; padding: 0 12px; }
-nav { position: fixed; z-index: 2; inset: calc(8px + env(safe-area-inset-top)) 10px auto; display: flex; gap: 4px; font-size: 16px; } nav .hueco { flex: 1; } nav > :not(.hueco) { opacity: .78; text-shadow: 0 1px 6px #000; } nav > :hover, nav > :focus-visible { opacity: 1; }
+body > nav { position: fixed; z-index: 2; inset: calc(8px + env(safe-area-inset-top)) 10px auto; display: flex; gap: 4px; font-size: 16px; } nav .hueco { flex: 1; } body > nav > :not(.hueco) { opacity: .78; text-shadow: 0 1px 6px #000; } body > nav > :hover, body > nav > :focus-visible { opacity: 1; }
 #portada { position: fixed; inset: 0; z-index: 1; display: grid; align-content: center; justify-items: center; text-align: center; padding: 70px 24px 40px; background: radial-gradient(ellipse at 50% 50%, rgba(4, 5, 8, .78), rgba(4, 5, 8, .35) 75%); }
 #portada h1 { margin: 0; font-weight: 400; font-size: clamp(36px, 6.4vw, 78px); line-height: 1.04; text-wrap: balance; } #portada p { margin: 16px 0 26px; max-width: 34ch; }
 .papel { background: #e8c98d; color: #1c120a; font-weight: 700; padding: 0 26px; min-height: 54px; clip-path: polygon(0 9%, 3% 0, 97% 3%, 100% 14%, 99% 92%, 95% 100%, 4% 97%, 1% 88%); } .papel:hover { background: #ffe0a3; } .papel:disabled { opacity: .6; cursor: progress; } .papel:focus-visible { outline: none; background: #fff3d6; }
@@ -17,3 +17,8 @@ dialog { width: min(620px, calc(100vw - 28px)); max-height: 84vh; overflow: auto
 @media (prefers-reduced-motion: reduce) { #texto.sale { animation: none; } }
 
 header button, header a, nav button, nav a, #salta, #sonido, #real { white-space: nowrap; }
+
+/* el cartel: las otras historias, como entradas de papel */
+#cartel { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 34px; max-width: 920px; } #cartel a { color: #f3dfb6; text-decoration: none; background: #2a1e16e0; padding: 9px 18px 10px; display: grid; min-height: 44px; line-height: 1.25; font-size: 17px; clip-path: polygon(0 6%, 2% 0, 98% 4%, 100% 94%, 97% 100%, 1% 96%); } #cartel a:hover, #cartel a:focus-visible { background: #523a28; outline: none; } #cartel b { font-weight: 400; } #cartel span { font-size: 14px; opacity: .8; }
+@media (max-width: 620px) { #portada { overflow: auto; align-content: safe center; } #cartel { gap: 8px; margin-top: 22px; } #cartel a { width: 100%; padding-block: 6px 7px; } #cartel span { font-size: 13px; } }
+@media (max-height: 480px) { #cartel { margin-top: 12px; flex-wrap: nowrap; } #cartel span { display: none; } #cartel a { font-size: 14px; padding: 4px 12px; align-items: center; } }

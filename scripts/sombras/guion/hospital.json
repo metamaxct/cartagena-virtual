@@ -1,0 +1,83 @@
+{
+ "voz": {
+  "1a": "Para levantar este hospital cavaron sobre ruinas. Salían columnas rotas, y al sitio lo llamaron los Antiguones.",
+  "1b": "Abrió en 1762. En 1804, con la fiebre amarilla, llegó a haber dentro nueve mil personas.",
+  "2a": "Otoño de 1873. Cartagena se ha sublevado, y el ejército la bombardea.",
+  "2b": "Dentro hay más de trescientos enfermos. El caldo se hace con un poco de tocino malo.",
+  "2c": "Han quedado tres médicos. Y siete enfermeros.",
+  "3a": "Imagina que esta noche haces la ronda con el farol. Cama por cama.",
+  "3b": "Los siete van delante. Cuenta las sombras.",
+  "3c": "Siete… y una más.",
+  "4a": "La octava no lleva farol. Se para en cada cama… y toca la frente del enfermo.",
+  "4b": "¿La alumbras… o bajas el farol?",
+  "4c": "Donde estaba, no hay nadie.",
+  "4d": "Pero al enfermo le ha bajado la fiebre. Y en la cama de al lado, alguien da las gracias.",
+  "4e": "Los pasos se paran a tu lado. Una mano fría, en tu frente.",
+  "4f": "Estás ardiendo.",
+  "4g": "Tú no hacías la ronda. Tú estabas en la cama.",
+  "5a": "El hospital cerró. Hoy es una universidad.",
+  "5b": "Por esos pasillos pasan miles de estudiantes. Si una noche alguno nota frío en la frente…",
+  "5c": "es que alguien sigue de ronda."
+ },
+ "corto": [
+  "En esta sala hay siete enfermeros. Cuenta las sombras.",
+  "Hospital de Marina de Cartagena, 1873. La ciudad se ha sublevado y la están bombardeando.",
+  "Dentro hay más de trescientos enfermos. Y solo quedan tres médicos y siete enfermeros.",
+  "Imagina que haces la ronda con el farol. Cama por cama.",
+  "Siete sombras… y una más. No lleva farol. Se para en cada cama y toca la frente del enfermo.",
+  "¿La alumbras, o bajas el farol?"
+ ],
+ "video": {
+  "carpeta": "5-hospital",
+  "titulo": "El octavo",
+  "sub": "Una historia de miedo del Hospital de Marina de Cartagena",
+  "fecha": "Hospital de Marina, 1873",
+  "gancho": [
+   "Son siete.",
+   "Cuenta las sombras"
+  ],
+  "mini": [
+   "Eran siete.",
+   "Cuenta otra vez"
+  ],
+  "sello": "Hospital de Marina",
+  "aire": [
+   0.9,
+   1,
+   0
+  ],
+  "planos": [
+   "siete",
+   "fachada",
+   "camas ronda^tres",
+   "farol",
+   "octava mano^toca",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien baja el farol.",
+   "El sitio y los siete enfermeros son reales. La octava sombra es un cuento."
+  ],
+  "capitulos": [
+   "Los Antiguones",
+   "La ciudad sitiada",
+   "La ronda",
+   "La octava sombra",
+   "Hoy"
+  ],
+  "yt": "El octavo: una historia de miedo del Hospital de Marina de Cartagena",
+  "corto": "Son siete enfermeros. Cuenta las sombras 🏮 Cartagena, 1873",
+  "elige": "si",
+  "otro": "En la página la luz la llevas tú, y puedes bajar el farol.",
+  "ig": [
+   "Son siete enfermeros. Cuenta las sombras. 🏮",
+   "¿La alumbrarías, o bajarías el farol?"
+  ],
+  "texto": "Otoño de 1873. Cartagena se ha sublevado y la están bombardeando. En el Hospital de Marina hay más de trescientos enfermos, y quedan tres médicos y siete enfermeros.",
+  "aviso": "Historia de miedo, sin sangre ni heridas.",
+  "nota": "El sitio, los enfermos y los siete enfermeros están documentados. La octava sombra y los dos finales son inventados.",
+  "tags": "#Cartagena #HospitalDeMarina #HistoriasDeMiedo",
+  "etiquetas": "hospital de marina, cartagena, cantón de cartagena, 1873, historias de miedo, upct, teatro de sombras, leyendas",
+  "alt": "Teatro de sombras. Una mano enorme toca la frente de un enfermo dormido en una cama de hierro."
+ }
+}

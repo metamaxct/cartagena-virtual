@@ -1,0 +1,83 @@
+{
+ "voz": {
+  "1a": "En las minas de La Unión, casi uno de cada tres trabajadores era un niño.",
+  "1b": "Algunos tenían ocho años. Les cambiaban la edad en los papeles para que pudieran bajar.",
+  "1c": "Cobraban entre treinta y cincuenta céntimos al día.",
+  "2a": "Baja la luz. Más. Los pozos llegaban a los doscientos cincuenta metros.",
+  "2b": "Abajo, los hombres arrancaban la piedra. Los niños la sacaban.",
+  "3a": "En mayo de 1884 se desprendió un trozo de techo. Mató a dos muchachos que acarreaban mineral.",
+  "3b": "El periódico dijo que había sido casual. Y que la mina estaba en buen estado.",
+  "4a": "Ahora imagina otra galería, y que esta vez bajas tú. El turno se acaba. Todos suben.",
+  "4b": "Al fondo queda una luz pequeña.",
+  "4c": "El techo cruje. Cae polvo. Levanta la luz.",
+  "4d": "Hay una mano en la piedra. ¿Vas a por el niño… o sales corriendo?",
+  "4e": "No empujaba. Sujetaba.",
+  "4f": "Salís los dos. Y detrás, el techo baja despacio… como quien por fin puede descansar.",
+  "4g": "Corres sin mirar atrás. Arriba cuentan a los que salen. Falta uno.",
+  "4h": "Esa noche, en tu cuarto, cruje el techo.",
+  "5a": "Las minas cerraron. Las galerías se llenaron de agua.",
+  "5b": "Pero la sierra sigue hueca. Y no se ha caído.",
+  "5c": "Algo la sujeta."
+ },
+ "corto": [
+  "Levanta la luz. Mira qué hay en el techo.",
+  "Minas de La Unión. Casi uno de cada tres trabajadores era un niño. Algunos tenían ocho años.",
+  "En mayo de 1884 cayó un trozo de techo y mató a dos muchachos. El periódico dijo que la mina estaba en buen estado.",
+  "Imagina que bajas tú. Todos suben, y al fondo queda una luz pequeña.",
+  "El techo cruje. Y en la piedra hay una mano.",
+  "¿Vas a por el niño, o sales corriendo?"
+ ],
+ "video": {
+  "carpeta": "3-mina",
+  "titulo": "Lo que sujeta el techo",
+  "sub": "Una historia de miedo de las minas de La Unión",
+  "fecha": "Sierra Minera, 1884",
+  "gancho": [
+   "Levanta la luz.",
+   "Mira el techo"
+  ],
+  "mini": [
+   "No empujaba.",
+   "Sujetaba"
+  ],
+  "sello": "Sierra Minera",
+  "aire": [
+   1.2,
+   1,
+   0
+  ],
+  "planos": [
+   "mano",
+   "sierra carga^Algunos",
+   "cae roca^dos",
+   "nino",
+   "cruje mano2^piedra",
+   "niega nino2^corriendo"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien sale corriendo.",
+   "Los niños mineros y el desprendimiento son reales. La mano es un cuento."
+  ],
+  "capitulos": [
+   "Uno de cada tres",
+   "Bajar al pozo",
+   "Mayo de 1884",
+   "La luz del fondo",
+   "La sierra hueca"
+  ],
+  "yt": "Lo que sujeta el techo: una historia de miedo de las minas de La Unión",
+  "corto": "Levanta la luz y mira el techo ⛏️ Minas de La Unión",
+  "elige": "si",
+  "otro": "En la página la luz la llevas tú, y puedes salir corriendo.",
+  "ig": [
+   "Levanta la luz. Mira qué hay en el techo. ⛏️",
+   "¿Irías a por el niño, o saldrías corriendo?"
+  ],
+  "texto": "En las minas de La Unión, casi uno de cada tres trabajadores era un niño. En mayo de 1884 cayó un trozo de techo y mató a dos muchachos. Esta historia empieza ahí.",
+  "aviso": "Historia de miedo. Habla de la muerte de dos muchachos en un accidente real, sin enseñarla.",
+  "nota": "El trabajo de los niños, los jornales y el accidente de 1884 están documentados. La mano, el niño del fondo y los dos finales son inventados.",
+  "tags": "#LaUnión #Cartagena #HistoriasDeMiedo",
+  "etiquetas": "la unión, sierra minera, minas de cartagena, historias de miedo, trabajo infantil, minería, teatro de sombras, cartagena",
+  "alt": "Teatro de sombras. Una mano enorme apoya los dedos en el techo de una galería de mina, junto a los puntales."
+ }
+}
