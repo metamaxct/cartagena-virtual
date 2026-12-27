@@ -2,6 +2,7 @@
 import { CASOS } from './casos/todos.js';
 import { crearEscena } from './escena.js';
 import * as son from './ruidos.js';
+import { apunta } from '../lugares.js';
 const $ = (q) => document.querySelector(q), canvas = $('#libro'), movil = matchMedia('(pointer: coarse)').matches || innerWidth < 760, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const E = crearEscena(canvas, { movil }), { cam, THREE } = E, limpio = (t) => t.replace(/\*/g, '');
 let caso = CASOS.find((c) => c.id === location.hash.slice(1)) || CASOS[0], N = caso.pliegos.length; E.usa(caso);
@@ -62,7 +63,7 @@ function ve(k) {
   pagina = k; $('#portada').hidden = k > 0; $('#lectura').hidden = !k; if (k) { E.monta(k - 1); escribe(P().titulo, P().es); for (const g of P().gestos) { metas[g.id] = 0; E.monta(k - 1).u[g.id] = 0; } }
   document.body.dataset.estado = 'pasando'; pasando = { de, a: k, t: hay ? -0.45 : 0, dura: quieto ? 0.01 : 1.9 + 0.35 * (Math.abs(k - de) - 1) }; if (k) botones(); medida(); encuadra(k ? abierta() : cerrado()); setTimeout(() => roce(0.8, 1900), hay ? 450 : 50);
 }
-function llega() { pasando = null; document.body.dataset.estado = pagina ? 'leyendo' : 'cerrado'; if (movil) E.olvida(pagina - 1); if (pagina) { botones(); lee(); if (pagina < N) setTimeout(() => !pasando && E.monta(pagina), 900); } }
+function llega() { pasando = null; document.body.dataset.estado = pagina ? 'leyendo' : 'cerrado'; if (movil) E.olvida(pagina - 1); if (pagina) { if (pagina === N) apunta('casos', caso.id); botones(); lee(); if (pagina < N) setTimeout(() => !pasando && E.monta(pagina), 900); } }
 $('#abrir').onclick = () => ve(1); $('#atras').onclick = () => ve(pagina - 1); $('#sigue').onclick = () => (pagina < N ? ve(pagina + 1) : otro() ? abreCaso(otro()) : ve(0));
 // ---------- casos ----------
 const otro = () => CASOS[CASOS.indexOf(caso) + 1];

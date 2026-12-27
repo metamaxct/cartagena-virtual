@@ -38,6 +38,10 @@
     <dialog id="indice"><p class="folio">Juzgado de papel · Cartagena</p><h2 tabindex="-1">Sumarios abiertos</h2><ul></ul><button class="cierra" data-cierra>Volver al libro</button></dialog>
     <dialog id="ficha"><p class="folio"></p><h2 tabindex="-1">Qué es real</h2><div></div><button class="cierra" data-cierra>Volver al libro</button></dialog>
     <noscript>Este libro necesita JavaScript.</noscript>
+    <script>
+      // Abierta desde un lugar del juego: el visor ya trae su botón de volver, y este enlace cargaría el menú dentro.
+      if (parent !== window) document.querySelector('nav a[href="./index.html"]').style.display = 'none';
+    </script>
     <script type="module">
       import('./src/crimenes/libro.js').catch((e) => { console.error(e); document.querySelector('#portada p').textContent = 'No se ha podido abrir el libro: este navegador no muestra gráficos en 3D o ha fallado la conexión.'; document.querySelector('#abrir').hidden = true; });
     </script>

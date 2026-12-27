@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import {BUS_ROUTES} from './transport-data.js';
 import {busInService} from './transit.js';
 import {umbrellasOpen} from './paraguas.js';
+import {ponHora} from './lugares.js';
 
 const key='cartagena-ciudad-viva';
 const shirts=[0x398798,0xb45639,0xd3a041,0xe6e1d4,0x405e93];
@@ -100,6 +101,7 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
     }
   }
   function update(dt,viewer,hour){
+    ponHora(hour); // de noche se abren las historias de sombras, con o sin ciudad viva
     if(!enabled)return;
     time+=dt;
     if(time<next)return;

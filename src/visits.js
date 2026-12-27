@@ -1,4 +1,5 @@
 import {modelsAt} from './mini-links.js';
+import { crearPanel } from './lugares-panel.js';
 import { specials } from './beacon-stories.js';
 import { createPassport,showPassport } from './passport.js';
 import { secretAt, secrets } from './passport-collection.js';
@@ -77,6 +78,8 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
   }
   addEventListener('cartagena-photo',e=>book.photo(e.detail));
   let standalone, pendingQuiz;
+  const panel=crearPanel({guide,nav,car,keys,sound,sellado:id=>album.has(id),abreAlbum:()=>show('album'),
+    bloqueado:()=>explorer.photo||auto.active||dialog.open||room.open||el('welcome').open});
   const journeyAlbum = {
     add:id=>album.add(beaconId(id)),
     finish(id){book.finish(id);pendingQuiz=id;}
@@ -248,6 +251,7 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
       }
     }
     if (tab === 'album') {
+      panel.album({page,cierra(){if(el('welcome').open)beginTravel?.();closeMenus();}});
       showPassport({page,node,button,book,places,album,stories,groups,trails,discoveries,follow,open:openRoom,quiz});
     }
     if (!dialog.open) dialog.showModal();
@@ -285,14 +289,14 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
   };
   function updateTravel(active) {
     const lang=el('language').value;
-    const state=[active,lang,route?.[index],auto.active].join('|');
+    const state=[active,lang,route?.[index],auto.active,panel.visible].join('|');
     if(state===lastChoice)return;
     lastChoice=state;
     districtButton.hidden=!films[0].includes(active);
     picker.replaceChildren();
     const models=modelsAt(active), open=el('model-open');
     if(open){
-      open.hidden=!models.length;
+      open.hidden=!models.length||panel.visible; // la tarjeta del lugar ya las ofrece
       open.textContent=({es:'Maquetas',en:'Models',fr:'Maquettes'})[lang]+' · '+models.length;
       open.onclick=()=>window.dispatchEvent(new CustomEvent('city-models',{detail:active}));
     }
@@ -396,6 +400,7 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
   }
   function update() {
     checkSecret();
+    panel.actualiza();
     const active = guide.active?.id;
     if (active) album.add(active);
     enter.hidden = !rooms.includes(active);
@@ -436,5 +441,5 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
     const ids=whole ? (film?.stops.map(s=>s.id) ?? films.find(list=>list.includes(id))) : null;
     return openRoom(id,true,ids,false,true);
   }
-  return { update, render, minimap, album, show, watch, get paused() { return dialog.open || room.open; }, get target() { return target(); } };
+  return { update, render, minimap, album, show, watch, panel, get paused() { return dialog.open || room.open || panel.abierto; }, get target() { return target(); } };
 }

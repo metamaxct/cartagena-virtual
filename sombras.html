@@ -19,6 +19,10 @@
       <button>Volver a la escena</button>
     </dialog>
     <noscript>Este teatro necesita JavaScript.</noscript>
+    <script>
+      // Abierta desde un lugar del juego: el visor ya trae su botón de volver, y este enlace cargaría el menú dentro.
+      if (parent !== window) document.querySelector('nav a[href="./index.html"]').style.display = 'none';
+    </script>
     <script type="module">
       import('./src/sombras/sombras.js').catch((e) => { console.error(e); document.querySelector('#portada p').textContent = 'No se ha podido montar la tela: este navegador no tiene los gráficos que hacen falta o ha fallado la conexión.'; document.querySelector('#enciende').hidden = true; });
     </script>

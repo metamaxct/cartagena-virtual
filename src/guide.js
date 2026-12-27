@@ -240,5 +240,5 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     }
     ctx.restore();
   }
-  return {update,cancel,pause,minimap,places,group,get active(){return track;},get playing(){return !!clip&&!completed;},get completed(){return completed;}};
+  return {update,cancel,pause,minimap,places,group,world,get active(){return track;},get playing(){return !!clip&&!completed;},get completed(){return completed;}};
 }

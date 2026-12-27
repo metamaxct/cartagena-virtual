@@ -167,3 +167,35 @@ body:has(#room[open]) > :not(canvas:first-child, #room) {visibility:hidden}
   border:1px solid #ffdfaa; color:#ffdfaa; font:600 14px system-ui; text-align:center;
 }
 #passport-discovery:empty, body.clean #passport-discovery {display:none}
+/* Lugares con historia: tarjeta al pasar cerca y su parte del pasaporte. */
+#aqui { position:fixed; z-index:6; top:58px; left:50%; transform:translateX(-50%); width:max-content; max-width:min(520px,calc(100vw - 280px)); box-sizing:border-box; padding:9px 12px 11px; border:1px solid #c79a5c; border-radius:12px; background:#1d1612f0; color:#f6e9d2; font:13px/1.35 system-ui; animation:aqui .35s ease-out; }
+#aqui[hidden], body.clean #aqui { display:none; }
+#aqui.nuevo { border-color:#ffd68a; box-shadow:0 0 0 2px #ffd68a55; }
+#aqui .cab { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+#aqui small { display:block; color:#e6b873; font-size:11px; }
+#aqui b { font:600 17px/1.2 Georgia,serif; }
+#aqui .fila { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+#aqui button { border:1px solid #8a6a42; border-radius:8px; background:#33261c; color:#fff1d8; font:600 13px system-ui; padding:7px 11px; min-height:34px; cursor:pointer; }
+#aqui button:hover, #aqui button:focus-visible { background:#523c28; }
+#aqui .maqueta { background:#ffe0a2; border-color:#ffc463; color:#332312; }
+#aqui .caso { background:#6b1a1d; border-color:#c9504a; }
+#aqui .sombra { background:#ffd68a; border-color:#fff0c9; color:#15131f; }
+#aqui .album { background:none; border-color:#5d4a35; color:#d9c6a6; }
+#aqui .x { padding:0; width:28px; min-height:28px; border:0; background:none; font-size:19px; color:#d9c6a6; }
+#aqui p { margin:7px 0 0; color:#d9c6a6; font-size:12px; }
+body:has(#aqui:not([hidden])) #passport-discovery { top:auto; bottom:240px; }
+@keyframes aqui { from { opacity:0; transform:translate(-50%,-10px); } }
+@media (prefers-reduced-motion:reduce) { #aqui { animation:none; } }
+@media (max-width:640px), (pointer:coarse) and (orientation:portrait) {
+  #aqui { top:calc(var(--mini, 96px) + 18px); left:8px; right:8px; transform:none; width:auto; max-width:none; }
+  @keyframes aqui { from { opacity:0; } }
+}
+@media (pointer:coarse) and (orientation:landscape) { #aqui { top:8px; max-width:min(420px,44vw); } #aqui p { display:none; } }
+body:has(#dashboard:not([hidden])) #aqui { top:150px; }
+.lugares-album .rango { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:10px 0; }
+.lugares-album .rango strong { font:600 20px Georgia,serif; color:#ffdf97; }
+.lugares-album .rango progress { flex:1 1 160px; height:12px; accent-color:#ffc463; }
+.lugares-album .rango small { flex-basis:100%; }
+#visit-page .lugares-album .sin { opacity:.72; }
+#visit-page .lugares-album li button { margin-top:0; }
+#visit-page .lugares-album li .ir { margin-top:auto; }

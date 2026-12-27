@@ -2,6 +2,7 @@
 import { abre } from './tela.js';
 import * as son from './sonido.js';
 import { LISTA } from './lista.js';
+import { apunta } from '../lugares.js';
 const $ = (s) => document.querySelector(s), lienzo = $('#tela'), texto = $('#texto'), elige = $('#elige'), final = $('#final'), quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const mezcla = (a, b, k) => a + (b - a) * k, corta = (x) => Math.max(0, Math.min(1, x)), suave = (a, b, x) => { x = corta((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const cual = new URLSearchParams(location.search).get('h'), id = LISTA.some((q) => q.id === cual) ? cual : 'sirio', deVoz = id === 'sirio' ? './assets/sombras/voz/' : `./assets/sombras/voz/${id}/`;
@@ -39,7 +40,7 @@ function* busca(x, y, plazo = 9, radio = 0.4, queda = 0.7) { let n = 0; const ce
 /** enseña los dos botones y espera; devuelve true si se elige el primero */
 function* decide() { elige.hidden = false; yield () => f.elegido; elige.hidden = true; citas = []; voz.pause(); di(''); return f.elegido === 'si'; }
 
-const M = { e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, corta, suave, recta, cae, pieza, luego, va, vaFondo, di, habla, golpea, enciende, son, VOZ, o, busca, guia, decide, manoViva, elige, quieto, calla: () => voz.pause(), limpia: () => { citas = []; }, reloj: () => reloj, tocada: () => tocado, acaba: () => { final.hidden = false; document.body.dataset.fin = 'si'; } };
+const M = { e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, corta, suave, recta, cae, pieza, luego, va, vaFondo, di, habla, golpea, enciende, son, VOZ, o, busca, guia, decide, manoViva, elige, quieto, calla: () => voz.pause(), limpia: () => { citas = []; }, reloj: () => reloj, tocada: () => tocado, acaba: () => { apunta('sombras', id); final.hidden = false; document.body.dataset.fin = 'si'; } };
 const H = modulo.default(M), ESCENAS = H.escenas, ULTIMA = ESCENAS.length - 1, DUDA = H.elige.escena;
 
 function manoViva(dt) {

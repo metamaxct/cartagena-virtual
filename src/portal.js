@@ -149,7 +149,7 @@ export function setupPortal({ guide, visits, cinematic, go, drive, archive }) {
   for (const b of document.querySelectorAll('[data-hub]'))
     b.onclick = async () => {
       const tab = b.dataset.hub;
-      if (tab === 'album') return (await import('./travel-album.js')).openAlbum();
+      if (tab === 'album') return (await import('./travel-album.js')).openAlbum(() => visits.show('album'));
       if (tab === 'share') return sharePanel(links, guide.active?.id);
       if (tab === 'access') return el('access4').showModal();
       (await import('./history-hub.js')).openHistory(tab, api);

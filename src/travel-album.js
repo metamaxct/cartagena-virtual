@@ -1,5 +1,6 @@
 import { airArchive } from './air-archive.js';
 import { storyFilms } from './story-films.js';
+import { CLAVES } from './lugares.js';
 
 const KEY = 'cartagena-album-v1',
   VISITS = 'cartagena-visitas-v1',
@@ -7,8 +8,10 @@ const KEY = 'cartagena-album-v1',
 const GAME = 'cartagena-partida-v1',
   PASSPORT = 'cartagena-pasaporte-v1',
   PHOTOS = 'cartagena-fotos-v1',
-  QUESTS = 'cartagena-history-quests-v2';
-const OWN_KEYS = [KEY, VISITS, DISCOVERIES, GAME, PASSPORT, PHOTOS, QUESTS],
+  QUESTS = 'cartagena-history-quests-v2',
+  MODELS = 'cartagena-miniaturas-1',
+  LISTS = Object.values(CLAVES);
+const OWN_KEYS = [KEY, VISITS, DISCOVERIES, GAME, PASSPORT, PHOTOS, QUESTS, MODELS, ...LISTS],
   VERSION = 1,
   MAX_IMPORT = 32 * 1024 * 1024;
 const people = storyFilms[2].stops.map((s) => ({
@@ -120,7 +123,14 @@ function valid(key, x) {
       x.coins >= 0
       ? x
       : null;
-  if (key === VISITS || key === DISCOVERIES)
+  if (key === MODELS)
+    return x &&
+      typeof x === 'object' &&
+      !Array.isArray(x) &&
+      Object.entries(x).every(([id, m]) => /^[a-z0-9_-]{1,24}$/i.test(id) && m && typeof m === 'object' && !Array.isArray(m))
+      ? x
+      : null;
+  if (key === VISITS || key === DISCOVERIES || LISTS.includes(key))
     return Array.isArray(x) && x.length <= 100000 && x.every((v) => typeof v === 'string' && v.length <= 100)
       ? [...new Set(x)]
       : null;
@@ -203,7 +213,13 @@ export function importAlbum(raw, storage = localStore()) {
       const old = read(storage);
       for (const [v, n] of Object.entries(old.km)) merged[KEY].km[v] = Math.max(n, merged[KEY].km[v] || 0);
     }
-    for (const key of [VISITS, DISCOVERIES])
+    if (updates[MODELS]) {
+      const old = json(storage, MODELS, {});
+      merged[MODELS] = { ...old };
+      for (const [id, m] of Object.entries(updates[MODELS]))
+        merged[MODELS][id] = { ...old[id], ...m, ...(old[id]?.done || m.done ? { done: true } : {}), ...(old[id]?.star || m.star ? { star: true } : {}) };
+    }
+    for (const key of [VISITS, DISCOVERIES, ...LISTS])
       if (updates[key]) merged[key] = [...new Set([...json(storage, key, []), ...updates[key]])];
     if (updates[PASSPORT]) {
       const old = json(storage, PASSPORT, {}),
@@ -247,7 +263,7 @@ function ensureStyle() {
     '#travel-album{width:min(920px,94vw);max-height:88vh;overflow:auto;background:#102433;color:#f5ead5;border:1px solid #d6ad70;border-radius:18px;padding:24px}#travel-album::backdrop{background:#04111ddd}#travel-album header{display:flex;justify-content:space-between;align-items:center;gap:12px}#travel-album section{margin:20px 0}#travel-album .album-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#travel-album article{background:#1b3646;border:1px solid #405669;border-radius:12px;padding:12px}#travel-album img{width:100%;height:100px;object-fit:cover;border-radius:8px}#travel-album button{padding:9px 13px;border-radius:9px;color:#102433;background:#e8c48a;border:0;cursor:pointer}#travel-album button:focus-visible{outline:3px solid #80edd6}#travel-album .locked{opacity:.55}';
   document.head.append(s);
 }
-export function openAlbum() {
+export function openAlbum(lugares) {
   ensureStyle();
   let d = document.getElementById('travel-album');
   if (!d) {
@@ -265,6 +281,15 @@ export function openAlbum() {
       .map(([v, n]) => card(v, null, true, `${n.toFixed(2)} km`))
       .join('') || '<p>Aún no hay kilómetros registrados.</p>'
   }</div></section><section><h3>Diplomas</h3><div class="album-grid">${p.diplomas.map((x) => card(x[0], null, x[1], x[1] ? 'Logrado' : 'Sigue explorando')).join('')}</div></section><section><button data-export>Exportar progreso</button><label>Importar progreso <input data-import type="file" accept="application/json,.json"></label><p data-status aria-live="polite"></p></section>`;
+  if (lugares) {
+    const b = document.createElement('button');
+    b.textContent = 'Lugares con historia y pasaporte';
+    b.onclick = () => {
+      d.close();
+      lugares();
+    };
+    d.querySelector('header [data-close]').before(b);
+  }
   const awards = d.querySelectorAll('section')[5];
   function exportCard(title, share) {
     const svg =
