@@ -77,14 +77,14 @@ puertas.estrada | Las puertas del Arsenal estaban cerradas.
 puertas.muerte | Y allí, delante, lo mataron.
 puertas.tumba | [softly] Culpables con nombre, no hemos encontrado ninguno. ¿Conocías esta historia?
 
-## sanjulian | NUNCA SE SUPO | QUIÉN DISPARÓ. | ¿Quién disparó al general? El fuerte de San Julián | Cartagena, 1886. Un grupo de republicanos toma un fuerte de madrugada. Esa noche, una voz grita fuego. Solo uno acabará en el patíbulo. | CastilloDeSanJulián ManuelBartual HistoriaNegra
-descarga.fuego! | [seriously] Una voz gritó: fuego. Nunca se supo quién disparó.
+## sanjulian | NADIE PROBÓ | QUE FUERA ÉL. | ¿Quién disparó al general? El fuerte de San Julián | Cartagena, 1886. Un grupo de republicanos toma un fuerte de madrugada. Esa noche, una voz grita fuego. Solo uno acabará en el patíbulo. | CastilloDeSanJulián ManuelBartual HistoriaNegra
+descarga.fuego! | [seriously] Una voz gritó: fuego. Condenaron a un hombre. Y nadie probó que disparara.
 fuerte | Cartagena, {1886.|mil ochocientos ochenta y seis.} El fuerte de San Julián.
 fuerte.poterna | Un grupo de republicanos lo toma de madrugada.
 fuerte.canon! | Disparan el cañón. Es la señal para los demás castillos.
 fuerte.guarnicion | No responde ninguno.
 descarga.alto | Por la noche, el gobernador sube a exigir que abran. Y lo hieren de muerte.
-patibulo.juicio | Condenan a Manuel Bartual. Él niega haber disparado. Nadie logra probarlo.
+patibulo.juicio | Condenan a Manuel Bartual. Él admite que estuvo allí. Pero niega haber disparado.
 patibulo.indulto | Hasta la viuda del general pide clemencia.
 patibulo.garrote | [softly] Los carpinteros se niegan a levantar el patíbulo. Y aun así, lo ejecutan. ¿Conocías esta historia?
 
