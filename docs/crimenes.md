@@ -1,6 +1,6 @@
 # Libro desplegable: crímenes de Cartagena
 
-Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos. Cinco: calle de San Roque (1889), calle de la Piedra (1926), Los Habaneros (1927), El Chipé (1936) y La Aljorra (1948-49). El de Cala Cortina queda fuera: es reciente y hay familia viva.
+Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos. Nueve, por fecha: Francisco Romero (1771), el general Borja (1808), el fuerte de San Julián (1886), calle de San Roque (1889), El Descargador (1916), calle de la Piedra (1926), Los Habaneros (1927), El Chipé (1936) y La Aljorra (1948-49). El de Cala Cortina queda fuera: es reciente y hay familia viva.
 
 - `src/crimenes/plegado.js`: geometría. Cada cartulina es rígida y su sitio sale solo de la apertura del libro.
 - `src/crimenes/pliego.js`: montador (`capa`, `fig`, `plana`, `solapa`, `corre`, `levanta`, `embiste`, `tirador`, `gesto`). `embiste` es la figura que se abalanza hacia quien lee: no se ve hasta que salta.
@@ -30,12 +30,12 @@ Reglas de contenido: solo se afirma lo leído en las fuentes; las leyendas se ll
 
 ## Vídeos y shorts
 
-`scripts/crimenes/videos.py` los dibuja cuadro a cuadro desde el propio libro, con el servidor en marcha (`python scripts/serve.py 8796`). Salen en `maquetas/crimenes/N-<caso>/`, que no se sube a git: largo 4K con `.es.srt` y capítulos, short vertical, miniatura, portada y textos de publicación.
+`scripts/crimenes/videos.py` los dibuja cuadro a cuadro desde el propio libro, con el servidor en marcha (`python scripts/serve.py 8796`). Salen en `maquetas/crimenes/N-<caso>/` (N es el orden de publicación, `PUESTO`, no el del libro), que no se sube a git: largo 4K con `.es.srt` y capítulos, short vertical, miniatura, portada y textos de publicación.
 
 - `videos.py largo <caso>`: usa las mismas tomas de Cora que el libro (`raw/cora/crimenes/`).
 - `videos.py short <caso>`: guion en `scripts/crimenes/guiones.txt`, toma en `raw/cora/crimenes-shorts/<caso>.mp3`. `gesto!` en el guion es un susto y deja hueco en la voz.
 - `videos.py mini` y `videos.py textos` (`textos_crimenes.py`): miniaturas, títulos, descripciones y etiquetas.
-- `trailer.py ancho|alto|extras`: tráiler de un minuto con los cinco casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
+- `trailer.py ancho|alto|extras`: tráiler de un minuto con los cinco primeros casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
 - `--lamina` enseña un fotograma por plano sin grabar; `--supuesto` prueba un short sin voz.
 
 No más de dos grabaciones a la vez. Los datos de un short salen solo de los textos ya comprobados del libro.

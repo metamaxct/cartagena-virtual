@@ -17,6 +17,18 @@ export const adoquin = (p, x0, x1, y0, y1) => p.caja(x0, y0, x1 - x0, y1 - y0, '
 export const alfombra = (p, x0, x1, y0, y1, c, d) => { p.caja(x0, y0, x1 - x0, y1 - y0, c, 0.012, { mat: 'tapiz', ancho: 0.36 }); p.raya([[x0 + 0.04, y0 + 0.04], [x1 - 0.04, y0 + 0.04], [x1 - 0.04, y1 - 0.04], [x0 + 0.04, y1 - 0.04], [x0 + 0.04, y0 + 0.04]], d, 0.014); };
 export const tablas = (p, x0, x1, y0, y1) => p.caja(x0, y0, x1 - x0, y1 - y0, '#76573b', 0.004, { mat: 'tablones', ancho: 0.62 });
 export const pared = (p, x0, x1, c, d) => { p.caja(x0, 0, x1 - x0, 1.4, c, 0.012, { mat: 'tapiz', ancho: 0.5 }); p.caja(x0, 0, x1 - x0, 0.29, MAD2, 0.008); for (let x = x0 + 0.04; x < x1 - 0.1; x += 0.24) p.caja(x, 0.05, 0.19, 0.18, MAD, 0.005); p.caja(x0, 0.285, x1 - x0, 0.03, '#8b6238', 0.008); p.caja(x0, 1.34, x1 - x0, 0.06, '#8b6238', 0.012); };
+/** Suelo de tierra pisada, sin empedrar */
+export const suelo = (p, x0, x1, c = '#8a7252') => { p.caja(x0, -0.62, x1 - x0, 1.24, c, 0.004, { mat: 'cal', ancho: 0.7 }); for (let i = 0; i < 46; i++) p.disco(x0 + 0.03 + p.az() * (x1 - x0 - 0.06), -0.59 + p.az() * 1.18, 0.006 + p.az() * 0.014, 0.004 + p.az() * 0.008, p.az() < 0.5 ? '#5f4c34' : '#a98f68', 0); };
+/** Lluvia de tinta sobre lo ya pintado */
+/** Lluvia de papel: hilos que cuelgan de una nube y bajan hasta el monte */
+export const hilos = (p, x, y0, y1, w = 0.4, c = '#8d96a6') => { for (let i = 0; i < 6; i++) { const a = x + (i / 5 - 0.5) * w; p.raya([[a, y0 + 0.02], [a - (y0 - y1) * 0.16, y1]], c, 0.009); } };
+export const lluvia = (p, x0, x1, y0, y1, n = 70, c = 'rgba(210,222,235,.34)') => { for (let i = 0; i < n; i++) { const x = x0 + p.az() * (x1 - x0), y = y0 + p.az() * (y1 - y0), l = 0.05 + p.az() * 0.09; p.raya([[x, y], [x - l * 0.28, y - l]], c, 0.004); } };
+/** Muralla de sillares con almenas, de x0 a x1 */
+export const muralla = (p, x0, x1, h, c = '#a3937a') => { p.caja(x0, 0, x1 - x0, h, c, 0.014, { mat: 'sillar', ancho: 0.62 }); p.caja(x0 - 0.01, h - 0.03, x1 - x0 + 0.02, 0.04, '#c0b090', 0.01); const n = Math.round((x1 - x0) / 0.2), w = (x1 - x0) / n; for (let i = 0; i < n; i++) p.caja(x0 + i * w + w * 0.14, h + 0.008, w * 0.72, 0.1, c, 0.008, { mat: 'sillar', ancho: 0.5 }); };
+/** Reja de hierro que tapa el rectángulo */
+export const reja = (p, x, y, w, h, n = 5, c = '#23252b') => { for (let i = 0; i <= n; i++) p.raya([[x + w * i / n, y], [x + w * i / n, y + h]], c, 0.014); for (const k of [0.2, 0.5, 0.8]) p.raya([[x, y + h * k], [x + w, y + h * k]], c, 0.012); };
+/** Castillete de mina */
+export const castillete = (p, x, y, k, c = '#3a2f2a') => p.en(x, y, k, (q) => { for (const [a, b] of [[-0.16, -0.05], [0.16, 0.05], [-0.05, -0.02], [0.05, 0.02]]) q.raya([[a, 0], [b, 0.62]], c, 0.024); for (const h of [0.16, 0.32, 0.47]) q.raya([[-0.16 + h * 0.17, h], [0.16 - h * 0.17, h]], c, 0.016); q.raya([[0.05, 0.6], [0.36, 0]], c, 0.018); q.disco(0, 0.66, 0.075, 0.075, c, 0.006); q.disco(0, 0.66, 0.048, 0.048, '#a08e74', 0); q.raya([[-0.048, 0.66], [0.048, 0.66]], c, 0.01); q.raya([[0, 0.61], [0, 0.71]], c, 0.01); });
 // ---------- muebles y cosas ----------
 /** Puerta de tablones: rectángulo desde (0,0) */
 export const portezuela = (p, w, h, c = MAD2, d = MAD) => { p.caja(0, 0, w, h, c, 0); const n = Math.max(3, Math.round(w / 0.1)); for (let i = 0; i < n; i++) p.caja(w * i / n + 0.004, 0.012, w / n - 0.008, h - 0.024, i % 2 ? c : d, 0.004); for (const y of [h * 0.16, h * 0.78]) { p.caja(0.01, y, w - 0.02, 0.045, d, 0.007); for (const x of [0.04, w / 2, w - 0.04]) p.disco(x, y + 0.022, 0.008, 0.008, '#15110f', 0.002); } p.disco(w * 0.14, h * 0.47, 0.018, 0.02, '#c79a45', 0.005); p.disco(w * 0.14, h * 0.42, 0.007, 0.01, '#120c08', 0); };

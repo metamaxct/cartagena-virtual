@@ -12,9 +12,11 @@ FIGURAS = {
     'cuerda': (['cuerda'], 1000), 'navaja': (['navaja'], 1000), 'hacha': (['hacha'], 1000), 'pistola': (['pistola'], 1000), 'espectro': (['espectro'], 820), 'reptil': (['reptil'], 480), 'ojo': (['ojo'], 720), 'gancho': (['gancho'], 1000),
     'gente1889': (['florentina', 'pedro', 'petra', 'obrero', 'guardia'], 620), 'espaldas': (['ella-espalda', 'bombin-espalda', 'gorra-espalda', 'juez1', 'juez2'], 620),
     'reos': (['reo1', 'reo2', 'reo3', 'rea1', 'rea2', 'reo4'], 620), 'gente1926': (['nariz', 'criada', 'gorra26', 'luto26', '', ''], 620), 'gente1936': (['viuda', '', '', 'mozo1', 'mozo2', ''], 620),
+    'gente1771': (['bandido1', 'bandido2', 'escribano', 'soldado18', 'preso18'], 620), 'trabuco': (['trabuco'], 1000), 'cadalso': (['horca', 'jaula', 'latigo', 'garrote'], 620), 'gente1808': (['general08', 'corre08', 'fraile', 'oficial08'], 620), 'objetos1808': (['aldaba', 'bicornio', 'arca', 'sierra'], 460),
+    'gente1886': (['rebelde', 'soldado86', 'general86', 'viuda86'], 620), 'fusilero': (['fusilero'], 1000), 'canon': (['canon'], 820), 'verdugo': (['verdugo'], 1000), 'gente1916': (['minero', 'minera', 'zagal', 'soldado16'], 620), 'tiradores': (['tiradores'], 620), 'objetos1916': (['carburo', 'mascara'], 460),
     'entierro': (['entierro'], 620), 'gestos': (['quita', 'senala', 'piedra'], 620), 'lecho': (['lecho'], 620), 'bustos': (['busto-el', 'busto-ella', '', 'humo', 'colcha'], 460), 'cielo': (['nube1', '', 'luna', 'sol', 'arbol', '', ''], 420), 'molino': (['molino', 'farola', 'mecido'], 620), 'objetos': (['chaqueta', '', 'silla', 'quinque', '', 'lacre'], 460), 'vehiculos': (['tranvia', 'coche'], 420),
 }
-TIRAS = {'turba': 620, 'gentio': 460}  # llenan el encuadre de lado a lado: solo se quita el verde
+TIRAS = {'turba': 620, 'gentio': 460, 'gentio18': 460, 'turba08': 620, 'mineros': 620}  # llenan el encuadre de lado a lado: solo se quita el verde
 MATERIALES = {'cal': ('cal', None), 'piel': ('piel', None), 'tablones': ('suelos', (0, 0)), 'adoquin': ('suelos', (1, 0)), 'sillar': ('suelos', (0, 1)), 'teja': ('suelos', (1, 1)), 'lana': ('telas', (0, 0)), 'tapiz': ('telas', (1, 0)), 'guardas': ('telas', (0, 1)), 'cantos': ('telas', (1, 1))}
 
 def sin_verde(im):
@@ -27,6 +29,7 @@ def ilumina(c):  # a la luz de la vela la tinta se empasta: se abren las sombras
 def sangra(c):  # extiende el color bajo lo transparente para que al reducir no asome un halo
     vacio = c[..., 3] < .5; i = nd.distance_transform_edt(vacio, return_distances=False, return_indices=True); c[..., :3] = c[..., :3][tuple(i)]; return c
 def guarda(c, alto, nombre):
+    if nombre == 'canon': h, w = c.shape[:2]; y = np.arange(h) / h; b = .9 + .05 * np.sin(y * 41) + .035 * np.sin(y * 97 + 1); c[..., 3] *= np.arange(w)[None] / w < b[:, None]  # la llamarada llegaba al borde de la hoja: se recorta en lenguas
     im = Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype('u1'), 'RGBA'); k = min(1, alto / im.height); im = im.resize((max(1, round(im.width * k)), round(im.height * k)), Image.LANCZOS); im.save(LAM / f'{nombre}.webp', quality=86, alpha_quality=92, method=6); return im.size
 def figuras(lam, nombres, alto):
     c, _ = sin_verde(Image.open(ORI / f'{lam}.jpg')); c = sangra(ilumina(c)); m = nd.binary_closing(c[..., 3] > .4, iterations=3); L, n = nd.label(m); t = nd.sum(m, L, range(1, n + 1)); H = m.shape[0]
