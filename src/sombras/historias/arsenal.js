@@ -31,7 +31,7 @@ export default ({ e, f, h, luz, meta, VOZ, NOCHE, ABIERTA, mezcla, suave, cae, p
   const PISO = -0.66, MANO = 0.30, LADO = 1.12;
   const puesto = () => { conAgua(PISO); f.hondura = PISO + 0.12; e.oleaje = 0.3; e.niebla = 0.35; f.nivel = f.nivel ?? 0; const b = { prof: 1.03, borra: 0.002, base: PISO - 0.02 }; e.piezas = [pieza('bombeo', -0.62, 2.05, b), pieza('dormidos', 1.18, 1.0, b)]; e.llamas = []; };
   /** la mano y el agua van juntas: nivel 0, solo un remolino; 1, la mano entera */
-  const sube = () => { const n = f.nivel; e.mar = PISO + 0.17 * n; Object.assign(h, { x: MANO, y: PISO - 1.12 + 1.02 * n + 0.012 * Math.sin(e.t * 1.1), lado: LADO, cuadro: ABIERTA + 10 * (1 - n) + 1.4 * Math.sin(e.t * 1.6), espejo: 1, ang: 0, ver: 1 }); e.blanda = 0.045; };
+  const sube = () => { const n = f.nivel; e.mar = PISO + 0.17 * n; Object.assign(h, { x: MANO, y: PISO - 1.12 + 1.02 * n + 0.42 * Math.min(0.66, Math.max(0, n)) ** 2 + 0.012 * Math.sin(e.t * 1.1), lado: LADO, cuadro: ABIERTA + 10 * (1 - n) + 1.4 * Math.sin(e.t * 1.6), espejo: 1, ang: 0, ver: 1 }); e.blanda = 0.045; };
   const bombea = (c) => (dt) => { sube(); c?.(dt); e.piezas[0].ang = c ? 0.007 * Math.sin(e.t * 5.4) : 0; };
   function* elRelevo(repite) {
     f.nivel = 0.45; puesto(); const suave1 = compas(1.15); f.mueve = bombea(suave1); meta.x = -0.05; meta.y = 0.12; f.mira = 0; va(e, 'telon', 1, 1.8); enciende(); va(f, 'nivel', 0.12, 4.5); yield 1.6;
