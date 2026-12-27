@@ -12,6 +12,12 @@ Object.assign(M.planos, {
   papel(p) { S.monta(0); S.avanza(9); return [[p.baja, () => { f.brillo = 0.14; }]]; },
   pozo() { S.monta(1); S.avanza(3.4); return []; },
   manopozo() { S.monta(1); hasta(() => f.brazo); S.avanza(2.5); return []; },
+  // el Teatro Romano: el patio, y unas palmas que no se ve quién da
+  palmoteo() { S.monta(2); hasta(() => texto().startsWith('Es de noche')); S.avanza(1.2); quieta(-0.2, 0.2, 0); return [[0.45, () => window.anota('palma', [0.8])], [1.05, () => window.anota('palma', [0.7])], [1.65, () => window.anota('palma', [0.8])]]; },
+  manosalto() { S.monta(3); hasta(() => texto().startsWith('Te han')); S.avanza(0.4); return []; },
+  // el Arsenal
+  diquenoche() { S.monta(2); S.avanza(3.4); quieta(0.45, 0.2, 0.6); return [[0.3, () => S.toca(0.72, 0.0)]]; },
+  manodique() { S.monta(3); hasta(() => texto().startsWith('Cuando paras')); S.avanza(2.6); return []; },
   // el Hospital
   noche() { S.monta(0); hasta(() => e.piezas[0].tex === 'fachada'); S.avanza(3.2); return []; },
   manoruina() { S.monta(0); hasta(() => h.ver); S.avanza(3.2); return []; },
