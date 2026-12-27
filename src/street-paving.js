@@ -1,3 +1,4 @@
+import { indexFaces } from './index-faces.js';
 import {curbClipper,inCentre} from './centro-vial.js';
 import * as THREE from '../vendor/three.module.js';
 import { CAMPOS, ZORRILLA } from './campos-plan.js';
@@ -295,6 +296,7 @@ export function buildStreetPaving(world, plan) {
     for (const [name, m] of tile) {
       if (m.triangles() === 0) continue;
       const mesh = new THREE.Mesh(m.geometry(), material);
+      indexFaces(mesh.geometry);
       mesh.name = name;
       group.add(mesh);
     }

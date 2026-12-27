@@ -41,9 +41,11 @@ export function animateCrowns(meshes) {
           vec2 offset = instanceMatrix[3].xz;
           float phase = breeze + dot(offset,vec2(.09,.044));
           float edge = min(1., dot(position.xz,position.xz)*.12);
-          float gust = sin(phase) + .32*sin(2.6*phase+position.z);
+          float curl = sin(2.6*phase+position.z);
+          float gust = sin(phase) + .32*curl;
           transformed.y += edge * gust * strength;
           transformed.x += edge * strength * sin(phase+.82);
+          transformed.z += edge * strength * (.41*gust-.25*curl);
         #endif`);
     };
   }

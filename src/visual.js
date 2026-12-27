@@ -1,3 +1,4 @@
+import { indexFaces } from './index-faces.js';
 import { createStorm } from './tormenta.js';
 import { forecast, createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
 import * as THREE from '../vendor/three.module.js';
@@ -46,9 +47,9 @@ export function facadeDistricts(world, plans, {
   const smallMemory = (globalThis.navigator?.deviceMemory ?? Infinity) <= 4;
   const handheld = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   if (!Number.isFinite(maxTiles)) {
-    maxTiles = smallMemory || handheld ? 32 : 72;
+    maxTiles = smallMemory || handheld ? 22 : 72;
   }
-  maxGeometryBytes ??= (smallMemory || handheld ? 24 : 64) * 1024 ** 2;
+  maxGeometryBytes ??= (smallMemory || handheld ? 16 : 64) * 1024 ** 2;
   const resources = new Map();
   let pending = false;
   for (const plan of plans) {
@@ -66,6 +67,7 @@ export function facadeDistricts(world, plans, {
   function loadTile(tile) {
     tile.mesh = buildTile(world, tile.entries, { tileSize: 112, facadeMaterial });
     if (buildTile === buildElevations) tile.mesh.traverse(o => {
+      if(o.isMesh && o.material?.userData.streetDetail)indexFaces(o.geometry);
       o.updateMatrix();
       o.matrixAutoUpdate = false;
     });
@@ -96,7 +98,7 @@ export function facadeDistricts(world, plans, {
     residentCount--;
   }
 
-  function update(position, radius, initial = false) {
+  function update(position, radius, initial = false, speed=0) {
     const { x, z } = position;
     let nextTile, queued=0;
     const now = performance.now();
@@ -121,11 +123,17 @@ export function facadeDistricts(world, plans, {
       const dx=tile.x-x, dz=tile.z-z;
       tile.distance = Math.sqrt(dx*dx+dz*dz);
       if (tile.mesh) { tile.mesh.visible = tile.distance < radius + 160; continue; }
-      if (tile.distance >= radius + 120) continue;
+      // Anticipar solo tras atender el radio habitual. No desalojar nada visible.
+      const beyond=tile.distance>=radius+120;
+      if(beyond){
+        const lead=Math.min(145,Math.abs(speed)*2);
+        if(!lead || !(fx||fz) || residentCount>=maxTiles || residentBytes>=maxGeometryBytes ||
+          (dx-fx*lead)**2+(dz-fz*lead)**2>=(radius+120)**2)continue;
+      }
       // Tras el arranque solo se construye una manzana por fotograma.
       // Buscar directamente la mejor candidata evita ordenar todas las pendientes.
       tile.priority = tile.distance;
-      if (tile.distance>200) {
+      if (!beyond && tile.distance>200) {
         const ahead = ((tile.x - x) * fx + (tile.z - z) * fz) / tile.distance;
         tile.priority -= Math.max(0,ahead)*Math.min(80,tile.distance-200);
       }
@@ -134,7 +142,10 @@ export function facadeDistricts(world, plans, {
       else if(!nextTile || tile.priority<nextTile.priority) nextTile=tile;
     }
     if(initial) queue.sort((a,b)=>a.priority-b.priority).forEach(loadTile);
-    else if(nextTile) loadTile(nextTile);
+    else if(nextTile) {
+      loadTile(nextTile);
+      nextTile.mesh.visible=nextTile.distance<radius+160;
+    }
     pending = !initial && queued > 1;
     if (residentCount > maxTiles || residentBytes > maxGeometryBytes) {
       const candidates = [];
@@ -144,7 +155,7 @@ export function facadeDistricts(world, plans, {
     }
   }
   update(world.data.start, 180, true);
-  return { group, update, get hasPending() { return pending; } };
+  return { group, update, get residentBytes(){return residentBytes;}, get residentCount(){return residentCount;}, get hasPending() { return pending; } };
 }
 
 // Limita las búsquedas de teselas: el mapa no necesita recalcular visibilidad
@@ -345,7 +356,7 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       cullDetail(pos, [0.6, 0.85, 1.1, 1.7][level]);
     }
     const spatialDue = districtTick(dt, pos);
-    if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
+    if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level],false,car?.speed??0);
     surroundings?.(pos);
     windows.emissiveIntensity = 1.15 * (1 - daylight.state.day);
     const shops=city.userData.shopfronts;

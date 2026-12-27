@@ -1014,7 +1014,9 @@ export function buildMarkings(world, marks, options = {}) {
     const geometry = new THREE.BufferGeometry();
     const count = cell.pos.length / 3;
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(cell.pos, 3));
-    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(count * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    const normals=new Int8Array(count*3);
+    for(let i=1;i<normals.length;i+=3)normals[i]=127;
+    geometry.setAttribute('normal',new THREE.BufferAttribute(normals,3,true));
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `pintura ${cell.key}`;
     // La pintura solo se ve de cerca: lejos, la celda entera se oculta.

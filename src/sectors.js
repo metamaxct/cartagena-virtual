@@ -3,10 +3,19 @@ import { sectorBounds } from './sector-bounds.js';
 import { nearbyWalls, behind } from './occlusion.js';
 import { indexFaces } from './index-faces.js';
 
+// En cada plano el vértice extremo es el mismo para todas las cajas del lote.
+function selectCorners(planes) {
+  for(const p of planes) {
+    p.ix=p.normal.x>0?3:0;
+    p.iy=p.normal.y>0?4:1;
+    p.iz=p.normal.z>0?5:2;
+  }
+  return planes;
+}
 function inView(planes,a,j) {
   for(let k=0;k<6;k++){
-    const {normal:n,constant}=planes[k];
-    if(n.x*a[n.x>0?j+3:j]+n.y*a[n.y>0?j+4:j+1]+n.z*a[n.z>0?j+5:j+2]+constant<0)return false;
+    const p=planes[k],n=p.normal;
+    if(n.x*a[j+p.ix]+n.y*a[j+p.iy]+n.z*a[j+p.iz]+p.constant<0)return false;
   }
   return true;
 }
@@ -44,7 +53,7 @@ export function citySectors(scene,city){
   const frustum=new THREE.Frustum(), vp=new THREE.Matrix4(), local=new THREE.Matrix4();
   const localFrustum=new THREE.Frustum(),eye=new THREE.Vector3();
   const envelope=new THREE.Frustum(),inverse=new THREE.Matrix4();
-  const walls=new Set();
+  const walls=new Set(), sideWalls=[];
   city.addEventListener('childremoved',event=>walls.delete(event.child));
   let stamp=0,frame=0,wall=null,multi=false,enabled=false;
   const previous=scene.onBeforeRender;
@@ -57,14 +66,15 @@ export function citySectors(scene,city){
     vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     frustum.setFromProjectionMatrix(vp);
     eye.setFromMatrixPosition(camera.matrixWorld);
-    const oldWall=wall;
+    const oldWall=wall, left=sideWalls[0], right=sideWalls[1];
     wall=enabled && city.visible && camera.layers.test(city.layers) && city.matrixWorld.equals(identity) && !scene.overrideMaterial
-      ? nearbyWalls(city,eye,frustum,walls) : null;
-    // Una pantalla opaca depende del ojo exacto. Los demás intervalos se
+      ? nearbyWalls(city,eye,frustum,walls,sideWalls) : null;
+    // Las pantallas se reutilizan solo dentro de su margen de cámara. Los demás intervalos se
     // reutilizan solo mientras el nuevo campo visual quepa en la envolvente.
-    if(!stamp || oldWall || wall || !containsView(envelope,inverse.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse))){
+    if(!stamp || oldWall!==wall || left!==sideWalls[0] || right!==sideWalls[1] || !containsView(envelope,inverse.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse))){
       envelope.copy(frustum);
-      if(!wall)for(const p of envelope.planes)p.constant+=22;
+      selectCorners(envelope.planes);
+      for(const p of envelope.planes)p.constant+=wall?1:22;
       stamp++;
     }
   };
@@ -80,11 +90,12 @@ export function citySectors(scene,city){
     if(!fixed && chunk.buildings)return;
     if(chunk.stamp!==stamp || !fixed){
       chunk.stamp=fixed?stamp:0;
-      const planes=fixed ? envelope.planes : localFrustum.setFromProjectionMatrix(local.multiplyMatrices(vp,this.matrixWorld)).planes;
+      const planes=fixed ? envelope.planes : selectCorners(localFrustum.setFromProjectionMatrix(local.multiplyMatrices(vp,this.matrixWorld)).planes);
       let shown=0,occluded=0;
       for(let i=0,j=0;i<mask.length;i++,j+=7){
         if(!inView(planes,boxes,j))mask[i]=0;
-        else if(fixed && wall && behind(wall,boxes,j)){mask[i]=0;occluded++;}
+        else if(fixed && wall && (behind(wall,boxes,j) || (chunk.buildings &&
+          ((sideWalls[0] && behind(sideWalls[0],boxes,j)) || (sideWalls[1] && behind(sideWalls[1],boxes,j)))))){mask[i]=0;occluded++;}
         else {mask[i]=1;shown++;}
       }
       chunk.shown=shown;
@@ -148,7 +159,11 @@ export function citySectors(scene,city){
     }
     sector.screens=null;
     sector.center={x:(boxes[0]+boxes[3])*.5,z:(boxes[2]+boxes[5])*.5};
-    for(const mesh of sector.meshes)attach(mesh,chunk,sector.ends[mesh.cityLayer]);
+    for(const mesh of sector.meshes){
+      const ends=sector.ends[mesh.cityLayer];
+      attach(mesh,chunk,Uint32Array.from(ends));
+    }
+    sector.ends=null;
   }
   city.userData.prepareBlock=block;
   for(const mesh of city.children)if(mesh.cityLayer===0)block(mesh.citySector.meshes);
@@ -157,7 +172,7 @@ export function citySectors(scene,city){
   // Durante la preparación, o si falla el worker, sigue activo el recorte original.
   const queue=[];
   let worker=null,request=null;
-  function stop(){worker?.terminate();worker=null;queue.length=0;}
+  function stop(){worker?.terminate();worker=null;request=null;queue.length=0;}
   function send(){
     if(!queue.length){stop();return;}
     const g=queue.at(-1).geometry;

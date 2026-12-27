@@ -548,12 +548,16 @@ async function start() {
   const streetVehicles = [...traffic.cars, ...traffic.buses];
   const streetlife = createStreetLife(world, { marks, roadPlan:markings.userData.plan, vehicles:streetVehicles, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
   const walkers = [...people.walkers, ...streetlife.walkers];
+  // Las reglas y los pasos ya tienen sus propios datos. Soltar los triángulos JS
+  // y los índices de trabajo del pintado, duplicados por los buffers de WebGL.
+  // El modo realista consulta todavía los límites de velocidad al iniciarse.
+  markings.userData.plan={paths:markings.userData.plan.paths.map(({road,speed})=>({road,speed}))};
   const harbour = createHarbourLife(world,sea,portModels.userData.plan);
   sea.setCoast(city,portModels,harbour.group,scene.getObjectByName('Cielo, sol y luna'));
   const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
   scene.add(streetlife.group, harbour.group);
   const cityLife = createCityLife(scene,world);
-  const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps);
+  const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps,furniture.userData.trees,walkers);
   const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects, thunder: (distance) => sound.thunder(distance),
     surroundings: createSurroundings(world, furniture.userData.lamps, (b) => world.heightAt(...b.p[0]) + (b.h || 6)) });
   scene.add(catchShade(traffic.group), catchShade(people.group));
@@ -1500,7 +1504,7 @@ async function start() {
       visual.update(visualDt, car);
     }
     if (frames++ % 6 === 0 && !cinematic.active) drawHud();
-    city.userData.blocks.update(camera.position, camera.far);
+    city.userData.blocks.update(camera.position, camera.far, 1, Infinity, 0, car.speed);
     city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450, car.speed);
     if (!cinematic.active && now>=mapTime){
       drawMinimap();

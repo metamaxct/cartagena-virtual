@@ -16,7 +16,7 @@ export function bindRoadRules(graph,plan){
       const at=dir>0?s-start:end-s;
       if(at<.001&&start>0&&dir>0)return;
       if(at<.001&&end<path.len-.001&&dir<0)return;
-      (edge.rules??=[]).push({at,dir,type,point});
+      (edge.rules??=[]).push({at,dir,type,point:{x:point.x,z:point.z}});
     };
     for(const item of path.approaches){
       if(item.source==='osm')attach(item.s,item.toward,item.type,item.node);
