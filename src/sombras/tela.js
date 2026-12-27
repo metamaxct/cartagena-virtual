@@ -13,6 +13,7 @@ uniform float suelo;           // 1: bajo la línea hay suelo opaco en vez de ag
 uniform vec4 llama[8];         // luces pequeñas: x, y, fuerza, tamaño
 uniform vec3 cuadro, cuadroG;  // casilla anterior, siguiente y mezcla
 uniform float blanda, blandaG;
+uniform float corte;           // por debajo de esta altura la mano queda tapada (dentro del pozo)
 uniform vec4 coro; uniform vec3 palmeo; // público que aplaude: separación, base, alto, fuerza · cuadro, quietud (1: manos abiertas y quietas), borrosidad
 out vec4 sal;
 float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -36,7 +37,7 @@ vec2 gira(vec2 p, vec2 g) { float co = cos(g.y), se = sin(g.y); return vec2((co 
 float mano(vec2 p) {
   if (pose.w < .01) return 0.; vec2 q = gira(p - pose.xy, giroA) / pose.z, u = vec2(q.x + .5, 1. - q.y);
   float lado = smoothstep(-.02, .06, u.x) * smoothstep(1.02, .94, u.x); if (u.y < 0.) return 0.;
-  return smoothstep(-blanda, blanda, dist(manoA, u, cuadro, vec2(16, 8))) * lado * pose.w;
+  return smoothstep(-blanda, blanda, dist(manoA, u, cuadro, vec2(16, 8))) * lado * pose.w * smoothstep(corte - .006, corte + .006, p.y);
 }
 float zarpa(vec2 p) {
   if (garra.w < .01) return 0.; vec2 q = gira(p - garra.xy, giroB) / garra.z, u = vec2(q.x * 9. / 16., .5 - q.y); if (u.x > 1. || u.y < 0. || u.y > 1.) return 0.;
@@ -123,7 +124,7 @@ export async function abre(lienzo, base, recortes, otras = []) {
       for (let i = 0; i < 4; i++) { const p = e.piezas[i]; pon(i, p?.tex ?? 'nada0'); cajas.set(p ? [p.x, p.ancho, p.base, p.f] : [0, 1, 0, 0], i * 4); giros.set(p ? [p.ang, p.prof, p.borra, p.sube ? -p.raz : p.raz] : [0, 1, 0, 1], i * 4); } g.uniform4fv(u['caja[0]'], cajas); g.uniform4fv(u['giro[0]'], giros);
       for (let i = 0; i < 8; i++) { const q = e.llamas[i]; luces.set(q ? [e.luz[0] + (q[0] - e.luz[0]) * (q[4] ?? 1), q[1], q[2], q[3]] : [0, 0, 0, 1], i * 4); } g.uniform4fv(u['llama[0]'], luces); g.uniform2f(u.giroA, ...e.giroA); g.uniform2f(u.giroB, ...e.giroB);
       const casillas = (f, n) => { f = Math.max(0, Math.min(n - 1, f)); const a = Math.floor(f); return [a, Math.min(n - 1, a + 1), f - a]; };
-      g.uniform4f(u.pose, ...e.pose); g.uniform4f(u.garra, ...e.garra); g.uniform4f(u.coro, ...e.coro); g.uniform3f(u.palmeo, ...e.palmeo); g.uniform3f(u.cuadro, ...casillas(e.cuadro, 120)); g.uniform3f(u.cuadroG, ...casillas(e.cuadroG, 120)); g.drawArrays(g.TRIANGLES, 0, 3);
+      g.uniform4f(u.pose, ...e.pose); g.uniform4f(u.garra, ...e.garra); g.uniform1f(u.corte, e.corte); g.uniform4f(u.coro, ...e.coro); g.uniform3f(u.palmeo, ...e.palmeo); g.uniform3f(u.cuadro, ...casillas(e.cuadro, 120)); g.uniform3f(u.cuadroG, ...casillas(e.cuadroG, 120)); g.drawArrays(g.TRIANGLES, 0, 3);
     },
   };
 }

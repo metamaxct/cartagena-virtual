@@ -13,7 +13,7 @@ new ResizeObserver(mide).observe(lienzo); mide();
 
 const NOCHE = [0.020, 0.034, 0.056], CERRADA = 100, ABIERTA = 71;  // la mano se abre recorriendo hacia atrás el gesto de cerrarse: todos los dedos a la vez
 const pieza = (tex, x, anchura, q = {}) => ({ tex, x, ancho: anchura, base: e.mar, f: 1, ang: 0, prof: 1.05, borra: 0.0022, raz: 0.5625, ...q });
-const e = { centro: [0, 0], escala: 1, luz: [0, 0], t: 0, brillo: 0, faro: 0, foco: [-0.85, 0.22], niebla: 0.8, temblor: 0, mar: -0.42, oleaje: 0, bajo: 0, sumergida: 0, telon: 1, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], blanda: 0.04, blandaG: 0.05, pose: [0, -2, 0.7, 0], garra: [-2.2, 0, 1, 0], giroA: [1, 0], giroB: [1, 0], suelo: 0, llamas: [], cuadro: CERRADA, cuadroG: 0, fuente: 'mano', coro: [0.5, -1, 0.6, 0], palmeo: [0, 0, 0.05], ritmo: 34, piezas: [] };
+const e = { corte: -9, centro: [0, 0], escala: 1, luz: [0, 0], t: 0, brillo: 0, faro: 0, foco: [-0.85, 0.22], niebla: 0.8, temblor: 0, mar: -0.42, oleaje: 0, bajo: 0, sumergida: 0, telon: 1, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], blanda: 0.04, blandaG: 0.05, pose: [0, -2, 0.7, 0], garra: [-2.2, 0, 1, 0], giroA: [1, 0], giroB: [1, 0], suelo: 0, llamas: [], cuadro: CERRADA, cuadroG: 0, fuente: 'mano', coro: [0.5, -1, 0.6, 0], palmeo: [0, 0, 0.05], ritmo: 34, piezas: [] };
 const f = { n: -1, brillo: 0.16, manda: null, mira: null, hondura: -0.36, mueve: null, faroles: false, paso: null, sitio: 0.02, elegido: null, prisa: false }, h = { x: 0, y: -2, lado: 1, cuadro: CERRADA, ver: 0, espejo: 1, ang: 0 };
 const luz = { x: -0.5, y: 0.1 }, meta = { x: -0.5, y: 0.1 }; let dedo = null, tocado = false;
 
@@ -50,7 +50,7 @@ function manoViva(dt) {
 /** deja la tela en negro y monta la escena n */
 function monta(n, ...a) {
   citas = []; tramos = []; voz.pause(); di(''); elige.hidden = true; final.hidden = true; delete document.body.dataset.fin; Object.assign(f, { n, brillo: 0, manda: null, mira: null, hondura: e.mar + 0.06, mueve: null, faroles: false, sitio: 0.02, elegido: null }); dedo = null; tocado = false;
-  Object.assign(e, { brillo: 0, faro: 0, telon: 0, temblor: 0, sumergida: 0, bajo: 0, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], fuente: 'mano', mar: -0.42, foco: [-0.85, 0.22], suelo: 0, llamas: [], giroB: [1, 0] }); f.hondura = -0.36; Object.assign(h, { ver: 0, espejo: 1, ang: 0 }); e.garra[3] = 0; e.coro[3] = 0; document.body.dataset.escena = n + 1; $('#salta').hidden = n >= ULTIMA;
+  Object.assign(e, { brillo: 0, faro: 0, telon: 0, temblor: 0, sumergida: 0, bajo: 0, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], fuente: 'mano', mar: -0.42, foco: [-0.85, 0.22], suelo: 0, llamas: [], giroB: [1, 0] }); f.hondura = -0.36; Object.assign(h, { ver: 0, espejo: 1, ang: 0 }); e.garra[3] = 0; e.coro[3] = 0; e.corte = -9; document.body.dataset.escena = n + 1; $('#salta').hidden = n >= ULTIMA;
   guion = ESCENAS[n](...a); espera = 0; hasta = 0; avanza(0); luz.x = meta.x; luz.y = meta.y;
 }
 let hasta = 0;

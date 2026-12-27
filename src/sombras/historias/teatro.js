@@ -30,7 +30,7 @@ export default ({ e, f, h, luz, meta, VOZ, mezcla, suave, recta, cae, pieza, lue
   function* elPozo() {
     patio(); const V = pieza('vecino', -1.16, HOMBRE, { prof: 1.05, borra: 0.0022 }); e.piezas.push(V); f.mueve = () => { anda(V); farol(V); }; meta.x = -0.45; meta.y = 0.1; f.mira = -0.7; va(e, 'telon', 1, 2); enciende(0.85); yield 0.8; va(V, 'x', -0.52, 5.5, recta); va(f, 'mira', -0.15, 6); son.pasos(8, 0.45); const d = habla('3a'); yield Math.max(5.6, d + 0.3); f.mueve = () => farol(V); V.base = e.mar; V.ang = 0; son.gota(1); yield 1.3; yield habla('3b') + 0.9;
     // por el brocal asoman las puntas de unos dedos que dan palmas
-    pareja(0, BROCAL - 0.66, 0.5); guia(0.12, 0.1); f.mira = 0; va(h, 'y', BROCAL - 0.13, 2.2); f.mueve = () => { farol(V); palmea(26, 0.8); }; yield 2.6; yield habla('3c') + 2.6; va(h, 'y', BROCAL - 0.7, 1.2, cae); yield 1.2; h.ver = 0; f.mueve = () => farol(V); yield 0.8;
+    pareja(0, BROCAL - 0.66, 0.5); e.corte = BROCAL - 0.02; guia(0.12, 0.1); f.mira = 0; va(h, 'y', BROCAL - 0.13, 2.2); f.mueve = () => { farol(V); palmea(26, 0.8); }; yield 2.6; yield habla('3c') + 2.6; va(h, 'y', BROCAL - 0.7, 1.2, cae); yield 1.2; h.ver = 0; f.mueve = () => farol(V); yield 0.8;
   }
   // ——— dentro del pozo ———
   const sala = (quietud = 1) => { e.mar = -1.9; e.suelo = 0; e.oleaje = 0; f.hondura = -0.7; e.fondo = [...TIERRA]; e.niebla = 0.3; e.llamas = []; son.ambiente(0.15, 0.6, 0); publico(-1.06, quietud); };
