@@ -1,4 +1,6 @@
 // Construye las mallas de la ciudad, agrupadas por cuadros (tiles.js).
+import {cascoFront,balconada} from './casco-balcones.js';
+import { indexFaces } from './index-faces.js';
 import {roadCaps} from './centro-vial.js';
 import * as THREE from '../vendor/three.module.js';
 import { vertexData } from './vertex-data.js';
@@ -456,6 +458,8 @@ function roadMeshes(world, replacesRoad, halfLane) {
     }
     if (!out.count) return [];
     const mesh = out.mesh(material);
+    // El material de asfalto usa un shader propio y no pasa por clipStaticMeshes.
+    indexFaces(mesh.geometry);
     mesh.groundTile = true;
     return [mesh];
   }
@@ -577,14 +581,17 @@ function balconyGeometry() {
   for (let x = -0.82; x <= 0.83; x += 0.41) parts.push(new THREE.BoxGeometry(0.04, 0.95, 0.04).translate(x, 0.52, 0.52));
   const position = [];
   const normal = [];
+  const indices = [];
   for (const part of parts) {
-    const flat = part.toNonIndexed();
-    position.push(...flat.attributes.position.array);
-    normal.push(...flat.attributes.normal.array);
+    const offset=position.length/3;
+    for(const i of part.index.array)indices.push(offset+i);
+    position.push(...part.attributes.position.array);
+    normal.push(...part.attributes.normal.array);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  geometry.setIndex(indices);
   return geometry;
 }
 
@@ -671,7 +678,13 @@ function buildingMeshes(world, group) {
         if (len < 0.05) continue;
         const ux = (bx - ax) / len;
         const uz = (bz - az) / len;
-        const next = u + len / (BAY * 4);
+        const edgeKey = outer && central ? `${n}:${i}` : null;
+        const free=edgeKey!==null && !world.photoEdges?.has(edgeKey) && !world.modelledEdges?.has(edgeKey);
+        const style=free && !shell && !building.editorColor && cascoFront(building.id,i);
+        const bays=style && style.bays.reduce((a,b)=>a+b);
+        const levels=style && Math.max(1,Math.round((top-split-.35)/FLOOR));
+        if(style)u=0;
+        const next = u + (style?bays:len/BAY)/4;
         const quad = (out, y0, y1, color, v0, v1, lo, hi) => {
           const x0 = ax + (bx - ax) * lo, z0 = az + (bz - az) * lo, u0 = u + (next - u) * lo;
           const x1 = ax + (bx - ax) * hi, z1 = az + (bz - az) * hi, u1 = u + (next - u) * hi;
@@ -690,11 +703,21 @@ function buildingMeshes(world, group) {
           if (outer && len*(hi-lo)>5 && height-base>3) {
             screens.push([ax+(bx-ax)*lo,az+(bz-az)*lo,ax+(bx-ax)*hi,az+(bz-az)*hi,base,height]);
           }
+          if(style){
+            let start=0;
+            style.bays.forEach((count,k)=>{
+              const tone=new THREE.Color(style.tones[k]);
+              const end=start+count;
+              quad(shops,base,sill,tone,(base-low)/GROUND_FLOOR,(sill-low)/GROUND_FLOOR,start/bays,end/bays);
+              if(height>sill)quad(walls,sill,height,tone,0,levels,start/bays,end/bays);
+              start=end;
+            });
+            continue;
+          }
           quad(shops, base, sill, wall, (base - low) / GROUND_FLOOR, (sill - low) / GROUND_FLOOR, lo, hi);
           if (height > sill) quad(walls, sill, height, wall, 0, (height - sill) / FLOOR, lo, hi);
         }
-        const edgeKey = outer && central ? `${n}:${i}` : null;
-        if (edgeKey !== null && !world.photoEdges?.has(edgeKey) && !world.modelledEdges?.has(edgeKey)) {
+        if (free) {
           // La cornisa y los balcones se orientan hacia fuera de la fachada.
           let ox = uz;
           let oz = -ux;
@@ -712,6 +735,10 @@ function buildingMeshes(world, group) {
             const a = height - 0.35, b = height + 0.25;
             for (const [k, y] of [[2, a], [3, a], [2, b], [2, b], [3, a], [3, b]]) roofs.vertex(c[k][0], y, c[k][1], trim);
             for (const y of [a, b]) for (const k of [0, 1, 2, 2, 1, 3]) roofs.vertex(c[k][0], y, c[k][1], trim);
+            if(style){
+              balconada(style,roofs,balconies,ax,az,ux,uz,ox,oz,len,split,height,(height-split)/levels);
+              continue;
+            }
             const span = len * (hi - lo);
             if (!(BAY / 2 < span - 1 && split + FLOOR <= height)) continue;
             const street = world.nearestRoad((x0 + x1) / 2 + ox * 4, (z0 + z1) / 2 + oz * 4, 1);
@@ -804,7 +831,7 @@ function buildingMeshes(world, group) {
   const flat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const dummy = new THREE.Object3D();
   function build(ids) {
-    const shops = collector(), walls = collector(), roofs = collector(), balconies = [];
+    const shops = collector(), walls = collector(), roofs = collector(false), balconies = [];
     const screens=[], ends=[[],[],[]];
     for (const n of ids) {
       append(n, shops, walls, roofs, balconies, screens);
@@ -814,7 +841,15 @@ function buildingMeshes(world, group) {
     }
     const meshes = [shops.mesh(ground), walls.mesh(upper), roofs.mesh(flat)];
     const sector={screens,ends,meshes:meshes.slice()};
-    meshes.forEach((mesh,i)=>{mesh.citySector=sector; mesh.cityLayer=i;});
+    // Los muros opacos escriben profundidad antes de sombrear el suelo
+    // y los detalles de la calle que quedan detrás de ellos.
+    meshes.forEach((mesh,i)=>{
+      mesh.citySector=sector;
+      mesh.cityLayer=i;
+      mesh.renderOrder=-1;
+      mesh.geometry.computeBoundingBox();
+      mesh.cityBounds=mesh.geometry.boundingBox.clone().expandByScalar(.1);
+    });
     if (!balconies.length) return meshes;
     const rails = new THREE.InstancedMesh(rail, iron, balconies.length);
     balconies.forEach((b, i) => {
@@ -823,6 +858,8 @@ function buildingMeshes(world, group) {
       dummy.updateMatrix();
       rails.setMatrixAt(i, dummy.matrix);
     });
+    rails.computeBoundingBox();
+    rails.cityBounds=rails.boundingBox.clone().expandByScalar(.1);
     return [...meshes, rails];
   }
   group.userData.windows = upper;
@@ -838,7 +875,9 @@ function buildingMeshes(world, group) {
 // cercanos, y no se liberan nunca: al volver a ellos no hay que esperar a que aparezcan.
 export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch } = {}) {
   const queue = [];
+  const compact = (globalThis.navigator?.deviceMemory??8)<=4 || globalThis.matchMedia?.('(pointer:coarse)').matches;
   let lastX = Infinity, lastZ = Infinity, lastRadius, lastPrefetch;
+  let dirX=0,dirZ=0;
   function load(block) {
     block.meshes = build(block.ids);
     for (const mesh of block.meshes) {
@@ -856,24 +895,31 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch }
   // cámara no se ve el mar por un hueco del suelo.
   function update(pos, radius, budget = 1, ms = Infinity, near = 0, speed = 0) {
     const anticipate = prefetch();
-    if (lastRadius !== radius || lastPrefetch !== anticipate || (lastX-pos.x)**2 + (lastZ-pos.z)**2 > 32**2) {
+    const deltaX=pos.x-lastX,deltaZ=pos.z-lastZ;
+    const moved=deltaX*deltaX+deltaZ*deltaZ;
+    const turning=anticipate && moved>10**2 && deltaX*dirX+deltaZ*dirZ<.5*Math.sqrt(moved);
+    if (lastRadius !== radius || lastPrefetch !== anticipate || turning || moved > 32**2) {
       // Tras un salto no hay trayectoria fiable. Se mantiene la prioridad
       // de todo el radio visible y se anticipan de 110 a 250 m fuera de él.
       const dx=pos.x-lastX, dz=pos.z-lastZ, travel=Math.hypot(dx,dz);
       const predict=anticipate && travel>0 && travel<150;
       const lead=110+Math.min(140,Math.abs(speed)*1.7);
-      const aheadX=predict?pos.x+lead*dx/travel:pos.x;
-      const aheadZ=predict?pos.z+lead*dz/travel:pos.z;
+      dirX=predict?dx/travel:0;
+      dirZ=predict?dz/travel:0;
+      const aheadX=pos.x+lead*dirX,aheadZ=pos.z+lead*dirZ;
       lastRadius = radius;
       lastPrefetch = anticipate;
       lastX = pos.x;
       lastZ = pos.z;
       queue.length = 0;
+      // Mantener histéresis por delante y liberar antes las teselas ya rebasadas.
       const unloadDistance = (radius + 460) ** 2;
+      const rearDistance = (radius + (compact?285:460)) ** 2;
       const loadDistance = (radius + 200) ** 2;
       for (const block of blocks) {
         block.distance = (block.x-pos.x)**2 + (block.z-pos.z)**2;
-        if (block.meshes && !block.pinned && block.distance > unloadDistance) {
+        const along=(block.x-pos.x)*dirX+(block.z-pos.z)*dirZ;
+        if (block.meshes && !block.pinned && block.distance > (along<0?rearDistance:unloadDistance)) {
           for (const mesh of block.meshes) {
             group.remove(mesh);
             if (mesh.isInstancedMesh) mesh.dispose();
@@ -882,9 +928,15 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch }
           block.meshes = null;
         }
         if (block.meshes) continue;
-        if (block.distance < loadDistance) { block.order = block.distance; queue.push(block); }
+        if (block.distance < loadDistance) {
+          const close=Math.max(near,200);
+          block.order=block.distance;
+          if(along>0 && block.distance>close*close)
+            block.order=Math.max(close*close,block.distance-along*lead);
+          queue.push(block);
+        }
         else if (predict && (block.x-aheadX)**2+(block.z-aheadZ)**2 < loadDistance) {
-          block.order=loadDistance+block.distance*.25;
+          block.order=loadDistance+((block.x-aheadX)**2+(block.z-aheadZ)**2)*.25;
           queue.push(block);
         }
         else if (block.pinned) { block.order = loadDistance + block.distance; queue.push(block); }

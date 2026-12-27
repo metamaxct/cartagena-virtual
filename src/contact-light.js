@@ -33,8 +33,8 @@ function pool(count, glow, beam=false) {
   mesh.frustumCulled=false;
   return mesh;
 }
-export function contactLight(scene,world,vehicles,benches,lamps) {
-  const shade=pool(vehicles.length+101,false), shine=pool(80,true);
+export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers=[]) {
+  const shade=pool(vehicles.length+walkers.length+230,false), shine=pool(80,true);
   const beams=pool(vehicles.length,true,true);
   scene.add(shade,shine,beams);
   const obj=new THREE.Object3D();
@@ -47,14 +47,27 @@ export function contactLight(scene,world,vehicles,benches,lamps) {
     mesh.setMatrixAt(mesh.count++,obj.matrix);
   }
   let cx=Infinity,cz=Infinity;
-  const seats=[], lights=[];
+  const seats=[], lights=[], roots=[], treeGrid=new Map();
+  const cell=(x,z)=>Math.floor(x/64)*65536+Math.floor(z/64);
+  for(const tree of trees){
+    const id=cell(tree.x,tree.z);
+    if(!treeGrid.has(id))treeGrid.set(id,[]);
+    treeGrid.get(id).push(tree);
+  }
   return function update(pos,car,model,wet,day) {
     shade.count=shine.count=beams.count=0;
     beams.material.uniforms.intensity.value=(1-day)*.26;
     const dx=pos.x-cx,dz=pos.z-cz;
     if(dx*dx+dz*dz>18*18) {
       cx=pos.x;cz=pos.z;
-      seats.length=lights.length=0;
+      seats.length=lights.length=roots.length=0;
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+        for(const t of treeGrid.get(cell(cx+i*64,cz+j*64))??[]){
+          if((t.x-cx)**2+(t.z-cz)**2>63**2)continue;
+          const radius=(t.scale??1)*(t.palm ? .74 : t.kind==='platano'?1.32:1);
+          roots.push([t.x,world.groundAt(t.x,t.z)+.255,t.z,radius]);
+        }
+      }
       for(const [,x,z,,style] of benches) {
         if((x-cx)**2+(z-cz)**2>85**2)continue;
         const w=style.seats?THREE.MathUtils.clamp(style.seats*.24,.7,6):1.04;
@@ -82,7 +95,17 @@ export function contactLight(scene,world,vehicles,benches,lamps) {
       }
       add(shade,v.x,v.y+.245,v.z,v.heading,v.hw*1.35,v.hl*1.24,-v.pitch);
     }
+    for(const w of walkers){
+      if(!w.active||(w.x-pos.x)**2+(w.z-pos.z)**2>45**2)continue;
+      add(shade,w.x,w.y+(w.crossing ? .16 : Math.max(.24,(w.lift??0)+.02)),w.z,w.heading??0,.37,.49);
+    }
     for(const seat of seats)add(shade,...seat);
+    for(const [x,y,z,rad] of roots){
+      const d=(x-pos.x)**2+(z-pos.z)**2;
+      if(d>45**2)continue;
+      const scale=rad*Math.min(1,(45**2-d)/800);
+      if(scale>.04)add(shade,x,y,z,0,scale,scale*.86);
+    }
     shine.material.uniforms.intensity.value=wet*(1-day)*.46;
     if(shine.material.uniforms.intensity.value>.005) {
       for(const [x,y,z] of lights) {

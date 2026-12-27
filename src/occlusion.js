@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.js';
 // Un prisma de oclusión por pared. Los cinco semiespacios deben contener
 // la caja completa. Si la cámara toca el muro o el plano cercano lo corta,
 // se descarta la pantalla, nunca el objeto.
-export function wallVolume(eye, wall, near) {
+export function wallVolume(eye, wall, near, radius=0) {
   const [x,z,X,Z,lo,hi]=wall, dx=X-x,dz=Z-z;
   const inset=.08/Math.hypot(dx,dz);
   if(inset>=.5 || hi-lo<.2) return null;
@@ -16,25 +16,53 @@ export function wallVolume(eye, wall, near) {
   const face=new THREE.Plane().setFromCoplanarPoints(a,b,c);
   if(Math.abs(face.distanceToPoint(eye))<.5)return null;
   if(face.distanceToPoint(eye)>0)face.negate();
+  // Al girar cada plano lateral alrededor de su arista, toda la esfera
+  // de cámaras queda dentro. El segmento ojo-objeto cruzará el rectángulo
+  // incluso si el ojo se desplaza hasta radius antes del siguiente cálculo.
+  const tilt=radius/(-face.distanceToPoint(eye)-radius);
   const planes=[face];
   for(let i=0;i<4;i++){
     const p=new THREE.Plane().setFromCoplanarPoints(eye,corners[i],corners[(i+1)%4]);
     if(p.distanceToPoint(corners[(i+2)%4])<0)p.negate();
+    if(radius){
+      p.normal.addScaledVector(face.normal,-tilt);
+      p.constant-=tilt*face.constant;
+      p.normalize();
+    }
     planes.push(p);
+  }
+  // Elegir la esquina menos favorable de cada caja una sola vez por plano.
+  for(const p of planes){
+    p.ix=p.normal.x>0?0:3;
+    p.iy=p.normal.y>0?1:4;
+    p.iz=p.normal.z>0?2:5;
   }
   return planes;
 }
 
 export function behind(planes,boxes,j) {
   for(let k=0;k<planes.length;k++){
-    const {normal:n,constant}=planes[k];
-    if(n.x*boxes[n.x>0?j:j+3]+n.y*boxes[n.y>0?j+1:j+4]+n.z*boxes[n.z>0?j+2:j+5]+constant<.04)return false;
+    const p=planes[k],n=p.normal;
+    if(n.x*boxes[j+p.ix]+n.y*boxes[j+p.iy]+n.z*boxes[j+p.iz]+p.constant<.04)return false;
   }
   return true;
 }
 
-export function nearbyWalls(city,eye,frustum,blocks=city.children) {
-  let score=0, best=null;
+// Un muro por zona del encuadre. Las pantallas nunca se unen a través de una calle.
+const volumes=new WeakMap();
+function cachedVolume(eye,wall,near){
+  const cached=volumes.get(wall);
+  if(cached && cached.eye.distanceToSquared(eye)<=.16){
+    const [x,z,X,Z,lo,hi]=wall,n=near.normal;
+    if(Math.min(n.x*x+n.z*z,n.x*X+n.z*Z)+n.y*(n.y>0?lo:hi)+near.constant>=.12)return cached.planes;
+  }
+  const planes=wallVolume(eye,wall,near,.4);
+  if(planes)volumes.set(wall,{eye:eye.clone(),planes});
+  return planes;
+}
+export function nearbyWalls(city,eye,frustum,blocks=city.children,others=null) {
+  const scores=[0,0,0], best=[null,null,null];
+  if(others)others.length=0;
   const near=frustum.planes[5];
   for(const mesh of blocks){
     if(mesh.cityLayer!==0)continue;
@@ -54,12 +82,16 @@ export function nearbyWalls(city,eye,frustum,blocks=city.children) {
         const dist=dx*dx+dz*dz;
         if(dist>1600 || dx*near.normal.x+dz*near.normal.z<=0)continue;
         const size=Math.abs(dx*(Z-z)-dz*(X-x))*(hi-lo)/(dist+1);
-        if(size>score){
-          const planes=wallVolume(eye,wall,near);
-          if(planes){best=planes;score=size;}
+        const lateral=dx*near.normal.z-dz*near.normal.x;
+        const band=!others || lateral*lateral<dist*.08 ? 1 : lateral<0?0:2;
+        if(size>scores[band]){
+          const planes=cachedVolume(eye,wall,near);
+          if(planes){best[band]=planes;scores[band]=size;}
         }
       }
     }
   }
-  return best;
+  const first=scores.indexOf(Math.max(...scores));
+  if(others)for(let i=0;i<3;i++)if(i!==first&&best[i])others.push(best[i]);
+  return best[first];
 }

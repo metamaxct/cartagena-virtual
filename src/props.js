@@ -8,7 +8,24 @@ const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ..
 // Una malla instanciada por cuadro del mapa.
 // far es la versión sencilla de la geometría que visual.js pone a los cuadros lejanos.
 function instances(geometry, material, list, ground, lift = 0, far = null) {
-  if (material.flatShading || material.side === THREE.DoubleSide) material.userData.crown = true;
+  if (material.flatShading || material.side === THREE.DoubleSide) {
+    material.userData.crown = true;
+    material.vertexColors = true;
+    // Las hojas inferiores reciben menos luz del cielo. Se calcula una sola vez
+    // en las dos geometrías, incluida la de distancia, sin otra textura.
+    for(const shape of [geometry,far]){
+      if(!shape || shape.attributes.color)continue;
+      shape.computeBoundingBox();
+      const p=shape.attributes.position, rgb=new Uint8Array(3*p.count);
+      const {min,max}=shape.boundingBox;
+      for(let i=0;i<p.count;i++){
+        const h=(p.getY(i)-min.y)/Math.max(.01,max.y-min.y);
+        const t=.72+.28*h;
+        rgb.set([Math.round(255*t),Math.round(255*(.04+.96*t)),Math.round(253*t)],3*i);
+      }
+      shape.setAttribute('color',new THREE.BufferAttribute(rgb,3,true));
+    }
+  }
   const tiles = byTile(() => []);
   for (const item of list) tiles.at(item.x, item.z).push(item);
   return tiles.values().map((part) => {
@@ -28,6 +45,10 @@ function tileMesh(geometry, material, list, ground, lift) {
     turn.setFromAxisAngle(up, item.angle ?? (item.x + item.z) * 2.4);
     matrix.compose(new THREE.Vector3(item.x, ground(item.x, item.z) + lift * s, item.z), turn, new THREE.Vector3(s, s, s));
     mesh.setMatrixAt(i, matrix);
+    if(material.userData.crown){
+      const tint=Math.sin(item.x*7.31+item.z*3.13);
+      mesh.setColorAt(i,new THREE.Color(1.06+.16*tint,1.08+.07*tint,1.04-.10*tint));
+    }
   });
   return mesh;
 }
@@ -252,6 +273,7 @@ export function buildProps(world, vegetation) {
     instances(palmCrown('fan'), lambert('#657e47', { side: THREE.DoubleSide }), fan, ground, 7.54, palmCrown('fan', 2)),
   ];
   group.add(...broadTreeLayers(broad, ground), ...platanoLayers(platanos, ground), ...layers.flat());
+  group.userData.trees=trees;
   addLamps(group, world, lamps, ground);
   return group;
 }
