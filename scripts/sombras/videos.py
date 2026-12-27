@@ -50,7 +50,7 @@ def haz(nav):
     print(modo, f"{r['dur']:.1f} s, {r['cuadros']} cuadros en {r['seg']} s", [(q['id'], round(q['t'], 1)) for q in r['voces']] if largo else '', r['caps'], flush=True); suena(g, trozos, r, voces, wav); ctx.close()
     if ver: V.lamina(fotos, o, TALLER / (modo + ('-otro' if '--otro' in QUE else '') + '.jpg')); return
     f = SALE / (f'{ID}.mp4' if largo else f'{ID}-short.mp4'); I, _ = V.nivel(wav)
-    sp.run(['ffmpeg', '-v', 'error', '-y', '-r', str(FPS), '-i', str(crudo), '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-bsf:v', 'h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-af', f'volume={-14 - I + 0.4:.2f}dB,alimiter=limit=0.8:attack=2:release=60:level=false', '-ar', '48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-metadata', f'title={TITULO} · {FECHA}', '-metadata:s:a:0', 'language=spa', str(f)], check=True)
+    sp.run(['ffmpeg', '-v', 'error', '-y', '-r', str(FPS), '-i', str(crudo), '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-bsf:v', 'h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-af', f'volume={-14 - I + 0.4:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=2:release=60:level=false,aresample=48000', '-ar', '48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-metadata', f'title={TITULO} · {FECHA}', '-metadata:s:a:0', 'language=spa', str(f)], check=True)
     if largo:
         VOZ = S.node("import {VOZ} from './src/sombras/" + ('voz.js' if ID == 'sirio' else f'voz/{ID}.js') + "'; console.log(JSON.stringify(VOZ))"); out = []
         for q in r['voces']:
