@@ -374,7 +374,7 @@ function hangsInTunnel(tunnels, [p, q, r]) {
 // Las calles se reparten por cuadros (por el punto de arranque de cada tramo); build dibuja las de un cuadro.
 function roadMeshes(world, replacesRoad, halfLane) {
   // El asfalto usa color de vértice, sin mapas de textura.
-  const material = addStreetDetail(new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x000000 }), { wall: 0.5, floor: 0.7 });
+  const material = addStreetDetail(new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, specular: 0x000000 }), { wall: 0.5, floor: 0.7, finish:'road' });
   const tiles = new Map();
   const theatre = world.data.extras?.theatre;
   for (const road of world.data.roads) {
@@ -755,6 +755,26 @@ function buildingMeshes(world, group) {
   // Los escaparates y las ventanas pintadas llevan el detalle más suave que un muro liso.
   const ground = addStreetDetail(facade(stripTexture(groundFloor)), { wall: 0.55, floor: 0.6 });
   const upper = addStreetDetail(facade(stripTexture(upperFloor)), { wall: 0.8, floor: 0.6 });
+  ground.emissive.set('#ffda9d');
+  ground.emissiveIntensity=0;
+  ground.emissiveMap=stripTexture((g,bay)=>{
+    rect(g,'#000',0,0,128,128);
+    if(bay!==0 && bay!==2)return;
+    for(const x of [18,68]){
+      const gradient=g.createLinearGradient(0,44,0,108);
+      gradient.addColorStop(0,'#ffecbf');
+      gradient.addColorStop(1,bay===0?'#874936':'#365366');
+      rect(g,gradient,x,46,42,62);
+      for(const y of [74,95]){
+        rect(g,'#462c26',x,y,42,2);
+        for(let i=0;i<4;i++){
+          const h=5+((i*3+x+y)%9);
+          rect(g,i%2?'#724333':'#392f36',x+3+10*i,y-h,6,h);
+        }
+      }
+      rect(g,'#fffada',x+6,47,30,2);
+    }
+  });
   upper.emissive.set('#ffbb65');
   upper.emissiveIntensity = 0;
   upper.emissiveMap = stripTexture((g, bay) => {
@@ -806,6 +826,7 @@ function buildingMeshes(world, group) {
     return [...meshes, rails];
   }
   group.userData.windows = upper;
+  group.userData.shopfronts = ground;
   const stream = streamBlocks(tiles.values(), build, group);
   stream.update(world.data.start, 320, Infinity);
   group.userData.blocks = stream;

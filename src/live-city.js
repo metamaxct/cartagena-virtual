@@ -41,7 +41,7 @@ export function activitySites(world){
   return sites;
 }
 
-export function setupLiveCity({world,scene,traffic,people,ambient,cityLife}){
+export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,streetlife}){
   const group=new THREE.Group(),pose=new THREE.Object3D(),part=new THREE.Object3D(),color=new THREE.Color();
   group.name='Ciudad viva';
   group.visible=false;
@@ -51,7 +51,7 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife}){
   function set(value){
     enabled=!!value;
     for(const input of toggles)input.checked=enabled;
-    for(const layer of [traffic,people,ambient,cityLife])layer.setLive(enabled);
+    for(const layer of [traffic,people,ambient,cityLife,streetlife])layer.setLive(enabled);
     group.visible=false;
     next=0;
   }

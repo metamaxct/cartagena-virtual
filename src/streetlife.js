@@ -90,6 +90,24 @@ const seeded = (n) => ((Math.sin(n * 127.1 + 31.7) * 43758.5453) % 1 + 1) % 1;
 export function createStreetLife(world, options = {}) {
   const { marks, signals = [], streetObjects = [], maxSeated = 52, maxCrossers = 12 } = options;
   const crossings = signalCrossings(marks, signals);
+  let live=false;
+  for(const z of options.roadPlan?.zebras??[]){
+    if(z.source!=='osm'||z.signals||z.path.width>10||z.path.road.b||z.path.ring)continue;
+    if(signals.some(s=>Math.hypot(s.x-z.x,s.z-z.z)<16))continue;
+    const {cum,pts}=z.path;
+    const i=cum.findIndex(d=>d>z.s);
+    if(i<1)continue;
+    const len=cum[i]-cum[i-1], length=z.path.width+1.6;
+    const ux=(pts[i-1][1]-pts[i][1])/len,uz=(pts[i][0]-pts[i-1][0])/len;
+    const ax=z.x-ux*length/2,az=z.z-uz*length/2,bx=z.x+ux*length/2,bz=z.z+uz*length/2;
+    if(world.blockedAt(ax,az)||world.blockedAt(bx,bz)||world.onRoad(ax,az)||world.onRoad(bx,bz))continue;
+    crossings.push({x:z.x,z:z.z,ax,az,bx,bz,ux,uz,length,signals:[],zebra:true,rest:0});
+  }
+  function safeToStart(c,player){
+    if(!c.zebra)return c.signals.every(s=>s.state===0);
+    if(!live||c.rest>0||Math.hypot(player.x-c.x,player.z-c.z)<12)return false;
+    return !options.vehicles.some(v=>v.active && Math.hypot(v.x-c.x,v.z-c.z)<6+v.v*1.7);
+  }
   const benchRecords = streetObjects.filter((item) => item?.[0] === 'bench');
   const seated = [];
   for (let i = 0; i < benchRecords.length && seated.length < maxSeated; i++) {
@@ -225,11 +243,12 @@ export function createStreetLife(world, options = {}) {
       }
     }
     if (fixedChanged) for (const mesh of fixedMeshes) mesh.instanceMatrix.needsUpdate = true;
+    for(const c of nearbyCrossings)if(c.zebra&&c.rest>0)c.rest-=dt;
     for (const person of walkers) {
       const index = person.id;
       if (!person.active) {
         const crossing = nearbyCrossings.find((c) => !walkers.some((other) => other !== person && other.active && other.crossing === c)
-          && c.signals.every((s) => s.state === 0));
+          && safeToStart(c,car));
         if (crossing) {
           person.crossing = crossing;
           person.active = true;
@@ -238,7 +257,7 @@ export function createStreetLife(world, options = {}) {
       }
       if (person.active) {
         const c = person.crossing;
-        stepCrossing(person, dt, c.signals);
+        if(stepCrossing(person, dt, c.signals)&&c.zebra)c.rest=10+person.id;
         const t = person.dir > 0 ? person.progress : 1 - person.progress;
         person.x = c.ax + (c.bx - c.ax) * t;
         person.z = c.az + (c.bz - c.az) * t;
@@ -255,5 +274,5 @@ export function createStreetLife(world, options = {}) {
       mesh.instanceMatrix.needsUpdate = true;
     }
   }
-  return { group, update, walkers, crossings, seated: staticPeople.length, setSignals(next) { signals.splice(0, signals.length, ...next); } };
+  return { group, update, walkers, crossings, setLive(value){live=value;}, seated: staticPeople.length, setSignals(next) { signals.splice(0, signals.length, ...next); } };
 }

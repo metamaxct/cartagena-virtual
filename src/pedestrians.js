@@ -121,18 +121,28 @@ export function createPedestrians(world, options = {}) {
   group.name = 'peatones';
   const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
   const torso = instances(mergeParts([
-    [box(0.38, 0.6, 0.22, 0, 1.15, 0), '#ffffff'],
+    [box(0.38, 0.6, 0.24, 0, 1.15, 0), '#ffffff'],
+    [box(.34,.38,.115,0,1.20,-.156),'#665e57'],
+    [box(.28,.11,.14,0,1.12,-.16),'#474750'],
+    [box(.38,.048,.25,0,.89,0),'#585352'],
     [box(0.09, 0.56, 0.11, -0.25, 1.15, 0), '#ffffff'],
     [box(0.09, 0.56, 0.11, 0.25, 1.15, 0), '#ffffff'],
   ]), max);
   const head = instances(mergeParts([
+    [box(.14,.11,.14,0,1.46,0),'#efc3af'],
+    [box(.046,.06,.05,0,1.58,.116),'#f1ded6'],
+    [box(.027,.022,.01,-.047,1.62,.111),'#352d2b'],
+    [box(.027,.022,.01,.047,1.62,.111),'#352d2b'],
+    [box(.23,.14,.065,0,1.65,-.095),'#51422f'],
     [box(0.22, 0.23, 0.22, 0, 1.59, 0), '#ffffff'],
     [box(0.24, 0.08, 0.24, 0, 1.73, -0.01), '#5a4833'],
   ]), max);
-  const legs = instances(mergeParts([[box(0.13, HIP, 0.15, 0, -HIP / 2, 0), '#ffffff']]), max * 2);
+  const legs = instances(mergeParts([[box(0.13, HIP, 0.15, 0, -HIP / 2, 0), '#ffffff'],[box(.148,.092,.25,0,-HIP+.046,.042),'#53505a']]), max * 2);
   // Cabeza y tronco usan siempre la misma pose, aunque tengan colores distintos.
   head.instanceMatrix = torso.instanceMatrix;
   const umbrellas = createUmbrellas(max, torso.instanceMatrix);
+  const stride=new THREE.InstancedBufferAttribute(new Float32Array(max),1);
+  torso.geometry.setAttribute('stride',stride);
   liftArm(torso, umbrellas.reluctance);
   torso.count = head.count = legs.count = umbrellas.count = 0;
   umbrellas.visible = false;
@@ -401,6 +411,7 @@ export function createPedestrians(world, options = {}) {
   function draw(w, moving) {
     const a = moving ? Math.sin(w.swing) * 0.55 : 0;
     dummy.position.set(w.x, Math.max(w.y, SEA_LIMIT) + w.lift + (moving ? Math.abs(Math.cos(w.swing)) * 0.04 : 0), w.z);
+    stride.setX(w.id,a);
     dummy.rotation.y = w.heading;
     dummy.scale.set(w.widthScale, w.heightScale, w.widthScale);
     dummy.updateMatrix();
@@ -484,6 +495,7 @@ export function createPedestrians(world, options = {}) {
     umbrellas.visible = umbrellasOpen() > 0.02;
     legs.count = last * 2;
     if (matrixDirty) {
+      stride.needsUpdate = true;
       torso.instanceMatrix.needsUpdate = true;
       legs.instanceMatrix.needsUpdate = true;
       matrixDirty = false;

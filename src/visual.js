@@ -348,6 +348,12 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level]);
     surroundings?.(pos);
     windows.emissiveIntensity = 1.15 * (1 - daylight.state.day);
+    const shops=city.userData.shopfronts;
+    if(shops){
+      const h=daylight.hour;
+      const open=THREE.MathUtils.smoothstep(h,7,9)*(1-THREE.MathUtils.smoothstep(h,21,23));
+      shops.emissiveIntensity=(.06+.69*open)*(1-daylight.state.day);
+    }
     if(changing){
       weatherSeconds=(weatherSeconds+dt)%480;
       const next=forecast(weatherSeconds);
