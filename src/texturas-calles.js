@@ -200,7 +200,20 @@ float streetDetail(float wall, float floorAmount) {
 }`;
 
 // wall y floorAmount gradúan el efecto: los escaparates y las persianas de city.js lo llevan más suave.
-export function addStreetDetail(material, { wall = 1, floor = 1 } = {}) {
+// El árido queda visible también fuera de la máscara del centro.
+const aggregate = `
+  vec2 groundUV = vDetailPos.xz;
+  vec3 roadDelta = cameraPosition - vDetailPos;
+  float roadNear = 1.-smoothstep(400.,6400.,dot(roadDelta,roadDelta));
+  if (roadNear > .001 && abs(vDetailN.y) > .7) {
+    vec4 chips = texture2D(uDetailMap,groundUV*.92);
+    vec4 wear = texture2D(uDetailMap,groundUV*.068+chips.r*.013);
+    float tar = smoothstep(.60,.78,wear.g);
+    float rough = (chips.a-.5)*.49+(chips.r-.5)*.31+(wear.r-.5)*.18;
+    diffuseColor.rgb *= 1.+roadNear*(rough-.12*tar);
+  }`;
+
+export function addStreetDetail(material, { wall = 1, floor = 1, finish='' } = {}) {
   detailTexture();
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
@@ -213,10 +226,10 @@ export function addStreetDetail(material, { wall = 1, floor = 1 } = {}) {
       .replace('#include <common>', `#include <common>${FRAGMENT_HEAD}`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n'+indirectLight)
       .replace('#include <color_fragment>',
-        `#include <color_fragment>\n  diffuseColor.rgb *= streetDetail(${wall.toFixed(2)}, ${floor.toFixed(2)});`);
+        `#include <color_fragment>\n  diffuseColor.rgb *= streetDetail(${wall.toFixed(2)}, ${floor.toFixed(2)});\n${finish==="road"?aggregate:""}`);
   };
   const key = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${key ? key() : ''}|detalle-calles-${wall}-${floor}`;
+  material.customProgramCacheKey = () => `${key ? key() : ''}|detalle-calles-${wall}-${floor}-${finish}`;
   material.userData.streetDetail = { wall, floor };
   return material;
 }

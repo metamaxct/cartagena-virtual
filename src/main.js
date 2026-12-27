@@ -543,15 +543,15 @@ async function start() {
   addEventListener('keydown', (event) => {
     if (museumView && event.key === 'Escape') visitPeral(false);
   });
-  const traffic = createTraffic(world, { marks, reserve:6 });
+  const traffic = createTraffic(world, { marks, reserve:6, roadPlan:markings.userData.plan });
   const people = createPedestrians(world,{reserve:16});
-  const streetlife = createStreetLife(world, { marks, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
+  const streetVehicles = [...traffic.cars, ...traffic.buses];
+  const streetlife = createStreetLife(world, { marks, roadPlan:markings.userData.plan, vehicles:streetVehicles, signals: traffic.signals, streetObjects: streetObjects.userData.benches });
   const walkers = [...people.walkers, ...streetlife.walkers];
   const harbour = createHarbourLife(world,sea,portModels.userData.plan);
   sea.setCoast(city,portModels,harbour.group,scene.getObjectByName('Cielo, sol y luna'));
   const heritage = heritageLights(scene, world, matchMedia('(pointer:coarse)').matches ? 2 : 3);
   scene.add(streetlife.group, harbour.group);
-  const streetVehicles = [...traffic.cars, ...traffic.buses];
   const cityLife = createCityLife(scene,world);
   const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps);
   const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects, thunder: (distance) => sound.thunder(distance),
@@ -765,7 +765,7 @@ async function start() {
   try { silent = localStorage.getItem('silencio') === 'si'; } catch { /* sin almacenamiento */ }
   const sound = createSound({ muted: silent });
   const ambient = createAmbient(world, sound);
-  const life = setupLiveCity({world,scene,traffic,people,ambient,cityLife});
+  const life = setupLiveCity({world,scene,traffic,people,ambient,cityLife,streetlife});
   // Radio del coche (B o el botón): apagada y cuatro emisoras de música sintetizada.
   let savedStation = 0;
   try { savedStation = Number(localStorage.getItem('emisora')) || 0; } catch { /* sin almacenamiento */ }

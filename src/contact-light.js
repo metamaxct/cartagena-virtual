@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 
 // Dos lotes compartidos, sin texturas externas ni una segunda cámara de reflejos.
-function pool(count, glow) {
+function pool(count, glow, beam=false) {
   const geo=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2);
   const mat=new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
@@ -24,7 +24,10 @@ function pool(count, glow) {
       }`
   });
   const mesh=new THREE.InstancedMesh(geo,mat,count);
-  mesh.name=glow?'Reflejos de farolas':'Sombras de contacto';
+  if(beam){
+    mat.fragmentShader=mat.fragmentShader.replace('(.75+.25*sin(49.*offset.y))','smoothstep(.0,.45,1.+offset.y)');
+  }
+  mesh.name=beam?'Faros del tráfico':glow?'Reflejos de farolas':'Sombras de contacto';
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.count=0;
   mesh.frustumCulled=false;
@@ -32,7 +35,8 @@ function pool(count, glow) {
 }
 export function contactLight(scene,world,vehicles,benches,lamps) {
   const shade=pool(vehicles.length+101,false), shine=pool(80,true);
-  scene.add(shade,shine);
+  const beams=pool(vehicles.length,true,true);
+  scene.add(shade,shine,beams);
   const obj=new THREE.Object3D();
   function add(mesh,x,y,z,yaw,rx,rz,pitch=0,roll=0) {
     if(mesh.count>=mesh.instanceMatrix.count)return;
@@ -45,7 +49,8 @@ export function contactLight(scene,world,vehicles,benches,lamps) {
   let cx=Infinity,cz=Infinity;
   const seats=[], lights=[];
   return function update(pos,car,model,wet,day) {
-    shade.count=shine.count=0;
+    shade.count=shine.count=beams.count=0;
+    beams.material.uniforms.intensity.value=(1-day)*.26;
     const dx=pos.x-cx,dz=pos.z-cz;
     if(dx*dx+dz*dz>18*18) {
       cx=pos.x;cz=pos.z;
@@ -67,6 +72,14 @@ export function contactLight(scene,world,vehicles,benches,lamps) {
     }
     for(const v of vehicles) {
       if(!v.active || (v.x-pos.x)**2+(v.z-pos.z)**2>105**2)continue;
+      if(day<.96 && (v.x-pos.x)**2+(v.z-pos.z)**2<72**2){
+        const ahead=v.hl+4.4;
+        const x=v.x+ahead*Math.sin(v.heading),z=v.z+ahead*Math.cos(v.heading);
+        if(world.onRoad(x,z)){
+          const ground=world.groundAt(x,z);
+          if(Math.abs(ground-v.y)<1.6)add(beams,x,ground+.265,z,v.heading,2.25,4.7,-Math.atan2(ground-v.y,ahead));
+        }
+      }
       add(shade,v.x,v.y+.245,v.z,v.heading,v.hw*1.35,v.hl*1.24,-v.pitch);
     }
     for(const seat of seats)add(shade,...seat);
@@ -79,6 +92,8 @@ export function contactLight(scene,world,vehicles,benches,lamps) {
         add(shine,x+a*reach/d,y,z+b*reach/d,Math.atan2(a,b),.56,reach*1.25);
       }
     }
+    beams.visible=beams.count>0;
+    if(beams.visible)beams.instanceMatrix.needsUpdate=true;
     shade.visible=shade.count>0;
     shine.visible=shine.count>0;
     if(shade.visible)shade.instanceMatrix.needsUpdate=true;

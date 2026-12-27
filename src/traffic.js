@@ -1,6 +1,7 @@
 // Tráfico ligero: unas decenas de coches que circulan por las calles alrededor del jugador.
 // Van por la derecha, respetan el sentido único (road.o), frenan tras otros coches, peatones y el
 // jugador, y se reciclan al quedar lejos. La lógica no necesita navegador (three solo para las mallas).
+import {bindRoadRules,approachLimit} from './traffic-rules.js';
 import * as THREE from '../vendor/three.module.js';
 import { carBlocked, SEA_LIMIT, segmentDistance } from './world.js';
 import { driveOffset, laneLayout, travelLanes } from './markings.js';
@@ -652,6 +653,7 @@ export function createTraffic(world, options = {}) {
   const max = baseMax + reserve;
   let limit = baseMax;
   const graph = buildGraph(world.data.roads, carRoad);
+  bindRoadRules(graph,options.roadPlan);
   const usableCache = new Int8Array(graph.edges.length);
   const [halfW, halfL] = AI_HALF;
 
@@ -669,6 +671,7 @@ export function createTraffic(world, options = {}) {
   const lamps = { value: 0 };
   const signals = signalControls(world, graph, marks, group);
   const buses = spawn ? urbanBuses(world, graph, group, lamps) : null;
+  const movingVehicles=[...cars,...(buses?.vehicles??[])];
   // Sin coches aparcados en las calles (lo pidió el usuario); la lista queda vacía para las colisiones.
   const parked = [];
   let roadside = [...(buses?.vehicles ?? [])];
@@ -716,7 +719,7 @@ export function createTraffic(world, options = {}) {
   const candidates = [];
 
   // La continuación al final del recorrido: al azar, sin media vuelta salvo en los fondos de saco.
-  function chooseExit(edge, dir) {
+  function chooseExit(edge, dir, off) {
     const end = dir > 0 ? edge.b : edge.a;
     const inx = dir > 0 ? edge.last[0] : -edge.first[0];
     const inz = dir > 0 ? edge.last[1] : -edge.first[1];
@@ -733,6 +736,18 @@ export function createTraffic(world, options = {}) {
       if (exit.edge.oneway && graph.exits[after].length < 2) { blind = exit; continue; }
       candidates.push(exit);
     }
+    if(edge.turns && dir>0 && candidates.length>1){
+      const lane=edge.turns[laneLayout(edge.road).centres.indexOf(off)];
+      // Escoger primero las salidas que autoriza la flecha del carril actual.
+      if(lane){
+        const valid=candidates.filter(exit=>{
+          const [dx,dz]=exit.dir>0?exit.edge.first:exit.edge.last;
+          const turn=(inx*dz-inz*dx)*exit.dir;
+          return lane.includes(Math.abs(turn)<.36?'through':turn>0?'right':'left');
+        });
+        if(valid.length)return valid[Math.floor(random()*valid.length)];
+      }
+    }
     if (candidates.length) return candidates[Math.floor(random() * candidates.length)];
     if (blind || sharp) return blind ?? sharp;
     return edge.oneway ? null : { edge, dir: -dir };
@@ -740,7 +755,7 @@ export function createTraffic(world, options = {}) {
 
   // Elige la salida y prepara la curva (Bézier) que une los dos carriles en el cruce.
   function plan(car) {
-    const exit = chooseExit(car.edge, car.dir);
+    const exit = chooseExit(car.edge, car.dir, car.off);
     const { next, turn, edge, dir } = car;
     next.edge = exit?.edge ?? null;
     car.r = 0;
@@ -765,7 +780,12 @@ export function createTraffic(world, options = {}) {
     const cross = ix * oz - iz * ox;
     car.turnSide = Math.abs(cross) > 0.3 ? Math.sign(cross) : 0;
     const lanes = travelLanes(edge.road, dir);
-    const wanted = car.turnSide < 0 ? lanes.at(-1) : car.turnSide > 0 ? lanes[0] : car.off;
+    let wanted = car.turnSide < 0 ? lanes.at(-1) : car.turnSide > 0 ? lanes[0] : car.off;
+    if(edge.turns && dir>0){
+      const kind=car.turnSide<0?'left':car.turnSide>0?'right':'through';
+      const valid=laneLayout(edge.road).centres.filter((_,i)=>edge.turns[i]?.includes(kind));
+      if(valid.length)wanted=valid.includes(car.off)?car.off:valid[0];
+    }
     const start = Math.max(car.s + 4, edge.len - r - 28, car.prevR + 2);
     if (lanes.length > 1 && wanted !== car.off && laneLayout(edge.road).width >= 2.45
       && edge.len - r - start >= 14 && !cars.some((other) => other !== car && other.active
@@ -851,7 +871,7 @@ export function createTraffic(world, options = {}) {
   // Pone un coche en un tramo, a s metros en su sentido de marcha.
   function place(edge, dir, s, car = cars.find((c) => !c.active)) {
     if (!car) return null;
-    Object.assign(car, { active: true, edge, dir, s, off: laneOffset(edge, dir), prevEdge: null, prevR: 0, prevCorner: 99, stuck: 0, patience: 0, back: 0, blocker: null, yieldTo: null, holds: -1, pitch: 0 });
+    Object.assign(car, { active: true, stopRule:null, stopTime:0, ruleWait:false, edge, dir, s, off: laneOffset(edge, dir), prevEdge: null, prevR: 0, prevCorner: 99, stuck: 0, patience: 0, back: 0, blocker: null, yieldTo: null, holds: -1, pitch: 0 });
     car.cruise = CRUISE[edge.road.k.replace(/_link$/, '')] * (0.85 + random() * 0.25);
     // En avenidas amplias también hay conductores que circulan despacio.
     if (car.id % 7 === 4 && edge.len > 110 && travelLanes(edge.road,dir).length > 1) car.cruise *= .62;
@@ -1145,7 +1165,7 @@ export function createTraffic(world, options = {}) {
     const look = Math.min(40, 4 + (car.v * car.v) / 7 + car.v * 0.5);
     if (car.pass && car.s > car.pass.end)car.pass=null;
     const gap = clearAhead(car, look, walkers);
-    if (gap < 18) passSlowVehicle(car);
+    if (gap < 18 && !car.edge.turns && !car.ruleWait) passSlowVehicle(car);
     // Reducir antes de entrar en una glorieta incluso si el enlace es tangencial.
     let target = car.edge.road.r ? Math.min(car.cruise,6.5) : car.cruise;
     if (car.next.edge?.road.r) target = Math.min(target,Math.sqrt(6.5**2 + 5*Math.max(0,car.edge.len-car.s-car.r)));
@@ -1170,6 +1190,7 @@ export function createTraffic(world, options = {}) {
       const spare = car.prevTurn;
       car.prevTurn = car.turn;
       car.turn = spare;
+      if(car.stopRule&&!car.next.edge.rules?.includes(car.stopRule))car.stopRule=null;
       car.edge = car.next.edge;
       car.dir = car.next.dir;
       car.off = car.next.off;
@@ -1258,7 +1279,10 @@ export function createTraffic(world, options = {}) {
     first = false;
     let matrixDirty = false;
     const blink = Math.floor(clock * 2.8) % 2 === 0;
-    for (const car of cars) if (car.active) car.signalTarget = signalLimit(car);
+    for (const car of cars) if (car.active) {
+      car.signalTarget = Math.min(signalLimit(car),approachLimit(car,dt,movingVehicles,me,walkers));
+      car.redWait ||= car.ruleWait;
+    }
     for (const car of cars) {
       if (!car.active) continue;
       const away = Math.hypot(car.x - player.x, car.z - player.z);

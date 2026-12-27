@@ -137,14 +137,19 @@ function paving(m, world) {
 }
 
 export function portStoneTexture() {
-  const size = 64;
+  const size = 256;
   const pixels = new Uint8Array(size * size * 4);
   for (let z = 0; z < size; z++) {
-    const row = Math.floor(z / 16);
+    const row = Math.floor(z / 64);
     for (let x = 0; x < size; x++) {
-      const joint = z % 16 === 0 || (x + (row % 2) * 16) % 32 === 0;
-      const block = noise(Math.floor((x + row % 2 * 16) / 32), row);
-      const value = Math.round(joint ? 210 + 8 * block : 234 + 14 * block + 7 * noise(x, z));
+      const tx=x+(row%2)*64, u=tx%128,v=z%64;
+      const block=noise(Math.floor(tx/128)%2,row);
+      // Junta hundida, arista iluminada, grano y vetas con continuidad entre baldosas.
+      const border=Math.min(u,v,127-u,63-v);
+      const bevel=border===0?-37:border===1?(u===1||v===1?10:-12):0;
+      const grain=noise(x,z);
+      const vein=Math.sin((x*2+z)*Math.PI/128+block*4+grain*.48);
+      const value=Math.min(255,Math.round(229+13*block+12*grain+bevel+vein*4));
       pixels.set([value, value, value, 255], (z * size + x) * 4);
     }
   }

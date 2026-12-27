@@ -74,7 +74,13 @@ export function liftArm(torso, reluctance) {
   torso.geometry.setAttribute('reluctance', new THREE.InstancedBufferAttribute(reluctance, 1));
   torso.material.onBeforeCompile = (shader) => {
     shader.uniforms.rainOpen = open;
-    shader.vertexShader = OPENING + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    shader.vertexShader = 'attribute float stride;\n'+ OPENING + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if(position.z<-.125 && reluctance>.28) transformed.z=-.118;
+      if(abs(position.x)>.2){
+        float swing=sign(position.x)*stride*.78;
+        vec2 arm=position.yz-vec2(1.43,0.);
+        transformed.yz=vec2(1.43,0.)+mat2(cos(swing),sin(swing),-sin(swing),cos(swing))*arm;
+      }
       if (position.x > .2) transformed = mix(transformed, vec3(.2, 1.38, 0.), min(1., umbrellaOpen() * 3.));`);
   };
   torso.material.customProgramCacheKey = () => 'brazo-paraguas';
