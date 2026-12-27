@@ -1,6 +1,6 @@
 # La mano de la Hormiga
 
-Teatro de sombras. Piloto de la serie: el naufragio del *Sirio*. Unos cuatro minutos. **Guion pendiente de aprobar: sin voz grabada.**
+Teatro de sombras. Piloto de la serie: el naufragio del *Sirio*. Unos cuatro minutos. Guion aprobado y grabado con la voz de Cora (ElevenLabs) el 27-12-2026. Se abre en `sombras.html`; `sombras.html#3` empieza por la tercera escena.
 
 Reglas de la serie:
 
@@ -53,7 +53,7 @@ Reglas de la serie:
 
 ## 4. Nueve noches
 
-*Noche y niebla. A la izquierda, la torre. A la derecha, la proa clavada en el bajo.* **Es la escena de prueba que ya se puede tocar.**
+*Noche y niebla. A la izquierda, la torre. A la derecha, la proa clavada en el bajo.*
 
 > El Sirio no se hundió aquel día. Se quedó nueve noches ahí, con la proa fuera. Y dentro, los que nadie pudo sacar.
 >
@@ -88,7 +88,7 @@ Reglas de la serie:
 **Documentado**
 
 - En 1862 se encendió un primer faro en el islote de la Hormiga. Un temporal lo destruyó y murió la familia del farero (dos fuentes).
-- El choque: 4 de agosto de 1906, hacia las cuatro de la tarde, con el mar en calma, en el Bajo de Fuera. El barco navegaba muy cerca de la costa.
+- El choque: 4 de agosto de 1906, hacia las cuatro de la tarde, con el mar en calma, en el Bajo de Fuera. El estruendo se oyó desde tierra. El barco navegaba muy cerca de la costa.
 - El *Joven Miguel*, del patrón Vicente Buigues, se amarró al casco y rescató a cientos de personas.
 - José Acosta, farero de la Hormiga, y su ayudante subieron a unas cien personas al islote.
 - Los buzos no pudieron sacar a unas setenta personas atrapadas en el casco. La proa siguió fuera del agua varios días.
@@ -106,7 +106,9 @@ Reglas de la serie:
 - La mano, los golpes, el zapato, la octava noche y lo que «cuentan» de los que subían solos. No hemos encontrado ninguna leyenda recogida sobre esto.
 - Que el faro se hiciera redondo «para que el mar no tuviera de dónde agarrar»: el edificio es redondo, pero el motivo es del cuento.
 
-La mano es un vídeo generado con inteligencia artificial.
+- El aspecto del primer faro, las caras y la forma de la roca son imaginados.
+
+Las manos son vídeos generados con inteligencia artificial; los recortes y la voz también se han hecho con ella.
 
 ## Fuentes
 
