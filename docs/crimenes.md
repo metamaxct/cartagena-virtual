@@ -35,7 +35,7 @@ Reglas de contenido: solo se afirma lo leído en las fuentes; las leyendas se ll
 - `videos.py largo <caso>`: usa las mismas tomas de Cora que el libro (`raw/cora/crimenes/`).
 - `videos.py short <caso>`: guion en `scripts/crimenes/guiones.txt`, toma en `raw/cora/crimenes-shorts/<caso>.mp3`. `gesto!` en el guion es un susto y deja hueco en la voz.
 - `videos.py mini` y `videos.py textos` (`textos_crimenes.py`): miniaturas, títulos, descripciones y etiquetas.
-- `trailer.py ancho|alto|extras`: tráiler de un minuto con los cinco primeros casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
+- `trailer.py ancho|alto|extras`: tráiler de 54 segundos con los nueve casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
 - `--lamina` enseña un fotograma por plano sin grabar; `--supuesto` prueba un short sin voz.
 
 No más de dos grabaciones a la vez. Los datos de un short salen solo de los textos ya comprobados del libro.
