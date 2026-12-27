@@ -6,14 +6,14 @@ const $ = (s) => document.querySelector(s), lienzo = $('#tela'), texto = $('#tex
 const mezcla = (a, b, k) => a + (b - a) * k, corta = (x) => Math.max(0, Math.min(1, x)), suave = (a, b, x) => { x = corta((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const cual = new URLSearchParams(location.search).get('h'), id = LISTA.some((q) => q.id === cual) ? cual : 'sirio', deVoz = id === 'sirio' ? './assets/sombras/voz/' : `./assets/sombras/voz/${id}/`;
 const [modulo, { VOZ }] = await Promise.all([import(`./historias/${id}.js`), import(id === 'sirio' ? './voz.js' : `./voz/${id}.js`)]);
-const tela = await abre(lienzo, './assets/sombras/', modulo.piezas);
+const tela = await abre(lienzo, './assets/sombras/', modulo.piezas, modulo.manos);
 let ancho = 1, alto = 1, escala = 1, vertical = false, paneo = 0;
 function mide() { ancho = lienzo.clientWidth; alto = lienzo.clientHeight; vertical = ancho / alto < 1.25; escala = vertical ? Math.min(alto * 0.33, ancho * 0.8) : Math.max(alto / 2, ancho / 3.56); }
 new ResizeObserver(mide).observe(lienzo); mide();
 
 const NOCHE = [0.020, 0.034, 0.056], CERRADA = 100, ABIERTA = 71;  // la mano se abre recorriendo hacia atrás el gesto de cerrarse: todos los dedos a la vez
 const pieza = (tex, x, anchura, q = {}) => ({ tex, x, ancho: anchura, base: e.mar, f: 1, ang: 0, prof: 1.05, borra: 0.0022, raz: 0.5625, ...q });
-const e = { centro: [0, 0], escala: 1, luz: [0, 0], t: 0, brillo: 0, faro: 0, foco: [-0.85, 0.22], niebla: 0.8, temblor: 0, mar: -0.42, oleaje: 0, bajo: 0, sumergida: 0, telon: 1, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], blanda: 0.04, blandaG: 0.05, pose: [0, -2, 0.7, 0], garra: [-2.2, 0, 1, 0], giroA: [1, 0], giroB: [1, 0], suelo: 0, llamas: [], cuadro: CERRADA, cuadroG: 0, fuente: 'mano', piezas: [] };
+const e = { centro: [0, 0], escala: 1, luz: [0, 0], t: 0, brillo: 0, faro: 0, foco: [-0.85, 0.22], niebla: 0.8, temblor: 0, mar: -0.42, oleaje: 0, bajo: 0, sumergida: 0, telon: 1, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], blanda: 0.04, blandaG: 0.05, pose: [0, -2, 0.7, 0], garra: [-2.2, 0, 1, 0], giroA: [1, 0], giroB: [1, 0], suelo: 0, llamas: [], cuadro: CERRADA, cuadroG: 0, fuente: 'mano', coro: [0.5, -1, 0.6, 0], palmeo: [0, 0, 0.05], ritmo: 34, piezas: [] };
 const f = { n: -1, brillo: 0.16, manda: null, mira: null, hondura: -0.36, mueve: null, faroles: false, paso: null, sitio: 0.02, elegido: null, prisa: false }, h = { x: 0, y: -2, lado: 1, cuadro: CERRADA, ver: 0, espejo: 1, ang: 0 };
 const luz = { x: -0.5, y: 0.1 }, meta = { x: -0.5, y: 0.1 }; let dedo = null, tocado = false;
 
@@ -50,7 +50,7 @@ function manoViva(dt) {
 /** deja la tela en negro y monta la escena n */
 function monta(n, ...a) {
   citas = []; tramos = []; voz.pause(); di(''); elige.hidden = true; final.hidden = true; delete document.body.dataset.fin; Object.assign(f, { n, brillo: 0, manda: null, mira: null, hondura: e.mar + 0.06, mueve: null, faroles: false, sitio: 0.02, elegido: null }); dedo = null; tocado = false;
-  Object.assign(e, { brillo: 0, faro: 0, telon: 0, temblor: 0, sumergida: 0, bajo: 0, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], fuente: 'mano', mar: -0.42, foco: [-0.85, 0.22], suelo: 0, llamas: [], giroB: [1, 0] }); f.hondura = -0.36; Object.assign(h, { ver: 0, espejo: 1, ang: 0 }); e.garra[3] = 0; document.body.dataset.escena = n + 1; $('#salta').hidden = n >= ULTIMA;
+  Object.assign(e, { brillo: 0, faro: 0, telon: 0, temblor: 0, sumergida: 0, bajo: 0, dia: 0, fondo: [...NOCHE], pluma: [0, 0, 0], quilla: [0, 1, 0], fuente: 'mano', mar: -0.42, foco: [-0.85, 0.22], suelo: 0, llamas: [], giroB: [1, 0] }); f.hondura = -0.36; Object.assign(h, { ver: 0, espejo: 1, ang: 0 }); e.garra[3] = 0; e.coro[3] = 0; document.body.dataset.escena = n + 1; $('#salta').hidden = n >= ULTIMA;
   guion = ESCENAS[n](...a); espera = 0; hasta = 0; avanza(0); luz.x = meta.x; luz.y = meta.y;
 }
 let hasta = 0;
@@ -80,7 +80,7 @@ function paso(dt) {
   const v = 1.1 * dt; if (teclas.has('ArrowLeft')) meta.x -= v; if (teclas.has('ArrowRight')) meta.x += v; if (teclas.has('ArrowUp')) meta.y += v; if (teclas.has('ArrowDown')) meta.y -= v; meta.x = Math.max(-1.72, Math.min(1.72, meta.x)); meta.y = Math.max(f.hondura, Math.min(0.85, meta.y));
   const pasea = tocado ? 0 : 1, ir = f.manda ?? { x: meta.x + pasea * 0.16 * Math.sin(e.t * 0.31), y: meta.y + pasea * 0.05 * Math.sin(e.t * 0.43) }, k = 1 - Math.exp(-dt * (f.manda ? 1.3 : 7)); luz.x = mezcla(luz.x, ir.x, k); luz.y = mezcla(luz.y, ir.y, k);
   const pulso = 0.95 + 0.035 * Math.sin(e.t * 9.1) * Math.sin(e.t * 3.7) + 0.025 * Math.sin(e.t * 23); e.luz = [luz.x + 0.004 * Math.sin(e.t * 5), luz.y]; e.brillo = mezcla(e.brillo, f.brillo * pulso, 1 - Math.exp(-dt * (f.brillo ? 2.2 : 7)));
-  e.bajo = mezcla(e.bajo, e.sumergida * suave(e.mar + 0.03, e.mar - 0.12, luz.y), 1 - Math.exp(-dt * 4)); e.temblor *= Math.exp(-dt * 7); e.pose = [h.x, h.y, h.lado, h.ver]; e.giroA = [h.espejo, h.ang]; e.cuadro = h.cuadro;
+  e.bajo = mezcla(e.bajo, e.sumergida * suave(e.mar + 0.03, e.mar - 0.12, luz.y), 1 - Math.exp(-dt * 4)); e.temblor *= Math.exp(-dt * 7); e.pose = [h.x, h.y, h.lado, h.ver]; e.giroA = [h.espejo, h.ang]; e.cuadro = h.cuadro; e.palmeo[0] += dt * e.ritmo;
   if (f.faroles) { const q = e.t % 14; e.faro = [0, 2.4, 4.8].reduce((s, c) => s + Math.exp(-(((q - 1.2 - c) / 0.5) ** 2)), 0) * 0.8; }  // tres destellos y pausa, con subida lenta
   tela.barre(luz.x, luz.y, f.n < 0 ? 0 : dt * 2.6, dt);
   // en vertical la cámara va a donde ocurre algo o acompaña a la luz; así se ve todo el escenario

@@ -1,0 +1,88 @@
+{
+ "voz": {
+  "1a": "Cartagena tuvo un teatro romano. Cabían siete mil personas.",
+  "1b": "Un día se acabaron las funciones. Se cayó el escenario. Y la tierra empezó a taparlo.",
+  "2a": "Encima hubo un mercado. Después, casas. Y sobre las casas, más casas.",
+  "2b": "Al final fue un barrio de pescadores. Tendían la ropa encima de las gradas.",
+  "2c": "Y abajo, a oscuras, siete mil asientos vacíos.",
+  "3a": "Imagina que una de esas casas es la tuya. Es de noche. Algo suena en el pozo.",
+  "3b": "No es agua.",
+  "3c": "Son palmas.",
+  "4a": "Baja la luz. Más.",
+  "4b": "Primero son unas. Luego, muchas. Y de golpe… se callan.",
+  "4c": "Te han visto.",
+  "4d": "¿Te asomas con la luz… o tapas el pozo?",
+  "4e": "Están todos. Hasta la última fila. Y esperan.",
+  "4f": "Haces lo único que se te ocurre. Una reverencia.",
+  "4g": "Por la mañana, los vecinos hablan de la tormenta de anoche. Tú no dices nada.",
+  "4h": "Pones la tapa. Silencio.",
+  "4i": "Y entonces, tres golpes.",
+  "4j": "En los teatros de antes, así se avisaba de que empezaba la función.",
+  "4k": "Y se levanta el telón.",
+  "5a": "En 1988 empezaron a excavar. En 1990 supieron lo que era.",
+  "5b": "Hoy el teatro está al aire, y se visita.",
+  "5c": "Si vas, da una palmada. Una sola.",
+  "5d": "Y no esperes a ver quién contesta."
+ },
+ "corto": [
+  "En esta casa, por la noche, se oyen palmas. Salen del pozo.",
+  "Debajo de este barrio de Cartagena había un teatro romano para siete mil personas.",
+  "La tierra lo tapó. Encima hubo un mercado, casas, y más casas.",
+  "Imagina que vives ahí. Es de noche. Bajas la luz por el pozo.",
+  "Primero son unas palmas. Luego, muchas. Y de golpe… se callan. Te han visto.",
+  "¿Te asomas, o tapas el pozo?"
+ ],
+ "video": {
+  "carpeta": "6-teatro",
+  "titulo": "Debajo de casa",
+  "sub": "Una historia de miedo del Teatro Romano de Cartagena",
+  "fecha": "Teatro Romano, 1950",
+  "gancho": [
+   "Algo da palmas",
+   "en el pozo"
+  ],
+  "mini": [
+   "Debajo de tu casa",
+   "hay un público"
+  ],
+  "sello": "Teatro Romano",
+  "aire": [
+   0.7,
+   0.8,
+   0
+  ],
+  "planos": [
+   "palmas",
+   "barrio escenario^teatro",
+   "tierra casas^Encima",
+   "patio baja^Bajas",
+   "unas muchas^muchas callan^callan",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien se asoma con la luz.",
+   "El teatro enterrado bajo el barrio es real. Las palmas son un cuento."
+  ],
+  "capitulos": [
+   "El teatro",
+   "El barrio",
+   "El pozo",
+   "La función",
+   "Hoy"
+  ],
+  "yt": "Debajo de casa: una historia de miedo del Teatro Romano de Cartagena",
+  "corto": "Algo da palmas en el pozo de casa 👏 Teatro Romano, Cartagena",
+  "elige": "no",
+  "otro": "En la página la luz la llevas tú, y puedes asomarte al pozo.",
+  "ig": [
+   "Algo da palmas en el pozo de casa. 👏",
+   "¿Te asomarías, o taparías el pozo?"
+  ],
+  "texto": "Cartagena tuvo un teatro romano para unas siete mil personas. La tierra lo tapó, y encima se fueron levantando casas durante siglos. Hasta 1990 no se supo con seguridad lo que había debajo.",
+  "aviso": "Historia de miedo, sin sangre ni heridas.",
+  "nota": "El teatro, lo que se construyó encima y las fechas de la excavación están documentados. Las palmas, el vecino y los dos finales son inventados.",
+  "tags": "#Cartagena #TeatroRomano #HistoriasDeMiedo",
+  "etiquetas": "teatro romano de cartagena, cartagena, barrio de pescadores, historias de miedo, teatro de sombras, arqueología, leyendas",
+  "alt": "Teatro de sombras. En un patio de noche, unos dedos asoman por el brocal de un pozo y dan palmas; un hombre con un farol los mira."
+ }
+}

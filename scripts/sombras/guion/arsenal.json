@@ -1,0 +1,86 @@
+{
+ "voz": {
+  "1a": "En el Arsenal de Cartagena hicieron un hoyo donde cabía un navío entero.",
+  "1b": "Cerraban la puerta, sacaban el mar, y el barco se quedaba en seco.",
+  "2a": "Pero el mar no quería irse. Volvía entre las piedras, gota a gota.",
+  "2b": "Lo echaban a mano. Cientos de hombres, esclavos y presos, encadenados. De día y de noche.",
+  "2c": "Muchos murieron de aquello. Lo dejó escrito Jorge Juan.",
+  "3a": "Imagina que esta noche te toca a ti. El dique está vacío. El navío duerme sobre sus maderos.",
+  "3b": "Baja la luz. Mira el fondo.",
+  "3c": "Entre las piedras sale agua. Y algo más.",
+  "4a": "Mientras le das a la bomba, baja. Cuando paras, sube.",
+  "4b": "Te duelen los brazos. Los demás se han dormido.",
+  "4c": "¿Sigues dándole… o descansas un momento?",
+  "4d": "Sigues. Hasta que no puedes más. Y sigues.",
+  "4e": "Amanece. El dique está seco.",
+  "4f": "Entonces levantas la luz. Y ves hasta dónde había subido.",
+  "4g": "Solo un momento.",
+  "4h": "La puerta del dique cruje. El mar no empuja. Llama.",
+  "4i": "Por la mañana el navío flotaba. Nadie había abierto la puerta.",
+  "4j": "De ti solo quedaba el farol.",
+  "5a": "En 1774 pusieron máquinas de vapor. Una máquina no se duerme.",
+  "5b": "Pero se estropeaban a menudo.",
+  "5c": "Y el mar no tiene prisa."
+ },
+ "corto": [
+  "A este hombre le han dado una sola orden: que no entre el mar.",
+  "Arsenal de Cartagena, siglo dieciocho. En este dique cabe un navío entero. Y hay que mantenerlo seco.",
+  "Lo hacían a mano cientos de hombres, esclavos y presos. De día y de noche.",
+  "Imagina que esta noche te toca a ti. Entre las piedras sale agua. Y algo más.",
+  "Mientras le das a la bomba, baja. Cuando paras, sube.",
+  "¿Sigues, o descansas un momento?"
+ ],
+ "video": {
+  "carpeta": "7-arsenal",
+  "titulo": "Que no entre el mar",
+  "sub": "Una historia de miedo del Arsenal de Cartagena",
+  "fecha": "Arsenal de Cartagena, siglo XVIII",
+  "gancho": [
+   "Si deja de bombear,",
+   "sube"
+  ],
+  "mini": [
+   "Si paras,",
+   "sube"
+  ],
+  "sello": "Arsenal, siglo XVIII",
+  "aire": [
+   0.5,
+   0.8,
+   0.5
+  ],
+  "planos": [
+   "para",
+   "lleno vacia^mantenerlo",
+   "bombas",
+   "noche fondo^Entre dedos^algo",
+   "baja sube^Cuando",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien descansa un momento.",
+   "Los diques y los hombres que achicaban a mano son reales. La mano es un cuento."
+  ],
+  "capitulos": [
+   "El dique",
+   "Las bombas",
+   "La noche",
+   "El relevo",
+   "Las máquinas"
+  ],
+  "yt": "Que no entre el mar: una historia de miedo del Arsenal de Cartagena",
+  "corto": "Si deja de bombear, sube 🌊 Arsenal de Cartagena, siglo XVIII",
+  "elige": "si",
+  "otro": "En la página la luz la llevas tú, y puedes descansar un momento.",
+  "ig": [
+   "Si deja de bombear, sube. 🌊",
+   "¿Seguirías, o descansarías un momento?"
+  ],
+  "texto": "En el siglo XVIII, el Arsenal de Cartagena tenía dos diques secos. El agua se sacaba con bombas movidas a mano. Lo hacían cientos de esclavos y presos, de día y de noche. Jorge Juan escribió que muchos habían muerto en ese trabajo.",
+  "aviso": "Historia de miedo, sin sangre ni heridas.",
+  "nota": "Los diques, las bombas y los hombres que las movían están documentados. La mano, la noche de guardia y los dos finales son inventados.",
+  "tags": "#Cartagena #ArsenalDeCartagena #HistoriasDeMiedo",
+  "etiquetas": "arsenal de cartagena, cartagena, jorge juan, dique seco, siglo xviii, historias de miedo, teatro de sombras, leyendas",
+  "alt": "Teatro de sombras. Un hombre mueve una bomba de agua; a su lado, una mano enorme sale del agua."
+ }
+}

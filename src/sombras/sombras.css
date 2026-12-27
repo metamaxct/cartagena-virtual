@@ -17,8 +17,9 @@ dialog { width: min(620px, calc(100vw - 28px)); max-height: 84vh; overflow: auto
 @media (prefers-reduced-motion: reduce) { #texto.sale { animation: none; } }
 
 header button, header a, nav button, nav a, #salta, #sonido, #real { white-space: nowrap; }
+@media (max-width: 430px) { body > nav { font-size: 15px; inset-inline: 4px; gap: 0; } body > nav > :not(.hueco) { padding-inline: 8px; } }
 
 /* el cartel: las otras historias, como entradas de papel */
 #cartel { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 34px; max-width: 920px; } #cartel a { color: #f3dfb6; text-decoration: none; background: #2a1e16e0; padding: 9px 18px 10px; display: grid; min-height: 44px; line-height: 1.25; font-size: 17px; clip-path: polygon(0 6%, 2% 0, 98% 4%, 100% 94%, 97% 100%, 1% 96%); } #cartel a:hover, #cartel a:focus-visible { background: #523a28; outline: none; } #cartel b { font-weight: 400; } #cartel span { font-size: 14px; opacity: .8; }
 @media (max-width: 620px) { #portada { overflow: auto; align-content: safe center; } #cartel { gap: 8px; margin-top: 22px; } #cartel a { width: 100%; padding-block: 6px 7px; } #cartel span { font-size: 13px; } }
-@media (max-height: 480px) { #cartel { margin-top: 12px; flex-wrap: nowrap; } #cartel span { display: none; } #cartel a { font-size: 14px; padding: 4px 12px; align-items: center; } }
+@media (max-height: 480px) { #cartel { margin-top: 10px; gap: 6px; } #cartel span { display: none; } #cartel a { font-size: 14px; padding: 4px 12px; align-items: center; } }

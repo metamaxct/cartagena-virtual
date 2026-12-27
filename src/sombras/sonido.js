@@ -55,5 +55,11 @@ export const rasca = seguro((fuerza = 1) => { for (let k = 0; k < 3; k++) { cons
 export const bomba = seguro((fuerza = 1) => { const t = c.currentTime; tono(62, 0.75 * fuerza, t, 1.6, { baja: 0.45 }); tono(38, 0.5 * fuerza, t + 0.03, 2.2, { baja: 0.6 }); soplo(2.6, (x) => Math.min(1, x * 40) * (1 - x) ** 3, 300, 0.6, 0.9 * fuerza, 'lowpass'); });
 /** pasos sobre losas */
 export const pasos = seguro((cuantos = 6, fuerza = 1) => { const t = c.currentTime; for (let i = 0; i < cuantos; i++) { tono(120, 0.2 * fuerza, t + i * 0.62, 0.09, { baja: 0.6 }); tono(420, 0.05 * fuerza, t + i * 0.62 + 0.05, 0.05); } });
+/** una palmada, seca y con eco de sala */
+export const palma = seguro((fuerza = 1) => { [0, 0.09, 0.21].forEach((d, i) => { const s = banda(0.09, (x) => Math.min(1, x * 60) * (1 - x) ** 5); s.connect(filtro('bandpass', 1250 - i * 260, 0.9)).connect(vol(1.5 * fuerza / (i * 2.6 + 1))).connect(sale); s.start(c.currentTime + d); }); });
+/** muchas palmas: crecen, se sostienen y se cortan de golpe */
+export const aplauso = seguro((largo = 5, fuerza = 1, sube = 0.35) => { const n = Math.round(largo * 46), t = c.currentTime; for (let i = 0; i < n; i++) { const x = i / n; if (Math.random() > Math.min(1, 0.08 + x / sube)) continue; const s = banda(0.05, (y) => Math.min(1, y * 40) * (1 - y) ** 4); s.connect(filtro('bandpass', 700 + Math.random() * 1300, 1)).connect(vol((0.10 + Math.random() * 0.22) * fuerza)).connect(sale); s.start(t + x * largo + Math.random() * 0.04); } });
+/** un golpe de bomba de cadena: hierro, madera y agua que sube */
+export const achica = seguro((fuerza = 1) => { const t = c.currentTime; tono(84, 0.32 * fuerza, t, 0.2, { baja: 0.6 }); for (let i = 0; i < 4; i++) tono(1250 + i * 170, 0.035 * fuerza, t + 0.1 + i * 0.09, 0.06, { tipo: 'square' }); soplo(0.9, (x) => Math.sin(x * 3.14) ** 2, 640, 0.8, 0.26 * fuerza); });
 /** aleteo */
 export const aleteo = seguro((fuerza = 1) => { soplo(1.1, (x) => Math.max(0, Math.sin(x * 50)) * (1 - x), 700, 0.7, 0.5 * fuerza); });

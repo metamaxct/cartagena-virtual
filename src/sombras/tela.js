@@ -13,6 +13,7 @@ uniform float suelo;           // 1: bajo la línea hay suelo opaco en vez de ag
 uniform vec4 llama[8];         // luces pequeñas: x, y, fuerza, tamaño
 uniform vec3 cuadro, cuadroG;  // casilla anterior, siguiente y mezcla
 uniform float blanda, blandaG;
+uniform vec4 coro; uniform vec3 palmeo; // público que aplaude: separación, base, alto, fuerza · cuadro, quietud (1: manos abiertas y quietas), borrosidad
 out vec4 sal;
 float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + 1.), f.x), f.y); }
@@ -41,13 +42,23 @@ float zarpa(vec2 p) {
   if (garra.w < .01) return 0.; vec2 q = gira(p - garra.xy, giroB) / garra.z, u = vec2(q.x * 9. / 16., .5 - q.y); if (u.x > 1. || u.y < 0. || u.y > 1.) return 0.;
   return smoothstep(-blandaG, blandaG, dist(manoB, u, cuadroG, vec2(8, 15))) * garra.w;
 }
+// tres filas de manos sacadas del mismo dibujo; cada pareja lleva su compás, su tamaño y su altura
+float publico(vec2 p) {
+  if (coro.w < .01) return 0.; float s = 0.;
+  for (int r = 0; r < 3; r++) {
+    float fr = float(r), alto = coro.z * (1. - .17 * fr), sep = coro.x * (1. - .17 * fr), x = p.x / sep + fr * .41, i = floor(x), az = azar(vec2(i + 7., fr * 3. + 1.)), ta = alto * (.88 + .2 * az);
+    vec2 q = vec2((fract(x) - .5) * sep * (az > .5 ? 1. : -1.), p.y - coro.y - fr * coro.z * .30 - (azar(vec2(i, fr + 4.)) - .5) * .16 * alto) / ta, u = vec2(q.x + .5, 1. - q.y); if (u.x < 0. || u.x > 1. || u.y < 0.) continue;
+    float n = mod(palmeo.x * (.92 + .16 * az) + az * 24., 24.); n = mix(n, 12. + 1.5 * sin(t * 1.3 + az * 6.), palmeo.y); s = max(s, smoothstep(-palmeo.z, palmeo.z, dist(manoA, u, vec3(floor(n), floor(n) + 1., fract(n)), vec2(16, 8))) * (1. - .24 * fr));
+  }
+  return s * coro.w;
+}
 float penacho(vec2 p) {
   float d = pluma.x - p.x; if (pluma.z < .01 || d < 0.) return 0.; float w = .022 + d * .10, y = p.y - pluma.y - .16 * (1. - exp(-d * 1.6)) - (humo(vec2(p.x * 3. + t * .35, p.y * 3.)) - .5) * .34 * min(1., d * 2.);
   return exp(-y * y / (w * w)) * exp(-d * .75) * smoothstep(.2, .6, humo(vec2(p.x * 5. + t * .5, p.y * 7.) + 4.)) * pluma.z;
 }
 float sombras(vec2 p) {
   float s = penacho(p) * .62; s = max(s, carton(pieza0, p, caja[0], giro[0]) * .93); if (sumergida < .5) s = max(s, mano(p));
-  s = max(s, carton(pieza1, p, caja[1], giro[1])); s = max(s, carton(pieza2, p, caja[2], giro[2])); s = max(s, carton(pieza3, p, caja[3], giro[3])); return max(s, zarpa(p));
+  s = max(s, carton(pieza1, p, caja[1], giro[1])); s = max(s, carton(pieza2, p, caja[2], giro[2])); s = max(s, carton(pieza3, p, caja[3], giro[3])); return max(s, max(zarpa(p), publico(p)));
 }
 void main() {
   vec2 p = (gl_FragCoord.xy - centro) / escala; p.x += temblor * .012 * sin(t * 71.); vec2 o = p;
@@ -84,7 +95,7 @@ void main() {
   c += (azar(gl_FragCoord.xy + fract(t) * 61.) - .5) * .016;
   sal = vec4(pow(clamp(c * telon, 0., 1.), vec3(.88)), 1.);
 }`;
-export async function abre(lienzo, base, recortes) {
+export async function abre(lienzo, base, recortes, otras = []) {
   const g = lienzo.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); if (!g) throw new Error('sin WebGL2');
   const pieza = (tipo, src) => { const s = g.createShader(tipo); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
   const pr = g.createProgram(); g.attachShader(pr, pieza(g.VERTEX_SHADER, VERT)); g.attachShader(pr, pieza(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(pr)); g.useProgram(pr);
@@ -93,7 +104,7 @@ export async function abre(lienzo, base, recortes) {
   g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE);
   const textura = (datos, mips) => { const x = g.createTexture(); g.activeTexture(g.TEXTURE7); g.bindTexture(g.TEXTURE_2D, x); if (datos) g.texImage2D(g.TEXTURE_2D, 0, g.R8, g.RED, g.UNSIGNED_BYTE, datos); if (mips) g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, mips ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); return x; };
   const trae = async (f) => { const r = await fetch(`${base}${f}.webp`); if (!r.ok) throw new Error(`${f}: ${r.status}`); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); };
-  const MANOS = ['mano', 'garra', 'toca'], nombres = [...recortes, ...MANOS], im = await Promise.all(nombres.map(trae)), T = {}, puesta = [];
+  const MANOS = ['mano', 'garra', 'toca', ...otras], nombres = [...recortes, ...MANOS], im = await Promise.all(nombres.map(trae)), T = {}, puesta = [];
   nombres.forEach((n, i) => { T[n] = textura(im[i], !MANOS.includes(n)); im[i].close(); }); T.claro = textura(null, false); T.nada0 = textura(null, false);
   const pon = (n, x) => { if (puesta[n] === x) return; puesta[n] = x; g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, T[x]); };
   ['pieza0', 'pieza1', 'pieza2', 'pieza3', 'manoA', 'manoB', 'claro'].forEach((n, i) => g.uniform1i(u[n], i)); pon(5, 'garra'); pon(6, 'claro');
@@ -112,7 +123,7 @@ export async function abre(lienzo, base, recortes) {
       for (let i = 0; i < 4; i++) { const p = e.piezas[i]; pon(i, p?.tex ?? 'nada0'); cajas.set(p ? [p.x, p.ancho, p.base, p.f] : [0, 1, 0, 0], i * 4); giros.set(p ? [p.ang, p.prof, p.borra, p.sube ? -p.raz : p.raz] : [0, 1, 0, 1], i * 4); } g.uniform4fv(u['caja[0]'], cajas); g.uniform4fv(u['giro[0]'], giros);
       for (let i = 0; i < 8; i++) { const q = e.llamas[i]; luces.set(q ? [e.luz[0] + (q[0] - e.luz[0]) * (q[4] ?? 1), q[1], q[2], q[3]] : [0, 0, 0, 1], i * 4); } g.uniform4fv(u['llama[0]'], luces); g.uniform2f(u.giroA, ...e.giroA); g.uniform2f(u.giroB, ...e.giroB);
       const casillas = (f, n) => { f = Math.max(0, Math.min(n - 1, f)); const a = Math.floor(f); return [a, Math.min(n - 1, a + 1), f - a]; };
-      g.uniform4f(u.pose, ...e.pose); g.uniform4f(u.garra, ...e.garra); g.uniform3f(u.cuadro, ...casillas(e.cuadro, 120)); g.uniform3f(u.cuadroG, ...casillas(e.cuadroG, 120)); g.drawArrays(g.TRIANGLES, 0, 3);
+      g.uniform4f(u.pose, ...e.pose); g.uniform4f(u.garra, ...e.garra); g.uniform4f(u.coro, ...e.coro); g.uniform3f(u.palmeo, ...e.palmeo); g.uniform3f(u.cuadro, ...casillas(e.cuadro, 120)); g.uniform3f(u.cuadroG, ...casillas(e.cuadroG, 120)); g.drawArrays(g.TRIANGLES, 0, 3);
     },
   };
 }

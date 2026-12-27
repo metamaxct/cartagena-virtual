@@ -1,4 +1,4 @@
-"""Tráiler del teatro de sombras: horizontal 4K y vertical, con la misma toma de Cora (raw/cora/sombras-shorts/teatro.mp3).
+"""Tráiler del teatro de sombras: horizontal 4K y vertical, con la misma toma de Cora (raw/cora/sombras-shorts/trailer.mp3).
 Uso, con el servidor en marcha: python scripts/sombras/trailer.py ancho | alto | extras [--fotos 1.2,3.4 | --lamina] · salen en maquetas/sombras/0-trailer/
 Los planos están en PLANOS (historia:plano, frase, palabra con la que entra, desvío) y se ruedan en montaje/trailer.js. No dice cuántas historias hay."""
 import importlib.util, io, json, re, subprocess as sp, sys, time
@@ -10,7 +10,7 @@ HUECOS = [(0, 'Te', .5), (1, 'En', .7), (2, 'Un', .5), (3, 'Una', .35), (4, 'Un'
 PLANOS = [('animas:verja', None, None, 0), ('hospital:noche', 1, 'historias', -.1), ('sirio:faro', 2, 'Un', -.35), ('animas:cama', 3, 'Una', -.35), ('mina:pozo', 4, 'Un', -.35), ('gines:caja', 5, 'Una', -.35), ('hospital:farol', 6, 'Y', -.35),
           ('mina:papel', 7, 'Las', -.4), ('sirio:viejo', 8, 'no', -.12), ('mina:manopozo', 8, 'no', 1.35), ('hospital:manoruina', 8, 'no', 2.4), ('hospital:mira', 9, 'La', -.35), ('animas:tarjeta', 10, 'Teatro', -.5)]
 def montaje():
-    wav, v = V.toma('teatro', FRASES, O.RAIZ / 'raw/cora/sombras-shorts'); pal, mas, cortes = [], T0, []
+    wav, v = V.toma('trailer', FRASES, O.RAIZ / 'raw/cora/sombras-shorts'); pal, mas, cortes = [], T0, []
     for i, (k, s, a, b) in enumerate(v['pal']):
         h = next((h for q, w, h in HUECOS if q == k and S.llano(w) == S.llano(s) and (k, w) not in [(c[2], c[3]) for c in cortes]), 0)
         if h: cortes.append(((v['pal'][i - 1][3] + a) / 2, h, k, next(w for q, w, _ in HUECOS if q == k and S.llano(w) == S.llano(s)))); mas += h
@@ -20,7 +20,7 @@ def montaje():
     for c, h in [(c[0], c[1]) for c in cortes] + [(len(x) / SR, 0)]: b = int(c * SR); voces.append((x[a:b], t)); t += (b - a) / SR + h; a = b
     di = lambda k, w: next(p[2] for p in pal if p[0] == k and S.llano(p[1]) == S.llano(w)); r = lambda q: round(q * FPS) / FPS; planos = [{'h': n.split(':')[0], 'plano': n.split(':')[1], 't': r(0 if k is None else di(k, w) + d)} for n, k, w, d in PLANOS]; fin = pal[-1][3]; dur = r(fin + 5.0)
     de = lambda n: next(p for p in planos if p['plano'] == n); luz = di(0, 'otra'); de('verja')['luz'] = luz; m = de('mira'); m['mirar'] = di(9, 'mirar') - m['t'] - .5; m['no'] = di(9, 'no') - m['t']; q = de('papel'); q['baja'] = di(8, 'manos') - q['t'] - .3; z = de('tarjeta'); z['mueve'] = di(11, 'Mueve') - z['t']; z['apaga'] = dur - 1.6 - z['t']
-    S.GUION['teatro'] = {'frases': [{'cruda': q, 'planos': []} for q in FRASES], 'gancho': ['', '']}; viejo = S.voz; S.voz = lambda m: (wav, {'pal': [[k, s, a - S.ENTRA, b - S.ENTRA] for k, s, a, b in pal], 'dur': fin}); grupos = S.monta('teatro')[2]['grupos']; S.voz = viejo; tarjeta = z['t'] + .2; te = di(0, 'Te')
+    S.GUION['trailer'] = {'frases': [{'cruda': q, 'planos': []} for q in FRASES], 'gancho': ['', '']}; viejo = S.voz; S.voz = lambda m: (wav, {'pal': [[k, s, a - S.ENTRA, b - S.ENTRA] for k, s, a, b in pal], 'dur': fin}); grupos = S.monta('trailer')[2]['grupos']; S.voz = viejo; tarjeta = z['t'] + .2; te = di(0, 'Te')
     o = {'tipo': 'trailer', 'fps': FPS, 'dur': dur, 'finGancho': te - .35, 'tarjeta': tarjeta, 'gancho': C['gancho'], 'lema': C['lema'], 'cierre': C['cierre'], 'grupos': [q for q in grupos if te - .3 < q['a'] < tarjeta], 'portada': -1}
     return o, planos, voces, pal
 def musica(o, planos, pal):
