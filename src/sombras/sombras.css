@@ -1,0 +1,17 @@
+/* El teatrillo: todo ocurre en la tela; los mandos son cartelas de papel recortado. */
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #050608; color: #f3dfb6; font: 18px/1.45 Georgia, 'Times New Roman', serif; }
+#tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; outline: none; } body[data-fase=portada] #tela { cursor: default; }
+:focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; } #tela:focus-visible { outline-offset: -5px; }
+button, a.mando { font: inherit; color: inherit; cursor: pointer; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; border: 0; background: none; padding: 0 12px; }
+nav { position: fixed; z-index: 2; inset: calc(8px + env(safe-area-inset-top)) 10px auto; display: flex; gap: 4px; font-size: 16px; } nav .hueco { flex: 1; } nav > :not(.hueco) { opacity: .78; text-shadow: 0 1px 6px #000; } nav > :hover, nav > :focus-visible { opacity: 1; }
+#portada { position: fixed; inset: 0; z-index: 1; display: grid; align-content: center; justify-items: center; text-align: center; padding: 70px 24px 40px; background: radial-gradient(ellipse at 50% 50%, rgba(4, 5, 8, .78), rgba(4, 5, 8, .35) 75%); }
+#portada h1 { margin: 0; font-weight: 400; font-size: clamp(36px, 6.4vw, 78px); line-height: 1.04; text-wrap: balance; } #portada p { margin: 16px 0 26px; max-width: 34ch; }
+.papel { background: #e8c98d; color: #1c120a; font-weight: 700; padding: 0 26px; min-height: 54px; clip-path: polygon(0 9%, 3% 0, 97% 3%, 100% 14%, 99% 92%, 95% 100%, 4% 97%, 1% 88%); } .papel:hover { background: #ffe0a3; } .papel:disabled { opacity: .6; cursor: progress; } .papel:focus-visible { outline: none; background: #fff3d6; }
+.oscuro { background: #3b2a1e; color: #f3dfb6; } .oscuro:hover { background: #523a28; } .oscuro:focus-visible { background: #6d4d33; }
+#guion { position: fixed; z-index: 1; left: 0; right: 0; bottom: calc(5vh + env(safe-area-inset-bottom)); padding: 0 22px; display: grid; justify-items: center; gap: 16px; pointer-events: none; text-align: center; } #guion button { pointer-events: auto; }
+#texto { margin: 0; min-height: 2.8em; display: grid; align-items: end; max-width: 30ch; font-size: clamp(21px, 2.5vw, 31px); line-height: 1.3; text-wrap: balance; text-shadow: 0 0 14px #000, 0 2px 5px #000, 0 0 3px #000; } #texto.sale { animation: sale .9s ease-out; } @keyframes sale { from { opacity: 0; } }
+#elige { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+dialog { width: min(620px, calc(100vw - 28px)); max-height: 84vh; overflow: auto; border: 0; padding: 26px 28px; background: #ecd9ae; color: #22160d; font-size: 17px; } dialog::backdrop { background: rgba(0, 0, 0, .7); } dialog h2 { margin: 0 0 10px; font-weight: 400; font-size: 30px; } dialog h3 { margin: 18px 0 4px; font-size: 18px; } dialog p { margin: 0 0 8px; } dialog a { color: #7a1d14; } dialog button { background: #22160d; color: #f3dfb6; margin-top: 14px; padding: 0 20px; }
+@media (max-height: 480px) { #texto { min-height: 0; font-size: 19px; max-width: 60ch; } #guion { gap: 8px; bottom: 10px; } #portada { padding: 46px 20px 12px; } #portada h1 { font-size: 32px; } #portada p { margin: 8px 0 12px; max-width: 60ch; } }
+@media (prefers-reduced-motion: reduce) { #texto.sale { animation: none; } }
