@@ -4,7 +4,9 @@ Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos
 
 - `src/crimenes/plegado.js`: geometría. Cada cartulina es rígida y su sitio sale solo de la apertura del libro.
 - `src/crimenes/pliego.js`: montador (`capa`, `fig`, `plana`, `solapa`, `corre`, `levanta`, `embiste`, `tirador`, `gesto`). `embiste` es la figura que se abalanza hacia quien lee: no se ve hasta que salta.
-- `src/crimenes/papel.js` y `figuras.js`: dibujo de los recortes. Sin imágenes de terceros ni retratos.
+- `src/crimenes/papel.js` y `figuras.js`: dibujo de los recortes, con fibra de cartulina, canto y tinta. Sin imágenes de terceros ni retratos.
+- `src/crimenes/laminas.js`: ilustraciones y materiales generados con Gemini a partir de texto. Los originales están en `raw/crimenes-gemini/` (fuera de git) y `scripts/crimenes/laminas.py [nombre]` les quita el verde, los separa y los deja en `assets/crimenes/laminas` y `materiales`.
+- `src/crimenes/encuadernado.js`: tapa de cuero, cerradura con el ojo (parpadea), lomo con nervios y canto de hojas.
 - `src/crimenes/decorado.js` y `horror.js`: casas, muebles y paisaje; sombras al acecho, armas, caras de papel y manchas.
 - `src/crimenes/casos/<caso>.js`: un caso entero (pliegos, textos, ficha y fuentes). `todos.js` es la lista del índice.
 - `src/crimenes/escena.js` y `libro.js`: mesa, libro, cámara, gestos y voz. `vela.js`: vela, llama y su luz, la única que da sombra.
@@ -14,7 +16,15 @@ Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos
 
 `tests/crimenes.test.mjs` recorre la apertura y todos los gestos: cerrado queda plano y dentro de la página, nada se estira y ninguna pieza atraviesa a otra.
 
-Sustos: un gesto con `susto: true` (o el nombre de un ruido) cruje un segundo mientras baja la vela y después salta. Como mucho uno por pliego. Con «reducir movimiento» no hay salto. El mp3 de ese gesto lleva 1,5 s de silencio delante para que Cora no pise el golpe.
+## Orden, sustos y menús
+
+Los gestos de un pliego se abren en el orden en que están escritos: la lengüeta siguiente asoma (`u`) cuando la anterior se ha abierto del todo. Se pueden repetir las ya vistas. `libro.en()` (vídeos) los libera todos.
+
+`P.sobresalto(id, …)` es una lengüeta roja «No tirar»: solo asusta, no tiene voz (`mudo`) y la figura desaparece sola. `P.informe(id, …)` es la carpeta forense con el detalle más duro del caso; tiene que estar documentado y sin dibujar cuerpos.
+
+Los menús son papeles del sumario: etiquetas en un cordel, carpetas con sello, folio a máquina y pruebas numeradas. Todo en `crimenes.css`; el sello de cada carpeta es `sello` en el caso.
+
+Sustos: un gesto con `susto: true` (o el nombre de un ruido) cruje un segundo mientras baja la vela y después salta. Nunca dos seguidos. Con «reducir movimiento» no hay salto. El mp3 de ese gesto lleva 1,5 s de silencio delante para que Cora no pise el golpe.
 
 Reglas de contenido: solo se afirma lo leído en las fuentes; las leyendas se llaman leyendas; quien fue acusado no se presenta como culpable; quien no consta condenado no se nombra. La sangre es solo papel rojo: ni heridas ni cuerpos. Las sombras y caras no son retrato de nadie, y la ficha lo dice.
 
