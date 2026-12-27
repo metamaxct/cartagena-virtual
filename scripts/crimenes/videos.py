@@ -14,7 +14,7 @@ arg = sys.argv[1:]; modo = arg[0]; op = lambda n: arg[arg.index(n) + 1] if n in 
 sys.argv = sys.argv[:1]; sys.path.insert(0, str(RAIZ / 'scripts/shorts')); import shorts as S  # de aquí salen el recorte de la toma y los subtítulos por palabras
 SR, FPS, ACECHO, WEB = 48000, 30, 1.05, 'https://metamaxct.github.io/cartagena-virtual/crimenes.html'
 S.W, S.H = 1080, 1920
-CASOS = S.node("import {CASOS} from './src/crimenes/casos/todos.js'; console.log(JSON.stringify(CASOS.map(c=>({id:c.id,titulo:c.titulo,fecha:c.fecha,lema:c.lema,pliegos:c.pliegos.map(f=>{const P=f();return {id:P.id,titulo:P.titulo,es:P.es,gestos:P.gestos.map(g=>({id:g.id,titulo:g.titulo,es:g.es,foco:g.foco,susto:g.susto||null,antes:g.antes||null}))}})}))))")
+CASOS = S.node("import {CASOS} from './src/crimenes/casos/todos.js'; console.log(JSON.stringify(CASOS.map(c=>({id:c.id,titulo:c.titulo,fecha:c.fecha,lema:c.lema,pliegos:c.pliegos.map(f=>{const P=f();return {id:P.id,titulo:P.titulo,es:P.es,gestos:P.gestos.map(g=>({id:g.id,titulo:g.titulo,es:g.es,foco:g.foco,mudo:!!g.mudo,susto:g.susto||null,antes:g.antes||null}))}})}))))")
 CASO = {c['id']: c for c in CASOS}; quienes = [a for a in arg[1:] if a in CASO] or list(CASO); carpeta = lambda c: SALE / f"{list(CASO).index(c) + 1}-{c}"
 # Años en cifra en los subtítulos; Cora los dice con letra
 CIFRAS = [('mil ochocientos ochenta y nueve', '1889'), ('mil ochocientos noventa y uno', '1891'), ('mil ochocientos noventa', '1890'), ('mil novecientos veintiséis', '1926'), ('mil novecientos veintisiete', '1927'), ('mil novecientos treinta y seis', '1936'), ('mil novecientos dieciocho', '1918'), ('mil novecientos cuarenta y ocho', '1948')]
@@ -49,6 +49,7 @@ def largo(cid):
         if k: caps.append([round(t, 2), P['titulo']])
         t = habla(P['id'], P['es'], t + 1.0) + 0.5; nuevos = []
         for g in P['gestos']:
+            if g['mudo']: continue  # los sustos a secas son solo del libro
             planos.append({'desde': t, 'foco': g['foco'], 'k': k, 'susto': bool(g['susto'])}); a = t + (0.35 if g['susto'] else 0.25); nuevos.append({'k': k, 'id': g['id'], 't': a})
             if g['susto']: son += susto(a, g); t = habla(f"{P['id']}-{g['id']}", g['es'], a + ACECHO + 0.85) + 0.55
             else: son.append({'t': a, 'nombre': 'roce', 'args': [0.32, 3400]}); t = habla(f"{P['id']}-{g['id']}", g['es'], a + 0.3) + 0.55

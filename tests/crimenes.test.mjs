@@ -6,7 +6,7 @@ import { CASOS } from '../src/crimenes/casos/todos.js';
 const ruidos = readFileSync(new URL('../src/crimenes/ruidos.js', import.meta.url), 'utf8');
 const H = Math.PI / 2, pliegos = CASOS.flatMap((c) => c.pliegos.map((f) => Object.assign(f(), { caso: c.id })));
 const estado = (media, v = {}) => ({ media, v });
-const choques = (P, e) => { const M = P.piezas.map((p) => ({ p, m: p.marco(e) })), out = []; for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) { const a = M[i], b = M[j]; if (a.p.toca.includes(b.p.id) || b.p.toca.includes(a.p.id)) continue; const k = cruce(a.m, a.p.r, b.m, b.p.r); if (k > 0.012) out.push(`${a.p.id} × ${b.p.id}: ${k.toFixed(3)}`); } return out; };
+const choques = (P, e) => { const M = P.piezas.map((p) => ({ p, m: p.marco(e) })), out = []; for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) { const a = M[i], b = M[j]; if ([a.p, b.p].some((p) => p.relampago && (e.v[p.gesto] ?? 0) < 1)) continue; if (a.p.toca.includes(b.p.id) || b.p.toca.includes(a.p.id)) continue; const k = cruce(a.m, a.p.r, b.m, b.p.r); if (k > 0.012) out.push(`${a.p.id} × ${b.p.id}: ${k.toFixed(3)}`); } return out; };
 for (const P of pliegos) {
   test(`${P.caso}/${P.id}: cerrado, todo queda plano y dentro de la página`, () => {
     for (const p of P.piezas) for (const [x, y, z] of esquinas(p.marco(estado(0)), p.r)) { assert.ok(Math.abs(x) < 0.12, `${p.id} abulta ${x.toFixed(3)}`); if (p.tirador) continue; assert.ok(y < PAG.w - 0.01 && y > -0.01, `${p.id} sale por el canto ${y.toFixed(3)}`); assert.ok(Math.abs(z) < PAG.d / 2 - 0.01, `${p.id} sale por arriba o abajo ${z.toFixed(3)}`); }
@@ -21,7 +21,7 @@ for (const P of pliegos) {
     assert.deepEqual([...o].slice(0, 30), []);
   });
   test(`${P.caso}/${P.id}: abierto, nada se hunde en la página`, () => { for (const t of [0, 0.25, 0.5, 0.75, 1]) { const v = Object.fromEntries(P.gestos.map((g) => [g.id, t])); for (const p of P.piezas) for (const [, y] of esquinas(p.marco(estado(H, v)), p.r)) assert.ok(y > -0.015, `${p.id} baja a ${y.toFixed(3)} con ${t}`); } });
-  test(`${P.caso}/${P.id}: textos y gestos completos`, () => { assert.ok(P.es && P.titulo); assert.equal(P.gestos.length, 3); for (const g of P.gestos) { assert.ok(g.titulo && g.es && g.foco && g.modo, g.id); assert.ok(P.piezas.some((p) => p.gesto === g.id), g.id + ' sin pieza'); } for (const p of P.piezas) if (p.gesto) assert.ok(P.gestos.some((g) => g.id === p.gesto), p.id); });
+  test(`${P.caso}/${P.id}: textos y gestos completos`, () => { assert.ok(P.es && P.titulo); assert.ok(P.gestos.length >= 3 && P.gestos.length <= 5); for (const g of P.gestos) { assert.ok(g.titulo && g.es && g.foco && g.modo, g.id); assert.ok(P.piezas.some((p) => p.gesto === g.id), g.id + ' sin pieza'); } for (const p of P.piezas) if (p.gesto) assert.ok(P.gestos.some((g) => g.id === p.gesto), p.id); });
 }
 test('las hojas pasan de derecha a izquierda y el pliego vecino se abre mientras el otro se cierra', () => {
   assert.equal(giroHoja(0, 0), 0); assert.equal(giroHoja(0, 1), Math.PI);
@@ -29,10 +29,13 @@ test('las hojas pasan de derecha a izquierda y el pliego vecino se abre mientras
 });
 for (const c of CASOS) {
   test(`${c.id}: la ficha separa lo documentado de lo dudoso y lo imaginado, con enlaces`, () => { for (const k of ['documentado', 'dudoso', 'imaginado', 'fuentes']) assert.ok(c.ficha[k].length, k); for (const [t, u] of c.ficha.fuentes) assert.ok(t && /^https:/.test(u), t); assert.ok(c.titulo && c.fecha && c.lema); });
-  test(`${c.id}: hay una toma de voz por texto`, () => { for (const P of pliegos.filter((p) => p.caso === c.id)) for (const k of [P.id, ...P.gestos.map((g) => `${P.id}-${g.id}`)]) assert.ok(existsSync(new URL(`../assets/crimenes/${c.id}/${k}.mp3`, import.meta.url)), k); });
-  test(`${c.id}: como mucho un susto por pliego y siempre con sonido que existe`, () => { for (const P of pliegos.filter((p) => p.caso === c.id)) { const s = P.gestos.filter((g) => g.susto); assert.ok(s.length <= 1, P.id); for (const g of s) for (const q of [g.susto, g.antes].filter(Boolean)) assert.match(ruidos, new RegExp(`export const ${q} =`)); } });
+  test(`${c.id}: hay una toma de voz por texto`, () => { for (const P of pliegos.filter((p) => p.caso === c.id)) for (const k of [P.id, ...P.gestos.filter((g) => !g.mudo).map((g) => `${P.id}-${g.id}`)]) assert.ok(existsSync(new URL(`../assets/crimenes/${c.id}/${k}.mp3`, import.meta.url)), k); });
+  test(`${c.id}: nunca hay dos sustos seguidos y siempre llevan sonido que existe`, () => { for (const P of pliegos.filter((p) => p.caso === c.id)) { const s = P.gestos.filter((g) => g.susto); P.gestos.forEach((g, i) => assert.ok(!(g.susto && g.susto !== 'turba' && P.gestos[i + 1]?.susto), `${P.id}: ${g.id}`)); for (const g of s) for (const q of [g.susto, g.antes].filter(Boolean)) assert.match(ruidos, new RegExp(`export const ${q} =`)); } });
 }
 const ficha = (id) => JSON.stringify(CASOS.find((c) => c.id === id).ficha), textos = (id) => pliegos.filter((p) => p.caso === id).map((P) => [P.es, ...P.gestos.map((g) => g.es), P.titulo].join(' ')).join(' ');
 test('San Roque: la leyenda se llama leyenda y los otros cuatro son solo acusados', () => { assert.match(ficha('sanroque'), /leyenda/); assert.match(ficha('sanroque'), /solo como acusados/); });
 test('no se nombra a quien no consta condenado', () => { for (const c of CASOS) assert.doesNotMatch(ficha(c.id) + textos(c.id), /Navarro Ortigos|Mell?ina|Botero|Lorquino|Gómez Ferrer|Mosca Muerta|Hernández Cervantes|Martínez Norte|Falange/); });
+test('un susto a secas no se ve hasta que salta, no lleva voz y está contado como imaginado', () => { let n = 0; for (const P of pliegos) for (const g of P.gestos.filter((x) => x.mudo)) { n++; const p = P.piezas.find((x) => x.relampago && x.gesto === g.id); assert.ok(p.oculta >= 0.25, g.id); assert.ok(g.susto); assert.match(ficha(P.caso), /sustos|sombra/i); } assert.ok(n >= 5); });
+test('una lengüeta sin turno queda recogida dentro de la página', () => { for (const P of pliegos) for (const p of P.piezas.filter((x) => x.tirador)) { const x = Math.max(...esquinas(p.marco({ media: H, v: {}, u: { [p.gesto]: 0 } }), p.r).map(([a]) => Math.abs(a))); assert.ok(x < PAG.w + 0.01, `${P.id}/${p.id} asoma ${(x - PAG.w).toFixed(2)}`); } });
+test('los cortes de la sábana son cincuenta y tres', () => assert.match(readFileSync(new URL('../src/crimenes/casos/aljorra.js', import.meta.url), 'utf8'), /i < 53; i\+\+/));
 test('la página se enlaza desde las maquetas', () => assert.match(readFileSync(new URL('../miniatura.html', import.meta.url), 'utf8'), /href="\.\/crimenes\.html"/));

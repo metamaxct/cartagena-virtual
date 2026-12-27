@@ -10,30 +10,33 @@
   </head>
   <body data-estado="cargando">
     <canvas id="libro" tabindex="0" aria-label="Libro desplegable en tres dimensiones. Los botones de la página hacen lo mismo que tocar las piezas."></canvas>
-    <div class="barra">
-      <a class="boton" href="./miniatura.html"><b aria-hidden="true">←</b> <span>Maquetas</span></a>
+    <nav class="barra" aria-label="Libro">
+      <a class="colgante" href="./miniatura.html"><b aria-hidden="true">←</b> <span>Maquetas</span></a>
       <span class="hueco"></span>
-      <button class="boton" id="casos">Casos</button>
-      <button class="boton" id="real">Qué es real</button>
-      <button class="boton" id="voz" aria-pressed="true">Sonido: sí</button>
-    </div>
+      <button class="colgante" id="casos">Sumarios</button>
+      <button class="colgante" id="real">Qué es real</button>
+      <button class="colgante" id="voz" aria-pressed="true">Con voz</button>
+    </nav>
     <div id="portada">
-      <h1>Crímenes de Cartagena</h1>
-      <p>Cinco casos reales en un libro que se abre, se toca y a veces salta. Mejor a oscuras y con sonido.</p>
-      <button class="grande" id="abrir" disabled>Preparando el libro…</button>
-      <button class="boton" id="elegir">Elegir caso</button>
+      <h1 class="oculto">Crímenes de Cartagena</h1>
+      <div class="orden">
+        <span class="lacre" aria-hidden="true"></span>
+        <p>Cinco casos reales, instruidos en papel. Se tira, se abre y a veces <em>salta</em>.<small>Mejor a oscuras y con sonido. Hay sustos.</small></p>
+        <button id="abrir" disabled><b>Preparando el sumario…</b></button>
+        <button id="elegir">Elegir un sumario</button>
+      </div>
     </div>
     <section id="lectura" hidden>
       <button class="paso" id="atras" aria-label="Página anterior">‹</button>
       <div class="texto">
         <h2></h2>
         <p aria-live="polite"></p>
-        <div id="piezas"></div>
+        <div id="piezas" role="group" aria-label="Pruebas de esta página, en orden"></div>
       </div>
       <button class="paso" id="sigue" aria-label="Página siguiente">›</button>
     </section>
-    <dialog id="indice"><h2 tabindex="-1">Casos</h2><ul></ul><button class="grande" data-cierra>Volver al libro</button></dialog>
-    <dialog id="ficha"><h2 tabindex="-1">Qué es real</h2><div></div><button class="grande" data-cierra>Volver al libro</button></dialog>
+    <dialog id="indice"><p class="folio">Juzgado de papel · Cartagena</p><h2 tabindex="-1">Sumarios abiertos</h2><ul></ul><button class="cierra" data-cierra>Volver al libro</button></dialog>
+    <dialog id="ficha"><p class="folio"></p><h2 tabindex="-1">Qué es real</h2><div></div><button class="cierra" data-cierra>Volver al libro</button></dialog>
     <noscript>Este libro necesita JavaScript.</noscript>
     <script type="module">
       import('./src/crimenes/libro.js').catch((e) => { console.error(e); document.querySelector('#portada p').textContent = 'No se ha podido abrir el libro: este navegador no muestra gráficos en 3D o ha fallado la conexión.'; document.querySelector('#abrir').hidden = true; });
