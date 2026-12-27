@@ -11,8 +11,8 @@ RAIZ = Path(__file__).resolve().parents[2]; ORI = RAIZ / 'raw/crimenes-gemini'; 
 FIGURAS = {
     'cuerda': (['cuerda'], 1000), 'navaja': (['navaja'], 1000), 'hacha': (['hacha'], 1000), 'pistola': (['pistola'], 1000), 'espectro': (['espectro'], 820), 'reptil': (['reptil'], 480), 'ojo': (['ojo'], 720), 'gancho': (['gancho'], 1000),
     'gente1889': (['florentina', 'pedro', 'petra', 'obrero', 'guardia'], 620), 'espaldas': (['ella-espalda', 'bombin-espalda', 'gorra-espalda', 'juez1', 'juez2'], 620),
-    'reos': (['reo1', 'reo2', 'reo3', 'rea1', 'rea2', 'reo4'], 620), 'gente1926': (['nariz', 'criada', 'gorra26', 'luto26', 'revisor', ''], 620), 'gente1936': (['viuda', '', 'nina', 'mozo1', 'mozo2', ''], 620),
-    'entierro': (['entierro'], 620), 'cielo': (['nube1', 'nube2', 'luna', 'sol', 'arbol', '', ''], 420), 'molino': (['molino', 'farola', 'mecido'], 620), 'objetos': (['chaqueta', '', 'silla', 'quinque', '', 'lacre'], 460), 'vehiculos': (['tranvia', 'coche'], 420),
+    'reos': (['reo1', 'reo2', 'reo3', 'rea1', 'rea2', 'reo4'], 620), 'gente1926': (['nariz', 'criada', 'gorra26', 'luto26', '', ''], 620), 'gente1936': (['viuda', '', '', 'mozo1', 'mozo2', ''], 620),
+    'entierro': (['entierro'], 620), 'gestos': (['quita', 'senala', 'piedra'], 620), 'lecho': (['lecho'], 620), 'bustos': (['busto-el', 'busto-ella', '', 'humo', 'colcha'], 460), 'cielo': (['nube1', '', 'luna', 'sol', 'arbol', '', ''], 420), 'molino': (['molino', 'farola', 'mecido'], 620), 'objetos': (['chaqueta', '', 'silla', 'quinque', '', 'lacre'], 460), 'vehiculos': (['tranvia', 'coche'], 420),
 }
 TIRAS = {'turba': 620, 'gentio': 460}  # llenan el encuadre de lado a lado: solo se quita el verde
 MATERIALES = {'cal': ('cal', None), 'piel': ('piel', None), 'tablones': ('suelos', (0, 0)), 'adoquin': ('suelos', (1, 0)), 'sillar': ('suelos', (0, 1)), 'teja': ('suelos', (1, 1)), 'lana': ('telas', (0, 0)), 'tapiz': ('telas', (1, 0)), 'guardas': ('telas', (0, 1)), 'cantos': ('telas', (1, 1))}

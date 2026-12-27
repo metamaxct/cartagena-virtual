@@ -65,7 +65,7 @@ export function linchamiento() {
   P.levanta('prensa', { x: 1.06, z: 0.94, w: 1.1, alto: 0.46, gesto: 'prensa', arte: (p) => p.en(-0.54, 0, 1, (q) => diario(q, 1.08, 0.45, 'LA TIERRA', 'El suceso del domingo', '21 de julio de 1936')) });
   P.tirador('disparo', { lado: 1, z: 0.62, largo: 0.42 }); P.tirador('prensa', { lado: 1, z: 1.06, largo: 0.42 });
   // la terraza: el gancho, la soga mojada y el velador con los helados a medias. El cuerpo no se dibuja
-  P.embiste('garfio', 'calle', { x: -1.0, w: 0.72, alto: 1.3, de: -0.05, a: 0.11, desde: 0.15, gesto: 'gancho', sube: 0.7, arte: (p) => { const filtro = 'brightness(.62) contrast(1.2) saturate(1.3)'; p.lamina('gancho', -1.0, 0.42, 0.88, { corta: [0, 1, 0, 0.575], filtro }); p.lamina('gancho', -1.0, 0.004, 0.5, { corta: [0, 1, 0.6, 1], filtro }); } });
+  P.embiste('garfio', 'calle', { x: -1.0, w: 0.72, alto: 1.3, de: -0.05, a: 0.11, desde: 0.15, gesto: 'gancho', sube: 0.7, arte: (p) => { p.lamina('gancho', -1.0, 0.42, 0.88, { corta: [0, 1, 0, 0.575], tinta: 0.65, fuerza: 0.4 }); p.lamina('gancho', -1.0, 0.004, 0.5, { corta: [0, 1, 0.6, 1], tinta: 0.65, fuerza: 0.4 }); } });
   P.tirador('gancho', { lado: 1, z: 0.28 });
   P.gesto('disparo', { modo: 'tirar', susto: 'disparo', titulo: 'El disparo', foco: [0.5, 0.7, 0], es: 'Suena un disparo. Le da en la cabeza. Un periódico escribe que hizo un gesto de *huir*. Otros relatos lo cuentan de otra manera.' });
   P.gesto('calles', { modo: 'abrir', titulo: 'El recorrido', foco: [-1.2, 0, 0.2], es: 'Arrastran su cuerpo por media ciudad. La plaza de España. La calle del Carmen. La calle *Mayor*. Y al final, el puerto.' });

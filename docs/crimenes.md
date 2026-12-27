@@ -5,7 +5,7 @@ Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos
 - `src/crimenes/plegado.js`: geometría. Cada cartulina es rígida y su sitio sale solo de la apertura del libro.
 - `src/crimenes/pliego.js`: montador (`capa`, `fig`, `plana`, `solapa`, `corre`, `levanta`, `embiste`, `tirador`, `gesto`). `embiste` es la figura que se abalanza hacia quien lee: no se ve hasta que salta.
 - `src/crimenes/papel.js` y `figuras.js`: dibujo de los recortes, con fibra de cartulina, canto y tinta. Sin imágenes de terceros ni retratos.
-- `src/crimenes/laminas.js`: ilustraciones y materiales generados con Gemini a partir de texto. Los originales están en `raw/crimenes-gemini/` (fuera de git) y `scripts/crimenes/laminas.py [nombre]` les quita el verde, los separa y los deja en `assets/crimenes/laminas` y `materiales`.
+- `src/crimenes/laminas.js`: ilustraciones y materiales generados con Gemini a partir de texto. Los originales están en `raw/crimenes-gemini/` (fuera de git) y `scripts/crimenes/laminas.py [nombre]` les quita el verde, los separa y los deja en `assets/crimenes/laminas` y `materiales`. Las figuras no tienen brazos móviles: lo que lleven en la mano tiene que venir en la propia lámina. Se tiñen con `tinta`, `fuerza` y `tono` (mezclas), nunca con `ctx.filter`, que Safari no tiene.
 - `src/crimenes/encuadernado.js`: tapa de cuero, cerradura con el ojo (parpadea), lomo con nervios y canto de hojas.
 - `src/crimenes/decorado.js` y `horror.js`: casas, muebles y paisaje; sombras al acecho, armas, caras de papel y manchas.
 - `src/crimenes/casos/<caso>.js`: un caso entero (pliegos, textos, ficha y fuentes). `todos.js` es la lista del índice.

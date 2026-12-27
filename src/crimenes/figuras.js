@@ -1,11 +1,11 @@
 // Figuras del libro: ilustraciones anónimas pegadas en la cartulina. Ninguna es un retrato. Miden 1 de alto con el origen entre los pies.
 import { lamina } from './laminas.js';
-const TINTA = 'brightness(.86) contrast(1.14)';  // que la vela no se coma el dibujo
+const TINTA = { tinta: 0.88, fuerza: 0.35 };  // que la vela no se coma el dibujo
 const hay = (...n) => n.find((q) => q && lamina(q)) || n.at(-1);
 const negro = (o) => (o.sombra ?? (/^#1[0-9a-f]1[0-9a-f]1|^#1[0-9a-f]0/.test(o.traje || o.blusa || '') ? 0.82 : 0));
 /** `l` elige la ilustración; si no, se busca la que mejor cuadra con la ropa pedida */
-export const mujer = (p, o = {}) => p.lamina(hay(o.l, o.espalda ? 'ella-espalda' : o.cesta || o.delantal ? 'petra' : 'florentina', 'petra'), 0, 0, 1, { s: 0.01, sombra: negro(o), espejo: o.espejo, filtro: TINTA });
-export const hombre = (p, o = {}) => p.lamina(hay(o.l, o.espalda ? (o.bombin ? 'bombin-espalda' : 'gorra-espalda') : o.gorra ? 'obrero' : 'pedro', 'pedro'), 0, 0, 1, { s: 0.01, sombra: negro(o), espejo: o.espejo, filtro: TINTA });
+export const mujer = (p, o = {}) => p.lamina(hay(o.l, o.espalda ? 'ella-espalda' : o.cesta || o.delantal ? 'petra' : 'florentina', 'petra'), 0, 0, 1, { s: 0.01, sombra: negro(o), espejo: o.espejo, ...TINTA });
+export const hombre = (p, o = {}) => p.lamina(hay(o.l, o.espalda ? (o.bombin ? 'bombin-espalda' : 'gorra-espalda') : o.gorra ? 'obrero' : 'pedro', 'pedro'), 0, 0, 1, { s: 0.01, sombra: negro(o), espejo: o.espejo, ...TINTA });
 export const juez = (p, o = {}) => p.lamina(o.l || (o.barba ? 'juez1' : 'juez2'), 0, 0, 1, { s: 0.01, espejo: o.espejo });
 export const guardia = (p, o = {}) => p.lamina('guardia', 0, 0, 1, { s: 0.01, ...o });
 /** Una fila de gente hombro con hombro, de x0 a x1, con los pies en y */
