@@ -7,12 +7,14 @@ from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
 RAIZ = Path(__file__).resolve().parents[2]; ORI = RAIZ / 'raw/crimenes-gemini'; LAM = RAIZ / 'assets/crimenes/laminas'; MAT = RAIZ / 'assets/crimenes/materiales'
-# lámina: (figuras de izquierda a derecha, alto en píxeles)
+# lámina: (figuras de izquierda a derecha, '' para saltarse una, alto en píxeles)
 FIGURAS = {
     'cuerda': (['cuerda'], 1000), 'navaja': (['navaja'], 1000), 'hacha': (['hacha'], 1000), 'pistola': (['pistola'], 1000), 'espectro': (['espectro'], 820), 'reptil': (['reptil'], 480), 'ojo': (['ojo'], 720), 'gancho': (['gancho'], 1000),
     'gente1889': (['florentina', 'pedro', 'petra', 'obrero', 'guardia'], 620), 'espaldas': (['ella-espalda', 'bombin-espalda', 'gorra-espalda', 'juez1', 'juez2'], 620),
+    'reos': (['reo1', 'reo2', 'reo3', 'rea1', 'rea2', 'reo4'], 620), 'gente1926': (['nariz', 'criada', 'gorra26', 'luto26', 'revisor', ''], 620), 'gente1936': (['viuda', '', 'nina', 'mozo1', 'mozo2', ''], 620),
+    'entierro': (['entierro'], 620), 'cielo': (['nube1', 'nube2', 'luna', 'sol', 'arbol', '', ''], 420), 'molino': (['molino', 'farola', 'mecido'], 620), 'objetos': (['chaqueta', '', 'silla', 'quinque', '', 'lacre'], 460), 'vehiculos': (['tranvia', 'coche'], 420),
 }
-TIRAS = {'turba': 620}  # llenan el encuadre de lado a lado: solo se quita el verde
+TIRAS = {'turba': 620, 'gentio': 460}  # llenan el encuadre de lado a lado: solo se quita el verde
 MATERIALES = {'cal': ('cal', None), 'piel': ('piel', None), 'tablones': ('suelos', (0, 0)), 'adoquin': ('suelos', (1, 0)), 'sillar': ('suelos', (0, 1)), 'teja': ('suelos', (1, 1)), 'lana': ('telas', (0, 0)), 'tapiz': ('telas', (1, 0)), 'guardas': ('telas', (0, 1)), 'cantos': ('telas', (1, 1))}
 
 def sin_verde(im):
@@ -29,8 +31,14 @@ def guarda(c, alto, nombre):
 def figuras(lam, nombres, alto):
     c, _ = sin_verde(Image.open(ORI / f'{lam}.jpg')); c = sangra(ilumina(c)); m = nd.binary_closing(c[..., 3] > .4, iterations=3); L, n = nd.label(m); t = nd.sum(m, L, range(1, n + 1)); H = m.shape[0]
     cajas = nd.find_objects(L); grandes = sorted([i for i in range(n) if t[i] > .12 * max(t)], key=lambda i: cajas[i][1].start) if len(nombres) > 1 else [None]
+    if len(nombres) > 1 and len(grandes) < len(nombres):  # hombros que se tocan: se corta por la columna más vacía entre dos figuras
+        s = nd.gaussian_filter1d(m.sum(0).astype('f4'), 3); W = m.shape[1]; xs = np.nonzero(s > 2)[0]; paso = (xs[-1] - xs[0]) / len(nombres); L[:] = 0; ini = 0
+        for k in range(len(nombres)):
+            c0 = xs[0] + paso * (k + 1); a, b = int(c0 - paso * .3), int(c0 + paso * .3); fin = W if k == len(nombres) - 1 else a + int(np.argmin(s[a:b])); L[:, ini:fin] = np.where(m[:, ini:fin], k + 1, 0); ini = fin
+        n = len(nombres); t = nd.sum(m, L, range(1, n + 1)); grandes = list(range(n))
     assert len(grandes) == len(nombres), f'{lam}: hay {len(grandes)} figuras y {len(nombres)} nombres'
     for i, nombre in zip(grandes, nombres):
+        if nombre == '': continue  # dibujo que no se usa
         if i is None: q = np.where(L > 0, 1, 0) * np.isin(L, [j + 1 for j in range(n) if t[j] > 60])
         else: q = L == i + 1
         ys, xs = np.nonzero(q); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; r = c[y0:y1, x0:x1].copy(); r[..., 3] *= nd.binary_dilation(q[y0:y1, x0:x1], iterations=2); print(nombre, guarda(r, alto, nombre))

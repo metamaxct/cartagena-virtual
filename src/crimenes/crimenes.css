@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 #piezas button { position: relative; min-height: 40px; padding: 5px 13px 5px 34px; font: 700 13.5px/1.1 var(--maquina); color: var(--tinta); background-color: var(--kraft); clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 72%, 0 28%); }
 #piezas button i { position: absolute; left: 12px; top: 50%; width: 17px; height: 17px; margin-top: -9px; border-radius: 50%; background: #1a100c; color: #f4dfb0; font: 700 11px/17px Georgia, serif; text-align: center; box-shadow: 0 0 0 1.5px #7a5a30; }
 #piezas button:hover:enabled { background-color: #d9b478; } #piezas button.vista i { background: var(--rojo); } #piezas button[aria-pressed='true'] { background-color: #e0b45f; box-shadow: inset 0 -4px 0 var(--rojo); }
-#piezas button.turno { background-color: #dcb676; animation: late 2.2s ease-in-out infinite; } #piezas button.mudo { background-color: #a63a34; color: #fff0dc; } #piezas button.mudo.turno { background-color: #b8433b; }
+#piezas button.turno { background-color: #dcb676; animation: late 2.2s ease-in-out infinite; } #piezas button.mudo { background-color: #a63a34; color: #fff0dc; } #piezas button.mudo.turno { background-color: #b8433b; } #piezas button.mudo.vista { background-color: #8c3a35; color: #fff0dc; }
 #piezas button.sellada { min-width: 40px; padding: 0; background-color: #6d5538; cursor: default; opacity: .72; } #piezas button.sellada i { left: 50%; margin-left: -7px; }
 #piezas button.tiembla { animation: tiembla .5s; }
 @keyframes late { 50% { filter: brightness(1.16); } } @keyframes tiembla { 20%, 60% { transform: translateX(-4px) rotate(-2deg); } 40%, 80% { transform: translateX(4px) rotate(2deg); } }
