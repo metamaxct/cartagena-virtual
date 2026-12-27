@@ -1,0 +1,12 @@
+# Tráiler del libro. Cada línea: planos | lo que dice Cora ({escrito|dicho}). Plano: caso:pliego[.gesto][marca][^palabra en la que entra]
+# Marcas: @ el libro se abre · ! susto con acecho al acabar la frase · * golpe seco en un hueco antes de la palabra · = ya abierto · # la lengüeta roja, de cerca · ~ «No tirar» al acabar la frase
+tapa | Acércate. Alguien te mira desde dentro.
+sanroque:calle@ | Crímenes de Cartagena. Cinco casos reales.
+sanroque:calle.reloj sanroque:calle.llaves^Una | {1889.|mil ochocientos ochenta y nueve.} Una puerta entreabierta. Con las llaves puestas.
+piedra:olor piedra:olor.hedor^Un piedra:cordel.marcas^Y | {1926.|mil novecientos veintiséis.} Un olor que no se va. Y no es la basura.
+habaneros:hotel habaneros:hotel.mesilla^Un habaneros:escalera.disparo*^Y habaneros:versiones^Y | {1927.|mil novecientos veintisiete.} Un solo disparo. Y dos versiones.
+chipe:domingo chipe:cerco.multitud^Una | {1936.|mil novecientos treinta y seis.} Una multitud, contra un solo hombre.
+aljorra:noche aljorra:cama.bajo!^Hay | {1948.|mil novecientos cuarenta y ocho.} Hay alguien debajo de la cama.
+aljorra:entierro.hermano sanroque:calle.olivares^Levanta habaneros:escalera.esquirlas=^Lee aljorra:josefa.cortes^encontraron | Tira de las lengüetas. Levanta las solapas. Lee lo que encontraron los forenses.
+piedra:cordel.manos# piedra:cordel.manos~ | Y donde ponga «no tirar»… no tires.
+tapa | Ábrelo tú. Mejor, a oscuras.
