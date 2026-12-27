@@ -49,7 +49,8 @@ def largo(cid):
         if k: caps.append([round(t, 2), P['titulo']])
         t = habla(P['id'], P['es'], t + 1.0) + 0.5; nuevos = []
         for g in P['gestos']:
-            if g['mudo']: continue  # los sustos a secas son solo del libro
+            if g['mudo']:  # «No tirar»: salta, la vela se ahoga y, a oscuras, queda la frase escrita
+                planos.append({'desde': t, 'foco': g['foco'], 'k': k, 'susto': True}); a = t + 0.5; fin = a + ACECHO + 1.55; lee = max(2.4, 0.065 * len(g['es'])); gestos.append({'k': k, 'id': g['id'], 't': a, 'hasta': fin, 'mudo': True}); son += susto(a, g); rot.append({'t': fin + 0.1, 's': g['es'], 'frase': lee}); t = fin + lee + 0.6; planos.append({'desde': fin, 'foco': None, 'k': k}); continue
             planos.append({'desde': t, 'foco': g['foco'], 'k': k, 'susto': bool(g['susto'])}); a = t + (0.35 if g['susto'] else 0.25); nuevos.append({'k': k, 'id': g['id'], 't': a})
             if g['susto']: son += susto(a, g); t = habla(f"{P['id']}-{g['id']}", g['es'], a + ACECHO + 0.85) + 0.55
             else: son.append({'t': a, 'nombre': 'roce', 'args': [0.32, 3400]}); t = habla(f"{P['id']}-{g['id']}", g['es'], a + 0.3) + 0.55

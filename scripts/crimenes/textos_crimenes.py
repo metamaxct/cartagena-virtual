@@ -7,7 +7,7 @@ T = {  # título del largo y su entradilla: solo datos que ya cuenta el libro
     'chipe': ('La muerte de El Chipé (Cartagena, 1936)', 'Domingo, 19 de julio de 1936. La guerra acaba de empezar. El Chipé apuñala a dos jóvenes, lo detienen y una multitud rodea la comisaría.'),
     'aljorra': ('Dos mayos en La Aljorra: los crímenes de 1948 y 1949', 'Una puerta abierta, un hacha y alguien escondido debajo de la cama. El doble crimen de José y Ginesa, contado según la confesión que publicó la prensa. Y un año después, otra muerte en la misma calle.')}
 AVISO = 'Aviso: relata hechos violentos reales y tiene sobresaltos con ruidos fuertes. No muestra heridas ni cuerpos.'
-NOTA = 'Recreación con recortes de papel hecha por código para este proyecto: las figuras no retratan a nadie. En el libro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Sonidos creados por código.'
+NOTA = 'Libro desplegable hecho por código para este proyecto, con ilustraciones generadas con Gemini: las figuras no retratan a nadie. En el libro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Sonidos creados por código.'
 G = V.guiones(); una = lambda l: ' '.join('#' + x for x in dict.fromkeys(l))
 for c, C in V.CASO.items():
     d = V.carpeta(c); d.mkdir(parents=True, exist_ok=True); s = G[c]; ti, tx = T[c]; url = f'{V.WEB}#{c}'; assert len(ti) <= 95 and len(s['titulo']) <= 90; f = d / 'capitulos.json'
