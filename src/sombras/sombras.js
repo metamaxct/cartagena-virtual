@@ -51,14 +51,14 @@ function* cuatroDeLaTarde() {
   va(va1, 'x', -0.12, 18, (x) => 1 - (1 - x) ** 1.35); va(e, 'telon', 1, 2.5); yield 0.8; yield habla('2a') + 0.6; yield habla('2b') + 0.4;
   habla('2c'); f.puno = true; const visto = debajo(); yield* o(visto, 9); if (e.bajo < 0.6) { f.manda = { x: 0.72, y: -0.42 }; yield 3.4; }
   di(''); va(va1, 'x', 0.18, 2.4, cae); yield 2.4;
-  golpea(son.casco, 1); son.cruje(4, 1); e.oleaje = 0.5; va(e, 'oleaje', 0.08, 5); va(va1, 'ang', 0.24, 2.6); va(va1, 'base', -0.42, 2.8); yield 1.1;
-  f.manda = { x: 0.3, y: 0.3 }; Object.assign(roto, { base: -0.45, ang: -0.1 }); va(roto, 'f', 1, 1.2); va(roto, 'base', e.mar, 2.4); va(roto, 'ang', 0, 2.4); va(va1, 'f', 0, 1.3); yield 2.2; f.manda = null; f.mueve = null; e.quilla = [0, 1, 0]; e.pluma = [0, 0, 0]; f.mira = 0.6; yield habla('2d') + 1.8;
+  golpea(son.casco, 1); son.cruje(4, 1); e.oleaje = 0.5; va(e, 'oleaje', 0.08, 5); va(va1, 'ang', 0.1, 1); va(va1, 'base', -0.2, 1); yield 0.35; va(e, 'telon', 0, 0.45); yield 0.55; va1.f = 0;
+  f.manda = { x: 0.3, y: 0.3 }; Object.assign(roto, { base: -0.45, ang: -0.1 }); roto.f = 1; va(e, 'telon', 1, 0.9); va(roto, 'base', e.mar, 2.4); va(roto, 'ang', 0, 2.4); yield 2.2; f.manda = null; f.mueve = null; e.quilla = [0, 1, 0]; e.pluma = [0, 0, 0]; f.mira = 0.6; yield habla('2d') + 1.8;
 }
 function* cienEnLaRoca() {
   e.mar = -0.2; e.dia = 0.8; e.fondo = [0.52, 0.31, 0.13]; e.niebla = 0.1; e.oleaje = 0.12; e.sumergida = 1; f.hondura = -0.8; e.foco = [-3, 0]; f.brillo = e.brillo = 1; meta.x = 0.55; meta.y = 0.4; son.ambiente(0.8);
-  const nadan = pieza('nada', 0.42, 0.95, { prof: 1.03 }); e.piezas = [pieza('barco', 1.2, 1.35), pieza('laud', 0.86, 0.62, { prof: 1.02 }), nadan, pieza('rescate', -1.06, 1.62, { prof: 1 })]; Object.assign(h, { x: 0.12, y: -1.62, lado: 1.15, cuadro: ABIERTA + 6, ver: 1 }); e.blanda = 0.06;
+  const nadan = pieza('nada', 0.17, 0.74, { prof: 1.01 }); e.piezas = [pieza('barco', 1.2, 1.35), pieza('laud', 0.86, 0.62, { prof: 1.02 }), nadan, pieza('rescate', -1.06, 1.62, { prof: 1 })]; Object.assign(h, { x: 0.12, y: -1.62, lado: 1.15, cuadro: ABIERTA + 6, ver: 1 }); e.blanda = 0.06;
   f.mueve = () => { nadan.base = e.mar - 0.012 + 0.012 * Math.sin(e.t * 1.7) + f.alza3; nadan.ang = 0.02 * Math.sin(e.t * 1.1); h.cuadro = ABIERTA + 4 + 3 * Math.sin(e.t * 0.9); e.piezas[1].ang = 0.018 * Math.sin(e.t * 0.8); }; f.alza3 = 0;
-  va(nadan, 'x', 0.27, 30, recta); va(h, 'y', -1.36, 20); va(e, 'telon', 1, 2.2); f.mira = 0.85; yield 0.8; yield habla('3a') + 0.6;
+  va(nadan, 'x', 0.1, 30, recta); va(h, 'y', -1.36, 20); va(e, 'telon', 1, 2.2); f.mira = 0.85; yield 0.8; yield habla('3a') + 0.6;
   f.mira = -0.75; if (!tocado) { meta.x = -0.5; meta.y = 0.42; } yield habla('3b') + 0.6;
   f.mira = 0.1; di('Mira debajo de los que nadan.'); const visto = debajo(); yield* o(visto, 8); if (e.bajo < 0.6) { f.manda = { x: 0.12, y: -0.52 }; yield 2.4; }
   son.crece(6, 0.1); va(h, 'y', -1.2, 5); va(f, 'alza3', 0.075, 5); yield habla('3c') + 2.6;
