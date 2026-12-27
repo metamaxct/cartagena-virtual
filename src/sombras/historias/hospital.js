@@ -34,7 +34,7 @@ export default ({ e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, suave, re
     } else {
       f.brillo = 0.1; f.mueve = null; va(e.garra, 3, 0, 0.6); yield 1; son.pasos(5, 1); yield 2.6; const d = habla('4e'); f.mira = 0.55; yield Math.max(1.6, d - 1.8);
       // la mano baja hacia quien mira, cada vez más grande
-      f.brillo = 0.5; guia(0.45, 0.2); const t1 = reloj(); f.mueve = () => { const p = reloj() - t1; Object.assign(h, { x: 0.66, y: mezcla(2.8, 1.40, suave(0, 6.5, p)), lado: mezcla(1.15, 1.75, suave(1, 7.5, p)), ang: Math.PI, cuadro: ABIERTA + mezcla(10, 0, suave(1, 6, p)), ver: 1 }); e.blanda = mezcla(0.10, 0.05, suave(0, 6, p)); }; yield 1.8; vaFondo([0.12, 0.045, 0.025], 4); son.crece(7, 0.24); yield habla('4f') + 0.8; habla('4g'); yield 3.9; f.brillo = 0; va(e, 'telon', 0, 0.8); yield 2.4; f.mueve = null; h.ver = 0;
+      f.brillo = 0.5; guia(0.45, 0.2); const t1 = reloj(); f.mueve = () => { const p = reloj() - t1; Object.assign(h, { x: 0.90, y: mezcla(2.8, 1.46, suave(0, 6.5, p)), lado: mezcla(1.15, 1.75, suave(1, 7.5, p)), ang: Math.PI, cuadro: ABIERTA + mezcla(10, 0, suave(1, 6, p)), ver: 1 }); e.blanda = mezcla(0.10, 0.05, suave(0, 6, p)); }; yield 1.8; vaFondo([0.12, 0.045, 0.025], 4); son.crece(7, 0.24); yield habla('4f') + 0.8; habla('4g'); yield 3.9; f.brillo = 0; va(e, 'telon', 0, 0.8); yield 2.4; f.mueve = null; h.ver = 0;
     }
   }
   function* elPatio() {

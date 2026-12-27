@@ -20,7 +20,8 @@ float humo(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a 
 // recorte de cartón apoyado en su base; se emborrona al separarse de la tela
 float carton(sampler2D s, vec2 p, vec4 c, vec4 g) {
   if (c.w < .01) return 0.; p.x = luz.x + (p.x - luz.x) / g.y; p -= c.xz; float co = cos(g.x), se = sin(g.x); p = vec2(co * p.x + se * p.y, co * p.y - se * p.x);
-  vec2 tam = vec2(c.y, abs(c.y) * g.w), u = vec2(p.x / tam.x + .5, 1. - p.y / tam.y); if (suelo < .5 && g.w < .6 && u.y > .985 && u.y < 1. + .09 / tam.y) u.y = .985;  // el cartón sigue un poco bajo el agua: con oleaje no se ve el corte
+  bool sube = g.w < 0.; g.w = abs(g.w); vec2 tam = vec2(c.y, abs(c.y) * g.w), u = vec2(p.x / tam.x + .5, 1. - p.y / tam.y); if (suelo < .5 && g.w < .6 && u.y > .985 && u.y < 1. + .09 / tam.y) u.y = .985;  // el cartón sigue un poco bajo el agua: con oleaje no se ve el corte
+  if (sube) u.y = max(u.y, .04);  // la cuerda del cubo sigue hacia arriba
   if (c.y > 3.59) u.y = clamp(u.y, .03, .955);  // los decorados que envuelven (galería, bodega) siguen fuera del cuadro: en vertical tampoco se ve el corte
   if (u.x < -.02 || u.x > 1.02 || u.y < -.02 || u.y > 1.02) return 0.;
   vec2 e = g.z / tam; float v = 0., nivel = log2(1. + g.z / abs(tam.x) * 1400.);
@@ -108,7 +109,7 @@ export async function abre(lienzo, base, recortes) {
       g.uniform2f(u.centro, e.centro[0] * nitidez, e.centro[1] * nitidez); g.uniform1f(u.escala, e.escala * nitidez); g.uniform2f(u.luz, e.luz[0], e.luz[1]);
       for (const k of ['t', 'brillo', 'faro', 'niebla', 'temblor', 'mar', 'oleaje', 'bajo', 'sumergida', 'telon', 'dia', 'suelo', 'blanda', 'blandaG']) g.uniform1f(u[k], e[k]);
       g.uniform2f(u.foco, ...e.foco); g.uniform3f(u.fondo, ...e.fondo); g.uniform3f(u.pluma, ...e.pluma); g.uniform3f(u.quilla, ...e.quilla); pon(4, e.fuente);
-      for (let i = 0; i < 4; i++) { const p = e.piezas[i]; pon(i, p?.tex ?? 'nada0'); cajas.set(p ? [p.x, p.ancho, p.base, p.f] : [0, 1, 0, 0], i * 4); giros.set(p ? [p.ang, p.prof, p.borra, p.raz] : [0, 1, 0, 1], i * 4); } g.uniform4fv(u['caja[0]'], cajas); g.uniform4fv(u['giro[0]'], giros);
+      for (let i = 0; i < 4; i++) { const p = e.piezas[i]; pon(i, p?.tex ?? 'nada0'); cajas.set(p ? [p.x, p.ancho, p.base, p.f] : [0, 1, 0, 0], i * 4); giros.set(p ? [p.ang, p.prof, p.borra, p.sube ? -p.raz : p.raz] : [0, 1, 0, 1], i * 4); } g.uniform4fv(u['caja[0]'], cajas); g.uniform4fv(u['giro[0]'], giros);
       for (let i = 0; i < 8; i++) { const q = e.llamas[i]; luces.set(q ? [e.luz[0] + (q[0] - e.luz[0]) * (q[4] ?? 1), q[1], q[2], q[3]] : [0, 0, 0, 1], i * 4); } g.uniform4fv(u['llama[0]'], luces); g.uniform2f(u.giroA, ...e.giroA); g.uniform2f(u.giroB, ...e.giroB);
       const casillas = (f, n) => { f = Math.max(0, Math.min(n - 1, f)); const a = Math.floor(f); return [a, Math.min(n - 1, a + 1), f - a]; };
       g.uniform4f(u.pose, ...e.pose); g.uniform4f(u.garra, ...e.garra); g.uniform3f(u.cuadro, ...casillas(e.cuadro, 120)); g.uniform3f(u.cuadroG, ...casillas(e.cuadroG, 120)); g.drawArrays(g.TRIANGLES, 0, 3);

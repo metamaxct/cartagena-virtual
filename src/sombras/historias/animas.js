@@ -36,7 +36,7 @@ export default ({ e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, suave, re
     if (!repite) { yield 0.8; yield habla('4a') + 0.4; }
     f.mira = 0.7; guia(0.95, 0.1); yield 1.8; va(e.llamas[3], 2, 1, 1.6); yield 1.4; f.mira = -0.1; guia(-0.05, 0.22); yield habla('4b') + 1.6;
     f.mira = -0.8; const d = habla('4c'); yield 1.5; guia(PUERTA + 0.42, 0.05); for (const s of [0, 0.5, 0.35, 0.8]) { yield s; son.cerradura(); va(e.llamas[4], 2, e.llamas[4][2] > 0.2 ? 0 : 0.5, 0.25); } va(e.llamas[4], 2, 0, 0.3); yield Math.max(0.4, d - 2.6);
-    habla('4d'); yield 5.4; if (yield* decide()) {
+    habla('4d'); yield 6.6; if (yield* decide()) {
       e.llamas[4][2] = 0; son.verja(0.7); e.piezas[0].tex = 'marco'; f.mira = -0.3; guia(-0.6, 0.15); yield 0.9; const t0 = reloj();
       // entra a la altura de la cama y se posa en la colcha
       f.mueve = () => { const p = reloj() - t0; const q = suave(6.4, 9.8, p); e.giroB = [1, mezcla(0, GIRO, q)]; e.garra = [mezcla(-3.2, 0.3, suave(0, 9, p)), mezcla(0.34, 0.03, q) + 0.012 * (1 - q) * Math.sin(e.t * 0.9), 0.98, 1]; e.cuadroG = mezcla(88, 119, suave(2, 9, p)); e.blandaG = mezcla(0.11, 0.045, suave(3, 9, p)); f.mira = mezcla(-0.7, 0.8, suave(1.5, 8, p)); if (p > 2) guia(mezcla(-0.6, 0.95, suave(2, 8, p)), 0.24); };

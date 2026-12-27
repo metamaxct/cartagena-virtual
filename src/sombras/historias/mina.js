@@ -14,8 +14,8 @@ export default ({ e, f, h, luz, meta, CERRADA, ABIERTA, mezcla, suave, recta, ca
     yield habla('1a') + 0.6; yield habla('1b') + 0.7; guia(0.5, 0.05); yield habla('1c') + 1.6;
   }
   function* elPozo() {
-    e.mar = -1.4; e.suelo = 0; e.oleaje = 0; f.hondura = -0.75; e.fondo = [0.034, 0.028, 0.024]; e.niebla = 0.35; son.ambiente(0.5, 0.8, 0); const A = pieza('pozo', 0, 3.556, { base: -1, prof: 1.01, borra: 0.0016 }), B = pieza('pozo', 0, 3.556, { base: -3, prof: 1.01, borra: 0.0016 }), cubo = pieza('cubo', 0.03, 1.72, { base: 0.13, prof: 1.03, borra: 0.0018 }); e.piezas = [A, B, cubo];
-    f.baja = 0.12; f.hondo = 0; f.mueve = (dt) => { f.hondo += f.baja * dt; const y = f.hondo % 2; A.base = -1 + y; B.base = -3 + y; cubo.ang = 0.012 * Math.sin(e.t * 0.9); if (f.brazo) h.y += f.baja * dt; };
+    e.mar = -1.4; e.suelo = 0; e.oleaje = 0; f.hondura = -0.75; e.fondo = [0.034, 0.028, 0.024]; e.niebla = 0.35; son.ambiente(0.5, 0.8, 0); const A = pieza('pozo', 0, 3.556, { base: -1, prof: 1.01, borra: 0.0016 }), B = pieza('pozo', 0, 3.556, { base: -3, prof: 1.01, borra: 0.0016 }), C = pieza('pozo', 0, 3.556, { base: 1, prof: 1.01, borra: 0.0016 }), cubo = pieza('cubo', 0.03, 1.72, { sube: true, base: 0.13, prof: 1.03, borra: 0.0018 }); e.piezas = [A, B, C, cubo];
+    f.baja = 0.12; f.hondo = 0; f.mueve = (dt) => { f.hondo += f.baja * dt; const y = f.hondo % 2; A.base = -1 + y; B.base = -3 + y; C.base = 1 + y; cubo.ang = 0.012 * Math.sin(e.t * 0.9); if (f.brazo) h.y += f.baja * dt; };
     f.mira = 0; meta.x = 0.42; meta.y = 0.4; va(e, 'telon', 1, 2); enciende(); yield 1.2; const d = habla('2a'); yield 2; yield* busca(0.3, -0.45, 7, 0.32, 0.2); va(f, 'baja', 0.55, 2.5); son.madera(0.7); yield Math.max(1.2, d - 3);
     // pasa por detrás un brazo enorme que sube desde el fondo: el cubo baja a su lado
     Object.assign(h, { x: 0.1, y: -2.95, lado: 1.9, cuadro: ABIERTA + 14, ver: 1 }); e.blanda = 0.10; f.brazo = true; guia(0.1, 0.32); son.crece(6, 0.15); luego(2.4, () => son.gota()); yield 4.6; va(h, 'ver', 0, 1.6); va(e, 'telon', 0, 1.1); yield 1.7; f.brazo = false; f.mueve = null; h.ver = 0;
@@ -38,7 +38,7 @@ export default ({ e, f, h, luz, meta, CERRADA, ABIERTA, mezcla, suave, recta, ca
     } else {
       habla('4g'); son.derrumbe(0.8); f.mueve = () => { sujeta(); }; f.brillo = 0.9; f.manda = { x: 1.6, y: -0.2 }; f.mira = 0.7; va(e, 'telon', 0, 1.6); yield 2; f.mueve = null; f.manda = null; h.ver = 0; e.llamas = [];
       // arriba, la cuenta: en la fila queda un hueco
-      alSuelo(); e.fondo = [0.020, 0.034, 0.056]; e.piezas = [pieza('castillete', 0.35, 2.5, { prof: 1.02, borra: 0.0018 }), pieza('falta', -0.35, 1.4, { prof: 1.05, borra: 0.0022 })]; meta.x = -0.75; meta.y = 0.05; f.mira = -0.3; va(e, 'telon', 1, 0.8); enciende(0.9); guia(0.2, 0); yield 4.2; f.brillo = 0; va(e, 'telon', 0, 0.9); yield 1.4;
+      alSuelo(); e.fondo = [0.020, 0.034, 0.056]; e.piezas = [pieza('falta', -0.1, 2.2, { prof: 1.05, borra: 0.002 })]; meta.x = -0.8; meta.y = 0.2; f.mira = 0.25; va(e, 'telon', 1, 0.8); enciende(0.9); guia(0.36, 0.0); yield 4.2; f.brillo = 0; va(e, 'telon', 0, 0.9); yield 1.4;
       // tu cuarto: baja del techo
       e.mar = -0.62; f.hondura = -0.5; e.fondo = [0.026, 0.026, 0.034]; e.niebla = 0.3; e.piezas = [pieza('cama', 0, 1.7, { prof: 1.03, borra: 0.0018 })]; meta.x = -0.2; meta.y = 0.12; f.mira = 0; va(e, 'telon', 1, 1.4); enciende(0.85); yield 0.9; habla('4h'); son.madera(1.4); son.polvo(0.7); yield 1.6; const t0 = reloj(); son.crece(6, 0.24);
       f.mueve = () => { const p = reloj() - t0; Object.assign(h, { x: 0.12, y: mezcla(2.75, 1.28, suave(0, 5.6, p)), lado: 1.7, ang: Math.PI, espejo: 1, cuadro: mezcla(ABIERTA, ABIERTA + 9, suave(3.4, 5.6, p)) + Math.sin(e.t * 2), ver: 1 }); e.blanda = mezcla(0.12, 0.035, suave(0, 5, p)); }; yield 2.4; son.madera(1.6); yield 3.3; golpea(son.derrumbe, 0.7); f.brillo = 0; va(e, 'telon', 0, 0.12); yield 2.8; f.mueve = null; h.ver = 0;
