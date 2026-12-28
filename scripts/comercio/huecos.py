@@ -50,6 +50,8 @@ def huecos(carpeta,i,t,suelo):
 CENTRO={'Calle Mayor','Calle del Carmen','Calle Puerta de Murcia','Calle Honda','Calle San Francisco','Calle Jabonerías','Calle Santa Florentina'}
 def azar(*k):
     import hashlib;return int(hashlib.md5(repr(k).encode()).hexdigest()[:8],16)/2**32
+def cerca(x,z,p,q):
+    dx,dz=q[0]-p[0],q[1]-p[1];k=max(0,min(1,((x-p[0])*dx+(z-p[1])*dz)/((dx*dx+dz*dz) or 1)));return ((p[0]+dx*k-x)**2+(p[1]+dz*k-z)**2)**.5
 def reparte(C):
     T=json.loads((C/'tramos.json').read_text('utf8'));G=json.loads((C/'suelo.json').read_text());sale=[];puestos=[]
     for i,t in enumerate(T):
@@ -60,6 +62,7 @@ def reparte(C):
             tienda=h[k:k+n];abierta=azar(t['a'],k,2)<p;tipo=int(azar(t['a'],k,3)*8);tono=int(azar(t['a'],k,4)*6);toldo=azar(t['a'],k,5)<.58
             for j,q in enumerate(tienda):
                 s=(q['s0']+q['s1'])/2;x=t['a'][0]+ux*s;z=t['a'][1]+uz*s
+                if any(cerca(x,z,*r)<1.2 for r in t['rotulos']):continue
                 if any(abs(x-a)<1 and abs(z-b)<1 for a,b in puestos):continue
                 puestos.append((x,z));w=q['s1']-q['s0'];cabe=q['libre']-q['top']>=.24 and not q['delante'] and q['top']>=2.62
                 es=abierta and q['vidrio'] and w>=1.2;to=tono if abierta and toldo and cabe and w>=1.1 else -1

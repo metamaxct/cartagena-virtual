@@ -79,6 +79,7 @@ export function createVisits({ beginTravel, guide, nav, auto, car, keys, rendere
   addEventListener('cartagena-photo',e=>book.photo(e.detail));
   let standalone, pendingQuiz;
   const panel=crearPanel({guide,nav,car,keys,sound,sellado:id=>album.has(id),abreAlbum:()=>show('album'),
+    alCerrar(){const y=dialog.scrollTop,z=page.scrollTop;if(dialog.open&&page.querySelector('#lugares-album')){show('album');dialog.scrollTop=y;page.scrollTop=z;}},
     bloqueado:()=>explorer.photo||auto.active||dialog.open||room.open||el('welcome').open});
   const journeyAlbum = {
     add:id=>album.add(beaconId(id)),

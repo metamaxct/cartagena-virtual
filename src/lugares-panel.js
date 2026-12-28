@@ -29,10 +29,12 @@ function carteles(escena, mundo, lista) {
   escena.add(grupo); return grupo;
 }
 
-export function crearPanel({ guide, nav, car, keys, sound, sellado, abreAlbum, bloqueado }) {
+export function crearPanel({ guide, nav, car, keys, sound, sellado, abreAlbum, alCerrar, bloqueado }) {
   const L = crearLugares(guide.places, { sellado }), idioma = () => document.getElementById('language')?.value in T ? document.getElementById('language').value : 'es', t = () => T[idioma()];
   const tarjeta = pon(document.body, 'aside'); tarjeta.id = 'aqui'; tarjeta.hidden = true; tarjeta.setAttribute('aria-live', 'polite');
   const letreros = carteles(guide.group.parent, guide.world, L.lista);
+  // Se ven cuando se ven las balizas: ni en los vuelos guiados, ni en las fotos, ni antes de entrar.
+  let muestra = false; Object.defineProperty(letreros, 'visible', { get: () => muestra && guide.group.visible, set: (v) => { muestra = v; } });
   let actual = null, oculto = null, pintado = '', visor = null, proximo = 0, nuevo = 0;
 
   function abre(url, titulo) {
@@ -41,7 +43,7 @@ export function crearPanel({ guide, nav, car, keys, sound, sellado, abreAlbum, b
     d.className = 'city-models'; marco.title = titulo; marco.allow = 'autoplay; fullscreen'; marco.src = url; d.append(marco); document.body.append(d);
     sal.onclick = () => d.close(); visor = { d, marco }; keys.clear(); car.speed = 0; car.vx = car.vz = 0; sound.context?.suspend();
     // Al cerrar se destruye la página: un solo contexto 3D aparte del juego.
-    d.onclose = () => { marco.src = 'about:blank'; d.remove(); visor = null; pintado = ''; if (!document.hidden && !sound.muted) sound.context?.resume(); };
+    d.onclose = () => { marco.src = 'about:blank'; d.remove(); visor = null; pintado = ''; alCerrar?.(); if (!document.hidden && !sound.muted) sound.context?.resume(); };
     d.showModal();
   }
   // Las maquetas traen su propio enlace de vuelta.
@@ -66,7 +68,7 @@ export function crearPanel({ guide, nav, car, keys, sound, sellado, abreAlbum, b
   }
   function actualiza() {
     const ahora = performance.now(), tapado = document.body.classList.contains('clean') || !!bloqueado?.();
-    letreros.visible = guide.group.visible && !tapado;
+    letreros.visible = !tapado;
     if (ahora < proximo) return; const dt = Math.min(1, (ahora - proximo + 200) / 1000); proximo = ahora + 200; nuevo = Math.max(0, nuevo - dt);
     if (letreros.visible) for (const g of letreros.children) {
       const d = Math.hypot(g.position.x - car.x, g.position.z - car.z); g.visible = d < 230; if (!g.visible) continue; const k = Math.min(5, 1.05 + d * 0.022);

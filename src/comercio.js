@@ -96,7 +96,8 @@ export function crearCeldas(huecos, suelo) {
 }
 
 export function crearComercio(scene, world, huecos) {
-  const grupo = new THREE.Group(); grupo.name = 'Comercio del casco'; scene.add(grupo);
+  // No es un Group para que el vuelo no tome los toldos por tejados donde posarse (createRoofScan).
+  const grupo = new THREE.Object3D(); grupo.name = 'Comercio del casco'; scene.add(grupo);
   const genero = atlasGenero(), vidrio = new THREE.MeshLambertMaterial({ map: genero, emissiveMap: genero, emissive: '#ffe2b0', emissiveIntensity: 0.2, vertexColors: true }), tela = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), letra = new THREE.MeshLambertMaterial({ map: atlasPictos(), vertexColors: true, side: THREE.DoubleSide });
   const zonas = [];
   for (const C of crearCeldas(huecos, (x, z) => world.groundAt(x, z)).values()) {

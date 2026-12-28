@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.js';
 import { instances, mergeParts } from './traffic.js';
 
 const CANOPY = ['#1f2937', '#a32f2f', '#274b7a', '#2d6a4f', '#d9a441', '#6b3f7d', '#30343a', '#c86b85', '#e4e0d4'];
-const SHOULDER = [0.25, 1.4, 0];
+const SHOULDER = [0.207, 1.372, 0];
 const open = { value: 0 };
 
 // Lluvia de 0 a 1 (visual.climate.rain).
@@ -26,12 +26,14 @@ function geometry() {
   };
   const canopy = new THREE.SphereGeometry(0.74, 8, 3, 0, Math.PI * 2, 0, 0.92).scale(1, 0.72, 1);
   canopy.translate(top[0], top[1] - 0.74 * 0.72 + 0.16, top[2]);
-  const elbow = [0.28, 1.13, 0.1];
+  const elbow = [0.27, 1.12, 0.09], wrist = [0.241, 1.246, 0.24]; // la muñeca, a dos tercios del antebrazo
+  const ball = (r, p, tall = 1) => new THREE.SphereGeometry(r, 8, 6).scale(1, tall, 1).translate(...p);
   const parts = [
     [canopy, '#ffffff'],
     [rod([hand[0], hand[1] - 0.12, hand[2] + 0.02], [top[0], top[1] + 0.2, top[2]], 0.011), '#2a2d31'],
-    [rod(SHOULDER, elbow, 0.05), '#4a5561'], [rod(elbow, hand, 0.042), '#4a5561'],
-    [new THREE.BoxGeometry(0.075, 0.09, 0.075).translate(...hand), '#c99570'],
+    [rod(SHOULDER, elbow, 0.05), '#4a5561'], [rod(elbow, wrist, 0.042), '#4a5561'],
+    [ball(0.054, SHOULDER), '#4a5561'], [ball(0.049, elbow), '#4a5561'],
+    [rod(wrist, hand, 0.028), '#c99570'], [ball(0.043, hand, 1.2), '#c99570'],
   ];
   const until = (n) => mergeParts(parts.slice(0, n)).attributes.position.count, clothCount = until(1);
   shape = mergeParts(parts);
@@ -39,8 +41,8 @@ function geometry() {
   // La tela es la primera pieza: sólo ella toma el color de cada paraguas.
   cloth.fill(1, 0, clothCount);
   // La manga (2) y la mano (3) llevan los colores de quien lo sujeta.
-  cloth.fill(2, until(2), until(4));
-  cloth.fill(3, until(4));
+  cloth.fill(2, until(2), until(6));
+  cloth.fill(3, until(6));
   shape.setAttribute('cloth', new THREE.BufferAttribute(cloth, 1));
   return shape;
 }

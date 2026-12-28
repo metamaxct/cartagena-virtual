@@ -1,6 +1,8 @@
 // 1) node scripts/comercio/tramos.mjs CARPETA/tramos.json  2) python scripts/comercio/alzados.py CARPETA  3) python scripts/comercio/huecos.py CARPETA
 // Tramos de fachada a menos de 14 m de una calle comercial, mirando a ella.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { AXIS_FRONTS } from '../../src/axis-streets-plan.js';
+import { AXIS_APPEARANCES } from '../../src/axis-appearances.js';
 const m = JSON.parse(readFileSync('data/cartagena.json', 'utf8')), out = [];
 const CALLES = ['Calle Mayor', 'Calle del Carmen', 'Calle Puerta de Murcia', 'Calle Honda', 'Calle San Fernando', 'Calle Jabonerías', 'Calle Santa Florentina', 'Calle Campos', 'Calle Medieras', 'Calle Cañón', 'Calle Jara', 'Calle San Miguel', 'Calle del Aire', 'Calle San Francisco'];
 const rs = m.roads.filter((r) => CALLES.includes(r.n) && !r.t);
@@ -16,4 +18,8 @@ for (const b of m.buildings) for (let i = 0; i < b.p.length; i++) {
   const izq = (a[0] - c[0]) * -nz + (a[1] - c[1]) * nx; const [p, r] = izq > 0 ? [a, c] : [c, a];
   out.push({ id: b.id, calle: q.n, k: q.k, nombre: b.n, a: p, b: r, L: +L.toFixed(2), n: [+nx.toFixed(4), +nz.toFixed(4)], hueco: +q.d.toFixed(1) });
 }
+// Frentes con rótulo real: no reciben género, sería otra tienda bajo su nombre.
+const rotulos = [];
+for (const [id, plan] of Object.entries(AXIS_FRONTS)) { const b = m.buildings.find((q) => q.id === id); if (b) for (const [i, ...partes] of plan.edges) for (const [de, a, ref] of partes) if (AXIS_APPEARANCES[ref]?.[5]?.sign) { const p = b.p[i], q = b.p[(i + 1) % b.p.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]), en = (s) => [p[0] + ((q[0] - p[0]) * s) / L, p[1] + ((q[1] - p[1]) * s) / L]; rotulos.push([en(de), en(a ?? L)]); } }
+console.log('con rótulo', JSON.stringify(rotulos)); for (const o of out) o.rotulos = rotulos.filter(([p]) => Math.hypot(p[0] - o.a[0], p[1] - o.a[1]) < 200);
 writeFileSync(process.argv[2], JSON.stringify(out)); const c = {}; for (const o of out) c[o.calle] = (c[o.calle] ?? 0) + 1; console.log(out.length, c, out.reduce((s, o) => s + o.L, 0));

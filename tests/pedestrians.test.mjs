@@ -59,7 +59,7 @@ test('un minuto andando: nunca en edificios ni en el mar', () => {
     const live = people.walkers.filter((w) => w.active).length;
     const speed = (travelled / steps) * 60;
     console.log(`${live} peatones, ${speed.toFixed(2)} m/s de media`);
-    // Hasta 44 a la vez (antes 78: el usuario veía demasiada gente).
+    // Hasta 56, y 72 con la ciudad viva. Con 78 el usuario llegó a ver demasiada gente (eran muñecos de cajas).
     assert.ok(live >= 38, `solo ${live}`);
     assert.ok(speed > 0.7, 'se quedan clavados');
   }
