@@ -150,6 +150,7 @@ export function createPedestrians(world, options = {}) {
       heading: Math.atan2(dir * (edge.pts[1][0] - edge.pts[0][0]), dir * (edge.pts[1][1] - edge.pts[0][1])),
     });
     figuras.viste(w.id, w.ropa);
+    umbrellas.viste(w.id, w.ropa);
     return w;
   }
 

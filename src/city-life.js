@@ -122,7 +122,7 @@ export function createCityLife(scene,world) {
       const n=500+i,slot=tourists.count;
       viste(tourists,n);viste(heads,n);put(tourists);put(heads);
       andan(legs,n);
-      if(raining){put(umbrellas);if(umbrellasOpen()>umbrellas.reluctance[slot])continue;}
+      if(raining){umbrellas.viste(slot,persona(n));put(umbrellas);if(umbrellasOpen()>umbrellas.reluctance[slot])continue;}
       put(phones);
     }
     if(serving)for(const [i,[x,z,a,b]] of staff.entries()){

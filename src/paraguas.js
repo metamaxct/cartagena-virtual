@@ -33,11 +33,14 @@ function geometry() {
     [rod(SHOULDER, elbow, 0.05), '#4a5561'], [rod(elbow, hand, 0.042), '#4a5561'],
     [new THREE.BoxGeometry(0.075, 0.09, 0.075).translate(...hand), '#c99570'],
   ];
-  const clothCount = mergeParts(parts.slice(0, 1)).attributes.position.count;
+  const until = (n) => mergeParts(parts.slice(0, n)).attributes.position.count, clothCount = until(1);
   shape = mergeParts(parts);
   const cloth = new Float32Array(shape.attributes.position.count);
   // La tela es la primera pieza: sólo ella toma el color de cada paraguas.
   cloth.fill(1, 0, clothCount);
+  // La manga (2) y la mano (3) llevan los colores de quien lo sujeta.
+  cloth.fill(2, until(2), until(4));
+  cloth.fill(3, until(4));
   shape.setAttribute('cloth', new THREE.BufferAttribute(cloth, 1));
   return shape;
 }
@@ -54,17 +57,22 @@ export function createUmbrellas(count, pose, without = () => false) {
     mesh.setColorAt(i, color.set(CANOPY[(i * 7 + 2) % CANOPY.length]));
   }
   mesh.geometry.setAttribute('reluctance', new THREE.InstancedBufferAttribute(reluctance, 1));
+  const holder = new THREE.InstancedBufferAttribute(new Float32Array(count * 2), 2);
+  for (let i = 0; i < count; i++) holder.setXY(i, 0x4a5561, 0xc99570);
+  mesh.geometry.setAttribute('holder', holder);
   mesh.material.side = THREE.DoubleSide;
   mesh.material.onBeforeCompile = (shader) => {
     shader.uniforms.rainOpen = open;
-    shader.vertexShader = `${OPENING}attribute float cloth;\n` + shader.vertexShader
-      .replace('#include <color_vertex>', '#include <color_vertex>\nif (cloth < .5) vColor = color;')
+    shader.vertexShader = `${OPENING}attribute float cloth; attribute vec2 holder;
+vec3 holderTone(float n) { return pow(vec3(floor(n / 65536.), mod(floor(n / 256.), 256.), mod(n, 256.)) / 255., vec3(2.2)); }\n` + shader.vertexShader
+      .replace('#include <color_vertex>', '#include <color_vertex>\nif (cloth < .5) vColor.rgb = color.rgb; else if (cloth > 1.5) vColor.rgb = holderTone(cloth < 2.5 ? holder.x : holder.y);')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         float spread = umbrellaOpen();
         // Se despliega: primero sube cerrado y luego se abre la tela.
-        transformed.xz = mix(vec2(.1), transformed.xz, mix(1., smoothstep(.35, 1., spread) * .86 + .14, cloth));
+        transformed.xz = mix(vec2(.1), transformed.xz, mix(1., smoothstep(.35, 1., spread) * .86 + .14, step(.5, cloth) * step(cloth, 1.5)));
         transformed = mix(vec3(${SHOULDER.map((v) => v.toFixed(2)).join(', ')}), transformed, min(1., spread * 3.));`);
   };
   mesh.material.customProgramCacheKey = () => 'paraguas';
-  return Object.assign(mesh, { reluctance });
+  const viste = (i, { camisa, piel }) => { holder.setXY(i, color.set(camisa).getHex(), color.set(piel).getHex()); holder.needsUpdate = true; };
+  return Object.assign(mesh, { reluctance, viste });
 }

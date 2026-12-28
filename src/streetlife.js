@@ -137,7 +137,10 @@ export function createStreetLife(world, options = {}) {
     createUmbrellas(walkers.length, moving.torso.instanceMatrix)];
   group.add(...umbrellas);
   // Quien abre el paraguas recoge ese brazo.
-  for (const [k, body] of [fixed, moving].entries()) mojadas(body.torso.datos, umbrellas[k].reluctance);
+  for (const [k, body] of [fixed, moving].entries()) {
+    mojadas(body.torso.datos, umbrellas[k].reluctance);
+    [staticPeople, walkers][k].forEach((p, i) => umbrellas[k].viste(i, persona(p.color ?? i + 300)));
+  }
   const fixedMeshes = Object.values(fixed), movingMeshes = Object.values(moving);
   for (const mesh of [...fixedMeshes, ...movingMeshes]) mesh.visible = false; // hasta que haya alguien cerca
   const fixedVisible = new Uint8Array(staticPeople.length);
