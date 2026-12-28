@@ -2,6 +2,7 @@
 Uso, con el servidor en marcha (python scripts/serve.py 8796):
   python scripts/sombras/videos.py sirio largo | short | mini | textos      # maquetas/sombras/1-sirio/; también animas, mina, gines, hospital, teatro y arsenal
   --otro: el largo con el otro final (para revisarlo)
+  --audio: rehace solo el sonido y se lo cambia al vídeo que ya hay, sin tocar la imagen (guarda la pista vieja en anterior/)
   --lamina [cada cuántos segundos]: solo fotogramas en una lámina · --fotos 12.3,14: esos segundos
 Todo lo propio de cada historia está en guion/<historia>.json (textos, frases y planos del short) y montaje/<historia>.js (cómo se rueda cada plano).
 El largo usa la voz de la obra (raw/cora/<historia>/); el short, su propia toma (raw/cora/sombras-shorts/<historia>.mp3)."""
@@ -38,18 +39,26 @@ def suena(g, trozos, r, voces, f, musica=0):
     k = int(0.3 * 1000); env = np.abs(hab[: n // 48 * 48, 0]).reshape(-1, 48).max(1); env = np.convolve(env, np.ones(k) / k, 'same'); env = np.interp(np.arange(n), np.arange(len(env)) * 48, env); t = np.arange(n) / SR
     y *= (1 - 0.5 * np.clip(env / 0.05, 0, 1))[:, None]; m = np.abs(hab[:, 0]) > 0.02; m[:9] = True; db = lambda z: 20 * np.log10(np.sqrt(np.mean(z ** 2)) + 1e-9); print(f'  voz {db(hab[m, 0]):.1f} dB sobre una banda de {db(y[m].mean(1)):.1f} dB; la banda llega a {np.abs(y).max():.2f}', flush=True)
     z = (y * 0.9 + hab) * (np.clip(t / 0.5, 0, 1) * np.clip((r['dur'] - t) / 1.2, 0, 1))[:, None]; sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', str(f)], input=z.astype('<f4').tobytes(), check=True)
+def cambia(f, wav, I, dur):
+    """pone el sonido nuevo a un vídeo ya hecho; la pista vieja queda en anterior/"""
+    largo = lambda q: float(sp.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', str(q)], capture_output=True, text=True, check=True).stdout); assert abs(largo(f) - dur) < 0.05, f'{f.name}: dura {largo(f)} y la obra {dur}'
+    ant = f.parent / 'anterior' / f'{f.stem}-sonido.m4a'; ant.parent.mkdir(exist_ok=True); nuevo = f.with_name(f.stem + '-nuevo.mp4')
+    if not ant.exists(): sp.run(['ffmpeg', '-v', 'error', '-i', str(f), '-map', '0:a', '-c', 'copy', str(ant)], check=True)
+    sp.run(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', f'volume={-14 - I + 0.4:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=2:release=60:level=false,aresample=48000', '-ar', '48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-metadata:s:a:0', 'language=spa', str(nuevo)], check=True); nuevo.replace(f)
 def haz(nav):
     ini = time.time(); largo = modo == 'largo'; fotos, trozos = {}, []; SALE.mkdir(parents=True, exist_ok=True)
     if modo == 'mini':
         from PIL import Image; ctx, g = abre(nav, 1920, 1080, None, fotos, trozos); g.evaluate('(o)=>graba(o)', {'tipo': 'mini', 'ancho': 1920, 'alto': 1080, 'fps': FPS, 'mini': C['mini'], 'sello': C['sello']}); ctx.close(); Image.open(io.BytesIO(fotos['mini'])).convert('RGB').resize((1280, 720), Image.LANCZOS).save(SALE / 'miniatura.jpg', quality=92); print('miniatura'); return
     o, voces, v = ({'tipo': 'largo', 'ancho': 3840, 'alto': 2160, 'fps': FPS, 'bitrate': 30_000_000, 'entrada': ENTRADA, 'cola': COLA, 'titulo': TITULO, 'sub': C['sub'], 'cierre': C['cierre'], 'elige': {'si': 'no', 'no': 'si'}[C.get('elige', 'si')] if '--otro' in QUE else C.get('elige', 'si'), 'aire': C.get('aire', [1, 1, 0])}, None, None) if largo else corto(); ver = '--lamina' in QUE or '--fotos' in QUE
     if ver: o['fotos'] = [round(float(z) * FPS) / FPS for z in op('--fotos').split(',')] if '--fotos' in QUE else float(op('--lamina', None) or (6 if largo else 1)); o.update({'ancho': 1280, 'alto': 720} if largo else {})
-    crudo, wav = TALLER / f'{modo}.h264', TALLER / f'{modo}.wav'
+    solo = '--audio' in QUE; crudo, wav = TALLER / f'{modo}.h264', TALLER / f'{modo}.wav'
+    if solo: o['fotos'] = []; o.update({'ancho': 1280, 'alto': 720} if largo else {'ancho': 540, 'alto': 960})
     with open(crudo, 'wb') as fv: ctx, g = abre(nav, o['ancho'], o['alto'], fv, fotos, trozos); r = g.evaluate('(o)=>graba(o)', o)
     if largo: voces = [(V.voz16(VOCES / f"{q['id']}.mp3"), q['t']) for q in r['voces'] if (VOCES / f"{q['id']}.mp3").exists()]
     print(modo, f"{r['dur']:.1f} s, {r['cuadros']} cuadros en {r['seg']} s", [(q['id'], round(q['t'], 1)) for q in r['voces']] if largo else '', r['caps'], flush=True); suena(g, trozos, r, voces, wav); ctx.close()
     if ver: V.lamina(fotos, o, TALLER / (modo + ('-otro' if '--otro' in QUE else '') + '.jpg')); return
     f = SALE / (f'{ID}.mp4' if largo else f'{ID}-short.mp4'); I, _ = V.nivel(wav)
+    if solo: cambia(f, wav, I, r['dur']); assert not largo or json.loads((SALE / 'capitulos.json').read_text('utf8')) == r['caps'], 'los capítulos no coinciden'; crudo.unlink(); print(f'  {f.name}: sonido cambiado, volumen {V.nivel(f)}, {time.time() - ini:.0f} s de trabajo', flush=True); return
     sp.run(['ffmpeg', '-v', 'error', '-y', '-r', str(FPS), '-i', str(crudo), '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-bsf:v', 'h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-af', f'volume={-14 - I + 0.4:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=2:release=60:level=false,aresample=48000', '-ar', '48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-metadata', f'title={TITULO} · {FECHA}', '-metadata:s:a:0', 'language=spa', str(f)], check=True)
     if largo:
         VOZ = S.node("import {VOZ} from './src/sombras/" + ('voz.js' if ID == 'sirio' else f'voz/{ID}.js') + "'; console.log(JSON.stringify(VOZ))"); out = []

@@ -1,5 +1,5 @@
 """Tráiler del teatro de sombras: horizontal 4K y vertical, con la misma toma de Cora (raw/cora/sombras-shorts/trailer.mp3).
-Uso, con el servidor en marcha: python scripts/sombras/trailer.py ancho | alto | extras [--fotos 1.2,3.4 | --lamina] · salen en maquetas/sombras/0-trailer/
+Uso, con el servidor en marcha: python scripts/sombras/trailer.py ancho | alto | extras [--fotos 1.2,3.4 | --lamina | --audio (solo cambia el sonido)] · salen en maquetas/sombras/0-trailer/
 Los planos están en PLANOS (historia:plano, frase, palabra con la que entra, desvío) y se ruedan en montaje/trailer.js. No dice cuántas historias hay."""
 import importlib.util, io, json, re, subprocess as sp, sys, time
 from pathlib import Path
@@ -46,7 +46,7 @@ def pagina(nav, h, a, b, crudo, fotos, trozos):
     try: return O.abre(nav, a, b, crudo, fotos, trozos)
     finally: Path.read_text = leer
 def haz(nav, alta):
-    ini = time.time(); o, planos, voces, pal = montaje(); nombre = 'trailer-vertical' if alta else 'trailer'; ver = '--fotos' in QUE or '--lamina' in QUE; o.update({'ancho': 1080, 'alto': 1920, 'bitrate': 16_000_000} if alta else {'ancho': 1280, 'alto': 720} if ver else {'ancho': 3840, 'alto': 2160, 'bitrate': 30_000_000}); fotos, trozos, ruidos, cuadros = {}, [], [], 0
+    ini = time.time(); o, planos, voces, pal = montaje(); nombre = 'trailer-vertical' if alta else 'trailer'; ver = '--fotos' in QUE or '--lamina' in QUE; solo = '--audio' in QUE; o.update({'ancho': 540, 'alto': 960} if solo and alta else {'ancho': 1280, 'alto': 720} if solo else {'ancho': 1080, 'alto': 1920, 'bitrate': 16_000_000} if alta else {'ancho': 1280, 'alto': 720} if ver else {'ancho': 3840, 'alto': 2160, 'bitrate': 30_000_000}); fotos, trozos, ruidos, cuadros = {}, [], [], 0
     print(nombre, o['dur'], [(p['plano'], p['t']) for p in planos], flush=True); fines = [p['t'] for p in planos[1:]] + [o['dur']]; taller = V.TALLER / 'sombras/trailer'; taller.mkdir(parents=True, exist_ok=True); SALE.mkdir(parents=True, exist_ok=True); crudo, wav = taller / f'{nombre}.h264', taller / f'{nombre}.wav'
     pide = [float(z) for z in QUE[QUE.index('--fotos') + 1].split(',')] if '--fotos' in QUE else [p['t'] + (b - p['t']) * q for p, b in zip(planos, fines) for q in (.12, .5, .92)]
     with open(crudo, 'wb') as fv:
@@ -54,10 +54,12 @@ def haz(nav, alta):
             q = {**o, 'planos': [p], 'desde': p['t'], 'hasta': b, **({'portada': p['t'] + 0.5} if alta and p['plano'] == 'viejo' else {})}
             if ver: q['fotos'] = [round(z * FPS) / FPS for z in pide if p['t'] <= z < b]
             if ver and not q['fotos']: continue
+            if solo: q['fotos'] = []
             ctx, g = pagina(nav, p['h'], o['ancho'], o['alto'], fv, fotos, trozos); r = g.evaluate('(o)=>graba(o)', q); ruidos += r['ruidos']; cuadros += r['cuadros']
             if b < o['dur']: ctx.close()
     if ver: V.lamina(fotos, o, taller / f'{nombre}.jpg'); return
     O.suena(g, trozos, {'ruidos': ruidos, 'dur': o['dur']}, voces, wav, musica(o, planos, pal)); ctx.close(); f = SALE / f'{nombre}.mp4'; I, _ = V.nivel(wav); assert cuadros == round(o['dur'] * FPS), cuadros
+    if solo: O.cambia(f, wav, I, o['dur']); crudo.unlink(); print(f'  {f.name}: sonido cambiado, volumen {V.nivel(f)}, {time.time() - ini:.0f} s de trabajo', flush=True); return
     sp.run(['ffmpeg', '-v', 'error', '-y', '-r', str(FPS), '-i', str(crudo), '-i', str(wav), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-bsf:v', 'h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1', '-af', f'volume={-14 - I + 0.4:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=2:release=60:level=false,aresample=48000', '-ar', '48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-metadata', 'title=Teatro de sombras · Tráiler', '-metadata:s:a:0', 'language=spa', str(f)], check=True)
     if alta: (SALE / 'portada.jpg').write_bytes(fotos['portada'])
     else: V.subtitulos([([p for p in pal if p[0] == k], 0) for k in range(len(FRASES))], SALE / 'trailer.es.srt')
