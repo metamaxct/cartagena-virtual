@@ -8,7 +8,10 @@ import argparse, json, re, subprocess as sp, sys, wave
 from pathlib import Path
 import numpy as np
 AQUI = Path(__file__).resolve().parent; RAIZ = AQUI.parents[1]; p = argparse.ArgumentParser(); p.add_argument('que', choices=['ancho', 'alto', 'textos', 'tiempos']); p.add_argument('--taller', type=Path, default=RAIZ / 'raw/taller-promo'); p.add_argument('--lamina', action='store_true'); a = p.parse_args(); T = a.taller; SALE = RAIZ / 'maquetas/promo'; VOZ = RAIZ / 'raw/cora/promo'; SR, FPS = 48000, 30
-WEB = 'metamaxct.github.io/cartagena-virtual'; ENTRA = 1.3
+WEB = 'metamaxct.github.io/cartagena-virtual'; ENTRA = 1.3; TARJETA = 1.4  # segundos con la dirección, al final
+# La misma frase, sacada de la narración que lleva la maqueta en cada idioma
+IDIOMAS = [('es', 'Español', 'Bienvenidos a Cabo de Palos.', 'maq-cabo1'), ('en', 'English', 'Welcome to Cabo de Palos.', 'maq-cabo6'), ('fr', 'Français', 'Bienvenue à Cabo de Palos.', 'maq-cabo8')]
+TROZO = {l: json.loads((RAIZ / f'assets/dioramas/voz/cabo-{l}.json').read_text('utf8'))['frases'][0] for l, *_ in IDIOMAS}; PAUSA = .28; DICHO = sum(y - x + PAUSA for x, y in TROZO.values())
 guion = [re.sub(r'\[[^\]]*\]\s*', '', l) for l in (AQUI / 'guion.txt').read_text('utf8').splitlines() if l.strip() and l[0] != '#']; PAL = [w for l in guion for w in l.split()]
 FRASE = [k for k, l in enumerate(guion) for _ in l.split()]
 def lee(f): return np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', str(f), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], stdout=sp.PIPE, check=True).stdout, '<f4').astype('f8')
@@ -17,19 +20,20 @@ def oidas(n):
     if not j.exists():
         sys.path.insert(0, str(RAIZ / 'scripts/shorts')); v = sys.argv; sys.argv = ['x']; import shorts; sys.argv = v; j.write_text(json.dumps([[w, float(x), float(y)] for w, x, y in shorts.oye(shorts.lee(VOZ / f'{n}.mp3', 16000))], ensure_ascii=False), 'utf8')
     return json.loads(j.read_text('utf8'))
-O = oidas('guion'); assert len(O) == len(PAL), (len(O), len(PAL)); DIR = oidas('direccion')
+O = oidas('guion'); assert len(O) == len(PAL), (len(O), len(PAL))
 def busca(w, n=0): return [i for i, x in enumerate(PAL) if re.sub(r'\W', '', x.lower()) == w][n]
-HUECOS = [('cartagena', 1, .55), ('calles', 0, .1), ('conduce', 0, .45), ('derrapa', 0, .5), ('salta', 0, .85), ('y', 2, 1.05), ('sal', 0, 1.2), ('aunque', 0, .25), ('cambia', 0, .7), ('y', 4, .45), ('quieres', 0, .5), ('más', 1, 0), ('un', 0, .6), ('y', 6, .45), ('donde', 0, .15), ('es', 0, .6)]
+HUECOS = [('cartagena', 1, .55), ('calles', 0, .1), ('conduce', 0, .45), ('derrapa', 0, .5), ('salta', 0, .85), ('y', 2, 1.05), ('sal', 0, 1.2), ('aunque', 0, .25), ('cambia', 0, .7), ('y', 4, .45), ('quieres', 0, .5), ('más', 1, 0), ('un', 0, .6), ('y', 6, .45), ('donde', 0, .15), ('es', 0, .7 + DICHO)]
 H = {busca(w, n): h for w, n, h in HUECOS}; W = []; mas = ENTRA
 for i, (_, x, y) in enumerate(O): mas += H.get(i, 0); W.append([x + mas, y + mas])
-DIRE = W[-1][1] + 0.55; FINVOZ = DIRE + DIR[-1][2]; DUR = round((FINVOZ + 2.1) * FPS) / FPS
+FINVOZ = W[-1][1]; DIRE = round((FINVOZ + .3) * FPS) / FPS; DUR = DIRE + TARJETA; HABLA = []; x = W[busca('tú')][1] + .45
+for l, *_ in IDIOMAS: HABLA.append((x, x + TROZO[l][1] - TROZO[l][0])); x = HABLA[-1][1] + PAUSA
 t = lambda w, n=0, d=-.1: W[busca(w, n)][0] + d
 CORTES = [('amanece', 0, 0), ('titulo', t('cartagena', 1, -.3), 0), ('calles', t('calles'), .2), ('plaza', t('plazas'), .4), ('muralla', t('murallas'), .5), ('romano', t('con'), .3),
   ('calle', t('conduce', 0, -.2), 1.0), ('derrape', t('derrapa', 0, -.25), 1.95), ('salto', t('salta', 0, -.2), .35), ('despega', t('y', 2, -.1), .45), ('vuelo', t('volar', 0, .35), 1.3),
   ('bahia', t('sal'), .7), ('lancha', t('aunque'), .07), ('reloj', t('cambia'), 0), ('sol', t('sol'), 0), ('lluvia', t('lluvia'), 0), ('temporal', t('rayos'), 0), ('noche', t('noche', 0, -.25), 0),
   ('trafico', t('y', 4), .3), ('terraza', t('viva', 0, -.15), .3), ('docu', t('quieres'), 0),
   ('maq-teatro', t('más', 1), .1), ('maq-galeras', t('cincuenta', 0, -.05), .5), ('maq-encuentro', t('miniaturas', 0, .1), .8), ('maq-aviones', t('los'), .5), ('maq-s80', t('hoy', 0, -.15), .5),
-  ('crimenes', t('un', 0, -.35), 4.4), ('crimenes', t('reales', 0, -.05), None), ('sombras', t('y', 6, -.2), None), ('sombras', t('donde', 0, -.1), None), ('cierre', t('es', 0, -.25), 0)]
+  ('crimenes', t('un', 0, -.35), 4.4), ('crimenes', t('reales', 0, -.05), None), ('sombras', t('y', 6, -.2), None), ('sombras', t('donde', 0, -.1), None), *((q[3], x - .14, .1) for q, (x, _) in zip(IDIOMAS, HABLA)), ('cierre', t('es', 0, -.25), 0)]
 ORIGEN = {('crimenes', 1): 44.0, ('sombras', 0): 5.0, ('sombras', 1): 36.95}  # segundo del tráiler del que sale cada plano; se ve en las láminas
 NIVELES = []
 CORTA = {'maq-s80': .36, 'maq-galeras': .22}  # en vertical salen del plano ancho, recortado desde esa fracción
@@ -47,7 +51,7 @@ def rotulos(alta, f):
     w, h = (1080, 1920) if alta else (1920, 1080); hh = lambda s: f'{int(s // 3600)}:{int(s // 60 % 60):02d}:{s % 60:05.2f}'; E = []; X = w // 2
     L = ['[Script Info]', 'ScriptType: v4.00+', f'PlayResX: {w}', f'PlayResY: {h}', 'WrapStyle: 2', 'ScaledBorderAndShadow: yes', '', '[V4+ Styles]', 'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding']
     est = lambda n, fu, tam, col, bold=0, it=0, sp_=0, borde=0, somb=0: L.append(f'Style: {n},{fu},{tam},{col},&H00FFFFFF,&H00120A06,&H90000000,{bold},{it},0,0,100,100,{sp_},0,1,{borde},{somb},5,40,40,40,1')
-    est('Voz', 'Segoe UI Black', 70 if alta else 56, '&H00FFFFFF', 0, 0, 0, 6, 1); est('Titulo', 'Georgia', 118 if alta else 150, '&H00F0FAFF', -1, 0, 0, 3, 5); est('Sub', 'Georgia', 42 if alta else 46, '&H00C8E6FA', 0, -1, 0, 0, 3); L.append(f"Style: Chapa,Segoe UI Semibold,{46 if alta else 38},&H00F0FAFF,&H00FFFFFF,&H50120A06,&H50120A06,0,0,0,0,100,100,1,0,3,14,0,5,40,40,40,1"); est('Url', 'Segoe UI', 70 if alta else 72, '&H004DCFFF', -1, 0, 0, 0, 3); est('Pie', 'Segoe UI', 24 if alta else 24, '&H00D0DCE6', 0, 0, 0, 0, 2); est('Caja', 'Arial', 20, '&H00000000')
+    est('Voz', 'Segoe UI Black', 70 if alta else 56, '&H00FFFFFF', 0, 0, 0, 6, 1); est('Titulo', 'Georgia', 118 if alta else 150, '&H00F0FAFF', -1, 0, 0, 3, 5); est('Sub', 'Georgia', 42 if alta else 46, '&H00C8E6FA', 0, -1, 0, 0, 3); L.append(f"Style: Chapa,Segoe UI Semibold,{46 if alta else 38},&H00F0FAFF,&H00FFFFFF,&H50120A06,&H50120A06,0,0,0,0,100,100,1,0,3,14,0,5,40,40,40,1"); est('Url', 'Segoe UI', 84 if alta else 92, '&H004DCFFF', -1, 0, 0, 0, 3); est('Lengua', 'Segoe UI Semibold', 50 if alta else 40, '&H00F0FAFF'); L[-1] = L[-1].replace(',0,1,0,0,5,', ',0,3,14,0,5,'); est('Pie', 'Segoe UI', 24 if alta else 24, '&H00D0DCE6', 0, 0, 0, 0, 2); est('Caja', 'Arial', 20, '&H00000000')
     L += ['', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text']; di = lambda x, y, s, tx, capa=5: E.append(f'Dialogue: {capa},{hh(x)},{hh(y)},{s},,0,0,0,,{tx}')
     # título
     x0, x1 = W[busca('cartagena', 1)][0] - .1, t('calles') ; yt = 420 if alta else 215
@@ -64,18 +68,22 @@ def rotulos(alta, f):
         while j + 1 < len(gr) and len(g) > 1 and FRASE[g[0]] == FRASE[gr[j + 1][0]] and re.sub(r'\W', '', PAL[g[-1]].lower()) in {'de', 'la', 'el', 'los', 'y', 'a', 'en', 'tu', 'un', 'que', 'con', 'más', 'no', 'se'}: gr[j + 1].insert(0, g.pop())
     ys = 1400 if alta else 965
     for j, g in enumerate(gr):
-        fin = min(W[g[-1]][1] + .4, W[gr[j + 1][0]][0] - .04 if j + 1 < len(gr) else DIRE - .15)
+        fin = min(W[g[-1]][1] + .4, W[gr[j + 1][0]][0] - .04 if j + 1 < len(gr) else DIRE)
+        if g[-1] == busca('tú'): fin = min(fin, HABLA[0][0] - .16)
         for k, i in enumerate(g):
             x = W[i][0] - (.04 if k == 0 else 0); y = W[g[k + 1]][0] if k + 1 < len(g) else fin
             tl = sum(len(PAL[q]) + 1 for q in g); co = min(range(1, len(g)), key=lambda z: abs(sum(len(PAL[q]) + 1 for q in g[:z]) - tl / 2)) if alta and tl > 21 else 0; tx = ''.join((r'\N' if co and n == co else ' ' if n else '') + (r'{\c&H4DCFFF&}' if q == i else r'{\c&HFFFFFF&}') + PAL[q] for n, q in enumerate(g)); di(x, y, 'Voz', rf'{{\pos({X},{ys})}}' + tx)
+    # los idiomas: el que suena, encendido
+    for n, ((x, y), (*_, frase, _)) in enumerate(zip(HABLA, IDIOMAS)):
+        z = HABLA[n + 1][0] - .14 if n + 1 < len(HABLA) else t('es', 0, -.25); x -= .14; di(x, z, 'Voz', rf'{{\pos({X},{ys})}}{frase}'); xs = [X - 270, X, X + 270] if alta else [X - 235, X, X + 235]
+        for k, (_, nombre, *_) in enumerate(IDIOMAS): di(x, z, 'Lengua', rf'{{\pos({xs[k]},{ys - (150 if alta else 110)})' + (r'\3c&H4DCFFF&\c&H120A06&' if k == n else r'\3a&H70&\alpha&H30&\3a&H70&') + '}' + nombre)
     # chapas de sección
     vistos = set()
     for n, u, _, v in planos():
         if n in ETIQ and n not in vistos: vistos.add(n); z = {'derrape': v, 'reloj': next(q[3] for q in planos() if q[0] == 'noche'), 'trafico': next(q[3] for q in planos() if q[0] == 'terraza'), 'maq-teatro': next(q[3] for q in planos() if q[0] == 'maq-s80')}.get(n, max(q[3] for q in planos() if q[0] == n)); di(u / FPS + .08, z / FPS, 'Chapa', (rf'{{\pos({X},300)' if alta else r'{\an7\pos(84,74)') + r'\fad(160,80)}' + ETIQ[n])
-    # cierre
-    b = DIRE - .1; fin = DUR + .1; caja = rf'{{\an7\pos(0,0)\fad(500,0)\alpha&H5A&\p1}}m 0 0 l {w} 0 l {w} {h} l 0 {h}{{\p0}}'; di(b, fin, 'Caja', caja, 1); q = '\\fad(400,0)}'
-    if alta: di(b + .1, fin, 'Titulo', rf'{{\pos({X},690){q}Cartagena\NVirtual'); di(b + .3, fin, 'Sub', rf'{{\pos({X},890){q}Gratis. En tu navegador. Sin instalar nada.'); di(b + .5, fin, 'Url', rf'{{\pos({X},1040){q}{WEB}'); di(b + .9, fin, 'Pie', rf'{{\pos({X},1180){q}Recreación digital interpretativa · Voz: Cora (ElevenLabs)\NMapa: © colaboradores de OpenStreetMap · IGN')
-    else: di(b + .1, fin, 'Titulo', rf'{{\pos({X},390){q}Cartagena Virtual'); di(b + .3, fin, 'Sub', rf'{{\pos({X},510){q}Gratis. En tu navegador. Sin instalar nada.'); di(b + .5, fin, 'Url', rf'{{\pos({X},640){q}{WEB}'); di(b + .9, fin, 'Pie', rf'{{\pos({X},770){q}Recreación digital interpretativa · Voz: Cora (ElevenLabs) · Mapa: © colaboradores de OpenStreetMap · IGN')
+    # la dirección: sola, grande y de golpe, en los últimos fotogramas
+    fin = DUR + .1; di(DIRE, fin, 'Caja', rf'{{\an7\pos(0,0)\alpha&H48&\p1}}m 0 0 l {w} 0 l {w} {h} l 0 {h}{{\p0}}', 1); yu = 900 if alta else 520
+    di(DIRE, fin, 'Url', rf'{{\pos({X},{yu})}}' + (WEB.replace('/', r'\N/') if alta else WEB)); di(DIRE, fin, 'Pie', rf'{{\pos({X},{1130 if alta else 660})}}Voz sintética: Cora (ElevenLabs) · Mapa: © colaboradores de OpenStreetMap · IGN')
     f.write_text('\n'.join(L + E) + '\n', 'utf8')
 
 # ---------- los documentales: tres ilustraciones propias como láminas sobre la mesa ----------
@@ -116,7 +124,7 @@ def sonido(f):
         z = tt(s); x = sum(np.sin(2 * np.pi * hz(m) * k * z * (1 + d)) / k ** 1.5 for k in range(1, 7) for d in (-.003, 0, .0034)); return x * np.minimum(1, z * 5) * np.minimum(1, (s - z) * 5) / 4
     def bajo(m, s): z = tt(s); return np.tanh(2 * (np.sin(2 * np.pi * hz(m) * z) + .4 * np.sin(4 * np.pi * hz(m) * z))) * np.minimum(1, z * 200) * np.exp(-z * 2.5) * np.minimum(1, (s - z) * 80)
     def campana(m, s=1.6): z = tt(s); return (np.sin(2 * np.pi * hz(m) * z) + .4 * np.sin(2 * np.pi * hz(m) * 2.76 * z) * np.exp(-z * 6)) * np.exp(-z * 3)
-    C = {n: x for n, x, _ in reversed(CORTES)}; accion, clima, vida, histo, crimen, sombra, fin = C['calle'], C['reloj'], C['trafico'], C['docu'], C['crimenes'], C['sombras'], C['cierre']
+    C = {n: x for n, x, _ in reversed(CORTES)}; accion, clima, vida, histo, crimen, sombra, lengua, fin = C['calle'], C['reloj'], C['trafico'], C['docu'], C['crimenes'], C['sombras'], C[IDIOMAS[0][3]], C['cierre']
     AC = [(38, (62, 65, 69)), (34, (62, 65, 70)), (41, (60, 65, 69)), (36, (60, 64, 67))]; base = accion - 8 * 4 * B  # el compás cae justo con «Conduce»
     for c in range(60):
         x0 = base + c * 4 * B
@@ -124,23 +132,23 @@ def sonido(f):
         b, ac = AC[c % 4]
         for k in range(16):
             x = x0 + k * B / 4
-            if x < 0.02 or x > FINVOZ + .3: continue
-            if crimen - .05 <= x < fin - .05: continue
-            lleno = accion - .02 <= x < clima or x >= fin; medio = vida <= x < crimen
+            if x < 0.02 or x > DIRE - .02: continue
+            if crimen - .05 <= x < lengua - .05: continue
+            lleno = accion - .02 <= x < clima or x >= fin; medio = vida <= x < crimen or lengua - .05 <= x < fin
             if lleno and k % 4 == 0 or medio and k in (0, 7, 10): pon(M, x, bombo(), .85 if lleno else .6)
             if (lleno or medio) and k in (4, 12): pon(M, x, caja(), .42 if lleno else .28)
             if lleno or medio: pon(M, x, plato(45 if k % 4 == 2 else 100), .16 if k % 4 == 2 else .07, .3)
             if lleno and k % 2 == 0 or medio and k in (0, 6, 10): pon(M, x, bajo(b, B * .45), .3)
             if (k % 2 == 0 if not lleno else k % 4 != 1): pon(M, x, cuerda(ac[(k // 2 + c) % 3] + 12 * (k in (6, 10, 14)), .7), .26 if x > accion else .2 + .1 * (x / accion), (-.4, .4)[k // 2 % 2])
-        if x0 + 4 * B > 0 and not crimen - 1 <= x0 < fin - .6 and x0 < FINVOZ:
+        if x0 + 4 * B > 0 and not crimen - 1 <= x0 < lengua - .6 and x0 < FINVOZ:
             for m in ac: pon(M, x0, sierra(m, 4 * B + .15), .055)
-    for s0, s1 in ((max(0, accion - 1.6), accion), (fin - .9, fin)): z = tt(s1 - s0); pon(M, s0, ruido(s1 - s0, 900, 9000) * (z / z[-1]) ** 2.5, .3)  # subidas
+    for s0, s1 in ((max(0, accion - 1.6), accion), (lengua - .7, lengua), (fin - .9, fin)): z = tt(s1 - s0); pon(M, s0, ruido(s1 - s0, 900, 9000) * (z / z[-1]) ** 2.5, .3)  # subidas
     for x in (accion, fin): pon(M, x, bombo(), 1.2); pon(M, x, ruido(1.4, 2500, 12000) * np.exp(-tt(1.4) * 3), .22)
     L = sombra - crimen; z = tt(L + .4); pon(M, crimen, (np.sin(2 * np.pi * 55 * z) + .6 * np.sin(2 * np.pi * 58.3 * z)) * np.minimum(1, z * 4) * np.minimum(1, (z[-1] - z) * 3), .22)
     for x in np.arange(crimen + .15, sombra - .2, .86): pon(M, x, bombo(), .55); pon(M, x + .23, bombo(), .35)
-    L = fin - sombra; z = tt(L); pon(M, sombra, (np.sin(2 * np.pi * 73.4 * z) + .5 * np.sin(2 * np.pi * 77.8 * z)) * np.minimum(1, z * 3) * np.minimum(1, (z[-1] - z) * 3), .12)
+    L = lengua - sombra; z = tt(L); pon(M, sombra, (np.sin(2 * np.pi * 73.4 * z) + .5 * np.sin(2 * np.pi * 77.8 * z)) * np.minimum(1, z * 3) * np.minimum(1, (z[-1] - z) * 3), .12)
     for i, m in enumerate((86, 81, 77, 80, 74, 81, 73)): pon(M, sombra + .1 + i * .55, campana(m), .07, (-.4, .4)[i % 2])
-    pon(M, FINVOZ + .3, bombo(), 1.); [pon(M, FINVOZ + .3, cuerda(m, 2.4), .4, q) for m, q in ((50, 0), (62, .3), (69, -.3), (74, .1))]
+    pon(M, DIRE, bombo(), 1.); [pon(M, DIRE, cuerda(m, 2.4), .4, q) for m, q in ((50, 0), (62, .3), (69, -.3), (74, .1))]
     for d, g in ((.031, .2), (.053, .15), (.089, .1), (.137, .07)): k = int(d * SR); M[k:] += M[:-k] * g
     # efectos, también por código
     u = C['derrape']; n = 1.5; z = tt(n); pon(F, u + .1, ruido(n, 700, 2600) * (.6 + .4 * np.sin(2 * np.pi * (31 * z + 3 * np.sin(9 * z)))) * np.minimum(1, z * 12) * np.minimum(1, (n - z) * 3), .22)
@@ -150,7 +158,7 @@ def sonido(f):
     lluvia = lambda x, n, g: pon(F, x, ruido(n, 1500, 9000) * np.minimum(1, tt(n) * 12) * np.minimum(1, (n - tt(n)) * 12), g); lluvia(C['lancha'], C['reloj'] - C['lancha'], .06); lluvia(C['lluvia'], C['noche'] - C['lluvia'], .13)
     z = tt(2.6); trueno = ruido(2.6, 30, 260) * (np.exp(-z * 1.8) + .5 * np.exp(-((z - .5) / .15) ** 2)) * np.minimum(1, z * 60); pon(F, C['temporal'] + .02, trueno, .75)
     z = tt(1.5); pon(F, C['noche'] + .1, np.sin(2 * np.pi * 4300 * z) * (np.sin(2 * np.pi * 17 * z) > .2) * (np.sin(2 * np.pi * 2.2 * z) > -.2) * np.minimum(1, (1.5 - z) * 3), .02, .4)
-    for n in ('calles', 'plaza', 'muralla', 'romano', 'docu', 'maq-teatro', 'maq-galeras', 'maq-encuentro', 'maq-aviones', 'maq-s80'): z = tt(.3); pon(F, C[n] - .12, ruido(.3, 700, 5000) * np.sin(np.pi * z / .3) ** 2, .13)
+    for n in ('calles', 'plaza', 'muralla', 'romano', 'docu', 'maq-teatro', 'maq-galeras', 'maq-encuentro', 'maq-aviones', 'maq-s80', *(q[3] for q in IDIOMAS)): z = tt(.3); pon(F, C[n] - .12, ruido(.3, 700, 5000) * np.sin(np.pi * z / .3) ** 2, .13)
     # la voz: a trozos, con sus huecos, y todo lo demás se aparta
     def iguala(q):  # Cora susurra alguna frase: cada trozo se acerca al mismo nivel
         e = np.sqrt(np.convolve(q * q, np.ones(960) / 960, 'same')); hab = e > e.max() * .15; k = 10 ** (np.clip(20 * np.log10(.115 / np.sqrt(np.mean(q[hab] ** 2))), -3, 14) / 20); NIVELES.append((round(len(q) / SR, 2), round(20 * float(np.log10(k)), 1), round(20 * float(np.log10(np.sqrt(np.mean((q[hab] * k) ** 2)))), 1))); return q * k
@@ -158,10 +166,11 @@ def sonido(f):
     for i in sorted(H) + [None]:
         c = len(g) if i is None else int(((O[i - 1][2] + O[i][1]) / 2 if O[i][1] - O[i - 1][2] > .06 else O[i][1] - .02) * SR); q = iguala(g[ini:c].copy()); r = min(240, len(q) // 2); q[:r] *= np.linspace(0, 1, r); q[-r:] *= np.linspace(1, 0, r); d = int(mas * SR) + ini; V[d:d + len(q)] += q; ini = c
         if i is not None: mas += H[i]
-    d = nv(lee(VOZ / 'direccion.mp3')); i = int(DIRE * SR); V[i:i + len(d)] += d
+    for (l, *_), (x, _) in zip(IDIOMAS, HABLA):
+        u, v = TROZO[l]; d = nv(lee(RAIZ / f'assets/dioramas/voz/cabo-{l}.mp3')[int((u - .08) * SR):int((v + .12) * SR)]); d[:960] *= np.linspace(0, 1, 960); d[-2400:] *= np.linspace(1, 0, 2400); i = int((x - .08) * SR); V[i:i + len(d)] += d
     m = np.abs(V); print('picos de voz', round(float(m.max()), 2)); V = np.sign(V) * np.where(m > .4, .4 + .22 * np.tanh((m - .4) / .22), m)  # doma los golpes de las frases susurradas
     e = np.abs(V)[:len(V) // 480 * 480].reshape(-1, 480).max(1) > .012; e = np.convolve(e.astype(float), np.ones(31), 'same') > 0; e = np.convolve(e.astype(float), np.hanning(25) / np.hanning(25).sum(), 'same'); duck = np.interp(np.arange(N), np.arange(len(e)) * 480, 1 - e * .62)
-    x = np.tanh(M[:N] * .9) * .34 * duck[:, None] + F[:N] * .8 * (duck[:, None] * .5 + .5); x *= np.interp(np.arange(N) / SR, [0, .25, DUR - .9, DUR], [0, 1, 1, 0])[:, None]; y = x + V[:N, None]
+    x = np.tanh(M[:N] * .9) * .34 * duck[:, None] + F[:N] * .8 * (duck[:, None] * .5 + .5); x *= np.interp(np.arange(N) / SR, [0, .25, DUR - .7, DUR], [0, 1, 1, 0])[:, None]; y = x + V[:N, None]
     with wave.open(str(f), 'wb') as q: q.setnchannels(2); q.setsampwidth(2); q.setframerate(SR); q.writeframes((y * min(.7, .97 / np.abs(y).max()) * 32767).astype('<i2').tobytes())
 def nivel(f): s = sp.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(f), '-af', 'ebur128=peak=true', '-f', 'null', '-'], stderr=sp.PIPE).stderr.decode('utf8', 'replace').rsplit('Summary', 1)[1]; return float(re.search(r'I:\s+(-?[\d.]+)', s)[1]), float(re.search(r'Peak:\s+(-?[\d.]+)', s)[1])
 
@@ -174,7 +183,7 @@ def haz(alta):
     for i, (m, u, off, v) in enumerate(L):
         cu = alta and m in CORTA; fi = f'{m}-ancho.mp4' if cu else f'{m}-{fo}.mp4'; pre = f'crop=1215:2160:{int(3840 * CORTA[m])}:0,' if cu else ''; ent += ['-ss', f'{off:.3f}', '-i', fi]; fil.append(f'[{i}:v]{pre}trim=end_frame={v - u},setpts=PTS-STARTPTS,scale={w}:{h}:flags=lanczos,fps=30,setsar=1,format=yuv420p[v{i}]')
         d = float(sp.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(T / fi)], stdout=sp.PIPE).stdout); assert off + (v - u) / FPS <= d + .001, f'{m}: dura {d} y hace falta hasta {off + (v - u) / FPS:.2f}'
-    fil.append(''.join(f'[v{i}]' for i in range(len(L))) + f'concat=n={len(L)}:v=1:a=0,fade=t=in:d=0.4,fade=t=out:st={DUR - .7:.2f}:d=0.7,ass=rotulos-{fo}.ass[v]')
+    fil.append(''.join(f'[v{i}]' for i in range(len(L))) + f'concat=n={len(L)}:v=1:a=0,fade=t=in:d=0.4,fade=t=out:st={DUR - .2:.2f}:d=0.2,ass=rotulos-{fo}.ass[v]')
     if a.lamina:
         q = [round(u + (v - u) * k) for _, u, _, v in L for k in (.15, .85)]; col = 12 if alta else 6; wv, hv = (160, 284) if alta else (320, 180); fil[-1] = fil[-1][:-3] + f",select='{'+'.join(f'eq(n,{k})' for k in q)}',scale={wv}:{hv},tile={col}x{-(-len(q) // col)}[v]"
         sp.run(['ffmpeg', '-v', 'error', '-y', *ent, '-filter_complex', ';'.join(fil), '-map', '[v]', '-frames:v', '1', '-q:v', '3', f'lamina-{fo}.jpg'], check=True, cwd=T); print(T / f'lamina-{fo}.jpg'); return
@@ -182,7 +191,7 @@ def haz(alta):
     sp.run(['ffmpeg', '-v', 'error', '-y', *ent, '-i', str(wav), '-filter_complex', ';'.join(fil), '-map', '[v]', '-map', f'{len(L)}:a', '-c:v', 'h264_nvenc', '-preset', 'p6', '-rc', 'vbr', '-b:v', '16M' if alta else '40M', '-maxrate', '24M' if alta else '60M', '-bufsize', '48M' if alta else '120M', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-af', f'volume={-14 - I + .4:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=2:release=60:level=false,aresample=48000', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-metadata', 'title=Cartagena Virtual · Tráiler', '-metadata:s:a:0', 'language=spa', str(f)], check=True, cwd=T)
     print(f, f'{f.stat().st_size / 1e6:.0f} MB', 'volumen', nivel(f), flush=True)
 def textos():
-    SALE.mkdir(parents=True, exist_ok=True); X = 'Cartagena entera, en tu navegador. Conduce, derrapa, salta y vuela con el coche eléctrico sobre los tejados; sal a navegar con la mar en calma o con temporal; cambia la hora y el cielo. Y si quieres historias: documentales narrados, más de cincuenta maquetas en 3D de los neandertales a hoy, un libro desplegable de crímenes reales y un teatro de sombras donde la luz la llevas tú.'
+    SALE.mkdir(parents=True, exist_ok=True); X = 'Cartagena entera, en tu navegador. Conduce, derrapa, salta y vuela con el coche eléctrico sobre los tejados; sal a navegar con la mar en calma o con temporal; cambia la hora y el cielo. Y si quieres historias: documentales narrados, más de cincuenta maquetas en 3D de los neandertales a hoy, un libro desplegable de crímenes reales y un teatro de sombras donde la luz la llevas tú. Los documentales y las maquetas se escuchan en español, inglés y francés.'
     N = 'Proyecto independiente. Recreación digital interpretativa: no es una réplica exacta de la ciudad. Todas las imágenes salen del propio proyecto. Las ilustraciones de los documentales, los recortes del libro y las sombras están hechos con IA. Narración con voz sintética (Cora, ElevenLabs). Música y sonidos creados por código.\n\nDatos del mapa: © colaboradores de OpenStreetMap (ODbL) e Instituto Geográfico Nacional.'
     TG = '#Cartagena #CartagenaVirtual #RegiónDeMurcia #HistoriaDeEspaña #VideojuegoGratis #ThreeJS'
     w = {'youtube.txt': f"""TÍTULO
@@ -237,7 +246,7 @@ Vídeo: trailer-vertical.mp4 · Portada: portada.jpg · Enlace para la bio: http
     for i, s in enumerate(PAL):
         g.append(i)
         if i + 1 == len(PAL) or FRASE[i + 1] != FRASE[i] or re.search(r'[.?!…]$', s) and len(' '.join(PAL[q] for q in g)) > 13: L.append([W[g[0]][0] - .05, W[i][1] + .4, ' '.join(PAL[q] for q in g)]); g = []
-    L.append([DIRE, DUR - .3, f'Entra ya: {WEB}'])
+    L += [[x, y + .2, q[2]] for (x, y), q in zip(HABLA, IDIOMAS)] + [[DIRE, DUR, WEB]]; L.sort()
     for q, z in zip(L, L[1:]): q[1] = min(q[1], z[0] - .04)
     h = lambda s: '%02d:%02d:%02d,%03d' % (s // 3600, s // 60 % 60, s % 60, round(s * 1000) % 1000); (SALE / 'trailer.es.srt').write_text('\n'.join(f'{i + 1}\n{h(x)} --> {h(y)}\n{s}\n' for i, (x, y, s) in enumerate(L)), 'utf8', newline='\n')
     # miniatura y portada: el eléctrico sobre los tejados

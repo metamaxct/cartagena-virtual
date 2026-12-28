@@ -3,7 +3,7 @@
 Trabaja en una copia (git archive HEAD | tar -x): allí quita los rótulos a las grabadoras y usa los montajes de sus propios tráileres."""
 import argparse, base64, functools, io, json, re, shutil, subprocess as sp, sys, threading
 from pathlib import Path
-RAIZ = Path(__file__).resolve().parents[2]; p = argparse.ArgumentParser(); p.add_argument('formato', choices=['ancho', 'alto']); p.add_argument('que', choices=['maquetas', 'crimenes', 'sombras']); p.add_argument('--lamina', action='store_true'); p.add_argument('--copia', type=Path, required=True); p.add_argument('--taller', type=Path, required=True); p.add_argument('--puerto', type=int, default=8796); a = p.parse_args(); C = a.copia; alto = a.formato == 'alto'; a.taller.mkdir(parents=True, exist_ok=True)
+RAIZ = Path(__file__).resolve().parents[2]; p = argparse.ArgumentParser(); p.add_argument('formato', choices=['ancho', 'alto']); p.add_argument('que', choices=['maquetas', 'crimenes', 'sombras']); p.add_argument('--lamina', action='store_true'); p.add_argument('--copia', type=Path, required=True); p.add_argument('--taller', type=Path, required=True); p.add_argument('--puerto', type=int, default=8796); p.add_argument('--escenas', type=int, nargs='*', default=[], help='solo la maqueta de Cabo de Palos, para el clip de los idiomas'); a = p.parse_args(); C = a.copia; alto = a.formato == 'alto'; a.taller.mkdir(parents=True, exist_ok=True)
 if C.resolve() == RAIZ: sys.exit('La copia no puede ser el proyecto')
 def cambia(f, viejo, nuevo):
     q = C / f; s = q.read_text('utf8')
@@ -20,12 +20,12 @@ class H(serve.Handler):
 srv = serve.LocalServer(('127.0.0.1', a.puerto), functools.partial(H, directory=str(C))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 if a.que == 'maquetas':
     from playwright.sync_api import sync_playwright
-    PLANOS = [('teatro', 0), ('galeras', 5), ('encuentro', 6), ('aviones', 5), ('s80', 3), ('termas', 5)]; W, Hh = (1080, 1920) if alto else (960, 540) if a.lamina else (3840, 2160)
+    PLANOS = [('teatro', 0), ('galeras', 5), ('encuentro', 6), ('aviones', 5), ('s80', 3), ('termas', 5), ('cabo', 1), ('cabo', 6), ('cabo', 8)] if not a.escenas else [('cabo', e) for e in a.escenas]; W, Hh = (1080, 1920) if alto else (960, 540) if a.lamina else (3840, 2160)
     if alto and a.lamina: W, Hh = 540, 960
     with sync_playwright() as pw:
         nav = pw.chromium.launch(channel='chrome', headless=True, args=['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']); L = []
         for m, e in PLANOS:
-            ctx = nav.new_context(viewport={'width': W, 'height': Hh}, device_scale_factor=1, service_workers='block'); g = ctx.new_page(); g.set_default_timeout(0); g.on('pageerror', lambda e: print('ERROR', e, flush=True)); sal = a.taller / f'maq-{m}-{a.formato}.h264'; f = open(sal, 'wb')
+            ctx = nav.new_context(viewport={'width': W, 'height': Hh}, device_scale_factor=1, service_workers='block'); g = ctx.new_page(); g.set_default_timeout(0); g.on('pageerror', lambda e: print('ERROR', e, flush=True)); sal = a.taller / f'maq-{m}{e if m == "cabo" else ""}-{a.formato}.h264'; f = open(sal, 'wb')
             g.expose_function('escribe', lambda s: f.write(base64.b64decode(s)) and None); g.expose_function('foto', lambda n, s: L.append(base64.b64decode(s)) if 'portada' not in n else None); g.goto(f'http://localhost:{a.puerto}/scripts/shorts/graba.html'); g.wait_for_function('window.lista')
             o = {'id': m, 'tiempos': json.loads((C / 'assets/dioramas/voz' / f'{m}-es.json').read_text('utf8')), 'cortes': [{'e': e, 'n': 0, 'mas': 0, 'tope': 0, 'mueve': None, 'desde': 0, 'hasta': 2.6}], 'fps': 30, 'ancho': W, 'alto': Hh, 'dur': 2.6, 'bitrate': 50_000_000, 'gancho': ['', ''], 'finGancho': 0, 'nombre': '', 'fecha': '', 'grupos': [], 'finVoz': 99, 'conAmbiente': False, 'coleccion': True, **({'fotos': [0.2, 2.2]} if a.lamina else {})}
             print(m, g.evaluate('(o) => graba(o)', o), flush=True); f.close(); ctx.close()
