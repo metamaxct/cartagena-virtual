@@ -3,7 +3,7 @@
 import { sites, progress } from './mini-links.js';
 import { LISTA } from './sombras/lista.js';
 
-export const CLAVES = { lugares: 'cartagena-lugares-v1', casos: 'cartagena-casos-v1', sombras: 'cartagena-sombras-v1' };
+export const CLAVES = { lugares: 'cartagena-lugares-v1', casos: 'cartagena-casos-v1', sombras: 'cartagena-sombras-v1', finales: 'cartagena-finales-v1' };
 
 // Sitios sin baliza de audioguía. Coordenadas del mapa del juego, sobre la calle que se nombra.
 export const PROPIOS = [
@@ -73,6 +73,9 @@ export function apunta(clase, id, almacen = deCasa()) {
   try { almacen?.setItem(CLAVES[clase], JSON.stringify([...v, id])); } catch { /* solo esta sesión */ }
   return true;
 }
+
+/** Cómo va una historia de sombras: null, 'vista' (de antes de apuntar finales), 'falta' (uno de los dos) o 'entera' */
+export function estadoSombra(id, almacen = deCasa()) { const n = lee(almacen, CLAVES.finales).filter((q) => q === `${id}-si` || q === `${id}-no`).length; return n > 1 ? 'entera' : n ? 'falta' : lee(almacen, CLAVES.sombras).includes(id) ? 'vista' : null; }
 
 export function crearLugares(balizas, { almacen = deCasa(), sellado = () => false } = {}) {
   const lista = reuneLugares(balizas), sesion = vistos('lugares', almacen);

@@ -1,0 +1,35 @@
+import { MANOS } from './comun.js';
+export default {
+  titulo: 'One Window Fewer', etiqueta: 'a street of poor houses, at night.', intro: 'Santa Lucía, Cartagena, 1804. Everyone in your street has fallen ill. You have not. You carry the light.',
+  botones: ['Open the door', 'Burn the sleeve'], otra: 'Another night',
+  voz: {
+    '1a': ['Cartagena, 1804.', 'People are falling ill, and no one knows why.'],
+    '1b': ['They all go out together in procession, to pray for it to stop.'],
+    '1c': ['It seems the disease was walking with them.'],
+    '2a': ['A bundle of clothes turns up in Santa Lucía.', 'It is at the skittle ground.'],
+    '2b': ['They say it belonged to a woman who has died.', 'And that the clothes carry the sickness inside.'],
+    '2c': ['They order it burned.'],
+    '3a': ['There was a street where everyone fell ill.'],
+    '3b': ['Everyone…', 'except one neighbour.'],
+    '3c': ['Imagine that it is you.', 'Every night there is one window fewer.'],
+    '3d': ['Until only yours is left.'],
+    '4a': ['There is a knock at the door.'],
+    '4b': ['There can be no one left out there.'],
+    '4c': ['A sleeve appears under the door.', 'It is empty.'],
+    '4d': ['And then it is not.'],
+    '4e': ['Do you open the door…', 'or burn the sleeve?'],
+    '4f': ['You open.', 'There is nobody.', 'Only the bundle, on the ground.'],
+    '4g': ['The clothes are clean.', 'They are your size.'],
+    '4h': ['And in the street there is light again.', 'In every window.'],
+    '4i': ['It catches at once.', 'It makes no smoke.'],
+    '4j': ['In the morning you go out.', 'You are well.', 'And there is no one to tell.'],
+    '4k': ['Then you see your shirt.', 'It has a sleeve missing.'],
+    '5a': ['Thousands of people died in little more than three months.'],
+    '5b': ['We do not even know that neighbour’s name.'],
+    '5c': ['If one day you find folded clothes in the street…'],
+    '5d': ['do not check whether they are your size.'],
+  },
+  ficha: `<h3>Documented</h3><p>On 19 September 1804 the yellow fever epidemic was declared. It was blamed on the crowds at a procession of prayer. It began in Santa Lucía and spread to other quarters. In the Calle de los Gitanos only one resident stayed healthy.</p><p>The next day, the Board of Health ordered the burning of a bundle of smuggled clothes that had turned up at the skittle ground in Santa Lucía. It was said to belong to a woman who had just died and to have brought the contagion.</p><p>Today we know that yellow fever is spread by mosquitoes, not by clothes.</p>
+<h3>Uncertain</h3><p>The death toll varies greatly with the source: from about 3,000 to more than 11,000. The Municipal Archive speaks of about 8,800 in little more than three months.</p>
+<h3>Invented</h3><p>Everything that happens to the neighbour: the windows, the sleeve and the two endings. We have found no legend that tells it. The street and the house are drawn freely. No figure portrays anyone.</p>${MANOS}`,
+};

@@ -10,7 +10,7 @@ import base64, io, json, re, subprocess as sp, sys, time
 from pathlib import Path
 ID, *QUE = sys.argv[1:]; modo = QUE[0]; op = lambda n, d=None: (QUE[QUE.index(n) + 1] if QUE.index(n) + 1 < len(QUE) else d) if n in QUE else None
 RAIZ = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(RAIZ / 'scripts/crimenes')); sys.argv = ['videos.py', 'sombras']; import videos as V, numpy as np
-S, SR, FPS, SALE, TALLER = V.S, V.SR, V.FPS, RAIZ / 'maquetas/sombras' / json.loads((Path(__file__).with_name('guion') / f'{ID}.json').read_text('utf8'))['video']['carpeta'], V.TALLER / 'sombras' / ID; TALLER.mkdir(parents=True, exist_ok=True); S.MAXVOZ = 60; PAGINA = 'sombras.html' + ('' if ID == 'sirio' else f'?h={ID}'); WEB = 'https://metamaxct.github.io/cartagena-virtual/' + PAGINA
+S, SR, FPS, SALE, TALLER = V.S, V.SR, V.FPS, RAIZ / 'maquetas/sombras' / json.loads((Path(__file__).with_name('guion') / f'{ID}.json').read_text('utf8'))['video']['carpeta'], V.TALLER / 'sombras' / ID; TALLER.mkdir(parents=True, exist_ok=True); S.MAXVOZ = 60; PAGINA = 'sombras.html' + ('' if ID == 'sirio' else f'?h={ID}'); WEB = 'https://metamaxct.github.io/cartagena-virtual/' + f'historias/{ID}.html'
 G = json.loads((RAIZ / f'scripts/sombras/guion/{ID}.json').read_text('utf8')); C = G['video']; GANCHO, TITULO, FECHA, ENTRADA, COLA = C['gancho'], C['titulo'], C['fecha'], 5.4, 8.0; CORTO = list(zip(C.get('planos', []), G['corto']))
 SONIDOS = re.findall(r'^export const (\w+)', (RAIZ / 'src/sombras/sonido.js').read_text('utf8'), re.M); VOCES = RAIZ / f'raw/cora/{ID}'
 MUDO = "const r=(n)=>(...a)=>window.anota?.(n,a);export const enciende=()=>{},calla=()=>{};" + ''.join(f"export const {n}=r('{n}');" for n in SONIDOS if n != 'calla')

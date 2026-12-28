@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0f14" />
+    <title>Paseo del misterio · Cartagena Virtual</title>
+    <meta name="description" content="Un recorrido a pie por Cartagena: cada crimen y cada historia de miedo se abre en el sitio donde ocurre." />
+    <meta property="og:site_name" content="Cartagena Virtual" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Paseo del misterio por Cartagena" />
+    <meta property="og:description" content="Un recorrido a pie por Cartagena: cada crimen y cada historia de miedo se abre en el sitio donde ocurre." />
+    <meta property="og:url" content="https://metamaxct.github.io/cartagena-virtual/paseo.html" />
+    <meta property="og:image" content="https://metamaxct.github.io/cartagena-virtual/assets/compartir/sombras.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Teatro de sombras: la sombra de una mano sobre la verja de un cementerio." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./src/paseo.css" />
+  </head>
+  <body>
+    <header><a href="./index.html" data-t="menu">Menú principal</a><button id="lengua" lang="en">English</button></header>
+    <main>
+      <section id="plano" aria-labelledby="titulo-plano">
+        <h2 id="titulo-plano" class="oculto" data-t="plano">Plano del paseo</h2>
+        <div id="lienzo"><svg aria-hidden="true"></svg><div id="chinchetas"></div><b id="yo" hidden></b></div>
+        <div class="mandos"><button id="mas" data-a="mas" aria-label="Acercar">+</button><button id="menos" data-a="menos" aria-label="Alejar">−</button><button id="todo" data-t="todo">Todo</button></div>
+        <small class="atrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL)</small>
+      </section>
+      <section id="guia">
+        <h1 data-t="titulo">Paseo del misterio</h1>
+        <p data-t="intro"></p>
+        <p class="largo" id="largo"></p>
+        <p class="gps"><button id="gps" class="papel" data-t="empieza">Seguirme en el plano</button><span id="estado" role="status" aria-live="polite"></span></p>
+        <p class="nota" data-t="privado"></p>
+        <ol id="paradas"></ol>
+        <h2 data-t="lejos">Fuera del paseo</h2>
+        <p data-t="porque"></p>
+        <ul id="lejos"></ul>
+        <p class="nota"><a href="./gps.html" data-t="otra">Ruta a pie por los monumentos, con audioguía</a></p>
+      </section>
+    </main>
+    <noscript>Este paseo necesita JavaScript.</noscript>
+    <script type="module" src="./src/paseo.js"></script>
+  </body>
+</html>

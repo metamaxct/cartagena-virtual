@@ -14,7 +14,7 @@ AVISO = 'Aviso: relata hechos violentos reales y tiene sobresaltos con ruidos fu
 NOTA = 'Libro desplegable hecho por código para este proyecto, con ilustraciones generadas con Gemini: las figuras no retratan a nadie. En el libro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Sonidos creados por código.'
 G = V.guiones(); una = lambda l: ' '.join('#' + x for x in dict.fromkeys(l))
 for c, C in V.CASO.items():
-    d = V.carpeta(c); d.mkdir(parents=True, exist_ok=True); s = G[c]; ti, tx = T[c]; url = f'{V.WEB}#{c}'; assert len(ti) <= 95 and len(s['titulo']) <= 90; f = d / 'capitulos.json'
+    d = V.carpeta(c); d.mkdir(parents=True, exist_ok=True); s = G[c]; ti, tx = T[c]; url = V.WEB.replace('crimenes.html', f'casos/{c}.html'); assert len(ti) <= 95 and len(s['titulo']) <= 90; f = d / 'capitulos.json'
     if f.exists():
         caps = [(t, n) for t, n in json.loads(f.read_text('utf8'))]; lista = '\n'.join(f'{int(t) // 60}:{int(t) % 60:02d} {n}' for i, (t, n) in enumerate(caps) if i == 0 or n != 'Ábrelo tú')
         (d / 'youtube.txt').write_text(f"""TÍTULO

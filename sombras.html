@@ -3,16 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex" />
     <title>Teatro de sombras · Cartagena Virtual</title>
+    <meta name="description" content="Historias de miedo de Cartagena contadas con sombras. La luz la llevas tú." />
+    <meta property="og:site_name" content="Cartagena Virtual" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content="Teatro de sombras: historias de miedo de Cartagena" />
+    <meta property="og:description" content="Historias de miedo de Cartagena contadas con sombras. La luz la llevas tú." />
+    <meta property="og:url" content="https://metamaxct.github.io/cartagena-virtual/sombras.html" />
+    <meta property="og:image" content="https://metamaxct.github.io/cartagena-virtual/assets/compartir/sombras.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Teatro de sombras: la sombra de una mano sobre la verja de un cementerio." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./assets/icon.svg" />
     <link rel="stylesheet" href="./src/sombras/sombras.css" />
   </head>
   <body data-fase="portada">
     <canvas id="tela" tabindex="0" aria-label="Teatro de sombras. La luz se mueve con el dedo, el ratón o las flechas."></canvas>
-    <nav aria-label="Teatro"><a class="mando" href="./index.html">Menú principal</a><span class="hueco"></span><button id="salta" hidden aria-label="Saltar escena">Saltar</button><button id="sonido" aria-pressed="true">Con sonido</button><button id="real">Qué es real</button></nav>
-    <div id="portada"><h1>Teatro de sombras</h1><p>Historias de miedo de Cartagena. La luz la llevas tú.</p><button id="enciende" class="papel" disabled>Preparando la tela…</button><nav id="cartel" aria-label="Otras historias" hidden></nav></div>
-    <div id="guion"><p id="texto" aria-live="polite"></p><div id="elige" role="group" aria-label="Decide" hidden><button id="alumbra" class="papel"></button><button id="apaga" class="papel oscuro"></button></div><div id="final" hidden><button id="otra" class="papel">Otra noche</button><button id="primera" class="papel oscuro">Desde el principio</button></div></div>
+    <nav aria-label="Teatro"><a class="mando" href="./index.html">Menú principal</a><span class="hueco"></span><button id="lengua" lang="en" hidden>English</button><button id="salta" hidden aria-label="Saltar escena">Saltar</button><button id="sonido" aria-pressed="true">Con sonido</button><button id="real">Qué es real</button></nav>
+    <div id="portada"><h1>Teatro de sombras</h1><p id="intro">Historias de miedo de Cartagena. La luz la llevas tú.</p><p id="visto" hidden></p><button id="enciende" class="papel" disabled>Preparando la tela…</button><p id="aviso" hidden></p><nav id="cartel" aria-label="Otras historias" hidden></nav></div>
+    <div id="guion"><p id="texto" aria-live="polite"></p><div id="elige" role="group" aria-label="Decide" hidden><button id="alumbra" class="papel"></button><button id="apaga" class="papel oscuro"></button></div><div id="final" hidden><p id="falta" hidden></p><button id="otra" class="papel">Otra noche</button><button id="primera" class="papel oscuro">Desde el principio</button><button id="comparte">Compartir</button></div></div>
     <dialog id="ficha" aria-labelledby="tr">
       <h2 id="tr">Qué es real</h2>
       <div></div>
@@ -24,7 +35,7 @@
       if (parent !== window) document.querySelector('nav a[href="./index.html"]').style.display = 'none';
     </script>
     <script type="module">
-      import('./src/sombras/sombras.js').catch((e) => { console.error(e); document.querySelector('#portada p').textContent = 'No se ha podido montar la tela: este navegador no tiene los gráficos que hacen falta o ha fallado la conexión.'; document.querySelector('#enciende').hidden = true; });
+      import('./src/sombras/sombras.js').catch((e) => { console.error(e); document.querySelector('#intro').textContent = 'No se ha podido montar la tela: este navegador no tiene los gráficos que hacen falta o ha fallado la conexión.'; document.querySelector('#enciende').hidden = true; });
     </script>
   </body>
 </html>

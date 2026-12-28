@@ -69,7 +69,7 @@ export function createWelcome({ current, choose, daylight, sound, toggleSound, e
     words = copy[dialog.lang];
     const tarjetas = {
       es: { 'four-cities': ['Cartagena en miniatura', miniLabel('es')], crimes: ['Crímenes de Cartagena', 'Casos reales en un libro desplegable'], shadows: ['Teatro de sombras', 'Historias de miedo. La luz la llevas tú'] },
-      en: { 'four-cities': ['Cartagena in miniature', miniLabel('en')], crimes: ['Crimes of Cartagena', 'Real cases in a pop-up book (in Spanish)'], shadows: ['Shadow theatre', 'Ghost stories. You carry the light (in Spanish)'] },
+      en: { 'four-cities': ['Cartagena in miniature', miniLabel('en')], crimes: ['Crimes of Cartagena', 'Real cases in a pop-up book (in Spanish)'], shadows: ['Shadow theatre', 'Ghost stories. You carry the light (English captions)'] },
       fr: { 'four-cities': ['Carthagène en miniature', miniLabel('fr')], crimes: ['Crimes de Carthagène', 'Des affaires réelles dans un livre animé (en espagnol)'], shadows: ['Théâtre d’ombres', 'Histoires de peur. La lumière, c’est vous (en espagnol)'] },
     }[dialog.lang];
     for (const [id, [titulo, nota]] of Object.entries(tarjetas)) {

@@ -2,11 +2,15 @@
 import { abre } from './tela.js';
 import * as son from './sonido.js';
 import { LISTA, ENSAYO } from './lista.js';
-import { apunta } from '../lugares.js';
+import { apunta, estadoSombra } from '../lugares.js';
+import { idioma, cambia } from './idioma.js';
 const $ = (s) => document.querySelector(s), lienzo = $('#tela'), texto = $('#texto'), elige = $('#elige'), final = $('#final'), quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const mezcla = (a, b, k) => a + (b - a) * k, corta = (x) => Math.max(0, Math.min(1, x)), suave = (a, b, x) => { x = corta((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const cual = new URLSearchParams(location.search).get('h'), id = [...LISTA, ...ENSAYO].some((q) => q.id === cual) ? cual : 'sirio', ensayo = ENSAYO.some((q) => q.id === id), deVoz = id === 'sirio' ? './assets/sombras/voz/' : `./assets/sombras/voz/${id}/`;
 const [modulo, { VOZ }] = await Promise.all([import(`./historias/${id}.js`), import(id === 'sirio' ? './voz.js' : `./voz/${id}.js`)]);
+// en inglés cambian los rótulos y los mandos; la voz y los tiempos son los mismos
+const EN = idioma() === 'en' && !ensayo ? await Promise.all([import(`./en/${id}.js`), import('./en/comun.js')]).then(([a, b]) => ({ ...a.default, ...b })) : null;
+const ROTULOS = EN?.MANDOS ?? { con: 'Con sonido', sin: 'Sin sonido', enciende: 'Encender la luz', otra: 'Otra noche', copiado: 'Enlace copiado', falta: 'Te falta el otro final', vista: 'Ya vista', entera: 'Vista, con los dos finales', serie: 'teatro de sombras', aria: ['Teatro de sombras: ', ' La luz se mueve con el dedo, el ratón o las flechas.'] };
 const tela = await abre(lienzo, './assets/sombras/', modulo.piezas, modulo.manos);
 let ancho = 1, alto = 1, escala = 1, vertical = false, paneo = 0;
 function mide() { ancho = lienzo.clientWidth; alto = lienzo.clientHeight; vertical = ancho / alto < 1.25; escala = vertical ? Math.min(alto * 0.33, ancho * 0.8) : Math.max(alto / 2, ancho / 3.56); }
@@ -19,15 +23,15 @@ const f = { n: -1, brillo: 0.16, manda: null, mira: null, hondura: -0.36, mueve:
 const luz = { x: -0.5, y: 0.1 }, meta = { x: -0.5, y: 0.1 }; let dedo = null, tocado = false;
 
 // ——— reloj, tramos y voz ———
-let citas = [], tramos = [], reloj = 0, guion = null, espera = null;
+let citas = [], tramos = [], reloj = 0, decidido = null, guion = null, espera = null;
 const luego = (s, fn) => citas.push({ t: reloj + s, fn });
 const va = (o, k, a, s, curva = (x) => x * x * (3 - 2 * x)) => { tramos = tramos.filter((q) => q.o !== o || q.k !== k); tramos.push({ o, k, de: o[k], a, t: reloj, s, curva }); };
 const vaFondo = (c, s) => c.forEach((v, i) => va(e.fondo, i, v, s));
 const recta = (x) => x, cae = (x) => x * x;
-const di = (s) => { texto.classList.remove('sale'); texto.textContent = s; void texto.offsetWidth; if (s) texto.classList.add('sale'); };
+const di = (s) => { texto.classList.remove('sale'); texto.textContent = EN?.di?.[s] ?? s; void texto.offsetWidth; if (s) texto.classList.add('sale'); };
 const voz = new Audio(); voz.preload = 'auto'; let conSonido = true;
 /** dice una frase del guion con sus rótulos y devuelve lo que dura */
-function habla(n) { const v = VOZ[n]; voz.pause(); if (!ensayo) { voz.src = `${deVoz}${n}.mp3`; voz.muted = !conSonido; voz.play().catch(() => {}); } v.r.forEach(([s, fr]) => (s ? luego(s, () => di(fr)) : di(fr))); return v.d; }
+function habla(n) { const v = VOZ[n]; voz.pause(); if (!ensayo) { voz.src = `${deVoz}${n}.mp3`; voz.muted = !conSonido; voz.play().catch(() => {}); } v.r.forEach(([s, es], i) => { const fr = EN?.voz[n][i] ?? es; return s ? luego(s, () => di(fr)) : di(fr); }); return v.d; }
 const golpea = (ruido, fuerza) => { ruido(fuerza); if (!quieto.matches) e.temblor = 1; };
 const enciende = (b = 1) => { son.fosforo(); f.brillo = b; };
 
@@ -40,7 +44,7 @@ function* busca(x, y, plazo = 9, radio = 0.4, queda = 0.7) { let n = 0; const ce
 /** enseña los dos botones y espera; devuelve true si se elige el primero */
 function* decide() { elige.hidden = false; yield () => f.elegido; elige.hidden = true; citas = []; voz.pause(); di(''); return f.elegido === 'si'; }
 
-const M = { e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, corta, suave, recta, cae, pieza, luego, va, vaFondo, di, habla, golpea, enciende, son, VOZ, o, busca, guia, decide, manoViva, elige, quieto, calla: () => voz.pause(), limpia: () => { citas = []; }, reloj: () => reloj, tocada: () => tocado, acaba: () => { if (!ensayo) apunta('sombras', id); final.hidden = false; document.body.dataset.fin = 'si'; } };
+const M = { e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, corta, suave, recta, cae, pieza, luego, va, vaFondo, di, habla, golpea, enciende, son, VOZ, o, busca, guia, decide, manoViva, elige, quieto, calla: () => voz.pause(), limpia: () => { citas = []; }, reloj: () => reloj, tocada: () => tocado, acaba: () => { if (!ensayo) apunta('sombras', id); if (!ensayo && decidido) apunta('finales', `${id}-${decidido}`); $('#falta').hidden = estadoSombra(id) !== 'falta'; final.hidden = false; document.body.dataset.fin = 'si'; } };
 const H = modulo.default(M), ESCENAS = H.escenas, ULTIMA = ESCENAS.length - 1, DUDA = H.elige.escena;
 
 function manoViva(dt) {
@@ -62,10 +66,10 @@ function avanza(dt) {
 }
 function cierra(n) { guion = null; voz.pause(); di(''); elige.hidden = true; citas = []; va(e, 'telon', 0, 1.1); luego(1.3, () => monta(n)); }
 
-const empieza = (n = 0, ...a) => { $('#portada').hidden = true; document.body.dataset.fase = 'obra'; son.enciende(); monta(n, ...a); lienzo.focus({ preventScroll: true }); };
+const empieza = (n = 0, ...a) => { $('#portada').hidden = true; document.body.dataset.fase = 'obra'; son.enciende(); decidido = null; monta(n, ...a); lienzo.focus({ preventScroll: true }); };
 $('#enciende').onclick = () => empieza(Math.max(0, Math.min(ULTIMA, (+location.hash.slice(1) || 1) - 1))); $('#otra').onclick = () => empieza(DUDA, true); $('#primera').onclick = () => empieza(0); $('#salta').onclick = () => { if (f.n >= 0 && f.n < ULTIMA) cierra(f.n + 1); lienzo.focus({ preventScroll: true }); };
-$('#alumbra').onclick = () => { f.elegido = 'si'; }; $('#apaga').onclick = () => { f.elegido = 'no'; };
-$('#sonido').onclick = (ev) => { conSonido = !conSonido; ev.target.setAttribute('aria-pressed', conSonido); ev.target.textContent = conSonido ? 'Con sonido' : 'Sin sonido'; voz.muted = !conSonido; son.calla(!conSonido); };
+$('#alumbra').onclick = () => { f.elegido = decidido = 'si'; }; $('#apaga').onclick = () => { f.elegido = decidido = 'no'; };
+$('#sonido').onclick = (ev) => { conSonido = !conSonido; ev.target.setAttribute('aria-pressed', conSonido); ev.target.textContent = conSonido ? ROTULOS.con : ROTULOS.sin; voz.muted = !conSonido; son.calla(!conSonido); };
 $('#real').onclick = () => { $('#ficha').showModal(); para(true); }; $('#ficha button').onclick = () => $('#ficha').close(); $('#ficha').addEventListener('close', () => para(false));
 
 // ——— la luz ———
@@ -95,10 +99,15 @@ let sonaba = false;
 function para(si) { if (manual || vivo === !si) return; vivo = !si; if (si) { sonaba = !voz.paused; voz.pause(); son.calla(true); } else { if (sonaba) voz.play().catch(() => {}); son.calla(!conSonido); antes = performance.now(); requestAnimationFrame(bucle); } }
 document.addEventListener('visibilitychange', () => para(document.hidden || $('#ficha').open));
 // la portada de cada historia y el cartel con las demás
-document.title = `${H.titulo}, teatro de sombras · Cartagena Virtual`; lienzo.setAttribute('aria-label', `Teatro de sombras: ${H.etiqueta} La luz se mueve con el dedo, el ratón o las flechas.`);
-$('#portada h1').textContent = H.titulo; $('#portada p').textContent = H.intro; $('#ficha div').innerHTML = H.ficha; [$('#alumbra').textContent, $('#apaga').textContent] = H.elige.botones; $('#otra').textContent = H.elige.otra ?? 'Otra noche';
-$('#cartel').append(...LISTA.filter((q) => q.id !== id).map((q) => { const a = document.createElement('a'); a.href = q.id === 'sirio' ? './sombras.html' : `./sombras.html?h=${q.id}`; a.innerHTML = `<b>${q.titulo}</b><span>${q.lugar}</span>`; return a; })); $('#cartel').hidden = false;
+if (EN) { document.documentElement.lang = 'en'; Object.assign(H, { titulo: EN.titulo, etiqueta: EN.etiqueta, intro: EN.intro, ficha: EN.ficha + H.ficha.slice(H.ficha.indexOf('<h3>Fuentes</h3>')).replace('Fuentes', 'Sources'), elige: { ...H.elige, botones: EN.botones, otra: EN.otra } }); for (const [q, k] of [['nav a.mando', 'menu'], ['#salta', 'salta'], ['#sonido', 'con'], ['#real', 'real'], ['#tr', 'real'], ['#primera', 'primera'], ['#comparte', 'comparte'], ['#ficha button', 'vuelve']]) $(q).textContent = ROTULOS[k]; for (const [q, k] of [['#salta', 'saltaEscena'], ['#cartel', 'cartel'], ['#elige', 'decide']]) $(q).setAttribute('aria-label', ROTULOS[k]); $('#lengua').textContent = 'Español'; $('#lengua').lang = 'es'; $('#aviso').textContent = ROTULOS.voz; $('#aviso').hidden = false; }
+$('#lengua').hidden = ensayo; $('#lengua').onclick = () => cambia(EN ? 'es' : 'en');
+document.title = `${H.titulo}, ${ROTULOS.serie} · Cartagena Virtual`; $('meta[name=description]').content = H.intro; lienzo.setAttribute('aria-label', ROTULOS.aria.join(H.etiqueta));
+$('#portada h1').textContent = H.titulo; $('#intro').textContent = H.intro; $('#ficha div').innerHTML = H.ficha; [$('#alumbra').textContent, $('#apaga').textContent] = H.elige.botones; $('#otra').textContent = H.elige.otra ?? ROTULOS.otra; $('#falta').textContent = ROTULOS.falta;
+const visto = estadoSombra(id); $('#visto').hidden = !visto; $('#visto').textContent = ROTULOS[visto] ?? '';
+$('#cartel').append(...LISTA.filter((q) => q.id !== id).map((q) => { const a = document.createElement('a'), [titulo, lugar] = EN?.LISTA[q.id] ?? [q.titulo, q.lugar], como = estadoSombra(q.id); a.href = q.id === 'sirio' ? './sombras.html' : `./sombras.html?h=${q.id}`; a.innerHTML = `<b>${titulo}</b><span>${lugar}</span>${como ? `<i>${ROTULOS[como]}</i>` : ''}`; if (como) a.dataset.visto = como; return a; })); $('#cartel').hidden = false;
+// se comparte la página de historias/, que lleva su propia imagen: quien la abre pasa directamente a esta
+$('#comparte').onclick = async () => { const url = new URL(`./historias/${id}.html${EN ? '?l=en' : ''}`, location.href).href, b = $('#comparte'), antes = b.textContent; if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: H.titulo, url }).catch(() => {}); return; } try { await navigator.clipboard.writeText(url); b.textContent = ROTULOS.copiado; setTimeout(() => { b.textContent = antes; }, 2400); } catch { prompt(ROTULOS.copiado, url); } };
 H.portada();
-$('#enciende').disabled = false; $('#enciende').textContent = 'Encender la luz'; requestAnimationFrame(bucle);
+$('#enciende').disabled = false; $('#enciende').textContent = ROTULOS.enciende; requestAnimationFrame(bucle);
 /** taller: lo que usa scripts/sombras/videos.py para dirigir las escenas con otro montaje */
 window.sombras = { id, VOZ, e, f, h, luz, meta, monta, empieza, taller: { va, manoViva, dirige(g) { guion = g; espera = 0; hasta = 0; } }, toca(x, y) { tocado = true; dedo = null; meta.x = x; meta.y = y; }, avanza(s) { manual = true; vivo = false; for (let i = 0; i < Math.round(s * 60); i++) paso(1 / 60); tela.pinta(e); }, sigue() { manual = false; vivo = true; antes = performance.now(); requestAnimationFrame(bucle); }, get nitidez() { return nitidez; }, get reloj() { return reloj; } };
