@@ -1,65 +1,80 @@
-// Sonido del teatro de sombras, todo sintetizado: mar, viento, golpes en el casco y en la puerta.
-let c = null, sale = null, mar = null, viento = null, mudo = false;
-const banda = (largo, forma = () => 1) => { const n = c.sampleRate * largo | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * forma(i / n); const s = c.createBufferSource(); s.buffer = b; return s; };
-const filtro = (tipo, f, q = 0.7) => { const b = c.createBiquadFilter(); b.type = tipo; b.frequency.value = f; b.Q.value = q; return b; };
+// Sonido del teatro de sombras, todo sintetizado en timbres.js. Aquí se reparte: volumen, sitio, sala y variantes, para que nada suene dos veces igual.
+// Todo es síncrono después de enciende(): la grabadora de vídeos dispara los sonidos sin esperar.
+import * as T from './timbres.js';
+let c = null, sale = null, mar = null, viento = null, cuarto = null, cueva = null, mudo = false; const hechos = new Map();
 const vol = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
 const seguro = (fn) => (...a) => { try { if (c) fn(...a); } catch { /* sin sonido */ } };
+const guarda = (canales, sr) => { const b = c.createBuffer(canales.length, canales[0].length, sr); canales.forEach((d, i) => b.getChannelData(i).set(d)); return b; };
+function bucle(datos, sr, v) { const b = guarda([datos], sr), g = vol(v); for (const [de, pan] of [[0, -0.75], [0.43, 0.75]]) { const s = c.createBufferSource(), p = c.createStereoPanner(); s.buffer = b; s.loop = true; p.pan.value = pan; s.connect(p).connect(g); s.start(0, b.duration * de); } g.connect(sale); return g; }
+function eco(largo, brillo) { const k = c.createConvolver(); k.buffer = guarda(T.sala(c.sampleRate, largo, brillo), c.sampleRate); k.connect(sale); return k; }
+const MAR = 0.10, VIENTO = 0.10;
 export function enciende() {
   try {
     if (!c) {
       c = new AudioContext(); sale = vol(mudo ? 0 : 0.9); const k = c.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 8; sale.connect(k).connect(c.destination);
-      const s = banda(9); s.loop = true; mar = vol(0.10); s.connect(filtro('lowpass', 420)).connect(mar).connect(sale); const o = c.createOscillator(), p = vol(0.055); o.frequency.value = 0.11; o.connect(p).connect(mar.gain); o.start(); s.start();
-      const w = banda(11); w.loop = true; viento = vol(0.035); const f = filtro('bandpass', 520, 5), lf = c.createOscillator(), lp = vol(210); lf.frequency.value = 0.07; lf.connect(lp).connect(f.frequency); lf.start(); w.connect(f).connect(viento).connect(sale); w.start();
+      cuarto = eco(1.1, 5200); cueva = eco(2.9, 3000); mar = bucle(T.mar(12000), 12000, MAR); viento = bucle(T.viento(8000), 8000, VIENTO); if (!c.startRendering) adelanta();
     }
     if (c.state === 'suspended') c.resume();
   } catch { c = null; }
 }
 export const calla = (si) => { mudo = si; if (c) sale.gain.setTargetAtTime(si ? 0 : 0.9, c.currentTime, 0.05); };
 /** sube o baja el ambiente: 0 silencio, 1 normal */
-export const ambiente = seguro((v, tarda = 0.8, agua = v) => { mar.gain.setTargetAtTime(0.10 * agua, c.currentTime, tarda); viento.gain.setTargetAtTime(0.035 * v, c.currentTime, tarda); });
-/** golpe de nudillos en un casco de hierro hueco: porrazo sordo y resonancia inarmónica larga */
-export const casco = seguro((fuerza = 1) => { const t = c.currentTime; for (const [f, v, l] of [[58, 0.6, 1.3], [97, 0.34, 1.9], [161, 0.2, 2.6], [274, 0.09, 2.1], [431, 0.04, 1.2]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f * 1.02, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * fuerza, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + l); o.connect(g).connect(sale); o.start(t); o.stop(t + l + 0.05); } const s = banda(0.06, (x) => (1 - x) ** 4); s.connect(filtro('bandpass', 700, 1.2)).connect(vol(0.5 * fuerza)).connect(sale); s.start(); });
+export const ambiente = seguro((v, tarda = 0.8, agua = v) => { mar.gain.setTargetAtTime(MAR * agua, c.currentTime, tarda); viento.gain.setTargetAtTime(VIENTO * v, c.currentTime, tarda); });
+
+/** igualan el volumen de cada timbre (todos salen con pico 1) */
+const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.65, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.6, sopla: 0.36, aleteo: 0.5, bomba: 0.5, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9 };
+/** calcula una variante nueva o reutiliza una que no sea la última que sonó */
+function saca(nombre, a, sr, variantes) { const clave = nombre + a, L = hechos.get(clave) || []; hechos.set(clave, L); let b; if (L.length < variantes) { const y = T[nombre](sr, ...a); b = guarda(Array.isArray(y) ? y : [y], sr); } else b = L.splice(Math.random() * (L.length - 1) | 0, 1)[0]; L.push(b); return b; }
+/** en la página, deja hechos a ratos libres los más pesados, para que ninguno pare la imagen; en los vídeos no hace falta */
+function adelanta() { const P = ['ola', 'derrumbe', 'bomba', 'gallo', 'polvo', 'achica', 'casco', 'fosforo', 'madera', 'puerta', 'gota', 'paso']; const libre = window.requestIdleCallback || ((f) => setTimeout(f, 120)), uno = () => { const n = P.shift(); if (!n) return; try { if (!hechos.has(n)) { hechos.set(n, []); saca(n, [], c.sampleRate, 1); } } catch { /* se hará al usarlo */ } libre(uno); }; libre(uno); }
+/** toca una de las variantes de un timbre: a = con qué se calcula; en, pan, ritmo; seco, chica y grande = cuánto va directo, a la sala y a la cueva */
+function toca(nombre, v, { a = [], en = 0, pan = 0, ritmo = 1, baila = 0.05, seco = 1, chica = 0.35, grande = 0, sr = c.sampleRate, variantes = 4, igual = null } = {}) {
+  const b = igual || saca(nombre, a, sr, variantes), s = c.createBufferSource(), g = vol(v * NIVEL[nombre]), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = ritmo * (1 + (Math.random() * 2 - 1) * baila); p.pan.value = pan; s.connect(g).connect(p); for (const [k, d] of [[seco, sale], [chica, cuarto], [grande, cueva]]) if (k) p.connect(vol(k)).connect(d); s.start(c.currentTime + en); return b;
+}
+/** lo grande ocupa toda la tela: la misma toma a los dos lados, con velocidades algo distintas para que se separen */
+const ancho = (nombre, v, abre, q) => { const igual = toca(nombre, v, { ...q, pan: -abre, ritmo: 0.98, baila: 0 }); toca(nombre, v, { ...q, igual, pan: abre, ritmo: 1.03, baila: 0 }); };
+const lado = (k = 0.25) => (Math.random() * 2 - 1) * k;
+/** golpe de nudillos en un casco de hierro hueco */
+export const casco = seguro((fuerza = 1) => toca('casco', fuerza, { chica: 0, grande: 0.5 }));
 /** golpe en una puerta de madera */
-export const puerta = seguro((fuerza = 1) => { const t = c.currentTime; for (const [f, v] of [[96, 0.9], [188, 0.4], [320, 0.16]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f * 1.7, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * fuerza, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g).connect(sale); o.start(t); o.stop(t + 0.25); } const s = banda(0.07, (x) => (1 - x) ** 5); s.connect(filtro('bandpass', 1100, 1.5)).connect(vol(0.6 * fuerza)).connect(sale); s.start(); });
-/** nota grave que crece mientras la mano se acerca */
-export const crece = seguro((largo = 6, fuerza = 0.16) => { const t = c.currentTime, g = c.createGain(), l = filtro('lowpass', 180); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(fuerza, t + largo * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + largo + 1.5); l.frequency.exponentialRampToValueAtTime(900, t + largo); for (const f of [55, 55.7, 82.4, 116.5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(l); o.start(t); o.stop(t + largo + 1.6); } l.connect(g).connect(sale); });
+export const puerta = seguro((fuerza = 1) => toca('puerta', fuerza, { chica: 0.6 }));
+/** algo enorme que se arrastra y crece mientras la mano se acerca */
+export const crece = seguro((largo = 6, fuerza = 0.16) => { ancho('crece', fuerza, 0.6, { a: [largo], sr: 8000, chica: 0, grande: 0.35, variantes: 2 }); });
 /** fósforo */
-export const fosforo = seguro((fuerza = 1) => { const s = banda(0.7, (x) => Math.min(1, x * 30) * (1 - x) ** 3); s.connect(filtro('highpass', 2400)).connect(vol(0.35 * fuerza)).connect(sale); s.start(); });
+export const fosforo = seguro((fuerza = 1) => toca('fosforo', fuerza, { pan: lado(), chica: 0.2 }));
 /** golpe de mar: una ola grande que rompe contra piedra */
-export const ola = seguro((fuerza = 1) => { const s = banda(4.5, (x) => Math.min(1, x * 7) * (1 - x) ** 2.2), l = filtro('lowpass', 300); l.frequency.setValueAtTime(240, c.currentTime); l.frequency.linearRampToValueAtTime(2600, c.currentTime + 0.6); l.frequency.exponentialRampToValueAtTime(260, c.currentTime + 4); s.connect(l).connect(vol(0.85 * fuerza)).connect(sale); s.start(); });
+export const ola = seguro((fuerza = 1) => { ancho('ola', fuerza, 0.6, { chica: 0, grande: 0.15 }); });
 /** hierro que se rasga y cruje, con quejidos que bajan de tono */
-export const cruje = seguro((largo = 3, fuerza = 1) => { const t0 = c.currentTime; for (let i = 0; i < 9; i++) { const t = t0 + (i / 9) * largo * 0.8 + Math.random() * 0.12, o = c.createOscillator(), g = c.createGain(), f = 70 + Math.random() * 190; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.62, t + 0.7); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.17 * fuerza, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); o.connect(filtro('bandpass', 260 + Math.random() * 500, 4)).connect(g).connect(sale); o.start(t); o.stop(t + 0.85); } const s = banda(largo, (x) => (1 - x) ** 1.6 * (0.4 + 0.6 * Math.abs(Math.sin(x * 40)))); s.connect(filtro('bandpass', 330, 0.8)).connect(vol(0.55 * fuerza)).connect(sale); s.start(); });
-const tono = (f, v, t, l, { baja = 1, ataque = 0.006, tipo = 'sine', a = sale } = {}) => { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * baja, t + l); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + l); o.connect(g).connect(a); o.start(t); o.stop(t + l + 0.05); };
-const soplo = (l, forma, f, q, v, tipo = 'bandpass') => { const s = banda(l, forma), b = filtro(tipo, f, q); s.connect(b).connect(vol(v)).connect(sale); s.start(); return b; };
+export const cruje = seguro((largo = 3, fuerza = 1) => toca('cruje', fuerza, { a: [largo], chica: 0, grande: 0.6, variantes: 2 }));
 /** campana lejana */
-export const campana = seguro((fuerza = 1) => { const t = c.currentTime; for (const [f, v, l] of [[196, 0.16, 6], [392.6, 0.10, 4.6], [470, 0.09, 3.6], [588, 0.05, 2.6], [784, 0.03, 2]]) tono(f, v * fuerza, t, l); });
+export const campana = seguro((fuerza = 1) => toca('campana', fuerza, { sr: 12000, baila: 0, pan: 0.2, seco: 0.7, chica: 0, grande: 0.6, variantes: 1 }));
 /** gozne de hierro que chirría */
-export const verja = seguro((largo = 1.6) => { const t = c.currentTime; for (let i = 0; i < 7; i++) { const o = c.createOscillator(), g = c.createGain(), f = 520 + 260 * Math.sin(i * 1.7) + i * 40, a = t + (i / 7) * largo; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, a); o.frequency.linearRampToValueAtTime(f * 1.22, a + 0.22); g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(0.05, a + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.3); o.connect(filtro('bandpass', 1300, 5)).connect(g).connect(sale); o.start(a); o.stop(a + 0.35); } });
+export const verja = seguro((largo = 1.6) => toca('verja', 1, { a: [largo], chica: 0.5, variantes: 2 }));
 /** algo que hurga en una cerradura */
-export const cerradura = seguro(() => { const t = c.currentTime; for (const d of [0, 0.07, 0.19]) { tono(1900 + d * 2600, 0.10, t + d, 0.05); tono(620, 0.12, t + d, 0.07); } soplo(0.25, (x) => (Math.sin(x * 60) > 0 ? 1 : 0.2) * (1 - x), 2600, 2, 0.16); });
+export const cerradura = seguro(() => toca('cerradura', 1, { chica: 0.4 }));
 /** soplo que apaga una llama */
-export const sopla = seguro(() => { soplo(0.45, (x) => Math.min(1, x * 9) * (1 - x) ** 2, 900, 0.8, 0.4); });
-/** gallo al amanecer */
-export const gallo = seguro((fuerza = 0.05) => { const t = c.currentTime + 0.4; for (const [d, f0, f1, l] of [[0, 520, 700, 0.16], [0.24, 640, 820, 0.18], [0.5, 760, 980, 0.34], [0.86, 960, 560, 0.62]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t + d); o.frequency.linearRampToValueAtTime(f1, t + d + l); g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(fuerza, t + d + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + d + l); o.connect(filtro('bandpass', 1500, 1.4)).connect(g).connect(sale); o.start(t + d); o.stop(t + d + l + 0.05); } });
-/** piedras que caen: polvo, golpes sordos y un trueno corto */
-export const derrumbe = seguro((fuerza = 1) => { const t = c.currentTime; soplo(3.6, (x) => Math.min(1, x * 14) * (1 - x) ** 2, 220, 0.6, 1.5 * fuerza, 'lowpass'); for (let i = 0; i < 12; i++) tono(60 + Math.random() * 110, 0.42 * fuerza * (1 - i / 14), t + Math.random() * 1.7, 0.22, { baja: 0.5 }); });
+export const sopla = seguro(() => toca('sopla', 1, { pan: lado(), chica: 0.2 }));
+/** gallo al amanecer, lejos, y otro que le contesta más lejos aún */
+export const gallo = seguro((fuerza = 0.05) => { const f = fuerza / 0.05; toca('gallo', f, { en: 0.4, pan: -0.35, seco: 0.55, chica: 0, grande: 0.75 }); toca('gallo', f * 0.22, { en: 3.1, pan: 0.6, ritmo: 0.9, seco: 0.2, chica: 0, grande: 1.2 }); });
+/** piedras que caen: polvo, golpes sordos y retumbo */
+export const derrumbe = seguro((fuerza = 1) => { ancho('derrumbe', fuerza, 0.55, { chica: 0, grande: 0.4 }); });
 /** polvo y piedrecillas */
-export const polvo = seguro((fuerza = 1) => { soplo(1.8, (x) => (Math.random() < 0.12 ? 1 : 0.16) * (1 - x) ** 1.5, 2100, 0.9, 0.42 * fuerza); });
-/** madera que cruje bajo peso */
-export const madera = seguro((fuerza = 1) => { const t = c.currentTime; for (let i = 0; i < 9; i++) tono(150 + Math.random() * 120, 0.16 * fuerza, t + i * (0.05 + Math.random() * 0.05), 0.09, { tipo: 'sawtooth', baja: 0.7 }); });
-/** gota que cae en agua, con eco */
-export const gota = seguro((fuerza = 1) => { const t = c.currentTime; [0, 0.28, 0.55].forEach((d, i) => tono(900 - i * 40, 0.11 * fuerza / (i * 2 + 1), t + d, 0.09, { baja: 1.7 })); });
+export const polvo = seguro((fuerza = 1) => toca('polvo', fuerza, { pan: lado(0.5), chica: 0.2, grande: 0.3 }));
+/** madera que cruje bajo peso: con más fuerza, viga más gruesa */
+export const madera = seguro((fuerza = 1) => toca('madera', fuerza, { ritmo: 1.14 - 0.16 * fuerza, baila: 0.08, pan: lado(0.4), chica: 0.45, grande: 0.12, variantes: 6 }));
+/** gota que cae en agua, en un sitio hueco */
+export const gota = seguro((fuerza = 1) => toca('gota', fuerza, { pan: lado(0.5), baila: 0.1, seco: 0.7, chica: 0, grande: 0.9, variantes: 5 }));
 /** uñas en la madera */
-export const rasca = seguro((fuerza = 1) => { for (let k = 0; k < 3; k++) { const s = banda(0.42, (x) => (0.35 + 0.65 * Math.abs(Math.sin(x * 46))) * Math.min(1, x * 8) * (1 - x)); s.connect(filtro('bandpass', 1500 - k * 180, 1.6)).connect(vol(0.75 * fuerza)).connect(sale); s.start(c.currentTime + k * 0.36); } });
+export const rasca = seguro((fuerza = 1) => toca('rasca', fuerza, { chica: 0.35 }));
 /** cañonazo lejano: retumbo y eco */
-export const bomba = seguro((fuerza = 1) => { const t = c.currentTime; tono(62, 0.75 * fuerza, t, 1.6, { baja: 0.45 }); tono(38, 0.5 * fuerza, t + 0.03, 2.2, { baja: 0.6 }); soplo(2.6, (x) => Math.min(1, x * 40) * (1 - x) ** 3, 300, 0.6, 0.9 * fuerza, 'lowpass'); });
+export const bomba = seguro((fuerza = 1) => toca('bomba', fuerza, { pan: lado(0.5), baila: 0.08, chica: 0, grande: 0.45 }));
 /** pasos sobre losas */
-export const pasos = seguro((cuantos = 6, fuerza = 1) => { const t = c.currentTime; for (let i = 0; i < cuantos; i++) { tono(120, 0.2 * fuerza, t + i * 0.62, 0.09, { baja: 0.6 }); tono(420, 0.05 * fuerza, t + i * 0.62 + 0.05, 0.05); } });
+export const pasos = seguro((cuantos = 6, fuerza = 1) => { for (let i = 0; i < cuantos; i++) toca('paso', fuerza * (0.82 + Math.random() * 0.3) * (i % 2 ? 0.9 : 1), { en: Math.max(0, i * 0.62 + (i ? lado(0.028) : 0)), pan: i % 2 ? 0.1 : -0.1, ritmo: i % 2 ? 1.04 : 0.98, chica: 0.35, grande: 0.25, variantes: 7 }); });
 /** una palmada, seca y con eco de sala */
-export const palma = seguro((fuerza = 1) => { [0, 0.09, 0.21].forEach((d, i) => { const s = banda(0.09, (x) => Math.min(1, x * 60) * (1 - x) ** 5); s.connect(filtro('bandpass', 1250 - i * 260, 0.9)).connect(vol(1.5 * fuerza / (i * 2.6 + 1))).connect(sale); s.start(c.currentTime + d); }); });
+export const palma = seguro((fuerza = 1) => toca('palmada', fuerza, { chica: 0.5, grande: 0.45, variantes: 6 }));
 /** muchas palmas: crecen, se sostienen y se cortan de golpe */
-export const aplauso = seguro((largo = 5, fuerza = 1, sube = 0.35) => { const n = Math.round(largo * 46), t = c.currentTime; for (let i = 0; i < n; i++) { const x = i / n; if (Math.random() > Math.min(1, 0.08 + x / sube)) continue; const s = banda(0.05, (y) => Math.min(1, y * 40) * (1 - y) ** 4); s.connect(filtro('bandpass', 700 + Math.random() * 1300, 1)).connect(vol((0.10 + Math.random() * 0.22) * fuerza)).connect(sale); s.start(t + x * largo + Math.random() * 0.04); } });
+export const aplauso = seguro((largo = 5, fuerza = 1, sube = 0.35) => toca('aplauso', fuerza, { a: [largo, sube], baila: 0, chica: 0.35, grande: 0.12, variantes: 1 }));
 /** un golpe de bomba de cadena: hierro, madera y agua que sube */
-export const achica = seguro((fuerza = 1) => { const t = c.currentTime; tono(84, 0.32 * fuerza, t, 0.2, { baja: 0.6 }); for (let i = 0; i < 4; i++) tono(1250 + i * 170, 0.035 * fuerza, t + 0.1 + i * 0.09, 0.06, { tipo: 'square' }); soplo(0.9, (x) => Math.sin(x * 3.14) ** 2, 640, 0.8, 0.26 * fuerza); });
+export const achica = seguro((fuerza = 1) => toca('achica', fuerza, { chica: 0.2, grande: 0.3 }));
 /** aleteo */
-export const aleteo = seguro((fuerza = 1) => { soplo(1.1, (x) => Math.max(0, Math.sin(x * 50)) * (1 - x), 700, 0.7, 0.5 * fuerza); });
+export const aleteo = seguro((fuerza = 1) => toca('aleteo', fuerza, { pan: lado(0.3), chica: 0.3 }));
