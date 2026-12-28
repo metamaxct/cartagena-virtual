@@ -12,7 +12,8 @@ function retainingWalls(world, quad) {
     return s > -2 && s < tunnel.length + 2 && Math.abs(side) < tunnel.half + 1.5;
   });
   for (const [road, pieces] of world.decks.surfaced) {
-    if (road.span) continue;
+    // Las nuevas rasantes llevan su talud en la propia malla de asfalto.
+    if (road.span || road.graded) continue;
     const half = road.w / 2 + 0.2;
     for (const { a, b, y } of pieces) {
       const length = Math.hypot(b[0] - a[0], b[1] - a[1]);

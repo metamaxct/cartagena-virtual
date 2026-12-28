@@ -1,3 +1,4 @@
+import {gradeRoads} from './road-grading.js';
 // Lógica del mundo sin dependencias gráficas: relieve, colisiones y coche.
 // Ejes: x hacia el este, z hacia el sur, y hacia arriba, en metros.
 
@@ -103,12 +104,16 @@ function piecesOf(road) {
     const [ax, az] = road.p[i];
     const [bx, bz] = road.p[i + 1];
     const parts = Math.max(1, Math.ceil(length / SPACING));
-    for (let part = 0; part < parts; part++, k++) {
-      const [p, q] = [part / parts, (part + 1) / parts];
-      const y = road.e ? [road.e[k], road.e[k + 1]] : [p, q].map((t) => road.span[0] + ((road.span[1] - road.span[0]) * (from + length * t)) / total);
+    // Las vías de montaña generadas agrupan muestras del mismo tramo recto
+    // en el índice espacial. Conservar su interpolación cada cuatro metros.
+    for (let part = 0; part < parts;) {
+      const steps=road.graded?Math.min(6,parts-part):1;
+      const [p, q] = [part / parts, (part + steps) / parts];
+      const y = road.e ? [road.e[k], road.e[k + steps]] : [p, q].map((t) => road.span[0] + ((road.span[1] - road.span[0]) * (from + length * t)) / total);
       // Peralte (road.bank, pendiente transversal por punto del perfil, positiva si sube hacia la derecha del sentido en que está dibujada).
       const bank = road.bank ? [road.bank[k] ?? 0, road.bank[k + 1] ?? 0] : null;
-      out.push({ road, half, y, bank, a: [ax + (bx - ax) * p, az + (bz - az) * p], b: [ax + (bx - ax) * q, az + (bz - az) * q] });
+      out.push({ road, half, y, bank, start:k, steps, a: [ax + (bx - ax) * p, az + (bz - az) * p], b: [ax + (bx - ax) * q, az + (bz - az) * q] });
+      part+=steps; k+=steps;
     }
     from += length;
   });
@@ -144,6 +149,13 @@ function porteriaFlights(roads) {
     flights.set(road,{road,a:align(a),b:align(b),length,ux,uz,half:2.6});
   }
   return flights;
+}
+
+function pieceHeight(piece,t){
+  if(piece.steps===1)return piece.y[0]+(piece.y[1]-piece.y[0])*t;
+  const u=t*piece.steps,i=Math.min(piece.steps-1,Math.floor(u));
+  const e=piece.road.e,k=piece.start+i;
+  return e[k]+(e[k+1]-e[k])*(u-i);
 }
 
 function decksOf(roads) {
@@ -183,7 +195,7 @@ function decksOf(roads) {
       const {a,b,y,half} = piece;
       const dx = b[0]-a[0], dz = b[1]-a[1];
       const t = Math.max(0, Math.min(1, ((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz || 1)));
-      let height = y[0]+(y[1]-y[0])*t;
+      let height = pieceHeight(piece,t);
       if (piece.bank) height += ((dx*(z-a[1])-dz*(x-a[0]))/(Math.hypot(dx,dz)||1)) * (piece.bank[0]+(piece.bank[1]-piece.bank[0])*t);
       if (level !== undefined && (height > level+1.5 || (sameLevel && height < level-1.5))) continue;
       const d = Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
@@ -232,7 +244,7 @@ function decksOf(roads) {
       const d = ex * ex + ez * ez;
       if (d < bestD) {
         bestD = d;
-        bestY = y[0] + (y[1] - y[0]) * t;
+        bestY = pieceHeight(piece,t);
         if (piece.bank) bestY += ((dx * (z - a[1]) - dz * (x - a[0])) / (Math.hypot(dx, dz) || 1)) * (piece.bank[0] + (piece.bank[1] - piece.bank[0]) * t);
       }
     };
@@ -259,7 +271,7 @@ export function tunnelFrame({ a, u }, x, z) {
 
 export const tunnelFloor = ({ y, length }, s) => y[0] + (y[1] - y[0]) * Math.max(0, Math.min(1, s / length));
 
-export function createWorld(data, { groundOverlay } = {}) {
+export function createWorld(data, { groundOverlay, levelRoads=false } = {}) {
   const { x0, z0, step, nx, nz, h } = data.terrain;
   // Fuera del centro hay una segunda rejilla, de 10 m (data.far): manda donde no llega la fina (far.fine).
   const far = data.far;
@@ -396,6 +408,7 @@ export function createWorld(data, { groundOverlay } = {}) {
     return null;
   }
 
+  if(levelRoads)gradeRoads(data,heightAt,isDrivable);
   const decks = decksOf(data.roads);
 
   // Calzada o senda a ras de suelo (la que pasa bajo un puente no admite pilas).

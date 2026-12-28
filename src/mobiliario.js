@@ -175,14 +175,17 @@ export function buildMobiliario(world, data) {
         for (let s = 0; s + 4 <= len; s += 4) {
           const [cx, cz] = [a[0] + u[0] * (s + 2), a[1] + u[1] * (s + 2)];
           if (urban(cx, cz) || prioritaria(cx, cz)) continue;
-          const road0 = world.heightAt(cx, cz);
+          const road0 = road.shoulder ? world.groundAt(cx,cz) : world.heightAt(cx, cz);
           const [ox, oz] = xzOf(f, s + 2, 4);
           if (world.heightAt(ox, oz) > road0 - 2.5 || world.heightAt(ox, oz) < SEA_LIMIT) continue;
           const [px, pz] = xzOf(f, s, 0), [qx, qz] = xzOf(f, s + 4, 0);
           if (world.onRoad(px, pz) || world.onRoad(qx, qz)) continue;
           if(world.clearance && [0,1,2,3,4].some(d=>world.clearance.distance(...xzOf(f,s+d,0))<.46))continue;
           // A la cota de la calzada, no del talud de la orilla.
-          const level = (k) => world.heightAt(a[0] + u[0] * k, a[1] + u[1] * k);
+          const level = (k) => {
+            const x=a[0]+u[0]*k,z=a[1]+u[1]*k;
+            return road.shoulder ? world.groundAt(x,z)+.16 : world.heightAt(x,z);
+          };
           guardrail(tiles.at(px, pz), f, s, s + 4, level(s), level(s + 4));
           world.addObstacle(px, pz, 0.4);
           world.addObstacle(...xzOf(f, s + 2, 0), 0.4);
@@ -196,7 +199,7 @@ export function buildMobiliario(world, data) {
           const n = [-u[1] * side, u[0] * side];
           const x = cx + n[0] * (half + 0.9), z = cz + n[1] * (half + 0.9);
           if (!fits(world, x, z)) continue;
-          delineator(tiles.at(x, z), frame([x, z], u, n), world.heightAt(x, z), side > 0);
+          delineator(tiles.at(x, z), frame([x, z], u, n), road.shoulder ? world.groundAt(cx,cz)+.14 : world.heightAt(x, z), side > 0);
           counts.delineators++;
         }
       }

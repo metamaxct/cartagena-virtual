@@ -399,6 +399,9 @@ function roadMeshes(world, replacesRoad, halfLane) {
       tiles.get(key).push(style, i);
     }
   }
+  // Los tramos sobre ladera necesitan un terraplén hasta el terreno real.
+  // Se integra en el mismo lote de la carretera y no añade llamadas de dibujo.
+  const earth = new THREE.Color('#96846e');
   function build(segments) {
     const out = collector(false);
     for (let n = 0; n < segments.length; n += 2) {
@@ -448,7 +451,28 @@ function roadMeshes(world, replacesRoad, halfLane) {
       // Las caras adyacentes comparten los mismos vértices. Calcular una
       // sola vez si otra superficie ya cubre ese punto de la calle.
       const covered = v => v[3] ??= !!replacesRoad(road, v[0], v[2]);
+      const support = road.graded && !tunnels.length && !customized;
+      function verge(v,sign){
+        if(!road.shoulder)return v;
+        const x=v[0]-uz*sign*road.shoulder,z=v[2]+ux*sign*road.shoulder;
+        return world.onRoad(x,z)||world.buildingAt(x,z)?v:[x,v[1]-.06,z];
+      }
+      function foot(v,sign){
+        const ground=world.heightAt(v[0],v[2]);
+        const drop=v[1]-ground;
+        // Talud corto en terreno libre y contención vertical junto a otra vía.
+        const reach=Math.min(1.6,Math.max(0,drop-.25)*.75);
+        const x=v[0]-uz*sign*reach,z=v[2]+ux*sign*reach;
+        if(!reach||world.onRoad(x,z)||world.buildingAt(x,z))return [v[0],ground-.1,v[2]];
+        return [x,Math.min(ground,world.heightAt(x,z))-.12,z];
+      }
+      function flank(a,b,c,d){
+        if(a[1]-c[1]<.48 && b[1]-d[1]<.48)return;
+        for(const v of [a,b,c,b,d,c])out.vertex(v[0],v[1]-.025,v[2],earth);
+      }
       let prev = row(from);
+      let left=support&&verge(prev[0],-1),right=support&&verge(prev.at(-1),1);
+      let lowLeft=support&&foot(left,-1),lowRight=support&&foot(right,1);
       for (let p = 1; p <= parts; p++) {
         const next = row(from + ((to - from) * p) / parts);
         for (let k = 0; k < across.length - 1; k++) {
@@ -456,6 +480,17 @@ function roadMeshes(world, replacesRoad, halfLane) {
             if (customized && triangle.every(covered)) continue;
             if (!tunnels.length || !hangsInTunnel(tunnels, triangle)) for (const v of triangle) out.vertex(v[0], v[1], v[2], c);
           }
+        }
+        if(support){
+          const l=verge(next[0],-1),r=verge(next.at(-1),1);
+          if(road.shoulder){
+            for(const v of [prev[0],next[0],left,next[0],l,left,next.at(-1),prev.at(-1),r,prev.at(-1),right,r])
+              out.vertex(v[0],v[1],v[2],earth);
+          }
+          const ll=foot(l,-1),rr=foot(r,1);
+          flank(left,l,lowLeft,ll);
+          flank(r,right,rr,lowRight);
+          left=l;right=r;lowLeft=ll;lowRight=rr;
         }
         prev = next;
       }

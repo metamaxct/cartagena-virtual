@@ -339,6 +339,7 @@ async function start() {
   // Carril este, antes de Héroes de Cavite. Fuera de las balizas de Cavite y El Zulo.
   map.start={x:-100,z:245.64,heading:1.664};
   const world = createWorld({ ...map, extras }, {
+    levelRoads: true,
     groundOverlay: (x, z, y) => espalmadorGround(x, z, monteSacroGround(x, z, castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))), map.monteSacroTerrace)),
   });
   world.clearance=roadClearance(world,world.roadSegments,streetHalf);
