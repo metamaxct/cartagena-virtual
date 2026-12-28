@@ -5,8 +5,8 @@ import subprocess as sp, sys
 from pathlib import Path
 import numpy as np
 RAIZ = Path(__file__).resolve().parents[2]; DE = RAIZ / 'raw/crimenes-sonidos'; SR = 48000
-# la toma que elija el titular de cada uno; vacío: el libro sigue con el ruido sintetizado
-TOMAS = {}
+# la toma que eligió el titular el 29-12-2026; la lengüeta no está porque prefirió el ruido sintetizado
+TOMAS = {'golpe': 1, 'disparo': 1, 'turba': 3, 'latido': 1, 'cruje': 3, 'llama': 2, 'hoja': 1, 'sello': 2, 'chorro': 2}
 SECOS = {'golpe', 'disparo', 'sello', 'chorro'}  # tienen que sonar en el mismo instante del salto
 
 def lee(f): return np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', str(f), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-c:a', 'pcm_f32le', '-'], capture_output=True, check=True).stdout, '<f4').astype('f8')

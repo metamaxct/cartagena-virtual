@@ -10,7 +10,7 @@ Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos
 - `src/crimenes/decorado.js` y `horror.js`: casas, muebles y paisaje; sombras al acecho, armas, caras de papel y manchas.
 - `src/crimenes/casos/<caso>.js`: un caso entero (pliegos, textos, ficha y fuentes). `todos.js` es la lista del índice.
 - `src/crimenes/escena.js` y `libro.js`: mesa, libro, cámara, gestos y voz. `vela.js`: vela, llama y su luz, la única que da sombra.
-- `src/crimenes/ruidos.js`: crujidos, latido, golpe, disparo y multitud, sintetizados. `TOMAS` dice cuáles usan una toma de ElevenLabs (`assets/crimenes/sonidos`, la prepara `scripts/crimenes/sonidos.py`); sin toma, suena el sintetizado.
+- `src/crimenes/ruidos.js`: crujidos, latido, golpe, disparo, multitud… Nueve son grabaciones elegidas por el titular (29-12-2026); la lengüeta sigue sintetizada. `TOMAS` dice cuáles usan una toma de ElevenLabs (`assets/crimenes/sonidos`, la prepara `scripts/crimenes/sonidos.py`); sin toma, suena el sintetizado.
 - `scripts/crimenes-madera.py`: hornea la madera de la mesa en `assets/crimenes/mesa-*.webp`.
 - `assets/crimenes/<caso>/<pliego>[-<gesto>].mp3`: una toma de Cora por texto. En los textos, `*palabra*` marca el énfasis.
 

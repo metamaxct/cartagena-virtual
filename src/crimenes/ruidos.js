@@ -1,7 +1,7 @@
 // Ruidos del libro: papel, madera, latido, golpe… Los que tienen toma elegida (assets/crimenes/sonidos, de ElevenLabs) la usan; los demás, y todos mientras no haya cargado, se sintetizan aquí.
 let c = null, sale = null;
 /** Nombre → volumen de la toma. Las elige el titular en maquetas/crimenes/sonidos/votar.html y las prepara scripts/crimenes/sonidos.py */
-export const TOMAS = {};
+export const TOMAS = { golpe: 0.9, disparo: 1.2, turba: 0.3, latido: 0.4, cruje: 0.3, llama: 0.85, hoja: 0.22, sello: 1.2, chorro: 0.65 };
 // se guardan en globalThis: el grabador de vídeos importa este archivo una vez por ruido y no debe volver a bajarlas
 const cinta = globalThis.__cintaCrimenes ||= new Map();
 let cargando = null;
@@ -17,7 +17,7 @@ export const roce = seguro((largo = 0.5, tono = 2600, fuerza = 0.07) => { if (to
 /** Madera o bisagra que cede: golpecitos cada vez más juntos por un cuerpo resonante */
 export const cruje = seguro((largo = 0.95) => { if (toma('cruje', { largo })) return; const n = c.sampleRate * largo | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let f = 0, w = 1; for (let i = 0; i < n; i++) { const t = i / n, hz = 26 + 95 * t * t + 16 * Math.sin(t * 21); f += hz / c.sampleRate; if (f > 1) { f -= 1; w = 0.5 + Math.random() * 0.5; } d[i] = w * Math.exp(-f * 16) * Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.7 * (Math.random() * 0.4 + 0.6); } const s = c.createBufferSource(); s.buffer = b; const m = vol(0.5); for (const [a, q, v] of [[430, 7, 0.9], [980, 9, 0.7], [1720, 11, 0.35]]) { const g = vol(v); s.connect(filtro('bandpass', a, q)).connect(g).connect(m); } m.connect(sale); s.start(); });
 const bombo = (t, v, de = 78, a = 36, largo = 0.28) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(de, t); o.frequency.exponentialRampToValueAtTime(a, t + largo * 0.7); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + largo); o.connect(g).connect(sale); o.start(t); o.stop(t + largo + 0.05); };
-export const latido = seguro((veces = 2, cada = 0.46) => { if (cinta.has('latido') && 'latido' in TOMAS) { for (let i = 0; i < veces; i++) toma('latido', { en: 0.02 + i * cada, largo: i < veces - 1 ? cada : 0 }); return; } const t = c.currentTime + 0.02; for (let i = 0; i < veces; i++) { bombo(t + i * cada, 0.34, 62, 38, 0.2); bombo(t + i * cada + 0.15, 0.2, 56, 36, 0.18); } });
+export const latido = seguro((veces = 2, cada = 0.46) => { if (cinta.has('latido') && 'latido' in TOMAS) { for (let i = 0; i < veces; i += 2) toma('latido', { en: 0.02 + i * cada }); return; } /* la toma ya trae los dos golpes */ const t = c.currentTime + 0.02; for (let i = 0; i < veces; i++) { bombo(t + i * cada, 0.34, 62, 38, 0.2); bombo(t + i * cada + 0.15, 0.2, 56, 36, 0.18); } });
 /** El susto: porrazo grave, latigazo de papel y un acorde áspero que se apaga */
 export const golpe = seguro((fuerza = 1) => { if (toma('golpe', { fuerza })) return;
   const t = c.currentTime; bombo(t, 0.95 * fuerza, 118, 30, 0.55); const p = banda(0.16, (x) => (1 - x) ** 5); p.connect(filtro('highpass', 700)).connect(vol(0.55 * fuerza)).connect(sale); p.start();
