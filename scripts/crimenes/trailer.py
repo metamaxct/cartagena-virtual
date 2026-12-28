@@ -3,7 +3,7 @@ Uso, con el servidor en marcha: python scripts/crimenes/trailer.py ancho | alto 
 import sys, re, json, time, subprocess as sp
 QUE = sys.argv[1:]; sys.argv = ['videos.py', 'trailer'] + [a for a in QUE if a.startswith('-') or a[0].isdigit()]
 import videos as V, numpy as np
-S, SR, FPS, ACECHO = V.S, V.SR, V.FPS, V.ACECHO; S.MAXVOZ = 60; SALE = V.SALE / '0-trailer'; plano_ = lambda s: re.sub(r'[^\wáéíóúüñ]', '', s.lower())
+S, SR, FPS, ACECHO = V.S, V.SR, V.FPS, V.ACECHO; S.MAXVOZ = 70; SALE = V.SALE / '0-trailer'; plano_ = lambda s: re.sub(r'[^\wáéíóúüñ]', '', s.lower())
 def guion():
     L = [l.split('|', 1) for l in (V.AQUI / 'trailer.txt').read_text('utf8').splitlines() if l.strip() and not l.startswith('#')]; return [(a.split(), b.strip()) for a, b in L]
 def montaje(alta):
@@ -32,7 +32,7 @@ def montaje(alta):
             a, b = d[q], d[q + 1]; assert b - a > 0.3, (p, a, b); m = re.match(r'(?:(\w+):)?(\w+)(?:\.(\w+))?([@!*#~=]?)', p); caso, pg, ge, f = m[1], m[2], m[3], m[4]
             if pg == 'tapa': planos.append({'desde': a, 'hasta': b, 'k': 0, 'foco': 'tapa', 'corte': True, 'caso': 'sanroque', **({'zoom': 0.72, 'empuje': 0.42} if k == 0 else {})}); paginas.append({'t': a, 'de': 0, 'a': 0, 'dura': 0}); continue
             C = V.CASO[caso]; i = next(i for i, P in enumerate(C['pliegos']) if P['id'] == pg); g = next((x for x in C['pliegos'][i]['gestos'] if x['id'] == ge), None); assert g or not ge, p
-            planos.append({'desde': a, 'hasta': b, 'k': i, 'foco': [-2.45, 0.05, 0.62] if f == '#' else g['foco'] if g else None, 'susto': f in ('!', '~') and bool(f), 'corte': f != '@', 'caso': caso, **({'zoom': 0.62} if f == '#' else {'zoom': 0.74} if f == '!' else {})})
+            planos.append({'desde': a, 'hasta': b, 'k': i, 'foco': [-2.45, 0.05, 0.62] if f == '#' else g['foco'] if g else None, 'susto': f in ('!', '~') and bool(f), 'corte': f != '@', 'caso': caso, 'sube': V.SUBE.get((caso, ge), 0), **({'zoom': 0.62} if f == '#' else {'zoom': 0.74} if f == '!' else {})})
             paginas.append({'t': a, 'de': 0, 'a': 1, 'dura': 1.9} if f == '@' else {'t': a, 'de': i + 1, 'a': i + 1, 'dura': 0})
             if f == '@': son.append({'t': a + 0.05, 'nombre': 'roce', 'args': [1.1, 1800]})
             if not g: continue
@@ -44,9 +44,10 @@ def montaje(alta):
             elif f == '~': e.update(t=a + 0.15, mudo=True, asoma=a, hasta=min(b, a + 0.15 + ACECHO + 1.55)); son += V.susto(e['t'], g)
             else:
                 e['t'] = a + 0.12; son.append({'t': e['t'], 'nombre': 'roce', 'args': [0.32, 3400]})
+                if g['susto'] == 'chorro': son.append({'t': e['t'] + 0.3, 'nombre': 'chorro', 'args': []})
                 if g['susto'] == 'turba': son.append({'t': e['t'], 'nombre': 'turba', 'args': [min(2.9, b - a)]})
             gestos.append(e)
-        if k == 1: sellos.append({'a': t0[k] + 1.0, 'b': t0[k + 1] - 0.25, 'grande': 'Crímenes de Cartagena', 'chico': 'Nueve casos reales', 'rojo': True})
+        if k == 1: sellos.append({'a': t0[k] + 1.0, 'b': t0[k + 1] - 0.25, 'grande': 'Crímenes de Cartagena', 'chico': 'Doce casos reales', 'rojo': True})
         elif 2 <= k < TIRA: C = V.CASO[pl[0].split(':')[0]]; sellos.append({'a': t0[k] + 0.04, 'b': min(t0[k + 1], fin + (-0.9 if '!' in pl[-1] else 0.2)) , 'grande': C['fecha'][:4], 'chico': C['titulo']})
     S.GUION['trailer'] = {'frases': [{'cruda': f, 'planos': []} for f in textos], 'gancho': ['', '']}; viejo = S.voz; S.voz = lambda m: (wav, {'pal': [[k, s, a - S.ENTRA, b - S.ENTRA] for k, s, a, b in W], 'dur': finvoz}); grupos = S.monta('trailer')[2]['grupos']; S.voz = viejo
     voces = []; x = V.voz16(wav); a = 0; t = E0
@@ -103,9 +104,9 @@ def extras(nav):
     for nombre, tam, final in (('miniatura', (1920, 1080), (1280, 720)), ('portada', (1080, 1920), (1080, 1920))):
         fotos = {}; ancha = nombre == 'miniatura'; o = {'caso': 'piedra' if ancha else 'sanroque', 'ancho': tam[0], 'alto': tam[1], 'fps': FPS, 'dur': 5, 'finVoz': 9, 'tarjeta': 9, 'parpadeos': [9], 'grupos': [], 'fotos': [3.0], 'paginas': [{'t': 0, 'de': 2, 'a': 2, 'dura': 0} if ancha else {'t': 0, 'de': 0, 'a': 0, 'dura': 0}]}
         if ancha: g = next(x for x in V.CASO['piedra']['pliegos'][1]['gestos'] if x['id'] == 'manos'); o.update(planos=[{'desde': 0, 'hasta': 5, 'k': 1, 'foco': g['foco'], 'corte': True, 'lado': -0.95, 'zoom': 0.7}], gestos=[{'k': 1, 'id': 'manos', 't': 1.2, 'hasta': 1.2 + ACECHO + 1.55, 'mudo': True}], rotulo={'tipo': 'mini', 'mini': ['No tires de', 'esta lengüeta'], 'fecha': 'Tráiler'})
-        else: o.update(ppu=640, planos=[{'desde': 0, 'hasta': 5, 'k': 0, 'foco': 'tapa', 'corte': True, 'zoom': 0.95}], gestos=[], rotulo={'tipo': 'trailer', 'sellos': [{'a': 0, 'b': 9, 'grande': '¿Te atreves?', 'chico': 'Nueve casos reales', 'rojo': True}]})
+        else: o.update(ppu=640, planos=[{'desde': 0, 'hasta': 5, 'k': 0, 'foco': 'tapa', 'corte': True, 'zoom': 0.95}], gestos=[], rotulo={'tipo': 'trailer', 'sellos': [{'a': 0, 'b': 9, 'grande': '¿Te atreves?', 'chico': 'Doce casos reales', 'rojo': True}]})
         ctx, g = V.pagina(nav, o, None, fotos); g.evaluate('(o) => graba(o)', o); ctx.close(); Image.open(io.BytesIO(next(iter(fotos.values())))).convert('RGB').resize(final, Image.LANCZOS).save(SALE / f'{nombre}.jpg', quality=92); print(nombre, flush=True)
-    AVISO = 'Aviso: habla de hechos violentos reales y tiene sobresaltos con ruidos fuertes. No muestra heridas ni cuerpos.'; NOTA = 'Libro desplegable hecho por código, con ilustraciones generadas con Gemini: las figuras no retratan a nadie. Dentro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Música y sonidos creados por código.'
+    AVISO = 'Aviso: habla de hechos violentos reales y tiene sobresaltos con ruidos fuertes. No muestra heridas ni cuerpos.'; NOTA = 'Libro desplegable hecho por código, con ilustraciones generadas con Gemini: las figuras no retratan a nadie. Dentro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Música creada por código; sonidos de ElevenLabs y por código.'
     CASOS = '\n'.join(f"{C['fecha']} · {C['titulo']}" for C in V.CASO.values()); TX = 'Un libro desplegable en 3D que se abre a la luz de una vela. Tira de las lengüetas, levanta las solapas y lee lo que encontraron los forenses. Y donde ponga «no tirar», no tires.'; TAGS = '#Cartagena #CrímenesDeCartagena #CrónicaNegra #HistoriaDeEspaña #RegiónDeMurcia #LibroPopUp'; ET = 'ETIQUETAS\ncrímenes de Cartagena, Cartagena, historia de Cartagena, crónica negra, historia negra, true crime español, sucesos históricos, libro pop-up, Región de Murcia, tráiler'
     (SALE / 'youtube.txt').write_text(f'''TÍTULO
 Crímenes de Cartagena: el libro que no deberías abrir | Tráiler
@@ -116,7 +117,7 @@ DESCRIPCIÓN
 Ábrelo gratis en el navegador:
 {V.WEB}
 
-Los nueve casos:
+Los doce casos:
 {CASOS}
 
 {AVISO}
@@ -154,7 +155,7 @@ Donde ponga «no tirar», no tires. 📖
 
 {TX}
 
-Nueve casos reales de Cartagena y su comarca. El libro es gratis y va en el navegador: enlace en la bio.
+Doce casos reales de Cartagena y su comarca. El libro es gratis y va en el navegador: enlace en la bio.
 🔊 Con sonido. Tiene sobresaltos y habla de hechos violentos reales.
 
 {NOTA}

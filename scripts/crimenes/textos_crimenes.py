@@ -9,13 +9,18 @@ T = {  # título del largo y su entradilla: solo datos que ya cuenta el libro
     'romero': ('La cabeza de Francisco Romero, bandolero (Cartagena, 1771)', 'Un jefe de bandoleros de Algezares, siete muertes y más de cuatro años de cárcel. Lo ahorcan en Cartagena, y la sentencia todavía no ha terminado.'),
     'borja': ('La muerte del general Borja (Cartagena, 1808)', 'España se levanta contra Napoleón y en Cartagena una multitud busca a un general acusado de afrancesado. Dos versiones, y las dos acaban delante de las puertas cerradas del Arsenal.'),
     'sanjulian': ('El fuerte de San Julián: una voz gritó fuego (Cartagena, 1886)', 'Un grupo republicano toma el fuerte de madrugada. Por la noche, el gobernador militar cae herido ante la puerta. Uno solo acabó en el patíbulo, y nadie probó que disparara él.'),
-    'descargador': ('Los tiros de El Descargador (La Unión, 7 de marzo de 1916)', 'Los mineros están en huelga. De vuelta de una asamblea ven humo en una fundición y se paran ante la puerta. Siete muertos, dieciséis heridos y ningún responsable.')}
+    'descargador': ('Los tiros de El Descargador (La Unión, 7 de marzo de 1916)', 'Los mineros están en huelga. De vuelta de una asamblea ven humo en una fundición y se paran ante la puerta. Siete muertos, dieciséis heridos y ningún responsable.'),
+    'pan': ('El pan envenenado (Campo de Cartagena, 1935)', 'En las casas más pobres la gente enferma y nadie sabe de qué. Estaba en la harina: en once días, más de cinco mil enfermos.'),
+    'copas': ('El misterio de las tres copas (Mazarrón, 1956)', 'Tres hermanos de Haro bajan de un tren en Cartagena. En la playa de Nares encuentran a dos. De Marina no se supo más.'),
+    'portman': ('Portmán: la bahía que enterró una mina (1957-1990)', 'Los romanos lo llamaban el puerto grande. Durante treinta y tres años, una empresa minera vertió allí sus residuos, con permiso. Hoy sigue enterrado.')}
 AVISO = 'Aviso: relata hechos violentos reales y tiene sobresaltos con ruidos fuertes. No muestra heridas ni cuerpos.'
-NOTA = 'Libro desplegable hecho por código para este proyecto, con ilustraciones generadas con Gemini: las figuras no retratan a nadie. En el libro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Sonidos creados por código.'
+NOTA = 'Libro desplegable hecho por código para este proyecto, con ilustraciones generadas con Gemini: las figuras no retratan a nadie. En el libro, el botón «Qué es real» separa lo documentado, lo dudoso y lo imaginado, y cita las fuentes. Narración con voz sintética (Cora, ElevenLabs). Sonidos de ElevenLabs y por código.'
+AVISOS = {'copas': 'Aviso: habla de suicidio, sin detalles. Si estás pasando un mal momento, llama al 024: es gratis, confidencial y atiende a cualquier hora.', 'portman': 'Aviso: tiene sobresaltos con ruidos fuertes.', 'pan': 'Aviso: relata un envenenamiento real y tiene algún sobresalto. No muestra víctimas.'}
+SON = {'copas': 'Con sonido. Habla de suicidio; si lo necesitas, llama al 024.', 'portman': 'Con sonido. Tiene sobresaltos.', 'pan': 'Con sonido. Cuenta un envenenamiento real y tiene algún sobresalto.'}
 G = V.guiones(); una = lambda l: ' '.join('#' + x for x in dict.fromkeys(l))
 for c, C in V.CASO.items():
     if c not in T or c not in G: continue  # todavía sin vídeo
-    d = V.carpeta(c); d.mkdir(parents=True, exist_ok=True); s = G[c]; ti, tx = T[c]; url = V.WEB.replace('crimenes.html', f'casos/{c}.html'); assert len(ti) <= 95 and len(s['titulo']) <= 90; f = d / 'capitulos.json'
+    d = V.carpeta(c); d.mkdir(parents=True, exist_ok=True); s = G[c]; ti, tx = T[c]; aviso = AVISOS.get(c, AVISO); con = SON.get(c, 'Con sonido. Tiene sobresaltos y cuenta hechos violentos reales.'); url = V.WEB.replace('crimenes.html', f'casos/{c}.html'); assert len(ti) <= 95 and len(s['titulo']) <= 90; f = d / 'capitulos.json'
     if f.exists():
         caps = [(t, n) for t, n in json.loads(f.read_text('utf8'))]; lista = '\n'.join(f'{int(t) // 60}:{int(t) % 60:02d} {n}' for i, (t, n) in enumerate(caps) if i == 0 or n != 'Ábrelo tú')
         (d / 'youtube.txt').write_text(f"""TÍTULO
@@ -24,7 +29,7 @@ for c, C in V.CASO.items():
 DESCRIPCIÓN
 {tx}
 
-{AVISO}
+{aviso}
 
 Un caso de «Crímenes de Cartagena», un libro desplegable en 3D que se abre y se toca en el navegador, gratis:
 {url}
@@ -49,7 +54,7 @@ DESCRIPCIÓN
 
 El caso entero, en un libro desplegable en 3D que puedes abrir gratis en el navegador: {url}
 
-{AVISO}
+{aviso}
 
 {NOTA}
 
@@ -67,7 +72,7 @@ Vídeo: {c}-short.mp4 · Vídeo relacionado: {c}.mp4 · Público: «No, no está
 {s['texto']}
 
 📖 Ábrelo tú: el libro desplegable en 3D es gratis y va en el navegador. Enlace en la bio.
-🔊 Con sonido. Tiene sobresaltos y cuenta hechos violentos reales.
+🔊 {con}
 
 {NOTA}
 

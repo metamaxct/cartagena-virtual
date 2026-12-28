@@ -15,9 +15,12 @@ sys.argv = sys.argv[:1]; sys.path.insert(0, str(RAIZ / 'scripts/shorts')); impor
 SR, FPS, ACECHO, WEB = 48000, 30, 1.05, 'https://metamaxct.github.io/cartagena-virtual/crimenes.html'
 S.W, S.H = 1080, 1920
 CASOS = S.node("import {CASOS} from './src/crimenes/casos/todos.js'; console.log(JSON.stringify(CASOS.map(c=>({id:c.id,titulo:c.titulo,fecha:c.fecha,lugar:c.lugar,lema:c.lema,pliegos:c.pliegos.map(f=>{const P=f();return {id:P.id,titulo:P.titulo,es:P.es,gestos:P.gestos.map(g=>({id:g.id,titulo:g.titulo,es:g.es,foco:g.foco,mudo:!!g.mudo,susto:g.susto||null,antes:g.antes||null}))}})}))))")
+for c in CASOS: c['lugar'] = c.get('lugar') or {'pan': 'Campo de Cartagena', 'copas': 'Mazarrón', 'portman': 'La Unión'}.get(c['id'])
 CASO = {c['id']: c for c in CASOS}; quienes = [a for a in arg[1:] if a in CASO] or list(CASO); PUESTO = 'sanroque piedra habaneros chipe aljorra romero borja sanjulian descargador pan copas portman'.split(); carpeta = lambda c: SALE / f'{PUESTO.index(c) + 1}-{c}'  # el número de carpeta es el orden de publicación, no el del libro
 # Años en cifra en los subtítulos; Cora los dice con letra
-CIFRAS = [('mil setecientos sesenta y cinco', '1765'), ('mil setecientos sesenta y seis', '1766'), ('mil setecientos setenta y uno', '1771'), ('mil ochocientos ochenta y seis', '1886'), ('mil ochocientos ocho', '1808'), ('mil novecientos dieciséis', '1916'), ('mil ochocientos ochenta y nueve', '1889'), ('mil ochocientos noventa y uno', '1891'), ('mil ochocientos noventa', '1890'), ('mil novecientos veintiséis', '1926'), ('mil novecientos veintisiete', '1927'), ('mil novecientos treinta y seis', '1936'), ('mil novecientos dieciocho', '1918'), ('mil novecientos cuarenta y ocho', '1948')]
+CIFRAS = [('mil setecientos sesenta y cinco', '1765'), ('mil setecientos sesenta y seis', '1766'), ('mil setecientos setenta y uno', '1771'), ('mil ochocientos ochenta y seis', '1886'), ('mil ochocientos ocho', '1808'), ('mil novecientos dieciséis', '1916'), ('mil ochocientos ochenta y nueve', '1889'), ('mil ochocientos noventa y uno', '1891'), ('mil ochocientos noventa', '1890'), ('mil novecientos veintiséis', '1926'), ('mil novecientos veintisiete', '1927'), ('mil novecientos treinta y seis', '1936'), ('mil novecientos dieciocho', '1918'), ('mil novecientos cuarenta y ocho', '1948'), ('mil novecientos treinta y cinco', '1935'), ('mil novecientos cincuenta y seis', '1956'), ('mil novecientos ochenta y seis', '1986'), ('mil novecientos noventa', '1990'), ('dos mil veintiséis', '2026')]
+SUBE = {('pan', 'dentro'): 0.42, ('portman', 'chorro'): 0.2}  # en vertical, piezas altas que taparía el rótulo: la cámara mira más arriba y ellas bajan
+AYUDA = {'copas': '¿Un mal momento? Llama al 024: gratis, a cualquier hora'}  # sale en la tarjeta final
 def cruda(t):
     t = t.replace('*', '')
     return re.sub('(' + '|'.join(a for a, _ in CIFRAS) + r')([.,]?)', lambda m: '{%s%s|%s}' % (dict(CIFRAS)[m[1]], m[2], m[1]), t)  # las más largas van antes en la lista
@@ -58,7 +61,7 @@ def largo(cid):
         gestos += nuevos; t += 0.45
     n = len(C['pliegos']); fin = t + 0.6; paginas.append({'t': t, 'de': n, 'a': 0, 'dura': 1.9 + 0.35 * (n - 1)}); planos.append({'desde': t, 'foco': 'tapa', 'k': 0}); son.append({'t': t + 0.05, 'nombre': 'roce', 'args': [1.2, 1700]}); dur = round(fin + 8.0, 2)
     for p, q in zip(planos, planos[1:] + [{'desde': dur}]): p['hasta'] = q['desde']; p['corte'] = False
-    caps.append([round(fin, 2), 'Ábrelo tú']); return {'caso': cid, 'ancho': 3840, 'alto': 2160, 'bitrate': 26_000_000, 'fps': FPS, 'dur': dur, 'entrada': ENTRADA, 'finVoz': fin, 'planos': planos, 'paginas': paginas, 'gestos': gestos, 'rotulo': {'tipo': 'largo', 'titulo': C['titulo'], 'lugar': C.get('lugar'), 'fecha': C['fecha'], 'paginas': rot}}, voces, son, caps, srt
+    caps.append([round(fin, 2), 'Ábrelo tú']); return {'caso': cid, 'ancho': 3840, 'alto': 2160, 'bitrate': 26_000_000, 'fps': FPS, 'dur': dur, 'entrada': ENTRADA, 'finVoz': fin, 'planos': planos, 'paginas': paginas, 'gestos': gestos, 'rotulo': {'tipo': 'largo', 'titulo': C['titulo'], 'lugar': C.get('lugar'), 'fecha': C['fecha'], 'paginas': rot, 'ayuda': AYUDA.get(cid)}}, voces, son, caps, srt
 def susto(a, g): return [{'t': a, 'nombre': g['antes'] or 'cruje', 'args': [] if g['antes'] else [ACECHO]}, {'t': a, 'nombre': 'latido', 'args': [2, 0.5]}, {'t': a + ACECHO, 'nombre': g['susto'] if isinstance(g['susto'], str) else 'golpe', 'args': [], 'fuerte': True}] + ([{'t': a + ACECHO, 'nombre': 'golpe', 'args': [], 'fuerte': True}] if g['susto'] == 'turba' else [])  # la turba entra creciendo: el golpe marca el instante
 
 def guiones():
@@ -88,7 +91,7 @@ def corto(cid):
         a = 0 if k == 0 else t0[k] - 0.12; b = t0[k + 1] - 0.12 if k + 1 < nf else o['dur']; h = b if k + 1 < nf else o['finVoz']
         for q, p in enumerate(pl):
             d, e = round((a + (h - a) * q / len(pl)) * FPS) / FPS, round((a + (h - a) * (q + 1) / len(pl) if q + 1 < len(pl) else b) * FPS) / FPS; m = re.match(r'(\w+)(?:\.(\w+))?([!=]?)$', p); i = next(i for i, P in enumerate(C['pliegos']) if P['id'] == m[1]); P = C['pliegos'][i]; G = next((x for x in P['gestos'] if x['id'] == m[2]), None); assert G or not m[2], p
-            assert m[3] != '!' or G['susto'], p; planos.append({'desde': d, 'hasta': e, 'k': i, 'foco': G['foco'] if G else None, 'susto': m[3] == '!', 'corte': True}); paginas.append({'t': d, 'de': i + 1, 'a': i + 1, 'dura': 0})
+            assert m[3] != '!' or G['susto'], p; planos.append({'desde': d, 'hasta': e, 'k': i, 'foco': G['foco'] if G else None, 'susto': m[3] == '!', 'corte': True, 'sube': SUBE.get((cid, m[2]), 0)}); paginas.append({'t': d, 'de': i + 1, 'a': i + 1, 'dura': 0})
             if not G: continue
             if m[3] == '!': golpe = max(p[3] for p in pal if p[0] == k) + ENTRA + 0.12; x = golpe - ACECHO; son += susto(x, G); portada = portada or golpe + 0.5
             else:
@@ -96,7 +99,7 @@ def corto(cid):
                 if not m[3]: son.append({'t': x, 'nombre': 'roce', 'args': [0.32, 3400]})
             gestos.append({'k': i, 'id': G['id'], 't': x, 'hasta': e, 'ya': m[3] != '!' and bool(m[3]), 'llano': m[3] != '!'})
     o = {k: o[k] for k in ('grupos', 'dur', 'finVoz', 'finGancho')}; o['finGancho'] = max(2.6, min(4.4, next(p['hasta'] for p in planos)))
-    return {**o, 'caso': cid, 'ancho': 1080, 'alto': 1920, 'bitrate': 14_000_000, 'fps': FPS, 'planos': planos, 'paginas': paginas, 'gestos': gestos, 'portada': portada, 'ppu': 640, 'rotulo': {'tipo': 'corto', 'gancho': g['gancho'], 'titulo': C['titulo'], 'fecha': C['fecha']}}, wav, cortes_voz, son, v
+    return {**o, 'caso': cid, 'ancho': 1080, 'alto': 1920, 'bitrate': 14_000_000, 'fps': FPS, 'planos': planos, 'paginas': paginas, 'gestos': gestos, 'portada': portada or 1.5, 'ppu': 640, 'rotulo': {'tipo': 'corto', 'gancho': g['gancho'], 'titulo': C['titulo'], 'fecha': C['fecha'], 'ayuda': AYUDA.get(cid)}}, wav, cortes_voz, son, v
 
 # ---------- sonido ----------
 def cama(dur, sustos, finvoz):

@@ -97,3 +97,35 @@ humo.puerta | Se paran en la puerta. Los soldados los entretienen.
 humo.fuego! | Llega la Guardia Civil. Y dispara.
 siete.carnaval | Era Carnaval. Esa misma noche hubo baile de máscaras.
 siete.nombres= | [softly] Gabriel. Francisco. Francisco. Herminio. Ginés. Ana María. Valentín. El más joven tenía quince años.
+
+## pan | ESTABA EN | EL PAN. | El pan que envenenó a más de cinco mil personas | Campo de Cartagena, noviembre de 1935. En las casas más pobres la gente enferma y nadie sabe de qué. Un farmacéutico pasa la noche en el laboratorio y lo encuentra. | PanEnvenenado LaAljorra TorrePacheco HistoriaNegra
+saco.dentro! | [seriously] Abren un saco de harina. Y dentro hay plomo.
+dolor | La Aljorra, {1935.|mil novecientos treinta y cinco.} En las casas más pobres, la gente enferma.
+dolor.puerta | Un dolor de vientre que no se va. Como el de los mineros del plomo.
+dolor.horno | En una panadería toman muestras. La familia del panadero también está enferma.
+saco.boticario | Un farmacéutico trabaja toda la noche. Y lo encuentra en la harina.
+cinco.mezcla | En un almacén la mezclaban con barita. Y la última barita traía plomo.
+cinco.pueblos | En once días, los enfermos pasan de cinco mil.
+cinco.huida | El almacenista se esconde. Al final, se entrega.
+cinco.guerra | [softly] De la sentencia no hemos encontrado nada. ¿Te lo habían contado en casa?
+
+## copas | ERAN TRES. | FALTA MARINA. | Eran tres hermanos y falta Marina. El misterio de las tres copas | Enero de 1956. Tres hermanos de Haro bajan de un tren en Cartagena. Días después, en una playa de Mazarrón, encuentran a dos. Si estás pasando un mal momento, llama al 024: es gratis, confidencial y atiende a cualquier hora. | Mazarrón ElExtrañoViaje HistoriaNegra
+playa.copas | [seriously] Tres copas sobre una roca. Eran tres hermanos. Y encuentran a dos.
+tren | Cartagena, {1956.|mil novecientos cincuenta y seis.} Bajan de un tren.
+tren.quien | Julio, Luisa y Marina. Vienen de Haro, en La Rioja.
+taxi.luces | Una noche cogen un taxi. Y le piden al taxista que no hable.
+taxi.aqui | En la playa, Marina baja sola. Al rato vuelve. Y dice: es aquí.
+playa.nombre | Las etiquetas de la ropa, arrancadas. Como si nadie debiera saber quiénes eran.
+marina.buzos | A Marina la buscan los buzos. No la encuentran.
+marina.rumor | Se habló de un ritual. De una secta. Nada de eso se ha probado.
+marina.cierre | [softly] Qué fue de Marina, nadie lo sabe. ¿Conocías esta historia?
+
+## portman | ESTO ERA | UN PUERTO. | Esto era un puerto: la bahía que enterró una mina | Portmán, La Unión. Durante treinta y tres años, una empresa minera echó sus residuos a la bahía hasta enterrarla. Tenía permiso. | Portmán LaUnión SierraMinera MedioAmbiente
+tubo.chorro! | [seriously] Por esta tubería, una mina echaba sus residuos al mar.
+bahia | Portmán, en La Unión. Los romanos lo llamaban el puerto grande.
+bahia.permiso | La empresa pide permiso. Se lo niegan dos veces. Después, se lo dan.
+tubo.orilla | Treinta y tres años de barro, con plomo y cianuro. La orilla avanza. El mar se aleja.
+protesta.seis | {1986.|Mil novecientos ochenta y seis.} Tres ecologistas se encadenan a la tubería. Quieren taparla.
+protesta.surtidor! | Y el barro sale disparado hacia arriba.
+fin.tribunal | Hubo denuncia. Pero la empresa tenía permiso. No hubo condena.
+fin.hoy | [softly] El vertido paró en {1990.|mil novecientos noventa.} Y el puerto sigue enterrado. ¿Lo has visto?

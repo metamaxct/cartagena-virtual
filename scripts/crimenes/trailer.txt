@@ -1,7 +1,7 @@
 # Tráiler del libro. Cada línea: planos | lo que dice Cora ({escrito|dicho}). Plano: caso:pliego[.gesto][marca][^palabra en la que entra]
 # Marcas: @ el libro se abre · ! susto con acecho al acabar la frase · * golpe seco en un hueco antes de la palabra · = ya abierto · # la lengüeta roja, de cerca · ~ «No tirar» al acabar la frase
 tapa | Acércate. Alguien te mira desde dentro.
-sanroque:calle@ | Crímenes de Cartagena. Nueve casos reales.
+sanroque:calle@ | Crímenes de Cartagena. Doce casos reales.
 romero:jaula.jaula | Una cabeza, dentro de una jaula.
 borja:puertas.llama | Una puerta que no se abrió.
 sanjulian:descarga.fuego | Una voz que grita: fuego.
@@ -9,7 +9,10 @@ sanroque:calle.llaves | Unas llaves puestas.
 descargador:siete.nombres | Siete lámparas. Siete nombres.
 piedra:olor.hedor | Un olor que no se va.
 habaneros:hotel.mesilla habaneros:escalera.disparo*^Y habaneros:versiones^dos | Un solo disparo. Y dos versiones.
+pan:saco.dentro | Un pan con plomo.
 chipe:cerco.multitud | Una multitud, contra un solo hombre.
+copas:playa.copas | Tres copas en una roca.
+portman:tubo.chorro | Una tubería, directa al mar.
 aljorra:cama.bajo! | Hay alguien debajo de la cama.
 aljorra:entierro.hermano sanroque:calle.olivares^Levanta sanjulian:descarga.pierna=^Lee aljorra:josefa.cortes^encontraron | Tira de las lengüetas. Levanta las solapas. Lee lo que encontraron los forenses.
 piedra:cordel.manos# piedra:cordel.manos~ | Y donde ponga «no tirar»… no tires.

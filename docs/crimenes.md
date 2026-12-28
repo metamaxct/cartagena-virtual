@@ -43,7 +43,8 @@ Las tres copas no lleva sustos ni cuenta el método, y su ficha da el teléfono 
 - `videos.py largo <caso>`: usa las mismas tomas de Cora que el libro (`raw/cora/crimenes/`).
 - `videos.py short <caso>`: guion en `scripts/crimenes/guiones.txt`, toma en `raw/cora/crimenes-shorts/<caso>.mp3`. `gesto!` en el guion es un susto y deja hueco en la voz.
 - `videos.py mini` y `videos.py textos` (`textos_crimenes.py`): miniaturas, títulos, descripciones y etiquetas.
-- `trailer.py ancho|alto|extras`: tráiler de 54 segundos con los nueve primeros casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
+- `trailer.py ancho|alto|extras`: tráiler de 61 segundos con los doce casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
+- Las tres copas no lleva sustos ni cuenta el método; su tarjeta final y sus textos dan el 024 (`AYUDA`, `AVISOS`). `SUBE` baja en vertical las piezas altas para que no las tape el rótulo.
 - `--lamina` enseña un fotograma por plano sin grabar; `--supuesto` prueba un short sin voz.
 
 No más de dos grabaciones a la vez. Los datos de un short salen solo de los textos ya comprobados del libro.
