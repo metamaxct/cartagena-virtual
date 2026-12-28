@@ -20,6 +20,6 @@ export const VOZ = {"1a":{"d":4.86,"r":[[0.0,"Treinta de diciembre de 1873."],[2
 "4j":{"d":2.54,"r":[[0.0,"Una mano te ayuda a subir."]]},
 "4k":{"d":3.34,"r":[[0.0,"Está caliente."],[1.42,"Huele a pólvora."]]},
 "5a":{"d":4.89,"r":[[0.0,"La Tetuán se hundió en el puerto, delante de toda la ciudad."]]},
-"5b":{"d":5.61,"r":[[0.0,"Dijeron que alguien lo había hecho aposta."],[3.35,"No se llegó a probar."]]},
+"5b":{"d":5.68,"r":[[0.0,"Dijeron que alguien lo había hecho aposta."],[3.35,"No se siguió adelante."]]},
 "5c":{"d":3.3,"r":[[0.0,"Si bajas a un sótano y ves una brasa…"]]},
 "5d":{"d":3.72,"r":[[0.0,"comprueba primero qué llevas tú en la mano."]]}};

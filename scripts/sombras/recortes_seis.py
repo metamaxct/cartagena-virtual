@@ -76,6 +76,11 @@ def mecha():
     for x, y in P: g.ellipse((x - 30, y - 30, x + 30, y + 30), fill=255)
     for x, y in P[6::11]: g.line((x - 30, y + 16, x + 30, y - 16), fill=0, width=6)
     guarda(np.asarray(im), 'mecha')
+def remo():
+    """Un remo tendido, con la pala a la derecha; va abajo para girar casi por su eje"""
+    im = Image.new('L', (W, H)); g = ImageDraw.Draw(im); y = H - 120; g.rounded_rectangle((50, y - 19, 1560, y + 19), 18, fill=255); g.rounded_rectangle((50, y - 25, 230, y + 25), 22, fill=255)
+    g.polygon([(1500, y - 19), (1620, y - 62), (1900, y - 78), (1975, y - 56), (1975, y + 56), (1900, y + 78), (1620, y + 62), (1500, y + 19)], fill=255); g.line((1600, y, 1920, y), fill=0, width=6)
+    guarda(nd.gaussian_filter(np.asarray(im).astype('f4'), 1), 'remo')
 def caballero():
     """El que baila con ella, sin ella: espera a la siguiente pareja"""
     b = imagen(lee('bailan')); m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(CORTE, fill=255); o = Image.new('L', (W, H)); o.paste(b, (0, 0), m); guarda(np.asarray(o), 'caballero')
@@ -87,7 +92,7 @@ def mendo():
     a.paste(c, (CX - c.width // 2, CUELLO - c.height + 46), c); d.ellipse((CX - MIRA * 72 - 98, CUELLO - 30, CX - MIRA * 72 + 98, CUELLO + 84), fill=255); guarda(np.asarray(a), 'mendo')
 CUELLO, CX, MIRA = 215, 985, -1
 def lisa(nombre, de=None): guarda(lleno(de or nombre), nombre)
-TODO = {'muro': lambda: guarda(sillares()[0], 'muro'), 'muro1': lambda: guarda(hechas(760), 'muro1'), 'muro2': lambda: guarda(hechas(330), 'muro2'), 'murohueco': murohueco, 'piedra': piedra, 'dama': lambda: parte('trio', 'dama', 0, .32), 'capuchas': capuchas, 'noble': lambda: parte('trio', 'noble', .7, 1), 'bulto': lambda: parte('ropa', 'bulto', 0, .5), 'bolos': lambda: parte('ropa', 'bolos', .6, 1), 'calleciega': calleciega, 'entradaabierta': entradaabierta, 'palma': palma, 'baila': lambda: parte('valses', 'baila', 0, .4), 'bailan': lambda: parte('valses', 'bailan', .5, 1), 'pescador': lambda: parte('barcas', 'pescador', 0, .5), 'barcasola': lambda: parte('barcas', 'barcasola', .5, 1), 'polvorin': lambda: recorte('polvorin'), 'marinero': lambda: parte('oficios', 'marinero', .55, 1), 'albanil': lambda: parte('oficios', 'albanil', 0, .4), 'tumbada': tumbada, 'boca': boca, 'bala': bala, 'mecha': mecha, 'mendo': mendo, 'caballero': caballero, 'tunel': lambda: lisa('tunel')}
+TODO = {'muro': lambda: guarda(sillares()[0], 'muro'), 'muro1': lambda: guarda(hechas(760), 'muro1'), 'muro2': lambda: guarda(hechas(330), 'muro2'), 'murohueco': murohueco, 'piedra': piedra, 'dama': lambda: parte('trio', 'dama', 0, .32), 'capuchas': capuchas, 'noble': lambda: parte('trio', 'noble', .7, 1), 'bulto': lambda: parte('ropa', 'bulto', 0, .5), 'bolos': lambda: parte('ropa', 'bolos', .6, 1), 'calleciega': calleciega, 'entradaabierta': entradaabierta, 'palma': palma, 'baila': lambda: parte('valses', 'baila', 0, .4), 'bailan': lambda: parte('valses', 'bailan', .5, 1), 'pescador': lambda: parte('barcas', 'pescador', 0, .5), 'barcasola': lambda: parte('barcas', 'barcasola', .5, 1), 'polvorin': lambda: recorte('polvorin'), 'marinero': lambda: parte('oficios', 'marinero', .55, 1), 'albanil': lambda: parte('oficios', 'albanil', 0, .4), 'tumbada': tumbada, 'boca': boca, 'bala': bala, 'mecha': mecha, 'remo': remo, 'mendo': mendo, 'caballero': caballero, 'tunel': lambda: lisa('tunel')}
 TAL = 'castillo calle procesion palacio fragata lancha casona cuarto entrada bateria canon canonfrente carro cruceros manga mancha'.split()
 if __name__ == '__main__':
     for q in sys.argv[1:] or TAL + list(TODO): TODO.get(q, lambda: recorte(q))()

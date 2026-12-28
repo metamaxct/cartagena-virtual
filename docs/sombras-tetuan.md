@@ -58,7 +58,7 @@ Teatro de sombras. **En ensayo**: se juega con rótulos y sin voz, y no sale en 
 
 > La Tetuán se hundió en el puerto, delante de toda la ciudad.
 
-> Dijeron que alguien lo había hecho aposta. No se llegó a probar.
+> Dijeron que alguien lo había hecho aposta. No se siguió adelante.
 
 > Si bajas a un sótano y ves una brasa…
 
