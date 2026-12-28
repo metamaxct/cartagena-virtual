@@ -323,13 +323,21 @@ export function buildStreetObjects(world, plan, mapped = []) {
     ...CENTRAL_STREET_OBJECTS,
     ...[...PHOTO_SEATS, ...PHOTO_PLANTERS].map(([x, z, kind]) => [kind, x, z]),
   ];
-  for (const [kind, x, z, , style = {}] of records) {
+  for (let [kind, x, z, , style = {}] of records) {
     if (world.heightAt(x, z) < SEA_LIMIT + 0.16 || world.buildingAt(x, z) ||
-        inCarriageway(world, plan, x, z, 0.18) ||
+        (!world.clearance && inCarriageway(world, plan, x, z, 0.18)) ||
         occupied.some(([a, b]) => Math.hypot(a - x, b - z) < 0.73)) continue;
-    occupied.push([x, z]);
     const angle = furnitureAngle(plan,x,z,style);
     const forward = [Math.cos(angle), Math.sin(angle)];
+    if(world.clearance){
+      const half=kind==='bench'?(style.seats?Math.min(6,Math.max(.7,style.seats*.24)):1.04):0;
+      const site=world.clearance.fit(kind,x,z,half ? .46 : kind.includes('lanter') ? .56 : .24,{
+        axis:forward,half,valid:(u,v)=>!occupied.some(([a,b])=>(a-u)**2+(b-v)**2<.73**2)
+      });
+      if(!site)continue;
+      ({x,z}=site);
+    }
+    occupied.push([x,z]);
     const f = frame([x, z], forward, [-forward[1], forward[0]]);
     const m = tiles.at(x, z);
     const y = byGround(world, x, z);

@@ -123,6 +123,8 @@ export function buildMobiliario(world, data) {
       const { f, origin } = kerbFrame(world, hit, x, z, off);
       const probe = kind === 'shelter' ? [[-2, 0.8], [2, 0.8], [0, 0.8], [-2, -0.6], [2, -0.6]] : [[0, 0]];
       if (!probe.every(([s, t]) => fits(world, ...xzOf(f, s, t)))) continue;
+      if(world.clearance && (kind==='pole'?world.clearance.distance(...origin)<.26:
+        [-1.8,0,1.8].some(s=>world.clearance.distance(...xzOf(f,s,.5))<.66)))continue;
       const y = world.groundAt(...origin);
       if (kind === 'shelter') {
         shelter(tiles.at(...origin), f, y);
@@ -145,6 +147,7 @@ export function buildMobiliario(world, data) {
     if (!hit) continue;
     const { f, origin } = kerbFrame(world, hit, x, z, 1.1);
     if (![[-3, 0], [0, 0], [2.3, 0]].every(([s, t]) => fits(world, ...xzOf(f, s, t)))) continue;
+    if(world.clearance && [-2.3,-.6,1.5].some(s=>world.clearance.distance(...xzOf(f,s,0))<.96))continue;
     recyclingRow(tiles.at(...origin), f, world.groundAt(...origin));
     for (const s of [-2.3, -0.6, 1.5]) world.addObstacle(...xzOf(f, s, 0), 0.9);
     group.userData.placed.push({ kind: 'recycling', x: origin[0], z: origin[1] });
@@ -177,6 +180,7 @@ export function buildMobiliario(world, data) {
           if (world.heightAt(ox, oz) > road0 - 2.5 || world.heightAt(ox, oz) < SEA_LIMIT) continue;
           const [px, pz] = xzOf(f, s, 0), [qx, qz] = xzOf(f, s + 4, 0);
           if (world.onRoad(px, pz) || world.onRoad(qx, qz)) continue;
+          if(world.clearance && [0,1,2,3,4].some(d=>world.clearance.distance(...xzOf(f,s+d,0))<.46))continue;
           // A la cota de la calzada, no del talud de la orilla.
           const level = (k) => world.heightAt(a[0] + u[0] * k, a[1] + u[1] * k);
           guardrail(tiles.at(px, pz), f, s, s + 4, level(s), level(s + 4));

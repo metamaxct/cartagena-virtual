@@ -1,3 +1,5 @@
+import {roadClearance} from './road-clearance.js';
+import {halfLane as streetHalf} from './street-plan.js';
 import {clearGisbert} from './frentes-revisados.js';
 import {preparePassages} from './pasos-urbanos.js';
 import {setupLiveCity} from './live-city.js';
@@ -334,9 +336,12 @@ async function start() {
   separateAlfonso(map, marks);
   applyBuildingEdits(map, edits);
   applyPlacements(extras?.trees,urbanObjects ?? [],edits);
+  // Carril este, antes de Héroes de Cavite. Fuera de las balizas de Cavite y El Zulo.
+  map.start={x:-100,z:245.64,heading:1.664};
   const world = createWorld({ ...map, extras }, {
     groundOverlay: (x, z, y) => espalmadorGround(x, z, monteSacroGround(x, z, castlesGround(x, z, fixesGround(x, z, coastGround(x, z, waterfrontGround(x, z, portPlazaGround(x, z, y))))), map.monteSacroTerrace)),
   });
+  world.clearance=roadClearance(world,world.roadSegments,streetHalf);
   const sea = createSea(world, daylight.state);
   const wake = createBoatWake(sea.heightAt, sea.mesh.material.uniforms);
   const boatRide = createBoatRide(sea.heightAt);
@@ -480,6 +485,7 @@ async function start() {
   const portTrees = waterfrontTrees(world);
   const managesSquares = (x,z) => managesPlazaTrees(x,z) || managesLagoTrees(x,z) || rectoradoManagesTrees(x,z) || plazasNuevasManageTrees(x,z);
   const furniture = buildProps(world, {
+    useOrtho: true,
     trees: [...portTrees.trees, ...lagoTrees(), ...rectoradoPalms(), ...plazasNuevasTrees(world),
       ...streetVegetation(world, streets).filter(({ x, z }) => !inZermeno(x, z) && !onAlfonsoMedian(x, z) && !onPlazaAlicante(x, z) && !juan23ManagesTrees(x, z) && !portTrees.manages(x, z) && !stationIslandsManageTrees(x, z) && !reyManagesTrees(x, z) && !managesSquares(x,z)),
       ...SAN_JOSE_TREES.map(([x, z]) => ({ x, z, kind: 'fan', palm: true, scale: 0.56 })), ...reyTrees(), ...coastTrees(), ...mandarachePalms(), ...zermenoPalms(), ...juan23Trees(), ...alfonsoSidewalkTrees(world), ...plazaAlicantePalms()].filter(({ x, z }) => !inSkateCarlos3(x, z, 1) && !navalManagesTrees(x, z) && !inEscalinata(x, z) && !inFuenteAlameda(x, z, 1.5) && !inAuditorioTorres(x, z, 2) && !inMuelleAlfonso(x, z, 1)).concat(navalPalms(), artilleriaPalms(world)),
@@ -533,7 +539,7 @@ async function start() {
 
   await paintStage(88, 'Preparando los vehículos…');
   const car = createCar(world.data.start);
-  resetCar(world, car);
+  if (carBlocked(world, car.x, car.z, car.heading, car.spec.half)) resetCar(world, car);
   const peralButton = document.getElementById('peral-visit');
   let museumView = false;
   const peralNearby = () => !car.air && !car.spec.water && Math.hypot(car.x - SALA_PERAL.entrance[0], car.z - SALA_PERAL.entrance[1]) < 42;

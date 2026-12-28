@@ -335,13 +335,22 @@ function signalControls(world, graph, marks, group) {
       if (list.some((item) => item.dir === dir && Math.abs(item.stopAt - stopAt) < 10)) continue;
       lanePoint(edge, dir, stopAt, edge.road.w / 2 + 0.45, drawAt);
       lanePoint(edge, dir, stopAt + 1, edge.road.w / 2 + 0.45, next);
+      // Solo se desplaza el soporte, nunca la fase ni la línea de detención.
+      const yaw=Math.atan2(next.x-drawAt.x,next.z-drawAt.z);
+      if(world.clearance){
+        const site=world.clearance.fit('semáforo',drawAt.x,drawAt.z,.26,{
+          limit:7,prefer:(u,v)=>Math.max(0,dir*(u*dx+v*dz))*2,
+          valid:(u,v)=>dir*((v-drawAt.z)*dx-(u-drawAt.x)*dz)>-1
+        });
+        if(site)Object.assign(drawAt,site);
+      }
       // Dos mallas por zona en lugar de cinco por semáforo. Se conservan
       // las normales y los tres focos cambian de color de forma independiente.
       const key = Math.floor(drawAt.x / 400) + ',' + Math.floor(drawAt.z / 400);
       if (!batches.has(key)) batches.set(key, { bodies: [], bulbs: [], controls: [] });
       const batch = batches.get(key);
       transform.position.set(drawAt.x, world.groundAt(drawAt.x, drawAt.z), drawAt.z);
-      transform.rotation.y = Math.atan2(next.x - drawAt.x, next.z - drawAt.z);
+      transform.rotation.y = yaw;
       transform.updateMatrix();
       for (const part of [pole, housing]) {
         batch.bodies.push([part.clone().applyMatrix4(transform.matrix), '#303936']);
@@ -354,7 +363,7 @@ function signalControls(world, graph, marks, group) {
       const axis = Math.abs(dx) >= Math.abs(dz) ? 0 : 1;
       const offset = junction.offset + axis * 23;
       const carLine = lanePoint(edge, dir, stopAt, 0, {});
-      const control = { edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, first, state: -1 };
+      const control = { poleX:drawAt.x,poleZ:drawAt.z,edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, first, state: -1 };
       batch.controls.push(control);
       all.push(control);
       list.push(control);

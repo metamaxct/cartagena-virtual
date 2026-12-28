@@ -319,7 +319,7 @@ export function createWorld(data, { groundOverlay } = {}) {
     for (let i = 1; i < road.p.length; i++) {
       const a = road.p[i - 1];
       const b = road.p[i];
-      const pad = road.w / 2 + 1;
+      const pad = road.w / 2 + 1.65;
       addToGrid(roadGrid, Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad, Math.max(a[0], b[0]) + pad, Math.max(a[1], b[1]) + pad, { road, a, b });
     }
   }
@@ -417,7 +417,7 @@ export function createWorld(data, { groundOverlay } = {}) {
     return deck && deck.y > ground ? deck.y : ground;
   }
 
-  return { data, decks, onGroundRoad, onBikeway, heightAt, groundAt, tunnels, tunnelAt, buildingAt, onRoad, blockedAt, nearestRoad, addObstacle, obstacleAt };
+  return { data, decks, roadSegments:(x,z)=>cellOf(roadGrid,x,z), onGroundRoad, onBikeway, heightAt, groundAt, tunnels, tunnelAt, buildingAt, onRoad, blockedAt, nearestRoad, addObstacle, obstacleAt };
 }
 
 // El coche de serie. Los demás vehículos (vehicles.js) cambian estas cifras.
