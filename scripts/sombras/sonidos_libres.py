@@ -34,7 +34,10 @@ y = trozo(lee('paloma.flac'), 0.07, 0.6, 0.02, 0.1); y = aprieta(y, 0.75)
 for n, k in ((1, 1), (2, 0.9)): m = np.zeros((int(1.9 * SR), 1)); pon(m, ritmo(y, k), 0); pon(m, ritmo(y, k * 0.95), 0.46 / k, 0.62); pon(m, filtra(ritmo(y, k * 0.9), 'lowpass', 4500), 0.96 / k, 0.32); guarda(f'aleteo-{n}', m)
 # soplo y cerilla
 y = lee('soplido.flac'); guarda('sopla', trozo(y, 0.25, 0.62, 0.01, 0.12))
-y = lee('cerilla.flac'); guarda('fosforo', aprieta(trozo(y, 4.28, 5.0, 0.004, 0.25), 0.55))
+# la cerilla prende (4,28) y la grabación corta la llama enseguida: el resto se teje con trocitos solapados de esa misma llama y sus chasquidos (5,2-6,7)
+y = lee('cerilla.flac'); ch = np.random.default_rng(3); m = np.zeros((int(3.2 * SR), 1)); pon(m, aprieta(trozo(y, 4.28, 4.93, 0.004, 0.2), 0.55), 0); llama = trozo(y, 4.5, 4.92, 0.01, 0.01); r = np.sqrt((aprieta(trozo(y, 4.28, 4.93), 0.55)[int(0.3 * SR):int(0.5 * SR)] ** 2).mean()); llama *= r / np.sqrt((llama ** 2).mean()); n = int(0.16 * SR); ve = np.sin(np.linspace(0, np.pi, n))[:, None]
+for t in np.arange(0.36, 2.95, 0.05): i = ch.integers(0, len(llama) - n); pon(m, llama[i:i + n] * ve, t + ch.uniform(0, 0.02), 0.62 * np.exp(-(t - 0.36) * 0.95) * ch.uniform(0.7, 1.2))
+ch = filtra(trozo(y, 5.2, 6.75, 0.02, 0.2), 'highpass', 700); pon(m, ch / np.abs(ch).max(), 0.7, r * 5); m[-int(0.9 * SR):] *= np.linspace(1, 0, int(0.9 * SR))[:, None]; guarda('fosforo', m)
 # derrumbe: catorce caídas reales a distinta velocidad (piedras de distinto tamaño) sobre grava frenada
 P = lee('piedras.flac'); G = lee('grava.ogg'); caidas = [0.2, 1.71, 3.1, 4.64, 6.21, 8.28, 10.1, 11.69, 13.24, 14.96, 16.54, 18.63, 20.04, 25.04, 27.93]
 for n in (1, 2):
@@ -43,5 +46,9 @@ for n in (1, 2):
     g = ritmo(aprieta(trozo(G, 16.3, 18.6, 0.02, 0.8), 0.6), 0.55); g /= np.abs(g).max(); pon(m, g, 0.05, 0.6 * np.abs(m).max()); r = filtra(ritmo(aprieta(trozo(G, 41.2, 43.3, 0.02, 0.8), 0.6), 0.3), 'lowpass', 260); r /= np.abs(r).max(); m = m / np.abs(m).max(); pon(m, r, 0, 0.7); m[-int(0.9 * SR):] *= np.linspace(1, 0, int(0.9 * SR))[:, None]; guarda(f'derrumbe-{n}', aprieta(m, 0.8))
 # piedrecillas: tres puñados de grava
 for n, (a, b) in enumerate(((3.0, 5.2), (20.6, 23.2), (36.2, 38.6)), 1): guarda(f'polvo-{n}', aprieta(filtra(ritmo(trozo(G, a, b, 0.03, 0.9), 1.12), 'highpass', 250), 0.75))
-# bombazo: la misma explosión a tres velocidades, más lejos cuanto más lenta, y su eco
-y = lee('explosion.flac')[:int(2.4 * SR)]; y = aprieta(y, 0.45); m = np.zeros((int(5 * SR), 1)); pon(m, ritmo(y, 0.62), 0); pon(m, filtra(ritmo(y, 0.36), 'lowpass', 700), 0.02, 0.9); pon(m, filtra(ritmo(y, 0.5), 'lowpass', 420), 0.62, 0.35); pon(m, filtra(ritmo(y, 0.42), 'lowpass', 300), 1.35, 0.22); m[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))[:, None]; guarda('bomba', m)
+# bombazo: golpe sordo y corto. Solo el estallido de la explosión, frenado y sin agudos (con su cola parecía un trueno), sobre el empujón de aire, un eco apagado y cascotes
+y = lee('explosion.flac')[:int(0.5 * SR)]; y *= np.exp(-np.arange(len(y)) / SR * 9)[:, None]; m = np.zeros((int(2.6 * SR), 1)); cae = lambda z, q: z * np.exp(-np.arange(len(z)) / SR * q)[:, None]
+aire = [cae(filtra(ritmo(aprieta(trozo(G, a0, a0 + 1, 0.001, 0.3), 0.3), k), 'lowpass', f, 3), q) for a0, k, f, q in ((16.7, 0.4, 420, 6.5), (42.1, 0.22, 150, 3.6))]  # el empujón de aire: grava muy frenada, sin agudos
+for k, corte, en, v in ((0.55, 1100, 0, 1), (0.33, 500, 0.004, 0.9), (0.24, 260, 0.01, 0.7)): z = filtra(ritmo(y, k), 'lowpass', corte); pon(m, z / np.abs(z).max(), en, v)
+for z, v in zip(aire, (0.8, 1.1)): pon(m, z / np.abs(z).max(), 0.003, v)
+eco = filtra(m[:int(0.9 * SR)].copy(), 'lowpass', 190); pon(m, eco, 0.42, 0.22); c = filtra(ritmo(trozo(P, 16.53, 17.9, 0.05, 0.6), 0.7), 'lowpass', 1600); pon(m, c / np.abs(c).max(), 0.35, 0.05); m[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR))[:, None]; guarda('bomba', m)
