@@ -12,7 +12,7 @@ export function lightVariant(gl){
   if(gl.getExtension('WEBGL_compressed_texture_etc'))return 'etc2';
   return 'rgba';
 }
-export async function lightTexture(buffer,variant){
+export async function lightTexture(buffer,variant,expectedSize){
   const view=new DataView(buffer);
   const u32=i=>view.getUint32(i,true);
   const u64=i=>Number(view.getBigUint64(i,true));
@@ -20,7 +20,7 @@ export async function lightTexture(buffer,variant){
   const format=formats[variant];
   const size=u32(20),count=u32(40);
   if(!format||signature.some((v,i)=>view.getUint8(i)!==v)||u32(12)!==format.vk||
-     ![1024,2048].includes(size)||u32(24)!==size||u32(28)||u32(32)||u32(36)!==1||
+     !(expectedSize?size===expectedSize:[1024,2048].includes(size))||u32(24)!==size||u32(28)||u32(32)||u32(36)!==1||
      count!==1+Math.log2(size)||u32(44)!==3)throw Error('Formato de iluminación KTX2 inesperado');
   const levels=await Promise.all(Array.from({length:count},async(_,i)=>{
     const at=80+i*24,offset=u64(at),length=u64(at+8),width=size>>i;

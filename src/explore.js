@@ -230,6 +230,8 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
 
   function setPhoto(value) {
     photo = value;
+    if(!value)visual.photoSettings?.(0,false);
+    else visual.photoSettings?.(+byId('focus-photo').value,byId('key-photo').checked);
     keys.clear();
     pointer = null;
     byId('photo-tools').hidden = !value;
@@ -249,6 +251,9 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
     document.body.classList.toggle('clean', value || previousClean);
   }
   byId('photo').onclick = () => setPhoto(true);
+  const photoSettings=()=>visual.photoSettings?.(+byId('focus-photo').value,byId('key-photo').checked);
+  byId('focus-photo').onchange=photoSettings;
+  byId('key-photo').onchange=photoSettings;
   byId('exit-photo').onclick = () => setPhoto(false);
   byId('lens').oninput = e => { camera.fov = +e.target.value; camera.updateProjectionMatrix(); };
   const canvas = renderer.domElement;
@@ -266,7 +271,7 @@ export function createExplorer({ world, scene, camera, renderer, daylight, car, 
     if (nav.open || panel.open) return;
     const markers = guide.group.visible;
     guide.group.visible = false;
-    renderer.render(scene, camera);
+    visual.render();
     guide.group.visible = markers;
     const thumb=document.createElement('canvas');
     thumb.width=340;thumb.height=Math.min(560,Math.max(1,Math.round(340*canvas.height/canvas.width)));

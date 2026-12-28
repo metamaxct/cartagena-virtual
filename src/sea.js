@@ -142,6 +142,7 @@ uniform vec2 visibility;
 uniform int chopCount;
 uniform sampler2D reflectionMap;
 uniform bool reflectScene;
+uniform float optics;
 uniform float mirrorRange;
 uniform vec3 horizon;
 uniform vec3 zenith;
@@ -208,6 +209,17 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
   vec3 deep = mix(vec3(0.006, 0.020, 0.040), vec3(0.012, 0.115, 0.190), day);
   vec3 shallow = mix(vec3(0.014, 0.052, 0.068), vec3(0.040, 0.300, 0.330), day);
   vec3 body = mix(shallow, deep, max(harbour * 0.88, smoothstep(0.08, 0.66, shore)));
+  // Rayo aire-agua (Snell). Lecho de arena y roca proyectado en la cala.
+  // El fondo real sigue viéndose por transparencia en la orilla.
+  if(optics>.0 && distanceToEye<115. && abs(p.x-845.)<80. && abs(p.y-2080.)<80.){
+    vec3 bent=refract(-view,normal,1./1.333);
+    float depth=.76+min(1.6,abs(p.y-2040.)*.021);
+    vec2 bed=p+bent.xz*depth/max(.3,-bent.y);
+    float rock=sin(bed.x*.17)+cos(bed.y*.13)+lumps(bed*.25)*.45;
+    vec3 bottom=mix(vec3(.33,.37,.22),vec3(.055,.105,.087),smoothstep(1.22,1.58,rock));
+    float clarity=(1.-smoothstep(35.,68.,length(p-vec2(845.,2080.))))*(1.-smoothstep(60.,115.,distanceToEye));
+    body=mix(body,bottom,clarity*day*max(0.,view.y)*.45*(1.-gale));
+  }
   // Con temporal el agua se vuelve gris verdosa y se enturbia.
   body = mix(body, mix(vec3(0.007, 0.013, 0.018), vec3(0.030, 0.062, 0.066), day), 0.88 * gale);
   // Senos oscuros y crestas donde pasa algo de luz: es lo que da altura a las olas.
@@ -230,6 +242,12 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
     vec2 edge = min(st,1.0-st);
     float weight = smoothstep(0.0,.055,min(edge.x,edge.y)) * (1.0-smoothstep(.52*mirrorRange,mirrorRange,distanceToEye));
     vec3 mirror = textureLod(reflectionMap, st, 1.65 - .65*detail).rgb;
+    if(optics>1.5 && day<.8 && detail>.15){
+      // Estelas luminosas verticales en torno a las luces del puerto.
+      vec2 spread=vec2(0.,.005+.012*abs(normal.x));
+      vec3 streak=textureLod(reflectionMap,st+spread,2.).rgb+textureLod(reflectionMap,st-spread,2.).rgb;
+      mirror+=max(vec3(0.),streak-.22)*(.32*(1.-day)*detail);
+    }
     // Evitar que las superficies blancas y luces del muelle deslumbren.
     mirror = mirror / (1.0 + mirror * .85);
     water = mix(water, mirror, weight * (.045+.23*fresnel) * (1.0-.8*gale));
@@ -408,7 +426,7 @@ export function createSea(world, daylight) {
     outerSize: {value:new THREE.Vector2(far.step*far.nx,far.step*far.nz)},
     origin: {value:new THREE.Vector2()}, wind:{value:1}, storm:{value:0}, swellReach:{value:new THREE.Vector2(200,420)}, chopCount:{value:6},
     visibility:{value:new THREE.Vector2(330,1500)},
-    reflectionMap:{value:null}, reflectionMatrix:{value:new THREE.Matrix4()}, reflectScene:{value:false}, mirrorRange:{value:0},
+    optics:{value:0}, reflectionMap:{value:null}, reflectionMatrix:{value:new THREE.Matrix4()}, reflectScene:{value:false}, mirrorRange:{value:0},
     shoreTexture: { value: depth },
     shoreOrigin: { value: new THREE.Vector2(terrain.x0 - terrain.step * 0.5, terrain.z0 - terrain.step * 0.5) },
     shoreSize: { value: new THREE.Vector2(terrain.step * terrain.nx, terrain.step * terrain.nz) },
@@ -445,6 +463,7 @@ export function createSea(world, daylight) {
       coast = reflectionCoast(city,port,boats,sky);
       cloudCover = sky?.material?.uniforms?.cloudCover;
     },
+    setOptics(level){uniforms.optics.value=level;},
     setQuality(level) {
       quality = level;
       chooseGeometry();
@@ -545,44 +564,46 @@ function reachesWater(camera, range, crest = 1) {
 }
 
 // Plano de reflexión en y=0. Recorte oblicuo para no reflejar el fondo marino.
-function makeReflection(mesh, uniforms) {
+export function makeReflection(mesh, uniforms) {
   const eye = new THREE.PerspectiveCamera(), direction = new THREE.Vector3();
   const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
   let target, last = -Infinity, lastQuality = -1;
   const orientation = new THREE.Quaternion();
   const periods = [.28, .22, .14, .09];
   const sizes = [192,288,448,448];
-  return (renderer, scene, camera, quality, coast, cloudCover) => {
+  return (renderer, scene, camera, quality, coast, cloudCover, pavement=null) => {
     const pos = camera.position;
     uniforms.reflectScene.value = false;
     if (!camera.isPerspectiveCamera || pos.y < .1 || renderer.getRenderTarget()) return;
-    if (pos.z < -160 && pos.x < 14800) return;
+    const floor=pavement??0;
+    if (pavement===null && pos.z < -160 && pos.x < 14800) return;
     const reduced = quality < 2;
     if (reduced && !coast) return;
     const time = uniforms.elapsed.value;
     const altitude = THREE.MathUtils.smoothstep(pos.y, 30, 240);
     const visibility = uniforms.visibility.value.y;
     uniforms.mirrorRange.value = Math.min(visibility, 650 + 1000*altitude);
-    if (!reachesWater(camera, uniforms.mirrorRange.value, 1 + 0.57 * uniforms.storm.value)) return;
+    if (pavement===null && !reachesWater(camera, uniforms.mirrorRange.value, 1 + 0.57 * uniforms.storm.value)) return;
     // El mapa se reproyecta en cada fotograma. A gran altura se puede reutilizar
     // durante más tiempo. Un giro o un salto de cámara lo invalida de inmediato.
-    if (target && quality === lastQuality && time-last < periods[quality]*(1+2*altitude) &&
+    if (target && quality === lastQuality && time-last < (pavement===null?periods[quality]*(1+2*altitude):.23) &&
         Math.abs(orientation.dot(camera.quaternion)) > .9986 &&
         eye.aspect === camera.aspect && eye.fov === camera.fov &&
-        (pos.x-eye.position.x)**2+(pos.z-eye.position.z)**2+(pos.y+eye.position.y)**2 < ((reduced ? 12 : 7)+24*altitude)**2) {
+        (pos.x-eye.position.x)**2+(pos.z-eye.position.z)**2+(pos.y+eye.position.y-2*floor)**2 < ((reduced ? 12 : 7)+24*altitude)**2) {
       uniforms.reflectScene.value = true;
       return;
     }
-    const width = sizes[quality], height = width * 9 / 16;
+    const width = pavement===null?sizes[quality]:288, height = width * 9 / 16;
     target ??= new THREE.WebGLRenderTarget(width,height,{
       generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter
     });
     if (target.width !== width) target.setSize(width,height);
     // Copiar sólo los parámetros ópticos, nunca los hijos de la cámara.
     eye.copy(camera, false);
+    if(pavement!==null)eye.far=95;
     eye.zoom *= .78;
     eye.updateProjectionMatrix();
-    eye.position.y *= -1;
+    eye.position.y = 2*floor-eye.position.y;
     camera.getWorldDirection(direction);
     direction.y *= -1;
     eye.up.set(0,-1,0).applyQuaternion(camera.quaternion);
@@ -590,7 +611,7 @@ function makeReflection(mesh, uniforms) {
     eye.lookAt(direction.add(eye.position));
     eye.updateMatrixWorld();
     plane.normal.set(0,1,0);
-    plane.constant = -.02;
+    plane.constant = -floor-.02;
     plane.applyMatrix4(eye.matrixWorldInverse);
     clip.set(plane.normal.x,plane.normal.y,plane.normal.z,plane.constant);
     const m = eye.projectionMatrix.elements;
@@ -605,6 +626,7 @@ function makeReflection(mesh, uniforms) {
     const autoUpdate = view.matrixWorldAutoUpdate;
     // Ambas vistas comparten el cielo. Ocultar las nubes solo al dibujar el reflejo.
     const clouds = cloudCover?.value;
+    const visible=mesh.visible;
     mesh.visible = false;
     try {
       if (cloudCover) cloudCover.value = 0;
@@ -623,7 +645,7 @@ function makeReflection(mesh, uniforms) {
       view.matrixWorldAutoUpdate = autoUpdate;
       renderer.setRenderTarget(null);
       renderer.shadowMap.autoUpdate = shadows;
-      mesh.visible = true;
+      mesh.visible = visible;
     }
   };
 }

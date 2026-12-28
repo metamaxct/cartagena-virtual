@@ -248,7 +248,7 @@
     <div class="pair"><button id="photo">Fotografía libre</button><button id="fullscreen">Pantalla completa</button></div>
     <div class="pair"><button id="save-game">Guardar partida</button><button id="load-game">Recuperar partida</button></div>
     <button id="home">Menú principal</button>
-    <label>Calidad gráfica<select id="quality"><option value="auto">Automática</option><option value="low">Ahorro</option><option value="medium">Media</option><option value="high">Alta con sombras</option><option value="max">Máxima (vista lejana)</option></select></label>
+    <label>Calidad gráfica<select id="quality"><option value="auto">Automática</option><option value="low">Ahorro</option><option value="medium">Media</option><option value="high">Alta con sombras</option><option value="max">Máxima (vista lejana)</option><option value="classic">Clásica (sin efectos nuevos)</option></select></label>
     <label>Tiempo<select id="weather"><option value="clear">Despejado</option><option value="cloud">Nublado</option><option value="rain">Lluvia</option><option value="storm">Temporal con rayos</option><option value="fog">Niebla</option><option value="dynamic">Clima cambiante</option></select></label>
         <label>Ciudad viva · más tráfico y peatones según la hora <input type="checkbox" id="live-city"></label>
     <label><input id="realism" type="checkbox"> Avisar de infracciones</label>
@@ -264,6 +264,8 @@
     <button data-key="KeyS" aria-label="Retroceder cámara">▼</button>
     <button data-key="KeyE" aria-label="Subir cámara">⇧</button>
     <button data-key="KeyQ" aria-label="Bajar cámara">⇩</button>
+    <label>Enfoque <select id="focus-photo"><option value="0">Todo nítido</option><option value="3">3 m</option><option value="8">8 m</option><option value="20">20 m</option><option value="60">60 m</option></select></label>
+    <label><input id="key-photo" type="checkbox"> Luz suave</label>
     <button id="capture">Guardar foto</button><button id="exit-photo">Volver</button>
   </div>
   <div id="drive-info" hidden></div>

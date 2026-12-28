@@ -1,3 +1,5 @@
+import {lightVolumes} from './optica.js';
+import {finish} from './acabado.js';
 import * as THREE from '../vendor/three.module.js';
 
 // Dos lotes compartidos, sin texturas externas ni una segunda cámara de reflejos.
@@ -33,10 +35,39 @@ function pool(count, glow, beam=false) {
   mesh.frustumCulled=false;
   return mesh;
 }
+// Hojas caídas alrededor de los troncos, con semillas en coordenadas
+// del mapa. Una sola malla para el vecindario visible, sin objetos por hoja.
+export function leafScatter(roots,world,mesh){
+  const m=new THREE.Matrix4(),color=new THREE.Color(),size=new THREE.Vector3();
+  mesh.count=0;
+  for(const [x,,z,rad] of roots){
+    let seed=(Math.round(x*10)*73856093 ^ Math.round(z*10)*19349663)>>>0;
+    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    for(let i=0;i<5 && mesh.count<mesh.instanceMatrix.count;i++){
+      const a=random()*Math.PI*2,r=rad*(.45+random()*1.28);
+      const u=x+Math.sin(a)*r,v=z+Math.cos(a)*r;
+      if(world.onRoad(u,v)||world.buildingAt(u,v))continue;
+      const scale=.6+random()*.72;
+      m.makeRotationY(a*3).scale(size.setScalar(scale));
+      m.setPosition(u,world.groundAt(u,v)+.026,v);
+      mesh.setMatrixAt(mesh.count,m);
+      mesh.setColorAt(mesh.count++,color.setHex(random()<.5?0x998044:0x817044));
+    }
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+  if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+}
+
 export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers=[]) {
   const shade=pool(vehicles.length+walkers.length+230,false), shine=pool(80,true);
-  const beams=pool(vehicles.length,true,true);
-  scene.add(shade,shine,beams);
+  const beams=pool(vehicles.length+2,true,true);
+  const leaves=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1).scale(.052,.009,.106),
+    new THREE.MeshLambertMaterial(),600);
+  leaves.name='Hojas bajo los árboles';
+  leaves.count=0;
+  leaves.frustumCulled=false;
+  const volumes=lightVolumes();
+  scene.add(shade,shine,beams,volumes,leaves);
   const obj=new THREE.Object3D();
   function add(mesh,x,y,z,yaw,rx,rz,pitch=0,roll=0) {
     if(mesh.count>=mesh.instanceMatrix.count)return;
@@ -79,8 +110,23 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
         lights.push([a,world.groundAt(a,b)+.245,b]);
       }
     }
+    leaves.visible=finish.grade.w>=2;
+    if(leaves.visible&&(dx*dx+dz*dz>18*18||!leaves.userData.ready)){
+      leafScatter(roots,world,leaves);
+      leaves.userData.ready=true;
+    }
+    if(!leaves.visible)leaves.userData.ready=false;
     if(!car.air&&!car.spec.water&&model.visible) {
       const [rx,rz]=car.spec.half;
+      if(day<.96 && finish.grade.w>0 && rz>1 && !car.tunnel){
+        const s=Math.sin(car.heading),c=Math.cos(car.heading);
+        for(const side of [-.68,.68]){
+          const x=car.x+s*(rz+5)+c*rx*side,z=car.z+c*(rz+5)-s*rx*side;
+          const ground=world.groundAt(x,z);
+          if(Math.abs(ground-model.position.y)<1.4 && world.onRoad(x,z))
+            add(beams,x,ground+.27,z,car.heading,1.42,5.3,-Math.atan2(ground-model.position.y,rz+5));
+        }
+      }
       add(shade,car.x,model.position.y+.025,car.z,car.heading,rx*1.35,rz*1.28,model.rotation.x,model.rotation.z);
     }
     for(const v of vehicles) {
@@ -114,6 +160,17 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
         const reach=Math.min(2.4,d*.24);
         add(shine,x+a*reach/d,y,z+b*reach/d,Math.atan2(a,b),.56,reach*1.25);
       }
+    }
+    volumes.count=0;
+    if(finish.grade.w>1 && day<.67){
+      for(const [x,y,z] of lights){
+        if((x-pos.x)**2+(z-pos.z)**2<=60**2)add(volumes,x,y+3.735,z,0,1,1);
+      }
+    }
+    volumes.visible=volumes.count>0;
+    if(volumes.visible){
+      volumes.material.uniforms.power.value=(.075+finish.grade.z*.14)*(1-day);
+      volumes.instanceMatrix.needsUpdate=true;
     }
     beams.visible=beams.count>0;
     if(beams.visible)beams.instanceMatrix.needsUpdate=true;

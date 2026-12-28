@@ -10,6 +10,8 @@ import * as THREE from '../vendor/three.module.js';
 const plain = (x = 0, y = 0, z = 0, w = 0) => ({ x, y, z, w });
 export const finish = {
   area: plain(),            // esquina x, z; 1/lado; intensidad (0 = apagado)
+  key: plain(),
+  grade: plain(),
   mood: plain(0, 0),        // luz de farolas, brillo de los suelos
   sun: plain(0, 1, 0, 0),   // dirección e intensidad del sol
   sky: plain(),             // color del horizonte
@@ -25,7 +27,7 @@ texture.clone = () => texture; // la misma textura para todos los materiales
 
 const chunk = THREE.ShaderChunk;
 const DECLARE = `
-uniform vec4 cvArea; uniform vec4 cvMood; uniform vec4 cvSun; uniform vec4 cvSky; uniform highp sampler2D cvMap;
+uniform vec4 cvKey; uniform vec4 cvGrade; uniform vec4 cvArea; uniform vec4 cvMood; uniform vec4 cvSun; uniform vec4 cvSky; uniform highp sampler2D cvMap;
 float cvHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cvNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -40,6 +42,9 @@ const RELIEF = `
 {
   float cvFar = length(vViewPosition);
   float cvNear = 1. - smoothstep(14., 45., cvFar);
+  #ifdef CV_PACKED
+    cvNear *= 1.-cvLoaded*cvMood.z;
+  #endif
   if (cvNear > .01) {
     vec3 p = cameraPosition + (vec4(-vViewPosition, 0.) * viewMatrix).xyz;
     vec3 n = inverseTransformDirection(normal, viewMatrix);
@@ -98,6 +103,28 @@ if (cvMood.y > 0.) {
 `;
 
 const once = (name, change) => { if (!chunk[name].includes('/*cv*/')) chunk[name] = `/*cv*/${change(chunk[name])}`; };
+// Gradación en espacio lineal antes del mapeo tonal. La bruma tiene
+// dispersión frontal hacia el sol y aumenta con la distancia de visión.
+once('opaque_fragment',code=>`
+#if defined(LAMBERT) || defined(PHONG)
+  if(cvGrade.w>0.){
+    if(cvKey.w>.0){
+      // Softbox virtual de superficie amplia, solidaria a la cámara de fotos.
+      float keyLight=smoothstep(-.48,1.,dot(normal,cvKey.xyz));
+      outgoingLight+=diffuseColor.rgb*vec3(1.,.945,.84)*keyLight*cvKey.w*(1.-smoothstep(5.,30.,length(vViewPosition)));
+    }
+    float grey=dot(outgoingLight,vec3(.2126,.7152,.0722));
+    vec3 gain=vec3(1.)+cvGrade.x*vec3(.14,.016,-.105)
+      +cvGrade.y*vec3(-.055,.005,.105)+cvGrade.z*vec3(-.07,.008,.035);
+    outgoingLight=mix(vec3(grey),outgoingLight,1.-cvGrade.z*.19)*gain;
+    if(cvGrade.w>1. && cvSun.w>.01){
+      float phase=max(dot(-normalize(vViewPosition),mat3(viewMatrix)*cvSun.xyz),0.);
+      float haze=smoothstep(8.,190.,length(vViewPosition))*(.016+.042*cvGrade.z+.024*cvGrade.x);
+      outgoingLight+=vec3(1.,.84,.64)*haze*pow(phase,12.)*cvSun.w;
+    }
+  }
+#endif
+${code}`);
 once('lights_pars_begin', (code) => `${DECLARE}\n${code}`);
 once('normal_fragment_maps', (code) => `${code}\n${RELIEF}`);
 once('aomap_fragment', (code) => `${code}\n${LIGHT}`);
@@ -128,7 +155,7 @@ vec3 CustomToneMapping( vec3 color ) {
   return color;
 }`));
 for (const name of ['lambert', 'phong']) Object.assign(THREE.ShaderLib[name].uniforms, {
-  cvArea: { value: finish.area }, cvMood: { value: finish.mood }, cvSun: { value: finish.sun }, cvSky: { value: finish.sky },
+  cvKey: {value:finish.key}, cvGrade: { value: finish.grade }, cvArea: { value: finish.area }, cvMood: { value: finish.mood }, cvSun: { value: finish.sun }, cvSky: { value: finish.sky },
   cvMap: { value: texture },
 });
 

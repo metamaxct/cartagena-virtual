@@ -1,3 +1,8 @@
+import {createBloom} from './optica.js';
+import {portraitLens} from './retrato.js';
+import {loadSurfaces} from './materiales-pbr.js';
+import {makeReflection} from './sea.js';
+import {shipSteam} from './vapor.js';
 import { indexFaces } from './index-faces.js';
 import { createStorm } from './tormenta.js';
 import { forecast, createClimate, animateCrowns, glaze, roadSurface } from './atmosphere.js';
@@ -230,7 +235,7 @@ export function createDetailCull(meshes, ratio = 260) {
   };
 }
 
-export function createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, surroundings, smallObjects = [], thunder }) {
+export function createVisual({ sea, world, portPlan, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, surroundings, smallObjects = [], thunder }) {
   const rain = rainfall();
   scene.add(rain.mesh);
   const sun = scene.children.find(obj => obj.isDirectionalLight);
@@ -259,7 +264,41 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   const climate=createClimate();
   const sway=animateCrowns(vegetation);
   if(windows) glaze(windows);
-  const surface=roads && roadSurface(roads);
+  const bloom=createBloom(renderer),portrait=portraitLens(renderer,scene,camera);
+  const steam=shipSteam(portPlan);
+  if(steam)scene.add(steam.mesh);
+  const roadMirror={wetMap:{value:null},wetMatrix:{value:new THREE.Matrix4()},wetPlane:{value:new THREE.Vector2()}};
+  const mirrorState={reflectionMap:{value:null},reflectionMatrix:roadMirror.wetMatrix,reflectScene:{value:false},
+    elapsed:{value:0},visibility:{value:{y:95}},mirrorRange:{value:0}};
+  const reflectRoad=sea?.mesh && makeReflection(sea.mesh,mirrorState);
+  const surface=roads && roadSurface(roads,roadMirror);
+  let focus=0,soft=false,fx=0,wetRoad=0,exterior=true;
+  function photoSettings(metres,key){
+    focus=metres;
+    soft=key;
+    if(!focus)portrait.release();
+  }
+  function render(){
+    const pos=camera.position;
+    finish.key.w=soft ? .35 : 0;
+    roadMirror.wetPlane.value.y=0;
+    if(fx>=3 && reflectRoad && exterior && world && wetRoad>.25 && !renderer.getRenderTarget()){
+      const y=world.groundAt(pos.x,pos.z)+.22;
+      if(pos.y>y+.2&&pos.y<y+12&&world.nearestRoad(pos.x,pos.z,1)?.d<16){
+        camera.updateMatrixWorld();
+        roadMirror.wetMap.value=null;
+        reflectRoad(renderer,scene,camera,2,null,seaSky.material.uniforms.cloudCover,y);
+        if(mirrorState.reflectScene.value){
+          roadMirror.wetMap.value=mirrorState.reflectionMap.value;
+          roadMirror.wetPlane.value.set(y,wetRoad);
+        }
+      }
+    }
+    renderer.render(scene,camera);
+    if(fx>=3)bloom.draw(.26*finish.mood.x);
+    if(focus)portrait.draw(focus);
+  }
+  Object.assign(finish.key,{x:-.53,y:.57,z:.63,w:0});
   let quality = 'auto', weather = 'clear', time = 0, count = 0, level, distance, slow = 0;
   let shadowTime = 0, shadowCastersChanged = true;
   const shadowCenter = new THREE.Vector3();
@@ -281,9 +320,17 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   // En automática el ordenador lleva sombras desde el principio; si no da la talla, se quitan una vez y no vuelven
   // (cada cambio recompila los materiales).
   const capable = !mobile && !(navigator.deviceMemory <= 4);
-  let autoShadows = capable, shadows = false;
+  let autoShadows = capable, shadows = false, stable=0;
+  function setEffects(value){
+    fx=value;
+    if(fx<3)bloom.release();
+    if(fx)loadSurfaces(renderer,fx-1);
+    sea?.setOptics?.(fx);
+  }
   function apply(value) {
     level = value;
+    stable=0;
+    setEffects(quality==='classic'?0:level+1);
     shadows = level >= 2 || (quality === 'auto' && autoShadows && level === 1);
     sea?.setQuality(level);
     // Máxima: el doble de alcance que «alta», para ver el puerto, la sierra y Escombreras de lejos.
@@ -320,7 +367,7 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
   function setQuality(value) {
     quality = value;
     if (value === 'auto') autoShadows = capable;
-    apply(value === 'auto' ? initial : ['low','medium','high','max'].indexOf(value));
+    apply(value==='classic'?initial:value === 'auto' ? initial : ['low','medium','high','max'].indexOf(value));
     time = count = 0;
   }
   let changing=false, weatherSeconds=0;
@@ -336,9 +383,14 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       count++;
       if (time >= 5) {
         const rate = count / time;
-        if (rate < 40 && shadows) { autoShadows = false; apply(level); }
+        // Dos ventanas estables antes de añadir reflejos locales y bloom.
+        // Si hay presión de GPU, retirarlos antes de bajar la distancia.
+        stable=rate>55?stable+1:0;
+        if(rate<48 && fx>=3)setEffects(2);
+        else if (rate < 40 && shadows) { autoShadows = false; apply(level); }
         else if (rate < 26 && level > 0) apply(level - 1);
         else if (rate > 52 && level === 0) apply(1);
+        else if(stable>=2&&capable&&shadows&&fx===2)setEffects(3);
         count = time = 0;
       }
     }
@@ -399,6 +451,13 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
     }
     surface(wet,daylight.state.horizon);
     const { sunDirection, horizon, day } = daylight.state;
+    exterior=!car.tunnel;
+    wetRoad=wet;
+    mirrorState.elapsed.value+=dt;
+    steam?.update(dt,pos,fx-1,Math.max(storm,cloud*.55),day);
+    finish.mood.z=fx?1:0;
+    finish.mood.w=fx?wet:0;
+    Object.assign(finish.grade,{x:daylight.state.twilight*(1-cloud*.65),y:1-day,z:Math.max(fog,drops,storm,cloud*.5),w:fx});
     finish.area.w = 1;
     finish.mood.x = 0.8 * THREE.MathUtils.smoothstep(1 - day, 0.24, 0.68);
     finish.mood.y = 1 + 1.6 * wet;
@@ -451,5 +510,5 @@ export function createVisual({ sea, renderer, scene, camera, daylight, city, fur
       shadowCastersChanged = false;
     }
   }
-  return { climate:climate.state, lightning, update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
+  return { render,photoSettings,get effects(){return fx;}, climate:climate.state, lightning, update, updateShadows, setQuality, setWeather, get quality() { return quality; } };
 }

@@ -51,7 +51,7 @@ FLIGHT = """async ([quality, frames, photos, suite, verify])=>{
      city.userData.blocks.update(c.position,c.far,i===-warm?Infinity:1);
      city.userData.ground.update(c.position,c.far,Infinity,c.far<=800?3:6,450);
      v.updateShadows?.(dt);
-     r.render(s,c);
+     if(v.render)v.render();else r.render(s,c);
      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,sync);
      if(i<0)continue;
      times.push(performance.now()-t);
@@ -64,7 +64,7 @@ FLIGHT = """async ([quality, frames, photos, suite, verify])=>{
        if(verify&&d.visibility){
          const hooks=[];
          s.traverse(o=>{if(o.cityState){hooks.push([o,o.onBeforeRender]);o.onBeforeRender=()=>{};}});
-         r.render(s,c);
+         if(v.render)v.render();else r.render(s,c);
          const q=new Uint8Array(p.length);
          gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,q);
          for(const [o,fn] of hooks)o.onBeforeRender=fn;
@@ -88,6 +88,7 @@ def main():
     parser.add_argument('--frames',type=int,default=48)
     parser.add_argument('--photos',action='store_true')
     parser.add_argument('--live-frames',type=int,default=240,help='Intervalos de conducción para medir con --live')
+    parser.add_argument('--soak',type=int,default=0,help='Segundos de recorrido automático por perfil con --live')
     parser.add_argument('--live',action='store_true',help='Medir también la partida con refresco del navegador')
     parser.add_argument('--images',type=Path)
     parser.add_argument('--suite',action='store_true',help='Ocho escenarios, con lluvia, noche y recorrido turístico')
@@ -95,6 +96,7 @@ def main():
     parser.add_argument('--compare',type=Path,help='Comparar FPS y fotogramas con el JSON de referencia generado con --images')
     args=parser.parse_args()
     reference=json.loads(args.compare.read_text(encoding='utf8')) if args.compare else None
+    if args.soak<0 or (args.soak and not args.live): parser.error('--soak necesita --live y segundos positivos')
     if args.live_frames<1: parser.error('live-frames debe ser positivo')
     if args.frames<1: parser.error('frames debe ser positivo')
     class Handler(serve.Handler):
@@ -177,6 +179,29 @@ def main():
                 p.keyboard.up('ArrowUp')
                 print('live',profile,live,flush=True)
                 data[profile+'Live']=live
+                if args.soak:
+                    stats=p.evaluate('''async seconds=>{
+                      const d=__debug, car=d.car;
+                      if(!d.auto.start(car))throw Error('Ruta automática no disponible');
+                      const samples=[],start=performance.now();
+                      let last=start,t0=start,n=0,dist=0,x=car.x,z=car.z,worst=0;
+                      while(last-start<seconds*1000){
+                        await new Promise(resolve=>requestAnimationFrame(resolve));
+                        const now=performance.now();
+                        worst=Math.max(worst,now-last); last=now; n++;
+                        dist+=Math.hypot(car.x-x,car.z-z);x=car.x;z=car.z;
+                        if(now-t0>=10000||now-start>=seconds*1000){
+                          samples.push({seconds:(now-start)/1000,frames:n,fps:1000*n/(now-t0),worst,dist,
+                            heap:performance.memory?.usedJSHeapSize,...d.renderer.info.memory});
+                          t0=now; n=0;worst=0;
+                        }
+                      }
+                      d.auto.stop();
+                      if(!Number.isFinite(dist)||dist<1||d.renderer.getContext().isContextLost())throw Error('Ruta interrumpida');
+                      return samples;
+                    }''',args.soak)
+                    data[profile+'Soak']=stats
+                    print('soak',profile,stats[-1],flush=True)
                 if p.locator('#performance-panel').count():
                     p.keyboard.press('F3')
                     p.wait_for_function("document.querySelector('#performance-panel').textContent.includes('FPS ')",timeout=6000)

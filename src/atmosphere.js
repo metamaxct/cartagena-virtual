@@ -75,12 +75,27 @@ export function glaze(windows) {
   };
 }
 
-export function roadSurface(roads) {
+export function roadSurface(roads,mirror) {
   const wetness={value:0}, sky={value:new THREE.Color()};
   const previous = roads.onBeforeCompile;
   roads.onBeforeCompile = (shader, renderer) => {
     previous?.call(roads, shader, renderer);
     Object.assign(shader.uniforms,{wetness,wetSky:sky});
+    if(mirror){
+      Object.assign(shader.uniforms,mirror);
+      shader.fragmentShader='uniform sampler2D wetMap;uniform mat4 wetMatrix;uniform vec2 wetPlane;\n'+
+        shader.fragmentShader.replace('#include <opaque_fragment>',`
+          if(wetPlane.y>.001){
+            vec4 r=wetMatrix*vec4(vDetailPos,1.);
+            vec2 uv=r.xy/max(.01,r.w)*.5+.5+normal.xy*.008;
+            float border=min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y));
+            float fade=(1.-smoothstep(.15,.85,abs(vDetailPos.y-wetPlane.x)))*(1.-smoothstep(15.,58.,length(vViewPosition)));
+            float rim=1.-abs(dot(normalize(vViewPosition),normal));
+            float amount=wetPlane.y*fade*smoothstep(.01,.12,border)*(.04+.17*rim*rim);
+            if(amount>.001)outgoingLight=mix(outgoingLight,textureLod(wetMap,uv,1.3).rgb,amount);
+          }
+          #include <opaque_fragment>`);
+    }
     shader.fragmentShader = 'uniform float wetness; uniform vec3 wetSky;\n' +
       shader.fragmentShader.replace('#include <opaque_fragment>', `
         if(wetness > .001) {

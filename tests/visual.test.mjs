@@ -278,3 +278,19 @@ test('en automática el ordenador lleva sombras y las retira una sola vez si no 
   const phone = autoVisual(true);
   assert.equal(phone.renderer.shadowMap.enabled, false);
 });
+
+test('el nivel de efectos se adapta sin cambiar la distancia y admite el modo clásico',t=>{
+  t.after(()=>{delete globalThis.matchMedia;delete globalThis.devicePixelRatio;});
+  const {visual,run,camera}=autoVisual(false);
+  assert.equal(visual.effects,2);
+  const far=camera.far;
+  run(60,11);
+  assert.equal(visual.effects,3);
+  run(43,6);
+  assert.equal(visual.effects,2);
+  assert.equal(camera.far,far);
+  for(const [name,level] of [['classic',0],['low',1],['medium',2],['high',3],['max',4]]){
+    visual.setQuality(name);
+    assert.equal(visual.effects,level);
+  }
+});

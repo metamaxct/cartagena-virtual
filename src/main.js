@@ -558,7 +558,7 @@ async function start() {
   scene.add(streetlife.group, harbour.group);
   const cityLife = createCityLife(scene,world);
   const contacts = contactLight(scene,world,streetVehicles,streetObjects.userData.benches,furniture.userData.lamps,furniture.userData.trees,walkers);
-  const visual = createVisual({ sea, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects, thunder: (distance) => sound.thunder(distance),
+  const visual = createVisual({ sea, world, portPlan:portModels.userData.plan, renderer, scene, camera, daylight, city, furniture, traffic, people, districts, smallObjects, thunder: (distance) => sound.thunder(distance),
     surroundings: createSurroundings(world, furniture.userData.lamps, (b) => world.heightAt(...b.p[0]) + (b.h || 6)) });
   scene.add(catchShade(traffic.group), catchShade(people.group));
   // Después de todo lo sólido: las paradas se comprueban contra los obstáculos.
@@ -825,7 +825,7 @@ async function start() {
       city.userData.blocks.update(camera.position,camera.far);
       city.userData.ground.update(camera.position,camera.far,Infinity,camera.far <= 800 ? 3 : 6,450);
       visual.updateShadows(dt);
-      renderer.render(scene,camera);
+      visual.render();
       modelStreaming.update(camera);
     } finally {
       guide.group.visible=markers;
@@ -1514,7 +1514,7 @@ async function start() {
     visual.updateShadows(visualDt, explorer.photo || cinematic.paused && cinematic.active);
     performancePanel.beforeDraw();
     fitNearPlane();
-    renderer.render(scene, camera);
+    visual.render();
     modelStreaming.update(camera);
     performancePanel.end();
     if(!offline)requestAnimationFrame(frame);
@@ -1545,7 +1545,7 @@ async function start() {
     const near = Math.min(3, Math.max(0.5, (y - world.heightAt(x, z)) * 0.02));
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
-  window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); renderer.render(scene, camera); }, frames: () => frames };
+  window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); visual.render(); }, frames: () => frames };
   // El exportador usa una pestaña independiente y un reloj de paso fijo.
   window.__debug.film={
     async start(project){

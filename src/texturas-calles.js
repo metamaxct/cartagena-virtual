@@ -4,6 +4,7 @@
 // manchas de humedad y chorreones de lluvia en los paramentos, y desgaste del pavimento en el suelo.
 // En el centro, el frente portuario y esas cuatro calles: una máscara de 4 m por texel, calculada una vez al cargar,
 // guarda la distancia a sus ejes y el efecto se apaga entre 40 y 58 m. El sombreador no recorre tramos.
+import {physicalSurface} from './materiales-pbr.js';
 import {baked,indirectLight} from './baked-light.js';
 import * as THREE from '../vendor/three.module.js';
 
@@ -219,6 +220,7 @@ export function addStreetDetail(material, { wall = 1, floor = 1, finish='' } = {
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms, baked);
+    physicalSurface(shader,finish==='road'?'calzada':finish==='stone'?'losa':'revoco');
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>${VERTEX_HEAD}`)
       .replace('#include <project_vertex>', `#include <project_vertex>${VERTEX_BODY}`);

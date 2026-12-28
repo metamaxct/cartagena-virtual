@@ -43,7 +43,9 @@ function tileMesh(geometry, material, list, ground, lift) {
   list.forEach((item, i) => {
     const s = item.scale ?? 1;
     turn.setFromAxisAngle(up, item.angle ?? (item.x + item.z) * 2.4);
-    matrix.compose(new THREE.Vector3(item.x, ground(item.x, item.z) + lift * s, item.z), turn, new THREE.Vector3(s, s, s));
+    // Siluetas deterministas. Compartir la misma transformación en ambos LOD.
+    const spread=material.userData.crown?Math.sin(item.x*1.83-item.z*5.19)*.105:0;
+    matrix.compose(new THREE.Vector3(item.x, ground(item.x, item.z) + lift * s, item.z), turn, new THREE.Vector3(s*(1+spread),s,s*(1-spread)));
     mesh.setMatrixAt(i, matrix);
     if(material.userData.crown){
       const tint=Math.sin(item.x*7.31+item.z*3.13);

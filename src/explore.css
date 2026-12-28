@@ -80,7 +80,7 @@ body.photograph > canvas:first-child { touch-action: none; cursor: grab; }
   body #title { top: 52px; }
   body #title p:first-of-type { display: none; }
   #photo-tools span { display: none; }
-  #photo-tools input { width: 100px; }
+  #photo-tools input[type=range] { width: 100px; }
   #drive-info { bottom: 185px; }
   #instruments { height: 12vh; }
 }

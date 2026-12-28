@@ -291,7 +291,7 @@ export function buildStreetPaving(world, plan) {
   for (const [a, b] of ALFONSO_XIII_PLANTING) plantedWalk(at(...a, 'xiii'), world, plan, [a, b], 1.15, 'terrizo');
   for (const [a, b] of RIPOLL_MEDIAN) plantedWalk(at(...a, 'este'), world, plan, [a, b], 0.75, 'median');
 
-  const material = addStreetDetail(new THREE.MeshLambertMaterial({ vertexColors: true, map: portStoneTexture(), side: THREE.DoubleSide }), { wall: 0.6 });
+  const material = addStreetDetail(new THREE.MeshLambertMaterial({ vertexColors: true, map: portStoneTexture(), side: THREE.DoubleSide }), { wall: 0.6, finish: 'stone' });
   for (const tile of tiles.values()) {
     for (const [name, m] of tile) {
       if (m.triangles() === 0) continue;
