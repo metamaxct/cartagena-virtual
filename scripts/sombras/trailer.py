@@ -6,9 +6,9 @@ from pathlib import Path
 QUE = sys.argv[1:]; sys.argv = ['videos.py', 'trailer', 'corto']; AQUI = Path(__file__).parent
 _e = importlib.util.spec_from_file_location('obra_videos', AQUI / 'videos.py'); O = importlib.util.module_from_spec(_e); _e.loader.exec_module(O)
 V, S, np, SR, FPS, SALE, C = O.V, O.S, O.np, O.SR, O.FPS, O.SALE, O.C; FRASES = O.G['corto']; WEB = 'https://metamaxct.github.io/cartagena-virtual/sombras.html'; T0 = 1.2
-HUECOS = [(0, 'Te', .5), (1, 'En', .7), (2, 'Un', .5), (3, 'Una', .35), (4, 'Un', .35), (5, 'Una', .35), (6, 'Unas', .35), (7, 'Un', .35), (8, 'Y', .35), (9, 'Las', .7), (10, 'no', .8), (11, 'La', 4.9), (11, 'Tú', .3), (12, 'Teatro', 1.1), (13, 'Mueve', .7)]  # segundos de silencio añadidos antes de esa palabra
-PLANOS = [('animas:verja', None, None, 0), ('hospital:noche', 1, 'historias', -.1), ('sirio:faro', 2, 'Un', -.35), ('animas:cama', 3, 'Una', -.35), ('mina:pozo', 4, 'Un', -.35), ('gines:caja', 5, 'Una', -.35), ('teatro:palmoteo', 6, 'Unas', -.35), ('arsenal:diquenoche', 7, 'Un', -.35), ('hospital:farol', 8, 'Y', -.35),
-          ('mina:papel', 9, 'Las', -.4), ('sirio:viejo', 10, 'no', -.12), ('mina:manopozo', 10, 'no', 1.35), ('hospital:manoruina', 10, 'no', 2.4), ('arsenal:manodique', 10, 'no', 3.4), ('teatro:manosalto', 10, 'no', 4.4), ('hospital:mira', 11, 'La', -.35), ('animas:tarjeta', 12, 'Teatro', -.5)]
+HUECOS = [(0, 'Te', .5), (1, 'En', .6), (2, 'Un', .45), (3, 'Una', .3), (4, 'Unas', .3), (5, 'Una', .3), (6, 'Una', .3), (7, 'Un', .3), (8, 'Un', .3), (9, 'Y', .3), (10, 'Las', .7), (11, 'no', .8), (12, 'La', 4.6), (12, 'Tú', .3), (13, 'Teatro', 1.0), (14, 'Mueve', .6)]  # segundos de silencio añadidos antes de esa palabra
+PLANOS = [('animas:verja', None, None, 0), ('mancha:casa', 1, 'historias', -.1), ('sirio:faro', 2, 'Un', -.35), ('animas:cama', 3, 'Una', -.35), ('teatro:palmoteo', 4, 'Unas', -.35), ('sol:falta', 5, 'Una', -.35), ('fiebre:ventanas', 6, 'Una', -.35), ('baron:valsisla', 7, 'Un', -.35), ('tetuan:panol', 8, 'Un', -.35), ('castillitos:canon', 9, 'Y', -.35),
+          ('mina:papel', 10, 'Las', -.4), ('sirio:viejo', 11, 'no', -.12), ('mina:manopozo', 11, 'no', 1.35), ('hospital:manoruina', 11, 'no', 2.4), ('arsenal:manodique', 11, 'no', 3.35), ('teatro:manosalto', 11, 'no', 4.3), ('hospital:mira', 12, 'La', -.35), ('animas:tarjeta', 13, 'Teatro', -.5)]
 def montaje():
     wav, v = V.toma('trailer', FRASES, O.RAIZ / 'raw/cora/sombras-shorts'); pal, mas, cortes = [], T0, []
     for i, (k, s, a, b) in enumerate(v['pal']):
@@ -19,7 +19,7 @@ def montaje():
     x = V.voz16(wav); voces, a, t = [], 0, T0
     for c, h in [(c[0], c[1]) for c in cortes] + [(len(x) / SR, 0)]: b = int(c * SR); voces.append((x[a:b], t)); t += (b - a) / SR + h; a = b
     di = lambda k, w: next(p[2] for p in pal if p[0] == k and S.llano(p[1]) == S.llano(w)); r = lambda q: round(q * FPS) / FPS; planos = [{'h': n.split(':')[0], 'plano': n.split(':')[1], 't': r(0 if k is None else di(k, w) + d)} for n, k, w, d in PLANOS]; fin = pal[-1][3]; dur = r(fin + 5.0)
-    de = lambda n: next(p for p in planos if p['plano'] == n); luz = di(0, 'otra'); de('verja')['luz'] = luz; m = de('mira'); m['mirar'] = di(11, 'mirar') - m['t'] - .5; m['no'] = di(11, 'no') - m['t']; q = de('papel'); q['baja'] = di(10, 'manos') - q['t'] - .3; z = de('tarjeta'); z['mueve'] = di(13, 'Mueve') - z['t']; z['apaga'] = dur - 1.6 - z['t']
+    de = lambda n: next(p for p in planos if p['plano'] == n); luz = di(0, 'otra'); de('verja')['luz'] = luz; m = de('mira'); m['mirar'] = di(12, 'mirar') - m['t'] - .5; m['no'] = di(12, 'no') - m['t']; q = de('papel'); q['baja'] = di(11, 'manos') - q['t'] - .3; z = de('tarjeta'); z['mueve'] = di(14, 'Mueve') - z['t']; z['apaga'] = dur - 1.6 - z['t']
     S.GUION['trailer'] = {'frases': [{'cruda': q, 'planos': []} for q in FRASES], 'gancho': ['', '']}; viejo = S.voz; S.voz = lambda m: (wav, {'pal': [[k, s, a - S.ENTRA, b - S.ENTRA] for k, s, a, b in pal], 'dur': fin}); grupos = S.monta('trailer')[2]['grupos']; S.voz = viejo; tarjeta = z['t'] + .2; te = di(0, 'Te')
     o = {'tipo': 'trailer', 'fps': FPS, 'dur': dur, 'finGancho': te - .35, 'tarjeta': tarjeta, 'gancho': C['gancho'], 'lema': C['lema'], 'cierre': C['cierre'], 'grupos': [q for q in grupos if te - .3 < q['a'] < tarjeta], 'portada': -1}
     return o, planos, voces, pal
@@ -33,7 +33,7 @@ def musica(o, planos, pal):
     def golpe(): q = tt(2.4); return np.sin(2 * np.pi * (31 * q + 3.4 * (1 - np.exp(-q * 13)))) * np.exp(-q * 1.9)
     def manto(ms, s, sube=0): q = tt(s); u = q / s; return sum(np.sin(2 * np.pi * hz(m) * (q + sube * q * u / 2) * (1 + d) + 1.2 * np.sin(2 * np.pi * 3.7 * q + m)) for m in ms for d in (-.003, .003)) / len(ms) * np.minimum(1, q / 1.6) * np.minimum(1, (s - q) * 6)
     pon(luz, manto((33, 40, 45), t['papel'] - luz), .045); pon(t['faro'], manto((52, 57, 60), t['papel'] - t['faro']), .016); pon(t['papel'], manto((33, 39, 45, 51), no - .75 - t['papel']), .05)
-    for i, (p, m) in enumerate(zip(('faro', 'cama', 'pozo', 'caja', 'palmoteo', 'diquenoche', 'farol'), (69, 68, 65, 64, 62, 61, 60))): pon(t[p], golpe(), .20 + .02 * i); pon(t[p] + .06, tecla(m), .10, (-.35, .35)[i % 2]); pon(t[p] + 1.3, tecla(m - 5), .05, (.35, -.35)[i % 2])
+    for i, (p, m) in enumerate(zip(('faro', 'cama', 'palmoteo', 'falta', 'ventanas', 'valsisla', 'panol', 'canon'), (69, 68, 65, 64, 62, 61, 60, 57))): pon(t[p], golpe(), .20 + .02 * i); pon(t[p] + .06, tecla(m), .10, (-.35, .35)[i % 2]); pon(t[p] + 1.3, tecla(m - 5), .05, (.35, -.35)[i % 2])
     for a, g in ((no, 1.0), (t['manopozo'], .6), (t['manoruina'], .6), (t['manodique'], .6), (t['manosalto'], .8)): pon(a, golpe(), .62 * g); q = tt(1.9); pon(a, sum(np.sin(2 * np.pi * f * q * (1 - .02 * q)) for f in (233, 247, 349, 370, 494)) / 5 * np.minimum(1, q * 60) * np.exp(-q * 2.2), .26 * g)
     q = tt(1.1); pon(no - 1.15, np.convolve(rnd.normal(size=len(q)), np.ones(24) / 24, 'same') * (q / 1.1) ** 3, .12)
     pon(t['mira'], manto((45, 52, 57), t['tarjeta'] - t['mira'] + .4), .026); pon(t['tarjeta'], golpe(), .3); pon(t['tarjeta'], manto((33, 45, 52, 57), dur - 1.8 - t['tarjeta']), .035)

@@ -8,6 +8,9 @@ Object.assign(M.planos, {
   mini() { S.monta(0); hasta(() => h.ver > 0.95); f.brillo = 1.7; quieta(0.72, 0.4, 0); S.avanza(4); for (const p of e.piezas) p.x += 0.72; Object.assign(h, { x: 0.74, y: -0.86, lado: 1.6, cuadro: 74, ver: 1 }); e.blanda = 0.06; S.avanza(0.05); },
   // el Sirio: el faro, y lo que sube a por él
   faro() { S.monta(0); S.avanza(3); return [[0.3, () => S.toca(0.35, 0.3)]]; },
+  // la última piedra: el hueco, antes de que asome nadie
+  valsisla() { M.planos.isla(); return [[0.2, () => window.anota('vals', [2.6, 1])]]; },
+  falta() { S.monta(3); hasta(() => texto().startsWith('Queda')); quieta(0.35, 0.2, 0); return [[0.4, () => S.toca(-0.1, 0.24)]]; },
   // la mina
   papel(p) { S.monta(0); S.avanza(9); return [[p.baja, () => { f.brillo = 0.14; }]]; },
   pozo() { S.monta(1); S.avanza(3.4); return []; },

@@ -27,6 +27,6 @@ header button, header a, nav button, nav a, #salta, #sonido, #real { white-space
 /* lo ya visto, el otro final, el idioma y compartir */
 body:not([data-fase=portada]) #lengua { display: none; } #lengua { white-space: nowrap; }
 #portada #visto { margin: -14px 0 24px; color: #ffcf7d; font-style: italic; } #portada #aviso { margin: 14px 0 0; font-size: 16px; opacity: .85; }
-#cartel i { font-size: 14px; color: #ffcf7d; } #cartel a[data-visto=entera] b, #cartel a[data-visto=entera] span { opacity: .72; }
+#cartel a { align-content: center; } #cartel i { font-size: 14px; color: #ffcf7d; } #cartel a[data-visto=entera] b, #cartel a[data-visto=entera] span { opacity: .72; }
 #final { align-items: center; } #falta { flex-basis: 100%; margin: 0; color: #ffcf7d; font-style: italic; text-shadow: 0 1px 6px #000; } #comparte { text-decoration: underline; text-underline-offset: 4px; text-shadow: 0 1px 6px #000; }
-@media (max-height: 480px) { #portada #visto { margin: -6px 0 8px; } #cartel i { display: none; } #cartel a[data-visto=falta] { box-shadow: inset 0 -3px #ffcf7d; } }
+@media (max-height: 480px) { #portada { overflow: auto; align-content: safe center; padding-top: 52px; } #portada #visto { margin: -6px 0 8px; } #cartel i { display: none; } #cartel a[data-visto=falta] { box-shadow: inset 0 -3px #ffcf7d; } }

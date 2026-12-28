@@ -4,11 +4,12 @@
   "En Cartagena hay historias que solo se cuentan de noche.",
   "Un faro, solo, en una roca.",
   "Una cama hecha, donde nadie duerme.",
-  "Un pozo, y lo que hay al fondo.",
-  "Una caja que nadie quiere velar.",
   "Unas palmas, debajo de casa.",
-  "Un dique vacío, y el mar al otro lado.",
-  "Y una ronda de noche, con un farol.",
+  "Una pared, y una piedra que falta.",
+  "Una calle, con una ventana menos.",
+  "Un vals, en una isla cerrada.",
+  "Un farol, entre barriles de pólvora.",
+  "Y un cañón que mira al mar.",
   "Las sombras son de papel.",
   "Las manos… no.",
   "La luz la llevas tú. Tú decides dónde mirar… y dónde no.",
@@ -30,7 +31,7 @@
    "Historias de miedo de Cartagena",
    "Gratis, en el navegador. Mejor a oscuras."
   ],
-  "nota": "Historias de miedo inspiradas en sitios, leyendas y sucesos de Cartagena y su comarca. Dentro, el botón «Qué es real» separa lo documentado de lo inventado y cita las fuentes.\n\nTeatro de sombras hecho por código. Manos y recortes generados con Gemini: no retratan a nadie. Narración con voz sintética (Cora, ElevenLabs). Música y sonidos creados por código y con grabaciones libres (CC0) de BigSoundBank y PDSounds.",
+  "nota": "Historias de miedo inspiradas en sitios, leyendas y sucesos de Cartagena y su comarca. Dentro, el botón «Qué es real» separa lo documentado de lo inventado y cita las fuentes.\n\nTeatro de sombras hecho por código. Manos y recortes generados con Gemini: no retratan a nadie. Narración con voz sintética (Cora, ElevenLabs). Música y sonidos creados por código, generados con ElevenLabs y con grabaciones libres (CC0) de BigSoundBank y PDSounds.",
   "texto": "En Cartagena hay historias que solo se cuentan de noche. Este teatro las cuenta con sombras: los recortes son de papel, las manos no, y la luz la llevas tú.",
   "textos": {
    "youtube.txt": [
