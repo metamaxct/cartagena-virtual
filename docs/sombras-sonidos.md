@@ -13,3 +13,11 @@ La mayoría se calculan en `src/sombras/timbres.js`. Ocho usan grabaciones reale
 | Soplo | [Blow hard #1](https://bigsoundbank.com/blow-hard-1-s1602.html), Joseph Sardin | `soplido.flac` | CC0 |
 
 El vals de «El vals de la isla» (`vals` en `timbres.js`) es una melodía propia, calculada como una caja de música. Está pendiente de que lo apruebe el titular.
+
+## Hechos con ElevenLabs
+
+Veintitrés sonidos de las seis historias más nuevas («La última piedra», «Una ventana menos», «El vals de la isla», «No acerques la luz», «La que no se mueve» y «El último relevo») están generados con ElevenLabs Sound Effects (modelo `eleven_text_to_sound_v3`, 28-12-2026) a partir de descripciones propias. El titular eligió la toma de cada uno. `scripts/sombras/sonidos_generados.py` los recorta y guarda en `assets/sombras/sonidos/`; los originales van en `raw/sombras/sonidos-generados/` (sin git).
+
+`pared`, `llave`, `portazo`, `farol`, `desvanece`, `arrastre`, `ropa`, `nudillos`, `cerrojo`, `abre`, `reja`, `remo`, `cubierta`, `mecha`, `corre`, `hunde`, `chapuzon`, `remada`, `grupo`, `brocha`, `montacargas`, `escalones` y `vagon`.
+
+Si uno no carga, `sonido.js` toca en su lugar el timbre calculado más parecido.
