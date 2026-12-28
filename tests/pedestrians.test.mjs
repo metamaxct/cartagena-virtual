@@ -130,9 +130,10 @@ test('pocos triángulos, paso rápido y, con el tráfico, dentro del presupuesto
   const traffic = createTraffic(world, { random: seeded(4) });
   let triangles = 0;
   for (const group of [people.group, traffic.group]) {
-    group.traverse((m) => { if (m.isInstancedMesh) triangles += (m.geometry.attributes.position.count / 3) * m.instanceMatrix.count; });
+    group.traverse((m) => { if (m.isInstancedMesh) triangles += ((m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3) * m.instanceMatrix.count; });
   }
-  assert.ok(triangles < 40000, `${triangles} triángulos`);
+  // Desde que la gente tiene cuerpo (figura.js); en la escena del centro hay unos tres millones.
+  assert.ok(triangles < 200000, `${triangles} triángulos`);
   const car = createCar(data.start);
   resetCar(world, car);
   const step = () => {

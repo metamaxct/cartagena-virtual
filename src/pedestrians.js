@@ -4,18 +4,15 @@
 import * as THREE from '../vendor/three.module.js';
 import { pointInRing, SEA_LIMIT } from './world.js';
 import { urbanIndex } from './urbano.js';
-import { createUmbrellas, liftArm, umbrellasOpen } from './paraguas.js';
-import { buildGraph, lanePoint, pickNear, mergeParts, instances, HIDDEN } from './traffic.js';
+import { createUmbrellas, umbrellasOpen } from './paraguas.js';
+import { crearFiguras, persona, CADERA } from './figura.js';
+import { buildGraph, lanePoint, pickNear, HIDDEN } from './traffic.js';
 
 // Cuánto se levanta del terreno lo que pinta city.js en cada senda.
 const FOOT = { footway: 0.1, pedestrian: 0.14, path: 0.08 };
 const PAVEMENT = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
-const SHIRTS = ['#c8463c', '#2f6f9f', '#e0b13a', '#3d8b5f', '#eeeae0', '#7a4f9a', '#d97a2b', '#445064', '#d46a86', '#5aa6a6'];
-const SKIN = ['#f2cfac', '#d9a77c', '#b57c58', '#8e593c', '#603d2e'];
-const CLOTH = ['#364153', '#756657', '#292d34', '#6b796e', '#51586a', '#8f6e54'];
-const HIP = 0.85;
 // Un peatón por cada tantos metros de acera o paseo alrededor del jugador.
-const PER_WALKER = 60;
+const PER_WALKER = 45;
 
 // En el mapa hay sendas peatonales trazadas encima de una calle: por esas no se anda.
 function markOverAsphalt(graph, roads) {
@@ -72,7 +69,7 @@ const closedToWalkers = (road) => ['private', 'no'].includes(road.footAccess)
   || (['private', 'no'].includes(road.access) && !['yes', 'designated', 'permissive'].includes(road.footAccess));
 
 export function createPedestrians(world, options = {}) {
-  const { random = Math.random, max: baseMax = 44, reserve = 0, near = 45, far = 170, drop = 200, spawn = true } = options;
+  const { random = Math.random, max: baseMax = 56, reserve = 0, near = 45, far = 170, drop = 200, spawn = true } = options;
   const max = baseMax + reserve;
   let limit = baseMax;
   const theatre = world.data.extras?.theatre;
@@ -119,31 +116,10 @@ export function createPedestrians(world, options = {}) {
 
   const group = new THREE.Group();
   group.name = 'peatones';
-  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-  const torso = instances(mergeParts([
-    [box(0.38, 0.6, 0.24, 0, 1.15, 0), '#ffffff'],
-    [box(.34,.38,.115,0,1.20,-.156),'#665e57'],
-    [box(.28,.11,.14,0,1.12,-.16),'#474750'],
-    [box(.38,.048,.25,0,.89,0),'#585352'],
-    [box(0.09, 0.56, 0.11, -0.25, 1.15, 0), '#ffffff'],
-    [box(0.09, 0.56, 0.11, 0.25, 1.15, 0), '#ffffff'],
-  ]), max);
-  const head = instances(mergeParts([
-    [box(.14,.11,.14,0,1.46,0),'#efc3af'],
-    [box(.046,.06,.05,0,1.58,.116),'#f1ded6'],
-    [box(.027,.022,.01,-.047,1.62,.111),'#352d2b'],
-    [box(.027,.022,.01,.047,1.62,.111),'#352d2b'],
-    [box(.23,.14,.065,0,1.65,-.095),'#51422f'],
-    [box(0.22, 0.23, 0.22, 0, 1.59, 0), '#ffffff'],
-    [box(0.24, 0.08, 0.24, 0, 1.73, -0.01), '#5a4833'],
-  ]), max);
-  const legs = instances(mergeParts([[box(0.13, HIP, 0.15, 0, -HIP / 2, 0), '#ffffff'],[box(.148,.092,.25,0,-HIP+.046,.042),'#53505a']]), max * 2);
   // Cabeza y tronco usan siempre la misma pose, aunque tengan colores distintos.
-  head.instanceMatrix = torso.instanceMatrix;
+  const figuras = crearFiguras(max), { torso, cabeza: head, piernas: legs } = figuras;
   const umbrellas = createUmbrellas(max, torso.instanceMatrix);
-  const stride=new THREE.InstancedBufferAttribute(new Float32Array(max),1);
-  torso.geometry.setAttribute('stride',stride);
-  liftArm(torso, umbrellas.reluctance);
+  figuras.mojadas(umbrellas.reluctance);
   torso.count = head.count = legs.count = umbrellas.count = 0;
   umbrellas.visible = false;
   group.add(torso, head, legs, umbrellas);
@@ -166,18 +142,14 @@ export function createPedestrians(world, options = {}) {
     const level = world.groundAt(target.x, target.z, null, own);
     // La acera calculada no vale donde la calle va en talud o sobre un muro.
     if (!foot && Math.abs(level - own) > 1.2) return null;
+    const ropa = persona(Math.floor(random() * 4096));
     Object.assign(w, {
-      active: true, x: target.x, z: target.z, level, y: level, lift: foot ? FOOT[edge.road.k] : 0.05,
+      ropa, active: true, x: target.x, z: target.z, level, y: level, lift: foot ? FOOT[edge.road.k] : 0.05,
       speed: 0.9 + random() * 0.8, phase: random() * 6, swing: 0, wait: 0, flips: 0, dodging: false,
-      heightScale: 0.8 + (w.id * 83 % 101) / 305, widthScale: 0.82 + (w.id * 61 % 101) / 255,
+      heightScale: ropa.alto, widthScale: ropa.ancho,
       heading: Math.atan2(dir * (edge.pts[1][0] - edge.pts[0][0]), dir * (edge.pts[1][1] - edge.pts[0][1])),
     });
-    torso.setColorAt(w.id, new THREE.Color(SHIRTS[Math.floor(random() * SHIRTS.length)]));
-    head.setColorAt(w.id, new THREE.Color(SKIN[w.id % SKIN.length]));
-    const trousers = new THREE.Color(CLOTH[(w.id * 11) % CLOTH.length]);
-    legs.setColorAt(w.id * 2, trousers);
-    legs.setColorAt(w.id * 2 + 1, trousers);
-    for (const mesh of [torso, head, legs]) mesh.instanceColor.needsUpdate = true;
+    figuras.viste(w.id, w.ropa);
     return w;
   }
 
@@ -385,7 +357,8 @@ export function createPedestrians(world, options = {}) {
     if (!pickNear(graph, random, car.x, car.z, from, far, spot)) return false;
     // Pesa más los paseos y calles peatonales que una acera corriente.
     const centre = Math.hypot(car.x, car.z) < 1100;
-    if (centre && !Object.hasOwn(FOOT, spot.edge.road.k) && random() < 0.48) return false;
+    // En el centro la gente pasea por las calles peatonales; por las aceras y sendas sueltas pasa menos.
+    if (centre && spot.edge.road.k !== 'pedestrian' && random() < (Object.hasOwn(FOOT, spot.edge.road.k) ? 0.6 : 0.82)) return false;
     const dir = random() < 0.5 ? 1 : -1;
     if (!place(spot.edge, dir, dir > 0 ? spot.s : spot.edge.len - spot.s, random() < 0.5 ? 1 : -1, w)) return false;
     const dx = w.x - car.x;
@@ -409,21 +382,20 @@ export function createPedestrians(world, options = {}) {
   let matrixDirty = false;
 
   function draw(w, moving) {
-    const a = moving ? Math.sin(w.swing) * 0.55 : 0;
     dummy.position.set(w.x, Math.max(w.y, SEA_LIMIT) + w.lift + (moving ? Math.abs(Math.cos(w.swing)) * 0.04 : 0), w.z);
-    stride.setX(w.id,a);
+    const a = figuras.paso(w.id, w.swing, moving ? 0.5 : 0);
     dummy.rotation.y = w.heading;
     dummy.scale.set(w.widthScale, w.heightScale, w.widthScale);
     dummy.updateMatrix();
     torso.setMatrixAt(w.id, dummy.matrix);
     for (let i = 0; i < 2; i++) {
-      leg.makeRotationX(i ? -a : a).setPosition(i ? 0.1 : -0.1, HIP, 0).premultiply(dummy.matrix);
+      leg.makeRotationX(i ? -a : a).setPosition(i ? 0.095 : -0.095, CADERA, 0).premultiply(dummy.matrix);
       legs.setMatrixAt(w.id * 2 + i, leg);
     }
     matrixDirty = true;
   }
 
-  let first = true;
+  let first = true, lastX = NaN, lastZ = NaN;
   let cursor = 0;
   let density = 1;
   let room = max;
@@ -431,6 +403,9 @@ export function createPedestrians(world, options = {}) {
   // vehicles (opcional): traffic.cars, para no meterse delante de ellos.
   function update(dt, car, vehicles, hour=12) {
     readPlayer(car);
+    // Al viajar de golpe a otro sitio la calle ya tiene gente, como al empezar.
+    if (Math.hypot(car.x - lastX, car.z - lastZ) > 80) { first = true; if (spawn) for (const w of walkers) if (w.active && Math.hypot(w.x - car.x, w.z - car.z) > far) remove(w); }
+    lastX = car.x; lastZ = car.z;
     activeVehicles.length = 0;
     dodgeByWalker.clear();
     if (vehicles) for (const v of vehicles) {
@@ -445,7 +420,7 @@ export function createPedestrians(world, options = {}) {
       const busy = hour >= 7 && hour < 23 && !(hour >= 15 && hour < 17);
       const target = Math.min(room, Math.round((busy ? limit : baseMax) * density));
       if (first) {
-        let n = 0;
+        let n = walkers.reduce((sum, w) => sum + w.active, 0);
         for (let i = 0; i < limit * 60 && n < target; i++) {
           const w = walkers.find((o) => !o.active);
           if (!w) break;
@@ -495,7 +470,6 @@ export function createPedestrians(world, options = {}) {
     umbrellas.visible = umbrellasOpen() > 0.02;
     legs.count = last * 2;
     if (matrixDirty) {
-      stride.needsUpdate = true;
       torso.instanceMatrix.needsUpdate = true;
       legs.instanceMatrix.needsUpdate = true;
       matrixDirty = false;

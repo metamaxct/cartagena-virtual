@@ -3,12 +3,9 @@ import { visitingHours } from './city-life.js';
 // Reutiliza marcas OSM y mobiliario ya dibujado. No necesita DOM ni crea geometría por peatón.
 import * as THREE from '../vendor/three.module.js';
 import { SEA_LIMIT } from './world.js';
-import { instances, mergeParts, HIDDEN } from './traffic.js';
+import { HIDDEN } from './traffic.js';
+import { torsoGeo, cabezaGeo, piernaGeo, sentadoGeo, mallaVestida, mojadas, persona, CADERA } from './figura.js';
 import { createUmbrellas, umbrellasOpen } from './paraguas.js';
-
-const SHIRTS = ['#c8463c', '#2f6f9f', '#e0b13a', '#3d8b5f', '#eeeae0', '#7a4f9a', '#d97a2b', '#445064', '#d46a86', '#5aa6a6'];
-const SKIN = ['#f2cfac', '#d9a77c', '#b57c58', '#8e593c', '#603d2e'];
-const TROUSERS = ['#364153', '#756657', '#292d34', '#6b796e', '#51586a', '#8f6e54'];
 
 // Mesas construidas en campos-terraces.js (junto a sus sombrillas existentes).
 export const TERRACE_TABLES = [
@@ -63,22 +60,6 @@ export function stepCrossing(person, dt, signals) {
   }
   return false;
 }
-
-const makePeopleGeometry = () => {
-  const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-  return {
-    torso: mergeParts([[box(0.38, 0.58, 0.22, 0, 1.12, 0), '#fff']]),
-    head: mergeParts([[box(0.22, 0.23, 0.22, 0, 1.55, 0), '#fff'], [box(0.24, 0.07, 0.24, 0, 1.69, -0.01), '#5a4833']]),
-    leftLeg: mergeParts([[box(0.13, 0.72, 0.14, -0.105, 0.36, 0), '#fff']]),
-    rightLeg: mergeParts([[box(0.13, 0.72, 0.14, 0.105, 0.36, 0), '#fff']]),
-    seatedLegs: mergeParts([
-      [box(0.13, 0.14, 0.5, -0.105, 0.57, 0.13), '#fff'],
-      [box(0.13, 0.14, 0.5, 0.105, 0.57, 0.13), '#fff'],
-      [box(0.13, 0.48, 0.14, -0.105, 0.27, 0.40), '#fff'],
-      [box(0.13, 0.48, 0.14, 0.105, 0.27, 0.40), '#fff'],
-    ]),
-  };
-};
 
 const seeded = (n) => ((Math.sin(n * 127.1 + 31.7) * 43758.5453) % 1 + 1) % 1;
 
@@ -135,39 +116,33 @@ export function createStreetLife(world, options = {}) {
   }));
   const group = new THREE.Group();
   group.name = 'vida urbana';
-  const geo = makePeopleGeometry();
-  const makeBody = (people, label) => {
+  const makeBody = (people, label, sentados) => {
+    const suelta = (geometria, clase) => mallaVestida(geometria, people.length, clase);
     const body = {
-      torso: instances(geo.torso, people.length), head: instances(geo.head, people.length),
-      leftLeg: instances(geo.leftLeg, people.length), rightLeg: instances(geo.rightLeg, people.length),
-      seatedLegs: instances(geo.seatedLegs, people.length),
+      torso: suelta(torsoGeo(sentados ? 'sentado' : undefined), 'torso'), head: suelta(cabezaGeo(), 'cabeza'),
+      leftLeg: suelta(piernaGeo(), 'pierna'), rightLeg: suelta(piernaGeo(), 'pierna'), seatedLegs: suelta(sentadoGeo(), 'sentado'),
     };
     for (const [part, mesh] of Object.entries(body)) {
       mesh.name = `vida urbana · ${label} · ${part}`;
       group.add(mesh);
-      for (let i = 0; i < people.length; i++) {
-        const colorId = people[i]?.color ?? i;
-        const color = part === 'torso' ? SHIRTS[Math.floor(seeded(colorId + 4) * SHIRTS.length)]
-          : part === 'head' ? SKIN[colorId % SKIN.length] : TROUSERS[colorId % TROUSERS.length];
-        mesh.setColorAt(i, new THREE.Color(color));
-      }
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      for (let i = 0; i < people.length; i++) mesh.viste(i, persona(people[i]?.color ?? i + 300));
     }
     return body;
   };
   // Mantén las instancias estáticas en sus propios buffers: solo suben a GPU al entrar/salir de rango.
-  const fixed = makeBody(staticPeople, 'fija');
+  const fixed = makeBody(staticPeople, 'fija', true);
   const moving = makeBody(walkers, 'cruce');
   // Los clientes de las terrazas (color >= 100) ya están bajo la sombrilla.
   const umbrellas = [createUmbrellas(staticPeople.length, fixed.torso.instanceMatrix, (i) => staticPeople[i].color !== undefined),
     createUmbrellas(walkers.length, moving.torso.instanceMatrix)];
   group.add(...umbrellas);
+  // Quien abre el paraguas recoge ese brazo.
+  for (const [k, body] of [fixed, moving].entries()) mojadas(body.torso.datos, umbrellas[k].reluctance);
   const fixedMeshes = Object.values(fixed), movingMeshes = Object.values(moving);
+  for (const mesh of [...fixedMeshes, ...movingMeshes]) mesh.visible = false; // hasta que haya alguien cerca
   const fixedVisible = new Uint8Array(staticPeople.length);
   const dummy = new THREE.Object3D();
   const matrix = new THREE.Matrix4();
-  const pivotUp = new THREE.Matrix4().makeTranslation(0, 0.72, 0);
-  const pivotDown = new THREE.Matrix4().makeTranslation(0, -0.72, 0);
   const swing = new THREE.Matrix4();
   const player = { x: 0, z: 0 };
   const crossingCells = new Map();
@@ -198,11 +173,11 @@ export function createStreetLife(world, options = {}) {
       body.rightLeg.setMatrixAt(id, HIDDEN);
     } else {
       body.seatedLegs.setMatrixAt(id, HIDDEN);
-      swing.makeRotationX(gait);
-      matrix.copy(dummy.matrix).multiply(pivotUp).multiply(swing).multiply(pivotDown);
+      const a = Math.sin(gait) * 0.45, d = Math.cos(gait) * 0.65;
+      for (const [mesh, x, y] of [[body.torso, a, 0], [body.leftLeg, 0, Math.max(0, -d)], [body.rightLeg, 0, Math.max(0, d)]]) { mesh.datos.gesto.setXY(id, x, y); mesh.datos.gesto.needsUpdate = true; }
+      matrix.copy(dummy.matrix).multiply(swing.makeRotationX(a).setPosition(-0.095, CADERA, 0));
       body.leftLeg.setMatrixAt(id, matrix);
-      swing.makeRotationX(-gait);
-      matrix.copy(dummy.matrix).multiply(pivotUp).multiply(swing).multiply(pivotDown);
+      matrix.copy(dummy.matrix).multiply(swing.makeRotationX(-a).setPosition(0.095, CADERA, 0));
       body.rightLeg.setMatrixAt(id, matrix);
     }
   }
@@ -242,7 +217,10 @@ export function createStreetLife(world, options = {}) {
         fixedChanged = true;
       }
     }
-    if (fixedChanged) for (const mesh of fixedMeshes) mesh.instanceMatrix.needsUpdate = true;
+    if (fixedChanged) {
+      const alguien = fixedVisible.includes(1);
+      for (const mesh of fixedMeshes) { mesh.instanceMatrix.needsUpdate = true; mesh.visible = alguien; }
+    }
     for(const c of nearbyCrossings)if(c.zebra&&c.rest>0)c.rest-=dt;
     for (const person of walkers) {
       const index = person.id;
@@ -267,10 +245,12 @@ export function createStreetLife(world, options = {}) {
           person.active = false;
           for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
         } else paint(moving, index, person.x, person.y, person.z, Math.atan2(person.fx, person.fz), false,
-          Math.sin((person.progress * c.length / Math.max(0.1, person.speed)) * 9 + person.id * 2) * 0.32);
+          person.progress * c.length * 4.2 + person.id * 2);
       } else for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
     }
+    const cruzan = walkers.some((w) => w.active);
     for (const mesh of movingMeshes) {
+      mesh.visible = cruzan;
       mesh.instanceMatrix.needsUpdate = true;
     }
   }

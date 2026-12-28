@@ -5,6 +5,7 @@ import { createUmbrellas, umbrellasOpen } from './paraguas.js';
 import { GALERIA_IDS } from './muelle-alfonso.js';
 import { faces } from './bahia-edificios.js';
 import { pointInRing, SEA_LIMIT } from './world.js';
+import { torsoGeo, cabezaGeo, piernaGeo, mallaVestida, mojadas, figuraFija, persona, LLEVA, CADERA } from './figura.js';
 
 export function visitingHours(hour, day) {
   const late = ((day === 5 || day === 6) && hour >= 18) ||
@@ -33,27 +34,13 @@ function gallery(world) {
 }
 
 const cube=(x,y,z,w,h,d,color,angle=0)=>[new THREE.BoxGeometry(w,h,d).rotateX(angle).translate(x,y,z),color];
-const skin='#d49867', dark='#242533', white='#faf5e8';
-function body(waiter) {
-  const shirt=waiter?white:'#b85543';
-  const parts=[
-    cube(0,1.14,0,.42,.6,.26,shirt),
-    cube(0,1.59,0,.255,.305,.25,skin),
-    cube(0,1.74,0,.274,.1,.264,dark),
-    cube(0,1.62,-.1,.268,.17,.1,dark),
-    cube(0,.88,0,.42,.14,.27,dark)
-  ];
-  for (const side of [-1,1]) {
-    const x=side*.24;
-    parts.push(cube(x,1.28,.092,.119,.14,.32,shirt,.75));
-    if(waiter) parts.push(cube(x,1.17,.29,.105,.1,.32,skin));
-  }
-  if(waiter) {
-    parts.push(cube(0,.97,.14,.44,.47,.03,dark),cube(0,1.23,.39,.61,.025,.32,'#848689'));
-    for(const x of [-.135,0,.135])parts.push(cube(x,1.32,.39,.09,.15,.09,'#dc9e36'),cube(x,1.4,.39,.093,.027,.093,white));
-  } else {
-    parts.push(cube(0,1.8,0,.39,.05,.4,'#e3bf84'),cube(0,1.22,-.19,.34,.45,.18,'#356981'));
-  }
+const dark='#242533', white='#faf5e8';
+const camarero=(n)=>({...persona(n),camisa:white,pantalon:dark,lleva:[0,0,LLEVA.CORTO],falda:false});
+// El camarero lleva la bandeja apoyada en las dos manos.
+function waiterBody() {
+  const parts=figuraFija(camarero(7),'delante');
+  parts.push(cube(0,.94,.125,.36,.44,.02,dark),cube(0,1.243,.405,.5,.018,.3,'#848689'));
+  for(const x of [-.135,0,.135])parts.push([new THREE.CylinderGeometry(.034,.028,.13,10).translate(x,1.317,.405),'#dc9e36'],[new THREE.CylinderGeometry(.035,.035,.022,10).translate(x,1.39,.405),white]);
   return mergeParts(parts);
 }
 
@@ -78,18 +65,20 @@ export function createCityLife(scene,world) {
   let meshes,clock=0,next=0,lastX=Infinity,lastZ=Infinity;
   function build() {
     const mesh=(g,n)=>{const m=instances(g,n); group.add(m);return m;};
+    const vestida=(g,n,clase)=>{const m=mallaVestida(g,n,clase); m.duenos=[]; group.add(m);return m;};
     const slats=[cube(0,-.5,0,1,1,.035,'#74808a')];
     for(let j=1;j<=12;j++)slats.push(cube(0,-j/12,0,1,.009,.05,'#495862'));
-    const phone=[cube(0,0,.38,.234,.121,.026,dark),cube(.081,.022,.398,.033,.033,.012,'#8dc7d6')];
-    for(const side of [-1,1])phone.push(cube(side*.16,-.08,.31,.095,.102,.29,skin,-.61));
+    // Móvil apaisado, entre los dedos de las dos manos.
+    const phone=[cube(0,1.475,.425,.155,.078,.012,dark),cube(.052,1.49,.433,.022,.022,.006,'#8dc7d6')];
     meshes={
       shops:mesh(mergeParts(slats),gates.length),
-      tourists:mesh(body(false),spots.length),phones:mesh(mergeParts(phone),spots.length),
-      waiters:mesh(body(true),staff.length),
+      tourists:vestida(torsoGeo('foto'),spots.length,'torso'),heads:vestida(cabezaGeo(),spots.length,'cabeza'),phones:mesh(mergeParts(phone),spots.length),
+      waiters:mesh(waiterBody(),staff.length),
       umbrellas:createUmbrellas(spots.length),
-      legs:mesh(mergeParts([cube(0,-.42,0,.17,.84,.19,dark),cube(0,-.8,.051,.18,.1,.3,'#201e1c')]),2*(spots.length+staff.length))
+      legs:vestida(piernaGeo(),2*(spots.length+staff.length),'pierna')
     };
     group.add(meshes.umbrellas);
+    mojadas(meshes.tourists.datos,meshes.umbrellas.reluctance);
     return Object.values(meshes);
   }
   const obj=new THREE.Object3D(), local=new THREE.Object3D();
@@ -101,6 +90,13 @@ export function createCityLife(scene,world) {
     local.updateMatrix();
     m.setMatrixAt(m.count++,local.matrix.premultiply(obj.matrix));
   }
+  // Las plazas se compactan: cada una se viste de nuevo solo cuando cambia de persona.
+  const viste=(m,n,q)=>{ const i=m.count; if(m.duenos[i]!==n){m.duenos[i]=n;m.viste(i,q??persona(n));} };
+  function andan(m,n,q,phase=0,amount=0) {
+    const a=Math.sin(phase)*amount,d=Math.cos(phase)*amount*1.5;
+    for(const k of [-1,1]){viste(m,n,q);m.datos.gesto.setY(m.count,Math.max(0,k*d));put(m,.095*k,CADERA,0,-k*a);}
+    m.datos.gesto.needsUpdate=true;
+  }
   let batches, lively=false;
   function update(dt,car,hour) {
     clock+=dt;
@@ -111,7 +107,7 @@ export function createCityLife(scene,world) {
     if(car.x < -400 || car.x > 480 || car.z < -480 || car.z > 580)return;
     batches??=build();
     for(const m of batches)m.count=0;
-    const {shops,tourists,phones,waiters,legs,umbrellas}=meshes, raining=umbrellasOpen()>.02;
+    const {shops,tourists,heads,phones,waiters,legs,umbrellas}=meshes, raining=umbrellasOpen()>.02;
     const {late,serving}=visitingHours(hour,new Date().getDay());
     const near=(x,z,r=90)=>(x-car.x)**2+(z-car.z)**2<r*r;
     for(const g of gates) {
@@ -122,12 +118,12 @@ export function createCityLife(scene,world) {
     }
     for (const [i,p] of spots.entries()) {
       if(!near(p.x,p.z)||(!late && ((p.extra && !(lively && hour>=10 && hour<21))||hour<8||hour>=22)))continue;
-      base(p.x,world.groundAt(p.x,p.z)+.065,p.z,p.angle);
-      put(tourists);
-      put(legs,-.11,.86);put(legs,.11,.86);
-      if(raining){put(umbrellas);if(umbrellasOpen()>.5)continue;}
-      const lift=Math.min(1,Math.max(0,.45+1.6*Math.sin(clock*.84+i)));
-      put(phones,0,1.2+.33*lift,0,-.24*lift);
+      base(p.x,world.groundAt(p.x,p.z)+.065,p.z,p.angle+.12*Math.sin(clock*.5+i*2));
+      const n=500+i,slot=tourists.count;
+      viste(tourists,n);viste(heads,n);put(tourists);put(heads);
+      andan(legs,n);
+      if(raining){put(umbrellas);if(umbrellasOpen()>umbrellas.reluctance[slot])continue;}
+      put(phones);
     }
     if(serving)for(const [i,[x,z,a,b]] of staff.entries()){
       if(!near(x,z))continue;
@@ -135,9 +131,8 @@ export function createCityLife(scene,world) {
       const t=Math.max(0,Math.min(1,.5+.74*Math.sin(phase)));
       const px=x+(a-x)*t,pz=z+(b-z)*t;
       const heading=Math.atan2(a-x,b-z)+Math.acos(Math.max(-1,Math.min(1,Math.cos(phase)*2)));
-      const stride=.3*Math.sin(t*Math.hypot(a-x,b-z)*Math.PI*2);
       base(px,world.groundAt(px,pz)+.065,pz,heading);
-      put(waiters);put(legs,-.106,.86,0,stride);put(legs,.106,.86,0,-stride);
+      put(waiters);andan(legs,-1,camarero(7),t*Math.hypot(a-x,b-z)*4.2,t>0&&t<1?.45:0);
     }
     for(const m of batches) {
       m.visible=m.count>0;

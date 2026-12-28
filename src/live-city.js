@@ -2,11 +2,13 @@ import * as THREE from '../vendor/three.module.js';
 import {BUS_ROUTES} from './transport-data.js';
 import {busInService} from './transit.js';
 import {umbrellasOpen} from './paraguas.js';
+import {vistecopas} from './arbolado.js';
+import {cargaComercio} from './comercio.js';
 import {ponHora} from './lugares.js';
+import {crearFiguras,perroGeo,persona,LLEVA,CADERA,HOMBRO} from './figura.js';
 
 const key='cartagena-ciudad-viva';
-const shirts=[0x398798,0xb45639,0xd3a041,0xe6e1d4,0x405e93];
-const dark=0x253147,skin=0xc88961;
+const dark=0x253147;
 
 export function activitySites(world){
   const sites=[];
@@ -47,8 +49,10 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
   group.name='Ciudad viva';
   group.visible=false;
   scene.add(group);
+  vistecopas(scene);
+  const comercio=cargaComercio(scene,world);
   const toggles=['start-life','live-city'].map(id=>document.getElementById(id));
-  let enabled=false,mesh,sites,time=0,next=0;
+  let enabled=false,andantes,quietos,perros,mesh,sites,time=0,next=0;
   function set(value){
     enabled=!!value;
     for(const input of toggles)input.checked=enabled;
@@ -60,48 +64,58 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
     set(input.checked);
     try{localStorage.setItem(key,enabled?'si':'no');}catch{}
   });
-  let saved=false;
-  try{saved=localStorage.getItem(key)==='si';}catch{}
+  // De fábrica, encendida; en pantallas táctiles solo si se pide, por la batería.
+  let saved=!globalThis.matchMedia?.('(pointer:coarse)').matches;
+  try{const v=localStorage.getItem(key);if(v)saved=v==='si';}catch{}
   set(saved);
 
   // Un único lote para los figurantes, creado al activar la opción.
   function box(x,y,z,w,h,d,c,tilt=0){
-    part.position.set(x,y,z);part.rotation.x=tilt;part.scale.set(w,h,d);part.updateMatrix();
+    part.position.set(x,y,z);part.rotation.set(tilt,0,0);part.scale.set(w,h,d);part.updateMatrix();
     mesh.setColorAt(mesh.count,color.setHex(c));
     mesh.setMatrixAt(mesh.count++,part.matrix.premultiply(pose.matrix));
   }
-  function person(x,z,angle,index,stride=0,kind='bus'){
+  const pierna=new THREE.Matrix4(),part2=new THREE.Matrix4(),desde=new THREE.Vector3(),hasta=new THREE.Vector3(),arriba=new THREE.Vector3(0,1,0);
+  // Cuerda fina entre dos puntos de la persona.
+  function cuerda(a,b,c){
+    desde.set(...a);hasta.set(...b);
+    part.position.copy(desde).add(hasta).multiplyScalar(.5);part.scale.set(.014,desde.distanceTo(hasta),.014);
+    part.quaternion.setFromUnitVectors(arriba,hasta.sub(desde).normalize());part.updateMatrix();
+    mesh.setColorAt(mesh.count,color.setHex(c));mesh.setMatrixAt(mesh.count++,part.matrix.premultiply(pose.matrix));
+  }
+  function lote(n,gesto){
+    const l=crearFiguras(n,{gesto});l.duenos=Array(n).fill(null);l.n=0;
+    group.add(l.torso,l.cabeza,l.piernas);return l;
+  }
+  function person(x,z,angle,index,ciclo=0,amplio=0,kind='bus'){
     pose.position.set(x,world.groundAt(x,z)+.07,z);
     pose.rotation.y=angle;pose.updateMatrix();
-    const shirt=shirts[index%shirts.length],bob=Math.abs(stride)*.08;
-    box(0,1.13+bob,0,.4,.59,.27,shirt);
-    box(0,1.56+bob,0,.24,.31,.25,skin);
-    box(0,1.7+bob,-.02,.26,.105,.27,0x462d25);
-    for(const k of [-1,1]){
-      const swing=k*stride;
-      box(.11*k,.47,swing*.39,.15,.79,.18,dark,-swing);
-      box(.11*k,.07,.05+swing*.75,.16,.12,.29,0xe4dfcd);
-      const arm=kind==='fish'?.83:-swing;
-      box(.25*k,1.22+bob,.15*arm,.12,.34,.15,shirt,-arm);
-      box(.25*k,1+bob,.44*arm,.11,.31,.12,skin,-arm);
-    }
+    const lote=kind==='fish'?quietos:andantes,i=lote.n;
+    if(i>=lote.duenos.length)return;
+    const quien=kind==='fish'?900+index:700+index;
+    if(lote.duenos[i]!==quien){lote.duenos[i]=quien;const q=persona(quien);lote.viste(i,kind==='fish'?{...q,falda:false,lleva:[LLEVA.CHAQUETA,0,LLEVA.GORRA]}:kind==='run'?{...q,falda:false,lleva:[0,0,q.lleva[2]===LLEVA.MELENA?LLEVA.MONO:q.lleva[2]]}:q);}
+    pose.position.y+=Math.abs(Math.cos(ciclo))*amplio*.08;pose.updateMatrix();
+    const a=lote.paso(i,ciclo,amplio);
+    lote.torso.setMatrixAt(i,pose.matrix);
+    for(const k of [0,1])lote.piernas.setMatrixAt(i*2+k,pierna.makeRotationX(k?-a:a).setPosition(k?.095:-.095,CADERA,0).premultiply(pose.matrix));
+    lote.n++;
     if(kind==='fish'){
-      box(0,1.78,0,.37,.075,.4,dark);
-      const a=.95+.05*Math.sin(time+index);
-      box(.23,1+1.6*Math.cos(a),.38+1.6*Math.sin(a),.025,3.2,.025,dark,a);
+      // La mano (y 1,2; z 0,39) sujeta la caña cerca del mango.
+      const b=.95+.05*Math.sin(time+index);
+      box(.212,1.205+1.25*Math.cos(b),.39+1.25*Math.sin(b),.022,3.2,.022,dark,b);
       box(-.55,.18,0,.36,.33,.36,0x447fa7);
     }
     if(kind==='dog'){
       const fur=0x96623b;
-      box(.62,.35,.92,.23,.27,.54,fur);
-      box(.62,.49,1.21,.23,.25,.23,fur);
-      box(.62,.44,1.34,.14,.12,.13,dark);
-      box(.62,.46,.59,.055,.34,.055,fur,-.75);
-      for(const k of [-1,1])for(const j of [-1,1])box(.62+.08*k,.14,.92+.2*j,.07,.3,.08,fur,k*j*stride*1.6);
+      if(perros.count<perros.instanceMatrix.count)perros.setMatrixAt(perros.count++,part2.makeTranslation(.62,0,.92).premultiply(pose.matrix));
+      const g=a*.82; // la correa va de la mano, que se balancea, al collar
+      cuerda([.212,HOMBRO-.56*Math.cos(g)-.06*Math.sin(-g),.06*Math.cos(g)-.56*Math.sin(g)],[.62,.56,1.2],0x7a2d2d);
+      for(const k of [-1,1])for(const j of [-1,1])box(.62+.062*k,.17,.92+(j>0?.15:-.2),.045,.34,.05,fur,k*j*Math.sin(ciclo)*amplio*1.1);
     }
   }
   function update(dt,viewer,hour){
     ponHora(hour); // de noche se abren las historias de sombras, con o sin ciudad viva
+    comercio.update(dt,viewer,hour);
     if(!enabled)return;
     time+=dt;
     if(time<next)return;
@@ -111,8 +125,11 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
       mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),512);
       mesh.frustumCulled=false;
       group.add(mesh);
+      andantes=lote(40);quietos=lote(6,'caña');
+      perros=new THREE.InstancedMesh(perroGeo(),new THREE.MeshLambertMaterial({vertexColors:true}),12);
+      perros.frustumCulled=false;group.add(perros);
     }
-    mesh.count=0;
+    perros.count=mesh.count=andantes.n=quietos.n=0;
     const wet=umbrellasOpen()>.15;
     for(const [i,s] of sites.entries()){
       if((s.x-viewer.x)**2+(s.z-viewer.z)**2>135**2||mesh.count>480)continue;
@@ -123,18 +140,23 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
         person(s.x,s.z,.3*Math.sin(time*.6),i);
         if(hour<10||hour>=17)person(s.x+.92,s.z,-.5,i+1);
       }else if(!wet&&s.kind==='fish'){
-        if(hour>=5&&hour<21&&(hour<10||hour>=17||i%2))person(s.x,s.z,0,i,0,'fish');
+        if(hour>=5&&hour<21&&(hour<10||hour>=17||i%2))person(s.x,s.z,0,i,0,0,'fish');
       }else if(!wet&&hour>=6&&hour<23){
         const running=s.kind==='run';
         if(running&&hour>=12&&hour<18)continue;
         const t=(time*(running?2.75:1.13)+i*13)%(2*s.run);
         const d=1+Math.min(t,2*s.run-t);
         person(s.x+s.dx*d,s.z+s.dz*d,Math.atan2(s.dx,s.dz)+(t>s.run?Math.PI:0),
-          i,Math.sin(time*(running?11:6)+i)*(running?.57:.33),s.kind);
+          i,time*(running?9.5:4.75)+i,running?.8:.48,s.kind);
       }
     }
-    group.visible=mesh.count>0;
+    for(const l of [andantes,quietos]){
+      l.torso.count=l.cabeza.count=l.n;l.piernas.count=l.n*2;
+      for(const m of [l.torso,l.cabeza,l.piernas]){m.visible=l.n>0;m.instanceMatrix.needsUpdate=true;}
+    }
+    perros.visible=perros.count>0;perros.instanceMatrix.needsUpdate=true;
+    group.visible=andantes.n+quietos.n>0;
     if(group.visible)mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;
   }
-  return {group,update,get enabled(){return enabled;},get sites(){return sites;}};
+  return {group,comercio,update,get enabled(){return enabled;},get sites(){return sites;}};
 }
