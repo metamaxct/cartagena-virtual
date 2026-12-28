@@ -466,7 +466,7 @@ export function planArsenal(world, detail) {
   });
   const add = (x, z, r) => world.addObstacle(x, z, r);
   for (const run of walls) {
-    for (let i = 1; i < run.length; i++) for (const [x, z] of sampleLine([run[i - 1].x, run[i - 1].z], [run[i].x, run[i].z], 1)) add(x, z, 0.75);
+    for (let i = 1; i < run.length; i++) for (const [x, z] of sampleLine([run[i - 1].x, run[i - 1].z], [run[i].x, run[i].z], .7)) add(x, z, .43);
   }
   for (const run of cityWalls) {
     for (let i = 1; i < run.length; i++) {

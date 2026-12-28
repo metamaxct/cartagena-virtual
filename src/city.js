@@ -5,6 +5,7 @@ import {drawReference,hasReference,referenceFront,flatBatch} from './frentes-rev
 import {passageGeometry} from './pasos-urbanos.js';
 import {cascoFront,balconada} from './casco-balcones.js';
 import { indexFaces } from './index-faces.js';
+import {roadJoin} from './road-junctions.js';
 import {roadCaps} from './centro-vial.js';
 import * as THREE from '../vendor/three.module.js';
 import { vertexData } from './vertex-data.js';
@@ -413,8 +414,10 @@ function roadMeshes(world, replacesRoad, halfLane) {
       const ux = (bx - ax) / len;
       const uz = (bz - az) / len;
       const [before,after]=roadCaps(road,i,half,ux,uz);
-      const from = -before;
-      const to = len + after;
+      const startJoin=roadJoin(road,i-1,half);
+      const endJoin=roadJoin(road,i,half);
+      const from = startJoin?0:-before;
+      const to = endJoin?len:len+after;
       // La calzada va por su perfil; las sendas siguen el terreno y suben a la calle que tocan.
       // Los extremos proyectados acotan todo el tramo. El margen abarca el
       // medio ancho lateral y la prolongación en ambos extremos, incluso en curva.
@@ -445,6 +448,13 @@ function roadMeshes(world, replacesRoad, halfLane) {
       const across = broken ? [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1] : [-1, 0, 1];
       const parts = Math.ceil((to - from) / (broken ? 1 : 2.5));
       const row = s => across.map(side => {
+        const join=s===from?startJoin:s===to?endJoin:null;
+        if(join){
+          const x=join.x+side*join.nx,z=join.z+side*join.nz;
+          const own=world.decks.own(road,x,z);
+          const y=Math.max(pavement(world,x,z,tunnels),world.decks.at(x,z,own)?.y??own??SEA_LIMIT);
+          return [x,y+lift,z];
+        }
         const y = s === from && Number.isInteger(side) ? first[side+1] : height(s,half*side);
         return [ax + ux*s - uz*half*side, y+lift, az + uz*s + ux*half*side];
       });
@@ -474,7 +484,7 @@ function roadMeshes(world, replacesRoad, halfLane) {
       let left=support&&verge(prev[0],-1),right=support&&verge(prev.at(-1),1);
       let lowLeft=support&&foot(left,-1),lowRight=support&&foot(right,1);
       for (let p = 1; p <= parts; p++) {
-        const next = row(from + ((to - from) * p) / parts);
+        const next = row(p===parts?to:from + ((to - from) * p) / parts);
         for (let k = 0; k < across.length - 1; k++) {
           for (const triangle of [[prev[k], prev[k + 1], next[k]], [next[k], prev[k + 1], next[k + 1]]]) {
             if (customized && triangle.every(covered)) continue;

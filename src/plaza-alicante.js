@@ -69,7 +69,7 @@ export function buildPlazaAlicante(world) {
       const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
       const f = frame(a, u, [-u[1], u[0]]);
       box(m, f, -0.05, len + 0.05, Math.min(...ys) - 0.4, y + 0.22, -0.15, 0.15, '#cfcbc2');
-      for (let s = 0; s < len; s += 2) world.addObstacle(a[0] + u[0] * s, a[1] + u[1] * s, 0.6);
+      for (let s = 0; s < len; s += .4) world.addObstacle(a[0] + u[0] * s, a[1] + u[1] * s, .23);
     }
     cap(m, ring, y + 0.2, '#6b5a40');
     // Arbustos tupidos en rejilla irregular, dejando libres los pies de las palmeras.

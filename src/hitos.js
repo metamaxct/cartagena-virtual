@@ -225,8 +225,14 @@ function sanAntonio(m, world) {
   // Cúpula ochavada sobre el crucero.
   const c = centroid(b.p);
   lathe(m, c[0], c[1], [[5.2, eaves], [5.2, eaves + 3.5], [4.6, eaves + 5.2], [3, eaves + 7], [1, eaves + 8], [0.6, eaves + 9], [0, eaves + 9.2]], 8, TILE);
-  for (let k = 0; k < 6; k++) world.addObstacle(...b.p[k], 6);
-  world.addObstacle(...c, 12);
+  // Los círculos de seis metros con centro en cada esquina salían de la
+  // iglesia hasta las calles Olivo y de la Plaza. Seguir la huella real.
+  for(const {f,len} of edgesOf(b.p)){
+    for(let s=.38;s<len;s+=.7){
+      const [x,,z]=f.at(s,0,-.55);
+      world.addObstacle(x,z,.49);
+    }
+  }
 }
 
 export function buildHitos(world) {

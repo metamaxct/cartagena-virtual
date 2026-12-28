@@ -78,6 +78,13 @@ export function bridgeFaces(world) {
         const ground = world.heightAt(x, z);
         if (y - ground < 1.5 || world.onGroundRoad(x, z)) continue;
         const w = Math.max(0.4, road.w / 2 - 0.8);
+        // Comprobar la huella de la pila completa, incluidos sus extremos.
+        let blocked=false;
+        for(let side=-w;side<=w+.99;side+=1){
+          const t=Math.min(side,w);
+          if(world.onGroundRoad(x-uz*t,z+ux*t)){blocked=true;break;}
+        }
+        if(blocked)continue;
         const corner = (ds, side, up) => [ax + ux * (s + ds) - uz * side, up, az + uz * (s + ds) + ux * side];
         const ring = [[-0.6, -w], [-0.6, w], [0.6, w], [0.6, -w]];
         ring.forEach(([ds, side], k) => {

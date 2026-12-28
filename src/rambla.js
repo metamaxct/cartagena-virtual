@@ -139,7 +139,11 @@ export function buildRambla(world) {
     }
     if (Math.floor((run + len) / 24) !== Math.floor(run / 24) && top[0] - bed[0] > 2.5) disc(m, f, len / 2, yBed(len / 2) + 1.8, 0.35, 0.04, '#2d2b28', 10);
     run += len;
-    if (bridge) continue; // bajo un puente: sin pretil ni barandilla
+    // El extremo del pretil tampoco puede atravesar el acceso al puente.
+    if (bridge || (world.clearance && [0,len/2,len].some(s=>{
+      const [x,,z]=f.at(s,0,-.2);
+      return world.clearance.distance(x,z)<.62;
+    }))) continue; // bajo un puente: sin pretil ni barandilla
     // Pretil de 0,9 m con albardilla y barandilla encima.
     const y0 = Math.min(...top), pre = Math.max(...top) + 0.9;
     box(m, f, 0, len, y0 - 0.1, pre, -0.4, 0, MURO);

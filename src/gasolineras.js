@@ -160,7 +160,7 @@ function canopy(world, m, group, ring, name, opts = {}) {
       box(m, f, s + k - 0.42, s + k + 0.42, base + 1.3, base + 1.7, t - 0.32, t + 0.32, style.pump);
       box(m, f, s + k - 0.3, s + k + 0.3, base + 1.75, base + 1.95, t - 0.33, t + 0.33, '#2b3036');
     }
-    for (const d of [-1.7, 0, 1.7]) { const q = f.at(s + d, 0, t); world.addObstacle(q[0], q[2], 0.9); }
+    for (const d of [-1.9,-.95,0,.95,1.9]) { const q = f.at(s + d, 0, t); world.addObstacle(q[0], q[2], 0.7); }
   }
   // Rótulo en el frente que da a la calle y tótem de precios en la esquina.
   const road = nearestRoad(world, o[0], o[1]);

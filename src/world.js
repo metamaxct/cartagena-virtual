@@ -1,3 +1,4 @@
+import {spanMissingBridges} from './road-junctions.js';
 import {gradeRoads} from './road-grading.js';
 // Lógica del mundo sin dependencias gráficas: relieve, colisiones y coche.
 // Ejes: x hacia el este, z hacia el sur, y hacia arriba, en metros.
@@ -174,7 +175,7 @@ function decksOf(roads) {
   }
   // El muestreo de la superficie es síncrono. Solo el resultado sale de at(),
   // así que se reutilizan los candidatos entre millones de puntos del viario.
-  const heights = [], ranks = [];
+  const heights = [], ranks = [], sources=[];
   // La calzada que haya en (x, z), o null. Con level (la altura de quien pregunta) no se salta a una
   // que quede más de 1,5 m por encima, y entre dos a distinta altura manda la de su nivel.
   function at(x, z, level, except) {
@@ -195,11 +196,12 @@ function decksOf(roads) {
       const {a,b,y,half} = piece;
       const dx = b[0]-a[0], dz = b[1]-a[1];
       const t = Math.max(0, Math.min(1, ((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz || 1)));
+      const ex=x-a[0]-dx*t,ez=z-a[1]-dz*t;
+      if(ex*ex+ez*ez>half*half)continue;
       let height = pieceHeight(piece,t);
       if (piece.bank) height += ((dx*(z-a[1])-dz*(x-a[0]))/(Math.hypot(dx,dz)||1)) * (piece.bank[0]+(piece.bank[1]-piece.bank[0])*t);
       if (level !== undefined && (height > level+1.5 || (sameLevel && height < level-1.5))) continue;
-      const d = Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
-      if (d > half) continue;
+      const d = Math.sqrt(ex*ex+ez*ez);
       if (!sameLevel && level !== undefined && height >= level-1.5) {
         sameLevel = true;
         count = 0;
@@ -211,10 +213,18 @@ function decksOf(roads) {
         bestHeight = height;
         bestRank = rank;
       }
-      heights[count] = height;
-      ranks[count++] = rank;
+      // Una sola contribución por vía. Las tapas de las piezas contiguas
+      // no deben cambiar la altura al desplazarse hacia un arcén.
+      let slot=count;
+      for(let j=count-1;j>=0;j--)if(sources[j]===piece.road){slot=j;break;}
+      if(slot<count && ranks[slot]<=rank)continue;
+      if(slot===count)count++;
+      sources[slot]=piece.road;
+      heights[slot]=height;
+      ranks[slot]=rank;
     }
     if (!count) return null;
+    if(count===1)return {road,y:bestHeight,bridge:Boolean(road.span)};
     // En los cruces se promedian las que van a la par, para que no haya escalón al pasar de una a otra.
     let sum = 0;
     let weight = 0;
@@ -271,7 +281,7 @@ export function tunnelFrame({ a, u }, x, z) {
 
 export const tunnelFloor = ({ y, length }, s) => y[0] + (y[1] - y[0]) * Math.max(0, Math.min(1, s / length));
 
-export function createWorld(data, { groundOverlay, levelRoads=false } = {}) {
+export function createWorld(data, { groundOverlay, levelRoads=false, inferBridges=false } = {}) {
   const { x0, z0, step, nx, nz, h } = data.terrain;
   // Fuera del centro hay una segunda rejilla, de 10 m (data.far): manda donde no llega la fina (far.fine).
   const far = data.far;
@@ -408,13 +418,21 @@ export function createWorld(data, { groundOverlay, levelRoads=false } = {}) {
     return null;
   }
 
+  if(inferBridges)spanMissingBridges(data.roads,heightAt,isDrivable);
   if(levelRoads)gradeRoads(data,heightAt,isDrivable);
   const decks = decksOf(data.roads);
 
   // Calzada o senda a ras de suelo (la que pasa bajo un puente no admite pilas).
-  const ground = data.roads.filter((r) => !r.t && !r.span);
-  function onGroundRoad(x, z) {
-    return ground.some((r) => r.p.some((b, i) => i && segmentDistance(x, z, r.p[i - 1], b).d <= r.w / 2 + 1));
+  // Las vías de tráfico ya están indexadas. Solo faltan los senderos.
+  const paths=segmentIndex();
+  for(const r of data.roads)if(!r.t&&!r.span&&!isDrivable(r)){
+    for(let i=1;i<r.p.length;i++)paths.add(r.p[i-1],r.p[i],r.w/2+1);
+  }
+  function onGroundRoad(x,z) {
+    for(const {a,b,road} of cellOf(roadGrid,x,z)){
+      if(!road.span&&segmentDistance(x,z,a,b).d<=road.w/2+1)return true;
+    }
+    return paths.near(x,z);
   }
 
   // La altura que pisan las ruedas: dentro de un túnel manda su calzada, no el monte, y en una

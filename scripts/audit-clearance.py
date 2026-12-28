@@ -57,6 +57,10 @@ def audit(page, url, out):
         writer.writerow(['Módulo', 'X', 'Z', 'Radio', 'Distancia al borde', 'Calle', 'Tipo'])
         writer.writerows(stats['hits'])
     (out / 'auditoria.json').write_text(json.dumps(stats, ensure_ascii=False), encoding='utf8')
+    results = page.evaluate(Path('scripts/audit-roads.js').read_text('utf8'))
+    (out / 'grade.json').write_text(json.dumps(results, ensure_ascii=False), encoding='utf8')
+    traffic = results['traffic']
+    assert not (traffic['invalidSignals'] or traffic['reverseSignals'] or traffic['reverseRing']), traffic
     page.locator('#prepare').click()
     page.locator('#play').click(timeout=60000)
     page.wait_for_function('__debug.frames()>60', timeout=60000)

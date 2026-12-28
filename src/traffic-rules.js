@@ -135,3 +135,22 @@ export function safePassingZone(car,signals,roadside,player){
   };
   return !(player.hw&&occupied(player))&&!roadside.some(v=>(v.active||v.parked)&&occupied(v));
 }
+
+// Los dos coches deben alcanzar la misma incorporación a la misma altura.
+// En una incorporación corta hay que mirar más allá de los últimos 14 m.
+export function mergeConflict(car,other,node){
+  if(car===other||!other.active||other.redWait||other.stuck>3||
+     Math.abs(other.y-car.y)>2.5||!car.next?.edge||
+     other.next?.edge!==car.next.edge||other.next.dir!==car.next.dir||
+     (other.dir>0?other.edge.b:other.edge.a)!==node)return false;
+  const incoming=car.edge.road.k.endsWith('_link');
+  if(!incoming||other.edge.road.k.endsWith('_link'))return false;
+  const gap=other.edge.len-other.s;
+  return gap<5+other.v*2.7 && gap/Math.max(other.v,1)<(car.edge.len-car.s)/Math.max(1,car.v)+2;
+}
+
+export function gradeLimit(speed,pitch){
+  // Pendiente descendente: más margen de frenado. En subida se pierde empuje.
+  const slope=Math.min(.22,Math.max(0,Math.abs(pitch)-.04));
+  return speed/(1+slope*(pitch<0?2.3:1.35));
+}

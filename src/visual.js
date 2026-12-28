@@ -1,3 +1,4 @@
+import {distanceCoverage,nearDetail} from './detail-transition.js';
 import {createBloom} from './optica.js';
 import {portraitLens} from './retrato.js';
 import {loadSurfaces} from './materiales-pbr.js';
@@ -47,6 +48,8 @@ export function facadeDistricts(world, plans, {
 } = {}) {
   const tiles = new Map();
   const facadeMaterial = addStreetDetail(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}), { floor: 0.6 });
+  const facadeReach={value:new THREE.Vector2(180,240)};
+  if(buildTile===buildElevations)distanceCoverage(facadeMaterial,facadeReach,'facades');
   const group = new THREE.Group();
   group.name = 'Fachadas por barrios';
   const smallMemory = (globalThis.navigator?.deviceMemory ?? Infinity) <= 4;
@@ -104,6 +107,7 @@ export function facadeDistricts(world, plans, {
   }
 
   function update(position, radius, initial = false, speed=0) {
+    facadeReach.value.set(radius*.92,radius+32);
     const { x, z } = position;
     let nextTile, queued=0;
     const now = performance.now();
@@ -127,7 +131,7 @@ export function facadeDistricts(world, plans, {
     for (const tile of tiles.values()) {
       const dx=tile.x-x, dz=tile.z-z;
       tile.distance = Math.sqrt(dx*dx+dz*dz);
-      if (tile.mesh) { tile.mesh.visible = tile.distance < radius + 160; continue; }
+      if (tile.mesh) { tile.mesh.visible = tile.distance < radius + (tile.mesh.visible?160:147); continue; }
       // Anticipar solo tras atender el radio habitual. No desalojar nada visible.
       const beyond=tile.distance>=radius+120;
       if(beyond){
@@ -227,7 +231,8 @@ export function createDetailCull(meshes, ratio = 260) {
     // Lo que tiene posición propia puede moverse (trenes, barcos, grúas): no se toca.
     if (!mesh.matrixWorld.equals(STILL)) continue;
     const { center, radius } = mesh.geometry.boundingSphere;
-    if (radius > 0 && radius < 6 && mesh.layers.mask === 1) list.push({ mesh, center, reach: 20 + radius * ratio });
+    if (radius > 0 && radius < 6 && mesh.layers.mask === 1) list.push({ mesh, center,
+      reach: (20 + radius * ratio)*(1+.045*Math.abs(Math.sin(center.x*1.7+center.z*.83))) });
   }
   return (position, scale = 1) => {
     for (const { mesh, center, reach } of list) {
@@ -265,6 +270,8 @@ export function createVisual({ sea, world, portPlan, renderer, scene, camera, da
   const windows = city.userData.windows;
   const climate=createClimate();
   const sway=animateCrowns(vegetation);
+  const canopyReach={value:new THREE.Vector2()};
+  for(const mat of new Set(vegetation.map(m=>m.material)))distanceCoverage(mat,canopyReach,'props');
   const roomHour=windows && glaze(windows);
   const bloom=createBloom(renderer),portrait=portraitLens(renderer,scene,camera);
   const steam=shipSteam(portPlan);
@@ -337,6 +344,7 @@ export function createVisual({ sea, world, portPlan, renderer, scene, camera, da
     sea?.setQuality(level);
     // Máxima: el doble de alcance que «alta», para ver el puerto, la sierra y Escombreras de lejos.
     distance = [700, 1100, 1500, 3200][level];
+    canopyReach.value.set(distance*.57,distance*.64);
     const ratio = Math.min(devicePixelRatio, [0.8, 1.15, 1.5, 1.6][level]);
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     camera.far = distance + 100;
@@ -398,14 +406,23 @@ export function createVisual({ sea, world, portPlan, renderer, scene, camera, da
     }
     slow -= dt;
     if (slow <= 0) {
-      slow = 0.16;
+      const speed=Math.abs(car?.speed??0);
+      slow = Math.min(.16,8/Math.max(1,speed));
+      const detailRange=[70,120,190,320][level];
       for (const mesh of vegetation) {
-        const sphere = mesh.boundingSphere;
-        const reach = sphere.radius + distance * 0.6;
-        const d = pos.distanceToSquared(sphere.center);
+        // Distancia mínima al lote real, sin ampliar su alcance por la diagonal.
+        const {min,max}=mesh.cityBounds;
+        const x=Math.max(0,min.x-pos.x,pos.x-max.x);
+        const y=Math.max(0,min.y-pos.y,pos.y-max.y);
+        const z=Math.max(0,min.z-pos.z,pos.z-max.z);
+        const d=x*x+y*y+z*z;
+        const reach=canopyReach.value.y+(mesh.visible?18:10);
         mesh.visible = d < reach * reach;
         const detail = mesh.userData.detail;
-        if (detail) mesh.geometry = d > (sphere.radius + [70, 120, 190, 320][level]) ** 2 ? detail.far : detail.near;
+        if (detail&&mesh.visible) {
+          const close=nearDetail(d,detailRange,mesh.geometry===detail.near);
+          mesh.geometry=close?detail.near:detail.far;
+        }
       }
       cullDetail(pos, [0.6, 0.85, 1.1, 1.7][level]);
     }

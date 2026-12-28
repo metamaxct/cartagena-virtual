@@ -1,7 +1,7 @@
 // Tráfico ligero: unas decenas de coches que circulan por las calles alrededor del jugador.
 // Van por la derecha, respetan el sentido único (road.o), frenan tras otros coches, peatones y el
 // jugador, y se reciclan al quedar lejos. La lógica no necesita navegador (three solo para las mallas).
-import {passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
+import {mergeConflict,gradeLimit,passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
 import * as THREE from '../vendor/three.module.js';
 import { carBlocked, SEA_LIMIT, segmentDistance } from './world.js';
 import { driveOffset, laneLayout, travelLanes } from './markings.js';
@@ -363,7 +363,7 @@ function signalControls(world, graph, marks, group) {
       const axis = Math.abs(dx) >= Math.abs(dz) ? 0 : 1;
       const offset = junction.offset + axis * 23;
       const carLine = lanePoint(edge, dir, stopAt, 0, {});
-      const control = { poleX:drawAt.x,poleZ:drawAt.z,edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, first, state: -1 };
+      const control = { level:world.groundAt(carLine.x,carLine.z,null,world.decks.own(edge.road,carLine.x,carLine.z)),poleX:drawAt.x,poleZ:drawAt.z,edge, dir, stopAt, x: carLine.x, z: carLine.z, dx: dx * dir, dz: dz * dir, offset, first, state: -1 };
       batch.controls.push(control);
       all.push(control);
       list.push(control);
@@ -594,7 +594,7 @@ function urbanBuses(world, graph, group, lamps) {
           target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl - otherHalf - 1.4)));
           return target < 0.05;
         };
-        let target = 9;
+        let target = 9, stopGap=Infinity;
         if (near && road) {
           obstructs(player);
           cars.some((other) => other.active && obstructs(other));
@@ -604,12 +604,15 @@ function urbanBuses(world, graph, group, lamps) {
         }
         if (near) {
           for (const signal of signals) {
-            if (signal.state !== 0 || signal.dx * bus.fx + signal.dz * bus.fz < 0.7) continue;
+            if (signal.state === 2 || Math.abs(signal.level-bus.y)>2.5 || signal.dx * bus.fx + signal.dz * bus.fz < 0.7) continue;
             const dx = signal.x - bus.x;
             const dz = signal.z - bus.z;
             const front = dx * bus.fx + dz * bus.fz;
             if (front < 1 || front > 29 || Math.abs(dx * bus.fz - dz * bus.fx) > signal.edge.road.w / 2) continue;
-            target = Math.min(target, Math.sqrt(7 * Math.max(0, front - bus.hl - 0.3)));
+            const gap=front-bus.hl-.3;
+            if(gap<-.4||(signal.state===1&&bus.v*bus.v>10*gap))continue;
+            stopGap=Math.min(stopGap,Math.max(0,gap));
+            target=Math.min(target,Math.sqrt(7*stopGap));
           }
         }
         if (stopAt !== undefined) target = Math.min(target, Math.sqrt(5 * Math.max(0, stopAt - bus.s)) + 0.2);
@@ -618,7 +621,8 @@ function urbanBuses(world, graph, group, lamps) {
         const dz = q.z - bus.z;
         if (dx * bus.fx + dz * bus.fz < 0.88 * Math.hypot(dx, dz)) target = Math.min(target, 4);
         bus.v = bus.v > target ? Math.max(target, bus.v - 7 * dt) : Math.min(target, bus.v + 1.4 * dt);
-        bus.s += bus.v * dt;
+        bus.s += Math.min(stopGap,bus.v*dt);
+        if(stopGap<=bus.v*dt)bus.v=0;
         if (stopAt !== undefined && stopAt <= bus.s) {
           bus.s = stopAt;
           bus.stop++;
@@ -1123,7 +1127,13 @@ export function createTraffic(world, options = {}) {
     if (car.holds >= 0 && car.s > car.prevR + 4 && car.holds !== (car.dir > 0 ? car.edge.b : car.edge.a)) car.holds = -1;
     const node = car.dir > 0 ? car.edge.b : car.edge.a;
     const dist = car.edge.len - car.s;
-    if (car.redWait || car.holds === node || dist > 14 || graph.exits[node].length < 3) return Infinity;
+    if(car.redWait||graph.exits[node].length<3)return Infinity;
+    if(dist<32 && dist>halfL+1 && car.edge.road.k.endsWith('_link') &&
+       cars.some(other=>mergeConflict(car,other,node))){
+      if(car.holds===node)car.holds=-1;
+      return Math.sqrt(6*Math.max(0,dist-halfL-3));
+    }
+    if(car.holds===node||dist>14)return Infinity;
     // No reservar la entrada si otro vehículo circula ya por el anillo.
     if(!car.edge.road.r && car.next.edge?.road.r && dist>halfL+1){
       const onRing=cars.find(other=>ringConflict(car,other,node));
@@ -1137,7 +1147,7 @@ export function createTraffic(world, options = {}) {
     if (!owner || owner === car || !owner.active || owner.holds !== node || owner.stuck > 4) {
       const preference = priority(car.edge.road);
       const higher = cars.find((other) => other !== car && other.active && other.edge !== car.edge && !other.redWait
-        && destination(other) === node && other.edge.len - other.s < 13 && other.stuck < 3
+        && Math.abs(other.y-car.y)<2.5 && destination(other) === node && other.edge.len - other.s < 13 && other.stuck < 3
         && (priority(other.edge.road) > preference
           || (priority(other.edge.road) === preference && (other.x - car.x) * -car.fz + (other.z - car.z) * car.fx > 1)));
       if (higher && dist >= halfL + 3) {
@@ -1188,7 +1198,8 @@ export function createTraffic(world, options = {}) {
     const gap = clearAhead(car, look, walkers);
     if (gap < 18 && !car.edge.turns && !car.redWait) passSlowVehicle(car);
     // Reducir antes de entrar en una glorieta incluso si el enlace es tangencial.
-    let target = car.edge.road.r ? Math.min(car.cruise,6.5) : car.cruise;
+    let target=gradeLimit(car.cruise,car.pitch);
+    if(car.edge.road.r)target=Math.min(target,6.5);
     if (car.next.edge?.road.r) target = Math.min(target,Math.sqrt(6.5**2 + 5*Math.max(0,car.edge.len-car.s-car.r)));
     const toTurn = Math.max(0, car.edge.len - car.r - car.s);
     target = Math.min(target, Math.sqrt(car.corner ** 2 + 5 * toTurn));
@@ -1264,7 +1275,7 @@ export function createTraffic(world, options = {}) {
     const dx = player.x - prev.x, dz = player.z - prev.z;
     const length = Math.hypot(dx, dz);
     if (length === 0 || length > 8) return false;
-    return signals.all.some((s) => s.state === 0 && Math.abs(player.x - s.x) < 10 && Math.abs(player.z - s.z) < 10
+    return signals.all.some((s) => s.state === 0 && !(Math.abs(s.level-player.level)>2.5) && Math.abs(player.x - s.x) < 10 && Math.abs(player.z - s.z) < 10
       && dx * s.dx + dz * s.dz > length * 0.62
       && (player.x - s.x) * s.dx + (player.z - s.z) * s.dz >= 0
       && (prev.x - s.x) * s.dx + (prev.z - s.z) * s.dz < 0

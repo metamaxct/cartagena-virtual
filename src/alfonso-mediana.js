@@ -150,7 +150,9 @@ export function buildAlfonsoMedian(world) {
       const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
       const f = frame(a, u, [-u[1], u[0]]);
       const y = world.heightAt(a[0], a[1]);
-      const h = MEDIAN_HALF;
+      const gap=world.clearance?.distance(a[0],a[1])??Infinity;
+      const h=Math.min(MEDIAN_HALF,gap-.04);
+      if(h<.27){dist+=len;continue;}
       box(m, f, -0.02, len + 0.02, y - 0.3, y + 0.2, -h, h, '#bdb8ae');
       box(m, f, -0.02, len + 0.02, y + 0.2, y + 0.205, -h, -h + 0.25, '#4f9a5c');
       box(m, f, -0.02, len + 0.02, y + 0.2, y + 0.205, h - 0.25, h, '#4f9a5c');

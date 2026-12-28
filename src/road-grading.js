@@ -1,6 +1,8 @@
+import {joinLevels} from './junction-levels.js';
+
 // Rasantes de las ampliaciones sin perfil. Se calculan todas sobre el relieve
 // original antes de excavar, para que una vía no herede el corte de otra.
-function profile(road,heightAt) {
+function profile(road,heightAt,portals) {
   const values=[], distances=[];
   let uneven=false;
   for(let i=1;i<road.p.length;i++){
@@ -19,7 +21,8 @@ function profile(road,heightAt) {
       values.push(y);
     }
   }
-  if(!uneven||!values.some(y=>y>.4))return;
+  const start=portals.get(road.p[0].join(',')),end=portals.get(road.p.at(-1).join(','));
+  if((!uneven&&start==null&&end==null)||!values.some(y=>y>.4))return;
   // Conservar los extremos compartidos y las rectas inclinadas, incluso si
   // los puntos de la polilínea original no estaban espaciados uniformemente.
   for(let pass=0;pass<3;pass++){
@@ -27,6 +30,17 @@ function profile(road,heightAt) {
     for(let i=1;i<values.length-1;i++){
       const a=distances[i],b=distances[i+1];
       if(a+b)values[i]=.5*(prev[i]+(prev[i-1]*b+prev[i+1]*a)/(a+b));
+    }
+  }
+  // Los últimos metros de la trinchera enlazan con el suelo de la boca.
+  for(const [index,level,dir] of [[0,start,1],[values.length-1,end,-1]]){
+    if(level==null)continue;
+    const delta=level-values[index];
+    let d=0;
+    for(let i=index;i>=0&&i<values.length&&d<26;i+=dir){
+      const t=d/26;
+      values[i]+=delta*(1-t*t*(3-2*t));
+      d+=distances[dir===1?i+1:i];
     }
   }
   road.e=Float32Array.from(values);
@@ -48,7 +62,9 @@ function cut(grid,x,z,y){
   const l=Math.abs(1-dx-dz),m=first?dx:1-dz,n=first?dz:1-dx;
   const excess=l*h[p]+m*h[q]+n*h[r]-10*y;
   if(excess<.85)return;
-  const delta=(excess+.45)/(l*l+m*m+n*n);
+  const weight=(h[p]>3?l*l:0)+(h[q]>3?m*m:0)+(h[r]>3?n*n:0);
+  if(!weight)return;
+  const delta=(excess+.45)/weight;
   if(h[p]>3)h[p]=Math.max(4,Math.round(h[p]-l*delta));
   if(h[q]>3)h[q]=Math.max(4,Math.round(h[q]-m*delta));
   if(h[r]>3)h[r]=Math.max(4,Math.round(h[r]-n*delta));
@@ -57,7 +73,13 @@ function cut(grid,x,z,y){
 export function gradeRoads(data,heightAt,drivable){
   const {far,terrain}=data,f=far?.fine;
   const roads=data.roads.filter(r=>drivable(r)&&!r.t&&!r.span&&!r.b&&r.k!=='pedestrian'&&r.w>0);
-  for(const road of roads)if(!road.e)profile(road,heightAt);
+  const portals=new Map();
+  for(const r of data.roads)if(r.t&&r.y){
+    portals.set(r.p[0].join(','),r.y[0]);
+    portals.set(r.p.at(-1).join(','),r.y[1]);
+  }
+  for(const road of roads)if(!road.e)profile(road,heightAt,portals);
+  joinLevels(data.roads);
   for(const road of roads){
     if(!road.e)continue;
     const half=road.w/2+(road.shoulder||0);

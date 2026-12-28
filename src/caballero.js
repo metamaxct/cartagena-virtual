@@ -82,9 +82,9 @@ function moreno(m, group, world) {
       box(m,f,s-0.16,s+0.16,y-0.26,y+2.47,-0.18,0.14,'#d6b38d');
       box(m,f,s-0.23,s+0.23,y+2.47,y+2.61,-0.22,0.21,cream);
     }
-    for (let i=0;i<=Math.ceil(len);i++) {
-      const [a,,b]=f.at(i*len/Math.ceil(len),0);
-      world.addObstacle(a,b,0.51);
+    for (let i=0;i<=Math.ceil(len*3);i++) {
+      const [a,,b]=f.at(i*len/Math.ceil(len*3),0,-.045);
+      world.addObstacle(a,b,.2);
     }
     arch(m,f,c,y+2.18,1.49,1.58,-0.07,0.06,iron,18);
     box(m,f,c-1.49,c+1.49,y+1.08,y+1.95,0.055,0.10,'#45202b');
