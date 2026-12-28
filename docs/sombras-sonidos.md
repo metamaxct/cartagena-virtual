@@ -1,0 +1,13 @@
+# Sonidos del teatro de sombras
+
+La mayoría se calculan en `src/sombras/timbres.js`. Ocho usan grabaciones reales, recortadas y montadas por `scripts/sombras/sonidos_libres.py` en `assets/sombras/sonidos/`. Los originales van en `raw/sombras/sonidos-libres/` (sin git). Todas permiten usar, modificar y redistribuir; consultado el 28-12-2026.
+
+| Sonido | Grabación | Archivo | Licencia |
+|---|---|---|---|
+| Alas | [Flight of a Pigeon](https://bigsoundbank.com/flight-of-a-pigeon-s0840.html), Joseph Sardin | `paloma.flac` | CC0 |
+| Palmada y aplauso | [Applause from 40 People #1](https://bigsoundbank.com/applause-from-40-people-1-s3517.html), Joseph Sardin | `aplauso40.flac` | CC0 |
+| Derrumbe | [Fall of Stone](https://bigsoundbank.com/fall-of-stone-s1022.html), Joseph Sardin | `piedras.flac` | CC0 |
+| Derrumbe y piedrecillas | [Assorted gravel rock and stones](https://commons.wikimedia.org/wiki/File:Assorted_gravel_rock_and_stones.ogg), stephan (PDSounds) | `grava.ogg` | Dominio público |
+| Bombazo | [Explosion far Away #1](https://bigsoundbank.com/explosion-far-away-s1023.html), Joseph Sardin | `explosion.flac` | CC0 |
+| Cerilla | [Match #2](https://bigsoundbank.com/match-2-s1271.html), Joseph Sardin | `cerilla.flac` | CC0 |
+| Soplo | [Blow hard #1](https://bigsoundbank.com/blow-hard-1-s1602.html), Joseph Sardin | `soplido.flac` | CC0 |

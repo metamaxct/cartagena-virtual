@@ -61,7 +61,7 @@ def haz(nav):
     crudo.unlink(); print(f'  {f.name}: {f.stat().st_size / 1e6:.0f} MB, volumen {V.nivel(f)}, {time.time() - ini:.0f} s de trabajo', flush=True)
 def textos():
     caps = json.loads((SALE / 'capitulos.json').read_text('utf8')); lista = '\n'.join(['0:00 ' + TITULO] + [f'{int(t) // 60}:{int(t) % 60:02d} {C["capitulos"][i]}' for t, i in caps][1:])
-    NOTA = C['nota'] + ' En la página, el botón «Qué es real» lo separa y cita las fuentes.\n\nTeatro de sombras hecho por código. Manos y recortes generados con Gemini: no retratan a nadie. Narración con voz sintética (Cora, ElevenLabs). Sonidos creados por código.'
+    NOTA = C['nota'] + ' En la página, el botón «Qué es real» lo separa y cita las fuentes.\n\nTeatro de sombras hecho por código. Manos y recortes generados con Gemini: no retratan a nadie. Narración con voz sintética (Cora, ElevenLabs). Sonidos creados por código y con grabaciones libres (CC0) de BigSoundBank y PDSounds.'
     AVISO, TX, TAGS, ET = C['aviso'], C['texto'], C['tags'], 'ETIQUETAS\n' + C['etiquetas']; pon = lambda f, s: (SALE / f).write_text(s, 'utf8', newline='\n')
     pon('youtube.txt', f"""TÍTULO
 {C['yt']}

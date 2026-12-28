@@ -1,7 +1,11 @@
-// Sonido del teatro de sombras, todo sintetizado en timbres.js. Aquí se reparte: volumen, sitio, sala y variantes, para que nada suene dos veces igual.
+// Sonido del teatro de sombras: roces, impactos y agua calculados en timbres.js; palmas, alas, piedras, bombazo, cerilla y soplo, grabaciones libres (docs/sombras-sonidos.md). Aquí se reparte: volumen, sitio, sala y variantes, para que nada suene dos veces igual.
 // Todo es síncrono después de enciende(): la grabadora de vídeos dispara los sonidos sin esperar.
 import * as T from './timbres.js';
-let c = null, sale = null, mar = null, viento = null, cuarto = null, cueva = null, mudo = false; const hechos = new Map();
+let c = null, sale = null, mar = null, viento = null, cuarto = null, cueva = null, mudo = false; const hechos = new Map(), reales = new Map();
+const GRABADOS = { palmada: ['palma-1', 'palma-2', 'palma-3', 'palma-4', 'palma-5'], aplauso: ['aplauso'], aleteo: ['aleteo-1', 'aleteo-2'], sopla: ['sopla'], fosforo: ['fosforo'], derrumbe: ['derrumbe-1', 'derrumbe-2'], polvo: ['polvo-1', 'polvo-2', 'polvo-3'], bomba: ['bomba'] };
+/** trae las grabaciones; si alguna falla, ese sonido lo hace timbres.js */
+const carga = (async () => { const d = new OfflineAudioContext(1, 1, 48000); await Promise.all(Object.entries(GRABADOS).map(async ([k, L]) => { try { reales.set(k, await Promise.all(L.map(async (n) => { const r = await fetch(new URL(`../../assets/sombras/sonidos/${n}.mp3`, import.meta.url)); if (!r.ok) throw Error(n); return d.decodeAudioData(await r.arrayBuffer()); }))); } catch { /* se calcula */ } })); })().catch(() => {});
+if (new URL(import.meta.url).search) await carga; // la grabadora (?real) no puede esperar después; la página sí, y arranca sin ellas
 const vol = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
 const seguro = (fn) => (...a) => { try { if (c) fn(...a); } catch { /* sin sonido */ } };
 const guarda = (canales, sr) => { const b = c.createBuffer(canales.length, canales[0].length, sr); canales.forEach((d, i) => b.getChannelData(i).set(d)); return b; };
@@ -22,11 +26,11 @@ export const calla = (si) => { mudo = si; if (c) sale.gain.setTargetAtTime(si ? 
 export const ambiente = seguro((v, tarda = 0.8, agua = v) => { mar.gain.setTargetAtTime(MAR * agua, c.currentTime, tarda); viento.gain.setTargetAtTime(VIENTO * v, c.currentTime, tarda); });
 
 /** igualan el volumen de cada timbre (todos salen con pico 1) */
-const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.65, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.6, sopla: 0.36, aleteo: 0.5, bomba: 0.5, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9 };
+const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.5, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9 };
 /** calcula una variante nueva o reutiliza una que no sea la última que sonó */
-function saca(nombre, a, sr, variantes) { const clave = nombre + a, L = hechos.get(clave) || []; hechos.set(clave, L); let b; if (L.length < variantes) { const y = T[nombre](sr, ...a); b = guarda(Array.isArray(y) ? y : [y], sr); } else b = L.splice(Math.random() * (L.length - 1) | 0, 1)[0]; L.push(b); return b; }
+function saca(nombre, a, sr, variantes) { const R = reales.get(nombre); if (R) { if (R.length === 1) return R[0]; const b = R.splice(Math.random() * (R.length - 1) | 0, 1)[0]; R.push(b); return b; } const clave = nombre + a, L = hechos.get(clave) || []; hechos.set(clave, L); let b; if (L.length < variantes) { const y = T[nombre](sr, ...a); b = guarda(Array.isArray(y) ? y : [y], sr); } else b = L.splice(Math.random() * (L.length - 1) | 0, 1)[0]; L.push(b); return b; }
 /** en la página, deja hechos a ratos libres los más pesados, para que ninguno pare la imagen; en los vídeos no hace falta */
-function adelanta() { const P = ['ola', 'derrumbe', 'bomba', 'gallo', 'polvo', 'achica', 'casco', 'fosforo', 'madera', 'puerta', 'gota', 'paso']; const libre = window.requestIdleCallback || ((f) => setTimeout(f, 120)), uno = () => { const n = P.shift(); if (!n) return; try { if (!hechos.has(n)) { hechos.set(n, []); saca(n, [], c.sampleRate, 1); } } catch { /* se hará al usarlo */ } libre(uno); }; libre(uno); }
+function adelanta() { const P = ['ola', 'gallo', 'achica', 'casco', 'madera', 'puerta', 'gota', 'paso']; const libre = window.requestIdleCallback || ((f) => setTimeout(f, 120)), uno = () => { const n = P.shift(); if (!n) return; try { if (!hechos.has(n)) { hechos.set(n, []); saca(n, [], c.sampleRate, 1); } } catch { /* se hará al usarlo */ } libre(uno); }; libre(uno); }
 /** toca una de las variantes de un timbre: a = con qué se calcula; en, pan, ritmo; seco, chica y grande = cuánto va directo, a la sala y a la cueva */
 function toca(nombre, v, { a = [], en = 0, pan = 0, ritmo = 1, baila = 0.05, seco = 1, chica = 0.35, grande = 0, sr = c.sampleRate, variantes = 4, igual = null } = {}) {
   const b = igual || saca(nombre, a, sr, variantes), s = c.createBufferSource(), g = vol(v * NIVEL[nombre]), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = ritmo * (1 + (Math.random() * 2 - 1) * baila); p.pan.value = pan; s.connect(g).connect(p); for (const [k, d] of [[seco, sale], [chica, cuarto], [grande, cueva]]) if (k) p.connect(vol(k)).connect(d); s.start(c.currentTime + en); return b;
@@ -73,7 +77,12 @@ export const pasos = seguro((cuantos = 6, fuerza = 1) => { for (let i = 0; i < c
 /** una palmada, seca y con eco de sala */
 export const palma = seguro((fuerza = 1) => toca('palmada', fuerza, { chica: 0.5, grande: 0.45, variantes: 6 }));
 /** muchas palmas: crecen, se sostienen y se cortan de golpe */
-export const aplauso = seguro((largo = 5, fuerza = 1, sube = 0.35) => toca('aplauso', fuerza, { a: [largo, sube], baila: 0, chica: 0.35, grande: 0.12, variantes: 1 }));
+export const aplauso = seguro((largo = 5, fuerza = 1, sube = 0.35) => {
+  const R = reales.get('aplauso'); if (!R) { toca('aplauso', fuerza, { a: [largo, sube], baila: 0, chica: 0.35, grande: 0.12, variantes: 1 }); return; }
+  const t = c.currentTime, g = vol(0), crece = Math.max(0.05, largo * sube - 0.9); g.gain.setValueAtTime(0.3 * fuerza * NIVEL.aplauso, t); g.gain.linearRampToValueAtTime(fuerza * NIVEL.aplauso, t + crece); g.gain.setValueAtTime(fuerza * NIVEL.aplauso, t + Math.max(crece, largo)); g.gain.linearRampToValueAtTime(0, t + Math.max(crece, largo) + 0.05);
+  for (const [en, v, ritmo] of [[0, 1, 1], [0.7, 0.6, 0.94], [1.3, 0.5, 1.05]]) { if (en >= largo) continue; const s = c.createBufferSource(), k = vol(v); s.buffer = R[0]; s.loop = true; s.loopStart = 1.2; s.loopEnd = 4.6; s.playbackRate.value = ritmo; s.connect(k).connect(g); s.start(t + en, en ? 0.5 : 0); s.stop(t + Math.max(crece, largo) + 0.1); }
+  g.connect(sale); g.connect(vol(0.25)).connect(cuarto);
+});
 /** un golpe de bomba de cadena: hierro, madera y agua que sube */
 export const achica = seguro((fuerza = 1) => toca('achica', fuerza, { chica: 0.2, grande: 0.3 }));
 /** aleteo */
