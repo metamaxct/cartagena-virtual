@@ -68,7 +68,7 @@ function ve(k) {
   pagina = k; $('#portada').hidden = k > 0; $('#lectura').hidden = !k; if (k) { E.monta(k - 1); escribe(P().titulo, P().es); for (const g of P().gestos) { metas[g.id] = 0; E.monta(k - 1).u[g.id] = 0; } }
   document.body.dataset.estado = 'pasando'; pasando = { de, a: k, t: hay ? -0.45 : 0, dura: quieto ? 0.01 : 1.9 + 0.35 * (Math.abs(k - de) - 1) }; if (k) botones(); medida(); encuadra(k ? abierta() : cerrado()); setTimeout(() => roce(0.8, 1900), hay ? 450 : 50);
 }
-function llega() { pasando = null; document.body.dataset.estado = pagina ? 'leyendo' : 'cerrado'; if (movil) E.olvida(pagina - 1); if (pagina) { apunta('abiertos', caso.id); if (pagina === N) apunta('casos', caso.id); botones(); lee(); if (pagina < N) setTimeout(() => !pasando && E.monta(pagina), 900); } }
+function llega() { pasando = null; document.body.dataset.estado = pagina ? 'leyendo' : 'cerrado'; if (movil) E.olvida(pagina - 1); if (pagina) { apunta('abiertos', caso.id); if (pagina === N) apunta('casos', caso.id); botones(); lee(); if (pagina < N) setTimeout(() => !pasando && pagina < N && E.monta(pagina), 900); } }
 $('#abrir').onclick = () => ve(1); $('#atras').onclick = () => ve(pagina - 1); $('#sigue').onclick = () => (pagina < N ? ve(pagina + 1) : !pasando && cierra());
 // ---------- casos ----------
 const otro = () => CASOS[CASOS.indexOf(caso) + 1];
