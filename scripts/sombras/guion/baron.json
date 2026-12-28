@@ -1,0 +1,35 @@
+{
+ "voz": {
+  "1a": "En el Mar Menor hay una isla con un palacio.",
+  "1b": "Antes fue una cárcel. Un barón cumplió condena allí. Y cuando salió, la compró.",
+  "2a": "Cuentan que daba fiestas. Y que a una vino una princesa rusa.",
+  "2b": "Cuentan también que no quería estar allí.",
+  "2c": "Una noche de tormenta bajó a la orilla. No la vieron volver.",
+  "3a": "Imagina que pescas cerca de la isla. Es de noche. Llevas un farol en la barca.",
+  "3b": "El palacio está cerrado. Pero se oye música.",
+  "3c": "Y en la orilla, alguien baila.",
+  "4a": "Baila sola. O eso parece.",
+  "4b": "Acerca la luz.",
+  "4c": "No baila. La están bailando.",
+  "4d": "¿Le tiendes el remo… o remas hacia casa?",
+  "4e": "Se agarra. Pesa como el agua.",
+  "4f": "Remas sin mirar atrás. La música se para.",
+  "4g": "En el puerto, la barca está vacía. El asiento está mojado.",
+  "4h": "Y de la isla, por primera vez, no llega música.",
+  "4i": "Remas. La música no se aleja.",
+  "4j": "Remas más fuerte. La barca da vueltas. Despacio. A compás.",
+  "4k": "Ahora te toca bailar a ti.",
+  "5a": "La princesa es una leyenda. El palacio sigue en pie.",
+  "5b": "Se ve desde la otra orilla, cuando se pone el sol.",
+  "5c": "Si oyes un vals, no lo tararees.",
+  "5d": "Creerán que aceptas."
+ },
+ "corto": [
+  "En esa orilla hay alguien bailando. Y el palacio lleva años cerrado.",
+  "Es la isla del Barón, en el Mar Menor.",
+  "Cuentan que a una fiesta vino una princesa rusa. Y que una noche de tormenta desapareció.",
+  "Imagina que pescas cerca de la isla. Oyes música.",
+  "Baila sola. O eso parece. Acerca la luz.",
+  "¿Le tiendes el remo, o remas hacia casa?"
+ ]
+}

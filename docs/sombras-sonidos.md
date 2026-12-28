@@ -11,3 +11,5 @@ La mayoría se calculan en `src/sombras/timbres.js`. Ocho usan grabaciones reale
 | Bombazo | [Explosion far Away #1](https://bigsoundbank.com/explosion-far-away-s1023.html), Joseph Sardin | `explosion.flac` | CC0 |
 | Cerilla | [Match #2](https://bigsoundbank.com/match-2-s1271.html), Joseph Sardin | `cerilla.flac` | CC0 |
 | Soplo | [Blow hard #1](https://bigsoundbank.com/blow-hard-1-s1602.html), Joseph Sardin | `soplido.flac` | CC0 |
+
+El vals de «El vals de la isla» (`vals` en `timbres.js`) es una melodía propia, calculada como una caja de música. Está pendiente de que lo apruebe el titular.

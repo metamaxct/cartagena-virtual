@@ -49,6 +49,14 @@ export function cerradura(sr) { const y = hueco(sr, 0.7), m = hueco(sr, 0.7); fo
 /** campana de torre: la «tercera menor» y los pares que baten son lo que la hace campana */
 export function campana(sr) { const y = hueco(sr, 9), f = 392; impacto(y, sr, 0, 1, 0.0022); const m = [[0.5, 9, 0.8], [1, 6, 0.9], [1.19, 5.2, 0.85], [1.5, 3, 0.4], [2, 3.8, 1], [2.52, 1.9, 0.35], [2.67, 1.7, 0.35], [3.01, 1.5, 0.4], [4.17, 0.9, 0.28], [5.43, 0.55, 0.2], [6.8, 0.3, 0.13]].flatMap(([k, t, v]) => [[f * k, t, v * 0.6], [f * k * az(1.0012, 1.0035), t * 0.9, v * 0.45]]); return iguala(forma(bajo(cuerpo(y, sr, m, 0), sr, 2600), sr, (t) => suave((9 - t) / 2))); }
 
+/** un vals de caja de música, propio, que se oye desde lejos: láminas de acero pulsadas, con la cuerda un poco floja */
+export function vals(sr, largo = 12) {
+  const y = hueco(sr, largo), nota = (n, t, v) => { const f = 440 * 2 ** ((n - 69) / 12) * az(0.998, 1.002); for (const [k, d, q] of [[1, 1.5, 1], [2.01, 0.7, 0.28], [6.27, 0.16, 0.16]]) { const w = 2 * Math.PI * f * k / sr, fin = Math.min(y.length, Math.floor((t + d * 3) * sr)); for (let i = Math.floor(t * sr), j = 0; i < fin; i++, j++) y[i] += Math.sin(w * j) * Math.exp(-j / sr / d * 2.4) * Math.min(1, j / 40) * v * q; } };
+  const AIRE = [[76, 0, 75], [76, 0, 72], [69, 0, 71], [72, 0, 0], [74, 0, 72], [74, 0, 71], [68, 0, 69], [71, 0, 0], [76, 0, 77], [79, 0, 77], [76, 0, 74], [72, 0, 69], [71, 72, 74], [76, 0, 68], [69, 0, 0], [69, 0, 0]], BAJO = [57, 57, 53, 57, 50, 52, 52, 52, 57, 55, 53, 53, 50, 52, 57, 57];
+  let t = 0.05; for (let i = 0; t < largo - 1; i++) { const c = i % 16, p = 0.36 * (1 + 0.03 * Math.sin(i * 1.7)); nota(BAJO[c], t, 0.34); nota(BAJO[c] + 12, t + p, 0.13); nota(BAJO[c] + 15, t + 2 * p, 0.12); AIRE[c].forEach((n, j) => n && nota(n + 12, t + j * p + az(0, 0.012), 0.42)); t += 3 * p; }
+  return iguala(forma(bajo(y, sr, 3400), sr, (s) => suave(s / 1.2) * suave((largo - s) / 1.6)));
+}
+
 // ——— piedra ———
 /** una piedra: cuanto más grande, más grave y más tarda */
 function piedra(y, sr, t, tam, v) { const L = 0.05 + tam * 0.16, z = hueco(sr, L), f = 2600 * Math.exp(-tam * 3.1); impacto(z, sr, 0, 1, 0.0006 + tam * 0.004); pon(y, iguala(cuerpo(z, sr, [[f, L * 0.7, 1], [f * 1.63, L * 0.5, 0.8], [f * 2.41, L * 0.35, 0.55], [f * 3.7, L * 0.2, 0.3]], 0.16)), sr, t, v); }

@@ -26,7 +26,7 @@ export const calla = (si) => { mudo = si; if (c) sale.gain.setTargetAtTime(si ? 
 export const ambiente = seguro((v, tarda = 0.8, agua = v) => { mar.gain.setTargetAtTime(MAR * agua, c.currentTime, tarda); viento.gain.setTargetAtTime(VIENTO * v, c.currentTime, tarda); });
 
 /** igualan el volumen de cada timbre (todos salen con pico 1) */
-const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.5, bombaCerca: 1.2, bombaLejos: 1.2, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9 };
+const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.5, bombaCerca: 1.2, bombaLejos: 1.2, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9, vals: 0.16 };
 /** calcula una variante nueva o reutiliza una que no sea la última que sonó */
 function saca(nombre, a, sr, variantes) { const R = reales.get(nombre); if (R) { if (R.length === 1) return R[0]; const b = R.splice(Math.random() * (R.length - 1) | 0, 1)[0]; R.push(b); return b; } const clave = nombre + a, L = hechos.get(clave) || []; hechos.set(clave, L); let b; if (L.length < variantes) { const y = T[nombre](sr, ...a); b = guarda(Array.isArray(y) ? y : [y], sr); } else b = L.splice(Math.random() * (L.length - 1) | 0, 1)[0]; L.push(b); return b; }
 /** en la página, deja hechos a ratos libres los más pesados, para que ninguno pare la imagen; en los vídeos no hace falta */
@@ -52,6 +52,8 @@ export const ola = seguro((fuerza = 1) => { ancho('ola', fuerza, 0.6, { chica: 0
 export const cruje = seguro((largo = 3, fuerza = 1) => toca('cruje', fuerza, { a: [largo], chica: 0, grande: 0.6, variantes: 2 }));
 /** campana lejana */
 export const campana = seguro((fuerza = 1) => toca('campana', fuerza, { sr: 12000, baila: 0, pan: 0.2, seco: 0.7, chica: 0, grande: 0.6, variantes: 1 }));
+/** un vals de caja de música, lejos */
+export const vals = seguro((largo = 12, fuerza = 1) => toca('vals', fuerza, { a: [largo], baila: 0, pan: 0.3, seco: 0.45, chica: 0, grande: 0.75, variantes: 1 }));
 /** gozne de hierro que chirría */
 export const verja = seguro((largo = 1.6) => toca('verja', 1, { a: [largo], chica: 0.5, variantes: 2 }));
 /** algo que hurga en una cerradura */

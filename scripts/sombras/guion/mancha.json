@@ -1,0 +1,34 @@
+{
+ "voz": {
+  "1a": "En el Campo de Cartagena hay una casona. La llamaban la casa de los Padres.",
+  "1b": "Los vecinos contaban que de noche salían de allí unos encapuchados.",
+  "2a": "Iban de puerta en puerta. Y siempre volvían con alguien.",
+  "2b": "Contaban que, al día siguiente, en la casa había una pared nueva.",
+  "3a": "Imagina que duermes allí. Una noche. Por una apuesta.",
+  "3b": "En la pared hay una mancha de humedad.",
+  "3c": "Tiene hombros. Tiene cabeza.",
+  "4a": "Mueve la luz. Todas las sombras se mueven con ella.",
+  "4b": "Esa, no.",
+  "4c": "Bueno. Ahora sí.",
+  "4d": "¿Le pones la mano encima… o la tapas con cal?",
+  "4e": "La pared está tibia. Una mano se pone contra la tuya. Dedo con dedo.",
+  "4f": "Por la mañana, la pared está limpia.",
+  "4g": "Ganas la apuesta. Sales al sol. Y tienes dos sombras.",
+  "4h": "Una mano de cal. Dos. Ya no se ve nada.",
+  "4i": "Te duermes.",
+  "4j": "Cuando despiertas, hay otra mancha. Está tumbada.",
+  "4k": "Duerme como tú.",
+  "5a": "Un historiador buscó a aquellos encapuchados en los papeles. No encontró nada.",
+  "5b": "Pero había quien juraba haber visto las manchas.",
+  "5c": "Si en tu casa sale una humedad, píntala pronto.",
+  "5d": "Antes de que le salgan los hombros."
+ },
+ "corto": [
+  "Mueve la luz. Las sombras se mueven con ella. Esa, no.",
+  "En el Campo de Cartagena había una casa con manchas en la pared.",
+  "Contaban que tenían forma de persona.",
+  "Imagina que pasas allí una noche. Por una apuesta.",
+  "La mancha tiene hombros. Tiene cabeza. Y ahora está más cerca.",
+  "¿Le pones la mano encima, o la tapas con cal?"
+ ]
+}

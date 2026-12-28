@@ -1,0 +1,36 @@
+{
+ "voz": {
+  "1a": "En Cartagena hay un castillo. Y en el castillo, una historia de amor.",
+  "1b": "Termina con una pared.",
+  "2a": "Doña Sol quería a don Mendo. Pero la casaron con otro.",
+  "2b": "Un día supo que Mendo estaba preso. Quiso salvarlo, en secreto.",
+  "2c": "Su marido se enteró.",
+  "3a": "Imagina que eres el albañil. Te han dicho que no preguntes. Solo pon piedras.",
+  "3b": "Ella está de pie, al otro lado. No grita.",
+  "3c": "Llega un fraile a confesarla. Se baja la capucha. Es Mendo.",
+  "3d": "Al fraile se lo llevan. Tú sigue. Otra piedra.",
+  "4a": "Queda un hueco. Uno solo.",
+  "4b": "Y por el hueco, sale una mano.",
+  "4c": "No te habla a ti. Le habla a su marido. Antes de veinte días, morirás.",
+  "4d": "¿Le das la luz… o pones la piedra?",
+  "4e": "Le dejas el farol en el hueco. Los dedos se cierran despacio.",
+  "4f": "Vuelves cada noche con aceite. Diecinueve noches.",
+  "4g": "La noche veinte, el marido está muerto. Y el farol sigue encendido.",
+  "4h": "La piedra encaja. Ya no se oye nada.",
+  "4i": "Pasan los días. Diecinueve. Veinte. Y el marido muere.",
+  "4j": "Tú respiras. Contigo no iba.",
+  "4k": "Hasta que miras la pared de tu cuarto. Le falta una piedra.",
+  "5a": "Hoy el castillo es un mirador. Sube mucha gente.",
+  "5b": "Dicen que allí pasea una mujer.",
+  "5c": "Si apoyas la mano en el muro, y el muro está tibio…",
+  "5d": "no digas que fuiste tú."
+ },
+ "corto": [
+  "Te han mandado levantar una pared. No te han dicho quién está detrás.",
+  "En el castillo de la Concepción, en Cartagena, cuentan la historia de doña Sol.",
+  "Quiso salvar al hombre al que amaba. Su marido se enteró.",
+  "Imagina que eres el albañil. Pones una piedra. Y otra.",
+  "Queda un hueco. Y por el hueco, sale una mano.",
+  "¿Le das la luz, o pones la piedra?"
+ ]
+}

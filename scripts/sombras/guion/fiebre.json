@@ -1,0 +1,37 @@
+{
+ "voz": {
+  "1a": "Cartagena, 1804. La gente enferma, y nadie sabe por qué.",
+  "1b": "Salen todos juntos en procesión, a pedir que pare.",
+  "1c": "Al parecer, la enfermedad iba con ellos.",
+  "2a": "En Santa Lucía aparece un bulto de ropa. Está en el juego de bolos.",
+  "2b": "Dicen que era de una mujer que ha muerto. Y que la ropa lleva el mal dentro.",
+  "2c": "Mandan quemarlo.",
+  "3a": "Hubo una calle donde enfermaron todos.",
+  "3b": "Todos… menos un vecino.",
+  "3c": "Imagina que eres tú. Cada noche hay una ventana menos.",
+  "3d": "Hasta que solo queda la tuya.",
+  "4a": "Llaman a la puerta.",
+  "4b": "Fuera no puede quedar nadie.",
+  "4c": "Por debajo asoma una manga. Está vacía.",
+  "4d": "Y luego ya no.",
+  "4e": "¿Abres la puerta… o quemas la manga?",
+  "4f": "Abres. No hay nadie. Solo el bulto, en el suelo.",
+  "4g": "Es ropa limpia. Es de tu talla.",
+  "4h": "Y en la calle vuelve a haber luz. En todas las ventanas.",
+  "4i": "Prende enseguida. No hace humo.",
+  "4j": "Por la mañana sales. Estás sano. Y no hay nadie a quien decírselo.",
+  "4k": "Entonces te ves la camisa. Le falta una manga.",
+  "5a": "Murieron miles de personas en poco más de tres meses.",
+  "5b": "De aquel vecino no sabemos ni el nombre.",
+  "5c": "Si un día encuentras ropa doblada en la calle…",
+  "5d": "no mires si es de tu talla."
+ },
+ "corto": [
+  "Llaman a tu puerta. Y en tu calle ya no queda nadie.",
+  "Cartagena, 1804. La fiebre amarilla entra por el barrio de Santa Lucía.",
+  "Hubo una calle entera donde solo quedó sano un vecino.",
+  "Imagina que eres tú. Las ventanas se van apagando.",
+  "Llaman. Y por debajo de la puerta asoma una manga. Vacía.",
+  "¿Abres, o la quemas?"
+ ]
+}

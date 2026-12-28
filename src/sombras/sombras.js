@@ -1,11 +1,11 @@
 // Teatro de sombras: el motor común. Cada historia vive en historias/ y se abre con ?h=; la única herramienta de quien mira es la luz.
 import { abre } from './tela.js';
 import * as son from './sonido.js';
-import { LISTA } from './lista.js';
+import { LISTA, ENSAYO } from './lista.js';
 import { apunta } from '../lugares.js';
 const $ = (s) => document.querySelector(s), lienzo = $('#tela'), texto = $('#texto'), elige = $('#elige'), final = $('#final'), quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const mezcla = (a, b, k) => a + (b - a) * k, corta = (x) => Math.max(0, Math.min(1, x)), suave = (a, b, x) => { x = corta((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const cual = new URLSearchParams(location.search).get('h'), id = LISTA.some((q) => q.id === cual) ? cual : 'sirio', deVoz = id === 'sirio' ? './assets/sombras/voz/' : `./assets/sombras/voz/${id}/`;
+const cual = new URLSearchParams(location.search).get('h'), id = [...LISTA, ...ENSAYO].some((q) => q.id === cual) ? cual : 'sirio', ensayo = ENSAYO.some((q) => q.id === id), deVoz = id === 'sirio' ? './assets/sombras/voz/' : `./assets/sombras/voz/${id}/`;
 const [modulo, { VOZ }] = await Promise.all([import(`./historias/${id}.js`), import(id === 'sirio' ? './voz.js' : `./voz/${id}.js`)]);
 const tela = await abre(lienzo, './assets/sombras/', modulo.piezas, modulo.manos);
 let ancho = 1, alto = 1, escala = 1, vertical = false, paneo = 0;
@@ -27,7 +27,7 @@ const recta = (x) => x, cae = (x) => x * x;
 const di = (s) => { texto.classList.remove('sale'); texto.textContent = s; void texto.offsetWidth; if (s) texto.classList.add('sale'); };
 const voz = new Audio(); voz.preload = 'auto'; let conSonido = true;
 /** dice una frase del guion con sus rótulos y devuelve lo que dura */
-function habla(n) { const v = VOZ[n]; voz.pause(); voz.src = `${deVoz}${n}.mp3`; voz.muted = !conSonido; voz.play().catch(() => {}); v.r.forEach(([s, fr]) => (s ? luego(s, () => di(fr)) : di(fr))); return v.d; }
+function habla(n) { const v = VOZ[n]; voz.pause(); if (!ensayo) { voz.src = `${deVoz}${n}.mp3`; voz.muted = !conSonido; voz.play().catch(() => {}); } v.r.forEach(([s, fr]) => (s ? luego(s, () => di(fr)) : di(fr))); return v.d; }
 const golpea = (ruido, fuerza) => { ruido(fuerza); if (!quieto.matches) e.temblor = 1; };
 const enciende = (b = 1) => { son.fosforo(); f.brillo = b; };
 
@@ -40,7 +40,7 @@ function* busca(x, y, plazo = 9, radio = 0.4, queda = 0.7) { let n = 0; const ce
 /** enseña los dos botones y espera; devuelve true si se elige el primero */
 function* decide() { elige.hidden = false; yield () => f.elegido; elige.hidden = true; citas = []; voz.pause(); di(''); return f.elegido === 'si'; }
 
-const M = { e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, corta, suave, recta, cae, pieza, luego, va, vaFondo, di, habla, golpea, enciende, son, VOZ, o, busca, guia, decide, manoViva, elige, quieto, calla: () => voz.pause(), limpia: () => { citas = []; }, reloj: () => reloj, tocada: () => tocado, acaba: () => { apunta('sombras', id); final.hidden = false; document.body.dataset.fin = 'si'; } };
+const M = { e, f, h, luz, meta, NOCHE, CERRADA, ABIERTA, mezcla, corta, suave, recta, cae, pieza, luego, va, vaFondo, di, habla, golpea, enciende, son, VOZ, o, busca, guia, decide, manoViva, elige, quieto, calla: () => voz.pause(), limpia: () => { citas = []; }, reloj: () => reloj, tocada: () => tocado, acaba: () => { if (!ensayo) apunta('sombras', id); final.hidden = false; document.body.dataset.fin = 'si'; } };
 const H = modulo.default(M), ESCENAS = H.escenas, ULTIMA = ESCENAS.length - 1, DUDA = H.elige.escena;
 
 function manoViva(dt) {

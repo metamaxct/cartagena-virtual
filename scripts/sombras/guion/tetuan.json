@@ -1,0 +1,36 @@
+{
+ "voz": {
+  "1a": "Treinta de diciembre de 1873. Cartagena está sitiada.",
+  "1b": "En el puerto, la fragata Tetuán está cargando pólvora.",
+  "2a": "Por la mañana empieza un fuego a bordo. Lo apagan.",
+  "2b": "Todos respiran.",
+  "2c": "Pero alguien tiene que bajar a mirar.",
+  "3a": "Imagina que te toca a ti. Llevas un farol. Y abajo está la pólvora.",
+  "3b": "No acerques la luz a los barriles.",
+  "3c": "Despacio. Pasa por el medio.",
+  "3d": "Al fondo brilla algo. No es tu farol.",
+  "4a": "Es una mecha encendida.",
+  "4b": "Y alguien la sostiene.",
+  "4c": "¿La apagas… o saltas al agua?",
+  "4d": "Aprietas la mecha entre los dedos. Se apaga.",
+  "4e": "La mano se abre. Estaba esperando a que se la quitaras.",
+  "4f": "Subes corriendo. Esa tarde, el fuego vuelve a empezar.",
+  "4g": "Y tú tienes los dedos negros.",
+  "4h": "Saltas. El agua está helada.",
+  "4i": "Detrás, el barco arde entero. Las lanchas van recogiendo a los hombres.",
+  "4j": "Una mano te ayuda a subir.",
+  "4k": "Está caliente. Huele a pólvora.",
+  "5a": "La Tetuán se hundió en el puerto, delante de toda la ciudad.",
+  "5b": "Dijeron que alguien lo había hecho aposta. No se llegó a probar.",
+  "5c": "Si bajas a un sótano y ves una brasa…",
+  "5d": "comprueba primero qué llevas tú en la mano."
+ },
+ "corto": [
+  "Bajas con un farol a un sitio lleno de pólvora. Y abajo ya hay una luz.",
+  "Cartagena, 1873. La ciudad está sitiada. En el puerto, la fragata Tetuán carga pólvora.",
+  "Por la mañana hay un fuego. Lo apagan.",
+  "Imagina que te mandan bajar a mirar.",
+  "Al fondo brilla una mecha. Alguien la sostiene.",
+  "¿La apagas, o saltas al agua?"
+ ]
+}
