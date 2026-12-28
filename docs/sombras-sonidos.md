@@ -6,8 +6,8 @@ La mayoría se calculan en `src/sombras/timbres.js`. Ocho usan grabaciones reale
 |---|---|---|---|
 | Alas | [Flight of a Pigeon](https://bigsoundbank.com/flight-of-a-pigeon-s0840.html), Joseph Sardin | `paloma.flac` | CC0 |
 | Palmada y aplauso | [Applause from 40 People #1](https://bigsoundbank.com/applause-from-40-people-1-s3517.html), Joseph Sardin | `aplauso40.flac` | CC0 |
-| Derrumbe | [Fall of Stone](https://bigsoundbank.com/fall-of-stone-s1022.html), Joseph Sardin | `piedras.flac` | CC0 |
-| Derrumbe y piedrecillas | [Assorted gravel rock and stones](https://commons.wikimedia.org/wiki/File:Assorted_gravel_rock_and_stones.ogg), stephan (PDSounds) | `grava.ogg` | Dominio público |
+| Derrumbe y cascotes del bombazo | [Fall of Stone](https://bigsoundbank.com/fall-of-stone-s1022.html), Joseph Sardin | `piedras.flac` | CC0 |
+| Derrumbe, piedrecillas y cuerpo grave del bombazo | [Assorted gravel rock and stones](https://commons.wikimedia.org/wiki/File:Assorted_gravel_rock_and_stones.ogg), stephan (PDSounds) | `grava.ogg` | Dominio público |
 | Bombazo | [Explosion far Away #1](https://bigsoundbank.com/explosion-far-away-s1023.html), Joseph Sardin | `explosion.flac` | CC0 |
 | Cerilla | [Match #2](https://bigsoundbank.com/match-2-s1271.html), Joseph Sardin | `cerilla.flac` | CC0 |
 | Soplo | [Blow hard #1](https://bigsoundbank.com/blow-hard-1-s1602.html), Joseph Sardin | `soplido.flac` | CC0 |

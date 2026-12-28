@@ -2,7 +2,7 @@
 // Todo es síncrono después de enciende(): la grabadora de vídeos dispara los sonidos sin esperar.
 import * as T from './timbres.js';
 let c = null, sale = null, mar = null, viento = null, cuarto = null, cueva = null, mudo = false; const hechos = new Map(), reales = new Map();
-const GRABADOS = { palmada: ['palma-1', 'palma-2', 'palma-3', 'palma-4', 'palma-5'], aplauso: ['aplauso'], aleteo: ['aleteo-1', 'aleteo-2'], sopla: ['sopla'], fosforo: ['fosforo'], derrumbe: ['derrumbe-1', 'derrumbe-2'], polvo: ['polvo-1', 'polvo-2', 'polvo-3'], bomba: ['bomba'] };
+const GRABADOS = { palmada: ['palma-1', 'palma-2', 'palma-3', 'palma-4', 'palma-5'], aplauso: ['aplauso'], aleteo: ['aleteo-1', 'aleteo-2'], sopla: ['sopla'], fosforo: ['fosforo'], derrumbe: ['derrumbe-1', 'derrumbe-2'], polvo: ['polvo-1', 'polvo-2', 'polvo-3'], bombaCerca: ['bomba-cerca'], bombaLejos: ['bomba-lejos'] };
 /** trae las grabaciones; si alguna falla, ese sonido lo hace timbres.js */
 const carga = (async () => { const d = new OfflineAudioContext(1, 1, 48000); await Promise.all(Object.entries(GRABADOS).map(async ([k, L]) => { try { reales.set(k, await Promise.all(L.map(async (n) => { const r = await fetch(new URL(`../../assets/sombras/sonidos/${n}.mp3`, import.meta.url)); if (!r.ok) throw Error(n); return d.decodeAudioData(await r.arrayBuffer()); }))); } catch { /* se calcula */ } })); })().catch(() => {});
 if (new URL(import.meta.url).search) await carga; // la grabadora (?real) no puede esperar después; la página sí, y arranca sin ellas
@@ -26,7 +26,7 @@ export const calla = (si) => { mudo = si; if (c) sale.gain.setTargetAtTime(si ? 
 export const ambiente = seguro((v, tarda = 0.8, agua = v) => { mar.gain.setTargetAtTime(MAR * agua, c.currentTime, tarda); viento.gain.setTargetAtTime(VIENTO * v, c.currentTime, tarda); });
 
 /** igualan el volumen de cada timbre (todos salen con pico 1) */
-const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.8, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9 };
+const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.5, bombaCerca: 1.2, bombaLejos: 1.2, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9 };
 /** calcula una variante nueva o reutiliza una que no sea la última que sonó */
 function saca(nombre, a, sr, variantes) { const R = reales.get(nombre); if (R) { if (R.length === 1) return R[0]; const b = R.splice(Math.random() * (R.length - 1) | 0, 1)[0]; R.push(b); return b; } const clave = nombre + a, L = hechos.get(clave) || []; hechos.set(clave, L); let b; if (L.length < variantes) { const y = T[nombre](sr, ...a); b = guarda(Array.isArray(y) ? y : [y], sr); } else b = L.splice(Math.random() * (L.length - 1) | 0, 1)[0]; L.push(b); return b; }
 /** en la página, deja hechos a ratos libres los más pesados, para que ninguno pare la imagen; en los vídeos no hace falta */
@@ -70,8 +70,8 @@ export const madera = seguro((fuerza = 1) => toca('madera', fuerza, { ritmo: 1.1
 export const gota = seguro((fuerza = 1) => toca('gota', fuerza, { pan: lado(0.5), baila: 0.1, seco: 0.7, chica: 0, grande: 0.9, variantes: 5 }));
 /** uñas en la madera */
 export const rasca = seguro((fuerza = 1) => toca('rasca', fuerza, { chica: 0.35 }));
-/** cañonazo lejano: retumbo y eco */
-export const bomba = seguro((fuerza = 1) => toca('bomba', fuerza, { pan: lado(0.5), baila: 0.08, chica: 0, grande: 0.12 }));
+/** bombazo: a plena fuerza cae al lado; con menos, enorme y lejano */
+export const bomba = seguro((fuerza = 1) => { const n = fuerza > 0.95 ? 'bombaCerca' : 'bombaLejos', q = { pan: lado(n === 'bombaCerca' ? 0.15 : 0.5), baila: 0.04, chica: 0, grande: 0.12 }; if (reales.has(n)) toca(n, fuerza, q); else toca('bomba', fuerza, q); });
 /** pasos sobre losas */
 export const pasos = seguro((cuantos = 6, fuerza = 1) => { for (let i = 0; i < cuantos; i++) toca('paso', fuerza * (0.82 + Math.random() * 0.3) * (i % 2 ? 0.9 : 1), { en: Math.max(0, i * 0.62 + (i ? lado(0.028) : 0)), pan: i % 2 ? 0.1 : -0.1, ritmo: i % 2 ? 1.04 : 0.98, chica: 0.35, grande: 0.25, variantes: 7 }); });
 /** una palmada, seca y con eco de sala */

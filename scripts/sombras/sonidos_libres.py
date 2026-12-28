@@ -46,9 +46,21 @@ for n in (1, 2):
     g = ritmo(aprieta(trozo(G, 16.3, 18.6, 0.02, 0.8), 0.6), 0.55); g /= np.abs(g).max(); pon(m, g, 0.05, 0.6 * np.abs(m).max()); r = filtra(ritmo(aprieta(trozo(G, 41.2, 43.3, 0.02, 0.8), 0.6), 0.3), 'lowpass', 260); r /= np.abs(r).max(); m = m / np.abs(m).max(); pon(m, r, 0, 0.7); m[-int(0.9 * SR):] *= np.linspace(1, 0, int(0.9 * SR))[:, None]; guarda(f'derrumbe-{n}', aprieta(m, 0.8))
 # piedrecillas: tres puñados de grava
 for n, (a, b) in enumerate(((3.0, 5.2), (20.6, 23.2), (36.2, 38.6)), 1): guarda(f'polvo-{n}', aprieta(filtra(ritmo(trozo(G, a, b, 0.03, 0.9), 1.12), 'highpass', 250), 0.75))
-# bombazo: golpe sordo y corto. Solo el estallido de la explosión, frenado y sin agudos (con su cola parecía un trueno), sobre el empujón de aire, un eco apagado y cascotes
-y = lee('explosion.flac')[:int(0.5 * SR)]; y *= np.exp(-np.arange(len(y)) / SR * 9)[:, None]; m = np.zeros((int(2.6 * SR), 1)); cae = lambda z, q: z * np.exp(-np.arange(len(z)) / SR * q)[:, None]
-aire = [cae(filtra(ritmo(aprieta(trozo(G, a0, a0 + 1, 0.001, 0.3), 0.3), k), 'lowpass', f, 3), q) for a0, k, f, q in ((16.7, 0.4, 420, 6.5), (42.1, 0.22, 150, 3.6))]  # el empujón de aire: grava muy frenada, sin agudos
-for k, corte, en, v in ((0.55, 1100, 0, 1), (0.33, 500, 0.004, 0.9), (0.24, 260, 0.01, 0.7)): z = filtra(ritmo(y, k), 'lowpass', corte); pon(m, z / np.abs(z).max(), en, v)
-for z, v in zip(aire, (0.8, 1.1)): pon(m, z / np.abs(z).max(), 0.003, v)
-eco = filtra(m[:int(0.9 * SR)].copy(), 'lowpass', 190); pon(m, eco, 0.42, 0.22); c = filtra(ritmo(trozo(P, 16.53, 17.9, 0.05, 0.6), 0.7), 'lowpass', 1600); pon(m, c / np.abs(c).max(), 0.35, 0.05); m[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR))[:, None]; guarda('bomba', m)
+# bombazos, con azar propio para que no cambien al tocar lo demás. Su cuerpo es la explosión y la grava muy frenadas y saturadas: con la cola natural parecían un trueno
+az = np.random.default_rng(5); E = lee('explosion.flac')
+nor=lambda z:z/np.abs(z).max(); cae=lambda z,q,sube=0.002:z*(np.minimum(1,np.arange(len(z))/SR/sube)*np.exp(-np.arange(len(z))/SR*q))[:,None]; satura=lambda z,k:np.tanh(nor(z)*k)
+def ruge(a,k,f,q,largo,sube=.004):  # cuerpo grave: grava real frenada hasta que solo queda el empujón
+    z=ritmo(aprieta(trozo(G,a,a+largo*k+.02,.001,.05),.25),k); return nor(cae(filtra(z,'lowpass',f,3),q,sube))
+def golpe(k,f): return nor(filtra(ritmo(E[:int(.35*SR)]*np.exp(-np.arange(int(.35*SR))/SR*14)[:,None],k),'lowpass',f))
+def fin(m,s): m[-int(s*SR):]*=np.linspace(1,0,int(s*SR))[:,None]**1.5; return m
+def nueva(L): return np.zeros((int(L*SR),1))
+# A: cae al lado. Estallido que satura, bola grave larga y cascotes que llueven
+m=nueva(4.6)
+for k,f,v in ((.8,7000,.8),(.5,2600,1),(.3,800,1.2),(.18,300,1.3)): pon(m,golpe(k,f),0,v)
+pon(m,ruge(16.7,.5,1500,9,1),0,1.2); pon(m,ruge(42.0,.3,420,2.8,2.2),.005,1.5); pon(m,ruge(17.1,.16,130,1.5,3.6,.03),.01,1.5); m=satura(m,3.2)
+for _ in range(22): c=az.choice([.2,1.71,3.1,4.64,8.28,11.69,14.96,18.63]); pon(m,nor(ritmo(trozo(P,c-.01,c+.7,.002,.3),az.uniform(.5,1))),.45+2.6*az.random()**1.4,az.uniform(.03,.13))
+guarda('bomba-cerca', fin(m, 1), '128k')
+# B: enorme y lejos. Sin chasquido: presión que llega, empuja y tarda en irse; segundo golpe al rebotar
+m=nueva(5.5)
+for k,f,v in ((.3,420,.8),(.16,200,1.2)): pon(m,golpe(k,f),0,v)
+pon(m,ruge(42.0,.24,260,1.5,3.6,.03),0,1.3); pon(m,ruge(17.1,.13,110,.9,5,.06),0,1.6); pon(m,ruge(16.7,.35,650,6,1.2,.012),0,.6); m=satura(m,2.6); pon(m,filtra(m[:int(2.4*SR)].copy(),'lowpass',160),.95,.3); guarda('bomba-lejos', fin(m, 1.8), '128k')
