@@ -31,5 +31,57 @@
   "Imagina que pescas cerca de la isla. Oyes música.",
   "Baila sola. O eso parece. Acerca la luz.",
   "¿Le tiendes el remo, o remas hacia casa?"
- ]
+ ],
+ "video": {
+  "carpeta": "10-baron",
+  "titulo": "El vals de la isla",
+  "sub": "Una historia de miedo del Mar Menor",
+  "fecha": "Isla del Barón, Mar Menor",
+  "gancho": [
+   "¿Con quién baila?"
+  ],
+  "mini": [
+   "No baila.",
+   "La están bailando"
+  ],
+  "sello": "Mar Menor",
+  "aire": [
+   0.6,
+   0.7,
+   0.5
+  ],
+  "planos": [
+   "orilla",
+   "isla",
+   "fiesta tormenta^tormenta",
+   "barca",
+   "sola luz^Acerca",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien le tiende el remo.",
+   "La isla, la cárcel y el palacio son reales. La princesa es una leyenda."
+  ],
+  "capitulos": [
+   "La isla",
+   "La fiesta",
+   "La barca",
+   "El baile",
+   "El palacio"
+  ],
+  "yt": "El vals de la isla: una historia de miedo del Mar Menor",
+  "corto": "Baila sola. O eso parece 🌊 Isla del Barón, Mar Menor",
+  "elige": "no",
+  "otro": "En la página la luz la llevas tú, y puedes tenderle el remo.",
+  "ig": [
+   "En esa orilla hay alguien bailando. Y el palacio está cerrado. 🌊",
+   "¿Le tenderías el remo, o remarías hacia casa?"
+  ],
+  "texto": "En el Mar Menor hay una isla con un palacio. Un barón cumplió condena allí, y al salir la compró. Cuentan que a una de sus fiestas vino una princesa rusa, y que una noche de tormenta desapareció.",
+  "aviso": "Historia de miedo, sin sangre ni heridas.",
+  "nota": "La condena del barón, la compra de la isla y el palacio están documentados. La princesa es una leyenda. El pescador, el baile y los dos finales son inventados. La isla es una propiedad privada.",
+  "tags": "#MarMenor #Leyendas #HistoriasDeMiedo",
+  "etiquetas": "mar menor, isla del barón, leyendas de murcia, cartagena, historias de miedo, princesa rusa, teatro de sombras",
+  "alt": "Teatro de sombras. En la orilla de una isla, de noche, la sombra de una pareja baila; un pescador la mira desde su barca."
+ }
 }

@@ -1,6 +1,6 @@
 """Vídeos del teatro de sombras: el largo (16:9, 4K) y el short (9:16), dibujados cuadro a cuadro con la propia obra.
 Uso, con el servidor en marcha (python scripts/serve.py 8796):
-  python scripts/sombras/videos.py sirio largo | short | mini | textos      # maquetas/sombras/1-sirio/; también animas, mina, gines, hospital, teatro y arsenal
+  python scripts/sombras/videos.py sirio largo | short | mini | textos      # maquetas/sombras/1-sirio/; también animas, mina, gines, hospital, teatro, arsenal, sol, fiebre, baron, tetuan, mancha y castillitos
   --otro: el largo con el otro final (para revisarlo)
   --audio: rehace solo el sonido y se lo cambia al vídeo que ya hay, sin tocar la imagen (guarda la pista vieja en anterior/)
   --lamina [cada cuántos segundos]: solo fotogramas en una lámina · --fotos 12.3,14: esos segundos

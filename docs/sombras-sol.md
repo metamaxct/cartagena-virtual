@@ -1,6 +1,6 @@
 # La última piedra
 
-Teatro de sombras. **En ensayo**: se juega con rótulos y sin voz, y no sale en el cartel. Se abre en `sombras.html?h=sol`; con `#3` al final empieza por la tercera escena. Para estrenarla: grabar la voz (`scripts/sombras/voz.py sol`), revisar los tiempos, pasarla de `ENSAYO` a `LISTA` en `src/sombras/lista.js` y escribir `scripts/sombras/montaje/sol.js`. Las reglas de la serie están en `docs/sombras-sirio.md`.
+Teatro de sombras. Grabada con la voz de Cora (ElevenLabs) el 28-12-2026. Se abre en `sombras.html?h=sol`; `sombras.html?h=sol#3` empieza por la tercera escena. Las reglas de la serie están en `docs/sombras-sirio.md`.
 
 ## 1. El castillo
 
@@ -87,6 +87,10 @@ Las manos son vídeos generados con inteligencia artificial. Los recortes tambi�
 ## Recortes
 
 Originales en `raw/sombras/` (sin git); los prepara `scripts/sombras/recortes_seis.py`.
+
+## Vídeos
+
+`python scripts/sombras/videos.py sol largo`, `short`, `mini` y `textos`, con el servidor en marcha. Salen en `maquetas/sombras/8-sol/`, que no se sube. El guion está en `scripts/sombras/guion/sol.json` y los planos del short en `scripts/sombras/montaje/sol.js`.
 
 ## Fuentes
 

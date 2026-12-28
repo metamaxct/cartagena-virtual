@@ -32,5 +32,58 @@
   "Imagina que te mandan bajar a mirar.",
   "Al fondo brilla una mecha. Alguien la sostiene.",
   "¿La apagas, o saltas al agua?"
- ]
+ ],
+ "video": {
+  "carpeta": "11-tetuan",
+  "titulo": "No acerques la luz",
+  "sub": "Una historia de miedo de la fragata Tetuán",
+  "fecha": "Puerto de Cartagena, 1873",
+  "gancho": [
+   "No acerques la luz",
+   "a los barriles"
+  ],
+  "mini": [
+   "Alguien sostiene",
+   "la mecha"
+  ],
+  "sello": "Fragata Tetuán, 1873",
+  "aire": [
+   0.6,
+   0.8,
+   0.3
+  ],
+  "planos": [
+   "panol brasa^luz",
+   "sitio carga^puerto",
+   "fuego apagan^apagan",
+   "baja",
+   "mecha puno^Alguien",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien apaga la mecha.",
+   "La fragata, el fuego y el hundimiento son reales. La mano es un cuento."
+  ],
+  "capitulos": [
+   "La fragata",
+   "El primer fuego",
+   "El pañol",
+   "La mecha",
+   "El fondo"
+  ],
+  "yt": "No acerques la luz: una historia de miedo de la fragata Tetuán, en Cartagena",
+  "corto": "Bajas con un farol a un sitio lleno de pólvora 🔥 Cartagena, 1873",
+  "elige": "no",
+  "otro": "En la página la luz la llevas tú, y puedes apagar la mecha.",
+  "ig": [
+   "Bajas con un farol a un sitio lleno de pólvora. Y abajo ya hay una luz. 🔥",
+   "¿La apagarías, o saltarías al agua?"
+  ],
+  "texto": "El 30 de diciembre de 1873, con Cartagena sitiada, empezó un fuego en la fragata Tetuán mientras se cargaba pólvora. Lo apagaron, pero por la tarde volvió. El barco se hundió en el puerto, delante de la ciudad.",
+  "aviso": "Historia de miedo, sin sangre ni heridas. Habla del incendio real de un barco.",
+  "nota": "El incendio y el hundimiento están documentados. La mecha, la mano y los dos finales son inventados. No se acusa a nadie de aquel fuego.",
+  "tags": "#Cartagena #FragataTetuán #HistoriasDeMiedo",
+  "etiquetas": "fragata tetuán, cartagena, cantón de cartagena, 1873, historias de miedo, teatro de sombras, barcos hundidos",
+  "alt": "Teatro de sombras. Entre los barriles de pólvora de un barco, un puño enorme sostiene una mecha encendida."
+ }
 }

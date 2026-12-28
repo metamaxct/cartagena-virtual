@@ -33,5 +33,58 @@
   "Imagina que eres tú. Las ventanas se van apagando.",
   "Llaman. Y por debajo de la puerta asoma una manga. Vacía.",
   "¿Abres, o la quemas?"
- ]
+ ],
+ "video": {
+  "carpeta": "9-fiebre",
+  "titulo": "Una ventana menos",
+  "sub": "Una historia de miedo de la fiebre amarilla en Cartagena",
+  "fecha": "Santa Lucía, 1804",
+  "gancho": [
+   "Llaman a la puerta",
+   "y no queda nadie"
+  ],
+  "mini": [
+   "No queda nadie.",
+   "¿Quién llama?"
+  ],
+  "sello": "Santa Lucía, 1804",
+  "aire": [
+   0.8,
+   0.8,
+   0
+  ],
+  "planos": [
+   "manga",
+   "barrio",
+   "calle",
+   "ventanas",
+   "puerta asoma^debajo",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien abre la puerta.",
+   "La epidemia y el vecino que quedó sano son reales. La manga es un cuento."
+  ],
+  "capitulos": [
+   "La procesión",
+   "El bulto de ropa",
+   "La calle",
+   "La puerta",
+   "Después"
+  ],
+  "yt": "Una ventana menos: una historia de miedo de la fiebre amarilla en Cartagena",
+  "corto": "Llaman a tu puerta, y en tu calle ya no queda nadie 🚪 Cartagena, 1804",
+  "elige": "no",
+  "otro": "En la página la luz la llevas tú, y puedes abrir la puerta.",
+  "ig": [
+   "Llaman a tu puerta. Y en tu calle ya no queda nadie. 🚪",
+   "¿Abrirías, o quemarías la manga?"
+  ],
+  "texto": "En septiembre de 1804 llegó a Cartagena la fiebre amarilla. Empezó en el barrio de Santa Lucía. En una calle entera solo quedó sano un vecino. Esta historia se imagina sus noches.",
+  "aviso": "Historia de miedo. Habla de una epidemia real, sin enseñar enfermos.",
+  "nota": "La epidemia, el bulto de ropa que se quemó y el vecino que quedó sano están documentados. La manga y los dos finales son inventados. Hoy se sabe que la fiebre amarilla la transmiten los mosquitos, no la ropa.",
+  "tags": "#Cartagena #SantaLucía #HistoriasDeMiedo",
+  "etiquetas": "cartagena, santa lucía, fiebre amarilla, 1804, epidemia, historias de miedo, teatro de sombras, leyendas",
+  "alt": "Teatro de sombras. Por debajo de una puerta cerrada asoma una manga vacía, y de la manga salen unos dedos."
+ }
 }

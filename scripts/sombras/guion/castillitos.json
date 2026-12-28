@@ -27,9 +27,62 @@
  "corto": [
   "Cada vez que apartas la luz, el cañón se mueve.",
   "Batería de Castillitos, en Cartagena. Dos cañones enormes que miran al mar.",
-  "La cerraron en 1994. Nadie los ha vuelto a mover.",
+  "La cerraron en 1994. Los cañones siguen ahí.",
   "Imagina que subes tú, a apagar la última luz.",
   "Miras el cañón. Miras el mar. Vuelves a mirar el cañón.",
   "¿Le das el alto, o bajas por el túnel?"
- ]
+ ],
+ "video": {
+  "carpeta": "13-castillitos",
+  "titulo": "El último relevo",
+  "sub": "Una historia de miedo de la batería de Castillitos",
+  "fecha": "Batería de Castillitos, 1994",
+  "gancho": [
+   "No le quites",
+   "la luz"
+  ],
+  "mini": [
+   "Miraba al mar.",
+   "Ahora, no"
+  ],
+  "sello": "Batería de Castillitos",
+  "aire": [
+   1.1,
+   1.1,
+   0.3
+  ],
+  "planos": [
+   "canon movido^cañón",
+   "bateria grande^Dos",
+   "cierran",
+   "subes",
+   "miras mar^mar teapunta^Vuelves",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien baja por el túnel.",
+   "La batería y sus dos cañones son reales. El relevo es un cuento."
+  ],
+  "capitulos": [
+   "La batería",
+   "El disparo",
+   "La última noche",
+   "El relevo",
+   "Hoy"
+  ],
+  "yt": "El último relevo: una historia de miedo de la batería de Castillitos, en Cartagena",
+  "corto": "Cada vez que apartas la luz, el cañón se mueve 💡 Castillitos, Cartagena",
+  "elige": "si",
+  "otro": "En la página la luz la llevas tú, y puedes bajar por el túnel.",
+  "ig": [
+   "Cada vez que apartas la luz, el cañón se mueve. 💡",
+   "¿Le darías el alto, o bajarías por el túnel?"
+  ],
+  "texto": "En lo alto de Cabo Tiñoso, en Cartagena, hay una batería con la entrada en forma de castillo y dos cañones enormes que miran al mar. Quedó fuera de servicio en 1994. Esta historia se imagina la última noche.",
+  "aviso": "Historia de miedo, sin sangre ni heridas.",
+  "nota": "La batería, sus cañones y el cierre en 1994 están documentados. No hemos encontrado ninguna leyenda de fantasmas del lugar: el cañón que se mueve y los dos finales son inventados.",
+  "tags": "#Cartagena #Castillitos #HistoriasDeMiedo",
+  "etiquetas": "batería de castillitos, cabo tiñoso, cartagena, cañones vickers, historias de miedo, teatro de sombras, lugares abandonados",
+  "alt": "Teatro de sombras. De noche, la boca de un cañón enorme apunta de frente al espectador."
+ }
 }

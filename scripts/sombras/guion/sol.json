@@ -32,5 +32,58 @@
   "Imagina que eres el albañil. Pones una piedra. Y otra.",
   "Queda un hueco. Y por el hueco, sale una mano.",
   "¿Le das la luz, o pones la piedra?"
- ]
+ ],
+ "video": {
+  "carpeta": "8-sol",
+  "titulo": "La última piedra",
+  "sub": "Una historia de miedo del castillo de la Concepción, en Cartagena",
+  "fecha": "Castillo de la Concepción",
+  "gancho": [
+   "No preguntes",
+   "quién hay detrás"
+  ],
+  "mini": [
+   "Falta una piedra.",
+   "Y sale una mano"
+  ],
+  "sello": "Castillo de la Concepción",
+  "aire": [
+   1,
+   1,
+   0
+  ],
+  "planos": [
+   "mano",
+   "castillo",
+   "puerta marido^marido",
+   "piedras",
+   "hueco mano2^sale",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien le deja la luz.",
+   "El castillo es real. Doña Sol es una leyenda, y el albañil es un cuento."
+  ],
+  "capitulos": [
+   "El castillo",
+   "Doña Sol",
+   "Las piedras",
+   "El hueco",
+   "Hoy"
+  ],
+  "yt": "La última piedra: una historia de miedo del castillo de la Concepción de Cartagena",
+  "corto": "Te pagan por levantar esta pared 🧱 Castillo de la Concepción, Cartagena",
+  "elige": "no",
+  "otro": "En la página la luz la llevas tú, y puedes dejarle el farol.",
+  "ig": [
+   "Te han mandado levantar una pared. No preguntes quién está detrás. 🧱",
+   "¿Le darías la luz, o pondrías la piedra?"
+  ],
+  "texto": "En el castillo de la Concepción, en Cartagena, cuentan la leyenda de doña Sol. Quiso liberar al hombre al que amaba, su marido lo descubrió y mandó encerrarla tras una pared. Aquí la pared la levantas tú.",
+  "aviso": "Historia de miedo. Habla de una mujer encerrada tras una pared, sin sangre ni heridas.",
+  "nota": "Es una leyenda: no hemos encontrado ningún documento que hable de doña Sol. El albañil, el farol y los dos finales son inventados.",
+  "tags": "#Cartagena #Leyendas #HistoriasDeMiedo",
+  "etiquetas": "castillo de la concepción, cartagena, doña sol, leyendas de cartagena, historias de miedo, teatro de sombras, castillos",
+  "alt": "Teatro de sombras. En una pared de piedra falta un trozo, y por el hueco sale una mano enorme."
+ }
 }

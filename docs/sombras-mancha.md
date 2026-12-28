@@ -1,6 +1,6 @@
 # La que no se mueve
 
-Teatro de sombras. **En ensayo**: se juega con rótulos y sin voz, y no sale en el cartel. Se abre en `sombras.html?h=mancha`; con `#3` al final empieza por la tercera escena. Para estrenarla: grabar la voz (`scripts/sombras/voz.py mancha`), revisar los tiempos, pasarla de `ENSAYO` a `LISTA` en `src/sombras/lista.js` y escribir `scripts/sombras/montaje/mancha.js`. Las reglas de la serie están en `docs/sombras-sirio.md`.
+Teatro de sombras. Grabada con la voz de Cora (ElevenLabs) el 28-12-2026. Se abre en `sombras.html?h=mancha`; `sombras.html?h=mancha#3` empieza por la tercera escena. Las reglas de la serie están en `docs/sombras-sirio.md`.
 
 ## 1. Los Padres
 
@@ -79,6 +79,10 @@ Las manos salen de vídeos generados con inteligencia artificial. Los recortes t
 ## Recortes
 
 Originales en `raw/sombras/` (sin git); los prepara `scripts/sombras/recortes_seis.py`.
+
+## Vídeos
+
+`python scripts/sombras/videos.py mancha largo`, `short`, `mini` y `textos`, con el servidor en marcha. Salen en `maquetas/sombras/12-mancha/`, que no se sube. El guion está en `scripts/sombras/guion/mancha.json` y los planos del short en `scripts/sombras/montaje/mancha.js`.
 
 ## Fuentes
 

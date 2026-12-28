@@ -14,6 +14,7 @@ export const PROPIOS = [
   { id: 'campo-norte', nombre: 'Carretera de Santa Ana a La Unión', x: -1530, z: -7202 },
   { id: 'antiguones', nombre: 'Los Antiguones', x: 590, z: -240 },
   { id: 'remedios', nombre: 'Calle Remedios', x: 1332, z: 220 },
+  { id: 'santa-lucia', nombre: 'Santa Lucía', x: 1104.5, z: 229.4 },
   { id: 'san-gines', nombre: 'Parroquia de San Ginés de la Jara', x: 827, z: -1140 },
 ];
 
@@ -34,6 +35,11 @@ export const SOMBRAS = {
   animas: { en: 'remedios', nota: 'El cementerio de los Remedios no está en el mapa.' },
   mina: { en: 'industria3' }, gines: { en: 'san-gines', nota: 'La leyenda ocurre en Cabo de Palos y el monte Miral.' },
   hospital: { en: 'antiguones' }, teatro: { en: 'teatro' }, arsenal: { en: 'industria1' },
+  sol: { en: 'castillo' }, fiebre: { en: 'santa-lucia' },
+  baron: { en: 'la-union', nota: 'El Mar Menor queda fuera del mapa, más allá de La Unión.' },
+  tetuan: { en: 'farocurra', nota: 'La fragata se hundió dentro del puerto. Aquí no se marca el punto exacto.' },
+  mancha: { en: 'campo-norte', nota: 'La casa está cerca de El Albujón, fuera del mapa.' },
+  castillitos: { en: 'roldan', nota: 'Cabo Tiñoso queda fuera del mapa, siguiendo la costa hacia el oeste.' },
 };
 
 // Entre las ocho y media de la tarde y las seis y media de la mañana.

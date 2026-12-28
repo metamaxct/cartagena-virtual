@@ -30,5 +30,58 @@
   "Imagina que pasas allí una noche. Por una apuesta.",
   "La mancha tiene hombros. Tiene cabeza. Y ahora está más cerca.",
   "¿Le pones la mano encima, o la tapas con cal?"
- ]
+ ],
+ "video": {
+  "carpeta": "12-mancha",
+  "titulo": "La que no se mueve",
+  "sub": "Una historia de miedo del Campo de Cartagena",
+  "fecha": "Campo de Cartagena",
+  "gancho": [
+   "Mueve la luz.",
+   "Esa no se mueve"
+  ],
+  "mini": [
+   "Es una humedad.",
+   "Tiene hombros"
+  ],
+  "sello": "Campo de Cartagena",
+  "aire": [
+   0.6,
+   0.8,
+   0
+  ],
+  "planos": [
+   "luz",
+   "casa",
+   "muro",
+   "cuarto",
+   "hombros cerca^ahora",
+   "duda"
+  ],
+  "cierre": [
+   "Hay otro final: el de quien la tapa con cal.",
+   "La casa y los relatos de los vecinos son reales. La apuesta es un cuento."
+  ],
+  "capitulos": [
+   "La casa",
+   "Los encapuchados",
+   "La apuesta",
+   "La pared",
+   "La humedad"
+  ],
+  "yt": "La que no se mueve: una historia de miedo del Campo de Cartagena",
+  "corto": "Mueve la luz. Esa sombra no se mueve 🕯️ Campo de Cartagena",
+  "elige": "si",
+  "otro": "En la página la luz la llevas tú, y puedes tapar la mancha con cal.",
+  "ig": [
+   "Mueve la luz. Las sombras se mueven con ella. Esa, no. 🕯️",
+   "¿Le pondrías la mano encima, o la taparías con cal?"
+  ],
+  "texto": "En el Campo de Cartagena los vecinos contaban que, en una vieja casona, unos encapuchados se llevaban a gente de noche. Y que en las paredes había manchas con forma de persona. Un historiador recogió los relatos y no encontró nada que los confirmara.",
+  "aviso": "Historia de miedo, sin sangre ni heridas.",
+  "nota": "Los relatos los recogió el historiador José Sánchez Conesa, y ningún documento les da realidad. La apuesta, la mancha que se mueve y los dos finales son inventados.",
+  "tags": "#CampoDeCartagena #Leyendas #HistoriasDeMiedo",
+  "etiquetas": "campo de cartagena, el albujón, leyendas, inquisición, historias de miedo, teatro de sombras, cartagena, casas encantadas",
+  "alt": "Teatro de sombras. En la pared de un cuarto, una mancha de humedad tiene la forma de una persona."
+ }
 }
