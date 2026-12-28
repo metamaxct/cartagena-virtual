@@ -12,7 +12,7 @@ export const PROPIOS = [
   { id: 'puertas-san-jose', nombre: 'Puertas de San José', x: 655, z: -400 },
   { id: 'la-union', nombre: 'La Unión', x: 9640, z: -1760 },
   { id: 'campo-norte', nombre: 'Carretera de Santa Ana a La Unión', x: -1530, z: -7202 },
-  { id: 'antiguones', nombre: 'Los Antiguones', x: 590, z: -240 },
+  { id: 'antiguones', nombre: 'Antiguo Hospital de Marina', x: 534, z: 72 },
   { id: 'remedios', nombre: 'Calle Remedios', x: 1332, z: 220 },
   { id: 'santa-lucia', nombre: 'Santa Lucía', x: 1104.5, z: 229.4 },
   { id: 'san-gines', nombre: 'Parroquia de San Ginés de la Jara', x: 827, z: -1140 },

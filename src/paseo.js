@@ -42,7 +42,7 @@ caja.addEventListener('wheel', (ev) => { ev.preventDefault(); const r = caja.get
 new ResizeObserver(() => { if (mapa) (tocado ? pinta : encuadra)(); }).observe(caja);
 fetch('./data/paseo.json').then((r) => { if (!r.ok) throw Error(r.status); return r.json(); }).then((m) => {
   mapa = m; svg.innerHTML = ['mar', 'verde', 'agua', 'sendas', 'calles', 'anchas', 'casas'].map((q) => `<path class="${q}" d="${m[q]}"/>`).join('') + m.ruta.map((d) => `<path class="ruta" d="${d}"/>`).join('');
-  const metros = m.metros.reduce((a, b) => a + b); $('#largo').textContent = en ? `About ${km(metros)} km from the first stop to the last. Start wherever you like.` : `Unos ${km(metros)} km de la primera parada a la última. Empieza por donde quieras.`; encuadra();
+  const metros = m.metros.reduce((a, b) => a + b); $('#largo').textContent = en ? `About ${km(metros)} km from the first stop to the last. Start wherever you like. The route is worked out from the map: some parks and monuments have opening hours.` : `Unos ${km(metros)} km de la primera parada a la última. Empieza por donde quieras. El camino está calculado sobre el plano: algunos parques y monumentos tienen horario.`; encuadra();
 }).catch((e) => { console.error(e); $('#largo').textContent = t('roto'); });
 
 // ——— GPS, solo si se pide ———

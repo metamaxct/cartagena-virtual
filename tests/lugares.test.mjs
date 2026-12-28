@@ -23,7 +23,7 @@ test('los títulos y fechas son los del libro', () => { for (const c of CASOS) {
 test('los sitios con nombre de calle están sobre esa calle y ninguno dentro de un edificio', () => {
   const mapa = JSON.parse(lee('data/cartagena.json'));
   const lejos = (nombre, x, z) => Math.min(...mapa.roads.filter((r) => r.n === nombre).flatMap((r) => r.p.slice(1).map((b, i) => { const a = r.p[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); })));
-  for (const [id, calle] of [['san-roque', 'Calle San Roque'], ['balcones-azules', 'Calle Balcones Azules'], ['puertas-san-jose', 'Plaza de las Puertas de San José'], ['remedios', 'Calle Remedios']]) { const p = PROPIOS.find((q) => q.id === id); assert.ok(lejos(calle, p.x, p.z) < 14, id + ' ' + lejos(calle, p.x, p.z)); }
+  for (const [id, calle] of [['san-roque', 'Calle San Roque'], ['balcones-azules', 'Calle Balcones Azules'], ['puertas-san-jose', 'Plaza de las Puertas de San José'], ['remedios', 'Calle Remedios'], ['antiguones', 'Calle Adarve de Artillería']]) { const p = PROPIOS.find((q) => q.id === id); assert.ok(lejos(calle, p.x, p.z) < 14, id + ' ' + lejos(calle, p.x, p.z)); }
   for (const p of PROPIOS) assert.ok(!mapa.buildings.some((b) => pointInRing(p.x, p.z, b.p)), p.id);
 });
 test('las historias de sombras solo se abren de noche', () => {

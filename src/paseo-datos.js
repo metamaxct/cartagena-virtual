@@ -9,10 +9,12 @@ const NOMBRES = {
   industria1: ['Arsenal', 'The Arsenal', 'Es recinto militar: la parada es en la calle.', 'It is a military site: the stop is out in the street.'],
   'san-roque': ['Calle de San Roque', 'Calle de San Roque'], 'balcones-azules': ['Calle Balcones Azules', 'Calle Balcones Azules'],
   molinete: ['Cerro del Molinete', 'Molinete hill', 'La calle de la Piedra estaba en lo alto.', 'Calle de la Piedra was at the top.'],
-  teatro: ['Teatro Romano', 'Roman Theatre'], castillo: ['Castillo de la Concepción', 'Castillo de la Concepción'],
+  teatro: ['Teatro Romano', 'Roman Theatre', 'La parada es en la cuesta de la Baronesa, junto al teatro.', 'The stop is on Cuesta de la Baronesa, next to the theatre.'], castillo: ['Castillo de la Concepción', 'Castillo de la Concepción'],
   antiguones: ['Hospital de Marina', 'Naval Hospital', 'Hoy es de la universidad.', 'Today it belongs to the university.'],
   'puertas-san-jose': ['Puertas de San José', 'Puertas de San José'], 'santa-lucia': ['Santa Lucía', 'Santa Lucía'],
 };
+// Paradas que se hacen en la calle, junto al sitio y no dentro.
+const CALLE = { teatro: { x: 32.5, z: 53.8 } };
 // Lo que no está en el paseo, y por qué. Nada de esto lleva punto en el mapa.
 export const FUERA = {
   romero: ['No se sabe en qué punto de la ciudad ocurrió.', 'Nobody knows where in the city it happened.'],
@@ -27,7 +29,7 @@ export const FUERA = {
 const TODO = [...CASOS.map((c) => ({ tipo: 'crimen', id: c.id, en: c.en, titulo: [c.titulo, c.titulo], cuando: [c.fecha, c.fecha.replace(' y ', ' and ')], href: `./crimenes.html#${c.id}` })), ...LISTA.map((h) => ({ tipo: 'sombra', id: h.id, en: SOMBRAS[h.id].en, titulo: [h.titulo, INGLES[h.id][0]], cuando: [h.lugar, INGLES[h.id][1]], href: h.id === 'sirio' ? './sombras.html' : `./sombras.html?h=${h.id}` }))];
 export const LEJOS = TODO.filter((q) => FUERA[q.id]).map((q) => ({ ...q, porque: FUERA[q.id] }));
 /** balizas: { id, x, z } de la audioguía */
-export const paradas = (balizas) => ORDEN.map((id) => { const { x, z } = PROPIOS.find((p) => p.id === id) ?? balizas.find((b) => b.id === id), [es, en, nota, note] = NOMBRES[id]; return { id, x, z, nombre: [es, en], nota: nota ? [nota, note] : null, cosas: TODO.filter((q) => q.en === id && !FUERA[q.id]) }; });
+export const paradas = (balizas) => ORDEN.map((id) => { const { x, z } = CALLE[id] ?? PROPIOS.find((p) => p.id === id) ?? balizas.find((b) => b.id === id), [es, en, nota, note] = NOMBRES[id]; return { id, x, z, nombre: [es, en], nota: nota ? [nota, note] : null, cosas: TODO.filter((q) => q.en === id && !FUERA[q.id]) }; });
 
 // El mapa del juego, en metros, y las coordenadas del GPS (la misma cuenta que gps.js)
 const MX = 111320 * Math.cos((37.6 * Math.PI) / 180);
