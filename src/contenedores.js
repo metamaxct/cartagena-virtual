@@ -242,7 +242,13 @@ function gatehouse(m, world, { f, s, width }) {
   const t = pointInRing(...xzAt(f, s, 9), ring) ? 9 : -9;
   const [x, , z] = f.at(s, 0, t);
   const y = floor(world, x, z);
-  const half = Math.max(4, width / 2);
+  let half = Math.max(4, width / 2);
+  // Ampliar el vano, manteniendo ambos apoyos fuera de los ramales de acceso.
+  if(world.clearance)for(let extra=0;extra<=3;extra+=.25){
+    if([-1,1].every(side=>world.clearance.distance(...xzAt(f,s+side*(half+.6+extra),t))>.56)){
+      half+=extra;break;
+    }
+  }
   box(m, f, s + half + 1, s + half + 6, y, y + 3.2, t - 2.5, t + 2.5, '#e6e2d8');
   box(m, f, s + half + 0.98, s + half + 6.02, y + 1.3, y + 2.4, t - 2.52, t + 2.52, '#33424c');
   box(m, f, s + half + 0.6, s + half + 6.4, y + 3.2, y + 3.5, t - 2.9, t + 2.9, '#2f6fb0');
@@ -331,6 +337,7 @@ export function buildContainerTerminal(world) {
       if (noise(s * 0.5, t * 0.5) < 0.3) continue;
       if (![[-1.3, -6.2], [1.3, -6.2], [-1.3, 6.2], [1.3, 6.2]].every(([ds, dt]) => inside(s + ds, t + dt) && offRoad(s + ds, t + dt))) continue;
       const [x, , z] = QUAY.at(s, 0, t);
+      if(world.clearance && [-5,-4,-2,0,2,4,5].some(dt=>world.clearance.distance(...xzAt(QUAY,s,t+dt))<1.46))continue;
       container(m, QUAY, s, t, floor(world, x, z) + 0.02, COLOURS[Math.floor(noise(s, t) * COLOURS.length) % COLOURS.length]);
       count++;
       stacks.push([s, t]);

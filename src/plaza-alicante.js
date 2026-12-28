@@ -6,7 +6,7 @@ import { box, cap, frame, lathe, mesher } from './landmarks-kit.js';
 
 const CENTER = [947.9, -787.4];
 const RADIUS = 17.6;          // borde interior de la calzada del anillo (radio 23,6 m menos media calzada) con holgura
-const CHORDS = [-797.8, -776.8]; // bordes de las calzadas de Alfonso XIII que cruzan la glorieta, con 0,8 m de holgura
+const CHORDS = [-798.95, -776.8]; // bordes de las calzadas de Alfonso XIII que cruzan la glorieta, con 0,8 m de holgura
 
 // Contorno de cada isleta: arco del círculo cerrado por la cuerda junto al paseo.
 function island(side) {
@@ -81,6 +81,7 @@ export function buildPlazaAlicante(world) {
         if (!inside(ring, jx, jz)) continue;
         // A más de un metro del bordillo.
         if (ring.some(([px, pz]) => Math.hypot(px - jx, pz - jz) < 1.1)) continue;
+        if(world.clearance && world.clearance.distance(jx,jz)<1.35)continue;
         const r = 0.8 + ((n * 0.29) % 1) * 0.5, hgt = 0.7 + ((n * 0.43) % 1) * 0.6;
         lathe(m, jx, jz, [[r, y + 0.2], [r * 0.95, y + 0.2 + hgt * 0.55], [r * 0.6, y + 0.2 + hgt * 0.9], [0, y + 0.2 + hgt]], 7, GREENS[n % GREENS.length]);
       }

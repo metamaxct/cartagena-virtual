@@ -214,6 +214,24 @@ function broadTreeLayers(trees, ground) {
   ];
 }
 
+// Copa extendida sobre un fuste bifurcado. Silueta de sombra sin atribuir
+// una especie concreta a partir del color de una ortofoto.
+function shadeLayers(trees,ground){
+  if(!trees.length)return [];
+  const trunk=merge([
+    new THREE.CylinderGeometry(.17,.28,2.95,7).translate(0,1.475,0),
+    ...[-1,1].map(side=>new THREE.CylinderGeometry(.09,.17,1.9,5)
+      .rotateZ(-side*.65).translate(side*.57,3.35,0))
+  ]);
+  const crown=merge([[-1.05,4.35,.2],[1,4.55,.35],[0,4.98,-.84]].map(([x,y,z])=>
+    new THREE.IcosahedronGeometry(1,1).scale(1.86,1.42,1.88).translate(x,y,z)));
+  const far=new THREE.IcosahedronGeometry(1,1).scale(2.94,1.8,2.55).translate(0,4.64,0);
+  return [
+    ...instances(trunk,lambert('#786049'),trees,ground,0),
+    ...instances(crown,lambert('#487338',{flatShading:true}),trees,ground,0,far),
+  ];
+}
+
 // Plátano de sombra: tronco alto de corteza clara y copa ancha y tupida de dos masas (Paseo de Alfonso XIII).
 function platanoLayers(trees, ground) {
   if (!trees.length) return [];
@@ -257,7 +275,8 @@ export function addEditedTreesAndLamps(group, world, trees, lamps) {
 export function buildProps(world, vegetation) {
   const { trees, lamps } = placeFurniture(world, vegetation);
   const ground = (x, z) => world.heightAt(x, z);
-  const broad = trees.filter((t) => !t.palm && t.kind !== 'laurel' && t.kind !== 'platano');
+  const shade = trees.filter(t=>t.kind==='shade');
+  const broad = trees.filter((t) => t.kind!=='shade' && !t.palm && t.kind !== 'laurel' && t.kind !== 'platano');
   const platanos = trees.filter((t) => t.kind === 'platano');
   const laurels = trees.filter((t) => t.kind === 'laurel');
   const palms = trees.filter((t) => t.palm && !t.kind);
@@ -274,7 +293,7 @@ export function buildProps(world, vegetation) {
     instances(new THREE.CylinderGeometry(0.15, 0.29, 7.6, 8), lambert('#86745d'), fan, ground, 3.8),
     instances(palmCrown('fan'), lambert('#657e47', { side: THREE.DoubleSide }), fan, ground, 7.54, palmCrown('fan', 2)),
   ];
-  group.add(...broadTreeLayers(broad, ground), ...platanoLayers(platanos, ground), ...layers.flat());
+  group.add(...shadeLayers(shade,ground), ...broadTreeLayers(broad, ground), ...platanoLayers(platanos, ground), ...layers.flat());
   group.userData.trees=trees;
   addLamps(group, world, lamps, ground);
   return group;

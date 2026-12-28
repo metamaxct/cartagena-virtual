@@ -905,7 +905,13 @@ export function planMarkings(world, marks, options = {}) {
       if (s < 0.5 || s > path.len - 0.5) return false;
       const d = tangent(path, s);
       const p = pos(path, s, lateral * (path.width / 2 + (options.gap ?? 0.55)));
-      const { x, z } = p;
+      if (world.buildingAt(p.x,p.z) || world.onRoad(p.x,p.z) || world.obstacleAt?.(p.x,p.z) ||
+          inTunnel(p.x,p.z) || crowded(p.x,p.z,options.spacing ?? 1.6)) return false;
+      const site=world.clearance?world.clearance.fit('señal',p.x,p.z,.25,{
+        limit:1.2,valid:(u,v)=>!crowded(u,v,options.spacing??1.6)&&!world.onRoad(u,v)&&!inTunnel(u,v)
+      }):p;
+      if(!site)return false;
+      const {x,z}=site;
       if (world.buildingAt(x, z) || world.onRoad(x, z) || world.obstacleAt?.(x,z) || inTunnel(x, z)) return false;
       if (crowded(x, z, options.spacing ?? 1.6)) return false;
       const axis = pos(path, s, 0);

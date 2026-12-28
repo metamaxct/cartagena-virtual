@@ -208,8 +208,8 @@ export function createPedestrians(world, options = {}) {
     me.hl = car.spec?.half[1] ?? 2.1;
     me.y = car.level ?? world.heightAt(car.x, car.z);
     me.v = Math.hypot(car.vx, car.vz);
-    me.ux = me.v > 0.7 ? car.vx / me.v : me.fx;
-    me.uz = me.v > 0.7 ? car.vz / me.v : me.fz;
+    me.ux = me.v > 0.12 ? car.vx / me.v : me.fx;
+    me.uz = me.v > 0.12 ? car.vz / me.v : me.fz;
   }
 
   // ¿Cae (x, z) dentro de la caja del vehículo agrandada en pad metros?
@@ -240,7 +240,7 @@ export function createPedestrians(world, options = {}) {
       const way = k ? -sign : sign;
       const x = w.x + uz * way * run;
       const z = w.z - ux * way * run;
-      if (!free(x, z)) continue;
+      if (!free(x, z)||world.obstacleAt?.(x,z)) continue;
       w.heading = Math.atan2(uz * way, -ux * way);
       w.x = x;
       w.z = z;
@@ -251,12 +251,14 @@ export function createPedestrians(world, options = {}) {
 
   // El jugador viene hacia él, o un coche está parado esperándole: apartarse.
   function dodge(w, dt) {
-    if (me.v > 0.7 && Math.abs(w.y - me.y) <= 2.5) {
+    if (me.v > 0.12 && Math.abs(w.y - me.y) <= 2.5) {
       const dx = w.x - me.x;
       const dz = w.z - me.z;
       const along = dx * me.ux + dz * me.uz;
       const lat = dx * me.uz - dz * me.ux;
-      if (along >= -me.hl && along <= me.hl + 2 + me.v * 1.5 && Math.abs(lat) <= me.hw + 1.2) {
+      const slip=Math.abs(me.fx*me.uz-me.fz*me.ux);
+      const width=me.hw+me.hl*slip;
+      if (along >= -me.hl-.6 && along <= me.hl + 2 + Math.min(46,me.v*1.65) && Math.abs(lat) <= width + 1.15) {
         aside(w, me.ux, me.uz, lat, Math.min(5.5, 2.5 + me.v * 0.3) * dt);
         return true;
       }

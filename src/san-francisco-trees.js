@@ -41,6 +41,10 @@ export function crown(m, [x, y, z], [rx, ry, rz], seed, palette) {
 }
 
 export function ficus(m, world, { x, z, height, radius, turn, trunkScale = 1 }) {
+  if(world.clearance){
+    const site=world.clearance.fit('ficus',x,z,1.46*trunkScale,{limit:2.1});
+    if(site)({x,z}=site);
+  }
   const ground = (x, z) => world.heightAt(x, z) + 0.40;
   const y = ground(x, z);
   const trunk = [[x, y - 0.16, z], [x + 0.14, y + 1.15, z - 0.11],

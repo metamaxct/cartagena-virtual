@@ -236,6 +236,7 @@ function misericordia(m,group,world) {
   group.add(piece);
   for (const s of [-5.27,0.15,5.21]) {
     const [x,,z]=f.at(s,0,1.31), h=world.heightAt(x,z)+0.18;
+    if(world.clearance && [-1,0,1].some(off=>world.clearance.distance(x+off*ALONG[0],z+off*ALONG[1])<.57))continue;
     box(m,f,s-0.99,s+0.99,h+0.37,h+0.50,1,1.62,'#d7cdbb');
     for (const a of [s-0.79,s+0.79]) box(m,f,a-0.10,a+0.10,h,h+0.37,1.10,1.5,SANDSTONE);
     world.addObstacle(x,z,0.57);

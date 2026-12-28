@@ -5,6 +5,7 @@ import { inSanFrancisco } from './san-francisco-plan.js';
 import { isTrafficStreet } from './street-plan.js';
 import { byTile } from './tiles.js';
 import { isMovedTree } from './map-edits.js';
+import { bare, crowns } from './vegetation-survey.js';
 import { urbanIndex } from './urbano.js';
 
 // Secuencia pseudoaleatoria fija: la ciudad es igual en cada carga.
@@ -121,23 +122,68 @@ export function streetLamps(world, radius = 550, { urban = null, mapped = [] } =
   const housed = (r) => r.p.filter(([x, z]) => urban(x, z)).length * 2 >= r.p.length;
   const outer = alongRoads(world, (r) => !inCenter(r) && LIT.test(r.k ?? '') && housed(r), 28, 0.7, 0.4)
     .filter(({ x, z }) => urban(x, z) && Math.hypot(x, z) >= radius);
-  // Las cartografiadas en OSM que no repiten una de las anteriores, mirando a la calle más cercana.
-  const all = [...centre, ...outer];
+  // Farolas cartografiadas en OSM, orientadas hacia la calle más cercana.
+  const all = world.clearance ? [] : [...centre, ...outer];
   const grid = byTile(() => [], 20);
   for (const l of all) grid.at(l.x, l.z).push(l);
   const taken = (x, z) => [-20, 0, 20].some((dx) => [-20, 0, 20].some((dz) => grid.at(x + dx, z + dz).some((l) => Math.hypot(l.x - x, l.z - z) < 12)));
   for (const [x, z] of mapped) {
-    if (Math.hypot(x, z) < radius || taken(x, z) || !isFree(world, x, z) || !clearOfRoads(world, x, z, 0.4)) continue;
+    if ((!world.clearance && Math.hypot(x,z)<radius) || !isFree(world,x,z) ||
+        (world.clearance ? all.some(l=>(l.x-x)**2+(l.z-z)**2<4) : taken(x,z)||!clearOfRoads(world,x,z,.4)))continue;
     const road = world.nearestRoad(x, z, 1);
     if (!road || road.d > 15) continue;
-    const lamp = { x, z, angle: Math.atan2(road.x - x, road.z - z) };
+    const site=world.clearance?world.clearance.fit('farola OSM',x,z,.32,{limit:1.2}):{x,z};
+    if(!site)continue;
+    const lamp = { ...site, angle: Math.atan2(road.x - site.x, road.z - site.z) };
     all.push(lamp);
-    grid.at(x, z).push(lamp);
+    grid.at(lamp.x,lamp.z).push(lamp);
+  }
+  // Las luminarias de OSM prevalecen frente al relleno automático.
+  if(world.clearance)for(const l of [...centre,...outer]){
+    if(taken(l.x,l.z)||!world.clearance.fit('farola generada',l.x,l.z,.25,{generated:true}))continue;
+    all.push(l);
   }
   return all;
 }
 
-export function placeFurniture(world, { trees: surveyed = [], manages = () => false, halfLane = (road) => road.w / 2, lamps: mappedLamps = null } = {}) {
+// El inventario manual tiene prioridad. Las exclusiones solo se aplican al
+// relleno procedural, después de calcularlo para no alterar su secuencia.
+const bareSites = new Set(bare);
+export const bareSite = (x,z) => bareSites.has(Math.round(x*10)*200000+Math.round(z*10));
+const crownKinds = ['broad','shade','date','fan','laurel','platano'];
+
+export function plantCrowns(world, trees, protectedArea, sites=crowns) {
+  const size=5, cells=new Map();
+  const key=(a,b)=>a*100000+b;
+  function put(t) {
+    const k=key(Math.floor(t.x/size),Math.floor(t.z/size));
+    if(!cells.has(k))cells.set(k,[]);
+    cells.get(k).push(t);
+  }
+  for(const t of trees)put(t);
+  for(const [u,v,type,scale] of sites){
+    const x=u/2,z=v/2;
+    if(protectedArea(x,z)||!isFree(world,x,z)||world.onRoad(x,z)||
+       world.clearance.distance(x,z)<.85 || world.obstacleAt(x,z))continue;
+    const a=Math.floor(x/size),b=Math.floor(z/size);
+    let busy=false;
+    for(let i=a-1;i<=a+1&&!busy;i++)for(let j=b-1;j<=b+1;j++){
+      const group=cells.get(key(i,j));
+      if(group&&near(group,x,z,4.4)){busy=true;break;}
+    }
+    if(busy)continue;
+    // Evitar copas incrustadas en fachadas y el borde de los desmontes.
+    const y=world.heightAt(x,z);
+    if([[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].some(([dx,dz])=>
+      world.buildingAt(x+dx,z+dz)||world.obstacleAt(x+dx,z+dz)||
+      Math.abs(world.heightAt(x+dx,z+dz)-y)>1))continue;
+    const tree={x,z,kind:crownKinds[type],palm:type===2||type===3,scale:scale/100,ortho:true};
+    trees.push(tree);
+    put(tree);
+  }
+}
+
+export function placeFurniture(world, { useOrtho=false, trees: surveyed = [], manages = () => false, halfLane = (road) => road.w / 2, lamps: mappedLamps = null } = {}) {
   const mapped = mappedTrees(world).filter(({ x, z }) => !manages(x, z));
   // Los alcorques pueden estar sobre un paseo peatonal cartografiado, pero no en una calzada.
   // Un traslado manual tiene prioridad sobre la vegetación automática de la zona.
@@ -157,7 +203,17 @@ export function placeFurniture(world, { trees: surveyed = [], manages = () => fa
   });
   const onStatue = ({ x, z }) => (world.statueSpots ?? []).some((s) => Math.hypot(s.x - x, s.z - z) < 2.5);
   const outside = (item) => !inTheatre(world, item.x, item.z) && !inCut(item) && !onStatue(item);
-  const trees = [...mapped, ...added].filter((item) => outside(item) && !inSanFrancisco(item.x, item.z));
+  const trees=[];
+  for(const list of [mapped,added])for(const item of list){
+    if(!outside(item)||inSanFrancisco(item.x,item.z))continue;
+    const generated=list===added;
+    if(generated&&useOrtho&&bareSite(item.x,item.z))continue;
+    const site=world.clearance?world.clearance.fit(generated?'árbol generado':'árbol',item.x,item.z,.45,
+      {generated,valid:(x,z)=>outside({x,z})&&!near(trees,x,z,1.1)}):item;
+    if(site)trees.push(site.x===item.x && site.z===item.z ? item : {...item,...site});
+  }
+  if(useOrtho&&world.clearance)plantCrowns(world,trees,(x,z)=>
+    manages(x,z)||inSanFrancisco(x,z)||!outside({x,z})||Math.hypot(x-PERAL.x,z-PERAL.z)<PERAL.rim);
   // Sin la lista de OSM (pruebas antiguas) quedan solo las del centro.
   const lamps = (mappedLamps ? streetLamps(world, 550, { urban: urbanIndex(world.data.buildings), mapped: mappedLamps }) : streetLamps(world)).filter(outside);
   for (const t of trees) world.addObstacle(t.x, t.z, 0.45);

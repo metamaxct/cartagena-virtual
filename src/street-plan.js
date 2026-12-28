@@ -66,7 +66,7 @@ const isFoot = (k) => ['pedestrian', 'footway', 'path', 'steps'].includes(k);
 export const isTrafficStreet = (road) => !isFoot(road.k) && road.k !== 'cycleway';
 const inBounds = ({ x, z }, a, b) => a >= x[0] && a <= x[1] && b >= z[0] && b <= z[1];
 
-const halfLane = (road) => {
+export const halfLane = (road) => {
   if (road.n === 'Calle Capitanes Ripoll' && road.k === 'primary') return 3.55;
   return road.w / 2;
 };

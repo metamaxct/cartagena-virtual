@@ -211,9 +211,21 @@ function carrefourAlfonso(world, m, group) {
       disc(m, e.f, s, level + 5, 0.6, 0.1, '#4b4f52', 14);
     }
     for (let s = 3; s < e.len - 2; s += 7) {
-      box(m, e.f, s - 0.3, s + 0.3, level - 0.3, top + 1.4, 3, 3.6, '#e3ded3');
-      beam(m, e.f.at(s, top - 3, 0.1), e.f.at(s, top + 1.2, 3.3), 0.22, '#e3ded3');
-      const [px, , pz] = e.f.at(s, 0, 3.3);
+      // Retirar el pilar hacia la fachada si el vial de servicio se estrecha.
+      let depth=3.3;
+      while(world.clearance&&depth>.7){
+        const [x,,z]=e.f.at(s,0,depth);
+        if(world.clearance.distance(x,z)>.56)break;
+        depth-=.2;
+      }
+      const [px,,pz]=e.f.at(s,0,depth);
+      if(world.clearance&&world.clearance.distance(px,pz)<.56){
+        // Marquesina en voladizo donde no cabe un apoyo en el suelo.
+        beam(m,e.f.at(s,top-3,.1),e.f.at(s,top+1.2,3.3),.22,'#e3ded3');
+        continue;
+      }
+      box(m,e.f,s-.3,s+.3,level-.3,top+1.4,depth-.3,depth+.3,'#e3ded3');
+      beam(m,e.f.at(s,top-3,.1),e.f.at(s,top+1.2,depth),.22,'#e3ded3');
       world.addObstacle(px, pz, 0.5);
     }
     box(m, e.f, 1, e.len - 1, top + 1, top + 1.6, 2.8, 3.8, '#e8e4da');

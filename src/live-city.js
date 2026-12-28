@@ -1,3 +1,4 @@
+import {makeRoom,playerPath} from './pedestrian-space.js';
 import * as THREE from '../vendor/three.module.js';
 import {BUS_ROUTES} from './transport-data.js';
 import {busInService} from './transit.js';
@@ -87,7 +88,16 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
     const l=crearFiguras(n,{gesto});l.duenos=Array(n).fill(null);l.n=0;
     group.add(l.torso,l.cabeza,l.piernas);return l;
   }
+  let path;
+  const actors=new Map();
   function person(x,z,angle,index,ciclo=0,amplio=0,kind='bus'){
+    const id=kind+index;
+    if(!actors.has(id))actors.set(id,{});
+    const aside=makeRoom(actors.get(id),x,z,path,1/24,world);
+    if(aside){
+      x+=aside.x;z+=aside.z;angle=aside.heading??angle;
+      ciclo=aside.phase;amplio=aside.moving ? .58 : 0;
+    }
     pose.position.set(x,world.groundAt(x,z)+.07,z);
     pose.rotation.y=angle;pose.updateMatrix();
     const lote=kind==='fish'?quietos:andantes,i=lote.n;
@@ -129,6 +139,7 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
       perros=new THREE.InstancedMesh(perroGeo(),new THREE.MeshLambertMaterial({vertexColors:true}),12);
       perros.frustumCulled=false;group.add(perros);
     }
+    path=playerPath(viewer);
     perros.count=mesh.count=andantes.n=quietos.n=0;
     const wet=umbrellasOpen()>.15;
     for(const [i,s] of sites.entries()){
@@ -138,7 +149,7 @@ export function setupLiveCity({world,scene,traffic,people,ambient,cityLife,stree
         if(traffic.buses.some(b=>b.active&&b.wait>0&&Math.hypot(b.x-s.x,b.z-s.z)<14))s.until=time+24;
         if(time<s.until)continue;
         person(s.x,s.z,.3*Math.sin(time*.6),i);
-        if(hour<10||hour>=17)person(s.x+.92,s.z,-.5,i+1);
+        if(hour<10||hour>=17)person(s.x+.92,s.z,-.5,i+sites.length);
       }else if(!wet&&s.kind==='fish'){
         if(hour>=5&&hour<21&&(hour<10||hour>=17||i%2))person(s.x,s.z,0,i,0,0,'fish');
       }else if(!wet&&hour>=6&&hour<23){

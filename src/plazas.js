@@ -151,6 +151,11 @@ function virgin(k) {
 }
 
 function topiary(m, world, x,z,w,d) {
+  if(world.clearance){
+    const site=world.clearance.fit('árbol del Risueño',x,z,.63);
+    if(!site)return;
+    ({x,z}=site);
+  }
   const y=world.heightAt(x,z)+0.26, f=frame([x,z],[0.646,0.763],[0.763,-0.646]);
   box(m,f,-0.61,0.61,y-0.02,y+0.028,-0.59,0.59,'#8e8272');
   lathe(m,x,z,[[0.24,y],[0.21,y+0.64],[0.18,y+2.29],[0,y+2.32]],8,'#796149');

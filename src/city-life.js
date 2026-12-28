@@ -1,4 +1,5 @@
 // Small, local batches of animated visitors and waiters. All distances in metres.
+import {makeRoom,playerPath} from './pedestrian-space.js';
 import * as THREE from '../vendor/three.module.js';
 import { instances, mergeParts } from './traffic.js';
 import { createUmbrellas, umbrellasOpen } from './paraguas.js';
@@ -116,12 +117,15 @@ export function createCityLife(scene,world) {
       if(lively && g.shift===1 && hour>=15 && hour<17){base(g.x,g.y,g.z,g.angle);put(shops,0,0,0,0,g.w,2.65);continue;}
       if(closed>0){base(g.x,g.y,g.z,g.angle);put(shops,0,0,0,0,g.w,2.65*closed);}
     }
+    const path=playerPath(car);
     for (const [i,p] of spots.entries()) {
       if(!near(p.x,p.z)||(!late && ((p.extra && !(lively && hour>=10 && hour<21))||hour<8||hour>=22)))continue;
-      base(p.x,world.groundAt(p.x,p.z)+.065,p.z,p.angle+.12*Math.sin(clock*.5+i*2));
+      const aside=makeRoom(p,p.x,p.z,path,1/24,world);
+      const x=p.x+(aside?.x??0),z=p.z+(aside?.z??0);
+      base(x,world.groundAt(x,z)+.065,z,aside?.heading??p.angle+.12*Math.sin(clock*.5+i*2));
       const n=500+i,slot=tourists.count;
       viste(tourists,n);viste(heads,n);put(tourists);put(heads);
-      andan(legs,n);
+      andan(legs,n,undefined,aside?.phase,aside?.moving ? .58 : 0);
       if(raining){umbrellas.viste(slot,persona(n));put(umbrellas);if(umbrellasOpen()>umbrellas.reluctance[slot])continue;}
       put(phones);
     }
@@ -129,9 +133,11 @@ export function createCityLife(scene,world) {
       if(!near(x,z))continue;
       const phase=clock*.24+i*Math.PI;
       const t=Math.max(0,Math.min(1,.5+.74*Math.sin(phase)));
-      const px=x+(a-x)*t,pz=z+(b-z)*t;
+      let px=x+(a-x)*t,pz=z+(b-z)*t;
+      const aside=makeRoom(staff[i],px,pz,path,1/24,world);
+      if(aside){px+=aside.x;pz+=aside.z;}
       const heading=Math.atan2(a-x,b-z)+Math.acos(Math.max(-1,Math.min(1,Math.cos(phase)*2)));
-      base(px,world.groundAt(px,pz)+.065,pz,heading);
+      base(px,world.groundAt(px,pz)+.065,pz,aside?.heading??heading);
       put(waiters);andan(legs,-1,camarero(7),t*Math.hypot(a-x,b-z)*4.2,t>0&&t<1?.45:0);
     }
     for(const m of batches) {

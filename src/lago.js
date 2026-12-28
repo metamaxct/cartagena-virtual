@@ -215,8 +215,13 @@ function furnished(m,world) {
   }
   for (const tree of OMBUES) ombu(m,world,...tree);
   for (const tree of ARAUCARIAS) araucaria(m,world,...tree);
-  for (const [x,z,turn] of [[333.1,-342.3,0],[336,-342.1,0],[338.4,-341.2,0],
+  for (let [x,z,turn] of [[333.1,-342.3,0],[336,-342.1,0],[338.4,-341.2,0],
     [300.6,-315.3,1],[312,-292.2,1],[354.8,-311,1],[343.4,-298.1,0]]) {
+    if(world.clearance){
+      const site=world.clearance.fit('banco del Lago',x,z,.62,{axis:turn?ACROSS:ALONG,half:1.04});
+      if(!site)continue;
+      ({x,z}=site);
+    }
     const y=world.heightAt(x,z)+0.28;
     const f=frame([x,z],turn?ACROSS:ALONG,turn?ALONG:ACROSS);
     box(m,f,-1.04,1.04,y+0.43,y+0.56,-0.44,0.44,'#e0dbd0');

@@ -1,3 +1,4 @@
+import {makeRoom,playerPath} from './pedestrian-space.js';
 import { visitingHours } from './city-life.js';
 // Vida urbana complementaria: cruces con semáforo, gente sentada y clientes de terraza.
 // Reutiliza marcas OSM y mobiliario ya dibujado. No necesita DOM ni crea geometría por peatón.
@@ -52,6 +53,7 @@ export function stepCrossing(person, dt, signals) {
   if (!person.active) {
     if (signals.length && signals.every((s) => s.state === 0)) {
       person.active = true;
+      person.aside = null;
       person.progress = 0;
       person.dir = person.dir || 1;
     }
@@ -198,7 +200,7 @@ export function createStreetLife(world, options = {}) {
   const attendance=staticPeople.map((_,i)=>seeded(i+11));
   let seatedX,seatedZ,lastCapacity;
   const occupied=new Set();
-  let painted=false;
+  let painted=false,standing=false;
   function update(dt, car = player, hour = 14) {
     const {late} = visitingHours(hour,new Date().getDay());
     const capacity = late ? 1 : hour < 7 || hour >= 23.5 ? 0 : hour >= 19 ? 0.62 : 0.86;
@@ -215,7 +217,9 @@ export function createStreetLife(world, options = {}) {
       }
       nearbyCrossings.sort((a, b) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z));
     }
-    if(car.x!==seatedX||car.z!==seatedZ||lastCapacity!==capacity){
+    const path=playerPath(car);
+    if(standing||car.x!==seatedX||car.z!==seatedZ||lastCapacity!==capacity){
+      standing=false;
       seatedX=car.x;seatedZ=car.z;lastCapacity=capacity;
       let fixedChanged = false;
       for (let i = 0; i < staticPeople.length; i++) {
@@ -229,7 +233,14 @@ export function createStreetLife(world, options = {}) {
           }
           continue;
         }
-        if (!fixedVisible[i]) {
+        const wasStanding=!!person.aside;
+        const aside=makeRoom(person,person.x,person.z,path,dt,world);
+        if(aside){
+          standing=true;
+          const x=person.x+aside.x,z=person.z+aside.z;
+          paint(fixed,i,x,world.groundAt(x,z)+.07,z,aside.heading??person.angle,false,aside.phase);
+          fixedVisible[i]=1;fixedChanged=true;
+        }else if (!fixedVisible[i]||wasStanding) {
           const y = world.groundAt(person.x, person.z) + 0.02 + (person.seatLift ?? 0);
           paint(fixed, i, person.x, y, person.z, person.angle, true);
           fixedVisible[i] = 1;
@@ -251,6 +262,7 @@ export function createStreetLife(world, options = {}) {
           && safeToStart(c,car,person.speed));
         if (crossing) {
           occupied.add(crossing);
+          person.aside=null;
           person.crossing = crossing;
           person.active = true;
           person.progress = 0;
@@ -258,17 +270,19 @@ export function createStreetLife(world, options = {}) {
       }
       if (person.active) {
         const c = person.crossing;
-        if(stepCrossing(person, dt, c.signals)&&c.zebra)c.rest=10+person.id;
+        if(!person.aside&&stepCrossing(person,dt,c.signals)&&c.zebra)c.rest=10+person.id;
         const t = person.dir > 0 ? person.progress : 1 - person.progress;
         person.x = c.ax + (c.bx - c.ax) * t;
         person.z = c.az + (c.bz - c.az) * t;
+        const aside=makeRoom(person,person.x,person.z,path,dt,world);
+        if(aside){person.x+=aside.x;person.z+=aside.z;}
         person.y = world.groundAt(person.x, person.z) + 0.08;
         person.fx = c.ux * person.dir; person.fz = c.uz * person.dir;
         if (!person.active || Math.hypot(person.x - car.x, person.z - car.z) > 180) {
           person.active = false;
           for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
-        } else paint(moving, index, person.x, person.y, person.z, Math.atan2(person.fx, person.fz), false,
-          person.progress * c.length * 4.2 + person.id * 2);
+        } else paint(moving, index, person.x, person.y, person.z, aside?.heading??Math.atan2(person.fx, person.fz), false,
+          aside?.phase??person.progress * c.length * 4.2 + person.id * 2);
       } else if(!painted)for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
     }
     painted=true;
