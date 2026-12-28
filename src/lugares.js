@@ -3,7 +3,7 @@
 import { sites, progress } from './mini-links.js';
 import { LISTA } from './sombras/lista.js';
 
-export const CLAVES = { lugares: 'cartagena-lugares-v1', casos: 'cartagena-casos-v1', sombras: 'cartagena-sombras-v1', finales: 'cartagena-finales-v1' };
+export const CLAVES = { lugares: 'cartagena-lugares-v1', casos: 'cartagena-casos-v1', sombras: 'cartagena-sombras-v1', finales: 'cartagena-finales-v1', abiertos: 'cartagena-abiertos-v1' };
 
 // Sitios sin baliza de audioguía. Coordenadas del mapa del juego, sobre la calle que se nombra.
 export const PROPIOS = [
@@ -20,15 +20,18 @@ export const PROPIOS = [
 
 // nota: se dice cuando el sitio del juego no es el sitio exacto de los hechos.
 export const CASOS = [
-  { id: 'romero', en: 'palacio', titulo: 'La cabeza de Francisco Romero', fecha: '1771', nota: 'No se sabe en qué punto de Cartagena ocurrió.' },
-  { id: 'borja', en: 'industria1', titulo: 'La muerte del general Borja', fecha: '1808' },
-  { id: 'sanjulian', en: 'sanjulian', titulo: 'El fuerte de San Julián', fecha: '1886' },
-  { id: 'sanroque', en: 'san-roque', titulo: 'El crimen de la calle de San Roque', fecha: '1889' },
-  { id: 'descargador', en: 'la-union', titulo: 'Los tiros de El Descargador', fecha: '1916' },
-  { id: 'piedra', en: 'molinete', titulo: 'El prestamista de la calle de la Piedra', fecha: '1926', nota: 'La calle de la Piedra estaba en lo alto del Molinete.' },
-  { id: 'habaneros', en: 'puertas-san-jose', titulo: 'Un disparo en Los Habaneros', fecha: '1927' },
-  { id: 'chipe', en: 'balcones-azules', titulo: 'La muerte de El Chipé', fecha: '1936' },
-  { id: 'aljorra', en: 'campo-norte', titulo: 'Dos mayos en La Aljorra', fecha: '1948 y 1949', nota: 'La Aljorra queda fuera del mapa. Se cuenta aquí, en el límite norte.' },
+  { id: 'romero', en: 'palacio', titulo: 'La cabeza de Francisco Romero', ingles: 'The Head of Francisco Romero', fecha: '1771', nota: 'No se sabe en qué punto de Cartagena ocurrió.' },
+  { id: 'borja', en: 'industria1', titulo: 'La muerte del general Borja', ingles: 'The Death of General Borja', fecha: '1808' },
+  { id: 'sanjulian', en: 'sanjulian', titulo: 'El fuerte de San Julián', ingles: 'The Fort of San Julián', fecha: '1886' },
+  { id: 'sanroque', en: 'san-roque', titulo: 'El crimen de la calle de San Roque', ingles: 'The Crime of Calle de San Roque', fecha: '1889' },
+  { id: 'descargador', en: 'la-union', titulo: 'Los tiros de El Descargador', ingles: 'The Shots at El Descargador', fecha: '1916' },
+  { id: 'piedra', en: 'molinete', titulo: 'El prestamista de la calle de la Piedra', ingles: 'The Moneylender of Calle de la Piedra', fecha: '1926', nota: 'La calle de la Piedra estaba en lo alto del Molinete.' },
+  { id: 'habaneros', en: 'puertas-san-jose', titulo: 'Un disparo en Los Habaneros', ingles: 'A Shot at Los Habaneros', fecha: '1927' },
+  { id: 'pan', en: 'palacio', titulo: 'El pan envenenado', ingles: 'The Poisoned Bread', fecha: '1935', nota: 'El plomo se descubrió en el laboratorio del Ayuntamiento. Los enfermos estaban en los pueblos del campo.' },
+  { id: 'chipe', en: 'balcones-azules', titulo: 'La muerte de El Chipé', ingles: 'The Death of El Chipé', fecha: '1936' },
+  { id: 'aljorra', en: 'campo-norte', titulo: 'Dos mayos en La Aljorra', ingles: 'Two Mays in La Aljorra', fecha: '1948 y 1949', nota: 'La Aljorra queda fuera del mapa. Se cuenta aquí, en el límite norte.' },
+  { id: 'copas', en: 'estacion', titulo: 'Las tres copas', ingles: 'The Three Glasses', fecha: '1956', nota: 'Llegaron en tren a Cartagena. Ocurrió en Mazarrón, fuera del mapa.' },
+  { id: 'portman', en: 'la-union', titulo: 'La bahía de Portmán', ingles: 'The Bay of Portmán', fecha: '1957-1990', nota: 'Portmán queda fuera del mapa, al sur de La Unión.' },
 ];
 export const SOMBRAS = {
   sirio: { en: 'baterias3', nota: 'Cabo de Palos queda fuera del mapa, siguiendo la costa.' },

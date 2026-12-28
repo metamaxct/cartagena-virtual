@@ -3,13 +3,13 @@ import { Pliego, impreso, letrero, etiqueta } from '../pliego.js';
 import { hoja } from '../papel.js';
 import { hombre, guardia } from '../figuras.js';
 import { acecho, mancha, navaja, revolver, fogonazo, muchedumbre, ROJO, NEGRO } from '../horror.js';
-import { N, LUZ, MAD, MAD2, cristales, balcon, tejado, vecina, cerro, nube, castillo, farola, adoquin, portezuela, diario, cal } from '../decorado.js';
+import { N, cristales, balcon, tejado, vecina, cerro, castillo, adoquin, portezuela, diario, cal, fondo } from '../decorado.js';
 
 export function domingo() {
   const P = Pliego('domingo');
   P.pag.izq = (p) => { hoja(p); adoquin(p, -2.02, 0, -0.62, 0.62); impreso(p, -2.12, 'Domingo, 19 de julio', '1936', 'La guerra civil acaba de empezar. En las calles de Cartagena hay miedo, armas y rumores.'); };
   P.pag.der = (p) => { hoja(p); adoquin(p, 0, 1.98, -0.62, 0.62); p.letra('Balcones Azules', 0.24, -0.85, 0.085, '#4a1f1a', { peso: 'bold', al: 'left' }); p.parrafo('Una calle al pie del Molinete.', 0.24, -0.96, 1.2, 0.055); };
-  P.capa('ciudad', -0.86, { ancho: 1.9, alto: 1.86, arte: (p) => { for (const [x, y] of [[-1.35, 1.6], [0.7, 1.66]]) p.raya([[x, y], [x, 1.1]], '#8a4a3a', 0.028); nube(p, -1.35, 1.57, 1.2, '#8a4a3a'); nube(p, 0.7, 1.63, 1.2, '#6d3830'); cerro(p, [[-1.9, 0.95], [-1.0, 1.2], [0, 1.12], [1.1, 1.26], [1.9, 0.95]], '#4d3a34'); castillo(p, -0.55, 1.1, 0.7, '#6d5a4e'); vecina(p, -1.88, -1.25, 0.95, '#7a5a4c', 1); vecina(p, 1.22, 1.88, 0.98, '#5e5a60', 2); p.aguada('#2a0d0c', 14, 0.3); } });
+  P.capa('ciudad', -0.86, { ancho: 1.9, alto: 1.86, arte: (p) => { fondo(p, 'cielo-alba', { x0: -1.88, x1: 1.88, h: 1.80 }); cerro(p, [[-1.9, 0.95], [-1.0, 1.2], [0, 1.12], [1.1, 1.26], [1.9, 0.95]], '#4d3a34'); castillo(p, -0.55, 1.1, 0.7, '#6d5a4e'); vecina(p, -1.88, -1.25, 0.95, '#7a5a4c', 1); vecina(p, 1.22, 1.88, 0.98, '#5e5a60', 2); p.aguada('#2a0d0c', 14, 0.3); } });
   letrero(P, 'LA MUERTE DE', 'EL CHIPÉ', '1936', 0.6);
   P.capa('calle', -0.3, { ancho: 1.14, alto: 1.42, arte: (p) => {
     cal(p, -1.12, 0, 1.24, '#9c7a5c', '#5f4d40'); cal(p, 0, 1.12, 1.3, '#7d6a5e', '#4d4038'); tejado(p, -1.1, 0, 1.24, 0.09, '#6a3b2e'); tejado(p, 0.02, 1.1, 1.3, 0.09, '#5a3328');
@@ -34,7 +34,7 @@ export function cerco() {
   const P = Pliego('cerco');
   P.pag.izq = (p) => { hoja(p); adoquin(p, -2.02, 0, -0.62, 0.62); impreso(p, -2.12, 'El cerco', 'Subida de San Diego', 'La comisaría se queda pequeña. Fuera, cada vez hay más gente. Y todos preguntan por el mismo hombre.'); };
   P.pag.der = (p) => { hoja(p); adoquin(p, 0, 1.98, -0.62, 0.62); p.letra('¿Cuántos eran?', 0.24, -0.88, 0.09, '#7a1d1a', { peso: 'italic bold', al: 'left' }); p.parrafo('Trescientos. Más de mil. Dos mil. Depende de quién lo cuente.', 0.24, -0.99, 1.2, 0.055); };
-  P.capa('casas', -0.9, { ancho: 1.86, alto: 1.7, arte: (p) => { p.raya([[1.0, 1.55], [1.0, 1.0]], '#5a2a24', 0.028); nube(p, 1.0, 1.5, 1.1, '#5a2a24'); vecina(p, -1.84, -1.1, 1.15, '#5e4a44', 1); vecina(p, 1.1, 1.84, 1.1, '#4d4a52', 2); cerro(p, [[-1.12, 0.9], [-0.4, 1.3], [0.4, 1.32], [1.12, 0.9]], '#3d2d2a'); p.aguada('#1a0808', 14, 0.35); } });
+  P.capa('casas', -0.9, { ancho: 1.86, alto: 1.7, arte: (p) => { fondo(p, 'cielo-rojo', { x0: -1.84, x1: 1.84, h: 1.64 }); vecina(p, -1.84, -1.1, 1.15, '#5e4a44', 1); vecina(p, 1.1, 1.84, 1.1, '#4d4a52', 2); cerro(p, [[-1.12, 0.9], [-0.4, 1.3], [0.4, 1.32], [1.12, 0.9]], '#3d2d2a'); p.aguada('#1a0808', 14, 0.35); } });
   P.capa('comisaria', -0.42, { ancho: 1.02, alto: 1.4, arte: (p) => {
     p.caja(-1.0, 0, 2.0, 1.28, '#8a7f70', 0.014); p.aguada('#3a2420', 12, 0.3); for (let y = 0.02; y < 0.5; y += 0.1) p.raya([[-1.0, y], [1.0, y]], 'rgba(20,12,10,.35)', 0.007); p.caja(-1.02, 0.55, 2.04, 0.035, '#b9ad98', 0.01); p.caja(-1.02, 1.26, 2.04, 0.06, '#b9ad98', 0.012);
     for (const x of [-0.86, -0.42, 0.24, 0.68]) balcon(p, x, 0.72, 0.17, 0.34, x === 0.24 ? '#d99a3f' : N[0], x === 0.24 ? 0.8 : 0); p.caja(-0.5, 1.12, 1.0, 0.11, '#27324a', 0.01); p.letra('COMISARÍA', 0, 1.14, 0.08, '#efe6d0', { peso: 'bold' });
@@ -76,6 +76,7 @@ export function linchamiento() {
 }
 export const caso = {
   id: 'chipe', titulo: 'La muerte de El Chipé', fecha: '1936', sello: 'Nunca tuvo juicio', lema: 'Una ciudad contra un hombre', pliegos: [domingo, cerco, linchamiento],
+  cierre: { sabe: 'El Chipé apuñaló a dos jóvenes el 19 de julio de 1936. Ese mismo día, una multitud lo mató.', duda: 'Quién disparó, por qué, y cuánta gente había.' },
   ficha: {
     documentado: ['El agua del puerto, la terraza del Paseo del Muelle, el gancho y la gasolina, según el estudio de Pedro María Egea Bruno. El local se llamaba La Palma Valenciana.', 'Juan Vicente Fernández, El Chipé, estibador del puerto y matón del Molinete, murió el 19 de julio de 1936, después de apuñalar a dos miembros de las Juventudes Socialistas en la calle Balcones Azules.', 'Lo detuvieron dos cabos de la Guardia de Asalto y lo llevaron a la comisaría de la subida de San Diego.', 'Una multitud rodeó el coche en que lo trasladaban a la cárcel de San Antón. Recibió un disparo en la cabeza, arrastraron el cuerpo por la ciudad y lo enterraron en Los Remedios.', 'En 1918 había matado a su cuñado. Según los estudios consultados, porque maltrataba a su hermana. En los años treinta hacía de matón para la derecha local.'],
     dudoso: ['Cuánta gente había: las fuentes van de unas 300 personas a unas 2.000.', 'Por qué dispararon. El periódico La Tierra escribió que El Chipé hizo un movimiento como para huir. Otros relatos no lo recogen así.', 'Su edad también cambia de unas fuentes a otras.'],

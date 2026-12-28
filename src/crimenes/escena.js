@@ -5,6 +5,7 @@ import { Pincel, lienzo, azar } from './papel.js';
 import { cargaLaminas, material as muestra } from './laminas.js';
 import { creaLibro } from './encuadernado.js';
 import { crearVela } from './vela.js';
+import { ponPapel } from './idioma.js';
 const GRUESO = 0.2, TAPA = 0.05, VUELO = 0.06;
 
 export function tela(c, r, color = true) { const t = new THREE.CanvasTexture(c); if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = r.capabilities.getMaxAnisotropy(); return t; }
@@ -49,6 +50,6 @@ export function crearEscena(canvas, { movil, ppu = movil ? 300 : 460 }) {
   function tira(i) { const c = cache.get(i); s.remove(c.g); c.g.traverse((o) => { if (o.userData.comun) return; o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.emissiveMap?.dispose(); o.material.dispose(); } }); cache.delete(i); }
   function olvida(k) { for (const i of [...cache.keys()]) if (Math.abs(i - k) > 1) tira(i); }
   /** Cambia el caso: suelta los pliegos del anterior */
-  function usa(c) { for (const i of [...cache.keys()]) tira(i); caso = c; n = c.pliegos.length; }
+  function usa(c) { for (const i of [...cache.keys()]) tira(i); caso = c; n = c.pliegos.length; ponPapel(c.papel); }
   return { r, s, cam, monta, coloca, olvida, usa, cache, vela, listo, libro: () => libro, THREE };
 }

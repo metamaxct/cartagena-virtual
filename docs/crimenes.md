@@ -1,6 +1,6 @@
 # Libro desplegable: crímenes de Cartagena
 
-Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos. Nueve, por fecha: Francisco Romero (1771), el general Borja (1808), el fuerte de San Julián (1886), calle de San Roque (1889), El Descargador (1916), calle de la Piedra (1926), Los Habaneros (1927), El Chipé (1936) y La Aljorra (1948-49). El de Cala Cortina queda fuera: es reciente y hay familia viva.
+Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos. Doce, por fecha: Francisco Romero (1771), el general Borja (1808), el fuerte de San Julián (1886), calle de San Roque (1889), El Descargador (1916), calle de la Piedra (1926), Los Habaneros (1927), el pan envenenado (1935), El Chipé (1936), La Aljorra (1948-49), las tres copas (Mazarrón, 1956) y la bahía de Portmán (1957-1990). El de Cala Cortina queda fuera: es reciente y hay familia viva.
 
 - `src/crimenes/plegado.js`: geometría. Cada cartulina es rígida y su sitio sale solo de la apertura del libro.
 - `src/crimenes/pliego.js`: montador (`capa`, `fig`, `plana`, `solapa`, `corre`, `levanta`, `embiste`, `tirador`, `gesto`). `embiste` es la figura que se abalanza hacia quien lee: no se ve hasta que salta.
@@ -10,7 +10,7 @@ Página `crimenes.html`, enlazada desde `miniatura.html`. Solo casos históricos
 - `src/crimenes/decorado.js` y `horror.js`: casas, muebles y paisaje; sombras al acecho, armas, caras de papel y manchas.
 - `src/crimenes/casos/<caso>.js`: un caso entero (pliegos, textos, ficha y fuentes). `todos.js` es la lista del índice.
 - `src/crimenes/escena.js` y `libro.js`: mesa, libro, cámara, gestos y voz. `vela.js`: vela, llama y su luz, la única que da sombra.
-- `src/crimenes/ruidos.js`: crujidos, latido, golpe, disparo y multitud, sintetizados.
+- `src/crimenes/ruidos.js`: crujidos, latido, golpe, disparo y multitud, sintetizados. `TOMAS` dice cuáles usan una toma de ElevenLabs (`assets/crimenes/sonidos`, la prepara `scripts/crimenes/sonidos.py`); sin toma, suena el sintetizado.
 - `scripts/crimenes-madera.py`: hornea la madera de la mesa en `assets/crimenes/mesa-*.webp`.
 - `assets/crimenes/<caso>/<pliego>[-<gesto>].mp3`: una toma de Cora por texto. En los textos, `*palabra*` marca el énfasis.
 
@@ -28,6 +28,14 @@ Sustos: un gesto con `susto: true` (o el nombre de un ruido) cruje un segundo mi
 
 Reglas de contenido: solo se afirma lo leído en las fuentes; las leyendas se llaman leyendas; quien fue acusado no se presenta como culpable; quien no consta condenado no se nombra. La sangre es solo papel rojo: ni heridas ni cuerpos. Las sombras y caras no son retrato de nadie, y la ficha lo dice.
 
+El cierre: en la última página, `›` pasa a ser `✓` y abre `#cierre`, con el tampón, «Lo que se sabe» y «Lo que no» (`cierre: { sabe, duda }` del caso, solo con datos de la ficha) y el botón de compartir (`casos/<id>.html`). La lista de sumarios marca los cerrados (`cartagena-casos-v1`) y los que están a medias (`cartagena-abiertos-v1`).
+
+## Inglés
+
+`?l=en`, el botón de la barra o el idioma del juego; nunca el del navegador. La voz sigue en español. `idioma.js` cambia los textos del caso (`traduce`) y lo impreso en el papel (`papel`, dentro de `letra` y `parrafo`). Los textos están en `src/crimenes/en/` (`a.js`, `b.js`, `c.js` por fechas, `comun.js` los menús, `todos.js` la lista) y los menús en español, en `textos.js`. Si se añade un caso o una palabra al papel, la prueba «inglés» dice lo que falta. `letras.js` es quien la busca: recorre los dibujos con un pincel falso.
+
+Las tres copas no lleva sustos ni cuenta el método, y su ficha da el teléfono 024.
+
 ## Vídeos y shorts
 
 `scripts/crimenes/videos.py` los dibuja cuadro a cuadro desde el propio libro, con el servidor en marcha (`python scripts/serve.py 8796`). Salen en `maquetas/crimenes/N-<caso>/` (N es el orden de publicación, `PUESTO`, no el del libro), que no se sube a git: largo 4K con `.es.srt` y capítulos, short vertical, miniatura, portada y textos de publicación.
@@ -35,7 +43,7 @@ Reglas de contenido: solo se afirma lo leído en las fuentes; las leyendas se ll
 - `videos.py largo <caso>`: usa las mismas tomas de Cora que el libro (`raw/cora/crimenes/`).
 - `videos.py short <caso>`: guion en `scripts/crimenes/guiones.txt`, toma en `raw/cora/crimenes-shorts/<caso>.mp3`. `gesto!` en el guion es un susto y deja hueco en la voz.
 - `videos.py mini` y `videos.py textos` (`textos_crimenes.py`): miniaturas, títulos, descripciones y etiquetas.
-- `trailer.py ancho|alto|extras`: tráiler de 54 segundos con los nueve casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
+- `trailer.py ancho|alto|extras`: tráiler de 54 segundos con los nueve primeros casos, 4K y vertical, en `maquetas/crimenes/0-trailer/`. Guion y planos en `trailer.txt`, toma en `raw/cora/crimenes-shorts/trailer.mp3`, música propia por código.
 - `--lamina` enseña un fotograma por plano sin grabar; `--supuesto` prueba un short sin voz.
 
 No más de dos grabaciones a la vez. Los datos de un short salen solo de los textos ya comprobados del libro.

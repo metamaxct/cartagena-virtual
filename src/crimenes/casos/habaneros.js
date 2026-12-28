@@ -3,13 +3,13 @@ import { Pliego, impreso, letrero, etiqueta } from '../pliego.js';
 import { hoja } from '../papel.js';
 import { mujer, hombre } from '../figuras.js';
 import { acecho, mancha, browning, fogonazo, ROJO, NEGRO } from '../horror.js';
-import { N, LUZ, MAD, MAD2, cristales, balcon, vecina, cerro, nube, farola, adoquin, alfombra, tablas, pared } from '../decorado.js';
+import { N, MAD, MAD2, balcon, vecina, cerro, farola, adoquin, tablas, pared, fondo } from '../decorado.js';
 
 export function hotel() {
   const P = Pliego('hotel');
   P.pag.izq = (p) => { hoja(p); adoquin(p, -2.02, 0, -0.62, 0.62); for (const y of [-0.42, -0.26]) p.raya([[-2.02, y], [0, y]], '#4b5058', 0.022); impreso(p, -2.12, 'Los Habaneros', '19 de octubre de 1927', 'Casa de viajeros en las Puertas de San José, número 60. En la habitación 8 vive un capitán de infantería de Marina, ya retirado.'); };
   P.pag.der = (p) => { hoja(p); adoquin(p, 0, 1.98, -0.42, 0.62); for (const y of [-0.32, -0.2]) p.raya([[0, y], [1.98, y]], '#4b5058', 0.022); p.caja(0.74, -1.17, 1.2, 0.62, '#2a1a12', 0.006); p.caja(0.79, -1.12, 1.1, 0.52, '#8a1f22', 0.004); p.aguada('#3a0a0c', 6, 0.12); p.letra('Pasan de', 0.2, -0.8, 0.075, '#4a1f1a', { peso: 'bold', al: 'left' }); p.letra('las ocho', 0.2, -0.9, 0.075, '#4a1f1a', { peso: 'bold', al: 'left' }); };
-  P.capa('ciudad', -0.8, { ancho: 1.9, alto: 1.9, arte: (p) => { for (const [x, y] of [[-1.3, 1.6], [0.95, 1.7]]) p.raya([[x, y], [x, 1.1]], '#c9b9a2', 0.028); nube(p, -1.3, 1.57, 1.2, '#d9c7ad'); nube(p, 0.95, 1.67, 1.2, '#cdb89c'); cerro(p, [[-1.9, 1.0], [-1.1, 1.24], [0, 1.14], [1.0, 1.32], [1.9, 1.0]], '#8f8a66'); vecina(p, -1.88, -1.22, 0.98, '#a98a72', 1); vecina(p, 1.25, 1.88, 0.92, '#9aa09a', 2); p.aguada('#5a3a28', 12, 0.24); } });
+  P.capa('ciudad', -0.8, { ancho: 1.9, alto: 1.9, arte: (p) => { fondo(p, 'cielo-alba', { x0: -1.88, x1: 1.88, h: 1.84, espejo: true }); cerro(p, [[-1.9, 1.0], [-1.1, 1.24], [0, 1.14], [1.0, 1.32], [1.9, 1.0]], '#8f8a66'); vecina(p, -1.88, -1.22, 0.98, '#a98a72', 1); vecina(p, 1.25, 1.88, 0.92, '#9aa09a', 2); p.aguada('#5a3a28', 12, 0.24); } });
   letrero(P, 'UN DISPARO EN', 'LOS HABANEROS', '1927', 0.5);
   P.capa('casa', -0.32, { ancho: 1.12, alto: 1.46, arte: (p) => {
     p.caja(-1.1, 0, 2.2, 1.32, '#a8763f', 0.014); p.aguada('#5a2f1a', 12, 0.28); p.caja(-1.1, 0, 2.2, 0.56, '#7a6a58', 0.01); p.caja(-1.12, 0.55, 2.24, 0.035, '#d9c7a0', 0.01); p.caja(-1.12, 1.3, 2.24, 0.05, '#d9c7a0', 0.012); for (let x = -1.06; x < 1.1; x += 0.12) p.caja(x, 1.26, 0.04, 0.04, '#c4b18a', 0.004); p.caja(-1.1, 1.35, 2.2, 0.08, '#8f6334', 0.008);
@@ -82,6 +82,7 @@ export function versiones() {
 }
 export const caso = {
   id: 'habaneros', titulo: 'Un disparo en Los Habaneros', fecha: '1927', sello: 'La víctima vivió', lema: 'La habitación número ocho', pliegos: [hotel, escalera, versiones],
+  cierre: { sabe: 'El 19 de octubre de 1927, un capitán retirado disparó a Dolores Lozano. Al día siguiente, ella mejoraba.', duda: 'Por qué lo hizo, y qué fue de los dos después.' },
   ficha: {
     documentado: ['El suceso, el 19 de octubre de 1927, pasadas las ocho de la mañana, en la casa de viajeros Los Habaneros, Puertas de San José, 60.', 'Dolores Lozano Martínez, criada, de 61 años, fue herida en el cuello en la escalera. La operaron en el Hospital de Caridad y al día siguiente mejoraba. Le extrajeron la bala y astillas de la mandíbula.', 'El agresor era un capitán de infantería de Marina, retirado, de 67 años, huésped de la habitación 8. Lo desarmó un revisor del tranvía y quedó detenido en el Arsenal.', 'Las dos versiones del motivo, publicadas por El Porvenir.'],
     dudoso: ['Qué manchó Dolores con la pomada: la línea del periódico no se lee bien. Aquí se dibuja una almohada.', 'No hemos encontrado qué pasó después: ni si Dolores se recuperó del todo ni si él fue juzgado.', 'Una crónica reciente habla de un capitán en activo. El periódico de 1927 dice que estaba retirado: seguimos al periódico.'],

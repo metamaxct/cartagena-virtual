@@ -20,13 +20,14 @@ export const FUERA = {
   romero: ['No se sabe en qué punto de la ciudad ocurrió.', 'Nobody knows where in the city it happened.'],
   sanjulian: ['En el castillo de San Julián, sobre un monte.', 'At the Castillo de San Julián, on a hill.'],
   descargador: ['En La Unión.', 'In La Unión.'], aljorra: ['En La Aljorra, al norte.', 'In La Aljorra, to the north.'],
+  pan: ['En La Aljorra y otros pueblos del Campo de Cartagena.', 'In La Aljorra and other villages of the Campo de Cartagena.'], copas: ['En la playa de Nares, en Mazarrón.', 'On Nares beach, in Mazarrón.'], portman: ['En Portmán, junto a La Unión.', 'In Portmán, by La Unión.'],
   tetuan: ['La fragata se hundió en el puerto. No marcamos el punto exacto.', 'The frigate sank in the harbour. We do not mark the exact spot.'],
   animas: ['En el Campo de Cartagena. La verja es la del cementerio de los Remedios.', 'In the Campo de Cartagena. The gate is the one at the Los Remedios cemetery.'],
   mancha: ['Cerca de El Albujón.', 'Near El Albujón.'], mina: ['En la Sierra Minera, junto a La Unión.', 'In the Sierra Minera, by La Unión.'],
   gines: ['En Cabo de Palos y el monte Miral.', 'At Cabo de Palos and Monte Miral.'], sirio: ['Frente a Cabo de Palos.', 'Off Cabo de Palos.'],
   baron: ['En una isla privada del Mar Menor.', 'On a private island in the Mar Menor.'], castillitos: ['En Cabo Tiñoso.', 'At Cabo Tiñoso.'],
 };
-const TODO = [...CASOS.map((c) => ({ tipo: 'crimen', id: c.id, en: c.en, titulo: [c.titulo, c.titulo], cuando: [c.fecha, c.fecha.replace(' y ', ' and ')], href: `./crimenes.html#${c.id}` })), ...LISTA.map((h) => ({ tipo: 'sombra', id: h.id, en: SOMBRAS[h.id].en, titulo: [h.titulo, INGLES[h.id][0]], cuando: [h.lugar, INGLES[h.id][1]], href: h.id === 'sirio' ? './sombras.html' : `./sombras.html?h=${h.id}` }))];
+const TODO = [...CASOS.map((c) => ({ tipo: 'crimen', id: c.id, en: c.en, titulo: [c.titulo, c.ingles], cuando: [c.fecha, c.fecha.replace(' y ', ' and ')], href: `./crimenes.html#${c.id}` })), ...LISTA.map((h) => ({ tipo: 'sombra', id: h.id, en: SOMBRAS[h.id].en, titulo: [h.titulo, INGLES[h.id][0]], cuando: [h.lugar, INGLES[h.id][1]], href: h.id === 'sirio' ? './sombras.html' : `./sombras.html?h=${h.id}` }))];
 export const LEJOS = TODO.filter((q) => FUERA[q.id]).map((q) => ({ ...q, porque: FUERA[q.id] }));
 /** balizas: { id, x, z } de la audioguía */
 export const paradas = (balizas) => ORDEN.map((id) => { const { x, z } = CALLE[id] ?? PROPIOS.find((p) => p.id === id) ?? balizas.find((b) => b.id === id), [es, en, nota, note] = NOMBRES[id]; return { id, x, z, nombre: [es, en], nota: nota ? [nota, note] : null, cosas: TODO.filter((q) => q.en === id && !FUERA[q.id]) }; });

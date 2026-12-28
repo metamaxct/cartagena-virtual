@@ -26,13 +26,14 @@
       <span class="hueco"></span>
       <button class="colgante" id="casos">Sumarios</button>
       <button class="colgante" id="real">Qué es real</button>
+      <button class="colgante" id="idioma" lang="en" aria-label="Switch to English">English</button>
       <button class="colgante" id="voz" aria-pressed="true">Con voz</button>
     </nav>
     <div id="portada">
       <h1 class="oculto">Crímenes de Cartagena</h1>
       <div class="orden">
         <span class="lacre" aria-hidden="true"></span>
-        <p>Nueve casos reales, instruidos en papel. Se tira, se abre y a veces <em>salta</em>.<small>Mejor a oscuras y con sonido. Hay sustos.</small></p>
+        <p>Doce casos reales de Cartagena y alrededores, instruidos en papel. Se tira, se abre y a veces <em>salta</em>.<small>Mejor a oscuras y con sonido. Hay sustos.</small></p>
         <button id="abrir" disabled><b>Preparando el sumario…</b></button>
         <button id="elegir">Elegir un sumario</button>
       </div>
@@ -46,8 +47,9 @@
       </div>
       <button class="paso" id="sigue" aria-label="Página siguiente">›</button>
     </section>
-    <dialog id="indice"><p class="folio">Juzgado de papel · Cartagena</p><h2 tabindex="-1">Sumarios abiertos</h2><ul></ul><button class="cierra" data-cierra>Volver al libro</button></dialog>
+    <dialog id="indice"><p class="folio">Juzgado de papel · Cartagena</p><h2 tabindex="-1">Sumarios</h2><ul></ul><button class="cierra" data-cierra>Volver al libro</button></dialog>
     <dialog id="ficha"><p class="folio"></p><h2 tabindex="-1">Qué es real</h2><div></div><button class="cierra" data-cierra>Volver al libro</button></dialog>
+    <dialog id="cierre"><p class="folio"></p><h2 tabindex="-1">Fin del sumario</h2><span class="tampon" aria-hidden="true">Sumario<br>cerrado</span><h3 class="si t-sabe">Lo que se sabe</h3><p class="sabe"></p><h3 class="duda-t t-duda">Lo que no</h3><p class="duda"></p><div class="mandos"><button class="cierra" id="otro"></button><button class="papelito" id="comparte" aria-live="polite">Compartir</button><button class="papelito" id="dudas">Qué es real</button><button class="papelito cierra-llano" data-cierra>Volver al libro</button></div></dialog>
     <noscript>Este libro necesita JavaScript.</noscript>
     <script>
       // Abierta desde un lugar del juego: el visor ya trae su botón de volver, y este enlace cargaría el menú dentro.

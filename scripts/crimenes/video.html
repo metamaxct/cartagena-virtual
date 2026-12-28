@@ -13,7 +13,7 @@
   /** Cada ruido del libro, sintetizado aparte: vuelve como estéreo de 48 kHz para colocarlo en su instante */
   async function ruido(nombre, args, n) {
     const SR = 48000, c = new OfflineAudioContext(2, SR * 3, SR), viejo = window.AudioContext; Object.defineProperty(c, 'state', { value: 'running' });
-    window.AudioContext = function () { return c; }; const m = await trae(`src/crimenes/ruidos.js?toma=${n}`); m[nombre](...args); window.AudioContext = viejo;
+    window.AudioContext = function () { return c; }; const m = await trae(`src/crimenes/ruidos.js?toma=${n}`); await m.listas(); m[nombre](...args); window.AudioContext = viejo;
     const r = await c.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), par = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++) { par[2 * i] = L[i]; par[2 * i + 1] = R[i]; } return b64(new Uint8Array(par.buffer));
   }
 

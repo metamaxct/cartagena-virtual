@@ -15,7 +15,12 @@ FIGURAS = {
     'gente1771': (['bandido1', 'bandido2', 'escribano', 'soldado18', 'preso18'], 620), 'trabuco': (['trabuco'], 1000), 'cadalso': (['horca', 'jaula', 'latigo', 'garrote'], 620), 'gente1808': (['general08', 'corre08', 'fraile', 'oficial08'], 620), 'objetos1808': (['aldaba', 'bicornio', 'arca', 'sierra'], 460),
     'gente1886': (['rebelde', 'soldado86', 'general86', 'viuda86'], 620), 'fusilero': (['fusilero'], 1000), 'canon': (['canon'], 820), 'verdugo': (['verdugo'], 1000), 'gente1916': (['minero', 'minera', 'zagal', 'soldado16'], 620), 'tiradores': (['tiradores'], 620), 'objetos1916': (['carburo', 'mascara'], 460),
     'entierro': (['entierro'], 620), 'gestos': (['quita', 'senala', 'piedra'], 620), 'lecho': (['lecho'], 620), 'bustos': (['busto-el', 'busto-ella', '', 'humo', 'colcha'], 460), 'cielo': (['nube1', '', 'luna', 'sol', 'arbol', '', ''], 420), 'molino': (['molino', 'farola', 'mecido'], 620), 'objetos': (['chaqueta', '', 'silla', 'quinque', '', 'lacre'], 460), 'vehiculos': (['tranvia', 'coche'], 420),
+    'gente1935': (['panadero', 'inspector', 'boticario', 'vecina35', 'carretero', 'se-va'], 620), 'objetos1935': (['saco', 'hogaza', 'laboratorio', 'carro', '', 'mazo', 'tintero'], 460), 'gente1956': (['el56', 'ella56', 'otra56', 'taxista', 'pescador', 'buzo'], 620),
+    'copas': (['copas'], 620), 'objetos1956': (['taxi', 'gafas', 'reloj'], 460), 'gente1986': (['redes', 'aldeana', 'minero60', 'voluntario', 'voluntaria'], 620), 'tuberia': (['tuberia'], 1000), 'columna': (['columna'], 1000), 'mano-saco': (['mano-saco'], 1000),
+    'barcas': (['velero', 'varada', 'zodiac'], 620), 'objetos1986': (['noray', 'excavadora', 'bidon', 'lodo'], 460),
 }
+# lámina partida en cuatro viñetas, sin croma: cielos y paisajes que hacen de fondo
+CUADROS = {'cielos': ['cielo-luna', 'cielo-rojo', 'cielo-lluvia', 'cielo-alba'], 'bahias': ['bahia-azul', 'bahia-gris', 'cala-noche', 'cala-alba']}
 TIRAS = {'turba': 620, 'gentio': 460, 'gentio18': 460, 'turba08': 620, 'mineros': 620}  # llenan el encuadre de lado a lado: solo se quita el verde
 MATERIALES = {'cal': ('cal', None), 'piel': ('piel', None), 'tablones': ('suelos', (0, 0)), 'adoquin': ('suelos', (1, 0)), 'sillar': ('suelos', (0, 1)), 'teja': ('suelos', (1, 1)), 'lana': ('telas', (0, 0)), 'tapiz': ('telas', (1, 0)), 'guardas': ('telas', (0, 1)), 'cantos': ('telas', (1, 1))}
 
@@ -46,6 +51,13 @@ def figuras(lam, nombres, alto):
         else: q = L == i + 1
         ys, xs = np.nonzero(q); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; r = c[y0:y1, x0:x1].copy(); r[..., 3] *= nd.binary_dilation(q[y0:y1, x0:x1], iterations=2); print(nombre, guarda(r, alto, nombre))
 def tira(lam, alto): c, _ = sin_verde(Image.open(ORI / f'{lam}.jpg')); ys = np.nonzero((c[..., 3] > .5).sum(1) > 4)[0]; print(lam, guarda(sangra(ilumina(c))[ys.min():], alto, lam))
+def cuadros(lam, nombres):
+    im = Image.open(ORI / f'{lam}.jpg').convert('RGB'); a = np.asarray(im.convert('L')).astype('f4'); H, W = a.shape
+    def banda(eje, d, e):  # el marco de cada viñeta es una línea negra: se busca la última raya oscura y se entra un poco más
+        q = (a < 70).mean(eje); i = np.nonzero(q[d:e] > .6)[0]; return (d + i[0], d + i[-1]) if len(i) else (d, d)
+    cx, cy = banda(0, W * 45 // 100, W * 55 // 100), banda(1, H * 45 // 100, H * 55 // 100); m = 26
+    for n, (x0, x1, y0, y1) in zip(nombres, ((m, cx[0], m, cy[0]), (cx[1], W - m, m, cy[0]), (m, cx[0], cy[1], H - m), (cx[1], W - m, cy[1], H - m))):
+        c = im.crop((x0 + 7, y0 + 7, x1 - 7, y1 - 7)); f = np.asarray(c).astype('f4') / 255; Image.fromarray((np.clip(f ** .72 * 1.05, 0, 1) * 255 + .5).astype('u1')).save(LAM / f'{n}.webp', quality=84, method=6); print(n, c.size)
 def sin_costura(a, m=.18):  # funde los bordes con la textura corrida para que se repita sin corte
     h, w, _ = a.shape
     for eje, n in ((0, h), (1, w)):
@@ -64,6 +76,8 @@ if __name__ == '__main__':
     LAM.mkdir(parents=True, exist_ok=True); MAT.mkdir(parents=True, exist_ok=True); pide = sys.argv[1:]; ok = lambda n: not pide or n in pide
     for k, (n, a) in FIGURAS.items():
         if ok(k): figuras(k, n, a)
+    for k, n in CUADROS.items():
+        if ok(k): cuadros(k, n)
     for k, a in TIRAS.items():
         if ok(k): tira(k, a)
     for k, (l, q) in MATERIALES.items():

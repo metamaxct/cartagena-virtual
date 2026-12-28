@@ -3,7 +3,7 @@ import { Pliego, impreso, letrero, etiqueta } from '../pliego.js';
 import { hoja } from '../papel.js';
 import { mujer, hombre, guardia } from '../figuras.js';
 import { acecho, mancha, desgarro, ROJO, NEGRO } from '../horror.js';
-import { N, LUZ, MAD, MAD2, cristales, vecina, cerro, nube, adoquin, tablas, portezuela, silla, molino, cal, quinque } from '../decorado.js';
+import { MAD, cristales, vecina, cerro, adoquin, tablas, portezuela, silla, molino, cal, quinque, fondo } from '../decorado.js';
 const { PI } = Math;
 const mosca = (p, x, y, k = 1) => { p.disco(x, y, 0.01 * k, 0.007 * k, '#0d0b0d', 0.003); for (const s of [-1, 1]) p.disco(x + s * 0.008 * k, y + 0.008 * k, 0.008 * k, 0.004 * k, '#7d858c', 0); };
 
@@ -11,7 +11,7 @@ export function olor() {
   const P = Pliego('olor');
   P.pag.izq = (p) => { hoja(p, '#dcd2bb'); adoquin(p, -2.02, 0, -0.62, 0.62); impreso(p, -2.12, 'Nadie abre la puerta', 'Octubre de 1926', 'Calle de la Piedra, número 1, en lo alto del Molinete. Una casa humilde con un solo inquilino. Lleva días sin dejarse ver.'); };
   P.pag.der = (p) => { hoja(p, '#dcd2bb'); adoquin(p, 0, 1.98, -0.5, 0.62); p.letra('10 de octubre', 0.24, -0.85, 0.085, '#4a1f1a', { peso: 'bold', al: 'left' }); p.parrafo('Un domingo.', 0.24, -0.96, 1, 0.055); };
-  P.capa('cielo', -0.9, { ancho: 1.9, alto: 1.9, arte: (p) => { for (const [x, y] of [[-0.72, 1.6], [0.12, 1.72], [0.86, 1.6]]) p.raya([[x, y], [x, 1.05]], '#4b4a5a', 0.028); nube(p, -0.72, 1.57, 1.1, '#4b4a5a'); nube(p, 0.12, 1.69, 1.0, '#5a5868'); nube(p, 0.86, 1.57, 1.15, '#434252'); cerro(p, [[-1.9, 0.85], [-1.1, 1.1], [-0.2, 1.24], [0.8, 1.2], [1.9, 0.9]], '#4d4a3f'); molino(p, -1.32, 0.98, 0.95, '#8a7b66'); molino(p, 1.38, 0.95, 0.85, '#7c6f5e'); vecina(p, -1.88, -1.3, 0.72, '#6f5f56', 1, true); vecina(p, 1.12, 1.6, 0.74, '#5e6066', 2, true); vecina(p, 1.6, 1.89, 0.66, '#6a5a4c', 0); p.aguada('#0c0a14', 14, 0.34); } });
+  P.capa('cielo', -0.9, { ancho: 1.9, alto: 1.9, arte: (p) => { fondo(p, 'cielo-rojo', { x0: -1.88, x1: 1.88, h: 1.84, espejo: true }); cerro(p, [[-1.9, 0.85], [-1.1, 1.1], [-0.2, 1.24], [0.8, 1.2], [1.9, 0.9]], '#4d4a3f'); molino(p, -1.32, 0.98, 0.95, '#8a7b66'); molino(p, 1.38, 0.95, 0.85, '#7c6f5e'); vecina(p, -1.88, -1.3, 0.72, '#6f5f56', 1, true); vecina(p, 1.12, 1.6, 0.74, '#5e6066', 2, true); vecina(p, 1.6, 1.89, 0.66, '#6a5a4c', 0); p.aguada('#0c0a14', 14, 0.34); } });
   letrero(P, 'EL PRESTAMISTA DE LA', 'CALLE DE LA PIEDRA', '1926');
   P.capa('casa', -0.3, { ancho: 0.96, alto: 1.28, arte: (p) => {
     cal(p, -0.94, 0.94, 1.12, '#b8a88a', '#6d6052'); p.rec([[-0.97, 1.1], [-0.88, 1.25], [0.88, 1.25], [0.97, 1.1]], '#5e3529', 0.012); for (let x = -0.92; x < 0.92; x += 0.055) p.raya([[x, 1.11], [x * 0.95, 1.24]], 'rgba(15,6,4,.45)', 0.008); p.aguada('#3a2a20', 14, 0.3);
@@ -90,6 +90,7 @@ export function taberna() {
 }
 export const caso = {
   id: 'piedra', titulo: 'El prestamista de la calle de la Piedra', fecha: '1926', sello: 'Sin sentencia conocida', lema: 'Un olor que no se iba', pliegos: [olor, cordel, taberna],
+  cierre: { sabe: 'A Julio Castillo lo estrangularon en su casa en octubre de 1926. No fue un suicidio.', duda: 'Quién fue. Tres sospechosos lo negaron, y no hemos encontrado sentencia.' },
   ficha: {
     documentado: ['El hallazgo del cuerpo de Julio Castillo Calderón, de 51 años, el 10 de octubre de 1926, en el número 1 de la calle de la Piedra, y el olor que alertó a los vecinos.', 'La autopsia de los doctores Campos y Gutiérrez: estrangulado con un lazo, con golpes de haberse defendido y marcas de arrastre. Según los médicos, lo arrastraron cuando aún agonizaba.', 'La noche del jueves 7 en una taberna de la plaza del Sevillano, la chaqueta manchada, el cordel engrasado, el testimonio del niño y la reconstrucción de madrugada.', 'Seis detenidos y tres inculpados que lo negaron todo, según El Porvenir, El Eco de Cartagena y Cartagena Nueva.'],
     dudoso: ['Los cinco días sin verlo son los que calcularon los vecinos. La última noche conocida es la del jueves 7: tres días antes.', 'No hemos encontrado el juicio ni la sentencia. Los tres inculpados son aquí solo sospechosos, y por eso no se dan sus nombres.', 'Los periódicos no coinciden en dónde apareció la chaqueta: en casa de un amigo o de una amiga.', 'La muerte anterior de su hermano José, en la misma casa, sale de rumores que el propio periódico no quiso asegurar.'],

@@ -45,3 +45,22 @@ test('crímenes y teatro de sombras tienen su apartado en el menú principal, no
     assert.match(lee(f), /href="\.\/index\.html"/, f); assert.ok(!lee(f).includes('miniatura.html'), f);
   }
 });
+test('inglés: cada caso tiene todos sus textos, y no queda nada impreso en español', async () => {
+  const { CASOS: EN, PAPEL } = await import('../src/crimenes/en/todos.js'), { letras } = await import('../src/crimenes/letras.js'), { traduce } = await import('../src/crimenes/idioma.js'), falta = [];
+  for (const c of CASOS) {
+    const t = EN[c.id]; assert.ok(t?.titulo && t.sello && t.lema && t.cierre.sabe && t.cierre.duda, c.id);
+    for (const k of ['documentado', 'dudoso', 'imaginado']) assert.equal(t.ficha[k].length, c.ficha[k].length, `${c.id} ${k}`);
+    assert.deepEqual(Object.keys(t.pliegos), c.pliegos.map((f) => f().id), c.id);
+    for (const f of c.pliegos) { const P = f(), [titulo, es, g] = t.pliegos[P.id]; assert.ok(titulo && es); assert.deepEqual(Object.keys(g), P.gestos.map((x) => x.id), `${c.id}/${P.id}`); for (const [i, [a, b]] of Object.entries(g)) assert.ok(a && b, i); }
+    for (const f of traduce(c, t).pliegos) { const P = f(); for (const q of [P.es, ...P.gestos.map((g) => g.es)]) if (/[¿¡]|\b(que|los|las|una|para)\b/.test(q.replace(/Los \*?(Habaneros|Remedios|Alcázares)|Añón|Nadie/g, ''))) falta.push(q); }
+    for (const q of letras(c)) if (!(q in t.papel) && !(q in PAPEL) && !t.igual.includes(q) && /\p{L}/u.test(q)) falta.push(`${c.id}: ${q}`);
+    for (const q of [...Object.keys(t.papel), ...t.igual]) if (!letras(c).includes(q)) falta.push(`sobra ${c.id}: ${q}`);
+  }
+  assert.deepEqual(falta, []);
+});
+test('inglés: los menús tienen las mismas palabras y no lo elige el navegador', async () => {
+  const { TEXTOS: a } = await import('../src/crimenes/textos.js'), { TEXTOS: b } = await import('../src/crimenes/en/comun.js'), html = readFileSync(new URL('../crimenes.html', import.meta.url), 'utf8');
+  for (const k of Object.keys(a)) assert.equal(typeof b[k], typeof a[k], k); assert.doesNotMatch(readFileSync(new URL('../src/crimenes/idioma.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/sombras/idioma.js', import.meta.url), 'utf8'), /navigator\.language/);
+  for (const q of [...Object.keys(b.fijos), ...Object.keys(b.rotulos)]) for (const id of q.match(/#[\w-]+/g) ?? []) assert.ok(html.includes(`id="${id.slice(1)}"`), id);
+});
+test('cada caso se cierra con lo que se sabe y lo que no', () => { for (const c of CASOS) assert.ok(c.cierre?.sabe.length > 30 && c.cierre.duda.length > 20, c.id); });

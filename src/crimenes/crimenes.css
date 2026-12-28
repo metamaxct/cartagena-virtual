@@ -8,7 +8,7 @@ canvas.pieza { cursor: pointer; } canvas.arrastra { cursor: grabbing; }
 :focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; } canvas:focus-visible { outline-offset: -4px; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
-.colgante, .orden, .texto, .paso, #piezas button, dialog, #indice li button, #abrir, #elegir, .cierra { background-image: var(--papel); background-size: 340px; background-blend-mode: hard-light; }
+.colgante, .orden, .texto, .paso, #piezas button, dialog, #indice li button, #abrir, #elegir, .cierra, .papelito { background-image: var(--papel); background-size: 340px; background-blend-mode: hard-light; }
 /* ---- barra: etiquetas de prueba colgadas de un cordel ---- */
 .barra { position: fixed; z-index: 2; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 12px; padding: env(safe-area-inset-top) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); pointer-events: none; }
 .barra::before { content: ''; position: absolute; left: 0; right: 0; top: calc(6px + env(safe-area-inset-top)); height: 2px; background: repeating-linear-gradient(105deg, #a9854f 0 4px, #6d4e28 4px 7px); box-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
@@ -59,11 +59,19 @@ dialog::backdrop { background: rgba(6, 3, 4, .78); } dialog h2 { font: 700 27px/
 #ficha div { font-size: 16px; } #ficha h3 { display: inline-block; margin: 14px 0 6px; padding: 4px 11px; font: 700 15px/1.2 var(--maquina); text-transform: uppercase; border: 2.5px double; transform: rotate(-1.2deg); mix-blend-mode: multiply; } #ficha .si { color: #24563a; } #ficha .duda { color: #85500c; } #ficha .no { color: var(--rojo); } #ficha .papel { color: #2b3f63; }
 #ficha ul { padding-left: 20px; margin: 0 0 12px; } #ficha li { margin: 6px 0; } #ficha a { color: #6d1c17; }
 .cierra { min-height: 46px; padding: 10px 20px; font: 700 15px/1 var(--maquina); color: #fff0d8; background-color: var(--rojo); } .cierra:hover { background-color: #a92528; }
+/* cómo va cada sumario */
+.estado { display: none; } [data-estado='cerrado'] .estado, [data-estado='medias'] .estado { display: block; position: absolute; right: 16px; top: -15px; padding: 4px 10px 5px; font: 700 12px/1 var(--maquina); color: #fff0d8; background: var(--rojo); } [data-estado='medias'] .estado { color: var(--tinta); background: #e0cda0; }
+/* cierre: la última hoja y el tampón */
+#cierre { width: min(640px, calc(100% - 20px)); overflow-x: hidden; } #cierre h2 { margin-bottom: 26px; } #cierre h3 { margin: 0 0 3px; font: 700 15px/1.2 var(--maquina); } #cierre .si { color: #24563a; } #cierre .duda-t { color: #85500c; } #cierre p:not(.folio) { margin: 0 0 16px; font-size: 17.5px; }
+.tampon { position: absolute; right: 30px; top: 46px; padding: 7px 14px 8px; text-align: center; font: 700 22px/1.05 var(--maquina); text-transform: uppercase; color: var(--rojo); border: 5px double var(--rojo); transform: rotate(-9deg); mix-blend-mode: multiply; opacity: .86; pointer-events: none; } .sellado .tampon { animation: sella .74s cubic-bezier(.6, 0, .9, .4) both; }
+@keyframes sella { 0%, 45% { opacity: 0; transform: rotate(-22deg) scale(2.6); } 84% { opacity: 1; transform: rotate(-9deg) scale(.94); } 100% { opacity: .86; transform: rotate(-9deg) scale(1); } }
+.mandos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .mandos #otro { flex: 1 0 100%; line-height: 1.25; } .papelito { flex: 1 0 auto; min-height: 44px; padding: 9px 15px; font: 700 14px/1.1 var(--maquina); color: var(--tinta); background-color: var(--kraft); } .papelito:hover { background-color: #d3ad72; }
 /* ---- pantallas pequeñas ---- */
 @media (max-width: 640px) {
   .barra { gap: 7px; padding-left: 8px; padding-right: 8px; } .colgante { padding: 12px 9px 6px; font-size: 12.5px; } .colgante[href] { padding-left: 13px; padding-right: 13px; } .colgante[href] span { display: none; }
   .orden { grid-template-columns: 1fr; padding: 16px 18px 14px 88px; } .orden p { font-size: 16px; grid-row: auto; } .lacre { left: 12px; width: 64px; height: 64px; margin-top: -32px; }
   #lectura { flex-wrap: wrap; gap: 7px; } .texto { order: -1; flex: 1 0 100%; padding: 9px 13px 11px 36px; } .texto::before { left: 26px; } .texto::after { left: 8px; } .texto p { font-size: 15.5px; line-height: 1.38; } .paso { flex: 1; height: 44px; font-size: 28px; } #piezas { gap: 6px; } #piezas button { font-size: 12.5px; padding-right: 9px; }
+  .barra .colgante:not([href]) { padding-left: 7px; padding-right: 7px; font-size: 11.5px; } .tampon { right: 14px; top: 40px; font-size: 17px; } #cierre p:not(.folio) { font-size: 16px; }
   dialog { padding: 18px 16px 22px; } dialog h2 { font-size: 22px; } #indice strong { font-size: 16px; } #indice li:nth-child(even) .ano { left: 80px; } #indice li:nth-child(3n) .ano { left: 150px; } .sello { max-width: 104px; font-size: 10.5px; padding: 4px 6px; }
 }
 @media (max-height: 520px) { #portada { padding-bottom: 8px; } }

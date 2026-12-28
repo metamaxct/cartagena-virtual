@@ -20,6 +20,7 @@ test('cada maqueta, caso e historia está en un lugar y solo en uno', () => {
   for (const l of L) assert.ok(l.maquetas.length + l.casos.length + (l.sombra ? 1 : 0), l.id);
 });
 test('los títulos y fechas son los del libro', () => { for (const c of CASOS) { const o = LIBRO.find((q) => q.id === c.id); assert.equal(c.titulo, o.titulo); assert.equal(c.fecha, o.fecha); } });
+test('los títulos ingleses son los del libro en inglés', async () => { const { CASOS: EN } = await import('../src/crimenes/en/todos.js'); for (const c of CASOS) assert.equal(c.ingles, EN[c.id].titulo); });
 test('los sitios con nombre de calle están sobre esa calle y ninguno dentro de un edificio', () => {
   const mapa = JSON.parse(lee('data/cartagena.json'));
   const lejos = (nombre, x, z) => Math.min(...mapa.roads.filter((r) => r.n === nombre).flatMap((r) => r.p.slice(1).map((b, i) => { const a = r.p[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); })));
