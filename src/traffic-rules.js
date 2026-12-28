@@ -76,3 +76,62 @@ export function approachLimit(car,dt,vehicles,player,walkers){
   }
   return limit;
 }
+
+// La línea de detención puede caer justo al otro lado de un nudo.
+export function signalLimit(car,perEdge){
+  car.redWait=false;
+  car.redGap=Infinity;
+  for(let i=0;i<2;i++){
+    const edge=i?car.next.edge:car.edge;
+    const base=(i?car.edge.len:0)-car.s-car.hl;
+    if(!edge||base>45)break;
+    const controls=perEdge.get(edge);
+    if(!controls)continue;
+    for(const c of controls){
+      const gap=base+c.stopAt;
+      if(c.dir!==(i?car.next.dir:car.dir)||c.state===2||gap<-.3||gap>45)continue;
+      if(c.state===1&&car.v**2/10>gap)continue;
+      car.redWait=true;
+      car.redGap=Math.min(car.redGap,Math.max(0,gap));
+    }
+  }
+  return Math.sqrt(6*car.redGap);
+}
+
+export function ringConflict(car,other,node){
+  if(other===car||!other.active||!other.edge.road.r||other.redWait||other.stuck>3||
+     Math.abs(other.y-car.y)>2.5)return false;
+  const end=other.dir>0?other.edge.b:other.edge.a;
+  const remain=other.edge.len-other.s;
+  if(end===node)return remain<5+other.v*2.4;
+  // El anillo suele estar partido a la altura de cada salida.
+  const next=other.next.edge;
+  return !!next?.road.r&&(other.next.dir>0?next.b:next.a)===node&&remain+next.len<5+other.v*2.4;
+}
+
+// Antes de invadir el carril contiguo, proyectar hasta el inicio del retorno.
+// Debe caber el vehículo adelantado más una separación longitudinal.
+export function passingClearance(car,slow,walkers){
+  const seconds=72/Math.max(1,(car.v+car.cruise)*.5);
+  const ahead=slow.s-car.s+seconds*Math.max(slow.v,slow.cruise);
+  if(ahead+car.hl+slow.hl+Math.max(4,slow.v*.85)>72)return false;
+  return !walkers?.some(w=>{
+    if(!w.active||!w.crossing||Math.abs(w.y-car.y)>2.5)return false;
+    const dx=w.crossing.x-car.x,dz=w.crossing.z-car.z;
+    const front=dx*car.fx+dz*car.fz;
+    return front>0 && front<104 && Math.abs(dx*car.fz-dz*car.fx)<10;
+  });
+}
+
+export function safePassingZone(car,signals,roadside,player){
+  const ahead=c=>c.dir===car.dir&&c.stopAt>=car.s-2&&c.stopAt<car.s+108;
+  if(signals.get(car.edge)?.some(ahead)||car.edge.rules?.some(r=>
+    r.dir===car.dir&&r.at>=car.s-2&&r.at<car.s+108))return false;
+  const occupied=v=>{
+    if(Math.abs(v.y-car.y)>2.5)return false;
+    const dx=v.x-car.x,dz=v.z-car.z;
+    const along=dx*car.fx+dz*car.fz,side=dx*car.fz-dz*car.fx;
+    return along> -32&&along<102&&side>1&&side<6;
+  };
+  return !(player.hw&&occupied(player))&&!roadside.some(v=>(v.active||v.parked)&&occupied(v));
+}

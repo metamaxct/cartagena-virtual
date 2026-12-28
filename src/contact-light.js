@@ -59,7 +59,7 @@ export function leafScatter(roots,world,mesh){
 }
 
 export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers=[]) {
-  const shade=pool(vehicles.length+walkers.length+230,false), shine=pool(80,true);
+  const shade=pool(5*vehicles.length+walkers.length*2+340,false), shine=pool(80,true);
   const beams=pool(vehicles.length+2,true,true);
   const leaves=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1).scale(.052,.009,.106),
     new THREE.MeshLambertMaterial(),600);
@@ -77,9 +77,26 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
     obj.updateMatrix();
     mesh.setMatrixAt(mesh.count++,obj.matrix);
   }
+  function wheels(x,y,z,yaw,rx,rz,pitch=0){
+    if(finish.grade.w===0||rz<1||(x-cx)**2+(z-cz)**2>42**2)return;
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    for(let i=-1;i<=1;i+=2)for(let j=-1;j<=1;j+=2){
+      const u=i*.81*rx,v=j*.62*rz;
+      add(shade,x+c*u+s*v,y-v*Math.sin(pitch),z-s*u+c*v,yaw,.24,.39,pitch);
+    }
+  }
   let cx=Infinity,cz=Infinity;
   const seats=[], lights=[], roots=[], treeGrid=new Map();
   const cell=(x,z)=>Math.floor(x/64)*65536+Math.floor(z/64);
+  // Los bancos y farolas son estáticos. Solo consultamos celdas próximas.
+  const streetGrid=new Map();
+  function store(x,z,type,item){
+    const id=cell(x,z);
+    if(!streetGrid.has(id))streetGrid.set(id,{seats:[],lights:[]});
+    streetGrid.get(id)[type].push(item);
+  }
+  for(const seat of benches)store(seat[1],seat[2],'seats',seat);
+  for(const lamp of lamps)store(lamp.x,lamp.z,'lights',lamp);
   for(const tree of trees){
     const id=cell(tree.x,tree.z);
     if(!treeGrid.has(id))treeGrid.set(id,[]);
@@ -99,15 +116,20 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
           roots.push([t.x,world.groundAt(t.x,t.z)+.255,t.z,radius]);
         }
       }
-      for(const [,x,z,,style] of benches) {
-        if((x-cx)**2+(z-cz)**2>85**2)continue;
-        const w=style.seats?THREE.MathUtils.clamp(style.seats*.24,.7,6):1.04;
-        seats.push([x,world.groundAt(x,z)+.206,z,-style.direction*Math.PI/180,w+.28,.62]);
-      }
-      for(const {x,z,angle} of lamps) {
-        if((x-cx)**2+(z-cz)**2>80**2)continue;
-        const a=x+.62*Math.sin(angle), b=z+.62*Math.cos(angle);
-        lights.push([a,world.groundAt(a,b)+.245,b]);
+      for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+        const items=streetGrid.get(cell(cx+i*64,cz+j*64));
+        if(!items)continue;
+        for(const [,x,z,,style] of items.seats) {
+          if((x-cx)**2+(z-cz)**2>85**2)continue;
+          const w=style.seats?THREE.MathUtils.clamp(style.seats*.24,.7,6):1.04;
+          seats.push([x,world.groundAt(x,z)+.206,z,-style.direction*Math.PI/180,w+.28,.62]);
+        }
+        for(const {x,z,angle} of items.lights) {
+          if((x-cx)**2+(z-cz)**2>80**2)continue;
+          const a=x+.62*Math.sin(angle), b=z+.62*Math.cos(angle);
+          lights.push([a,world.groundAt(a,b)+.245,b]);
+          if((x-cx)**2+(z-cz)**2<50**2)seats.push([x,world.groundAt(x,z)+.235,z,angle,.44,.44]);
+        }
       }
     }
     leaves.visible=finish.grade.w>=2;
@@ -127,6 +149,7 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
             add(beams,x,ground+.27,z,car.heading,1.42,5.3,-Math.atan2(ground-model.position.y,rz+5));
         }
       }
+      wheels(car.x,model.position.y+.025,car.z,car.heading,rx,rz,model.rotation.x);
       add(shade,car.x,model.position.y+.025,car.z,car.heading,rx*1.35,rz*1.28,model.rotation.x,model.rotation.z);
     }
     for(const v of vehicles) {
@@ -139,10 +162,13 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
           if(Math.abs(ground-v.y)<1.6)add(beams,x,ground+.265,z,v.heading,2.25,4.7,-Math.atan2(ground-v.y,ahead));
         }
       }
+      wheels(v.x,v.y+.245,v.z,v.heading,v.hw,v.hl,-v.pitch);
       add(shade,v.x,v.y+.245,v.z,v.heading,v.hw*1.35,v.hl*1.24,-v.pitch);
     }
     for(const w of walkers){
       if(!w.active||(w.x-pos.x)**2+(w.z-pos.z)**2>45**2)continue;
+      if(finish.grade.w>0 && (w.x-pos.x)**2+(w.z-pos.z)**2<22**2)
+        add(shade,w.x,w.y+(w.crossing ? .16 : Math.max(.24,(w.lift??0)+.02)),w.z,w.heading??0,.22,.21);
       add(shade,w.x,w.y+(w.crossing ? .16 : Math.max(.24,(w.lift??0)+.02)),w.z,w.heading??0,.37,.49);
     }
     for(const seat of seats)add(shade,...seat);
@@ -176,7 +202,11 @@ export function contactLight(scene,world,vehicles,benches,lamps,trees=[],walkers
     if(beams.visible)beams.instanceMatrix.needsUpdate=true;
     shade.visible=shade.count>0;
     shine.visible=shine.count>0;
-    if(shade.visible)shade.instanceMatrix.needsUpdate=true;
+    if(shade.visible){
+      shade.instanceMatrix.clearUpdateRanges();
+      shade.instanceMatrix.addUpdateRange(0,shade.count*16);
+      shade.instanceMatrix.needsUpdate=true;
+    }
     if(shine.visible)shine.instanceMatrix.needsUpdate=true;
   };
 }

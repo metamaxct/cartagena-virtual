@@ -89,6 +89,8 @@ function makeBoat(spec, sea) {
   wake.renderOrder = 21;
   group.add(wake);
   const trail = [];
+  const stern=spec.length*.46,spread=spec.beam*.16;
+  const samples=[[],[]];
   let age = 0;
   let last = null;
   return {
@@ -98,27 +100,33 @@ function makeBoat(spec, sea) {
       age += dt;
       group.position.set(pose.x, sea.heightAt(pose.x, pose.z) + 0.08, pose.z);
       group.rotation.y = pose.heading;
-      if (last == null || Math.hypot(pose.x - last.x, pose.z - last.z) > 2.5) {
+      if (last == null || Math.hypot(pose.x - last.x, pose.z - last.z) > 1.15) {
+        if(last && Math.hypot(pose.x-last.x,pose.z-last.z)>12)trail.length=0;
         trail.push({ x: pose.x, z: pose.z, heading: pose.heading, time: age });
         last = pose;
       }
       while (trail.length > capacity || (trail.length && age - trail[0].time > 8)) trail.shift();
       let n = 0;
-      for (let i = 1; i < trail.length; i++) {
-        const a = trail[i - 1], b = trail[i];
+      for (let i = 0; i < trail.length; i++) {
+        const b = trail[i];
         for (const side of [-1, 1]) {
           const point = (sample, outer) => {
             const t = age - sample.time;
-            const width = side * (0.28 + t * (outer ? 0.52 : 0.11));
-            const x = sample.x + Math.cos(sample.heading) * width - Math.sin(sample.heading) * 2.4;
-            const z = sample.z - Math.sin(sample.heading) * width - Math.cos(sample.heading) * 2.4;
-            return { x, z, alpha: 0.36 * Math.max(0, 1 - t / 8) * (outer ? 0.14 : 1) };
+            const width = side * (spread + t * spec.speed * (outer ? .39 : .17));
+            const offset=stern+.09*Math.sin(sample.time*4.);
+            const x = sample.x + Math.cos(sample.heading) * width - Math.sin(sample.heading) * offset;
+            const z = sample.z - Math.sin(sample.heading) * width - Math.cos(sample.heading) * offset;
+            const froth=.45+.13*Math.sin(sample.time*9.+side+t*1.8);
+            return { x, z, y:sea.heightAt(x,z)+.04, alpha: froth * Math.max(0, 1 - t / 8) * (outer ? .07 : 1) };
           };
           const put = (p) => {
-            position.setXYZ(n, p.x, sea.heightAt(p.x, p.z) + 0.04, p.z);
+            position.setXYZ(n, p.x, p.y, p.z);
             color.setXYZW(n++, 0.72, 0.9, 0.94, p.alpha);
           };
-          const ai = point(a, false), bi = point(b, false), bo = point(b, true), ao = point(a, true);
+          const history=samples[side<0?0:1];
+          const ai=history[0],ao=history[1];
+          const bi=history[0]=point(b,false),bo=history[1]=point(b,true);
+          if(!i)continue;
           put(ai); put(bi); put(bo); put(ai); put(bo); put(ao);
         }
       }

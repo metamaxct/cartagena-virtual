@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image, ImageStat
 
 SCAN="""async()=>{
+ const {referenceFront}=await import("./src/frentes-revisados.js");
  const {cascoFront}=await import("./src/casco-balcones.js");
  const {world:w}=__debug, result=[];
  const modelled=new Set(JSON.parse(localStorage.getItem('cartagena-modelados')||'[]'));
@@ -14,7 +15,7 @@ SCAN="""async()=>{
    if(b.gone||b.h<3||w.industrial?.has(i)||w.axisShells?.has(i)||modelled.has(b.id))continue;
    let best=null;
    for(let j=0;j<b.p.length;j++){
-     if((!b.editorColor && cascoFront(b.id,j))||w.modelledEdges?.has(i+':'+j)||w.photoEdges?.has(i+':'+j))continue;
+     if((!b.editorColor && (cascoFront(b.id,j)||referenceFront(b.id,j)))||w.modelledEdges?.has(i+':'+j)||w.photoEdges?.has(i+':'+j))continue;
      const [a,c]=b.p[j],[u,v]=b.p[(j+1)%b.p.length],len=Math.hypot(u-a,v-c);
      if(len<5)continue;
      const x=(a+u)/2,z=(c+v)/2;

@@ -5,6 +5,7 @@
 //  - laneLayout / driveOffset: la disposición de carriles que comparten la pintura y el tráfico (traffic.js).
 // marks es data/marks.json (scripts/marks.mjs): límites de velocidad, calles sin marcas, rotondas y pasos de
 // peatones de OpenStreetMap. Sin él, todo se decide con la anchura y la clase de cada calle.
+import {byTile} from './tiles.js';
 import {inCentre} from './centro-vial.js';
 import * as THREE from '../vendor/three.module.js';
 import { isDrivable, SEA_LIMIT, tunnelFrame, tunnelFloor } from './world.js';
@@ -80,11 +81,12 @@ export function laneLayout(road) {
     const dividers = Array.from({ length: n - 1 }, (_, i) => -edge + width * (i + 1));
     layout = { n, oneWay: true, edge, width, centres, dividers, centre: false, double: false, drive: centres[Math.floor(n / 2)] };
   } else {
-    const surveyed = twoWayCounts(road);
+    // En una vía de 3 m sin marca central los dos sentidos comparten espacio.
+    const surveyed = w<5.4 && road.k==='unclassified' ? null : twoWayCounts(road);
     if (surveyed) layout = surveyedTwoWay(edge, w, surveyed);
     else if (road.lanes === 1 || w < 5.5) {
       const width = road.lanes === 1 ? w - 0.4 : w / 2;
-      layout = { n: 1, oneWay: false, edge, width, centres: [], dividers: [], centre: false, double: false, drive: Math.max(1, w / 4) };
+      layout = { n: 1, oneWay: false, edge, width, centres: [], dividers: [], centre: false, double: false, drive: w<4 ? 0 : Math.max(1, w / 4) };
     } else {
       const n = w >= 11 ? 4 : 2;
       const width = (w - 0.4) / n;
@@ -324,7 +326,10 @@ export function planMarkings(world, marks, options = {}) {
   const { radius = FULL_RADIUS, signRadius = SIGN_RADIUS, centre = [0, 0] } = options;
   const roads = world.data.roads;
   const attrs = matchMarks(roads, marks);
-  const surveyed=(x,z)=>!!marks?.controls && inCentre(x,z);
+  // En el mapa ampliado, las marcas provienen de los perfiles y cruces
+  // registrados. No generar prioridades ni límites de velocidad al azar.
+  const districts=!!marks?.districts;
+  const surveyed=(x,z)=>districts || (!!marks?.controls && inCentre(x,z));
   const unpainted=marks?.nodes?.filter(p=>p[2]==='U')??[];
   const bySignal=marks?.nodes?.filter(p=>p[2]==='L'||p[2]==='s')??[];
   const surface = makeSurface(world);
@@ -340,7 +345,7 @@ export function planMarkings(world, marks, options = {}) {
 
   // ----- 1. qué calles -----
   const major = (road) => rankOf(road) >= 4;
-  const include = (road) => road.p.some(([x, z]) => surveyed(x,z) || distance(x, z) < radius) || major(road);
+  const include = (road) => districts || road.p.some(([x, z]) => surveyed(x,z) || distance(x, z) < radius) || major(road);
   const paths = [];
   const joiners = [];
   for (const road of roads) {
@@ -429,6 +434,7 @@ export function planMarkings(world, marks, options = {}) {
   };
   const addZebra = (path, s, depth, source) => {
     const [x, z] = [pos(path, s, 0).x, pos(path, s, 0).z];
+    if(districts && world.buildingAt(x,z))return null;
     if(surveyed(x,z)&&(source==='heuristic'||unpainted.some(([u,v])=>(x-u)**2+(z-v)**2<6.25)))return null;
     if (path.zebras.some((zb) => Math.abs(zb.s - s) < depth + 1)) return null;
     const zebra = { path, s, depth, source, x, z, signals: false };
@@ -622,7 +628,7 @@ export function planMarkings(world, marks, options = {}) {
       gap(path,s-.55,s+.55);
     }
     if(marks?.controls)for(const zb of path.zebras){
-      if(!inCentre(zb.x,zb.z))continue;
+      if(!surveyed(zb.x,zb.z))continue;
       zb.signals ||= bySignal.some(([x,z])=>Math.hypot(zb.x-x,zb.z-z)<4);
       gap(path,zb.s-zb.depth/2-.4,zb.s+zb.depth/2+.4);
     }
@@ -900,7 +906,7 @@ export function planMarkings(world, marks, options = {}) {
       const d = tangent(path, s);
       const p = pos(path, s, lateral * (path.width / 2 + (options.gap ?? 0.55)));
       const { x, z } = p;
-      if (world.buildingAt(x, z) || world.onRoad(x, z) || inTunnel(x, z)) return false;
+      if (world.buildingAt(x, z) || world.onRoad(x, z) || world.obstacleAt?.(x,z) || inTunnel(x, z)) return false;
       if (crowded(x, z, options.spacing ?? 1.6)) return false;
       const axis = pos(path, s, 0);
       const road = surface(path, axis.x, axis.z, s) + ROAD_LIFT;
@@ -1027,7 +1033,16 @@ export function buildMarkings(world, marks, options = {}) {
     group.add(lod);
   }
   if (plan.signs.length) {
-    group.add(buildSigns(plan.signs));
+    const batches=byTile(()=>[],850);
+    for(const sign of plan.signs)batches.at(sign.x,sign.z).push(sign);
+    let material;
+    for(const batch of batches.values()){
+      const mesh=buildSigns(batch,material);
+      material=mesh.material;
+      mesh.computeBoundingBox();
+      mesh.cityBounds=mesh.boundingBox;
+      group.add(mesh);
+    }
     // Los postes se ven: frenan a quien se salga de la calzada contra ellos.
     for (const s of plan.signs) world.addObstacle(s.x, s.z, 0.25);
   }

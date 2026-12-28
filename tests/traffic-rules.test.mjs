@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {bindRoadRules,approachLimit} from '../src/traffic-rules.js';
+import {bindRoadRules,approachLimit,signalLimit,ringConflict,safePassingZone} from '../src/traffic-rules.js';
 import {buildGraph} from '../src/traffic.js';
 
 function setup(type='stop',toward=1){
@@ -51,4 +51,47 @@ test('El paso ocupado se protege desde antes de entrar en la calzada',()=>{
   assert.equal(limit([],[walker]),0);
   walker.active=false;
   assert.equal(limit([],[walker]),30/3.6);
+});
+
+test('el semáforo tras un cruce frena antes del cambio de tramo sin afectar al sentido opuesto',()=>{
+  const edge={len:30},next={};
+  const car={edge,s:26,hl:1.9,v:8,dir:1,next:{edge:next,dir:-1}};
+  const lamp={stopAt:5,dir:-1,state:0};
+  const signals=new Map([[next,[lamp]]]);
+  assert.ok(signalLimit(car,signals)<7);
+  assert.equal(car.redGap,7.1);
+  car.s=30;
+  car.edge=next;next.len=35;car.s=3.1;car.dir=-1;car.next={};
+  assert.equal(signalLimit(car,signals),0);
+  lamp.dir=1;
+  assert.equal(signalLimit(car,signals),Infinity);
+  lamp.dir=-1;lamp.state=1;
+  assert.equal(signalLimit(car,signals),Infinity);
+  lamp.state=2;
+  assert.equal(signalLimit(car,signals),Infinity);
+});
+
+test('la entrada cede a quien viene por el anillo aunque quede un tramo corto',()=>{
+  const car={y:1};
+  const other={active:true,dir:1,v:6,s:14,y:1,edge:{road:{r:true},len:20,b:5},next:{dir:1,edge:{road:{r:true},len:8,b:6}}};
+  assert.ok(ringConflict(car,other,5));
+  assert.ok(ringConflict(car,other,6));
+  other.next.edge.road.r=false;
+  assert.ok(!ringConflict(car,other,6));
+  other.y=8;
+  assert.ok(!ringConflict(car,other,5));
+});
+
+test('adelantar requiere carril libre sin pasos, semáforos ni coches en el ángulo muerto',()=>{
+  const car={x:0,z:0,y:0,fx:0,fz:1,s:10,dir:1,edge:{}},signs=new Map();
+  const player={hw:1,x:3,y:0,z:-5};
+  assert.ok(!safePassingZone(car,signs,[],player));
+  player.x=-3;
+  assert.ok(safePassingZone(car,signs,[],player));
+  assert.ok(!safePassingZone(car,signs,[{active:true,x:3,y:0,z:45}],player));
+  car.edge.rules=[{type:'walk',dir:1,at:80}];
+  assert.ok(!safePassingZone(car,signs,[],player));
+  car.edge.rules=[];
+  signs.set(car.edge,[{dir:1,stopAt:95}]);
+  assert.ok(!safePassingZone(car,signs,[],player));
 });

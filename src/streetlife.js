@@ -43,6 +43,11 @@ export function signalCrossings(marks, signals = [], maxDistance = 26) {
 }
 
 // Estado pequeño y comprobable por separado; solo inicia el cruce cuando todo el tráfico está en rojo.
+export function crossingTime(c,speed){
+  const required=c.length/Math.max(.1,speed)+.75;
+  return c.signals.every(s=>s.state===0 && (s.redSeconds??Infinity)>=required);
+}
+
 export function stepCrossing(person, dt, signals) {
   if (!person.active) {
     if (signals.length && signals.every((s) => s.state === 0)) {
@@ -84,8 +89,13 @@ export function createStreetLife(world, options = {}) {
     if(world.blockedAt(ax,az)||world.blockedAt(bx,bz)||world.onRoad(ax,az)||world.onRoad(bx,bz))continue;
     crossings.push({x:z.x,z:z.z,ax,az,bx,bz,ux,uz,length,signals:[],zebra:true,rest:0});
   }
-  function safeToStart(c,player){
-    if(!c.zebra)return c.signals.every(s=>s.state===0);
+  function safeToStart(c,player,speed){
+    if(!c.zebra){
+      if(!crossingTime(c,speed))return false;
+      // Una luz roja no garantiza que el último vehículo haya despejado el paso.
+      return !options.vehicles?.some(v=>v.active && v.v>.6 &&
+        (v.x-c.x)**2+(v.z-c.z)**2<(v.hl+v.v*1.35+2)**2);
+    }
     if(!live||c.rest>0||Math.hypot(player.x-c.x,player.z-c.z)<12)return false;
     return !options.vehicles.some(v=>v.active && Math.hypot(v.x-c.x,v.z-c.z)<6+v.v*1.7);
   }
@@ -185,6 +195,10 @@ export function createStreetLife(world, options = {}) {
     }
   }
   const seatsVisible = 150;
+  const attendance=staticPeople.map((_,i)=>seeded(i+11));
+  let seatedX,seatedZ,lastCapacity;
+  const occupied=new Set();
+  let painted=false;
   function update(dt, car = player, hour = 14) {
     const {late} = visitingHours(hour,new Date().getDay());
     const capacity = late ? 1 : hour < 7 || hour >= 23.5 ? 0 : hour >= 19 ? 0.62 : 0.86;
@@ -201,36 +215,42 @@ export function createStreetLife(world, options = {}) {
       }
       nearbyCrossings.sort((a, b) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z));
     }
-    let fixedChanged = false;
-    for (let i = 0; i < staticPeople.length; i++) {
-      const person = staticPeople[i];
-      const visible = seeded(i+11) < capacity && Math.hypot(person.x - car.x, person.z - car.z) <= seatsVisible;
-      if (!visible) {
-        if (fixedVisible[i]) {
-          for (const mesh of fixedMeshes) mesh.setMatrixAt(i, HIDDEN);
-          fixedVisible[i] = 0;
+    if(car.x!==seatedX||car.z!==seatedZ||lastCapacity!==capacity){
+      seatedX=car.x;seatedZ=car.z;lastCapacity=capacity;
+      let fixedChanged = false;
+      for (let i = 0; i < staticPeople.length; i++) {
+        const person = staticPeople[i];
+        const visible = attendance[i] < capacity && (person.x-car.x)**2+(person.z-car.z)**2<=seatsVisible**2;
+        if (!visible) {
+          if (fixedVisible[i]) {
+            for (const mesh of fixedMeshes) mesh.setMatrixAt(i, HIDDEN);
+            fixedVisible[i] = 0;
+            fixedChanged = true;
+          }
+          continue;
+        }
+        if (!fixedVisible[i]) {
+          const y = world.groundAt(person.x, person.z) + 0.02 + (person.seatLift ?? 0);
+          paint(fixed, i, person.x, y, person.z, person.angle, true);
+          fixedVisible[i] = 1;
           fixedChanged = true;
         }
-        continue;
       }
-      if (!fixedVisible[i]) {
-        const y = world.groundAt(person.x, person.z) + 0.02 + (person.seatLift ?? 0);
-        paint(fixed, i, person.x, y, person.z, person.angle, true);
-        fixedVisible[i] = 1;
-        fixedChanged = true;
+      if (fixedChanged) {
+        const alguien = fixedVisible.includes(1);
+        for (const mesh of fixedMeshes) { mesh.instanceMatrix.needsUpdate = true; mesh.visible = alguien; }
       }
     }
-    if (fixedChanged) {
-      const alguien = fixedVisible.includes(1);
-      for (const mesh of fixedMeshes) { mesh.instanceMatrix.needsUpdate = true; mesh.visible = alguien; }
-    }
+    occupied.clear();
+    for(const w of walkers)if(w.active)occupied.add(w.crossing);
     for(const c of nearbyCrossings)if(c.zebra&&c.rest>0)c.rest-=dt;
     for (const person of walkers) {
       const index = person.id;
       if (!person.active) {
-        const crossing = nearbyCrossings.find((c) => !walkers.some((other) => other !== person && other.active && other.crossing === c)
-          && safeToStart(c,car));
+        const crossing = nearbyCrossings.find((c) => !occupied.has(c)
+          && safeToStart(c,car,person.speed));
         if (crossing) {
+          occupied.add(crossing);
           person.crossing = crossing;
           person.active = true;
           person.progress = 0;
@@ -249,12 +269,13 @@ export function createStreetLife(world, options = {}) {
           for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
         } else paint(moving, index, person.x, person.y, person.z, Math.atan2(person.fx, person.fz), false,
           person.progress * c.length * 4.2 + person.id * 2);
-      } else for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
+      } else if(!painted)for (const mesh of movingMeshes) mesh.setMatrixAt(index, HIDDEN);
     }
+    painted=true;
     const cruzan = walkers.some((w) => w.active);
     for (const mesh of movingMeshes) {
       mesh.visible = cruzan;
-      mesh.instanceMatrix.needsUpdate = true;
+      if(cruzan)mesh.instanceMatrix.needsUpdate = true;
     }
   }
   return { group, update, walkers, crossings, setLive(value){live=value;}, seated: staticPeople.length, setSignals(next) { signals.splice(0, signals.length, ...next); } };

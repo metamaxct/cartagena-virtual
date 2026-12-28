@@ -1,4 +1,8 @@
 // Construye las mallas de la ciudad, agrupadas por cuadros (tiles.js).
+import {coveredGeometry} from './accesos-cubiertos.js';
+import {beam} from './landmarks-kit.js';
+import {drawReference,hasReference,referenceFront,flatBatch} from './frentes-revisados.js';
+import {passageGeometry} from './pasos-urbanos.js';
 import {cascoFront,balconada} from './casco-balcones.js';
 import { indexFaces } from './index-faces.js';
 import {roadCaps} from './centro-vial.js';
@@ -380,7 +384,7 @@ function roadMeshes(world, replacesRoad, halfLane) {
   const tiles = new Map();
   const theatre = world.data.extras?.theatre;
   for (const road of world.data.roads) {
-    if (road.t) continue;
+    if ((road.areaBoundary && road.k!=='pedestrian') || road.t || (replacesRoad && world.decks.flights?.has(road))) continue;
     const customized = replacesRoad && (['footway', 'pedestrian', 'path', 'living_street', 'service', 'unclassified'].includes(road.k)
       || (road.k === 'tertiary' && road.n === 'Calle del Duque') || (road.k === 'residential' && road.n === 'Calle Serreta'));
     // Los senderos del interior del Teatro Romano quedan bajo el graderío.
@@ -656,8 +660,11 @@ function buildingMeshes(world, group) {
   function append(n, shops, walls, roofs, balconies, screens) {
     const building = world.data.buildings[n];
     const { low, base, top } = buildingSpan(world, building);
-    const split = Math.min(low + GROUND_FLOOR, top);
+    const passage=building.passage && passageGeometry(building,world,base,top,roofs);
+    const covered=building.covered && coveredGeometry(building,world,base,top,roofs);
+    const split = covered?.level ?? passage?.level ?? Math.min(low + GROUND_FLOOR, top);
     const shell = world.axisShells?.get(n);
+    const reference=hasReference(building.id) && !building.editorColor && !shell;
     const barrio = inSantaLucia(building.p[0]);
     const palette = barrio ? SL_WALLS : WALLS;
     const wall = new THREE.Color(building.editorColor ?? TINTS[n] ?? palette[(n * 7 + building.p.length) % palette.length]);
@@ -667,10 +674,12 @@ function buildingMeshes(world, group) {
     const real = roofTable.get(n);
     // Las azoteas de Santa Lucía son claras (baldosa y pintura impermeable).
     const roof = real && !(barrio && real[1] === FLAT) ? roofColor(real[2], n) : new THREE.Color(barrio ? ['#d6d1c6', '#cbc4b6', '#dcd8cf'][n % 3] : ROOFS[(n * 3) % ROOFS.length]);
+    if(building.openRoof)return canopyGeometry(building,world,roofs,roof);
     const central = Math.hypot(building.p[0][0], building.p[0][1]) < 550 || barrio;
     for (const ring of [building.p, ...(building.holes ?? [])]) {
       const outer = ring === building.p;
-      let u = n % 4 / 4;
+      // El desplazamiento entero conserva la textura repetida y distingue portales.
+      let u = (n % 127) + n % 4 / 4;
       for (let i = 0; i < ring.length; i++) {
         const [ax, az] = ring[i];
         const [bx, bz] = ring[(i + 1) % ring.length];
@@ -678,11 +687,26 @@ function buildingMeshes(world, group) {
         if (len < 0.05) continue;
         const ux = (bx - ax) / len;
         const uz = (bz - az) / len;
-        const edgeKey = outer && central ? `${n}:${i}` : null;
+        if(outer && reference && referenceFront(building.id,i) &&
+           !world.modelledEdges?.has(`${n}:${i}`) && !world.photoEdges?.has(`${n}:${i}`)){
+          drawReference(flatBatch(roofs),building,i,base,low,top);
+          continue;
+        }
+        const edgeKey = outer && (central || cascoFront(building.id,i)) ? `${n}:${i}` : null;
         const free=edgeKey!==null && !world.photoEdges?.has(edgeKey) && !world.modelledEdges?.has(edgeKey);
         const style=free && !shell && !building.editorColor && cascoFront(building.id,i);
         const bays=style && style.bays.reduce((a,b)=>a+b);
-        const levels=style && Math.max(1,Math.round((top-split-.35)/FLOOR));
+        // Los portales de Portería se escalonan con los tres descansillos.
+        // Bajo cada uno queda zócalo de fábrica en vez de escaparates repetidos.
+        const flights=style?.stepped && world.decks.flights?.size===2
+          ? [...world.decks.flights.values()].sort((a,b)=>a.a.y-b.a.y) : null;
+        const landings=flights && [flights[0].a.y,flights[0].b.y,flights[1].b.y];
+        const parcels=style && style.bays.map((_,k)=>{
+          const floor=Math.min(top,Math.max(low,landings?.[k]??low));
+          const split=Math.min(top,floor+GROUND_FLOOR);
+          const levels=Math.max(1,Math.round((top-split-.35)/FLOOR));
+          return {floor,split,levels,step:(top-split)/levels};
+        });
         if(style)u=0;
         const next = u + (style?bays:len/BAY)/4;
         const quad = (out, y0, y1, color, v0, v1, lo, hi) => {
@@ -700,7 +724,7 @@ function buildingMeshes(world, group) {
           const sill = Math.min(split, height);
           // Solo usamos como pantallas tramos que realmente se construyen, sin
           // prolongar la fachada sobre huecos, patios o cambios de altura.
-          if (outer && len*(hi-lo)>5 && height-base>3) {
+          if (outer && !covered && !passage?.cuts.has(i) && len*(hi-lo)>5 && height-base>3) {
             screens.push([ax+(bx-ax)*lo,az+(bz-az)*lo,ax+(bx-ax)*hi,az+(bz-az)*hi,base,height]);
           }
           if(style){
@@ -708,13 +732,19 @@ function buildingMeshes(world, group) {
             style.bays.forEach((count,k)=>{
               const tone=new THREE.Color(style.tones[k]);
               const end=start+count;
-              quad(shops,base,sill,tone,(base-low)/GROUND_FLOOR,(sill-low)/GROUND_FLOOR,start/bays,end/bays);
+              const {floor,split:sill,levels}=parcels[k];
+              if(floor>low)quad(roofs,base,floor,trim,0,0,start/bays,end/bays);
+              quad(shops,floor>low?floor:base,sill,tone,floor>low?0:(base-low)/GROUND_FLOOR,(sill-floor)/GROUND_FLOOR,start/bays,end/bays);
               if(height>sill)quad(walls,sill,height,tone,0,levels,start/bays,end/bays);
               start=end;
             });
             continue;
           }
-          quad(shops, base, sill, wall, (base - low) / GROUND_FLOOR, (sill - low) / GROUND_FLOOR, lo, hi);
+          const cut=outer && passage?.cuts.get(i);
+          const pieces=covered?.outside.get(ring)[i];
+          if(pieces){
+            for(const [a,b] of pieces)quad(shops,base,sill,wall,(base-low)/GROUND_FLOOR,(sill-low)/GROUND_FLOOR,a,b);
+          }else quad(shops, base, sill, wall, (base - low) / GROUND_FLOOR, (sill - low) / GROUND_FLOOR, cut?cut[0]:lo, cut?cut[1]:hi);
           if (height > sill) quad(walls, sill, height, wall, 0, (height - sill) / FLOOR, lo, hi);
         }
         if (free) {
@@ -736,7 +766,7 @@ function buildingMeshes(world, group) {
             for (const [k, y] of [[2, a], [3, a], [2, b], [2, b], [3, a], [3, b]]) roofs.vertex(c[k][0], y, c[k][1], trim);
             for (const y of [a, b]) for (const k of [0, 1, 2, 2, 1, 3]) roofs.vertex(c[k][0], y, c[k][1], trim);
             if(style){
-              balconada(style,roofs,balconies,ax,az,ux,uz,ox,oz,len,split,height,(height-split)/levels);
+              balconada(style,roofs,balconies,ax,az,ux,uz,ox,oz,len,split,height,parcels[0].step,parcels);
               continue;
             }
             const span = len * (hi - lo);
@@ -1024,4 +1054,28 @@ export function buildCity(world, replacesRoad, halfLane = (road) => road.w / 2, 
     group.add(sprite);
   }
   return group;
+}
+
+export function canopyGeometry(b,world,out,roof){
+  const rings=[b.p,...(b.holes??[])];
+  const level=Math.max(...rings.flat().map(([x,z])=>world.groundAt(x,z)))+4.7;
+  const m=flatBatch(out),metal='#666e73';
+  const [outline,...holes]=rings.map(r=>r.map(([x,z])=>new THREE.Vector2(x,z)));
+  const faces=THREE.ShapeUtils.triangulateShape(outline,holes);
+  const all=[...outline,...holes.flat()];
+  for(const face of faces){
+    for(const i of face)out.vertex(all[i].x,level,all[i].y,roof);
+    for(const i of face.reverse())out.vertex(all[i].x,level-.32,all[i].y,roof);
+  }
+  for(const ring of rings){
+    const posts=[];
+    for(const [i,[x,z]] of ring.entries()){
+      const [u,v]=ring[(i+1)%ring.length];
+      m.tri([x,level,z],[u,level,v],[x,level-.32,z],metal);
+      m.tri([u,level,v],[u,level-.32,v],[x,level-.32,z],metal);
+      if(world.onRoad(x,z)||posts.some(([a,c])=>Math.hypot(x-a,z-c)<3))continue;
+      posts.push([x,z]);
+      beam(m,[x,world.groundAt(x,z)-.2,z],[x,level-.32,z],.14,metal);
+    }
+  }
 }

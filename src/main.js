@@ -1,3 +1,5 @@
+import {clearGisbert} from './frentes-revisados.js';
+import {preparePassages} from './pasos-urbanos.js';
 import {setupLiveCity} from './live-city.js';
 import {prepareCentre} from './centro-vial.js';
 import {loadBakedLight} from './baked-light.js';
@@ -56,6 +58,7 @@ import { buildEnsancheBuildings, ensancheBuildings } from './ensanche-buildings.
 import { REINA_FRONTS, SALIDA_FRONTS } from './ensanche-plan.js';
 import { GATE } from './arsenal-plan.js';
 import { createModelStreaming } from './models.js';
+import { loadDistricts } from "./district-loader.js";
 import { loadJson } from './resources.js';
 import { clipStaticMeshes } from './visible-ranges.js';
 import { citySectors } from './sectors.js';
@@ -258,7 +261,7 @@ async function start() {
     ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
     ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true], ['data/vias.json', true], ['data/costa-ampliada.json', true],
-    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true], ['data/palos.json', true], ['data/centro-vial.json', true],
+    ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true], ['data/palos.json', true], ['data/centro-vial.json', true], ['data/barrios-vial.json', true],
   ];
   let downloaded = 0, mapFraction = 0;
   const downloadProgress = () => progress(Math.floor(5 + 59 * (mapFraction * 20 + downloaded) / (20 + files.length)));
@@ -272,13 +275,12 @@ async function start() {
   }).catch((cause) => {
     throw new Error('No se pudo cargar el mapa de Cartagena. Recarga la página para volver a intentarlo.', { cause });
   });
-  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario, palos, centreSurvey] = await Promise.all([
-    mapRequest, ...files.map(([url, optional]) => loadJson(url, { optional, useWorker: /barrios|costa-ampliada|rutas|palos/.test(url) }).finally(() => { downloaded++; downloadProgress(); })),
+  const [map, extras, measured, listed, detail, rooftops, sports, roofs, marks, manifest, fileEdits, urbanObjects, extension, rondasPlan, escombreras, algameca, vias, costaAmpliada, barrios, rutas, parquesCampos, mobiliario, palos, centreSurvey, districtSurvey] = await Promise.all([
+    mapRequest, ...files.map(([url, optional]) => (url==="data/barrios.json" ? loadDistricts() : loadJson(url, { optional, useWorker: /costa-ampliada|rutas|palos/.test(url) })).finally(() => { downloaded++; downloadProgress(); })),
   ]);
   await paintStage(67, 'Preparando el terreno…');
   // Pasos de peatones de OSM cartografiados como nodos, en todo el mapa (scripts/mobiliario.mjs).
   if (marks && mobiliario?.crossings) marks.nodes = [...(marks.nodes ?? []), ...mobiliario.crossings];
-  prepareCentre(map,marks,centreSurvey);
   let edits = fileEdits;
   try {
     const path = new URL('./tools/map-editor.html', location.href).pathname;
@@ -294,6 +296,7 @@ async function start() {
   extendMap(map, barrios);
   extendMap(map, rutas);
   extendMap(map, palos);
+  prepareCentre(map,marks,centreSurvey,districtSurvey);
   prepareNavigation(map, costaAmpliada, palos);
   // Dos fichas de Catastro representan el mismo volumen. Conservar los índices del editor.
   const duplicate = barrios?.buildings.find(b=>b.id==='c47283');
@@ -325,6 +328,8 @@ async function start() {
   prepareRutas(map, rutas);
   applyRoadEdits(map, edits);
   prepareTorreciegaOverpass(map);
+  preparePassages(map);
+  clearGisbert(map);
   separateCalleReal(map, marks);
   separateAlfonso(map, marks);
   applyBuildingEdits(map, edits);

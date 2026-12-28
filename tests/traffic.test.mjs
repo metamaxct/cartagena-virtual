@@ -270,3 +270,21 @@ test('el tráfico usa los carriles direccionales etiquetados en las calles reale
     assert.ok(side > 0, `${edge.road.n} sentido ${dir}: carril por la izquierda`);
   }
 });
+
+test('el tráfico denso no solapa carrocerías al girar incluso a 15 FPS',()=>{
+  for(const [x,z] of [[-570,-640],[690,-805],[100,-1050]]){
+    const traffic=createTraffic(world,{random:seeded(700),max:36}), player=parked(x,z);
+    let observed=0;
+    for(let i=0;i<1800;i++){
+      traffic.update(1/15,player);
+      for(const a of traffic.cars)if(a.active){
+        observed++;
+        for(const b of traffic.cars){
+          if(!b.active||a.id>=b.id||Math.abs(a.x-b.x)>6||Math.abs(a.z-b.z)>6||Math.abs(a.y-b.y)>2.5)continue;
+          assert.ok(!overlap(a,b), 'Colisión entre '+a.id+' y '+b.id+' en '+x+', '+z);
+        }
+      }
+    }
+    assert.ok(observed>1800*24);
+  }
+});

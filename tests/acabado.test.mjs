@@ -1,3 +1,4 @@
+import {clipStaticMeshes} from '../src/visible-ranges.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
@@ -43,12 +44,12 @@ test('el entorno se calcula alrededor de la cámara y no se repite al moverse po
 });
 
 test('la obra fija recibe sombra y relieve, y lo transparente no', () => {
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial());
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(1,1,1,16,16,16), new THREE.MeshLambertMaterial());
   const glass = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial({ transparent: true }));
   dressStatic(new THREE.Group().add(wall, glass));
   assert.ok(wall.receiveShadow && wall.castShadow && wall.material.defines.CV_RELIEF);
   assert.ok(!glass.receiveShadow && !glass.material.defines);
-  assert.equal(wall.material.onBeforeCompile, THREE.Material.prototype.onBeforeCompile, 'clipStaticMeshes sigue recortando');
+  assert.deepEqual(clipStaticMeshes(wall), [wall], 'clipStaticMeshes sigue recortando con oclusión precalculada');
 });
 
 test('los objetos pequeños se ocultan de lejos sin tocar visible, y los móviles nunca', () => {

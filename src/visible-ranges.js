@@ -1,3 +1,4 @@
+import {staticOcclusion} from './static-ao.js';
 import * as THREE from '../vendor/three.module.js';
 import { indexFaces } from './index-faces.js';
 
@@ -26,6 +27,8 @@ export function clipStaticMeshes(root) {
   const meshes=[];
   const frustum = new THREE.Frustum(), matrix = new THREE.Matrix4();
   const bounds = new WeakMap();
+  const projection=new THREE.Matrix4(),view=new THREE.Matrix4(),model=new THREE.Matrix4();
+  let ready=false;
   function before(renderer,scene,camera,geometry) {
     if (geometry.drawRange.count !== Infinity || geometry.drawRange.start !== 0) return;
     let data = bounds.get(geometry);
@@ -36,14 +39,21 @@ export function clipStaticMeshes(root) {
     const {pos,index,pv,iv,boxes,count} = data;
     if (pos !== geometry.attributes.position || index !== geometry.index ||
         pos.version !== pv || index?.version !== iv) return;
-    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(this.matrixWorld);
+    // La mayoría de las mallas estáticas comparte origen y cámara.
+    if(!ready||!view.equals(camera.matrixWorldInverse)||!projection.equals(camera.projectionMatrix)||!model.equals(this.matrixWorld)){
+      projection.copy(camera.projectionMatrix);
+      view.copy(camera.matrixWorldInverse);
+      model.copy(this.matrixWorld);
+      matrix.multiplyMatrices(projection,view).multiply(model);
+      frustum.setFromProjectionMatrix(matrix);
+      ready=true;
+    }
     if (data.length !== null && data.previous.equals(matrix)) {
       geometry.setDrawRange(data.start,data.length);
       data.clipped = true;
       return;
     }
     data.previous.copy(matrix);
-    frustum.setFromProjectionMatrix(matrix);
     let first=0, last=boxes.length-1;
     while (first<=last && !frustum.intersectsBox(boxes[first])) first++;
     while (last>first && !frustum.intersectsBox(boxes[last])) last--;
@@ -65,7 +75,7 @@ export function clipStaticMeshes(root) {
         mesh.onAfterRender !== THREE.Object3D.prototype.onAfterRender) return;
     const g=mesh.geometry, m=mesh.material;
     if (!(m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshBasicMaterial) ||
-        m.displacementMap || m.wireframe || m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ||
+        m.displacementMap || m.wireframe || (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile && m.onBeforeCompile !== staticOcclusion) ||
         g.morphAttributes.position || g.attributes.position?.usage !== THREE.StaticDrawUsage ||
         (g.index?.count ?? g.attributes.position.count)<stride*4) return;
     indexFaces(g);

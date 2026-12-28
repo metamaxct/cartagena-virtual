@@ -37,6 +37,36 @@ test('el pavimento recorre San Antonio el Pobre, San Miguel, Aire, Baronesa y Ca
   assert.equal(streets.at(-1136, -318), undefined, 'la calle San Miguel de otro barrio queda fuera de este trazado');
 });
 
+test('Portería enlaza las tres plataformas sin saltos al subir ni bajar', () => {
+  const flights=[...world.decks.flights.values()].sort((f,g)=>f.a.y-g.a.y);
+  assert.equal(flights.length,2);
+  assert.deepEqual(flights.map(({a,b})=>[a.y,b.y]),[[4.08,7.56],[7.56,11.31]]);
+  for(const {a,b,ux,uz,length} of flights){
+    for(const direction of [1,-1]){
+      let previous;
+      for(let i=-6;i<=86;i++){
+        const s=(direction===1?i:80-i)*length/80;
+        const x=a.p[0]+s*ux,z=a.p[1]+s*uz;
+        const ground=world.groundAt(x,z,null,previous);
+        if(previous!=null)assert.ok(Math.abs(ground-previous)<.11, 'cambio brusco en '+[x,z]);
+        previous=ground;
+      }
+    }
+    const count=Math.ceil((b.y-a.y)/.17);
+    for(let i=0;i<count;i++){
+      const t=(i+.5)/count;
+      for(const side of [-1.8,0,1.8]){
+        const x=a.p[0]+t*length*ux-side*uz,z=a.p[1]+t*length*uz+side*ux;
+        const hit=castDown(x,z)[0];
+        assert.ok(hit,'falta peldaño '+i);
+        const y=hit.point.y;
+        assert.ok(y>world.heightAt(x,z),'el relieve sobresale');
+        assert.ok(Math.abs(y-world.groundAt(x,z)-.31)<.18,'altura de paso incorrecta');
+      }
+    }
+  }
+});
+
 test('Santa Florentina, Parque, Serreta y Arco de la Caridad conservan los pasos de la calle', () => {
   for (const [x, z, name] of [
     [-227, -409, 'Calle Santa Florentina'], [65, -436.3, 'Calle Serreta'],
