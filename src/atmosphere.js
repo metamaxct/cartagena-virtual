@@ -42,7 +42,12 @@ export function animateCrowns(meshes) {
           float phase = breeze + dot(offset,vec2(.09,.044));
           float edge = min(1., dot(position.xz,position.xz)*.12);
           float curl = sin(2.6*phase+position.z);
+          // Ráfagas coherentes entre árboles cercanos, con flexión en los extremos.
           float gust = sin(phase) + .32*curl;
+          float pulse = .5+.5*sin(.43*breeze+dot(offset,vec2(.014,.025)));
+          float flex = edge*edge*strength;
+          transformed.xz += vec2(.64,.37)*flex*(pulse*(1.+gust)-.36);
+          transformed.y += flex*.24*sin(4.3*phase+position.x*2.7+position.z);
           transformed.y += edge * gust * strength;
           transformed.x += edge * strength * sin(phase+.82);
           transformed.z += edge * strength * (.41*gust-.25*curl);
@@ -57,9 +62,12 @@ export function animateCrowns(meshes) {
 
 // Misma pasada de fachada. La máscara roja delimita vidrio y la verde, habitaciones iluminadas.
 export function glaze(windows) {
+  const hour={value:20};
   const previous = windows.onBeforeCompile;
   windows.onBeforeCompile = (shader, renderer) => {
     previous?.call(windows, shader, renderer);
+    shader.uniforms.roomHour=hour;
+    shader.fragmentShader='uniform float roomHour;\n'+shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       vec2 glassMask = texture2D(emissiveMap, vEmissiveMapUv).rg;
       vec3 viewRay = normalize(vViewPosition);
@@ -67,12 +75,25 @@ export function glaze(windows) {
       float rim = 1.0 - abs(dot(viewRay,normal));
       vec3 skyTint = mix(vec3(.12,.15,.17),vec3(.39,.61,.8),smoothstep(-.05,.46,mirrorRay.y));
       float nightShade = smoothstep(.0,.45,emissive.r);
-      totalEmissiveRadiance *= glassMask.g;
+      if(nightShade>.001 && glassMask.r>.001 && cvGrade.w>0.){
+        vec2 room=floor(vEmissiveMapUv*vec2(4.,1.));
+        float seed=cvHash(room);
+        float clock=roomHour<12.?roomHour+24.:roomHour;
+        float start=16.+4.*cvHash(room+13.);
+        float stop=21.+5.5*seed;
+        float on=smoothstep(start,start+.28,clock)*(1.-smoothstep(stop,stop+.34,clock));
+        on+=smoothstep(29.+seed*2.,29.4+seed*2.,clock);
+        float reading=.44*step(.94,cvHash(room+27.));
+        float lit=max(reading,on*step(.23,cvHash(room+19.)));
+        vec3 lamp=mix(vec3(1.,.73,.54),vec3(.76,1.08,1.65),cvHash(room+8.));
+        totalEmissiveRadiance*=lamp*max(glassMask.g,.52*glassMask.r)*lit;
+      }else totalEmissiveRadiance *= glassMask.g;
       // Destello del sol en los cristales.
       totalEmissiveRadiance += vec3(1.,.84,.6)*glassMask.r*cvSun.w*pow(max(dot(mirrorRay,cvSun.xyz),0.),90.)*.8;
       diffuseColor.rgb = mix(diffuseColor.rgb,skyTint,glassMask.r*(.24+.52*rim)*(1.-nightShade));
     `);
   };
+  return hour;
 }
 
 export function roadSurface(roads,mirror) {

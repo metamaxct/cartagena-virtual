@@ -207,6 +207,8 @@ function rainfall() {
     // drawRange cuenta vértices (dos por gota); no actualices las gotas ocultas
     // por el nivel de calidad actual.
     updateRainfall(points, geometry.drawRange.count, dt);
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0,Math.min(points.length,geometry.drawRange.count*3));
     attribute.needsUpdate = true;
   }
   return { mesh, fall };
@@ -263,7 +265,7 @@ export function createVisual({ sea, world, portPlan, renderer, scene, camera, da
   const windows = city.userData.windows;
   const climate=createClimate();
   const sway=animateCrowns(vegetation);
-  if(windows) glaze(windows);
+  const roomHour=windows && glaze(windows);
   const bloom=createBloom(renderer),portrait=portraitLens(renderer,scene,camera);
   const steam=shipSteam(portPlan);
   if(steam)scene.add(steam.mesh);
@@ -410,6 +412,7 @@ export function createVisual({ sea, world, portPlan, renderer, scene, camera, da
     const spatialDue = districtTick(dt, pos);
     if (spatialDue || districts.hasPending) districts.update(pos, [250, 410, 620, 1000][level],false,car?.speed??0);
     surroundings?.(pos);
+    if(roomHour)roomHour.value=daylight.hour;
     windows.emissiveIntensity = 1.15 * (1 - daylight.state.day);
     const shops=city.userData.shopfronts;
     if(shops){

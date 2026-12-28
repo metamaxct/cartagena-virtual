@@ -3,6 +3,7 @@
 // Los trozos de sombreador de three.js se amplían una sola vez, antes de compilar nada: así ningún material cambia
 // su onBeforeCompile (clipStaticMeshes solo recorta los que lo tienen intacto) ni hace falta una pasada extra
 // de pantalla completa. Intensidades y radios, a ojo.
+import {attachOcclusion} from './static-ao.js';
 import * as THREE from '../vendor/three.module.js';
 
 // three.js copia los uniformes de cada material, pero conserva por referencia los objetos corrientes:
@@ -178,6 +179,7 @@ export function dressStatic(root, { compact = 420 } = {}) {
     }
     for (const material of list) {
       if (material.emissiveMap || material.userData.smooth || material.defines?.CV_RELIEF !== undefined) continue;
+      if(!mesh.groundTile)attachOcclusion(material);
       material.defines = { ...material.defines, CV_RELIEF: 1 };
       material.needsUpdate = true;
     }
@@ -256,11 +258,27 @@ export function createSurroundings(world, lamps, buildingTop) {
     return out;
   };
   let job = null, cx = Infinity, cz = Infinity;
+  // El relieve no cambia al circular. Reutilizar la intersección exacta de ambas
+  // rejillas y publicar únicamente filas de un trabajo completado.
+  let previousGround,previousX,previousZ;
+  const glow=new Float32Array(N*N),scratch=new Float32Array(N*N);
+  const next=new Uint16Array(N*N*4);
 
   function* bake(x0, z0) {
-    const ground = new Float32Array(N * N), glow = new Float32Array(N * N);
+    const ground = new Float32Array(N * N);
+    glow.fill(0);
+    const dx=(x0-previousX)/STEP,dz=(z0-previousZ)/STEP;
+    const overlap=previousGround && Math.abs(dx)<N && Math.abs(dz)<N;
     for (let j = 0; j < N; j++) {
-      for (let i = 0; i < N; i++) ground[j * N + i] = world.heightAt(x0 + (i + 0.5) * STEP, z0 + (j + 0.5) * STEP);
+      const cached=overlap && j+dz>=0 && j+dz<N;
+      const start=cached?Math.max(0,-dx):0,end=cached?Math.min(N,N-dx):0;
+      if(cached){
+        const src=(j+dz)*N+dx;
+        ground.set(previousGround.subarray(src+start,src+end),j*N+start);
+      }
+      const z=z0+(j+.5)*STEP;
+      for(let i=0;i<start;i++)ground[j*N+i]=world.heightAt(x0+(i+.5)*STEP,z);
+      for(let i=end;i<N;i++)ground[j*N+i]=world.heightAt(x0+(i+.5)*STEP,z);
       if (j % 8 === 7) yield;
     }
     const near = ground.slice();
@@ -280,12 +298,12 @@ export function createSurroundings(world, lamps, buildingTop) {
       }
     }
     yield;
-    const far = near.slice(), scratch = new Float32Array(N * N);
+    const far = near.slice();
     blur(near, N, 1, scratch);
     yield;
     blur(far, N, 5, scratch);
     yield;
-    const half = THREE.DataUtils.toHalfFloat, next = new Uint16Array(N * N * 4);
+    const half = THREE.DataUtils.toHalfFloat;
     for (let i = 0; i < N * N; i++) {
       next[i * 4] = half(near[i]);
       next[i * 4 + 1] = half(far[i]);
@@ -293,6 +311,7 @@ export function createSurroundings(world, lamps, buildingTop) {
       next[i * 4 + 3] = half(Math.min(1.4, glow[i]));
       if (i % 8192 === 8191) yield;
     }
+    previousGround=ground;previousX=x0;previousZ=z0;
     cells.set(next);
     texture.needsUpdate = true;
     Object.assign(finish.area, { x: x0, y: z0, z: 1 / SIDE });

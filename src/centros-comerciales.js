@@ -83,6 +83,16 @@ const edgeFacing = (ring, target) => edgesOf(ring).filter((e) => e.len > 8)
   .sort((a, b) => Math.hypot(a.mid[0] - target[0], a.mid[1] - target[1]) - Math.hypot(b.mid[0] - target[0], b.mid[1] - target[1]))[0];
 
 // Aparcamiento en superficie: losas de asfalto que siguen el terreno, rayas de plazas y farolas.
+export function parkingStripeFits(a,b,free) {
+  const count=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.5);
+  if(!count)return false;
+  for(let i=0;i<=count;i++){
+    const t=i/count;
+    if(!free(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false;
+  }
+  return true;
+}
+
 function carPark(m, world, ring, { lines = true, shades = null } = {}) {
   const CELL = 2.5;
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
@@ -118,7 +128,11 @@ function carPark(m, world, ring, { lines = true, shades = null } = {}) {
   const v = [-u[1], u[0]];
   const o = centroid(ring);
   const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
-  const free = (x, z) => inside(x, z) && !(world.nearestRoad(x, z, 1)?.d < 4);
+  const free = (x, z) => {
+    if(!inside(x,z)||world.buildingAt(x,z)||world.obstacleAt?.(x,z)||world.onRoad(x,z))return false;
+    const axis=world.nearestRoad(x,z,1);
+    return !axis||axis.d>=Math.max(4,axis.road.w/2+.35);
+  };
   let phase = 0, most = -1;
   for (let k = 0; k < 17; k++) {
     let n = 0;
@@ -131,7 +145,7 @@ function carPark(m, world, ring, { lines = true, shades = null } = {}) {
         for (const [t0, t1] of [[t, t + 5], [t + 5, t + 10]]) {
           const a = [o[0] + u[0] * s + v[0] * t0, o[1] + u[1] * s + v[1] * t0];
           const b = [o[0] + u[0] * s + v[0] * t1, o[1] + u[1] * s + v[1] * t1];
-          if (!free(...a) || !free(...b)) continue;
+          if (!parkingStripeFits(a,b,free)) continue;
           quad(m, [a[0] - u[0] * 0.06, y(...a) + 0.02, a[1] - u[1] * 0.06], [a[0] + u[0] * 0.06, y(...a) + 0.02, a[1] + u[1] * 0.06],
             [b[0] + u[0] * 0.06, y(...b) + 0.02, b[1] + u[1] * 0.06], [b[0] - u[0] * 0.06, y(...b) + 0.02, b[1] - u[1] * 0.06], '#e4e2da');
         }
@@ -139,7 +153,7 @@ function carPark(m, world, ring, { lines = true, shades = null } = {}) {
         if (shades && shades.within(o[0] + u[0] * s + v[0] * (t + 5), o[1] + u[1] * s + v[1] * (t + 5))) {
           const p = (dt, ds = 0) => [o[0] + u[0] * (s + ds) + v[0] * (t + dt), o[1] + u[1] * (s + ds) + v[1] * (t + dt)];
           const corners = [p(1), p(9), p(1, 2.6), p(9, 2.6), p(5), p(5, 2.6), p(3, 1.3), p(7, 1.3)];
-          if (corners.every((q) => inside(...q) && !world.onRoad(...q))) {
+          if (corners.every((q) => free(...q))) {
             const g = world.heightAt(...p(5));
             const c = Math.floor((t + span) / 17) % 2 ? '#f1f2f0' : '#cfe0ea';
             const at = (dt, ds, h) => { const q = p(dt, ds); return [q[0], g + h, q[1]]; };

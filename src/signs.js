@@ -1,4 +1,4 @@
-// Señales verticales de tráfico: un solo InstancedMesh para todas. Las placas se dibujan con canvas en un
+// Señales verticales de tráfico: lotes por zona con material compartido. Las placas se dibujan con canvas en un
 // atlas de 4 x 4 casillas; cada instancia lleva el desplazamiento de su casilla (atributo `cell`) y el
 // sombreador lo suma a las UV solo en la placa, no en el poste ni en el dorso gris.
 import * as THREE from '../vendor/three.module.js';
@@ -289,13 +289,13 @@ export function cellOffset(type) {
 export const speedType = (kmh) => `v${SPEEDS.reduce((best, s) => (Math.abs(s - kmh) < Math.abs(best - kmh) ? s : best), SPEEDS[0])}`;
 
 // signs: [{ type, x, y, z, angle, scale }]. El ángulo gira +z hacia el lado al que mira la placa.
-export function buildSigns(signs) {
+export function buildSigns(signs, shared) {
   const geometry = signGeometry();
   const cell = new Float32Array(signs.length * 2);
   signs.forEach((s, i) => cell.set(cellOffset(s.type), i * 2));
   geometry.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 2));
-  const material = new THREE.MeshLambertMaterial({ map: drawAtlas(), alphaTest: 0.5, emissive: '#2a2a2a' });
-  material.onBeforeCompile = (shader) => {
+  const material = shared ?? new THREE.MeshLambertMaterial({ map: drawAtlas(), alphaTest: 0.5, emissive: '#2a2a2a' });
+  if(!shared)material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 cell;\nattribute float onPlate;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n\tvMapUv += onPlate * cell;\n#endif');

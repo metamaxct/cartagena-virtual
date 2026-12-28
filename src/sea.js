@@ -284,6 +284,25 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
     beachFoam += harbour * (1.0 - smoothstep(.015,.095,shore)) *
       smoothstep(.15,.9, wash) * (.25 + .22 * wind) * detail;
   }
+  // Caras exteriores de La Curra y Navidad según la línea de costa del mapa.
+  // El frente de rompiente recorre el dique y deja una segunda banda de retorno.
+  if(optics>.0 && detail>.0 && p.y>1239. && p.y<1758. && p.x<836. && p.x>-29.){
+    bool curra=p.y<1400.;
+    vec2 start=curra?vec2(158.7,1240.2):vec2(-7.8,1663.);
+    vec2 axis=curra?vec2(676.,20.3):vec2(44.8,63.);
+    float t=clamp(dot(p-start,axis)/dot(axis,axis),0.,1.);
+    vec2 delta=p-start-t*axis;
+    float reach=5.+wind*2.+7.*gale;
+    if(dot(delta,delta)<reach*reach && delta.y*axis.x>delta.x*axis.y){
+      float d=length(delta);
+      float pulse=sin(t*length(axis)*.097-elapsed*1.65+sin(p.x*.31));
+      float ripple=sin(d*2.3-elapsed*2.85+pulse*2.);
+      float flakes=sin(p.x*3.+elapsed)*sin(p.y*4.-elapsed*.7);
+      float surge=(1.-smoothstep(.2,reach,d))*(.5+.25*wind);
+      beachFoam+=detail*surge*smoothstep(-.4,.74,.72*pulse+.46*ripple+.38*flakes);
+      water+=vec3(.014,.033,.039)*surge*day;
+    }
+  }
   float speckle = 0.0;
   if (crestFoam > 0.0) {
     speckle = 0.6 + 0.4 * sin(p.x * 1.7 + sin(p.y * 1.3 + elapsed) * 2.0) * sin(p.y * 1.9 - elapsed * 0.6);

@@ -1,7 +1,7 @@
 // Tráfico ligero: unas decenas de coches que circulan por las calles alrededor del jugador.
 // Van por la derecha, respetan el sentido único (road.o), frenan tras otros coches, peatones y el
 // jugador, y se reciclan al quedar lejos. La lógica no necesita navegador (three solo para las mallas).
-import {bindRoadRules,approachLimit} from './traffic-rules.js';
+import {passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
 import * as THREE from '../vendor/three.module.js';
 import { carBlocked, SEA_LIMIT, segmentDistance } from './world.js';
 import { driveOffset, laneLayout, travelLanes } from './markings.js';
@@ -382,6 +382,8 @@ function signalControls(world, graph, marks, group) {
       for (const control of all) {
         const phase = ((clock + control.offset) % 46 + 46) % 46;
         const state = phase < 18 ? 2 : phase < 21 ? 1 : 0;
+        // Margen conservador hasta el siguiente verde. El reloj se muestrea por segundos.
+        control.redSeconds=state===0 ? Math.max(0,45-phase) : 0;
         if (control.state === state) continue;
         control.state = state;
         const { colors, first } = control;
@@ -813,12 +815,26 @@ export function createTraffic(world, options = {}) {
       turn.cx = node[0] + ix * r * 0.6;
       turn.cz = node[1] + iz * r * 0.6;
     }
+    // Parametrizar por distancia recorrida para evitar el frenazo aparente
+    // en mitad de la curva y el salto de velocidad en la salida.
+    const arc=turn.arc??=new Float32Array(13);
+    let x=turn.ax,z=turn.az;
+    for(let i=1;i<=12;i++){
+      const t=i/12,u=1-t;
+      const a=u*u*turn.ax+2*t*u*turn.cx+t*t*turn.bx;
+      const b=u*u*turn.az+2*t*u*turn.cz+t*t*turn.bz;
+      arc[i]=arc[i-1]+Math.hypot(a-x,b-z);
+      x=a;z=b;
+    }
     const angle = Math.acos(Math.max(-1, Math.min(1, dot)));
     car.corner = angle < 0.35 ? 99 : Math.max(2.5, 7 - angle * 2.2);
   }
 
   const bezier = (t, u, out) => {
-    const k = Math.max(0, Math.min(1, u));
+    const arc=t.arc,d=arc[12]*Math.max(0,Math.min(1,u));
+    let i=1;
+    while(i<12&&arc[i]<d)i++;
+    const k=(i-1+(d-arc[i-1])/(arc[i]-arc[i-1]||1))/12;
     const a = (1 - k) * (1 - k);
     const b = 2 * k * (1 - k);
     const c = k * k;
@@ -1093,25 +1109,20 @@ export function createTraffic(world, options = {}) {
   const priority = (road) => road.r ? 8 : roadPriority.indexOf(road.k.replace('_link', '')) - (road.k.endsWith('_link') ? 0.5 : 0);
   const destination = (car) => car.dir > 0 ? car.edge.b : car.edge.a;
 
-  function signalLimit(car) {
-    car.redWait = false;
-    let limit = Infinity;
-    for (const control of signals.perEdge.get(car.edge) ?? []) {
-      const gap = control.stopAt - car.s - halfL;
-      if (control.dir !== car.dir || control.state === 2 || gap < -0.3 || gap > 30) continue;
-      if (control.state === 1 && car.v ** 2 / 10 > gap) continue;
-      car.redWait = true;
-      limit = Math.min(limit, Math.sqrt(6 * Math.max(0, gap)));
-    }
-    return limit;
-  }
-
   // Velocidad máxima para no meterse en un cruce ocupado.
   function giveWay(car) {
     if (car.holds >= 0 && car.s > car.prevR + 4 && car.holds !== (car.dir > 0 ? car.edge.b : car.edge.a)) car.holds = -1;
     const node = car.dir > 0 ? car.edge.b : car.edge.a;
     const dist = car.edge.len - car.s;
     if (car.redWait || car.holds === node || dist > 14 || graph.exits[node].length < 3) return Infinity;
+    // No reservar la entrada si otro vehículo circula ya por el anillo.
+    if(!car.edge.road.r && car.next.edge?.road.r && dist>halfL+1){
+      const onRing=cars.find(other=>ringConflict(car,other,node));
+      if(onRing){
+        car.blocker??=onRing;
+        return Math.sqrt(6*Math.max(0,dist-halfL-3));
+      }
+    }
     const owner = owners[node];
     // Un dueño que ya no está, o que se ha quedado parado, no cuenta.
     if (!owner || owner === car || !owner.active || owner.holds !== node || owner.stuck > 4) {
@@ -1145,6 +1156,7 @@ export function createTraffic(world, options = {}) {
     const lanes = travelLanes(car.edge.road,car.dir);
     const i = lanes.indexOf(car.off);
     if (i<0 || i+1>=lanes.length || car.off-lanes[i+1]<2.7) return;
+    if(!safePassingZone(car,signals.perEdge,roadside,me)||!passingClearance(car,slow,people))return;
     if (cars.some(other=>other.active && other!==car && other!==slow &&
         other.edge===car.edge && other.dir===car.dir && other.s-car.s>-35 && other.s-car.s<100)) return;
     const end = car.s + 90;
@@ -1165,7 +1177,7 @@ export function createTraffic(world, options = {}) {
     const look = Math.min(40, 4 + (car.v * car.v) / 7 + car.v * 0.5);
     if (car.pass && car.s > car.pass.end)car.pass=null;
     const gap = clearAhead(car, look, walkers);
-    if (gap < 18 && !car.edge.turns && !car.ruleWait) passSlowVehicle(car);
+    if (gap < 18 && !car.edge.turns && !car.redWait) passSlowVehicle(car);
     // Reducir antes de entrar en una glorieta incluso si el enlace es tangencial.
     let target = car.edge.road.r ? Math.min(car.cruise,6.5) : car.cruise;
     if (car.next.edge?.road.r) target = Math.min(target,Math.sqrt(6.5**2 + 5*Math.max(0,car.edge.len-car.s-car.r)));
@@ -1180,7 +1192,13 @@ export function createTraffic(world, options = {}) {
     if (car.patience > 0) target = Math.min(target, 1.5);
     car.v = target > car.v ? Math.min(target, car.v + 2.5 * dt) : Math.max(target, car.v - 9 * dt);
 
-    if (car.v * dt > 1e-4) moveTo(car, car.s + car.v * dt);
+    let distance=Math.min(car.v*dt,car.redGap);
+    // Con fotogramas largos comprobar también el barrido, no solo el destino.
+    while(distance>1e-4 && car.v>0){
+      const step=Math.min(.85,distance);
+      moveTo(car,car.s+step);
+      distance-=step;
+    }
 
     if (car.next.edge && car.s >= car.edge.len) {
       car.s -= car.edge.len;
@@ -1280,13 +1298,13 @@ export function createTraffic(world, options = {}) {
     let matrixDirty = false;
     const blink = Math.floor(clock * 2.8) % 2 === 0;
     for (const car of cars) if (car.active) {
-      car.signalTarget = Math.min(signalLimit(car),approachLimit(car,dt,movingVehicles,me,walkers));
+      car.signalTarget = Math.min(signalLimit(car,signals.perEdge),approachLimit(car,dt,movingVehicles,me,walkers));
       car.redWait ||= car.ruleWait;
     }
     for (const car of cars) {
       if (!car.active) continue;
-      const away = Math.hypot(car.x - player.x, car.z - player.z);
-      if (away > drop) { remove(car); continue; }
+      const awaySq = (car.x-player.x)**2+(car.z-player.z)**2;
+      if (awaySq > drop*drop) { remove(car); continue; }
       const previousSpeed = car.v;
       drive(car, dt, walkers);
       if (!car.active) continue;
@@ -1296,7 +1314,7 @@ export function createTraffic(world, options = {}) {
       car.stuck = car.v < 0.3 ? car.stuck + dt : 0;
       // Un peatón que no se quita: tras unos segundos arranca despacio y él se aparta (pedestrians.js).
       car.patience -= dt;
-      if (car.stuck > 7 && car.blocker && car.blocker.v === undefined && car.blocker !== PLAYER && !car.blocker.parked) {
+      if (car.stuck > 7 && car.blocker && car.blocker.v === undefined && car.blocker !== PLAYER && !car.blocker.parked && !car.blocker.crossing) {
         car.patience = 3;
         car.yieldTo = car.blocker;
       } else if (car.patience <= 0) car.yieldTo = null;
@@ -1309,7 +1327,7 @@ export function createTraffic(world, options = {}) {
       const spent = !car.redWait && (ended || (car.stuck > 12 && !queued) || queued > 3);
       // Un nudo que lleva tres cuartos de minuto cerrado, o la cola ya muy larga, se deshace a la vista.
       const knot = car.stuck > 45 && !queued && !ended;
-      const tail = queued > 6 && car.stuck > 20 && away > 50;
+      const tail = queued > 6 && car.stuck > 20 && awaySq > 2500;
       if (spent && (!seen(car, player) || knot || tail)) { remove(car); continue; }
       const y = Math.max(car.y, SEA_LIMIT) + LIFT;
       const lastDraw = drawn[car.id];

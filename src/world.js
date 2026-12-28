@@ -6,7 +6,7 @@ export const TUNNEL_HEIGHT = 5.2;
 const CELL = 20;
 const NOT_DRIVABLE = new Set(['steps', 'footway', 'path', 'cycleway', 'corridor', 'proposed', 'construction', 'platform', 'elevator']);
 
-export const isDrivable = (road) => !road.t && !NOT_DRIVABLE.has(road.k);
+export const isDrivable = (road) => !road.areaBoundary && !road.t && !NOT_DRIVABLE.has(road.k);
 // Vía ciclable: la senda de bici al Roldán (road.bike). No es transitable para coches ni para el tráfico, que
 // usan isDrivable; solo la bici entra en ella (blockedAt la cierra a los demás).
 export const isBikeway = (road) => Boolean(road.bike) && !road.t;
@@ -115,7 +115,39 @@ function piecesOf(road) {
   return out;
 }
 
+// Los perfiles de los descansillos terminan en la arista del peldaño.
+// La malla de terreno de 5 m pasa bajo la escalera y no da su altura.
+function porteriaFlights(roads) {
+  const local=roads.filter(r=>r.n==='Calle Portería de las Monjas');
+  const landings=new Map(), flights=new Map();
+  for(const r of local){
+    if(r.k!=='pedestrian'||!r.e)continue;
+    for(const first of [true,false]){
+      const p=first?r.p[0]:r.p.at(-1),q=first?r.p[1]:r.p.at(-2);
+      const dx=q[0]-p[0],dz=q[1]-p[1],length=Math.hypot(dx,dz);
+      if(!length)continue;
+      landings.set(p.join(','),{p,y:first?r.e[0]:r.e.at(-1),nx:-dz/length,nz:dx/length});
+    }
+  }
+  for(const road of local){
+    if(road.k!=='steps'||road.p.length!==2)continue;
+    const ends=road.p.map(p=>landings.get(p.join(',')));
+    if(!ends.every(e=>Number.isFinite(e?.y)))continue;
+    const [a,b]=ends.sort((l,r)=>l.y-r.y);
+    const dx=b.p[0]-a.p[0],dz=b.p[1]-a.p[1],length=Math.hypot(dx,dz);
+    if(!length)continue;
+    const ux=dx/length,uz=dz/length;
+    const align=e=>{
+      const sign=e.nz*ux-e.nx*uz<0?-1:1;
+      return {...e,nx:e.nx*sign,nz:e.nz*sign};
+    };
+    flights.set(road,{road,a:align(a),b:align(b),length,ux,uz,half:2.6});
+  }
+  return flights;
+}
+
 function decksOf(roads) {
+  const flights=porteriaFlights(roads);
   const grid = new Map();
   const surfaced = new Map(roads.filter((r) => !r.t && (r.e || r.span)).map((r) => [r, piecesOf(r)]));
   for (const pieces of surfaced.values()) {
@@ -134,6 +166,17 @@ function decksOf(roads) {
   // La calzada que haya en (x, z), o null. Con level (la altura de quien pregunta) no se salta a una
   // que quede más de 1,5 m por encima, y entre dos a distinta altura manda la de su nivel.
   function at(x, z, level, except) {
+    // Antes del promedio de cruces: las tapas redondas de las calles
+    // continuarían horizontalmente varios metros sobre el tramo inclinado.
+    if(x>=-9&&x<=20&&z>=58&&z<=77)for(const f of flights.values()){
+      if(f.road===except)continue;
+      const {a,b,ux,uz,half}=f,dx=x-a.p[0],dz=z-a.p[1];
+      if(Math.abs(dz*ux-dx*uz)>half+.06)continue;
+      const low=dx*a.nz-dz*a.nx, high=(b.p[0]-x)*b.nz-(b.p[1]-z)*b.nx;
+      if(low<0||high<0)continue;
+      const y=a.y+(b.y-a.y)*low/(low+high);
+      return {road:f.road,y,bridge:false};
+    }
     let count = 0, bestRank = Infinity, bestHeight, road, sameLevel = false;
     for (const piece of cellOf(grid, x, z)) {
       if (piece.road === except || x < piece.minX || x > piece.maxX || z < piece.minZ || z > piece.maxZ) continue;
@@ -206,7 +249,7 @@ function decksOf(roads) {
   }
 
   const bridges = [...surfaced.keys()].filter((r) => r.span);
-  return { at, own, bridges, surfaced };
+  return { at, own, bridges, surfaced, flights };
 }
 
 // Distancia desde la boca a (s) y separación del eje (side).
@@ -281,7 +324,13 @@ export function createWorld(data, { groundOverlay } = {}) {
     }
   }
 
-  const buildingAt = (x, z) => cellOf(buildingGrid, x, z).find((b) => pointInRing(x, z, b.p) && !(b.holes ?? []).some((hole) => pointInRing(x, z, hole)));
+  const buildingAt = (x, z) => cellOf(buildingGrid, x, z).find((b) => {
+    if(b.openRoof||!pointInRing(x,z,b.p)||b.holes?.some(hole=>pointInRing(x,z,hole)))return false;
+    if(b.covered)return !b.covered.some(box=>pointInRing(x,z,box));
+    if(!b.passage)return true;
+    const {ends,half}=b.passage;
+    return segmentDistance(x,z,b.p[ends[0]],b.p[ends[1]]).d>=half;
+  });
 
   function onRoad(x, z) {
     return cellOf(roadGrid, x, z).some((s) => segmentDistance(x, z, s.a, s.b).d <= s.road.w / 2);
@@ -304,7 +353,7 @@ export function createWorld(data, { groundOverlay } = {}) {
     if (!bike && onBikeway(x, z) && !(onRoad(x, z) || onRoad(x + 2, z) || onRoad(x - 2, z) || onRoad(x, z + 2) || onRoad(x, z - 2))) return 'senda';
     // Salvo en los modelados a mano, cuyas paredes se ven y no se pueden atravesar.
     const building = buildingAt(x, z);
-    if (building && (building.solid || !onRoad(x, z))) return 'edificio';
+    if (building && (building.solid || building.covered || !onRoad(x, z))) return 'edificio';
     if (obstacleAt(x, z) && !onRoad(x, z)) return 'objeto';
     return null;
   }
