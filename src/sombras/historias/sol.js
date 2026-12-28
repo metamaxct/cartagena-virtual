@@ -13,7 +13,7 @@ export default ({ e, f, h, luz, meta, VOZ, NOCHE, ABIERTA, mezcla, suave, recta,
 
   function* elCastillo() {
     alSuelo(); e.niebla = 0.7; e.piezas = [pieza('castillo', 0, 3.4, { prof: 1.02, borra: 0.0018 })]; const y = (v) => SUELO + 3.4 * v; e.llamas = [[-0.124, y(0.297), 0.7, 0.32, 1.02], [0.132, y(0.3), 0.5, 0.28, 1.02], [0.132, y(0.251), 0.6, 0.3, 1.02]]; meta.x = -0.9; meta.y = 0.3; f.mira = -0.5; va(f, 'mira', 0.2, 9); va(e, 'telon', 1, 2.4); enciende(); yield 1; luego(2.6, () => guia(0.55, 0.45)); yield habla('1a') + 1;
-    for (const q of [1, 2, 0]) { va(e.llamas[q], 2, 0, 0.5); son.sopla(); yield 0.7; } va(e, 'telon', 0, 0.5); yield 0.7;
+    for (const q of [1, 2, 0]) { va(e.llamas[q], 2, 0, 0.5); son.postigo(); yield 0.7; } va(e, 'telon', 0, 0.5); yield 0.7;
     // y, de golpe, la pared
     cerca(); e.piezas = [muro('muro')]; meta.x = 0; meta.y = 0.05; luz.x = 0; luz.y = 0.05; f.mira = 0; golpea(son.pared, 1); va(e, 'telon', 1, 0.15); f.brillo = 1.2; yield 0.4; yield habla('1b') + 1.6;
   }

@@ -4,7 +4,7 @@ import * as T from './timbres.js';
 let c = null, sale = null, mar = null, viento = null, cuarto = null, cueva = null, mudo = false; const hechos = new Map(), reales = new Map();
 const GRABADOS = { palmada: ['palma-1', 'palma-2', 'palma-3', 'palma-4', 'palma-5'], aplauso: ['aplauso'], aleteo: ['aleteo-1', 'aleteo-2'], sopla: ['sopla'], fosforo: ['fosforo'], derrumbe: ['derrumbe-1', 'derrumbe-2'], polvo: ['polvo-1', 'polvo-2', 'polvo-3'], bombaCerca: ['bomba-cerca'], bombaLejos: ['bomba-lejos'] };
 // hechos con ElevenLabs para un momento concreto de una historia; cada uno sale de una sola toma
-for (const n of ['pared', 'llave', 'portazo', 'farol', 'desvanece', 'arrastre', 'ropa', 'nudillos', 'cerrojo', 'abre', 'reja', 'remo', 'cubierta', 'mecha', 'corre', 'hunde', 'chapuzon', 'remada', 'grupo', 'brocha', 'montacargas', 'escalones', 'vagon']) GRABADOS[n] = [n];
+for (const n of ['pared', 'llave', 'portazo', 'farol', 'desvanece', 'arrastre', 'ropa', 'nudillos', 'cerrojo', 'abre', 'reja', 'remo', 'cubierta', 'mecha', 'corre', 'hunde', 'chapuzon', 'remada', 'grupo', 'brocha', 'montacargas', 'escalones', 'vagon', 'postigo', 'procesion', 'manga', 'choque']) GRABADOS[n] = [n];
 /** trae las grabaciones; si alguna falla, ese sonido lo hace timbres.js */
 const carga = (async () => { const d = new OfflineAudioContext(1, 1, 48000); await Promise.all(Object.entries(GRABADOS).map(async ([k, L]) => { try { reales.set(k, await Promise.all(L.map(async (n) => { const r = await fetch(new URL(`../../assets/sombras/sonidos/${n}.mp3`, import.meta.url)); if (!r.ok) throw Error(n); return d.decodeAudioData(await r.arrayBuffer()); }))); } catch { /* se calcula */ } })); })().catch(() => {});
 if (new URL(import.meta.url).search) await carga; // la grabadora (?real) no puede esperar después; la página sí, y arranca sin ellas
@@ -28,7 +28,7 @@ export const calla = (si) => { mudo = si; if (c) sale.gain.setTargetAtTime(si ? 
 export const ambiente = seguro((v, tarda = 0.8, agua = v) => { mar.gain.setTargetAtTime(MAR * agua, c.currentTime, tarda); viento.gain.setTargetAtTime(VIENTO * v, c.currentTime, tarda); });
 
 /** igualan el volumen de cada timbre (todos salen con pico 1) */
-const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.5, bombaCerca: 1.2, bombaLejos: 1.2, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9, vals: 0.16, pared: 1.7, llave: 1.25, portazo: 1.4, farol: 1.1, desvanece: 0.5, arrastre: 1.4, ropa: 0.38, nudillos: 2.2, cerrojo: 1.3, abre: 1.1, reja: 1.5, remo: 1.25, cubierta: 1, mecha: 0.35, corre: 1.55, hunde: 0.55, chapuzon: 2.1, remada: 1.3, grupo: 1.1, brocha: 1.25, montacargas: 0.55, escalones: 2.1, vagon: 0.72 };
+const NIVEL = { madera: 0.36, puerta: 1, rasca: 0.5, verja: 0.085, cruje: 0.9, casco: 0.95, cerradura: 0.5, campana: 0.95, derrumbe: 0.3, polvo: 0.5, paso: 0.38, gota: 0.15, achica: 0.42, ola: 0.85, fosforo: 0.75, sopla: 0.25, aleteo: 0.5, bomba: 0.5, bombaCerca: 1.2, bombaLejos: 1.2, palmada: 1, aplauso: 0.28, gallo: 0.045, crece: 1.9, vals: 0.16, pared: 1.7, llave: 1.25, portazo: 1.4, farol: 1.1, desvanece: 0.5, arrastre: 1.4, ropa: 0.38, nudillos: 2.2, cerrojo: 1.3, abre: 1.1, reja: 1.5, remo: 1.25, cubierta: 1, mecha: 0.35, corre: 1.55, hunde: 0.55, chapuzon: 2.1, remada: 1.3, grupo: 1.1, brocha: 1.25, montacargas: 0.55, escalones: 2.1, vagon: 0.72, postigo: 1, procesion: 1, manga: 1, choque: 2 };
 /** calcula una variante nueva o reutiliza una que no sea la última que sonó */
 function saca(nombre, a, sr, variantes) { const R = reales.get(nombre); if (R) { if (R.length === 1) return R[0]; const b = R.splice(Math.random() * (R.length - 1) | 0, 1)[0]; R.push(b); return b; } const clave = nombre + a, L = hechos.get(clave) || []; hechos.set(clave, L); let b; if (L.length < variantes) { const y = T[nombre](sr, ...a); b = guarda(Array.isArray(y) ? y : [y], sr); } else b = L.splice(Math.random() * (L.length - 1) | 0, 1)[0]; L.push(b); return b; }
 /** en la página, deja hechos a ratos libres los más pesados, para que ninguno pare la imagen; en los vídeos no hace falta */
@@ -140,3 +140,11 @@ export const montacargas = hecho('montacargas', achica, { grande: 0.15 });
 export const escalones = hecho('escalones', (f) => pasos(5, f), { grande: 0.15 });
 /** vagón que se acerca por un túnel y crece */
 export const vagon = hecho('vagon', achica, { grande: 0.2 });
+/** postigo lejano que se cierra: una ventana que se apaga */
+export const postigo = hecho('postigo', () => sopla(), { baila: 0.08, grande: 0.25 });
+/** mucha gente andando despacio */
+export const procesion = hecho('procesion', (f) => pasos(8, f));
+/** manga que entra arrastrándose por debajo de una puerta */
+export const manga = hecho('manga', () => rasca(0.5));
+/** vagón que choca */
+export const choque = hecho('choque', casco, { grande: 0.3 });

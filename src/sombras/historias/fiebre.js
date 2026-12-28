@@ -12,7 +12,7 @@ export default ({ e, f, h, luz, meta, VOZ, NOCHE, ABIERTA, CERRADA, mezcla, suav
   const llama = (n = 3) => { golpea((v) => son.nudillos(v, n < 3 ? 0.9 : 0), 1); for (const t of n < 3 ? [0.3] : [0.3, 1.1, 1.45]) luego(t, () => golpea(() => {}, 0)); }; // la toma ya trae los golpes
 
   function* laProcesion() {
-    alSuelo(-0.5); e.niebla = 0.55; const P = pieza('procesion', -0.12, 3.45, { prof: 1.02, borra: 0.0016 }); e.piezas = [P]; meta.x = 0.7; meta.y = 0.35; f.mira = 0.5; f.mueve = () => anda(P, 2.6); va(P, 'x', 0.1, 24, recta); va(f, 'mira', -0.7, 14); va(e, 'telon', 1, 2.3); enciende(); son.campana(0.6); yield 1; luego(2.4, () => guia(0, 0.4)); luego(4, () => son.campana(0.5)); yield habla('1a') + 0.7; guia(-0.5, 0.35); luego(1, () => son.pasos(8, 0.35)); yield habla('1b') + 0.8;
+    alSuelo(-0.5); e.niebla = 0.55; const P = pieza('procesion', -0.12, 3.45, { prof: 1.02, borra: 0.0016 }); e.piezas = [P]; meta.x = 0.7; meta.y = 0.35; f.mira = 0.5; f.mueve = () => anda(P, 2.6); va(P, 'x', 0.1, 24, recta); va(f, 'mira', -0.7, 14); va(e, 'telon', 1, 2.3); enciende(); son.campana(0.6); yield 1; luego(2.4, () => guia(0, 0.4)); luego(4, () => son.campana(0.5)); yield habla('1a') + 0.7; guia(-0.5, 0.35); luego(1, () => son.procesion()); yield habla('1b') + 0.8;
     // al final de la fila va alguien que nadie ha visto
     const Q = pieza('mancha', -1.95, 2.05, { base: -0.5, prof: 1.0, borra: 0.007, f: 0 }); e.piezas.push(Q); f.mueve = () => { anda(P, 2.6); anda(Q, 1.7); }; va(Q, 'f', 0.95, 2); va(Q, 'x', -1.02, 6); guia(-0.85, 0.3); f.mira = -0.8; son.crece(6, 0.2); yield 1; yield habla('1c') + 2.8;
   }
@@ -28,7 +28,7 @@ export default ({ e, f, h, luz, meta, VOZ, NOCHE, ABIERTA, CERRADA, mezcla, suav
   }
   function* laPuerta(repite) {
     casa(); meta.x = -0.65; meta.y = 0.25; f.mira = 0.1; va(e, 'telon', 1, 1.8); enciende(0.9); yield 1.2; llama(3); yield 1.4; if (!repite) { yield habla('4a') + 0.7; yield habla('4b') + 0.6; }
-    const M = manga(-0.06), D = dedos(0.34); e.piezas.push(M, D); D.f = 1; f.mueve = () => { D.x = M.x + 0.03 + f.saca; }; f.saca = -0.08; va(M, 'x', 0.62, 3.6); son.rasca(0.5); luego(1.6, () => son.rasca(0.4)); guia(0.62, -0.25); f.mira = 0.5; if (!repite) habla('4c'); yield 4.4; if (!repite) habla('4d'); son.crece(3, 0.16); va(f, 'saca', 0.24, 2.6); yield 3; habla('4e'); yield 1.6;
+    const M = manga(-0.06), D = dedos(0.34); e.piezas.push(M, D); D.f = 1; f.mueve = () => { D.x = M.x + 0.03 + f.saca; }; f.saca = -0.08; va(M, 'x', 0.62, 3.6); luego(0.4, () => son.manga()); guia(0.62, -0.25); f.mira = 0.5; if (!repite) habla('4c'); yield 4.4; if (!repite) habla('4d'); son.crece(3, 0.16); va(f, 'saca', 0.24, 2.6); yield 3; habla('4e'); yield 1.6;
     if (yield* decide()) {
       va(f, 'saca', -0.1, 0.7); va(M, 'x', -0.1, 1.3, cae); yield 1.4; f.mueve = null; son.cerrojo(); yield 0.8; son.abre(); casa('entradaabierta'); e.llamas.push(); const B = pieza('bulto', 0, 0.62, { base: PISO, prof: 1.01, borra: 0.002 }); e.piezas.push(B); guia(0.02, 0.2); f.mira = 0; f.brillo = 1; yield 0.6; yield habla('4f') + 0.9; va(B, 'ancho', 0.72, 5); guia(0.25, 0.05); yield habla('4g') + 1; va(e, 'telon', 0, 1); yield 1.2;
       calle([MIA]); e.fondo = [...NOCHE]; f.brillo = 0.5; meta.x = -0.1; meta.y = 0.6; f.mira = 0.5; va(e, 'telon', 1, 1.4); yield 1; habla('4h'); for (const n of [4, 6, 3, 7, 2, 1, 0]) { va(e.llamas[n], 2, 0.75, 0.6); yield 0.5; } f.mira = -0.2; yield 1.2;

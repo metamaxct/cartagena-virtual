@@ -34,7 +34,7 @@ export default ({ e, f, h, luz, meta, VOZ, NOCHE, ABIERTA, CERRADA, mezcla, suav
     } else {
       f.brillo = 0.1; son.escalones(1, 1.6); va(e, 'telon', 0, 0.7); yield 1.6; e.mar = -2.2; e.suelo = 0; e.oleaje = 0; f.hondura = -0.7; e.niebla = 0.2; e.fondo = [0.026, 0.028, 0.032]; e.llamas = []; const T = pieza('tunel', 0, 3.6, { base: -1.0125, prof: 1.01, borra: 0.0016 }); e.piezas = [T]; son.ambiente(0.12, 0.6, 0); f.brillo = 0.55; meta.x = 0.1; meta.y = 0.0; f.mira = 0; va(e, 'telon', 1, 1.6); son.escalones(0.8); luego(2, () => son.gota(0.9)); yield 0.8; yield habla('4h') + 1; f.brillo = 0.8; son.vagon(1, 9.05); yield habla('4i') + 0.8;
       // crece desde el fondo hasta taparlo todo
-      const VY = -0.13, B = pieza('bala', 0, 0.05, { prof: 1.0, borra: 0.003 }); e.piezas.push(B); f.ancho = 0.10; f.mueve = () => { B.ancho = f.ancho; B.base = VY - 0.24 * f.ancho; }; va(f, 'ancho', 0.9, 4.4, (x) => x * x); son.crece(6, 0.3); habla('4j'); yield 4.4; e.temblor = 0.6; va(f, 'ancho', 7.5, 1.5, (x) => x * x * x); yield 1.5; golpea(son.casco, 1.3); f.brillo = 0; e.telon = 0; yield 1.6; f.mueve = null;
+      const VY = -0.13, B = pieza('bala', 0, 0.05, { prof: 1.0, borra: 0.003 }); e.piezas.push(B); f.ancho = 0.10; f.mueve = () => { B.ancho = f.ancho; B.base = VY - 0.24 * f.ancho; }; va(f, 'ancho', 0.9, 4.4, (x) => x * x); son.crece(6, 0.3); habla('4j'); yield 4.4; e.temblor = 0.6; va(f, 'ancho', 7.5, 1.5, (x) => x * x * x); yield 1.5; golpea(son.choque, 1); f.brillo = 0; e.telon = 0; yield 1.6; f.mueve = null;
     }
   }
   function* hoy() {
