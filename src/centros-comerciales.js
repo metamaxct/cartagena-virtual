@@ -97,7 +97,7 @@ export function parkingStripeFits(a,b,free) {
   return true;
 }
 
-function carPark(m, world, ring, { lines = true, shades = null } = {}) {
+function carPark(m, world, ring, { lines = true, shades = null, apron = false } = {}) {
   const CELL = 2.5;
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const inside = (x, z) => {
@@ -109,7 +109,27 @@ function carPark(m, world, ring, { lines = true, shades = null } = {}) {
     return hit;
   };
   const y = (x, z) => world.heightAt(x, z) + 0.04;
-  for (let x = Math.min(...xs); x < Math.max(...xs); x += CELL) {
+  if(apron){
+    // Filas paralelas a las fachadas. Interpolamos los bordes para no
+    // recortar los límites del aparcamiento en escalones.
+    const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    {
+      const [a,b,c,d]=ring;
+      const row=t=>{
+        const left=blend(a,d,t),right=blend(b,c,t);
+        return Array.from({length:99},(_,j)=>{
+          const [x,z]=blend(left,right,j/98);
+          return [x,y(x,z),z];
+        });
+      };
+      let prev=row(0);
+      for(let i=1;i<=110;i++){
+        const next=row(i/110);
+        for(let j=1;j<next.length;j++)quad(m,prev[j-1],prev[j],next[j],next[j-1],'#595b60');
+        prev=next;
+      }
+    }
+  }else for (let x = Math.min(...xs); x < Math.max(...xs); x += CELL) {
     for (let z = Math.min(...zs); z < Math.max(...zs); z += CELL) {
       if (!inside(x + CELL / 2, z + CELL / 2)) continue;
       quad(m, [x, y(x, z), z], [x, y(x, z + CELL), z + CELL], [x + CELL, y(x + CELL, z + CELL), z + CELL], [x + CELL, y(x + CELL, z), z], '#4a4c4f');
@@ -133,6 +153,8 @@ function carPark(m, world, ring, { lines = true, shades = null } = {}) {
   const o = centroid(ring);
   const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
   const free = (x, z) => {
+    // Isleta central con palmeras del vial circular de Parque Mediterráneo.
+    if(apron && (x-3134.55)**2+(z+2695.1)**2<13**2)return false;
     if(!inside(x,z)||world.buildingAt(x,z)||world.obstacleAt?.(x,z)||world.onRoad(x,z))return false;
     const axis=world.nearestRoad(x,z,1);
     return !axis||axis.d>=Math.max(4,axis.road.w/2+.35);
@@ -368,6 +390,20 @@ function espacio(world, m, group) {
   const { top, level } = bigBox(m, world, mall.p, {
     height: 11, wall: '#efede7', band: '#dcd9d1', roof: '#b2b3b1', plinth: { high: 0.8, colour: '#9e9b94' },
   });
+  // Recinto aproximado entre los frentes de Budapest, Riga y la galería.
+  // El eje de las plazas se calcula a partir de las calles de servicio.
+  const lot=[[177,5605],[560,5611],[554,6025],[175,5945]]
+    .map(([u,v])=>[(u+v)/2,(u-v)/2]);
+  carPark(m,world,lot,{apron:true});
+  for(const {f,len,out,mid} of edgesOf(mall.p)){
+    if(len<10 || (3070-mid[0])*out[0]+(-2700-mid[1])*out[1]<60)continue;
+    for(let i=1;i<len-3;i+=3.5){
+      box(m,f,i,i+3.16,level+.35,level+4.4,.02,.14,'#395669');
+      box(m,f,i,i+3.16,level+3.4,level+4.32,.14,.18,'#78969f');
+    }
+    box(m,f,0,len,level+4.5,level+4.86,0,1.7,'#e1e2d9');
+    box(m,f,0,len,level+5,level+5.33,0,.24,'#339994');
+  }
   // Patios interiores: muros hacia dentro.
   for (const hole of mall.holes ?? []) {
     for (const e of edgesOf(hole)) if (e.len > 0.2) box(m, e.f, 0, e.len, level - 1, top, -0.05, 0.35, '#e3e0d8');

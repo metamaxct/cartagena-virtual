@@ -1,3 +1,4 @@
+import { geography } from './geography.js';
 import {prepareJunctions} from './road-junctions.js';
 import {roadClearance} from './road-clearance.js';
 import {halfLane as streetHalf} from './street-plan.js';
@@ -261,7 +262,7 @@ async function start() {
   };
   const files = [
     ['data/extras.json', true], ['data/heights.json', true], ['data/facades.json', true], ['data/detail.json', true],
-    ['data/rooftops.json', true], ['data/sports.json', true], ['data/roofs.json', true], ['data/marks.json', true],
+    ['data/rooftops.json', true], ['data/sports.json', true], ['data/geo68/index.json', true], ['data/marks.json', true],
     ['assets/models/manifest.json', true], ['data/map-edits.json', true], ['data/street-objects.json', true],
     ['data/avance-costa.json'], ['data/alzados-rondas.json'], ['data/escombreras.json', true], ['data/algameca.json', true], ['data/vias.json', true], ['data/costa-ampliada.json', true],
     ['data/barrios.json', true], ['data/rutas.json', true], ['data/parques-campos.json', true], ['data/mobiliario.json', true], ['data/palos.json', true], ['data/centro-vial.json', true], ['data/barrios-vial.json', true],
@@ -358,7 +359,9 @@ async function start() {
   drawClock();
   world.monumentHeadings = edits?.headings;
   // Tejados reales (color y forma) sacados de la ortofoto del IGN; sin el fichero, city.js usa azoteas de colores al azar.
-  world.roofs = roofs;
+  const geo=geography(Array.isArray(roofs)?roofs:[]);
+  world.roofs=geo;
+  geo.update(map.start,320);
   solidLandmarks(world);
   solidSites(world);
   solidPlaces(world);
@@ -471,6 +474,7 @@ async function start() {
     (road.n === 'Plaza de Risueño' && pointInRing(x,z,RISUENO));
   await paintStage(76, 'Construyendo la ciudad…');
   const city = buildCity(world, replacesRoad, streets.halfLane, map.start);
+  geo.bind(city.userData.blocks.invalidate);
   const editedFurniture = buildEditorObjects(world, edits);
   const districts = facadeDistricts(world, [elevations, ...axes.map(axis => axis.facades)]);
   await paintStage(80, 'Preparando calles y fachadas…');
@@ -535,7 +539,17 @@ async function start() {
   }
   const visibility=citySectors(scene,city);
   const performancePanel=createPerformancePanel(renderer,visibility.stats);
-  visibility.start(staticMeshes);
+  const gpuOption=document.getElementById('gpu-option'),gpuState=document.getElementById('gpu-state');
+  gpuOption.disabled=!navigator.gpu || typeof Worker==='undefined';
+  try{gpuOption.checked=!gpuOption.disabled && localStorage.getItem('cv-gpu')==='1';}catch{}
+  const gpuLabel=mode=>{gpuState.textContent='WebGPU · '+mode;};
+  gpuOption.onchange=()=>{
+    try{localStorage.setItem('cv-gpu',gpuOption.checked?'1':'0');}catch{}
+    gpuLabel(gpuOption.checked?'…':'CPU');
+    visibility.start(staticMeshes,gpuOption.checked,gpuLabel);
+  };
+  gpuLabel(gpuOption.checked?'…':'CPU');
+  visibility.start(staticMeshes,gpuOption.checked,gpuLabel);
   const modelStreaming = createModelStreaming(world, monuments, manifest, { onLoaded: creditModel });
   const marine = createMarine(world, sea);
   scene.add(marine.group);
@@ -1518,6 +1532,7 @@ async function start() {
       visual.update(visualDt, car);
     }
     if (frames++ % 6 === 0 && !cinematic.active) drawHud();
+    geo.update(camera.position,camera.far);
     city.userData.blocks.update(camera.position, camera.far, 1, Infinity, 0, car.speed);
     city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450, car.speed);
     if (!cinematic.active && now>=mapTime){
@@ -1559,7 +1574,7 @@ async function start() {
     const near = Math.min(3, Math.max(0.5, (y - world.heightAt(x, z)) * 0.02));
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
-  window.__debug = { world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); visual.render(); }, frames: () => frames };
+  window.__debug = { geo, world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); visual.render(); }, frames: () => frames };
   // El exportador usa una pestaña independiente y un reloj de paso fijo.
   window.__debug.film={
     async start(project){

@@ -1,3 +1,5 @@
+import {guests,encounters} from './encounters.js';
+import {dramas} from './guide-dramas.js';
 import { voiceFile } from './voice-file.js';
 import { walkups } from './beacons.js';
 import * as THREE from '../vendor/three.module.js';
@@ -56,7 +58,9 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     .map(p => ({...p,...GUIDE_APPROACHES[p.id]}));
   places.push(...walkups.map(p=>({...p,...GUIDE_APPROACHES[p.id]})));
   // Al detenerse se oye la introducción. El botón abre el relato ilustrado completo.
-  const brief = (point) => select.value === 'es' ? undefined : point.cues?.[select.value][1][0];
+  const meet=byId('guide-meet'),showPortrait=encounters(scene,world);
+  let guest=null;
+  const brief = (point) => guest || select.value === 'es' ? undefined : point.cues?.[select.value][1][0];
   const group = markers(scene,world,places);
   let clip, track, elapsed = 0, settled = 0, anchor, completed = false, suspended = false, loading = false;
   let generation = 0, delay = 0, startedAt = 0;
@@ -76,7 +80,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     delay=0;
     generation++;
     if (clip) { clip.stop(); clip.disconnect(); }
-    clip = track = null;
+    guest = clip = track = null;
     elapsed = settled = 0;
     completed = loading = false;
     captionKey = null;
@@ -94,12 +98,21 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
   }
   select.onchange = voice.onchange = enable.onchange = change;
   language.onclick = () => { select.value = locales[(locales.indexOf(select.value)+1)%3]; change(); };
-  replay.onclick = () => { cancel(); auto.restartCommentary(); sound.unlock(); };
+  function listen(person){
+    const place=track;
+    cancel();sound.unlock();
+    if(person && place){
+      track=place;guest=person;settled=1;
+      words=dramas[guest[0]].split(/\s+/);
+    }
+  }
+  if(meet)meet.onclick=()=>{if(track)listen(guest?null:guests[track.id]);};
+  replay.onclick = () => { if(guest)return listen(guest);cancel(); auto.restartCommentary(); sound.unlock(); };
   skip.onclick = () => { cancel(); auto.skip(); };
 
   let warmed='';
-  async function buffer({id,cues}) {
-    const key = cues && select.value !== 'es' ? 'cronicas/'+id+'-'+select.value :
+  async function buffer({id,cues},person) {
+    const key = person ? "personajes/"+person[0]+"-es" : cues && select.value !== 'es' ? 'cronicas/'+id+'-'+select.value :
       'guide/'+(!cues && useCercana() ? 'es-cercana' : select.value) + '/' + id;
     if (!cache.has(key)) {
       if (cache.size >= cacheLimit) cache.delete(cache.keys().next().value);
@@ -120,7 +133,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     const token = generation;
     loading = true;
     try {
-      const data = await buffer(track);
+      const data = await buffer(track,guest);
       if (token !== generation || sound.muted || suspended) return;
       clip = sound.context.createBufferSource();
       clip.buffer = data;
@@ -177,6 +190,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       if (squared < nearestSquared) {nearestSquared=squared;near=p;}
     });
     const distance=Math.sqrt(nearestSquared);
+    showPortrait(near && guests[near.id] && group.visible && distance<42 && !car.tunnel ? near : null);
     if(near && distance<radius+30 && !guided && enable.checked && !sound.muted && sound.context
         && !near.cues && Math.abs(car.speed)<8 &&
        !globalThis.navigator?.connection?.saveData && !['2g','slow-2g'].includes(globalThis.navigator?.connection?.effectiveType)){
@@ -200,7 +214,7 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
       if (!sound.muted && sound.context && !clip && !loading && delay<=0) {delay=3; speak();}
       if (clip) elapsed = sound.context.currentTime - startedAt;
       else if (!loading) elapsed+=dt;
-      if (elapsed>=(brief(track)??clip?.buffer.duration??27)) completed=true;
+      if (elapsed>=(brief(track)??clip?.buffer.duration??(guest?words.length/2.5:27))) completed=true;
     }
     delay=Math.max(0,delay-dt);
     const hidePanel = hidden || !(tuk || inZone || track || destination);
@@ -208,14 +222,20 @@ export function createGuide({scene, world, car, sound, auto, tours, current}) {
     if (panel.hidden) return;
     const lang=select.value, msg=prompts[lang];
     const focus = track || (guided ? auto.target : destination || (inZone ? near : null));
-    put(label,focus?.name || 'Tuk-tuk');
+    if(meet){
+      const person=!guided && track && guests[track.id];
+      meet.hidden=!person;
+      if(person)put(meet,guest?({es:'Volver a la guía',en:'Guide',fr:'Guide'})[lang]:
+        ({es:'Escuchar a ',en:'Listen to ',fr:'Écouter '})[lang]+person[1]+(lang==='es'?'':' · ES'));
+    }
+    put(label,guest?.[1]||focus?.name || 'Tuk-tuk');
     put(time,guided ? (auto.current ? Math.ceil(auto.remaining)+' s' : msg[1]) : Math.round(distance)+' m');
     put(language,lang.toUpperCase());
     replay.hidden=!track; skip.hidden=!guided; tour.hidden=!tuk || !!destination;
     put(replay,msg[2]);put(skip,msg[3]);put(tour,guided?msg[4]:msg[5]);
     if (track) {
       const size=11;
-      const offset=Math.min(Math.floor((words.length-1)/size), Math.floor(elapsed/(brief(track)||clip?.buffer.duration||24)*words.length/size))*size;
+      const offset=Math.min(Math.floor((words.length-1)/size), Math.floor(elapsed/(brief(track)||clip?.buffer.duration||(guest?words.length/2.5:24))*words.length/size))*size;
       const key = `${track.id}:${offset}:${sound.muted}`;
       if (key !== captionKey) {
         captionKey = key;

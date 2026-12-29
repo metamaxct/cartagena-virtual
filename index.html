@@ -224,6 +224,7 @@
         <h2 data-copy="title"></h2>
         <label><span data-copy="language"></span><select id="start-language"></select></label>
         <label><span data-copy="quality"></span><select id="start-quality"></select></label>
+        <label><span id="gpu-state">WebGPU · visibilidad</span><input type="checkbox" id="gpu-option"></label>
         <label><span data-copy="weather"></span><select id="start-weather"></select></label>
         <label><span data-copy="time"></span><input id="start-time" type="time" required></label>
         <label>Voz de la guía<select id="start-voice"></select></label>
@@ -309,7 +310,7 @@
     <p id="guide-caption"></p>
     <select id="beacon-story" aria-label="Historia del lugar" hidden></select>
     <div><button id="guide-lang" aria-label="Cambiar idioma de la audioguía">ES</button>
-      <button id="guide-replay">Repetir</button><button id="guide-skip">Siguiente</button>
+      <button id="guide-meet" hidden></button><button id="guide-replay">Repetir</button><button id="guide-skip">Siguiente</button>
       <button id="guide-tour">Pausar ruta</button><button id="visit-next" hidden>Siguiente parada</button>
       <button id="visit-enter" hidden>Entrar</button>
       <button id="model-open" hidden>Maquetas</button><button id="beacon-history" hidden>Ayer y hoy</button><button id="beacon-follow" hidden>Seguir ruta</button><button id="time-enter" hidden>Viajar en el tiempo</button></div>

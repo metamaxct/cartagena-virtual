@@ -35,7 +35,14 @@ async function cached(position,index){
   store.put(boxes,key);
   return boxes;
 }
-self.onmessage=async({data:{position,index}})=>{
-  const boxes=await cached(position,index).catch(()=>null) ?? sectorBounds(position,index);
-  self.postMessage(boxes,[boxes.buffer]);
+let gpu;
+self.onmessage=async({data:{position,index,webgpu}})=>{
+  let boxes,backend='CPU';
+  if(webgpu)try{
+    gpu??=import('./gpu-bounds.js').then(m=>m.gpuBounds());
+    const compute=await gpu;
+    if(compute){boxes=await compute(position,index);backend='WebGPU';}
+  }catch{gpu=Promise.resolve(null);}
+  boxes??=await cached(position,index).catch(()=>null) ?? sectorBounds(position,index);
+  self.postMessage({boxes,backend},[boxes.buffer]);
 };

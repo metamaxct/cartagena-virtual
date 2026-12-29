@@ -171,16 +171,17 @@ export function citySectors(scene,city){
   // Una copia transferible cada vez. Nunca se separan los atributos que usa WebGL.
   // Durante la preparación, o si falla el worker, sigue activo el recorte original.
   const queue=[];
-  let worker=null,request=null;
+  let webgpu=false,worker=null,request=null;
   function stop(){worker?.terminate();worker=null;request=null;queue.length=0;}
   function send(){
     if(!queue.length){stop();return;}
     const g=queue.at(-1).geometry;
     request={g,pos:g.attributes.position,index:g.index,pv:g.attributes.position.version,iv:g.index?.version};
     const position=g.attributes.position.array.slice(),index=g.index?.array.slice();
-    worker.postMessage({position,index},index?[position.buffer,index.buffer]:[position.buffer]);
+    worker.postMessage({position,index,webgpu},index?[position.buffer,index.buffer]:[position.buffer]);
   }
-  function start(meshes){
+  function start(meshes,accelerated=false,onBackend=()=>{}){
+    stop();webgpu=accelerated;stats.backend=null;
     if(typeof Worker==='undefined')return;
     for(const mesh of meshes){
       const g=mesh.geometry;
@@ -192,7 +193,8 @@ export function citySectors(scene,city){
     try{
       worker=new Worker(new URL('./sector-worker.js',import.meta.url),{type:'module'});
       worker.onerror=stop;
-      worker.onmessage=({data:boxes})=>{
+      worker.onmessage=({data:{boxes,backend}})=>{
+        if(stats.backend!==backend){stats.backend=backend;onBackend(backend);}
         const mesh=queue.pop(),n=boxes.length/7;
         const ends=new Uint32Array(n);
         for(let i=0;i<n;i++)ends[i]=boxes[i*7+6];

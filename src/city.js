@@ -1,4 +1,5 @@
 // Construye las mallas de la ciudad, agrupadas por cuadros (tiles.js).
+import { beaza } from './beaza.js';
 import {coveredGeometry} from './accesos-cubiertos.js';
 import {beam} from './landmarks-kit.js';
 import {drawReference,hasReference,referenceFront,flatBatch} from './frentes-revisados.js';
@@ -691,7 +692,7 @@ function chimneys(world) {
 function buildingMeshes(world, group) {
   const size = 240;
   const tiles = byTile(() => ({ ids: [] }), size);
-  const roofTable = new Map((world.roofs?.roofs ?? []).map((e) => [e[0], e]));
+  const roofTable = world.roofs?.table ?? new Map((world.roofs?.roofs ?? []).map((e) => [e[0], e]));
   world.data.buildings.forEach((building, n) => {
     // Las naves del Arsenal las dibuja arsenal.js, sin tiendas ni balcones.
     if (world.industrial?.has(n) || building.gone || isChimney(building)) return;
@@ -702,9 +703,12 @@ function buildingMeshes(world, group) {
     tile.ids.push(n);
     tile.pinned = prioritaria(tile.x - size / 2, tile.z - size / 2, size);
   });
-  function append(n, shops, walls, roofs, balconies, screens) {
+  function append(n, shops, walls, roofs, balconies, screens, signs) {
     const building = world.data.buildings[n];
     const { low, base, top } = buildingSpan(world, building);
+    const site=world.roofs?.industry?.get(n);
+    if(site && site[1]===building.id && !building.openRoof && !building.covered && !building.passage)
+      return beaza(building,site,{base,low,top},roofs,signs,world);
     const passage=building.passage && passageGeometry(building,world,base,top,roofs);
     const covered=building.covered && coveredGeometry(building,world,base,top,roofs);
     const split = covered?.level ?? passage?.level ?? Math.min(low + GROUND_FLOOR, top);
@@ -907,9 +911,9 @@ function buildingMeshes(world, group) {
   const dummy = new THREE.Object3D();
   function build(ids) {
     const shops = collector(), walls = collector(), roofs = collector(false), balconies = [];
-    const screens=[], ends=[[],[],[]];
+    const signs=[],screens=[], ends=[[],[],[]];
     for (const n of ids) {
-      append(n, shops, walls, roofs, balconies, screens);
+      append(n, shops, walls, roofs, balconies, screens, signs);
       ends[0].push(shops.count);
       ends[1].push(walls.count);
       ends[2].push(roofs.count);
@@ -925,6 +929,7 @@ function buildingMeshes(world, group) {
       mesh.geometry.computeBoundingBox();
       mesh.cityBounds=mesh.geometry.boundingBox.clone().expandByScalar(.1);
     });
+    meshes.push(...signs);
     if (!balconies.length) return meshes;
     const rails = new THREE.InstancedMesh(rail, iron, balconies.length);
     balconies.forEach((b, i) => {
@@ -953,7 +958,21 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
   const queue = [];
   let lastX = Infinity, lastZ = Infinity, lastRadius, lastPrefetch;
   let dirX=0,dirZ=0;
+  function release(block){
+    for(const mesh of block.meshes){
+      group.remove(mesh);
+      if(mesh.isInstancedMesh)mesh.dispose();
+      else mesh.geometry.dispose();
+      if(mesh.userData?.beazaSign){mesh.material.map.dispose();mesh.material.dispose();}
+    }
+    block.meshes=null;
+  }
+  function invalidate(ids){
+    for(const block of blocks)if(block.meshes && block.ids.some(n=>ids.has(n)))block.dirty=true;
+  }
   function load(block) {
+    if(block.meshes)release(block);
+    block.dirty=false;
     block.meshes = build(block.ids);
     for (const mesh of block.meshes) {
       mesh.castShadow = mesh.receiveShadow = true;
@@ -996,12 +1015,7 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
         const along=(block.x-pos.x)*dirX+(block.z-pos.z)*dirZ;
         const keep = block.pinned && (!compact || block.distance < (radius+520)**2);
         if (block.meshes && !keep && block.distance > (along<0?rearDistance:unloadDistance)) {
-          for (const mesh of block.meshes) {
-            group.remove(mesh);
-            if (mesh.isInstancedMesh) mesh.dispose();
-            else mesh.geometry.dispose();
-          }
-          block.meshes = null;
+          release(block);
         }
         if (block.meshes) continue;
         if (block.distance < loadDistance) {
@@ -1019,6 +1033,10 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
       }
       queue.sort((a,b) => b.order-a.order);
     }
+    if(!queue.length && budget>0){
+      const stale=blocks.find(b=>b.dirty && b.meshes && b.distance<(radius+220)**2);
+      if(stale)queue.push(stale);
+    }
     const start = performance.now();
     while (queue.length && budget-- > 0) {
       load(queue.pop());
@@ -1030,7 +1048,7 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
     for (const block of blocks) if (block.pinned && !block.meshes) load(block);
     lastRadius = undefined;
   }
-  return { update, loadPinned, get pending() { return queue.length; }, get resident() { return blocks.reduce((count, block) => count + Number(Boolean(block.meshes)), 0); } };
+  return { invalidate, update, loadPinned, get pending() { return queue.length; }, get resident() { return blocks.reduce((count, block) => count + Number(Boolean(block.meshes)), 0); } };
 }
 
 function label(text) {

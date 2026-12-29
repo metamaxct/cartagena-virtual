@@ -34,8 +34,8 @@ export function animateCrowns(meshes) {
   const materials = new Set(meshes.map(m=>m.material).filter(m=>m.userData.crown));
   for (const material of materials) {
     material.onBeforeCompile = shader => {
-      Object.assign(shader.uniforms,{breeze,strength});
-      shader.vertexShader = 'uniform float breeze, strength;\n' + shader.vertexShader.replace(
+      Object.assign(shader.uniforms,{breeze,strength,sway:{value:material.userData.sway??1}});
+      shader.vertexShader = 'uniform float breeze, strength, sway;\n' + shader.vertexShader.replace(
         '#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
           vec2 offset = instanceMatrix[3].xz;
@@ -45,7 +45,7 @@ export function animateCrowns(meshes) {
           // Ráfagas coherentes entre árboles cercanos, con flexión en los extremos.
           float gust = sin(phase) + .32*curl;
           float pulse = .5+.5*sin(.43*breeze+dot(offset,vec2(.014,.025)));
-          float flex = edge*edge*strength;
+          float flex = edge*edge*strength*sway;
           transformed.xz += vec2(.64,.37)*flex*(pulse*(1.+gust)-.36);
           transformed.y += flex*.24*sin(4.3*phase+position.x*2.7+position.z);
           transformed.y += edge * gust * strength;

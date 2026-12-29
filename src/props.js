@@ -207,11 +207,32 @@ function lampHalos(lamps, ground) {
   return mesh;
 }
 
-function broadTreeLayers(trees, ground) {
-  return [
-    ...instances(new THREE.CylinderGeometry(0.16, 0.26, 2.6, 6), lambert('#6b4a2f'), trees, ground, 1.3),
-    ...instances(new THREE.IcosahedronGeometry(1.9, 1), lambert('#4f7a36', { flatShading: true }), trees, ground, 3.7, new THREE.IcosahedronGeometry(2.05, 0)),
-  ];
+// Variantes para las ubicaciones sin especie inventariada. Mantenemos un
+// modelo compartido por variante y una geometría sencilla en la distancia.
+function broadTreeLayers(trees,ground){
+  const pine=[],olive=[];
+  for(const tree of trees){
+    const high=ground(tree.x,tree.z)>32;
+    (high||tree.kind==='pine'?pine:olive).push(tree);
+  }
+  return [pine,olive].flatMap((list,i)=>{
+    if(!list.length)return [];
+    const h=i?1.74:2.83;
+    const wood=merge([
+      new THREE.CylinderGeometry(.143,i ? .285 : .219,h,7).translate(0,h/2,0),
+      ...[-1,1].map(s=>new THREE.CylinderGeometry(.074,.141,1.58,5)
+        .rotateZ(-s*(i ? .69 : .79)).translate(s*.46,h+.31,0))
+    ]);
+    const crown=merge([[-.77,-.12,.14],[.72,.1,.32],[.03,.47,-.51]].map(([x,y,z])=>
+      new THREE.IcosahedronGeometry(1,0).scale(i?1.32:1.55,i?1.49:1.18,1.56).translate(x,y,z)));
+    const leaves=lambert(i?'#748353':'#3e693c',{flatShading:true});
+    leaves.userData.sway=i ? .77 : 1.12;
+    return [
+      ...instances(wood,lambert(i?'#70563b':'#785036'),list,ground,0,
+        new THREE.CylinderGeometry(.15,.23,h+.6,5).translate(0,(h+.6)/2,0)),
+      ...instances(crown,leaves,list,ground,h+1.24,new THREE.IcosahedronGeometry(1,0).scale(2.1,1.56,2))
+    ];
+  });
 }
 
 // Copa extendida sobre un fuste bifurcado. Silueta de sombra sin atribuir

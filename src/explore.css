@@ -9,7 +9,8 @@
 #camera-buttons { position:fixed; top:8px; left:calc(50% + 123px); z-index:6; }
 #camera-buttons button, #audioguide button { border:1px solid #547783; color:white; background:#123141f5; font:600 13px system-ui; padding:8px 10px; border-radius:10px; cursor:pointer; }
 #audioguide { position:fixed; bottom:106px; left:50%; transform:translateX(-50%); width:min(440px,90vw); padding:12px 16px; box-sizing:border-box; z-index:5; border:1px solid #6baca8; border-radius:14px; color:white; background:#092431ed; }
-#audioguide div { display:flex; align-items:center; gap:7px; }
+#audioguide #guide-meet { color:#ffe2a0; border-color:#c5a36d; }
+#audioguide div { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 #guide-time { margin-left:auto; color:#7deada; white-space:nowrap; }
 #guide-caption { margin:6px 0 10px; line-height:1.38; }
 #audioguide #guide-lang, #camera-buttons #snap { color:#82f4dc; }
