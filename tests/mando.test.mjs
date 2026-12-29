@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { curva, palanca, valida, BOTONES, FABRICA } from '../src/mando.js';
-import { mantiene } from '../src/pantalla.js';
+import { mantiene } from '../src/diorama/pantalla.js';
 import { mergeInput, flightInput } from '../src/gamepad.js';
 const lee = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
@@ -45,7 +45,7 @@ test('las opciones salen al empezar y en Explorar', () => {
 });
 
 test('la ciudad, las maquetas, el teatro y los crímenes mantienen la pantalla encendida', () => {
-  for (const f of ['index.html', 'diorama.html', 'sombras.html', 'crimenes.html']) assert.ok(lee(f).includes('src="./src/pantalla.js"'), f);
+  for (const f of ['index.html', 'diorama.html', 'sombras.html', 'crimenes.html']) assert.ok(lee(f).includes('src="./src/diorama/pantalla.js"'), f);
 });
 
 test('la pantalla se recupera al volver, aguanta que la nieguen y se suelta si nadie la toca en media hora', async () => {

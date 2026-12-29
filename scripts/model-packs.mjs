@@ -19,7 +19,7 @@ function dependencies(start){
   return [...files];
 }
 const common=dependencies(['miniatura.html','diorama.html','src/miniatura.js','src/miniatura.css','src/diorama/tarjetas.css',
-  'src/diorama/diorama.css','src/diorama/pagina.js','src/diorama/geometry-worker.js','assets/icon.svg']);
+  'src/diorama/diorama.css','src/diorama/pagina.js','src/diorama/pantalla.js','src/diorama/geometry-worker.js','assets/icon.svg']);
 for(const {id,cargar} of Object.values(dioramas)){
   const {recursos}=await cargar();
   const assets=['src/diorama/'+id+'.js','src/diorama/recorridos/'+id+'.js','assets/dioramas/mini/'+id+'.jpg',...[recursos].flat()];

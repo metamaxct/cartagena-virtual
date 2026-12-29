@@ -80,7 +80,7 @@ Elige una de las seis experiencias o pulsa **Primera visita** para recorrer seis
 - **Mi álbum** permite guardar una copia JSON de la partida y los recuerdos de este navegador. Guarda primero tu partida desde Explorar para incluir la posición. Al importar, se combinan los sellos, las historias y las aventuras. Las fotos y la posición se sustituyen si están en la copia. No publiques copias que contengan tus fotos.
 - **Mandos táctiles** (al empezar y en **Explorar**): joystick semitransparente y cuatro botones que cambian con el vehículo,
   o las flechas de antes. Se elige la mano de la dirección y la sensibilidad. El joystick gira, acelera y frena sin levantar el dedo (`src/mando.js`).
-- En el juego, las maquetas, el teatro de sombras y los crímenes la pantalla no se apaga mientras se miran; se suelta tras media hora sin tocarla (`src/pantalla.js`).
+- En el juego, las maquetas, el teatro de sombras y los crímenes la pantalla no se apaga mientras se miran; se suelta tras media hora sin tocarla (`src/diorama/pantalla.js`).
 - **Accesibilidad** incluye texto grande, alto contraste, inversión de manos y acelerador táctil con una pulsación. Para soltar el acelerador pulsa de nuevo o frena. La tecla **C** alterna también la cámara automática. Usa **J/L** para intermitentes y **K** para emergencia.
 - [Auditoría, cobertura y límites](docs/auditoria-4.md). Con Chrome y Playwright para Python instalados, ejecuta `python scripts/check-portal.py` desde la raíz para probar la interfaz con sonido silenciado.
 
