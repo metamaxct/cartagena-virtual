@@ -46,3 +46,63 @@ body.simple #ui-toggle { opacity: .8; }
 @media (pointer: coarse) and (orientation: landscape) {
   body.simple #audioguide { top: auto !important; right: auto !important; left: 50% !important; bottom: 26px !important; transform: translateX(-50%) !important; width: min(40vw, 330px) !important; max-width: none; }
 }
+
+/* Joystick y cuatro botones (src/mando.js). Sustituyen a las flechas con body.con-joystick; con cv-left cambian de lado. */
+#mando, .ajustes-mando { display: none; }
+@media (pointer: coarse) {
+  .ajustes-mando { display: grid; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid #446477; border-radius: 10px; min-width: 0; }
+  #settings .ajustes-mando { grid-column: 1/-1; margin: 0; }
+  .ajustes-mando legend { padding: 0 6px; font-weight: 700; }
+  #options .ajustes-mando label { margin: 0; }
+  .ajustes-mando label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ajustes-mando label[hidden] { display: none; }
+  .ajustes-mando select { min-width: 0; max-width: 68%; text-overflow: ellipsis; }
+  .ajustes-mando input[type=range] { flex: 1; min-width: 0; width: auto !important; height: 32px !important; accent-color: #85e2d5; }
+  .ajustes-mando output { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  body.con-joystick #touch { display: none; }
+  body.con-joystick #mando { display: block; --b: 66px; }
+  body.photograph #mando, body.trial-pedalling #mando { display: none !important; }
+  #mando .zona { position: fixed; z-index: 3; left: 0; bottom: 26px; width: min(46vw, 330px); height: min(38vh, 270px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #mando .base { position: absolute; left: 82px; top: calc(100% - 80px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border: 2px solid #ffffff59; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle, #0c162026 35%, #0c162080); opacity: .75; pointer-events: none; }
+  #mando .bola { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #e9f6ff8c; box-shadow: 0 1px 6px #0006; }
+  #mando.activo .base { opacity: 1; border-color: #85e2d5; }
+  #mando .botones { position: fixed; z-index: 3; right: 12px; bottom: 32px; display: grid; grid-template-columns: repeat(2, var(--b)); gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #mando button { width: var(--b); height: var(--b); padding: 0; border: 2px solid #ffffff40; border-radius: 50%; background: #0c162099; color: #fff; font: 600 11px/1.1 system-ui, sans-serif; touch-action: none; }
+  #mando button b { display: block; font-size: 19px; line-height: 1.15; }
+  #mando button small { font-size: 11px; }
+  /* Abajo por fuera, abajo por dentro, arriba por fuera, arriba por dentro. */
+  #mando button:nth-child(1) { grid-area: 2 / 2; border-color: #85e2d5b0; }
+  #mando button:nth-child(2) { grid-area: 2 / 1; border-color: #ff8f7ab0; }
+  #mando button:nth-child(3) { grid-area: 1 / 2; }
+  #mando button:nth-child(4) { grid-area: 1 / 1; }
+  #mando button.pulsado { background: #146a78d9; border-color: #fff; }
+  body.cv-left #mando .zona { left: auto; right: 0; }
+  body.cv-left #mando .base { left: calc(100% - 82px); }
+  body.cv-left #mando .botones { right: auto; left: 12px; }
+  body.cv-left #mando button:nth-child(odd) { grid-column: 1; }
+  body.cv-left #mando button:nth-child(even) { grid-column: 2; }
+}
+/* Con el joystick, la velocidad va encima de los mandos en vertical y abajo en el centro en apaisado. */
+@media (pointer: coarse) {
+  body.con-joystick #dash { z-index: 4; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  body.con-joystick.simple:not(:has(#dashboard:not([hidden]))) #dash { bottom: 192px; }
+  body.con-joystick.simple #audioguide { bottom: 286px !important; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body.con-joystick #dash { right: 12px; bottom: 184px; }
+  body.con-joystick.simple:not(.trial-running):not(:has(#dashboard:not([hidden]))) #dash { left: 8px; top: 62px; bottom: auto; }
+  body.con-joystick.trial-running.simple:not(:has(#dashboard:not([hidden]))) #dash { left: auto; right: 12px; bottom: 184px; }
+}
+
+/* Flechas con las manos cambiadas: #touch va en espejo, y sin esto la izquierda saldría a la derecha. */
+@media (pointer: coarse) {
+  body.cv-left { --dentro: min(21vw, 96px); }
+  body.cv-left #touch button:is([data-key="ArrowRight"], [data-indicator="-1"]) { left: 16px !important; }
+  body.cv-left #touch button:is([data-key="ArrowLeft"], [data-indicator="1"]) { left: var(--dentro) !important; }
+  body.cv-left.simple:not(.con-joystick):not(:has(#dashboard:not([hidden]))) #dash { bottom: 182px; }
+}
+@media (pointer: coarse) and (orientation: portrait) { body.cv-left { --dentro: min(22vw, 78px); } }
+@media (pointer: coarse) and (orientation: landscape) { body.cv-left { --dentro: calc(min(12vh, 56px) + 32px); } }

@@ -167,6 +167,7 @@ import { setRain } from './paraguas.js';
 import { createTrials } from './pruebas.js';
 import { canHop, createJets, startHop, stepHop } from './salto.js';
 import { createPad, mergeInput, flightInput } from './gamepad.js';
+import { creaMando } from './mando.js';
 import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from './drone.js';
 import { prepareNavigation, launchBoat, stepBoat, createBoatRide } from './boat.js';
 import { createBoatWake } from './estela.js';
@@ -629,7 +630,7 @@ async function start() {
   const shadow = airShadow();
   scene.add(shadow);
   const ghost = {};
-  let roofScan;
+  let roofScan, roofWanted = false;
   let first = true;
   let berth;
   let explorer;
@@ -721,7 +722,10 @@ async function start() {
       try { localStorage.setItem('vehiculo', id); } catch { /* sin almacenamiento */ }
     }
   }
-  function scanRoofs() {
+  // Se pide aquí y se hace en el primer fotograma: al arrancar con el dron guardado, la ciudad viva aún no existe.
+  function scanRoofs() { roofWanted = true; }
+  function startRoofScan() {
+    roofWanted = false;
     roofScan ??= createRoofScan(world, scene.children.filter((c) => c.isGroup && c.children.length <= 100 && ![city, life.group, cityLife.group, harbour.group, streetlife.group, traffic.group, people.group, guide?.group, nav.group, trials?.group, model].includes(c)));
   }
   // El Tesla vuela: con G (o el botón «Volar») despega y se maneja como el dron, más rápido y más alto;
@@ -1147,15 +1151,22 @@ async function start() {
     onRoute: () => nav.cancel('Ruta cancelada.'),
     onStatus: (text) => { padEl.textContent = text; },
   });
+  // Joystick y botones en pantallas táctiles; las flechas de siempre siguen en #touch.
+  const mando = creaMando({ keys, acciones: {
+    camara: cycleCamera, vista: explorer.toggleView, salto: jump, timbre: ring,
+    montar: () => { explorer.stopWalking(); keys.clear(); },
+  } });
   const input = () => {
     const keyboard = {
       throttle: held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown'),
       steer: held('KeyA', 'ArrowLeft') - held('KeyD', 'ArrowRight'),
       handbrake: keys.has('Space'),
     };
-    if (!car.air) return mergeInput(keyboard, pad.read());
+    mando.viste(explorer.walking ? 'pie' : document.body.dataset.mode);
+    const stick = mando.lee();
+    if (!car.air) return mergeInput(mergeInput(keyboard, stick), pad.read());
     // Dron: Espacio o E suben, Shift o Q bajan (Ctrl+W cerraría la pestaña).
-    return flightInput({ ...keyboard, rise: held('Space', 'KeyE'), fall: held('ShiftLeft', 'ShiftRight', 'KeyQ') }, pad.read());
+    return flightInput(flightInput({ ...keyboard, rise: held('Space', 'KeyE'), fall: held('ShiftLeft', 'ShiftRight', 'KeyQ') }, stick), pad.read());
   };
 
   function ground(x, z) {
@@ -1350,6 +1361,7 @@ async function start() {
     const sliding = !auto.active && !explorer.walking && !car.air && !car.spec.water && !car.hit && !car.hop ? car.slip ?? 0 : 0;
     sound.setSkid(skid.update(car, sliding, dt, { wet, day: daylight.state.day }), wet);
     sound.setStorm(car.tunnel ? storm * 0.2 : storm);
+    if (roofWanted) startRoofScan();
     if (roofScan && !roofScan.done) roofScan.step(4);
     const seen = car.air || car.spec.water || car.hop?.h > 1.2 ? Object.assign(ghost, car, { level: 1e4 }) : car;
     performancePanel.trafficStart();

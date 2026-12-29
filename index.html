@@ -230,6 +230,11 @@
         <label>Voz de la guía<select id="start-voice"></select></label>
         <label id="volume"><span data-copy="sound"></span><input id="start-sound" type="checkbox"></label>
         <label id="life-setting"><span data-copy="liveCity"></span><input id="start-life" type="checkbox"></label>
+        <fieldset class="ajustes-mando"><legend>Mandos táctiles</legend>
+          <label>Control <select name="modo"><option value="joystick">Joystick y cuatro botones</option><option value="flechas">Flechas, como antes</option></select></label>
+          <label>Dirección <select name="lado"><option value="izquierda">Con la mano izquierda</option><option value="derecha">Con la mano derecha</option></select></label>
+          <label class="solo-joystick">Sensibilidad <input type="range" name="sensibilidad" min="50" max="150" step="10" value="100"><output>100 %</output></label>
+        </fieldset>
         <button id="play" autofocus></button>
         <button type="button" id="resume" data-copy="load" hidden></button>
         <span id="load-error" role="alert" hidden data-copy="error"></span>
@@ -262,6 +267,11 @@
     <div class="pair"><button id="save-game">Guardar partida</button><button id="load-game">Recuperar partida</button></div>
     <button id="home">Menú principal</button>
     <label>Calidad gráfica<select id="quality"><option value="auto">Automática</option><option value="low">Ahorro</option><option value="medium">Media</option><option value="high">Alta con sombras</option><option value="max">Máxima (vista lejana)</option><option value="classic">Clásica (sin efectos nuevos)</option></select></label>
+    <fieldset class="ajustes-mando"><legend>Mandos táctiles</legend>
+      <label>Control <select name="modo"><option value="joystick">Joystick y cuatro botones</option><option value="flechas">Flechas, como antes</option></select></label>
+      <label>Dirección <select name="lado"><option value="izquierda">Con la mano izquierda</option><option value="derecha">Con la mano derecha</option></select></label>
+      <label class="solo-joystick">Sensibilidad <input type="range" name="sensibilidad" min="50" max="150" step="10" value="100"><output>100 %</output></label>
+    </fieldset>
     <label>Tiempo<select id="weather"><option value="clear">Despejado</option><option value="cloud">Nublado</option><option value="rain">Lluvia</option><option value="storm">Temporal con rayos</option><option value="fog">Niebla</option><option value="dynamic">Clima cambiante</option></select></label>
         <label>Ciudad viva · más tráfico y peatones según la hora <input type="checkbox" id="live-city"></label>
     <label><input id="realism" type="checkbox"> Avisar de infracciones</label>
@@ -389,6 +399,15 @@
     <button class="drift" data-key="Space" style="right:96px;bottom:36px" aria-label="Freno de mano">(P)</button>
     <button type="button" id="touch-jump" class="jump" style="right:96px;bottom:108px" aria-label="Salto con propulsores">⤴</button>
   </div>
+  <div id="mando">
+    <div class="zona" role="img" aria-label="Joystick: a los lados gira, arriba acelera y abajo frena"><div class="base"><div class="bola"></div></div></div>
+    <div class="botones">
+      <button type="button"><b></b><small></small></button>
+      <button type="button"><b></b><small></small></button>
+      <button type="button"><b></b><small></small></button>
+      <button type="button"><b></b><small></small></button>
+    </div>
+  </div>
   <div id="credits">
     Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) ·
     Relieve MDT05 © <a href="https://www.ign.es" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (CC BY 4.0) ·
@@ -433,6 +452,7 @@
       <div id="map-list"></div>
     </aside>
   </dialog>
+  <script type="module" src="./src/pantalla.js"></script>
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
   <script>
     if (location.protocol === 'file:') {
