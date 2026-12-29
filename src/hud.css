@@ -146,6 +146,11 @@ body.simple #ui-toggle { opacity: .8; }
   body.simple:has(#dashboard:not([hidden])) #aqui { top: 54px; }
   body.simple #audioguide > div:last-child { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   body.simple #audioguide > div:last-child button { flex: none; }
+  body.simple .challenge-hud { width: min(220px, 56vw); }
+  /* La misión ya dice adónde ir y a qué distancia. */
+  body.simple:has(.challenge-hud:not([hidden])) #nav { display: none; }
+  body.simple:has(#aqui:not([hidden])) .challenge-hud { top: 92px; }
+  body.simple:has(#aqui.abierta:not([hidden])) .challenge-hud, body.simple:has(.challenge-hud:not([hidden])) #title { display: none; }
   body.simple.trial-running #aqui, body.simple.trial-running #title { display: none; }
   body.trial-pedalling .trial-pedals button { bottom: 16px; }
   body #drive-info { bottom: auto; top: 104px; }
@@ -173,6 +178,8 @@ body.simple #ui-toggle { opacity: .8; }
   body.con-joystick:not(.simple) #dash { right: 12px; bottom: 184px; }
   body.simple .trial-hud:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; top: 8px; left: 130px; width: auto; max-width: calc(100vw - var(--mini) - 160px); padding: 5px 10px; }
   body.simple .trial-hud .trial-note { display: none; }
+  body.simple .challenge-hud:not([hidden]) { top: 8px !important; left: auto; right: calc(var(--mini) + 16px); width: min(32vw, 240px); max-height: calc(100vh - 16px); overflow: auto; }
+  body.simple .challenge-hud .challenge-hud-instruction { display: none; }
   body.simple .trial-hud .trial-actions { margin: 0; }
   body.simple #audioguide { bottom: 8px !important; width: min(36vw, 330px) !important; }
   body #atascado:not([hidden]) { bottom: 110px !important; }

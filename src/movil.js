@@ -1,5 +1,5 @@
 // Móvil y tableta: pantalla completa al empezar a jugar, el menú ☰ con lo que antes ocupaba la pantalla y el aviso de atasco.
-const EMPIEZAN = '#play, #resume, #open-target, #quick-tour, #sea-start, #intro-flight';
+const EMPIEZAN = '#play, #resume, #open-target, #quick-tour, #sea-start, #intro-flight, .challenge-start';
 const CLAVE = 'cv-completa';
 
 export function creaAtasco({ espera = 2.2, dura = 8 } = {}) {
@@ -15,6 +15,7 @@ export function creaAtasco({ espera = 2.2, dura = 8 } = {}) {
 
 export function creaMovil({ recoloca, enseña, doc = document, ventana = globalThis }) {
   const el = (id) => doc.getElementById(id), raiz = doc.documentElement, dedo = ventana.matchMedia('(pointer: coarse)');
+  let atasco = creaAtasco();
   const menu = el('menu-movil'), completa = el('completa'), atascado = el('atascado'), panel = el('options'), tarjeta = () => el('aqui');
   const pide = raiz.requestFullscreen ?? raiz.webkitRequestFullscreen, llena = () => doc.fullscreenElement ?? doc.webkitFullscreenElement;
   const suelta = ['standalone', 'fullscreen'].some((m) => ventana.matchMedia(`(display-mode: ${m})`).matches) || ventana.navigator.standalone === true;
@@ -53,7 +54,7 @@ export function creaMovil({ recoloca, enseña, doc = document, ventana = globalT
     el(b.dataset.pulsa).click(); copia();
     if (['tesla-fly', 'boat-reset'].includes(b.dataset.pulsa)) cierra();
   });
-  atascado.onclick = () => { recoloca(); atascado.hidden = true; };
+  atascado.onclick = () => { recoloca(); atasco = creaAtasco(); atascado.hidden = true; };
 
   // La etiqueta del lugar se abre al tocarla y se recoge al tocar fuera o al cambiar de lugar.
   const recoge = () => tarjeta()?.classList.remove('abierta');
@@ -71,7 +72,6 @@ export function creaMovil({ recoloca, enseña, doc = document, ventana = globalT
   }).observe(el('street'), { childList: true, characterData: true, subtree: true });
 
   repasa();
-  const atasco = creaAtasco();
   let jugado = 0;
   function paso(dt, estado) {
     if (!dedo.matches) return;

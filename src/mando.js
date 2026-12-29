@@ -21,9 +21,12 @@ export function curva(v, sensibilidad = 100, muerta = 0.1) {
 // dx y dy en radios, con y hacia abajo. Basta empujar hacia donde se quiere ir: en diagonal y de lado se sigue
 // avanzando, y solo se frena al tirar claramente hacia abajo.
 const GAS = [[0, 1], [60, 1], [100, 0.5], [122, 0], [140, 0], [158, -1], [180, -1]]; // grados desde arriba → gas
-export function palanca(dx, dy, sensibilidad) {
+// A pie y en el aire, de lado solo se gira: hay que poder volverse sin avanzar contra una fachada.
+const QUIETO = [[0, 1], [45, 1], [68, 0], [112, 0], [138, -1], [180, -1]], EN_EL_SITIO = ['pie', 'dron', 'vuelo'];
+export function palanca(dx, dy, sensibilidad, modo) {
+  const tabla = EN_EL_SITIO.includes(modo) ? QUIETO : GAS;
   const n = Math.hypot(dx, dy), a = Math.atan2(Math.abs(dx), -dy) * 180 / Math.PI;
-  const i = Math.max(1, GAS.findIndex(([g]) => a <= g)), [a0, v0] = GAS[i - 1], [a1, v1] = GAS[i];
+  const i = Math.max(1, tabla.findIndex(([g]) => a <= g)), [a0, v0] = tabla[i - 1], [a1, v1] = tabla[i];
   const largo = limita((n - 0.18) / 0.5, 0, 1) * (v0 + (v1 - v0) * (a - a0) / (a1 - a0)) || 0;
   return { throttle: largo, pitch: largo, steer: -curva(dx, sensibilidad) || 0, handbrake: false, rise: 0, fall: 0 };
 }
@@ -83,7 +86,7 @@ export function creaMando({ keys, acciones, doc = document, almacen = globalThis
     base.style.left = cx + 'px'; base.style.top = cy + 'px';
     const n = Math.hypot(dx, dy), t = n > RADIO ? RADIO / n : 1;
     dx *= t; dy *= t; pinta(dx, dy);
-    lectura = palanca(dx / RADIO, dy / RADIO, ajustes.sensibilidad);
+    lectura = palanca(dx / RADIO, dy / RADIO, ajustes.sensibilidad, modo);
   }
   zona.addEventListener('pointerdown', (e) => {
     if (dedo !== null) return;

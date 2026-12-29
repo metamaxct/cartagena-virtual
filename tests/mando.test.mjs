@@ -18,6 +18,14 @@ test('el joystick gira hacia su lado, acelera hacia arriba y frena hacia abajo',
   const atras = palanca(0.3, 0.95); assert.ok(atras.throttle < -0.9 && atras.steer < 0);
 });
 
+test('a pie, con el dron y con el Tesla en vuelo se gira en el sitio', () => {
+  for (const m of ['pie', 'dron', 'vuelo']) {
+    for (const [x, y] of [[1, 0], [-1, 0], [0.95, 0.2], [0.95, -0.2]]) { const l = palanca(x, y, 100, m); assert.equal(l.throttle, 0, m); assert.ok(Math.abs(l.steer) > 0.8); }
+    assert.equal(palanca(0, -1, 100, m).throttle, 1); assert.equal(palanca(0, 1, 100, m).throttle, -1);
+  }
+  assert.ok(palanca(1, 0, 100, 'coche').throttle > 0.4);
+});
+
 test('la sensibilidad cambia la respuesta intermedia, no el tope', () => {
   for (const s of [50, 100, 150]) { assert.equal(curva(1, s), 1); assert.equal(curva(-1, s), -1); assert.equal(curva(0, s), 0); }
   assert.ok(curva(0.5, 50) < curva(0.5, 100) && curva(0.5, 100) < curva(0.5, 150));
