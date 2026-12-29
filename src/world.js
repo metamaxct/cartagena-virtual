@@ -522,6 +522,24 @@ export function createCar(start, spec = CAR) {
   return { x: start.x, z: start.z, heading: start.heading, vx: 0, vz: 0, speed: 0, hit: null, spec, turning: 0, slide: 0, slip: 0, hop: null, tunnel: null, level: undefined };
 }
 
+// Ayuda para el mando táctil (car.perdona): al rozar una pared, un bordillo o una farola, el coche busca el rumbo
+// más parecido que cabe y sigue de refilón, girando el morro poco a poco. Nunca entra donde no cabe.
+const ROCES = [10, 20, 32, 45, 58, 70].flatMap((g) => [g, -g]).map((g) => g * Math.PI / 180);
+function slideAlong(car, heading, dt, blocked) {
+  const speed = Math.hypot(car.vx, car.vz);
+  if (speed < 0.3) return null;
+  const way = Math.atan2(car.vx, car.vz), back = Math.cos(way - car.heading) < 0 ? -1 : 1;
+  for (const a of ROCES) {
+    const ux = Math.sin(way + a), uz = Math.cos(way + a), v = speed * Math.cos(a) ** 0.5, side = Math.sign(a);
+    for (const off of [0, 0.06, 0.14]) { // un poco hacia fuera, para que la esquina trasera pueda girar
+      const x = car.x + ux * v * dt + Math.cos(way) * side * off, z = car.z + uz * v * dt - Math.sin(way) * side * off;
+      const turned = car.heading + side * Math.min(Math.abs(a), 2.6 * dt);
+      for (const h of [turned, car.heading]) if (!blocked(x, z, h)) return { x, z, heading: h, vx: ux * v * 0.99, vz: uz * v * 0.99 };
+    }
+  }
+  return null;
+}
+
 // input: { throttle: -1..1, steer: -1..1 (positivo a la izquierda), handbrake }
 // Freno de mano en los coches (spec.drift): bloquea el eje trasero, que se va de lado. car.slide es lo suelta que
 // va la zaga (0 agarra, 1 patina): sube en un instante y se recupera en algo menos de un segundo al soltarlo.
@@ -586,8 +604,10 @@ export function stepCar(world, car, input, dt) {
     car.heading = heading;
   } else {
     car.hit = reason;
+    const roza = car.perdona && slideAlong(car, heading, dt, blocked);
     // Intenta deslizar a lo largo del obstáculo antes de parar en seco.
-    if (!blocked(nx, car.z, car.heading)) {
+    if (roza) Object.assign(car, roza);
+    else if (!blocked(nx, car.z, car.heading)) {
       car.x = nx;
       car.vz = 0;
       car.vx *= 0.9;
@@ -599,7 +619,7 @@ export function stepCar(world, car, input, dt) {
       car.vx *= -0.2;
       car.vz *= -0.2;
     }
-    if (!blocked(car.x, car.z, heading)) car.heading = heading;
+    if (!roza && !blocked(car.x, car.z, heading)) car.heading = heading;
   }
   car.tunnel = tunnelTo(car.x, car.z);
   car.level = world.groundAt(car.x, car.z, car.tunnel, car.level);

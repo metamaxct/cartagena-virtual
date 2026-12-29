@@ -1,4 +1,4 @@
-// Mando táctil: un joystick semitransparente a un lado y cuatro botones al otro.
+// Mando táctil: un joystick semitransparente a un lado y dos botones grandes al otro (o cuatro, modo «completo»).
 // El joystick gira y también acelera (arriba) y frena (abajo), así que se conduce sin levantar el dedo.
 // Las flechas de siempre siguen en #touch; se elige en Explorar o al empezar. El lado es el mismo ajuste
 // que «Intercambiar manos» de Accesibilidad (clase cv-left).
@@ -9,7 +9,7 @@ const limita = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function valida(guardado) {
   const s = Number(guardado?.sensibilidad);
-  return { modo: guardado?.modo === 'flechas' ? 'flechas' : 'joystick', sensibilidad: s >= 50 && s <= 150 ? s : FABRICA.sensibilidad };
+  return { modo: ['flechas', 'completo'].includes(guardado?.modo) ? guardado.modo : 'joystick', sensibilidad: s >= 50 && s <= 150 ? s : FABRICA.sensibilidad };
 }
 
 // Más sensible = responde antes. A fondo siempre se llega al tope, sea cual sea la sensibilidad.
@@ -18,10 +18,25 @@ export function curva(v, sensibilidad = 100, muerta = 0.1) {
   return t && Math.sign(v) * t ** (1.5 * 100 / sensibilidad);
 }
 
-// dx y dy en radios, con y hacia abajo. A lo largo hay más zona muerta: girar no debe frenar sin querer.
+// dx y dy en radios, con y hacia abajo. Basta empujar hacia donde se quiere ir: en diagonal y de lado se sigue
+// avanzando, y solo se frena al tirar claramente hacia abajo.
+const GAS = [[0, 1], [60, 1], [100, 0.5], [122, 0], [140, 0], [158, -1], [180, -1]]; // grados desde arriba → gas
 export function palanca(dx, dy, sensibilidad) {
-  const largo = -curva(dy, 100, 0.38) || 0;
+  const n = Math.hypot(dx, dy), a = Math.atan2(Math.abs(dx), -dy) * 180 / Math.PI;
+  const i = Math.max(1, GAS.findIndex(([g]) => a <= g)), [a0, v0] = GAS[i - 1], [a1, v1] = GAS[i];
+  const largo = limita((n - 0.18) / 0.5, 0, 1) * (v0 + (v1 - v0) * (a - a0) / (a1 - a0)) || 0;
   return { throttle: largo, pitch: largo, steer: -curva(dx, sensibilidad) || 0, handbrake: false, rise: 0, fall: 0 };
+}
+
+// Lo que llega al coche: el volante se suaviza y se templa con la velocidad, y con el joystick solo se va a paso
+// de ciudad; para correr está el botón de gas. `estado` guarda el volante entre fotogramas.
+export const PASEO = 14; // m/s, unos 50 km/h
+export function suaviza(estado, lectura, velocidad, dt, tope = PASEO) {
+  const pide = (lectura?.steer ?? 0) * (1 - 0.35 * Math.min(1, Math.abs(velocidad) / 30)), ahora = estado.steer ?? 0;
+  estado.steer = ahora + (pide - ahora) * (1 - Math.exp(-(Math.abs(pide) < Math.abs(ahora) ? 22 : 11) * dt));
+  if (!lectura) { if (Math.abs(estado.steer) < 0.01) estado.steer = 0; return estado.steer ? { throttle: 0, pitch: 0, steer: estado.steer, handbrake: false, rise: 0, fall: 0 } : null; }
+  const gas = lectura.throttle > 0 ? Math.min(lectura.throttle, limita((tope - velocidad) * 0.5, 0, 1)) : lectura.throttle;
+  return { ...lectura, throttle: gas, steer: estado.steer };
 }
 
 const TECLA = { gas: 'ArrowUp', freno: 'ArrowDown', mano: 'Space', subir: 'Space', bajar: 'ShiftLeft' };
@@ -29,6 +44,7 @@ const NOMBRE = {
   gas: ['▲', 'Gas', 'Acelerar'], freno: ['▼', 'Freno', 'Frenar y marcha atrás'], mano: ['(P)', 'Mano', 'Freno de mano'], subir: ['⇧', 'Subir', 'Subir'],
   bajar: ['⇩', 'Bajar', 'Bajar'], salto: ['⤴', 'Salto', 'Salto con propulsores'], timbre: ['♪', 'Timbre', 'Tocar el timbre'],
   camara: ['⌖', 'Cámara', 'Cambiar la distancia de la cámara'], vista: ['◉', 'Vista', 'Primera o tercera persona'], montar: ['↩', 'Montar', 'Volver al vehículo'],
+  posar: ['⤓', 'Aterrizar', 'Aterrizar y volver a la calle'],
   avanza: ['▲', 'Andar', 'Andar'], atras: ['▼', 'Atrás', 'Andar hacia atrás'],
 };
 TECLA.avanza = TECLA.gas; TECLA.atras = TECLA.freno;
@@ -36,8 +52,12 @@ TECLA.avanza = TECLA.gas; TECLA.atras = TECLA.freno;
 export const BOTONES = {
   coche: ['gas', 'freno', 'mano', 'camara'], tuktuk: ['gas', 'freno', 'mano', 'camara'], moto: ['gas', 'freno', 'mano', 'camara'],
   tesla: ['gas', 'freno', 'mano', 'salto'], bici: ['gas', 'freno', 'mano', 'timbre'], lancha: ['gas', 'freno', 'camara', 'vista'],
-  dron: ['subir', 'bajar', 'camara', 'vista'], pie: ['avanza', 'atras', 'montar', 'vista'],
+  dron: ['subir', 'bajar', 'camara', 'vista'], vuelo: ['subir', 'bajar', 'posar', 'camara'], pie: ['avanza', 'atras', 'montar', 'vista'],
 };
+// Modo sencillo: lo justo para el pulgar. Lo demás está en el menú ☰.
+export const SENCILLOS = { dron: ['subir', 'bajar'], vuelo: ['subir', 'bajar', 'posar'], pie: ['montar'] };
+const COCHE = ['gas', 'freno'];
+export const botonera = (nombre, modo) => (modo === 'completo' ? BOTONES[nombre] ?? BOTONES.coche : SENCILLOS[nombre] ?? COCHE);
 
 export function creaMando({ keys, acciones, doc = document, almacen = globalThis.localStorage }) {
   let ajustes = FABRICA;
@@ -119,8 +139,11 @@ export function creaMando({ keys, acciones, doc = document, almacen = globalThis
     if (nombre === modo) return;
     const primero = !modo; modo = nombre;
     if (!primero) libera();
-    (BOTONES[nombre] ?? BOTONES.coche).forEach((hace, i) => {
-      const [signo, letra, largo] = NOMBRE[hace], b = botones[i];
+    const lista = botonera(nombre, ajustes.modo);
+    botones.forEach((b, i) => {
+      const hace = lista[i]; b.hidden = !hace;
+      if (!hace) { delete b.dataset.hace; return; }
+      const [signo, letra, largo] = NOMBRE[hace];
       b.dataset.hace = hace; b.firstElementChild.textContent = signo; b.lastElementChild.textContent = letra; b.setAttribute('aria-label', largo);
     });
   }
@@ -128,13 +151,15 @@ export function creaMando({ keys, acciones, doc = document, almacen = globalThis
   // Los mismos ajustes en la pantalla de salida y en Explorar.
   const paneles = [...doc.querySelectorAll('.ajustes-mando')], manos = () => doc.querySelector('#access4 input[name="left"]');
   function aplica() {
-    doc.body.classList.toggle('con-joystick', ajustes.modo === 'joystick');
+    doc.body.classList.toggle('con-joystick', ajustes.modo !== 'flechas');
+    doc.body.classList.toggle('mando-sencillo', ajustes.modo === 'joystick');
+    if (modo) { const m = modo; modo = ''; viste(m); }
     for (const p of paneles) {
       p.querySelector('[name="modo"]').value = ajustes.modo;
       p.querySelector('[name="lado"]').value = manos()?.checked ? 'derecha' : 'izquierda';
       p.querySelector('[name="sensibilidad"]').value = ajustes.sensibilidad;
       p.querySelector('output').textContent = ajustes.sensibilidad + ' %';
-      p.querySelector('.solo-joystick').hidden = ajustes.modo !== 'joystick';
+      p.querySelector('.solo-joystick').hidden = ajustes.modo === 'flechas';
     }
   }
   for (const p of paneles) p.addEventListener('input', (e) => {

@@ -167,7 +167,8 @@ import { setRain } from './paraguas.js';
 import { createTrials } from './pruebas.js';
 import { canHop, createJets, startHop, stepHop } from './salto.js';
 import { createPad, mergeInput, flightInput } from './gamepad.js';
-import { creaMando } from './mando.js';
+import { creaMando, suaviza } from './mando.js';
+import { creaMovil } from './movil.js';
 import { takeOff, land, stepDrone, droneCamera, inside, createRoofScan } from './drone.js';
 import { prepareNavigation, launchBoat, stepBoat, createBoatRide } from './boat.js';
 import { createBoatWake } from './estela.js';
@@ -1154,16 +1155,21 @@ async function start() {
   // Joystick y botones en pantallas táctiles; las flechas de siempre siguen en #touch.
   const mando = creaMando({ keys, acciones: {
     camara: cycleCamera, vista: explorer.toggleView, salto: jump, timbre: ring,
+    posar: () => toggleTeslaFlight(),
     montar: () => { explorer.stopWalking(); keys.clear(); },
   } });
-  const input = () => {
+  const volante = {}, tactil = matchMedia('(pointer: coarse)');
+  const movil = creaMovil({ recoloca: () => { keys.clear(); reset(); }, enseña: toggleHelp });
+  const input = (dt) => {
     const keyboard = {
       throttle: held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown'),
       steer: held('KeyA', 'ArrowLeft') - held('KeyD', 'ArrowRight'),
       handbrake: keys.has('Space'),
     };
-    mando.viste(explorer.walking ? 'pie' : document.body.dataset.mode);
-    const stick = mando.lee();
+    mando.viste(explorer.walking ? 'pie' : car.air && vehicle === 'tesla' ? 'vuelo' : document.body.dataset.mode);
+    const libre = explorer.walking || car.air || car.spec.water;
+    const stick = libre ? mando.lee() : suaviza(volante, mando.lee(), car.speed, dt, trials.running ? Infinity : undefined);
+    car.perdona = tactil.matches; // en pantallas táctiles, rozar una pared no deja el coche clavado
     if (!car.air) return mergeInput(mergeInput(keyboard, stick), pad.read());
     // Dron: Espacio o E suben, Shift o Q bajan (Ctrl+W cerraría la pestaña).
     return flightInput(flightInput({ ...keyboard, rise: held('Space', 'KeyE'), fall: held('ShiftLeft', 'ShiftRight', 'KeyQ') }, stick), pad.read());
@@ -1339,7 +1345,8 @@ async function start() {
       camera.lookAt(SALA_PERAL.look[0],y+0.18,SALA_PERAL.look[1]);
       return;
     }
-    const drive = trials.drive(input(), dt);
+    const drive = trials.drive(input(dt), dt);
+    movil.paso(dt, { pide: drive.throttle, velocidad: car.speed, conduce: !auto.active && !explorer.walking && !car.air && !car.hop && !trials.active });
     if (auto.active) auto.update(car,dt);
     else if (explorer.walking) explorer.stepWalk(drive, dt);
     else if (car.air) stepDrone(world, car, drive, dt);

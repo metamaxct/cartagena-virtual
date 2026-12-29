@@ -231,10 +231,11 @@
         <label id="volume"><span data-copy="sound"></span><input id="start-sound" type="checkbox"></label>
         <label id="life-setting"><span data-copy="liveCity"></span><input id="start-life" type="checkbox"></label>
         <fieldset class="ajustes-mando"><legend>Mandos táctiles</legend>
-          <label>Control <select name="modo"><option value="joystick">Joystick y cuatro botones</option><option value="flechas">Flechas, como antes</option></select></label>
+          <label>Control <select name="modo"><option value="joystick">Joystick y dos botones</option><option value="completo">Joystick y cuatro botones</option><option value="flechas">Flechas, como antes</option></select></label>
           <label>Dirección <select name="lado"><option value="izquierda">Con la mano izquierda</option><option value="derecha">Con la mano derecha</option></select></label>
           <label class="solo-joystick">Sensibilidad <input type="range" name="sensibilidad" min="50" max="150" step="10" value="100"><output>100 %</output></label>
         </fieldset>
+        <p id="sin-barras" hidden>Para jugar sin las barras del navegador: Compartir → Añadir a pantalla de inicio, y ábrelo desde ese icono.</p>
         <button id="play" autofocus></button>
         <button type="button" id="resume" data-copy="load" hidden></button>
         <span id="load-error" role="alert" hidden data-copy="error"></span>
@@ -253,6 +254,10 @@
   </dialog>
   <dialog id="options" aria-labelledby="options-title">
     <header><h2 id="options-title">Cartagena Virtual</h2><button id="return-game">Volver</button></header>
+    <section class="a-mano" aria-label="A mano">
+      <div class="fichas" role="group" aria-label="Vehículo"><button type="button" data-vehicle="coche">Coche</button><button type="button" data-vehicle="tuktuk">Tuk-tuk</button><button type="button" data-vehicle="moto">Moto</button><button type="button" data-vehicle="tesla">Tesla</button><button type="button" data-vehicle="bici">Bici</button><button type="button" data-vehicle="dron">Dron</button><button type="button" data-vehicle="lancha">Lancha</button></div>
+      <div class="fichas"><button type="button" data-recoloca>Recolocar</button><button type="button" data-pulsa="tesla-fly"></button><button type="button" data-pulsa="boat-reset"></button><button type="button" data-pulsa="drive-camera" data-antes="Cámara: "></button><button type="button" data-pulsa="day-clock" data-antes="Hora: "></button><button type="button" data-pulsa="mute"></button><button type="button" data-pulsa="radio" data-antes="Radio: "></button><button type="button" data-ensena>Ver todos los controles</button><button type="button" data-pulsa="credits-open" data-texto="Créditos y licencias"></button></div>
+    </section>
     <div class="pair"><button data-hub="epocas">Épocas y aventuras</button><button data-hub="album">Mi álbum</button></div>
     <div class="pair"><button data-hub="share">Compartir y QR</button><button data-hub="access">Accesibilidad</button></div>
     <div class="pair"><button id="visit-open">Rutas y patrimonio</button><button id="collection-open">Pasaporte</button></div>
@@ -268,7 +273,7 @@
     <button id="home">Menú principal</button>
     <label>Calidad gráfica<select id="quality"><option value="auto">Automática</option><option value="low">Ahorro</option><option value="medium">Media</option><option value="high">Alta con sombras</option><option value="max">Máxima (vista lejana)</option><option value="classic">Clásica (sin efectos nuevos)</option></select></label>
     <fieldset class="ajustes-mando"><legend>Mandos táctiles</legend>
-      <label>Control <select name="modo"><option value="joystick">Joystick y cuatro botones</option><option value="flechas">Flechas, como antes</option></select></label>
+      <label>Control <select name="modo"><option value="joystick">Joystick y dos botones</option><option value="completo">Joystick y cuatro botones</option><option value="flechas">Flechas, como antes</option></select></label>
       <label>Dirección <select name="lado"><option value="izquierda">Con la mano izquierda</option><option value="derecha">Con la mano derecha</option></select></label>
       <label class="solo-joystick">Sensibilidad <input type="range" name="sensibilidad" min="50" max="150" step="10" value="100"><output>100 %</output></label>
     </fieldset>
@@ -399,6 +404,9 @@
     <button class="drift" data-key="Space" style="right:96px;bottom:36px" aria-label="Freno de mano">(P)</button>
     <button type="button" id="touch-jump" class="jump" style="right:96px;bottom:108px" aria-label="Salto con propulsores">⤴</button>
   </div>
+  <button type="button" id="menu-movil" aria-haspopup="dialog" aria-label="Menú">☰</button>
+  <button type="button" id="completa" aria-label="Pantalla completa" hidden>⛶</button>
+  <button type="button" id="atascado" hidden>¿Atascado? Recolocar</button>
   <div id="mando">
     <div class="zona" role="img" aria-label="Joystick: a los lados gira, arriba acelera y abajo frena"><div class="base"><div class="bola"></div></div></div>
     <div class="botones">
@@ -416,6 +424,8 @@
   </div>
   <dialog id="credits-dialog">
     <form method="dialog"><button>Cerrar</button></form>
+    <h2>Mapa y relieve</h2>
+    <p>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Relieve MDT05 © <a href="https://www.ign.es" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (CC BY 4.0). <a href="vendor/three-LICENSE.txt" target="_blank" rel="noopener">Three.js</a> (MIT).</p>
     <h2>Fotografías de las fachadas y modelos 3D</h2>
     <p>Fotos de Wikimedia Commons, recortadas, enderezadas y reducidas. Cada textura derivada se ofrece con la misma licencia que su original.</p>
     <p id="credits-extra">Alturas de los edificios y, en los barrios y las rutas, huellas de los que faltan en OpenStreetMap: Dirección General del Catastro, INSPIRE Buildings (Cartagena y La Unión).</p>

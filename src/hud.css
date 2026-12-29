@@ -63,11 +63,11 @@ body.simple #ui-toggle { opacity: .8; }
   body.con-joystick #touch { display: none; }
   body.con-joystick #mando { display: block; --b: 66px; }
   body.photograph #mando, body.trial-pedalling #mando { display: none !important; }
-  #mando .zona { position: fixed; z-index: 3; left: 0; bottom: 26px; width: min(46vw, 330px); height: min(38vh, 270px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  #mando .base { position: absolute; left: 82px; top: calc(100% - 80px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border: 2px solid #ffffff59; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle, #0c162026 35%, #0c162080); opacity: .75; pointer-events: none; }
+  #mando .zona { position: fixed; z-index: 3; left: 0; bottom: 0; width: 50vw; height: 62vh; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #mando .base { position: absolute; left: 82px; top: calc(100% - 78px); width: 124px; height: 124px; margin: -62px 0 0 -62px; border: 2px solid #ffffff59; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle, #0c162026 35%, #0c162080); opacity: .75; pointer-events: none; }
   #mando .bola { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: #e9f6ff8c; box-shadow: 0 1px 6px #0006; }
   #mando.activo .base { opacity: 1; border-color: #85e2d5; }
-  #mando .botones { position: fixed; z-index: 3; right: 12px; bottom: 32px; display: grid; grid-template-columns: repeat(2, var(--b)); gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #mando .botones { position: fixed; z-index: 3; right: 14px; bottom: 14px; display: grid; grid-template-columns: repeat(2, var(--b)); gap: 10px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #mando button { width: var(--b); height: var(--b); padding: 0; border: 2px solid #ffffff40; border-radius: 50%; background: #0c162099; color: #fff; font: 600 11px/1.1 system-ui, sans-serif; touch-action: none; }
   #mando button b { display: block; font-size: 19px; line-height: 1.15; }
   #mando button small { font-size: 11px; }
@@ -79,30 +79,102 @@ body.simple #ui-toggle { opacity: .8; }
   #mando button.pulsado { background: #146a78d9; border-color: #fff; }
   body.cv-left #mando .zona { left: auto; right: 0; }
   body.cv-left #mando .base { left: calc(100% - 82px); }
-  body.cv-left #mando .botones { right: auto; left: 12px; }
+  body.cv-left #mando .botones { right: auto; left: 14px; }
   body.cv-left #mando button:nth-child(odd) { grid-column: 1; }
   body.cv-left #mando button:nth-child(even) { grid-column: 2; }
 }
-/* Con el joystick, la velocidad va encima de los mandos en vertical y abajo en el centro en apaisado. */
-@media (pointer: coarse) {
-  body.con-joystick #dash { z-index: 4; }
-}
-@media (pointer: coarse) and (orientation: portrait) {
-  body.con-joystick.simple:not(:has(#dashboard:not([hidden]))) #dash { bottom: 192px; }
-  body.con-joystick.simple #audioguide { bottom: 286px !important; }
-}
-@media (pointer: coarse) and (orientation: landscape) {
-  body.con-joystick #dash { right: 12px; bottom: 184px; }
-  body.con-joystick.simple:not(.trial-running):not(:has(#dashboard:not([hidden]))) #dash { left: 8px; top: 62px; bottom: auto; }
-  body.con-joystick.trial-running.simple:not(:has(#dashboard:not([hidden]))) #dash { left: auto; right: 12px; bottom: 184px; }
-}
-
 /* Flechas con las manos cambiadas: #touch va en espejo, y sin esto la izquierda saldría a la derecha. */
 @media (pointer: coarse) {
   body.cv-left { --dentro: min(21vw, 96px); }
   body.cv-left #touch button:is([data-key="ArrowRight"], [data-indicator="-1"]) { left: 16px !important; }
   body.cv-left #touch button:is([data-key="ArrowLeft"], [data-indicator="1"]) { left: var(--dentro) !important; }
-  body.cv-left.simple:not(.con-joystick):not(:has(#dashboard:not([hidden]))) #dash { bottom: 182px; }
 }
 @media (pointer: coarse) and (orientation: portrait) { body.cv-left { --dentro: min(22vw, 78px); } }
 @media (pointer: coarse) and (orientation: landscape) { body.cv-left { --dentro: calc(min(12vh, 56px) + 32px); } }
+
+/* Móvil y tableta: mientras se juega solo quedan los mandos, el mapa pequeño, la velocidad y el menú ☰.
+   Todo lo demás está en el menú (bloque .a-mano de Explorar, src/movil.js). */
+#menu-movil, #completa, #atascado, .a-mano { display: none; }
+@media (pointer: coarse) {
+  :root { --mini: clamp(64px, 19vmin, 104px); }
+  .a-mano { display: grid; gap: 8px; margin: 0 0 12px; }
+  .a-mano .fichas { display: flex; flex-wrap: wrap; gap: 7px; }
+  #options .a-mano button { flex: 1 1 auto; width: auto; min-height: 42px; margin: 0; padding: 6px 11px; }
+  #options .a-mano button[aria-pressed="true"] { border-color: #85e2d5; background: #146a78; }
+  #options .a-mano button[hidden] { display: none; }
+  #sin-barras { grid-column: 1/-1; margin: 0; font-size: 13px; line-height: 1.4; color: #ffdfaa; }
+
+  body.simple #menu-movil, body.simple #completa:not([hidden]) { display: grid; place-items: center; position: fixed; z-index: 5; top: max(8px, env(safe-area-inset-top)); left: 8px; width: 42px; height: 42px; padding: 0; border: 1px solid #ffffff40; border-radius: 12px; background: #0c162080; color: #fff; font: 20px/1 system-ui, sans-serif; }
+  body.simple #completa:not([hidden]) { left: 56px; }
+  body.clean #menu-movil, body.clean #completa, body.photograph #menu-movil, body.photograph #completa, body.clean #atascado, body.photograph #atascado { display: none !important; }
+  body.simple #ui-toggle { display: none; }
+  body.simple.creditos-vistos #credits { display: none; }
+  body.simple:not(.creditos-vistos) #credits { pointer-events: none; background: none; text-shadow: 0 1px 2px #000; }
+
+  /* Velocidad: el número solo, junto al menú. */
+  body.simple:not(:has(#dashboard:not([hidden]))) #dash { left: 58px; right: auto; top: max(8px, env(safe-area-inset-top)); bottom: auto; padding: 4px 6px; max-height: 42px; box-sizing: border-box; font-size: 11px; line-height: 1.15; background: none; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
+  body.simple:has(#completa:not([hidden])):not(:has(#dashboard:not([hidden]))) #dash { left: 106px; }
+  body.simple:not(:has(#dashboard:not([hidden]))) #dash #speed { font-size: 25px; }
+  body.simple:has(#dashboard:not([hidden])) #dash { display: none; }
+  body.simple #dash > br, body.simple #dash #tesla-fly, body.simple #dash #radio, body.simple #dash #boat-actions, body.simple #dash #turbo-mode { display: none !important; }
+  body.simple[data-mode="dron"] #dash #altitude { display: inline; margin-left: 6px; }
+  body.simple #dash #altitude br { display: none; }
+
+  /* La calle se ve unos segundos al cambiar. */
+  body.simple #title { display: block; top: 54px; left: 8px; max-width: min(300px, calc(100vw - var(--mini) - 28px)); padding: 3px 9px; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  body.simple.calle-nueva #title { opacity: 1; }
+  body.simple #title #place, body.simple #title #pad { display: none; }
+
+  /* Lugar con historia: una etiqueta que se abre al tocarla. */
+  body.simple #aqui:not(.abierta) { top: 54px; left: 8px; right: auto; transform: none; width: auto; max-width: min(300px, calc(100vw - var(--mini) - 28px)); padding: 6px 10px; border-radius: 10px; background: #1d1612d9; cursor: pointer; }
+  body.simple #aqui:not(.abierta) :is(small, .x, .fila, p) { display: none; }
+  body.simple #aqui:not(.abierta) b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.simple #aqui:not(.abierta) b::after { content: ' ›'; color: #ffd68a; }
+  body.simple #aqui:not(.abierta) .cab, body.simple #aqui:not(.abierta) .cab span { display: block; min-width: 0; }
+  body.simple #aqui.abierta { top: 54px; left: 8px; right: auto; transform: none; width: auto; max-width: min(400px, calc(100vw - var(--mini) - 28px)); }
+  body.simple:has(#aqui:not([hidden])) #title { top: 90px; }
+  body.simple:has(#aqui.abierta:not([hidden])) #title { display: none; }
+
+  body.simple #nav { top: calc(var(--mini) + 14px); padding: 6px 9px; }
+  body.simple #audioguide { padding: 6px 9px; font-size: 12px; }
+  body.simple #guide-caption { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 3px 0 5px; }
+  body.simple #audioguide button { padding: 4px 8px; min-height: 32px; font-size: 12px; }
+  /* El aviso «detente en la baliza» ya lo da la baliza: la audioguía sale cuando cuenta algo o deja hacer algo. */
+  body.simple #audioguide:not(:has(button:not([hidden], #guide-lang))) { display: none; }
+  body.simple #guide-lang, body.simple #guide-replay { display: none; }
+  body.simple .trial-hud, body.simple .challenge-hud { top: 54px; left: 8px; }
+  body.simple:has(#dashboard:not([hidden])) #aqui { top: 54px; }
+  body.simple #audioguide > div:last-child { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  body.simple #audioguide > div:last-child button { flex: none; }
+  body.simple.trial-running #aqui, body.simple.trial-running #title { display: none; }
+  body.trial-pedalling .trial-pedals button { bottom: 16px; }
+  body #drive-info { bottom: auto; top: 104px; }
+  body #peral-visit { bottom: 176px; }
+  body.simple #atascado:not([hidden]) { display: block; position: fixed; z-index: 5; left: 50%; bottom: 186px; transform: translateX(-50%); padding: 10px 16px; border: 1px solid #ffd68a; border-radius: 12px; background: #1d1612e6; color: #ffe9bd; font: 600 14px system-ui, sans-serif; white-space: nowrap; }
+
+  /* Joystick y dos botones: grandes, en diagonal para el pulgar. */
+  #mando button[hidden] { display: none; }
+  body.mando-sencillo #mando .botones { grid-template-columns: 74px 88px; align-items: end; gap: 12px; }
+  body.mando-sencillo #mando button:nth-child(1) { width: 88px; height: 88px; }
+  body.mando-sencillo #mando button:nth-child(2) { width: 74px; height: 74px; }
+  body.mando-sencillo #mando button:nth-child(3) { justify-self: end; }
+  body.cv-left.mando-sencillo #mando .botones { grid-template-columns: 88px 74px; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  /* En primera persona, los botones taparían el contador del salpicadero: se lee arriba, como siempre. */
+  body.simple:has(#dashboard:not([hidden])) #dash { display: block; left: 58px; right: auto; top: max(8px, env(safe-area-inset-top)); bottom: auto; padding: 4px 6px; font-size: 11px; line-height: 1.15; text-align: left; background: none; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; }
+  body.simple:has(#dashboard:not([hidden])) #dash #speed { display: inline !important; font-size: 25px; }
+  body.simple #instruments { color: transparent; }
+  body.simple #audioguide { top: 98px !important; bottom: auto !important; left: 8px !important; right: calc(var(--mini) + 16px) !important; margin: 0; }
+  body.simple:has(#nav:not([hidden])) #audioguide { top: calc(var(--mini) + 100px) !important; right: 8px !important; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body.simple #nav { top: 8px; right: calc(var(--mini) + 16px); width: min(30vw, 220px); }
+  body.con-joystick:not(.simple) #dash { right: 12px; bottom: 184px; }
+  body.simple .trial-hud:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; top: 8px; left: 130px; width: auto; max-width: calc(100vw - var(--mini) - 160px); padding: 5px 10px; }
+  body.simple .trial-hud .trial-note { display: none; }
+  body.simple .trial-hud .trial-actions { margin: 0; }
+  body.simple #audioguide { bottom: 8px !important; width: min(36vw, 330px) !important; }
+  body #atascado:not([hidden]) { bottom: 110px !important; }
+  body #peral-visit { bottom: 110px; }
+}
