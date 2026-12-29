@@ -37,21 +37,39 @@ function instances(geometry, material, list, ground, lift = 0, far = null) {
 
 function tileMesh(geometry, material, list, ground, lift) {
   const mesh = new THREE.InstancedMesh(geometry, material, list.length);
-  const matrix = new THREE.Matrix4();
-  const turn = new THREE.Quaternion();
-  const up = new THREE.Vector3(0, 1, 0);
-  list.forEach((item, i) => {
-    const s = item.scale ?? 1;
-    turn.setFromAxisAngle(up, item.angle ?? (item.x + item.z) * 2.4);
-    // Siluetas deterministas. Compartir la misma transformación en ambos LOD.
-    const spread=material.userData.crown?Math.sin(item.x*1.83-item.z*5.19)*.105:0;
-    matrix.compose(new THREE.Vector3(item.x, ground(item.x, item.z) + lift * s, item.z), turn, new THREE.Vector3(s*(1+spread),s,s*(1-spread)));
-    mesh.setMatrixAt(i, matrix);
-    if(material.userData.crown){
-      const tint=Math.sin(item.x*7.31+item.z*3.13);
-      mesh.setColorAt(i,new THREE.Color(1.06+.16*tint,1.08+.07*tint,1.04-.10*tint));
+  function fill(){
+    const matrix = new THREE.Matrix4();
+    const turn = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    list.forEach((item, i) => {
+      const s = item.scale ?? 1;
+      turn.setFromAxisAngle(up, item.angle ?? (item.x + item.z) * 2.4);
+      // Siluetas deterministas. Compartir la misma transformación en ambos LOD.
+      const spread=material.userData.crown?Math.sin(item.x*1.83-item.z*5.19)*.105:0;
+      matrix.compose(new THREE.Vector3(item.x, ground(item.x, item.z) + lift * s, item.z), turn, new THREE.Vector3(s*(1+spread),s,s*(1-spread)));
+      mesh.setMatrixAt(i, matrix);
+      if(material.userData.crown){
+        const tint=Math.sin(item.x*7.31+item.z*3.13);
+        mesh.setColorAt(i,new THREE.Color(1.06+.16*tint,1.08+.07*tint,1.04-.10*tint));
+      }
+    });
+  }
+  fill();
+  // Conservar los emplazamientos para colisiones y regenerar las matrices
+  // solamente al volver a la tesela. Las geometrías LOD son compartidas.
+  mesh.userData.residency=resident=>{
+    if(resident===Boolean(mesh.count))return;
+    if(!resident){
+      mesh.dispose();
+      mesh.count=0;
+      mesh.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(0),16);
+      mesh.instanceColor=null;
+    }else{
+      mesh.count=list.length;
+      mesh.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(16*list.length),16);
+      fill();
     }
-  });
+  };
   return mesh;
 }
 
@@ -106,9 +124,13 @@ function palmCrown(kind, folds = 4) {
       const p = leaf.attributes.position;
       for (let v = 0; v < p.count; v++) {
         const t = p.getZ(v) / length;
-        p.setY(v, Math.sin(t * Math.PI * 0.75) * 0.9 - t * t * droop + tier * 0.19);
+        const roll=Math.sin(i*3.1+t*4.2);
+        const arch=.94+.15*Math.sin(i*2.39);
+        const fold=roll*p.getX(v)*.28*Math.sin(t*Math.PI);
+        p.setY(v,Math.sin(t*Math.PI*.75)*arch-t*t*droop+tier*.19+fold);
+        p.setZ(v,t*length*(1+.07*Math.cos(i*3.71+tier)));
         const taper = kind === 'fan' ? Math.sin(Math.PI * (t * 0.88 + 0.04)) : 1 - t * 0.85;
-        p.setX(v, p.getX(v) * taper);
+        p.setX(v,p.getX(v)*taper+.11*t*t*Math.sin(i*2.4));
       }
       leaf.computeVertexNormals();
       leaves.push(leaf.rotateY((i / count) * Math.PI * 2 + tier * 0.47));

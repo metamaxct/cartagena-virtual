@@ -108,6 +108,45 @@ function matchPlatform(road,heightAt){
   for(let j=k-1;j>0;j--)e[j-1]=Math.max(e[j-1],e[j]-.14*step[j]);
 }
 
+// Tramos donde el relieve tiene discontinuidades verificadas en la auditoría.
+// Limitar la rasante sólo en perfiles generados y sin rebajar la montaña.
+// Propagar la nueva cota en los empalmes compartidos a nivel.
+const steepSites=new Set(['1286.9,-59.5','1268.2,-3.4','1591.6,1767.1','2676.7,4368.9',
+  '2694.4,4344.4','3452.7,4340.4','-12397.9,4524.7','4289.5,-795.5','9687.6,1299.3','13116.1,866.5']);
+export function repairGrades(roads){
+  const active=new Set(roads.filter(r=>r.graded&&r.p.some(p=>steepSites.has(p.join(',')))));
+  if(!active.size)return;
+  const levels=new Map();
+  for(let pass=0;pass<6;pass++){
+    let changed=false;
+    for(const road of roads){
+      if(!road.graded||(!active.has(road)&&!road.p.some(p=>levels.has(p.join(',')))))continue;
+      active.add(road);
+      const e=road.e,steps=[0],nodes=[0];
+      for(let i=1;i<road.p.length;i++){
+        const [x,z]=road.p[i-1],[a,b]=road.p[i];
+        const d=Math.hypot(a-x,b-z),n=Math.max(1,Math.ceil(d/4));
+        for(let j=0;j<n;j++)steps.push(d/n);
+        nodes.push(steps.length-1);
+      }
+      if(e.length!==steps.length)continue;
+      const original=nodes.map(i=>e[i]);
+      const limit=road.k==='track' ? .26 : .21;
+      for(let i=0;i<nodes.length;i++){
+        const at=nodes[i];
+        e[at]=Math.max(e[at],levels.get(road.p[i].join(','))??-Infinity);
+      }
+      for(let i=1;i<e.length;i++)e[i]=Math.max(e[i],e[i-1]-steps[i]*limit);
+      for(let i=e.length-1;i>0;i--)e[i-1]=Math.max(e[i-1],e[i]-steps[i]*limit);
+      for(let i=0;i<nodes.length;i++){
+        const key=road.p[i].join(','),y=e[nodes[i]];
+        if(y>original[i]+.001 && y>(levels.get(key)??-Infinity)+.001){levels.set(key,y);changed=true;}
+      }
+    }
+    if(!changed)break;
+  }
+}
+
 export function gradeRoads(data,heightAt,drivable){
   const {far,terrain}=data,f=far?.fine;
   const roads=data.roads.filter(r=>drivable(r)&&!r.t&&!r.span&&!r.b&&r.k!=='pedestrian'&&r.w>0);
@@ -118,6 +157,7 @@ export function gradeRoads(data,heightAt,drivable){
   }
   for(const road of roads)if(!road.e)profile(road,heightAt,portals);
   joinLevels(data.roads);
+  repairGrades(roads);
   // Solo rebajar salientes que atraviesan la cara superior del tablero.
   // El cauce y las calzadas inferiores conservan su propia cota.
   for(const r of data.roads){

@@ -80,6 +80,13 @@ export function beaza(building,[n,id,name,front],{base,low,top},out,signs,world)
       }else{
         wall(m,f,s-w+.2,s+w-.2,low,low+door-.15,'#949ea1',.12);
         for(let y=.45;y<door-.2;y+=.54)wall(m,f,s-w+.2,s+w-.2,low+y,low+y+.05,'#495457',.16);
+        // Topes de muelle, luminaria y cuadro de maniobra en fachada.
+        box(m,f,s-.74,s+.74,low+door+.27,low+door+.42,.06,.32,'#d7e7e4');
+        box(m,f,s-w-.32,s-w-.08,low+1.23,low+1.63,.045,.18,'#394950');
+        for(const side of [-1,1]){
+          const x=s+side*(w-.43);
+          box(m,f,x-.12,x+.12,low+.09,low+.51,.16,.29,'#303335');
+        }
         for(const a of [-1,1])box(m,f,s+a*w-.09,s+a*w+.09,low,low+1.05,.17,.35,'#ebac2e');
       }
     }

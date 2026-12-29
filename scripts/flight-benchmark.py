@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 import serve
 
 # El recorrido usa la cámara de dron sin depender del refresco de la pantalla.
-FLIGHT = """async ([quality, frames, photos, suite, verify])=>{
+FLIGHT = """async ([quality, frames, photos, suite, verify, estate])=>{
  const d=window.__debug, {camera:c, renderer:r, scene:s, car, city, visual:v}=d;
  const gl=r.getContext(), sync=new Uint8Array(4), results=[];
  const route=suite ? [
@@ -22,6 +22,7 @@ FLIGHT = """async ([quality, frames, photos, suite, verify])=>{
  ['Plaza de España',-570,-640,24,1,0],['Alameda',-640,-950,40,0,-1],
  ['Peral',-420,-1790,90,1,0],['Ensanche',100,-1080,45,1,0],
  ['Estación',820,-500,52,-1,0],['Cabezo Beaza',2000,-1250,120,-1,0],
+ ...(estate?[['Polígono',2450,-2310,96,0,-1],['Parque Mediterráneo',3090,-2640,125,0,-1]]:[]),
  ['Santa Lucía',900,270,55,-1,0],['Cala Cortina',920,1970,95,-1,0],
  ['Dársenas',-180,1100,140,0,-1],['Arsenal',-840,180,90,1,0],
  ['Panorámica',0,400,260,0,-1]
@@ -48,6 +49,15 @@ FLIGHT = """async ([quality, frames, photos, suite, verify])=>{
        c.position.set(x+dx*f,y,z+dz*f);
        c.lookAt(x+dx*(f+110)+dz*f,y*.3,z+dz*(f+110)-dx*f);
      }
+     if(i===-warm && d.geo){
+       for(let j=0;j<60;j++){
+         const next=d.geo.update(c.position,c.far);
+         if(!next && !d.geo.pending.size)break;
+         await (next||new Promise(resolve=>setTimeout(resolve,10)));
+       }
+       d.detailStream?.update(Infinity);
+     }
+     d.updateDistricts?.();
      city.userData.blocks.update(c.position,c.far,i===-warm?Infinity:1);
      city.userData.ground.update(c.position,c.far,Infinity,c.far<=800?3:6,450);
      v.updateShadows?.(dt);
@@ -93,6 +103,7 @@ def main():
     parser.add_argument('--live',action='store_true',help='Medir también la partida con refresco del navegador')
     parser.add_argument('--images',type=Path)
     parser.add_argument('--suite',action='store_true',help='Ocho escenarios, con lluvia, noche y recorrido turístico')
+    parser.add_argument('--estate',action='store_true',help='Añadir la zona comercial y el polígono al vuelo normal')
     parser.add_argument('--max',action='store_true',help='Añadir la calidad máxima en ordenador')
     parser.add_argument('--compare',type=Path,help='Comparar FPS y fotogramas con el JSON de referencia generado con --images')
     args=parser.parse_args()
@@ -107,7 +118,7 @@ def main():
             p=Path(super().translate_path(path))
             if p==serve.ROOT:
                 p=p/'index.html'
-            if p.parent==serve.ROOT/'assets'/'models' or p.parent==serve.ROOT/'src' or p.parent==serve.ROOT/'vendor' or p==serve.ROOT/'index.html':
+            if p.parent==serve.ROOT/'data'/'geo68' or p.parent==serve.ROOT/'assets'/'models' or p.parent==serve.ROOT/'src' or p.parent==serve.ROOT/'vendor' or p==serve.ROOT/'index.html':
                 alt=args.root/p.relative_to(serve.ROOT)
                 if alt.is_file():
                     return str(alt)
@@ -142,7 +153,7 @@ def main():
                 def save_photo(i,url):
                     (args.images/f'{profile}-{i}.png').write_bytes(base64.b64decode(url.split(',',1)[1]))
                 p.expose_function('savePhoto',save_photo)
-            rows=p.evaluate(FLIGHT,[quality,args.frames,args.photos or bool(args.images) or bool(reference),args.suite,args.photos])
+            rows=p.evaluate(FLIGHT,[quality,args.frames,args.photos or bool(args.images) or bool(reference),args.suite,args.photos,args.estate])
             if errors:
                 raise RuntimeError(errors)
             times=sorted(t for row in rows for t in row['times'])

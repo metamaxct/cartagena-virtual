@@ -966,13 +966,15 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
       if(mesh.userData?.beazaSign){mesh.material.map.dispose();mesh.material.dispose();}
     }
     block.meshes=null;
+    dirty.delete(block);
   }
+  const dirty=new Set();
   function invalidate(ids){
-    for(const block of blocks)if(block.meshes && block.ids.some(n=>ids.has(n)))block.dirty=true;
+    for(const block of blocks)if(block.meshes && block.ids.some(n=>ids.has(n)))dirty.add(block);
   }
   function load(block) {
     if(block.meshes)release(block);
-    block.dirty=false;
+    dirty.delete(block);
     block.meshes = build(block.ids);
     for (const mesh of block.meshes) {
       mesh.castShadow = mesh.receiveShadow = true;
@@ -1033,9 +1035,9 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
       }
       queue.sort((a,b) => b.order-a.order);
     }
-    if(!queue.length && budget>0){
-      const stale=blocks.find(b=>b.dirty && b.meshes && b.distance<(radius+220)**2);
-      if(stale)queue.push(stale);
+    if(!queue.length && budget>0 && dirty.size){
+      for(const b of dirty)if(b.distance<(radius+220)**2)queue.push(b);
+      queue.sort((a,b)=>b.distance-a.distance);
     }
     const start = performance.now();
     while (queue.length && budget-- > 0) {

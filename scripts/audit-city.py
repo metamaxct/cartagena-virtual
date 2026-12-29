@@ -34,10 +34,19 @@ def points(roads):
                     cells[k]=(score,[x,z,dx/length,dz/length,road.get('n') or road['k']])
     return [cells[k][1] for k in sorted(cells)]
 
-capture="""([x,z,dx,dz,name,hour])=>{
+capture="""async ([x,z,dx,dz,name,hour])=>{
  const d=__debug,c=d.camera,y=d.world.groundAt(x,z),eye={x,y,z};
  d.daylight.setHour(hour);d.updateNight(.2);
  c.position.set(x,y+3.4,z); c.lookAt(x+dx*18,y+1.5,z+dz*18);
+ if(d.geo){
+   for(let i=0;i<60;i++){
+     const next=d.geo.update(c.position,c.far);
+     if(!next && !d.geo.pending.size)break;
+     await (next||new Promise(resolve=>setTimeout(resolve,10)));
+   }
+ }
+ d.updateDistricts?.();
+ d.detailStream?.update(Infinity);
  for(const k of ['blocks','ground']) d.city.userData[k].update(c.position,c.far,Infinity);
  d.visual.update(.2,eye); d.renderer.render(d.scene,c);
  const image=d.renderer.domElement.toDataURL('image/jpeg',.87).split(',')[1];
@@ -88,7 +97,31 @@ def main():
             if(w.clearance?.distance(x,z)<0)trees.push([x,z]);
             if(w.buildingAt(x,z))inside.push([x,z]);
           }
-          return {floating,trees,inside,treeCount:furniture.userData.trees.length};
+          const roads=[],differentLevel=[],duplicates=[],lamps=[],seen=new Set();
+          let segments=0;
+          for(const road of w.data.roads){
+            if(road.t||road.bike||road.bridge||road.b||road.span||['path','footway','steps','cycleway'].includes(road.k)||!road.p?.length)continue;
+            for(let i=1;i<road.p.length;i++){
+              const [x,z]=road.p[i-1],[u,v]=road.p[i],len=Math.hypot(u-x,v-z);
+              segments++;
+              if(len<2)continue;
+              const a=w.groundAt(x,z),b=w.groundAt(u,v);
+              const y=w.decks.own(road,x,z)??w.heightAt(x,z),h=w.decks.own(road,u,v)??w.heightAt(u,v);
+              const row=[road.n,x,z,u,v,y,h,road.k,!!road.e];
+              if(Math.abs(h-y)>Math.max(3,len*.35))roads.push(row);
+              else if(Math.abs(b-a)>Math.max(3,len*.35))differentLevel.push(row);
+            }
+          }
+          for(const {x,z} of furniture.userData.lamps){
+            if(w.buildingAt(x,z)||w.clearance?.distance(x,z)<0)lamps.push([x,z]);
+          }
+          for(const b of w.data.buildings){
+            if(b.gone||b.p?.length<3)continue;
+            const key=b.p.map(p=>p.join(',')).sort().join(';');
+            if(seen.has(key))duplicates.push([b.id,...b.p[0]]);
+            seen.add(key);
+          }
+          return {floating,trees,inside,treeCount:furniture.userData.trees.length,segments,roads,differentLevel,lamps,duplicates};
         }""")
         (folder/'geometry.json').write_text(json.dumps(geometry),'utf8')
         sites=points(roads)

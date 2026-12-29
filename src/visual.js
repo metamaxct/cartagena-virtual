@@ -418,6 +418,8 @@ export function createVisual({ sea, world, portPlan, renderer, scene, camera, da
         const d=x*x+y*y+z*z;
         const reach=canopyReach.value.y+(mesh.visible?18:10);
         mesh.visible = d < reach * reach;
+        if(mesh.visible && !mesh.count)mesh.userData.residency?.(true);
+        else if(mesh.count && d>(reach+240)**2)mesh.userData.residency?.(false);
         const detail = mesh.userData.detail;
         if (detail&&mesh.visible) {
           const close=nearDetail(d,detailRange,mesh.geometry===detail.near);

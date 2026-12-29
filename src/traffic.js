@@ -1,7 +1,7 @@
 // Tráfico ligero: unas decenas de coches que circulan por las calles alrededor del jugador.
 // Van por la derecha, respetan el sentido único (road.o), frenan tras otros coches, peatones y el
 // jugador, y se reciclan al quedar lejos. La lógica no necesita navegador (three solo para las mallas).
-import {crossingLimit,mergeConflict,gradeLimit,passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
+import {indicator,junctionConflict,passingTraffic,crossingLimit,mergeConflict,gradeLimit,passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
 import * as THREE from '../vendor/three.module.js';
 import { carBlocked, SEA_LIMIT, segmentDistance } from './world.js';
 import { driveOffset, laneLayout, travelLanes } from './markings.js';
@@ -1128,22 +1128,32 @@ export function createTraffic(world, options = {}) {
     if (car.holds >= 0 && car.s > car.prevR + 4 && car.holds !== (car.dir > 0 ? car.edge.b : car.edge.a)) car.holds = -1;
     const node = car.dir > 0 ? car.edge.b : car.edge.a;
     const dist = car.edge.len - car.s;
-    if(car.redWait||graph.exits[node].length<3)return Infinity;
+    const entry=!car.edge.road.r && car.next.edge?.road.r;
+    if(car.redWait||(!entry && graph.exits[node].length<3))return Infinity;
     if(dist<32 && dist>halfL+1 && car.edge.road.k.endsWith('_link') &&
        cars.some(other=>mergeConflict(car,other,node))){
       if(car.holds===node)car.holds=-1;
       return Math.sqrt(6*Math.max(0,dist-halfL-3));
     }
-    if(car.holds===node||dist>Math.min(34,14+car.v*.95))return Infinity;
+    if(dist>Math.min(34,14+car.v*.95))return Infinity;
     // No reservar la entrada si otro vehículo circula ya por el anillo.
-    if(!car.edge.road.r && car.next.edge?.road.r && dist>halfL+1){
+    if(entry && dist>halfL+1){
       const onRing=cars.find(other=>ringConflict(car,other,node));
       if(onRing){
+        if(car.holds===node)car.holds=-1;
         car.blocker??=onRing;
         return Math.sqrt(6*Math.max(0,dist-halfL-3));
       }
     }
-    if(dist>14)return Infinity;
+    if(dist>halfL+3 && dist<20 && car.stuck<5){
+      const cross=cars.find(other=>junctionConflict(car,other,node));
+      if(cross){
+        if(car.holds===node)car.holds=-1;
+        car.blocker??=cross;
+        return Math.sqrt(6*Math.max(0,dist-halfL-4));
+      }
+    }
+    if(car.holds===node||dist>14)return Infinity;
     const owner = owners[node];
     // Un dueño que ya no está, o que se ha quedado parado, no cuenta.
     if (!owner || owner === car || !owner.active || owner.holds !== node || owner.stuck > 4) {
@@ -1178,8 +1188,7 @@ export function createTraffic(world, options = {}) {
     const i = lanes.indexOf(car.off);
     if (i<0 || i+1>=lanes.length || car.off-lanes[i+1]<2.7) return;
     if(!safePassingZone(car,signals.perEdge,roadside,me)||!passingClearance(car,slow,people))return;
-    if (cars.some(other=>other.active && other!==car && other!==slow &&
-        other.edge===car.edge && other.dir===car.dir && other.s-car.s> -35-Math.max(0,other.v-car.v)*2.5 && other.s-car.s<100)) return;
+    if (cars.some(other=>passingTraffic(car,slow,other))) return;
     const end = car.s + 90;
     lanePoint(car.edge,car.dir,end,car.off,q);
     if (Math.hypot(q.x-car.x,q.z-car.z)<89.5) return;
@@ -1214,7 +1223,7 @@ export function createTraffic(world, options = {}) {
     if (car.patience > 0) target = Math.min(target, 1.5);
     car.v = target > car.v ? Math.min(target, car.v + 2.5 * dt) : Math.max(target, car.v - 9 * dt);
 
-    let distance=Math.min(car.v*dt,car.redGap);
+    let distance=Math.min(car.v*dt,car.redGap,car.ruleGap);
     // Con fotogramas largos comprobar también el barrido, no solo el destino.
     while(distance>1e-4 && car.v>0){
       const step=Math.min(.85,distance);
@@ -1367,11 +1376,7 @@ export function createTraffic(world, options = {}) {
         lastDraw.heading = car.heading;
         matrixDirty = true;
       }
-      const changing = car.s >= car.changeStart - 7 && car.s < car.changeStart + car.changeLength
-        && car.changeTo !== car.changeFrom;
-      const direction = car.pass ? (car.s < car.pass.start+18 ? -1 : car.s > car.pass.end-25 ? 1 : 0)
-        : changing ? Math.sign(car.changeTo - car.changeFrom)
-        : car.edge.len - car.s < 23 ? car.turnSide : 0;
+      const direction = indicator(car);
       const visible = direction && blink ? direction : 0;
       const changed = indicatorState[car.id] !== visible;
       if (changed) clearIndicator(car.id);

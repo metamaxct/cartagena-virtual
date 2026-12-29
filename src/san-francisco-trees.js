@@ -98,6 +98,14 @@ export function ficus(m, world, { x, z, height, radius, turn, trunkScale = 1 }) 
         branch(m, end, bend, 0.11, 0.085, '#796252', 5);
         branch(m, bend, [rx + 0.21, ground(rx, rz), rz - 0.19], 0.085, 0.07, '#796252', 5);
       }
+      if(j===0 && i%2===0){
+        // Racimos de raíces aéreas rematados antes de la zona de paso.
+        for(let k=0;k<4;k++){
+          const [a,b,c]=end,drift=.16*k-.22;
+          const tail=Math.max(ground(a,c)+2.65,b-1.6-noise(k+i,z)*2.1);
+          if(tail<b)branch(m,[a+drift,b,c],[a+drift+.04,tail,c+.08*k],.052,.014,'#7c6347',4);
+        }
+      }
       const size = radius * (0.24 + 0.11 * noise(i, j + x));
       crown(m, tip, [size, size * (0.60 + heightJitter * 0.27), size * 0.87], x + i * 3 + j, FOLIAGE);
     }

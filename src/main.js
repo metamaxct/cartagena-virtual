@@ -1,3 +1,4 @@
+import {sectorDetail} from './sector-detail.js';
 import { geography } from './geography.js';
 import {prepareJunctions} from './road-junctions.js';
 import {roadClearance} from './road-clearance.js';
@@ -473,6 +474,7 @@ async function start() {
     replacesLagoPath(road, x, z) || replacesRectoradoPath(road, x, z) ||
     (road.n === 'Plaza de Risueño' && pointInRing(x,z,RISUENO));
   await paintStage(76, 'Construyendo la ciudad…');
+  const malls=buildMalls(world);
   const city = buildCity(world, replacesRoad, streets.halfLane, map.start);
   geo.bind(city.userData.blocks.invalidate);
   const editedFurniture = buildEditorObjects(world, edits);
@@ -481,7 +483,7 @@ async function start() {
   scene.add(
     city, districts.group, editedFurniture,
     buildPlazaBuildings(world, plazaLandmarks), plazaSpaces,
-    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), buildMalls(world), buildGasolineras(world), buildPlazaAlicante(world), buildBalconesAzules(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
+    elLago, buildRectorado(world, rectoradoLandmarks), buildNewPlazas(world), buildTerrainFixes(world), buildEscombreras(world), buildCastillos(world), buildMonteSacro(world), malls, buildGasolineras(world), buildPlazaAlicante(world), buildBalconesAzules(world), buildCuatroCaminos(world), buildMotorwaySigns(world), buildAlgameca(world),
     buildEnsancheBuildings(world, ensancheLandmarks),
     buildDistricts(world, districtLandmarks),
     buildAlamedaBuildings(world, alamedaLandmarks),
@@ -504,9 +506,18 @@ async function start() {
   const portModels = buildHarbour(world);
   const markings = buildMarkings(world, marks, {platforms:streets.platforms});
   scene.add(markings, portModels, buildNostromo(world), buildRipoll(world, ripoll), portPlaza, waterfront, buildDetailedCoast(world));
-  const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])]);
+  const streetObjects = buildStreetObjects(world, streets, [...(urbanObjects ?? []), ...(mobiliario?.objects ?? [])],true);
   const roadside = buildMobiliario(world, mobiliario);
   scene.add(roadside);
+  const detailStream=sectorDetail(scene,world,geo,malls,roadside);
+  function updateDistricts(){
+    geo.update(camera.position,camera.far);
+    detailStream.parking(camera.position,camera.far);
+    detailStream.update();
+    streetObjects.userData.update(camera.position,camera.far,mesh=>{
+      dressStatic(mesh);clipStaticMeshes(mesh);
+    });
+  }
   const trains = buildTrains(world, vias);
   const terminal = buildContainerTerminal(world);
   const bahiaEdificios = buildBahiaEdificios(world);
@@ -850,6 +861,7 @@ async function start() {
       daylight.update(0);
       updateNight(dt);
       visual.update(dt,{});
+      updateDistricts();
       city.userData.blocks.update(camera.position,camera.far);
       city.userData.ground.update(camera.position,camera.far,Infinity,camera.far <= 800 ? 3 : 6,450);
       visual.updateShadows(dt);
@@ -1532,7 +1544,7 @@ async function start() {
       visual.update(visualDt, car);
     }
     if (frames++ % 6 === 0 && !cinematic.active) drawHud();
-    geo.update(camera.position,camera.far);
+    updateDistricts();
     city.userData.blocks.update(camera.position, camera.far, 1, Infinity, 0, car.speed);
     city.userData.ground.update(camera.position, camera.far, Infinity, camera.far <= 800 ? 3 : 6, 450, car.speed);
     if (!cinematic.active && now>=mapTime){
@@ -1574,7 +1586,7 @@ async function start() {
     const near = Math.min(3, Math.max(0.5, (y - world.heightAt(x, z)) * 0.02));
     if (Math.abs(near - camera.near) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
   }
-  window.__debug = { geo, world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); visual.render(); }, frames: () => frames };
+  window.__debug = { updateDistricts, detailStream, geo, world, car, traffic, people, tours, auto, guide, nav, ambient, keys, sound, daylight, sea, renderer, scene, camera, explorer, visual, update, updateNight, render: () => { drawHud(); drawMinimap(); visual.updateShadows(0); visual.render(); }, frames: () => frames };
   // El exportador usa una pestaña independiente y un reloj de paso fijo.
   window.__debug.film={
     async start(project){
@@ -1591,10 +1603,10 @@ async function start() {
     step(dt){
       if(!offline)throw Error('Abre primero un proyecto');
       frame(performance.now(),dt);
-      return city.userData.blocks.pending+city.userData.ground.pending+Number(districts.hasPending)+Number(modelStreaming.pending);
+      return geo.pending.size+detailStream.queue.size+city.userData.blocks.pending+city.userData.ground.pending+Number(districts.hasPending)+Number(modelStreaming.pending);
     }
   };
-  Object.assign(window.__debug,{furniture,trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,life,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{malls,furniture,trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,life,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

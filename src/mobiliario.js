@@ -110,7 +110,7 @@ export function buildMobiliario(world, data) {
   const group = new THREE.Group();
   group.name = 'Paradas, reciclaje y orillas de carretera';
   const counts = { shelters: 0, poles: 0, recycling: 0, delineators: 0, guardrail: 0 };
-  group.userData = { counts, placed: [] };
+  group.userData = { counts, placed: [], stopFrames:new Map() };
   if (!data) return group;
   const tiles = byTile(() => mesher(1));
   const nearest = carriageways(world);
@@ -135,6 +135,7 @@ export function buildMobiliario(world, data) {
         world.addObstacle(...origin, 0.2);
         counts.poles++;
       }
+      group.userData.stopFrames.set(x+","+z,{f,y,kind});
       group.userData.placed.push({ kind, x: origin[0], z: origin[1] });
       placed = true;
       break;

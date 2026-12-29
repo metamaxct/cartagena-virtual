@@ -21,6 +21,7 @@ export function bindRoadRules(graph,plan){
     for(const item of path.approaches){
       if(item.source==='osm')attach(item.s,item.toward,item.type,item.node);
     }
+    edge.rules?.sort((a,b)=>a.at-b.at);
     for(const z of path.zebras){
       if(z.source!=='osm')continue;
       attach(Math.max(0,z.s-z.depth/2-.6),1,'walk',z);
@@ -32,6 +33,8 @@ export function bindRoadRules(graph,plan){
 export function approachLimit(car,dt,vehicles,player,walkers){
   let limit=car.edge.speedLimit??Infinity;
   car.ruleWait=false;
+  car.ruleGap=Infinity;
+  let nearestStop=Infinity;
   for(let n=0;n<2;n++){
     const edge=n?car.next.edge:car.edge;
     if(!edge)break;
@@ -52,9 +55,13 @@ export function approachLimit(car,dt,vehicles,player,walkers){
       }else{
         // La parada ha de ser completa; esperar en una cola no cuenta.
         if(rule.type==='stop'){
-          if(car.stopRule!==rule){car.stopRule=rule;car.stopTime=0;}
-          if(gap<.65&&car.v<.12)car.stopTime+=dt;
-          halt=car.stopTime<1.15;
+          // Solo la línea más próxima puede consumir el tiempo de parada.
+          if(gap<nearestStop){
+            nearestStop=gap;
+            if(car.stopRule!==rule){car.stopRule=rule;car.stopTime=0;}
+            if(gap<.65&&car.v<.12)car.stopTime+=dt;
+            halt=car.stopTime<1.15;
+          }else halt=true;
         }
         if(!halt&&gap<18){
           const conflict=v=>{
@@ -71,9 +78,13 @@ export function approachLimit(car,dt,vehicles,player,walkers){
       }
       const speed=halt?0:3.6;
       limit=Math.min(limit,Math.sqrt(speed*speed+6*Math.max(0,gap)));
-      if(halt&&gap<12)car.ruleWait=true;
+      if(halt&&gap<12){
+        car.ruleWait=true;
+        car.ruleGap=Math.min(car.ruleGap,Math.max(0,gap));
+      }
     }
   }
+  if(nearestStop===Infinity)car.stopRule=null;
   return limit;
 }
 
@@ -174,4 +185,38 @@ export function crossingLimit(car,player){
   const room=front-car.hl-player.hw-1.6;
   if(front<=0||room>car.v*(t+1.1)+3||front+car.hl+player.hl<car.v*(t-.6))return Infinity;
   return Math.sqrt(7*Math.max(0,room));
+}
+
+// Señalizar la salida incluso si el ramal es tangente al anillo.
+export function indicator(car){
+  if(car.pass)return car.s<car.pass.start+18?-1:car.s>car.pass.end-25?1:0;
+  if(car.changeTo!==car.changeFrom && car.s>=car.changeStart-7 && car.s<car.changeStart+car.changeLength)
+    return Math.sign(car.changeTo-car.changeFrom);
+  const next=car.next.edge;
+  if(!next||car.edge.len-car.s>=Math.min(32,Math.max(15,car.v*2.7)))return 0;
+  if(next.road.r)return 0;
+  return car.edge.road.r?1:car.turnSide;
+}
+
+// En un giro a la izquierda ceder a quien sigue de frente. Una cola
+// que alcanza el nudo tampoco deja espacio para entrar en el cruce.
+export function junctionConflict(car,other,node){
+  if(other===car||!other.active||Math.abs(other.y-car.y)>2.5)return false;
+  const exit=car.next.edge;
+  if(!exit)return false;
+  if(other.edge===exit && other.dir===car.next.dir && other.v<1.2 &&
+     Math.abs(other.off-car.next.off)<2 && other.s<car.hl*2+other.hl+2)return true;
+  if(car.turnSide!==-1||other.redWait||other.stuck>3||other.turnSide===-1||
+     (other.dir>0?other.edge.b:other.edge.a)!==node)return false;
+  return car.fx*other.fx+car.fz*other.fz<-.78 && other.v>.5 &&
+    other.edge.len-other.s<4+other.v*2.7;
+}
+
+export function passingTraffic(car,slow,other){
+  if(!other.active||other===car||other===slow||other.edge!==car.edge||other.dir!==car.dir)return false;
+  const d=other.s-car.s;
+  if(d>=0)return d<100;
+  const closing=Math.max(0,other.v-car.v);
+  const exposed=72/Math.max(1,(car.v+car.cruise)*.5);
+  return -d<Math.max(35+closing*2.5,12+closing*exposed);
 }

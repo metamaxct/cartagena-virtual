@@ -97,7 +97,7 @@ export function parkingStripeFits(a,b,free) {
   return true;
 }
 
-function carPark(m, world, ring, { lines = true, shades = null, apron = false } = {}) {
+function carPark(m, world, ring, { lines = true, shades = null, apron = false, parking = [] } = {}) {
   const CELL = 2.5;
   const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
   const inside = (x, z) => {
@@ -165,6 +165,7 @@ function carPark(m, world, ring, { lines = true, shades = null, apron = false } 
     for (let t = -span + k; t < span; t += 17) for (let s = -span; s < span; s += 5.2) if (free(o[0] + u[0] * s + v[0] * (t + 5), o[1] + u[1] * s + v[1] * (t + 5))) n++;
     if (n > most) { most = n; phase = k; }
   }
+  const slots=[];
   if (lines) {
     for (let t = -span + phase; t < span; t += 17) {
       for (let s = -span; s < span; s += 2.6) {
@@ -172,6 +173,12 @@ function carPark(m, world, ring, { lines = true, shades = null, apron = false } 
           const a = [o[0] + u[0] * s + v[0] * t0, o[1] + u[1] * s + v[1] * t0];
           const b = [o[0] + u[0] * s + v[0] * t1, o[1] + u[1] * s + v[1] * t1];
           if (!parkingStripeFits(a,b,free)) continue;
+          if(apron && Math.sin(s*163+t0*39)>.12){
+            const x=(a[0]+b[0])/2+1.3*u[0],z=(a[1]+b[1])/2+1.3*u[1];
+            // Exigir ambas líneas y los extremos del coche dentro de la plaza.
+            if(parkingStripeFits([a[0]+2.6*u[0],a[1]+2.6*u[1]],[b[0]+2.6*u[0],b[1]+2.6*u[1]],free))
+              slots.push({x,z,u,v});
+          }
           quad(m, [a[0] - u[0] * 0.06, y(...a) + 0.02, a[1] - u[1] * 0.06], [a[0] + u[0] * 0.06, y(...a) + 0.02, a[1] + u[1] * 0.06],
             [b[0] + u[0] * 0.06, y(...b) + 0.02, b[1] + u[1] * 0.06], [b[0] - u[0] * 0.06, y(...b) + 0.02, b[1] - u[1] * 0.06], '#e4e2da');
         }
@@ -210,7 +217,14 @@ function carPark(m, world, ring, { lines = true, shades = null, apron = false } 
       world.addObstacle(x, z, 0.35);
     }
   }
-  return { u, v, o, inside };
+  for(const slot of slots){
+    const {x,z,v}=slot;
+    if(![-1.9,0,1.9].every(t=>free(x+t*v[0],z+t*v[1])))continue;
+    parking.push(slot);
+    for(const t of [-1.17,0,1.17])world.addObstacle(x+t*v[0],z+t*v[1],.91);
+  }
+  return {u,v,o,inside};
+
 }
 
 function carrefourAlfonso(world, m, group) {
@@ -302,6 +316,14 @@ function fuelCanopy(world, m, group, ring, road) {
     // Isleta con dos surtidores a cada lado del pilar.
     box(m, f, s - 2.6, s + 2.6, base, base + 0.2, -0.7, 0.7, '#b9bcbf');
     for (const k of [-1.6, 1.6]) {
+      const [px,,pz]=f.at(s+k,0,0);
+      if(!world.onRoad(px,pz))world.addObstacle(px,pz,.47);
+      for(const side of [-1,1]){
+        const t=side*.39;
+        box(m,f,s+k-.31,s+k+.31,base+.95,base+1.29,t-.025,t+.025,'#172a39');
+        beam(m,f.at(s+k+.3,base+1.62,t),f.at(s+k+.46,base+.51,t),.045,'#293031');
+        beam(m,f.at(s+k+.46,base+.51,t),f.at(s+k+.32,base+1,t),.036,'#293031');
+      }
       box(m, f, s + k - 0.4, s + k + 0.4, base + 0.2, base + 2, -0.3, 0.3, '#f2f3f4');
       box(m, f, s + k - 0.42, s + k + 0.42, base + 1.3, base + 1.7, -0.32, 0.32, '#1e4fa3');
     }
@@ -394,7 +416,8 @@ function espacio(world, m, group) {
   // El eje de las plazas se calcula a partir de las calles de servicio.
   const lot=[[177,5605],[560,5611],[554,6025],[175,5945]]
     .map(([u,v])=>[(u+v)/2,(u-v)/2]);
-  carPark(m,world,lot,{apron:true});
+  const parking=group.userData.parking=[];
+  carPark(m,world,lot,{apron:true,parking});
   for(const {f,len,out,mid} of edgesOf(mall.p)){
     if(len<10 || (3070-mid[0])*out[0]+(-2700-mid[1])*out[1]<60)continue;
     for(let i=1;i<len-3;i+=3.5){

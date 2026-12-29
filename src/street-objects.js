@@ -247,7 +247,7 @@ function puertaSerretaGarden(m, world) {
   }
 }
 
-export function buildStreetObjects(world, plan, mapped = []) {
+export function buildStreetObjects(world, plan, mapped = [], stream=false) {
   const group = new THREE.Group();
   group.name = 'Mobiliario urbano y pérgolas';
   const lattice = mesher(), sails = mesher(), fabric = mesher();
@@ -316,6 +316,7 @@ export function buildStreetObjects(world, plan, mapped = []) {
       foliage(tiles.at(px, pz), px, byGround(world, px, pz) + 0.3, pz, 0.34, Math.abs(px) + s, true);
     }
   }
+  const furnitureTiles=byTile(()=>[]);
   const occupied = [];
   const benches = [];
   const records = [
@@ -339,18 +340,21 @@ export function buildStreetObjects(world, plan, mapped = []) {
     }
     occupied.push([x,z]);
     const f = frame([x, z], forward, [-forward[1], forward[0]]);
-    const m = tiles.at(x, z);
     const y = byGround(world, x, z);
+    const half = style.seats ? Math.min(6, Math.max(0.7, style.seats * 0.24)) : 1.04;
+    furnitureTiles.at(x,z).push({kind,x,y,z,f,half,style});
     if (kind === 'bench') {
       benches.push([kind,x,z,null,{ ...style, direction:angle*180/Math.PI-180 }]);
-      const half = style.seats ? Math.min(6, Math.max(0.7, style.seats * 0.24)) : 1.04;
-      bench(m, f, y, { half, backrest: style.backrest !== false, concrete: style.material === 'concrete' });
       world.addObstacle(x, z, 0.46);
       for (let s = 0.85; s < half - 0.1; s += 0.85) {
         world.addObstacle(...xz(f.at(s, 0)), 0.46);
         world.addObstacle(...xz(f.at(-s, 0)), 0.46);
       }
-      continue;
+    }else world.addObstacle(x,z,kind==='planter'||kind==='stonePlanter' ? .56 : .24);
+  }
+  function draw(m,{kind,x,y,z,f,half,style}){
+    if(kind==='bench'){
+      bench(m, f, y, { half, backrest: style.backrest !== false, concrete: style.material === 'concrete' });
     } else if (['planter', 'pot', 'stonePlanter'].includes(kind)) planter(m, f, x, y, z, kind);
     else if (kind === 'bollard') {
       lathe(m, x, z, [[0.095, y - 0.04], [0.091, y + 0.59], [0.072, y + 0.69], [0, y + 0.69]], 7, STEEL);
@@ -363,8 +367,32 @@ export function buildStreetObjects(world, plan, mapped = []) {
         [0.125, y + 0.83], [0, y + 0.83]], 9, STEEL);
       box(m, f, -0.10, 0.10, y + 0.66, y + 0.727, 0.157, 0.184, '#272b29');
     }
-    world.addObstacle(x, z, kind === 'planter' || kind === 'stonePlanter' ? 0.56 : 0.24);
   }
+  const batches=furnitureTiles.values().map(items=>{
+    const {x,z}=items[0];
+    return {items,x:(Math.floor(x/400)+.5)*400,z:(Math.floor(z/400)+.5)*400};
+  });
+  let lastX=Infinity,lastZ=Infinity,lastRadius;
+  group.userData.update=(pos,radius,prepare)=>{
+    if(radius===lastRadius && (pos.x-lastX)**2+(pos.z-lastZ)**2<32**2)return;
+    lastX=pos.x;lastZ=pos.z;lastRadius=radius;
+    for(const batch of batches){
+      const d=(batch.x-pos.x)**2+(batch.z-pos.z)**2;
+      if(batch.mesh && d>(radius+510)**2){
+        group.remove(batch.mesh);batch.mesh.geometry.dispose();batch.mesh=null;
+      }else if(!batch.mesh && d<(radius+330)**2){
+        const m=mesher();
+        for(const item of batch.items)draw(m,item);
+        if(!m.triangles())continue;
+        const mesh=new THREE.Mesh(m.geometry().deleteAttribute('uv'),material);
+        mesh.name='Bancos, jardineras y mobiliario cartografiado';
+        mesh.matrixAutoUpdate=false;
+        prepare?.(mesh);
+        group.add(mesh);batch.mesh=mesh;
+      }
+    }
+  };
+  if(!stream)group.userData.update({x:0,z:0},Infinity);
   for (const tile of tiles.values()) add('Bancos, jardineras y mobiliario cartografiado', tile);
   group.userData.benches = benches;
   return group;
