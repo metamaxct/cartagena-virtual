@@ -946,11 +946,11 @@ function buildingMeshes(world, group) {
 
 // Las colisiones se consultan en world, incluso antes de dibujar cada barrio.
 // Conservamos los materiales y la barandilla compartida al liberar las mallas.
-// Los bloques con pinned (la zona prioritaria: puerto y centro) se levantan aunque estén lejos, después de los
-// cercanos, y no se liberan nunca: al volver a ellos no hay que esperar a que aparezcan.
-export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch } = {}) {
+// La zona prioritaria permanece en memoria en escritorio. En móvil se
+// conserva una corona extra durante el regreso, sin fijar toda la ciudad.
+export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch,
+    compact = (globalThis.navigator?.deviceMemory??8)<=4 || globalThis.matchMedia?.('(pointer:coarse)').matches } = {}) {
   const queue = [];
-  const compact = (globalThis.navigator?.deviceMemory??8)<=4 || globalThis.matchMedia?.('(pointer:coarse)').matches;
   let lastX = Infinity, lastZ = Infinity, lastRadius, lastPrefetch;
   let dirX=0,dirZ=0;
   function load(block) {
@@ -988,13 +988,14 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch }
       lastZ = pos.z;
       queue.length = 0;
       // Mantener histéresis por delante y liberar antes las teselas ya rebasadas.
-      const unloadDistance = (radius + 460) ** 2;
+      const unloadDistance = (radius + (compact?350:460)) ** 2;
       const rearDistance = (radius + (compact?285:460)) ** 2;
       const loadDistance = (radius + 200) ** 2;
       for (const block of blocks) {
         block.distance = (block.x-pos.x)**2 + (block.z-pos.z)**2;
         const along=(block.x-pos.x)*dirX+(block.z-pos.z)*dirZ;
-        if (block.meshes && !block.pinned && block.distance > (along<0?rearDistance:unloadDistance)) {
+        const keep = block.pinned && (!compact || block.distance < (radius+520)**2);
+        if (block.meshes && !keep && block.distance > (along<0?rearDistance:unloadDistance)) {
           for (const mesh of block.meshes) {
             group.remove(mesh);
             if (mesh.isInstancedMesh) mesh.dispose();
@@ -1014,7 +1015,7 @@ export function streamBlocks(blocks, build, group, { prefetch = allowsPrefetch }
           block.order=loadDistance+((block.x-aheadX)**2+(block.z-aheadZ)**2)*.25;
           queue.push(block);
         }
-        else if (block.pinned) { block.order = loadDistance + block.distance; queue.push(block); }
+        else if (block.pinned && (!compact || block.distance < (radius+345)**2)) { block.order = loadDistance + block.distance; queue.push(block); }
       }
       queue.sort((a,b) => b.order-a.order);
     }

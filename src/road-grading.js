@@ -4,7 +4,9 @@ import {joinLevels} from './junction-levels.js';
 // original antes de excavar, para que una vía no herede el corte de otra.
 function profile(road,heightAt,portals) {
   const values=[], distances=[];
-  let uneven=false;
+  // En las inmediaciones de un paso superior fijar también la cota
+  // de la vía inferior aunque el terreno sea casi horizontal.
+  let uneven=road.p.some(([x,z])=>x>-1570&&x< -1430&&z> -3200&&z< -2960);
   for(let i=1;i<road.p.length;i++){
     const [x,z]=road.p[i-1],[u,v]=road.p[i];
     const len=Math.hypot(u-x,v-z), n=Math.max(1,Math.ceil(len/4));
@@ -43,6 +45,11 @@ function profile(road,heightAt,portals) {
       d+=distances[dir===1?i+1:i];
     }
   }
+  // El acceso al embarcadero empieza bajo el agua. Conservar su
+  // inclinación longitudinal y apoyar todo el ancho en el talud.
+  if(road.p[0][0]===1446.7&&road.p[0][1]===4410.1){
+    for(let i=0;i<3;i++)values[i]+=(3-i)*.18;
+  }
   road.e=Float32Array.from(values);
   road.graded=true;
   // Arcén para los hitos y la bionda en vías interurbanas.
@@ -70,6 +77,37 @@ function cut(grid,x,z,y){
   if(h[r]>3)h[r]=Math.max(4,Math.round(h[r]-n*delta));
 }
 
+// La explanada del muelle y la terraza del molino tienen un suelo modelado
+// aparte de la rejilla. Enlazar la rasante con ese suelo en vez de excavar debajo.
+function matchPlatform(road,heightAt){
+  const east=road.k==='service'&&road.p.some(([x,z])=>x>850&&x<920&&z>140&&z<230);
+  const mill=road.n==='Subida al Molino';
+  const ramp=road.k==='track'&&road.p[0][0]===-1174.4&&road.p[0][1]===320.2;
+  if(!mill && !east && !ramp && (road.k!=='service'&&road.k!=='living_street' ||
+      !road.p.some(([x,z])=>x>-175&&x<230&&z>260&&z<480)))return;
+  const e=road.e;
+  let k=0;
+  const step=[];
+  for(let i=1;i<road.p.length;i++){
+    const [x,z]=road.p[i-1],[a,b]=road.p[i];
+    const len=Math.hypot(a-x,b-z),n=Math.max(1,Math.ceil(len/4));
+    for(let j=i===1?0:1;j<=n;j++,k++){
+      const X=x+(a-x)*j/n,Z=z+(b-z)*j/n;
+      step[k]=len/n;
+      if(!mill && !(ramp&&Math.abs(Z-361)<6) && !(east&&X>850&&X<920&&Z>140&&Z<230) && !(X>-175&&X<230&&Z>260&&Z<480))continue;
+      const side=road.w*.5/(len||1);
+      const h=Math.max(heightAt(X,Z),heightAt(X-(b-z)*side,Z+(a-x)*side),heightAt(X+(b-z)*side,Z-(a-x)*side));
+      if(h>e[k]&&h-e[k]<(mill?3.5:1.3))e[k]=h;
+      // En el último giro la terraza empieza en la cara interior.
+      if(mill&&k>=e.length-3)e[k]=Math.max(e[k],heightAt(187,-533.8));
+      if(road.k==='living_street'&&Math.hypot(X+127.5,Z-292)<5)e[k]=Math.max(e[k],heightAt(-127.5,292));
+      if(ramp&&Math.abs(Z-361)<5)e[k]=Math.max(e[k],1.6);
+    }
+  }
+  for(let j=1;j<k;j++)e[j]=Math.max(e[j],e[j-1]-.14*step[j]);
+  for(let j=k-1;j>0;j--)e[j-1]=Math.max(e[j-1],e[j]-.14*step[j]);
+}
+
 export function gradeRoads(data,heightAt,drivable){
   const {far,terrain}=data,f=far?.fine;
   const roads=data.roads.filter(r=>drivable(r)&&!r.t&&!r.span&&!r.b&&r.k!=='pedestrian'&&r.w>0);
@@ -80,8 +118,38 @@ export function gradeRoads(data,heightAt,drivable){
   }
   for(const road of roads)if(!road.e)profile(road,heightAt,portals);
   joinLevels(data.roads);
+  // Solo rebajar salientes que atraviesan la cara superior del tablero.
+  // El cauce y las calzadas inferiores conservan su propia cota.
+  for(const r of data.roads){
+    if(!r.span||r.t||!drivable(r))continue;
+    let length=0,from=0;
+    for(let i=1;i<r.p.length;i++)length+=Math.hypot(r.p[i][0]-r.p[i-1][0],r.p[i][1]-r.p[i-1][1]);
+    if(!length)continue;
+    for(let i=1;i<r.p.length;i++){
+      const [x,z]=r.p[i-1],[u,v]=r.p[i],len=Math.hypot(u-x,v-z);
+      if(!len)continue;
+      const n=Math.ceil(len);
+      for(let j=0;j<=n;j++){
+        const s=j/n,y=r.span[0]+(r.span[1]-r.span[0])*(from+s*len)/length;
+        for(let l=-2;l<=2;l++){
+          const side=l*r.w/(4*len),X=x+s*(u-x)-side*(v-z),Z=z+s*(v-z)+side*(u-x);
+          const outside=f&&(X<f[0]||X>f[1]||Z<f[2]||Z>f[3]);
+          if(y>.4&&heightAt(X,Z)-y<1.5)cut(outside?far:terrain,X,Z,y);
+        }
+      }
+      from+=len;
+    }
+  }
   for(const road of roads){
     if(!road.e)continue;
+    if(!road.bank)matchPlatform(road,heightAt);
+    // El ramal de servicio termina en mitad de la curva peraltada.
+    // Transición de 14 m hasta el empalme y recuperación progresiva.
+    if(road.p[1]?.[0]===-15145.8 && road.p[1][1]===1586.8 &&
+       road.bank?.length===34 && Math.abs(road.bank[4]-.044)<1e-5){
+      const taper=[1,.84,.59,.32,.18,.32,.59,.84,1];
+      for(let j=0;j<taper.length;j++)road.bank[j]*=taper[j];
+    }
     const half=road.w/2+(road.shoulder||0);
     let k=0;
     for(let i=1;i<road.p.length;i++){

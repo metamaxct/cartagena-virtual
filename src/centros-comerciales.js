@@ -11,6 +11,9 @@ export const MALL_IDS = {
   carrefour: 'w224989626', carrefourFuel: 'w305394616', espacioFuel: 'w223858698',
   mandarache: 'w221607821', hiperAsia: 'w221607817',
   rambla: 'w48960438', espacio: 'r5437044',
+  // Subhuella incluida en el volumen de Espacio Mediterráneo. El borde
+  // de Budapest es idéntico y la fachada residencial quedaría coplanaria.
+  espacioAnexo: 'w365707981',
 };
 
 // Aparcamientos en superficie que se pavimentan (anillos de OSM: w365398716, w365401293, w359562218).
@@ -24,6 +27,7 @@ const SHADE_EDGE = [-1800, -1500];
 
 export function mallBuildings(world) {
   const ids = new Set(Object.values(MALL_IDS));
+  if(!world.data.buildings.some(b=>b.id===MALL_IDS.espacio&&!b.gone))ids.delete(MALL_IDS.espacioAnexo);
   const out = new Set();
   world.data.buildings.forEach((b, i) => { if (ids.has(b.id)) out.add(i); });
   return out;

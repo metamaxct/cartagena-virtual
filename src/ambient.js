@@ -1,7 +1,7 @@
 // Sonido de ambiente sintetizado con Web Audio, sin archivos: rumor de ciudad en las calles y, cerca
 // del puerto y del mar, agua que chapotea y alguna gaviota. Se conecta a la salida general de
 // sound.js, así que obedece al mismo silencio, a la pulsación que desbloquea y a la pausa de pestaña.
-import { localSound } from './spatial-audio.js';
+import { localSound, spatialBus } from './spatial-audio.js';
 import { SEA_LIMIT, segmentDistance } from './world.js';
 
 const STEP = 20; // m: paso de la rejilla de distancias al mar
@@ -171,11 +171,12 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
     };
 
     const out = gain(1, sound.nodes.master);
-    const city = gain(0, out);
+    const trafficField=spatialBus(context,out),surfField=spatialBus(context,out);
+    const city = gain(0, trafficField.input);
     loop(noiseBuffer(context, 4, 0.97, random), filter('lowpass', 480, city));
 
     // El chapoteo es ruido cuyo volumen suben y bajan dos olas lentas desacompasadas.
-    const water = gain(0, out);
+    const water = gain(0, surfField.input);
     const swell = gain(0.6, water);
     const surf=filter('lowpass',900,swell);
     const noise=loop(noiseBuffer(context,3,0.8,random),surf);
@@ -202,7 +203,7 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
 
     const sky = filter('bandpass', 2000, out);
     sky.Q.value = 1.2;
-    nodes = { spatial, surf, out, city, water, plaza, commerce, harbour, sky };
+    nodes = { spatial, trafficField, surfField, surf, out, city, water, plaza, commerce, harbour, sky };
   }
 
   // Una gaviota: dos a cuatro chillidos que suben deprisa y caen.
@@ -239,7 +240,7 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
       if(nodes)nodes.out.gain.setTargetAtTime(value?0:1,nodes.out.context.currentTime,.065);
     },
     setLive(value){ lively=value; },
-    update(dt, car, hour=12, quiet=false) {
+    update(dt, car, hour=12, quiet=false, camera, vehicles) {
       if (!sound.nodes) return;
       if (!nodes) build();
       measure -= dt;
@@ -249,11 +250,27 @@ export function createAmbient(world, sound, { random = Math.random } = {}) {
         mix = ambientMix({ seaDistance: shore.distance(car.x, car.z), roadDistance: road?.d, roadKind: road?.road.k,
           plazaDistance: roads.plaza(car.x, car.z), commerceDistance: roads.commerce(car.x, car.z), harbourDistance: Math.min(Math.hypot(car.x - 315, car.z - 420), Math.hypot(car.x - 530, car.z - 1115)), inTunnel: Boolean(car.tunnel), speed: car.speed });
         const { currentTime } = sound.context;
-        nodes.city.gain.setTargetAtTime(mix.city, currentTime, 0.5);
+        const m=camera?.matrixWorld?.elements;
+        const heading=m?Math.atan2(-m[8],-m[10]):car.heading||0;
+        // Dirección del oleaje por el gradiente de distancia a la costa.
+        const {x,z}=car;
+        const sx=shore.distance(x-20,z)-shore.distance(x+20,z);
+        const sz=shore.distance(x,z-20)-shore.distance(x,z+20);
+        nodes.surfField.point(sx,sz,heading,-1);
+        let dx=0,dz=0,traffic=0;
+        for(const v of vehicles??[]){
+          if(!v.active||Math.abs(v.y-car.level)>5)continue;
+          const a=v.x-x,b=v.z-z,d2=a*a+b*b;
+          if(d2>45*45)continue;
+          const weight=(1+Math.min(18,v.v||0)*.1)/(12+d2);
+          dx+=a*weight;dz+=b*weight;traffic+=weight;
+        }
+        nodes.trafficField.point(dx*50,dz*50,heading);
+        nodes.city.gain.setTargetAtTime(mix.city*(.78+Math.min(.22,traffic*6)), currentTime, 0.28);
         const openSea=car.z>1550 || car.x>770;
         nodes.surf.frequency.setTargetAtTime?.(openSea?1420:680,currentTime,.6);
         nodes.water.gain.setTargetAtTime(mix.water*(openSea?1:.74),currentTime,.5);
-        nodes.spatial?.(car,hour,road?.d<10 && ['pedestrian','living_street','residential'].includes(road.road.k),quiet||sound.muted);
+        nodes.spatial?.(car,hour,road?.d<10 && ['pedestrian','living_street','residential'].includes(road.road.k),quiet||sound.muted,heading);
         const crowd=lively?(hour<7||hour>=23?.45:hour>=19||hour>=12&&hour<15?1.32:1.08):1;
         nodes.plaza.gain.setTargetAtTime(mix.plaza*crowd, currentTime, 0.7);
         nodes.commerce.gain.setTargetAtTime(mix.commerce*crowd, currentTime, 0.7);

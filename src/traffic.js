@@ -1,7 +1,7 @@
 // Tráfico ligero: unas decenas de coches que circulan por las calles alrededor del jugador.
 // Van por la derecha, respetan el sentido único (road.o), frenan tras otros coches, peatones y el
 // jugador, y se reciclan al quedar lejos. La lógica no necesita navegador (three solo para las mallas).
-import {mergeConflict,gradeLimit,passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
+import {crossingLimit,mergeConflict,gradeLimit,passingClearance,bindRoadRules,approachLimit,signalLimit,safePassingZone,ringConflict} from './traffic-rules.js';
 import * as THREE from '../vendor/three.module.js';
 import { carBlocked, SEA_LIMIT, segmentDistance } from './world.js';
 import { driveOffset, laneLayout, travelLanes } from './markings.js';
@@ -960,6 +960,7 @@ export function createTraffic(world, options = {}) {
   const last = { x: 0, z: 0, heading: 0, set: false };
 
   function readPlayer(player) {
+    me.vx=player.vx??0; me.vz=player.vz??0;
     me.x = player.x;
     me.z = player.z;
     me.fx = Math.sin(player.heading);
@@ -1133,7 +1134,7 @@ export function createTraffic(world, options = {}) {
       if(car.holds===node)car.holds=-1;
       return Math.sqrt(6*Math.max(0,dist-halfL-3));
     }
-    if(car.holds===node||dist>14)return Infinity;
+    if(car.holds===node||dist>Math.min(34,14+car.v*.95))return Infinity;
     // No reservar la entrada si otro vehículo circula ya por el anillo.
     if(!car.edge.road.r && car.next.edge?.road.r && dist>halfL+1){
       const onRing=cars.find(other=>ringConflict(car,other,node));
@@ -1142,6 +1143,7 @@ export function createTraffic(world, options = {}) {
         return Math.sqrt(6*Math.max(0,dist-halfL-3));
       }
     }
+    if(dist>14)return Infinity;
     const owner = owners[node];
     // Un dueño que ya no está, o que se ha quedado parado, no cuenta.
     if (!owner || owner === car || !owner.active || owner.holds !== node || owner.stuck > 4) {
@@ -1177,7 +1179,7 @@ export function createTraffic(world, options = {}) {
     if (i<0 || i+1>=lanes.length || car.off-lanes[i+1]<2.7) return;
     if(!safePassingZone(car,signals.perEdge,roadside,me)||!passingClearance(car,slow,people))return;
     if (cars.some(other=>other.active && other!==car && other!==slow &&
-        other.edge===car.edge && other.dir===car.dir && other.s-car.s>-35 && other.s-car.s<100)) return;
+        other.edge===car.edge && other.dir===car.dir && other.s-car.s> -35-Math.max(0,other.v-car.v)*2.5 && other.s-car.s<100)) return;
     const end = car.s + 90;
     lanePoint(car.edge,car.dir,end,car.off,q);
     if (Math.hypot(q.x-car.x,q.z-car.z)<89.5) return;
@@ -1206,7 +1208,7 @@ export function createTraffic(world, options = {}) {
     if (car.s < car.prevR) target = Math.min(target, car.prevCorner);
     if (!car.next.edge) target = Math.min(target, Math.sqrt(5 * Math.max(0, car.edge.len - 0.5 - car.s)));
     if (gap !== Infinity) target = Math.min(target, Math.sqrt(8 * Math.max(0, gap - 1.3)));
-    target = Math.min(target, car.signalTarget);
+    target = Math.min(target, car.signalTarget, crossingLimit(car,me));
     target = Math.min(target, giveWay(car));
     // Pasando junto a un peatón que no se quitaba: al paso.
     if (car.patience > 0) target = Math.min(target, 1.5);

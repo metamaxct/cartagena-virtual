@@ -94,6 +94,11 @@ export function createStreetLife(world, options = {}) {
   function safeToStart(c,player,speed){
     if(!c.zebra){
       if(!crossingTime(c,speed))return false;
+      const dx=c.x-player.x,dz=c.z-player.z;
+      const vx=player.vx??0,vz=player.vz??0;
+      const t=Math.max(0,Math.min(2.4,(dx*vx+dz*vz)/(vx*vx+vz*vz||1)));
+      if((player.level==null||Math.abs(player.level-world.groundAt(c.x,c.z))<2.5)&&
+         (player.spec?.half?.[0]>0||vx*vx+vz*vz>1)&&Math.hypot(dx-vx*t,dz-vz*t)<3.2)return false;
       // Una luz roja no garantiza que el último vehículo haya despejado el paso.
       return !options.vehicles?.some(v=>v.active && v.v>.6 &&
         (v.x-c.x)**2+(v.z-c.z)**2<(v.hl+v.v*1.35+2)**2);
@@ -180,7 +185,15 @@ export function createStreetLife(world, options = {}) {
       dummy.position.y = y - 0.18;
       dummy.updateMatrix();
       body.torso.setMatrixAt(id, dummy.matrix);
+      // Giros de escucha y asentimientos alternos entre vecinos de asiento.
+      const turn=staticPeople[id].turn??0;
+      if(turn){
+        dummy.rotation.y+=turn;
+        dummy.rotation.z=.035*Math.sin(conversation*3+id);
+        dummy.updateMatrix();
+      }
       body.head.setMatrixAt(id, dummy.matrix);
+      dummy.rotation.set(0,angle,0);
       dummy.position.y = y;
       dummy.updateMatrix();
       body.seatedLegs.setMatrixAt(id, dummy.matrix);
@@ -198,7 +211,11 @@ export function createStreetLife(world, options = {}) {
   }
   const seatsVisible = 150;
   const attendance=staticPeople.map((_,i)=>seeded(i+11));
-  let seatedX,seatedZ,lastCapacity;
+  let seatedX,seatedZ,lastCapacity,conversation=0,lastPose=-1;
+  const neighbours=staticPeople.map((p,i)=>[i-1,i+1].find(j=>{
+    const q=staticPeople[j];
+    return q&&Math.hypot(q.x-p.x,q.z-p.z)<1.9;
+  }));
   const occupied=new Set();
   let painted=false,standing=false;
   function update(dt, car = player, hour = 14) {
@@ -218,7 +235,11 @@ export function createStreetLife(world, options = {}) {
       nearbyCrossings.sort((a, b) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z));
     }
     const path=playerPath(car);
-    if(standing||car.x!==seatedX||car.z!==seatedZ||lastCapacity!==capacity){
+    conversation+=dt;
+    const pose=live?Math.floor(conversation*8):-1;
+    const gesture=pose!==lastPose;
+    lastPose=pose;
+    if(gesture||standing||car.x!==seatedX||car.z!==seatedZ||lastCapacity!==capacity){
       standing=false;
       seatedX=car.x;seatedZ=car.z;lastCapacity=capacity;
       let fixedChanged = false;
@@ -233,6 +254,15 @@ export function createStreetLife(world, options = {}) {
           }
           continue;
         }
+        let changed=false;
+        if(gesture){
+          const j=neighbours[i],other=staticPeople[j];
+          const near=live&&other&&attendance[j]<capacity&&(person.x-car.x)**2+(person.z-car.z)**2<32**2;
+          const side=near?Math.sign((other.x-person.x)*Math.cos(person.angle)-(other.z-person.z)*Math.sin(person.angle)):0;
+          const turn=side*(.24+.19*Math.sin(conversation*1.6+i));
+          changed=turn!==(person.turn??0);
+          person.turn=turn;
+        }
         const wasStanding=!!person.aside;
         const aside=makeRoom(person,person.x,person.z,path,dt,world);
         if(aside){
@@ -240,7 +270,7 @@ export function createStreetLife(world, options = {}) {
           const x=person.x+aside.x,z=person.z+aside.z;
           paint(fixed,i,x,world.groundAt(x,z)+.07,z,aside.heading??person.angle,false,aside.phase);
           fixedVisible[i]=1;fixedChanged=true;
-        }else if (!fixedVisible[i]||wasStanding) {
+        }else if (!fixedVisible[i]||wasStanding||changed) {
           const y = world.groundAt(person.x, person.z) + 0.02 + (person.seatLift ?? 0);
           paint(fixed, i, person.x, y, person.z, person.angle, true);
           fixedVisible[i] = 1;

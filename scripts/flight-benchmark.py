@@ -89,6 +89,7 @@ def main():
     parser.add_argument('--photos',action='store_true')
     parser.add_argument('--live-frames',type=int,default=240,help='Intervalos de conducción para medir con --live')
     parser.add_argument('--soak',type=int,default=0,help='Segundos de recorrido automático por perfil con --live')
+    parser.add_argument('--geometry',action='store_true',help='Medir los búferes de la ciudad tras cambiar de zona en el perfil móvil')
     parser.add_argument('--live',action='store_true',help='Medir también la partida con refresco del navegador')
     parser.add_argument('--images',type=Path)
     parser.add_argument('--suite',action='store_true',help='Ocho escenarios, con lluvia, noche y recorrido turístico')
@@ -208,6 +209,28 @@ def main():
                     print(p.locator('#performance-panel').inner_text(),flush=True)
                     p.keyboard.press('F3')
                     assert not p.locator('#performance-panel').is_visible()
+                if errors:
+                    raise RuntimeError(errors)
+            if args.geometry and mob:
+                # Aislar el recorrido de las cargas del vuelo anterior y contar
+                # cada búfer una vez, aunque varias mallas lo compartan.
+                p.reload(wait_until='commit')
+                p.wait_for_function('!!window.__debug',timeout=120000)
+                data[profile+"Geometry"]=p.evaluate('''()=>{
+                  const d=__debug;d.visual.setQuality('low');
+                  const {blocks,ground}=d.city.userData;
+                  return [[-100,246],[100,-1780],[1450,4400],[6730,-1100],[-100,246]].map(([x,z])=>{
+                    const pos={x,z};
+                    for(const layer of [blocks,ground])layer.update(pos,d.camera.far,Infinity);
+                    const arrays=new Set();
+                    d.city.traverse(mesh=>{
+                      if(!mesh.geometry)return;
+                      for(const attr of [...Object.values(mesh.geometry.attributes),mesh.geometry.index,mesh.instanceMatrix])
+                        if(attr?.array)arrays.add(attr.array.buffer);
+                    });
+                    return {x,z,blocks:blocks.resident,ground:ground.resident,mib:[...arrays].reduce((n,a)=>n+a.byteLength,0)/1048576};
+                  });
+                }''')
                 if errors:
                     raise RuntimeError(errors)
             args.out.write_text(json.dumps(data),encoding='utf8')

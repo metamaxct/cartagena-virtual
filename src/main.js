@@ -1353,7 +1353,7 @@ async function start() {
     guide.update(dt,explorer.walking,explorer.photo,visits.target);
     visits.update();
     nav.update(dt, car, car.spec.top);
-    ambient.update(dt, car, daylight.hour, narrating());
+    ambient.update(dt, car, daylight.hour, narrating(),camera,streetVehicles);
     explorer.check(dt);
     if (explorer.walking) {
       const y = ground(car.x,car.z);
@@ -1579,7 +1579,7 @@ async function start() {
       return city.userData.blocks.pending+city.userData.ground.pending+Number(districts.hasPending)+Number(modelStreaming.pending);
     }
   };
-  Object.assign(window.__debug,{trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,life,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
+  Object.assign(window.__debug,{furniture,trials,cinematic,tourist,challenges,stories,routes,yesterday,discoveries,life,cityLife, streetlife, harbour, heritage, city, visits, visibility, performancePanel});
 }
 
 start().catch((error) => {

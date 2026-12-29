@@ -280,6 +280,17 @@ vec3 waterColor(vec3 ray, float distanceToEye) {
     float drift = sin(p.x * 0.081 - p.y * 0.043 + elapsed * 0.73);
     float wash = sin(shore * 41.0 + elapsed * 2.1 + 1.8 * drift + compression * 3.0);
     beachFoam *= smoothstep(0.40, 0.94, wash) * (0.48 + 0.52 * detail) * (1.0 - harbour * 0.98);
+    // Remanso roto detrás del frente de espuma. La fase avanza hacia
+    // tierra y la resaca se deshace antes de la siguiente rompiente.
+    if(harbour<.96 && detail>.0){
+      float phase=fract(shore*5.7+elapsed*.235+drift*.12);
+      float rim=smoothstep(.02,.12,phase)*(1.-smoothstep(.12,.22,phase));
+      float washBack=smoothstep(.14,.29,phase)*(1.-smoothstep(.3,.84,phase));
+      float holes=lumps(p*.76+vec2(elapsed*.12,drift));
+      float breakZone=(1.-harbour)*(1.-smoothstep(.06,.27+.19*gale,shore))*detail;
+      beachFoam+=breakZone*(rim*.63+washBack*.36*smoothstep(.26,.69,holes));
+      water*=1.-.06*washBack*breakZone;
+    }
     // La ola rebota en el cantil sin cubrir de espuma toda la dársena.
     beachFoam += harbour * (1.0 - smoothstep(.015,.095,shore)) *
       smoothstep(.15,.9, wash) * (.25 + .22 * wind) * detail;
@@ -330,7 +341,12 @@ void main() {
   vec3 ray = cameraPosition - vWater;
   float cove = 1.0-smoothstep(35.0,68.0,length(vRest-vec2(845.0,2080.0)));
   float clearWater = 0.0;
-  if (cove > 0.0) clearWater = cove * day * smoothstep(.14,.8,normalize(ray).y) * (1.0-smoothstep(.04,.64,distanceFromLand(vRest)));
+  if(cove>0.0){
+    float facing=smoothstep(.14,.8,normalize(ray).y);
+    float depth=distanceFromLand(vRest);
+    float turbidity=clamp(storm/3.2,0.,1.);
+    clearWater=cove*day*facing*(1.-smoothstep(.04,.64,depth))*(1.-.86*turbidity);
+  }
   gl_FragColor = vec4(waterColor(ray, length(ray)), 1.0-.52*clearWater);
   #include <colorspace_fragment>
 }`;

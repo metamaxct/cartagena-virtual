@@ -90,7 +90,9 @@ export function signalLimit(car,perEdge){
     for(const c of controls){
       const gap=base+c.stopAt;
       if(c.dir!==(i?car.next.dir:car.dir)||c.state===2||gap<-.3||gap>45)continue;
-      if(c.state===1&&car.v**2/10>gap)continue;
+      // En ámbar hay que contar con el tiempo de reacción antes de
+      // frenar. Evitar la detención brusca sobre la misma línea.
+      if(c.state===1&&car.v*.42+car.v**2/10>gap)continue;
       car.redWait=true;
       car.redGap=Math.min(car.redGap,Math.max(0,gap));
     }
@@ -131,7 +133,9 @@ export function safePassingZone(car,signals,roadside,player){
     if(Math.abs(v.y-car.y)>2.5)return false;
     const dx=v.x-car.x,dz=v.z-car.z;
     const along=dx*car.fx+dz*car.fz,side=dx*car.fz-dz*car.fx;
-    return along> -32&&along<102&&side>1&&side<6;
+    // Antes de salir, contar también a quien llega rápido por detrás.
+    const closing=(v.vx??0)*car.fx+(v.vz??0)*car.fz-(car.v??0);
+    return along> -32-Math.min(55,Math.max(0,closing)*2.5)&&along<102&&side>1&&side<6;
   };
   return !(player.hw&&occupied(player))&&!roadside.some(v=>(v.active||v.parked)&&occupied(v));
 }
@@ -153,4 +157,21 @@ export function gradeLimit(speed,pitch){
   // Pendiente descendente: más margen de frenado. En subida se pierde empuje.
   const slope=Math.min(.22,Math.max(0,Math.abs(pitch)-.04));
   return speed/(1+slope*(pitch<0?2.3:1.35));
+}
+
+// Tiempo hasta el cruce de trayectorias. No frenar por tráfico paralelo,
+// vehículos que se alejan o un jugador que circula por otro nivel.
+export function crossingLimit(car,player){
+  if(!player.hw||Math.abs(player.y-car.y)>2.5)return Infinity;
+  const dx=player.x-car.x,dz=player.z-car.z;
+  if(dx*dx+dz*dz>65*65)return Infinity;
+  const lateral=dx*car.fz-dz*car.fx;
+  const across=player.vx*car.fz-player.vz*car.fx;
+  if(Math.abs(across)<1.2||lateral*across>=0)return Infinity;
+  const t=-lateral/across;
+  if(t>2.8)return Infinity;
+  const front=(dx+player.vx*t)*car.fx+(dz+player.vz*t)*car.fz;
+  const room=front-car.hl-player.hw-1.6;
+  if(front<=0||room>car.v*(t+1.1)+3||front+car.hl+player.hl<car.v*(t-.6))return Infinity;
+  return Math.sqrt(7*Math.max(0,room));
 }

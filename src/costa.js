@@ -272,6 +272,15 @@ function cortina(m, world) {
     const r = 0.30 + noise(x+3,z) * 0.85;
     const f = frame([east,south], [0.8,0.6], [-0.6,0.8]);
     const tone = shade(noise(x,z+3) > 0.62 ? '#9a927f' : '#626949', 0.87 + noise(z+4,x) * 0.29);
+    // Matas de esparto sobre las laderas, en el mismo lote de la roca.
+    if(y<34 && noise(x,z+3)<.48 && !world.onRoad(east+.5,south+.5)){
+      for(let j=0;j<7;j++){
+        const a=j*2.4,dx=Math.cos(a),dz=Math.sin(a);
+        const h=.29+.35*noise(x+j,z);
+        m.tri([east-dz*.09,y-.12,south+dx*.09],[east+dz*.09,y-.12,south-dx*.09],
+          [east+dx*h,y+h,south+dz*h],j%2?'#89904f':'#9c985b');
+      }
+    }
     const top = f.at(-r*0.24,y+r*0.77,-r*0.17);
     const ring = [f.at(-r,y-0.21,0), f.at(0,y-0.21,r*0.65), f.at(r,y-0.21,0), f.at(0,y-0.21,-r*0.55)];
     for (let i = 0; i < 4; i++) m.tri(ring[i],ring[(i+1)%4],top,tone);

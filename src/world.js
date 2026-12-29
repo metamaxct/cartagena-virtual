@@ -166,6 +166,7 @@ function decksOf(roads) {
   for (const pieces of surfaced.values()) {
     for (const piece of pieces) {
       const { a, b, half } = piece;
+      piece.walkway = piece.road.k==='pedestrian'||!isDrivable(piece.road);
       piece.minX = Math.min(a[0], b[0]) - half;
       piece.maxX = Math.max(a[0], b[0]) + half;
       piece.minZ = Math.min(a[1], b[1]) - half;
@@ -190,7 +191,7 @@ function decksOf(roads) {
       const y=a.y+(b.y-a.y)*low/(low+high);
       return {road:f.road,y,bridge:false};
     }
-    let count = 0, bestRank = Infinity, bestHeight, road, sameLevel = false;
+    let count = 0, bestRank = Infinity, bestHeight, road, sameLevel = false, driving = false;
     for (const piece of cellOf(grid, x, z)) {
       if (piece.road === except || x < piece.minX || x > piece.maxX || z < piece.minZ || z > piece.maxZ) continue;
       const {a,b,y,half} = piece;
@@ -204,8 +205,25 @@ function decksOf(roads) {
       const d = Math.sqrt(ex*ex+ez*ez);
       if (!sameLevel && level !== undefined && height >= level-1.5) {
         sameLevel = true;
+        driving = false;
         count = 0;
         bestRank = Infinity;
+      }
+      // Una plaza o senda contigua no debe elevar un carril. Fuera del
+      // ancho útil conservamos la transición del bordillo de medio metro.
+      if(piece.walkway && driving)continue;
+      if(!piece.walkway && d<=half-.5 && !driving){
+        driving=true;
+        let n=0;
+        bestRank=Infinity;
+        for(let i=0;i<count;i++){
+          const r=sources[i];
+          if(r.k==='pedestrian'||!isDrivable(r))continue;
+          sources[n]=r; heights[n]=heights[i]; ranks[n]=ranks[i];
+          if(ranks[n]<bestRank){bestRank=ranks[n];bestHeight=heights[n];road=r;}
+          n++;
+        }
+        count=n;
       }
       const rank = d-half;
       if (rank < bestRank) {
@@ -225,6 +243,24 @@ function decksOf(roads) {
     }
     if (!count) return null;
     if(count===1)return {road,y:bestHeight,bridge:Boolean(road.span)};
+    // Dos superficies a distinta cota pueden compartir coordenadas en
+    // planta. Mantener el nivel de entrada si hay un tablero por encima
+    // o por debajo. En el estribo vuelven a coincidir y se interpolan.
+    if(level!==undefined){
+      let nearest=-1,delta=Infinity,span=false,ground=false;
+      for(let i=0;i<count;i++){
+        if(sources[i].span)span=true;else ground=true;
+        const d=Math.abs(heights[i]-level);
+        if(d<delta){nearest=i;delta=d;}
+      }
+      if(span&&ground&&nearest>=0){
+        const selected=sources[nearest];
+        for(let i=0;i<count;i++){
+          if(!!sources[i].span!==!!selected.span&&Math.abs(heights[i]-heights[nearest])>.36)
+            return {y:heights[nearest],road:selected,bridge:!!selected.span};
+        }
+      }
+    }
     // En los cruces se promedian las que van a la par, para que no haya escalón al pasar de una a otra.
     let sum = 0;
     let weight = 0;

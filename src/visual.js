@@ -55,9 +55,9 @@ export function facadeDistricts(world, plans, {
   const smallMemory = (globalThis.navigator?.deviceMemory ?? Infinity) <= 4;
   const handheld = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   if (!Number.isFinite(maxTiles)) {
-    maxTiles = smallMemory || handheld ? 22 : 72;
+    maxTiles = smallMemory || handheld ? 16 : 72;
   }
-  maxGeometryBytes ??= (smallMemory || handheld ? 16 : 64) * 1024 ** 2;
+  maxGeometryBytes ??= (smallMemory || handheld ? 12 : 64) * 1024 ** 2;
   const resources = new Map();
   let pending = false;
   for (const plan of plans) {

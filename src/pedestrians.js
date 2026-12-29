@@ -134,7 +134,7 @@ export function createPedestrians(world, options = {}) {
   // Pone un peatón en un tramo, a s metros en su sentido; null si ahí no se puede estar.
   function place(edge, dir, s, side = 1, w = walkers.find((o) => !o.active)) {
     if (!w || edge.overAsphalt) return null;
-    Object.assign(w, { edge, dir, s, side, jitter: random() * 2 - 1 });
+    Object.assign(w, { companion:null,edge, dir, s, side, jitter: random() * 2 - 1 });
     aim(w);
     if (!free(target.x, target.z)) return null;
     const foot = Object.hasOwn(FOOT, edge.road.k);
@@ -316,7 +316,14 @@ export function createPedestrians(world, options = {}) {
       let dz = target.z - w.z;
       let d = Math.hypot(dx, dz);
       if (d < 0.7) {
-        w.s += w.speed * dt;
+        const partner=w.companion;
+        let pace=w.speed;
+        if(partner){
+          if(!partner.active||partner.companion!==w||partner.edge!==w.edge||
+             partner.dir!==w.dir||Math.abs(partner.s-w.s)>4)w.companion=null;
+          else pace=(partner.speed+w.speed)*.5+Math.max(-.24,Math.min(.24,(partner.s-w.s)*.45));
+        }
+        w.s += pace * dt;
         if (w.s >= w.edge.len) advance(w);
         aim(w);
         dx = target.x - w.x;
@@ -387,7 +394,9 @@ export function createPedestrians(world, options = {}) {
   function draw(w, moving) {
     dummy.position.set(w.x, Math.max(w.y, SEA_LIMIT) + w.lift + (moving ? Math.abs(Math.cos(w.swing)) * 0.04 : 0), w.z);
     const a = figuras.paso(w.id, w.swing, moving ? 0.5 : 0);
-    dummy.rotation.y = w.heading;
+    // Inclinar el cuerpo hacia el acompañante de vez en cuando.
+    dummy.rotation.y = w.heading + (w.companion?.active&&!w.dodging ?
+      Math.sign(w.companion.jitter-w.jitter)*.18*Math.max(0,Math.sin(w.swing*.19+w.phase)):0);
     dummy.scale.set(w.widthScale, w.heightScale, w.widthScale);
     dummy.updateMatrix();
     torso.setMatrixAt(w.id, dummy.matrix);
@@ -396,6 +405,25 @@ export function createPedestrians(world, options = {}) {
       legs.setMatrixAt(w.id * 2 + i, leg);
     }
     matrixDirty = true;
+  }
+
+  // Usar las mismas plazas del grupo de instancias. Solo se forma pareja
+  // si hay una franja peatonal ancha y ambos destinos son transitables.
+  function pair(w){
+    if(w.id%3!==0||w.edge.road.w<3||!Object.hasOwn(FOOT,w.edge.road.k))return false;
+    const mate=walkers.find(p=>p.id<limit&&!p.active);
+    if(!mate||!place(w.edge,w.dir,w.s,w.side,mate))return false;
+    mate.jitter=w.jitter+(w.jitter>0?-1:1)*1.06/(w.edge.road.w/2-.5);
+    aim(mate);
+    if(!free(target.x,target.z)||world.onRoad(target.x,target.z)&&w.edge.road.k!=='pedestrian'||
+       within(me,target.x,target.z,1)||walkers.some(p=>p!==mate&&p.active&&Math.hypot(p.x-target.x,p.z-target.z)<.75)){
+      mate.active=false;return false;
+    }
+    mate.x=target.x;mate.z=target.z;
+    mate.level=mate.y=world.groundAt(mate.x,mate.z,null,w.level);
+    if(Math.abs(mate.y-w.y)>.25){mate.active=false;return false;}
+    w.companion=mate;mate.companion=w;
+    return true;
   }
 
   let first = true, lastX = NaN, lastZ = NaN;
@@ -429,7 +457,7 @@ export function createPedestrians(world, options = {}) {
           if (!w) break;
           if (trySpawn(car, w, true)) {
             if (within(me, w.x, w.z, 1)) w.active = false;
-            else n++;
+            else { n++; if(limit>baseMax&&n<target&&pair(w))n++; }
           }
         }
       }
@@ -439,7 +467,7 @@ export function createPedestrians(world, options = {}) {
         for (let i = 0; i < limit; i++) {
           const w = walkers[(cursor + i) % limit];
           if (w.active) continue;
-          for (let k = 0; k < 4; k++) if (trySpawn(car, w, false)) break;
+          for (let k = 0; k < 4; k++) if (trySpawn(car, w, false)) { if(limit>baseMax&&activeCount+1<target)pair(w); break; }
           cursor = (w.id + 1) % limit;
           break;
         }
@@ -483,7 +511,10 @@ export function createPedestrians(world, options = {}) {
     group, update, walkers, graph, free, place, remove, ejected, capacityNear,
     setLive(enabled) {
       limit = enabled ? max : baseMax;
-      if (!enabled) for (const w of walkers) if (w.id >= limit && w.active) remove(w);
+      if (!enabled) for (const w of walkers) {
+        w.companion=null;
+        if(w.id>=limit&&w.active)remove(w);
+      }
     },
     setDensity(fraction) { density = Math.max(0, Math.min(1, fraction)); },
   };

@@ -10,7 +10,7 @@ const group = buildMalls(world);
 const p = group.children[0].geometry.attributes.position.array;
 const rings = map.buildings.filter((b) => Object.values(MALL_IDS).includes(b.id)).flatMap((b) => [b.p, ...(b.holes ?? [])]);
 
-test('las seis huellas de grandes superficies dejan de dibujarse como bloques genéricos', () => {
+test('las huellas de grandes superficies dejan de dibujarse como bloques genéricos', () => {
   assert.equal(mallBuildings(world).size, Object.keys(MALL_IDS).length);
 });
 
