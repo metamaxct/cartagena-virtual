@@ -28,7 +28,7 @@ export function cieloNoche() {
 
 const VS = 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', PASOS = 6;
 export class Revelado extends Acabado {
-  constructor(renderer, { nivel, exposicion = 1, halo = 0.075, bruma = [0.02, 0.019, 0.022], densidad = 0.0035, blanco = [0.92, 1, 1.2] }) {
+  constructor(renderer, { nivel, exposicion = 1, halo = 0.075, bruma = [0.02, 0.019, 0.022], densidad = 0.0035, limite = 450, blanco = [0.92, 1, 1.2] }) {
     super(renderer, { nivel }); this.mMix.dispose(); this.mFin.dispose(); const alta = nivel !== 'ligera';
     const base = (u, f) => new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false }), uCam = this.mAo.uniforms.uCam;
     const PROF = 'uniform sampler2D tProf; uniform vec2 uCam; float lin(vec2 p){ float z=texture2D(tProf,p).x*2.-1.; return 2.*uCam.x*uCam.y/(uCam.y+uCam.x-z*(uCam.y-uCam.x)); }';
@@ -36,7 +36,7 @@ export class Revelado extends Acabado {
       bool sana(vec3 c){ float s=c.r+c.g+c.b; return s>=0.&&s<1e4; }
       vec3 limpio(vec2 p){ vec3 c=texture2D(tCol,p).rgb; if(sana(c)) return c; for(int i=0;i<8;i++){ float t=float(i)*.7854; vec3 q=texture2D(tCol,p+vec2(cos(t),sin(t))*uPxA*2.).rgb; if(sana(q)) return q; } return vec3(.02); }
       void main(){ vec3 c=limpio(u); float z=lin(u), a=0., w=0.; if(uAo>.5&&z<400.){ for(int x=-2;x<3;x++)for(int y=-2;y<3;y++){ vec2 p=u+vec2(x,y)*uPxA; float s=texture2D(tAo,p).r, k=exp(-abs(lin(p)-z)*6./max(.6,z*.06)); a+=s*k; w+=k; } a/=max(w,.001); c*=mix(mix(.16,1.,a),1.,smoothstep(.9,2.5,max(c.r,c.g))); }
-        if(z<450.) c=mix(c,vec3(${bruma}),1.-exp(-z*${densidad.toFixed(5)})); gl_FragColor=vec4(min(c,vec3(60.)),1.); }`);
+        if(z<${limite.toFixed(1)}) c=mix(c,vec3(${bruma}),1.-exp(-z*${densidad.toFixed(5)})); gl_FragColor=vec4(min(c,vec3(60.)),1.); }`);
     // Halo de las luces: se reduce por mitades y se vuelve a subir, como la dispersión dentro del objetivo
     this.baja = Array.from({ length: PASOS }, () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: false })); this.sube = Array.from({ length: PASOS - 1 }, () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, depthBuffer: false }));
     this.mBaja = base({ t: { value: null }, uPx: { value: new T.Vector2() }, uPrim: { value: 0 } }, `varying vec2 u; uniform sampler2D t; uniform vec2 uPx; uniform float uPrim; vec3 S(float x, float y){ return texture2D(t,u+vec2(x,y)*uPx).rgb; } float P(vec3 c){ return uPrim>.5?1./(1.+max(c.r,max(c.g,c.b))*.25):1.; }

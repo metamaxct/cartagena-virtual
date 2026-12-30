@@ -33,6 +33,8 @@ const lepanto = (B) => { gorro(B, 'banda', RAW, azul, (p) => { const y = p[1] - 
 const cuelloMarino = (B) => pz(B, 'cuello', (p) => (abs(abs(p[0]) - 0.12) < 0.006 || abs(p[1] - 1.27) < 0.006 ? blanco : azul), (p) => max(abs(torso(B, 0.022)(p)) - 0.006, abs(p[0]) - 0.14, (p[2] < 0 ? 1.25 : 1.3 + 0.9 * abs(p[0])) - p[1], p[1] - 1.47), [[-0.17, 1.22, -0.17], [0.17, 1.49, 0.17]], { tris: 360, bone: 'chest', cell: 0.0055 });
 const aro = (B) => { const g = agarre(B, 1), c = add(g, [0, -0.27, 0.02]); pz(B, 'salvavidas', (p) => (abs(sin(2 * Math.atan2(p[1] - c[1], p[2] - c[2]))) > 0.86 ? [0.72, 0.1, 0.07] : blanco), (p) => hypot(hypot(p[1] - c[1], p[2] - c[2]) - 0.27, p[0] - c[0]) - 0.05, [add(c, [-0.07, -0.34, -0.34]), add(c, [0.07, 0.34, 0.34])], { tris: 420, bone: 'foreR', arm: 1, cell: 0.008 }); };
 const cinta = (B) => pz(B, 'cinta', [0.8, 0.2, 0.3], (p) => max(abs(hypot(p[0] / 0.092, (p[1] - 1.63) / 0.112, (p[2] + 0.004) / 0.108) - 1) * 0.1 - 0.006, abs(p[2] - 0.03 + 0.25 * (p[1] - 1.7)) - 0.014, 1.62 - p[1]), [[-0.12, 1.6, -0.06], [0.12, 1.76, 0.1]], { tris: 120, bone: 'head', head: 1, cell: 0.004 });
+// Abanico abierto en la mano derecha
+const abanico = (B) => { const g = agarre(B, 1); pz(B, 'abanico', (p) => (abs(sin(9 * Math.atan2(p[0] - g[0], p[1] - g[1]))) > 0.9 ? [0.5, 0.36, 0.2] : [0.78, 0.3, 0.26]), (p) => { const x = p[0] - g[0], y = p[1] - g[1], r = hypot(x, y); return max(abs(p[2] - g[2] - 0.003 * sin(18 * Math.atan2(x, y))) - 0.004, r - 0.2, abs(Math.atan2(x, y)) - 1.05); }, [add(g, [-0.21, -0.02, -0.04]), add(g, [0.21, 0.22, 0.04])], { tris: 160, bone: 'foreR', arm: 1, cell: 0.005 }); };
 const defs = {
   w_ve_camisa: () => el({ seed: 7201, mustache: 0.7, ...reposo }, beis),
   w_ve_espalda: () => el({ seed: 7202, hair: 'gris', old: 1, ...espalda }, gris),
@@ -46,6 +48,12 @@ const defs = {
   w_ve_nina: () => mujerV({ seed: 7222, s: 0.68, hs: 1.32, smile: 0.5, nino: 1, ...palmas }, { falda: { bajo: 0.66, vuelo: 0.08, tirantes: 2, escote: 1.38 }, manga: { largo: 0.36 }, pelo: 'coleta' }),
   w_ve_sentado: () => el({ seed: 7231, piernas: sentado, armL: [[0.25, 1.12, 0.06], [0.14, 1.035, 0.29]], armR: [[-0.25, 1.12, 0.06], [-0.14, 1.035, 0.29]], dir: [[-0.2, -0.1, 1], [0.2, -0.1, 1]], palm: [[0, -1, 0], [0, -1, 0]], curl: [0.25, 0.25] }, beis),
   w_ve_sentada: () => mujerV({ seed: 7232, smile: 0.4, piernas: sentado, armL: [[0.24, 1.12, 0.05], [0.07, 1.045, 0.26]], armR: [[-0.24, 1.12, 0.05], [-0.06, 1.05, 0.27]], dir: [[-0.8, 0, 0.5], [0.8, 0, 0.5]] }, { arriba: { cuello: 'barco' }, manga: { largo: 0.42 }, abajo: { corte: 0.44, t: MANTO, c: uno, zap: cuero } }),
+  // Más maneras de estar sentado: aplaudir, saludar, abanicarse, señalar y cruzar las manos
+  w_ve_sentado2: () => el({ seed: 7235, smile: 0.5, piernas: sentado, ...palmas }, azul),
+  w_ve_sentado3: () => el({ seed: 7236, hair: 'gris', old: 1, piernas: sentado, armL: [[0.25, 1.12, 0.06], [0.05, 1.04, 0.26]], armR: [[-0.25, 1.12, 0.06], [-0.05, 1.05, 0.27]], dir: [[-0.8, -0.1, 0.5], [0.8, -0.1, 0.5]], curl: [0.4, 0.4] }, gris),
+  w_ve_sentado4: () => el({ seed: 7237, smile: 0.4, piernas: sentado, ...senala, armL: [[0.25, 1.12, 0.06], [0.14, 1.035, 0.29]] }, pardo),
+  w_ve_sentada2: () => mujerV({ seed: 7238, smile: 0.5, piernas: sentado, ...palmas }, { arriba: { cuello: 'barco' }, manga: { largo: 0.42 }, pelo: 'coleta', abajo: { corte: 0.44, t: MANTO, c: uno, zap: cuero } }),
+  w_ve_sentada3: () => mujerV({ seed: 7239, smile: 0.2, hair: 'gris', old: 1, piernas: sentado, armL: [[0.24, 1.12, 0.05], [0.07, 1.045, 0.26]], armR: [[-0.26, 1.15, 0.08], [-0.1, 1.27, 0.24]], dir: [[-0.8, 0, 0.5], [0.3, 0.9, 0.2]], palm: [[0, -1, 0], [0.4, 0, -1]], curl: [0.4, 0.85] }, { arriba: { cuello: 'barco' }, manga: { largo: 0.42 }, abajo: { corte: 0.4, t: MANTO, c: uno, zap: cuero }, extra: abanico }),
   w_ve_autoridad: () => el({ manga: { largo: 1 }, seed: 7233, hair: 'gris', old: 1, mustache: 0.5, smile: 0.1, piernas: sentado, armL: [[0.25, 1.12, 0.06], [0.14, 1.035, 0.29]], armR: [[-0.25, 1.12, 0.06], [-0.14, 1.035, 0.29]], dir: [[-0.2, -0.1, 1], [0.2, -0.1, 1]], palm: [[0, -1, 0], [0, -1, 0]], curl: [0.25, 0.25] }, gris, { bajo: 0.84, off: 0.022 }, (B) => mangaLarga(B, { t: TELA, c: uno }), corbata([0.25, 0.08, 0.1])),
   w_ve_locutor: () => el({ manga: { largo: 1 }, seed: 7234, smile: 0.2, armL: [[0.27, 1.14, 0.07], [0.17, 1.18, 0.3]], dir: [[-0.3, 0.5, 0.8], null], palm: [[-0.8, 0.2, 0.2], [1, 0, 0]], curl: [0.75, 0.35] }, gris, { bajo: 0.84, off: 0.022 }, (B) => mangaLarga(B, { t: TELA, c: uno }), corbata(azul), papel),
   // A bordo: saludan, se apoyan en la baranda
@@ -64,4 +72,4 @@ const defs = {
   w_ve_mantasentado: () => el({ seed: 7263, sinCampana: 1, piernas: sentado, ...cierra }, azul, {}, manta([0.36, 0.38, 0.42], 0.93)),
   w_ve_mantasentada: () => mujerV({ seed: 7264, piernas: sentado, ...cierra }, { arriba: { cuello: 'barco' }, abajo: { corte: 0.44, t: MANTO, c: uno, zap: cuero }, extra: manta([0.45, 0.4, 0.3], 0.93) }),
 }; void TELA; void ellipsoid; void roundBox; void smin;
-export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8200, [1700, 340, 110])]));
+export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 9000, [3400, 1000, 280])]));

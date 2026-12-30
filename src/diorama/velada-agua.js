@@ -4,13 +4,27 @@ import { painted } from './pintura.js';
 export const CAPA = 2; // lo que se refleja lleva además esta capa
 const ONDAS = `float ondaV(vec2 p,float px){ vec2 q=p+vec2(.9*sin(p.y*.31+uT*.13)+.35*sin(p.y*.93-p.x*.4),.9*sin(p.x*.27-uT*.11)+.35*sin(p.x*.81+p.y*.5)); float h=0.;
   h+=.0600*sin(dot(q,vec2(.636,.288))+uT*1.42)*clamp(1.4-px*.36,0.,1.); h+=.0440*sin(dot(q,vec2(.779,.674))+uT*1.77+.9)*clamp(1.4-px*.52,0.,1.); h+=.0330*sin(dot(q,vec2(1.451,.175))+uT*2.15+2.4)*clamp(1.4-px*.74,0.,1.); h+=.0240*sin(dot(q,vec2(-.171,2.087))+uT*2.61+4.8)*clamp(1.4-px*1.07,0.,1.); h+=.0170*sin(dot(q,vec2(-.214,2.984))+uT*3.06+1.3)*clamp(1.4-px*1.52,0.,1.); h+=.0120*sin(dot(q,vec2(2.254,3.531))+uT*3.6+1.7)*clamp(1.4-px*2.13,0.,1.); h+=.0066*sin(dot(q,vec2(5.927,-.098))+uT*4.4+.6)*clamp(1.4-px*3.,0.,1.); h+=.0044*sin(dot(q,vec2(-2.99,7.7))+uT*5.6+4.8)*clamp(1.4-px*4.3,0.,1.); return h; }`;
-export const materialAgua = (U, luna) => painted({ color: new T.Color(0xffffff), strokes: 0.3, tone: 0.04, bump: 0, rough: 0.12, env: 0.1, uniforms: { uT: U.uT, uEsp: U.uEsp, uEspM: U.uEspM }, key: 'aguaVel', fragmentHead: 'uniform float uT; uniform sampler2D uEsp; uniform mat4 uEspM;' + ONDAS, fragmentColor: `
-  { vec2 p=vObj.xz; float px=max(length(dFdx(p)),length(dFdy(p))), e=.03+px*.5, h=ondaV(p,px), raf=.7+.7*smoothstep(.35,.7,trama(.018).r); vec2 g=raf*vec2(ondaV(p+vec2(e,0.),px)-h,ondaV(p+vec2(0.,e),px)-h)/e; vec3 N=normalize(vec3(-g.x,1.,-g.y)), V=normalize(vObj-cameraPosition), R=reflect(V,N); R.y=abs(R.y);
-    float F=.05+.95*pow(1.-max(0.,dot(-V,N)),4.); vec4 m=uEspM*vec4(vObj,1.); vec2 uv=m.xy/m.w; float lej=length(vObj-cameraPosition), k=1.4/(1.+lej*.012); vec4 re=vec4(0.); float w=0.;
+// Lo que hace cada casco en el agua: el rizo que lo rodea, la uve de proa y la estela, que se curva con el giro.
+// uBar: x, z, rumbo, curva; uBar2: media eslora, media manga, avance (0 a 1) y redondez de las puntas
+export const NB = 13;
+const CASCOS = `uniform vec4 uBar[${NB}]; uniform vec4 uBar2[${NB}]; uniform int uNB;
+float cascos(vec2 p,out vec2 es){ float h=0.; es=vec2(0.); for(int i=0;i<${NB};i++){ if(i>=uNB) break; vec4 b=uBar[i], c=uBar2[i]; if(c.x<.1) continue; vec2 d=p-b.xy; float R=c.x+30.; if(dot(d,d)>R*R) continue; float s=sin(b.z), k=cos(b.z), u=dot(d,vec2(s,k)), v=dot(d,vec2(k,-s)), rr=c.y*c.w; vec2 q=abs(vec2(v,u))-vec2(c.y,c.x)+rr; float e=length(max(q,0.))+min(max(q.x,q.y),0.)-rr, a=max(e,0.);
+    h+=.017*sin(a*3.1-uT*2.3+float(i))*exp(-a*.55); es.y=max(es.y,exp(-a*2.2)); es.x+=.55*exp(-a*a*26.)*(.35+.65*c.z);
+    if(c.z>.01){ float w=-(u+c.x), w2=c.x-u; if(w2>0.){ float vb=abs(v+.5*b.w*w2*w2*step(c.x*2.,w2)), g=vb-c.y*.75-w2*.31, f=c.z*exp(-w2/24.)*smoothstep(0.,2.5,w2)*step(-.2,e); h+=.040*f*cos(g*2.3)*exp(-g*g*.5); es.x+=.20*f*exp(-g*g*3.5)*exp(-w2/9.); }
+      if(w>0.){ float vv=abs(v+.5*b.w*w*w), an=c.y*.8+.07*w, m=c.z*smoothstep(an,an*.35,vv)*exp(-w/17.); es.x+=.55*m*exp(-w/7.); h+=.012*m*sin(w*3.1+vv*2.+uT*2.4); es.y=max(es.y,.35*m); } } } return h; }
+float marV(vec2 p,float px){ vec2 n; return ondaV(p,px)+cascos(p,n)*clamp(1.6-px,0.,1.); }`;
+export const receta = (U, luna) => ({ color: new T.Color(0xffffff), strokes: 0.3, tone: 0.04, bump: 0, rough: 0.12, env: 0.1, uniforms: { uT: U.uT, uEsp: U.uEsp, uEspM: U.uEspM, uBar: U.uBar, uBar2: U.uBar2, uNB: U.uNB }, key: 'aguaVel', fragmentHead: 'uniform float uT; uniform sampler2D uEsp; uniform mat4 uEspM;' + ONDAS + CASCOS, fragmentColor: `
+  { vec2 p=vObj.xz; float px=max(length(dFdx(p)),length(dFdy(p))), e=.03+px*.5, h=marV(p,px), lej=length(vObj-cameraPosition), raf=.62+.7*smoothstep(.3,.7,trama(.018).r)*smoothstep(.25,.65,trama(.0047).g+.12); vec2 es; cascos(p,es); vec2 g=raf*vec2(marV(p+vec2(e,0.),px)-h,marV(p+vec2(0.,e),px)-h)/e;
+    // Rizo irregular: sin él, la suma de olas dibuja anillos en el brillo de la luna
+    g=g*(.45+1.1*trama(.047).g)+(vec2(trama(.19).r,trama(.23).g)+vec2(trama(.061).g,trama(.053).r)-1.)*vec2(.10,.13); vec3 N=normalize(vec3(-g.x,1.,-g.y)), V=normalize(vObj-cameraPosition), R=reflect(V,N); R.y=abs(R.y);
+    float F=.05+.95*pow(1.-max(0.,dot(-V,N)),4.); vec4 m=uEspM*vec4(vObj,1.); vec2 uv=m.xy/m.w; float k=1.4/(1.+lej*.012); vec4 re=vec4(0.); float w=0.;
     // Cada luz se estira hacia quien mira: varias muestras, más separadas cuanto más lejos
     for(int i=-3;i<4;i++){ float f=float(i); vec2 d=vec2(g.x*.10+g.y*.03,g.y*.20+f*.013*k*(1.+2.*abs(g.y))); float a=exp(-f*f*.16); vec4 c=texture2D(uEsp,clamp(uv+d,.002,.998)); re+=vec4(min(c.rgb,vec3(5.))*c.a,c.a)*a; w+=a; } re/=w;
-    vec3 cielo=mix(vec3(.013,.017,.030),vec3(.004,.006,.014),smoothstep(0.,.5,R.y)); float lu=max(0.,dot(R,normalize(vec3(${luna.join(',')})))); cielo+=vec3(.72,.80,1.)*(pow(lu,900.)*2.6+pow(lu,60.)*.035);
-    gEmi=(cielo*(1.-min(1.,re.a))+re.rgb)*(.16+.84*F); base=vec3(.006,.016,.021); gAlt=h*.6; gRug=.22; }` });
+    // La luna se reparte en más superficie cuanto menos se distingue cada ola
+    float ex=max(16.,900./(1.+px*px*46.)), lu=max(0.,dot(R,normalize(vec3(${luna.join(',')})))); vec3 cielo=mix(vec3(.013,.017,.030),vec3(.004,.006,.014),smoothstep(0.,.5,R.y)); cielo+=vec3(.72,.80,1.)*(pow(lu,ex)*2.6*sqrt(max(ex,18.)/900.)*(.5+raf*.6)*(1.-.82*smoothstep(70.,420.,lej))+pow(lu,60.)*.03*(1.-.6*smoothstep(90.,420.,lej)));
+    float esp=es.x*smoothstep(.30,.62,trama(.31).r*.55+trama(.83).g*.5); vec3 luzE=vec3(.020,.024,.032)+.10*min(re.rgb,vec3(1.6));
+    gEmi=(cielo*(1.-min(1.,re.a))+re.rgb)*(.16+.84*F)*(1.-.45*es.y); gEmi=mix(gEmi,luzE,min(.75,esp)); base=vec3(.006,.016,.021); gAlt=h*.6; gRug=.22; }` });
+export const materialAgua = (U, luna) => painted(receta(U, luna));
 export class Espejo {
   constructor(mallas, U, y, tam) {
     this.U = U; this.y = y; this.rt = new T.WebGLRenderTarget(tam, tam, { type: T.HalfFloatType, samples: 0 }); this.rt.texture.minFilter = T.LinearMipmapLinearFilter; this.rt.texture.generateMipmaps = true; this.cam = new T.PerspectiveCamera(); this.cam.layers.set(CAPA); this.cam.matrixAutoUpdate = false; this.ciego = false; this.dentro = false; this.color = new T.Color(); U.uEsp.value = this.rt.texture; U.uEspM.value = new T.Matrix4();
