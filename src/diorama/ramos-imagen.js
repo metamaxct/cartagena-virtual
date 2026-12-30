@@ -12,6 +12,6 @@ export async function imagen({ donde, ea, tallas, nivel, ligera, soltar, obra, f
   await Promise.all([talla(J, 'i_jesus', 'tripo-ramos-jesus', { piel }), talla(J, 'i_jesuscara', 'tripo-ramos-jesuscara', { piel, env: 0.5 }), talla(H, 'i_hebreo', 'tripo-ramos-hebreo', { piel }), talla(M, 'i_hebrea', 'tripo-ramos-hebrea', { piel })]);
   const oro = materialImagen('resucitado', COLOR_RESUCITADO.resucitado); soltar.push(oro); const p = cuelga(J.donde, tallas.get('a_potencias'), oro, nivel); p.position.set(...POTENCIAS.sitio); p.rotation.set(...POTENCIAS.vuelco, 'YXZ'); p.scale.setScalar(POTENCIAS.k);
   // La palma nace en el puño, a lo largo de la vara
-  const rama = obra((O) => palma(O, fino), H.donde); rama.position.set(-0.164, 0.62, 0.224); rama.rotation.set(0, PI, 0.13, 'ZYX');
+  const rama = obra((O) => palma(O, fino), H.donde); rama.position.set(-0.226, 0.9, 0.2235); rama.rotation.set(0, 2.36, -0.106, 'ZYX'); rama.scale.setScalar(0.88);
   ea.pon('ra_pollino', ...SITIO.pollino, { fijo: 0, escala: 0.9, fase: 0 });
 }
