@@ -46,7 +46,7 @@ export const recorrido = [
     ['Cada Lunes Santo, el trono se *para* aquí. Una madre ante la otra.', 'Every Holy Monday, the float stops here. One mother before the other.', 'Chaque Lundi saint, le trône s’arrête ici. Une mère devant l’autre.'],
     ['Callan los tambores. Se reza la *Salve*.', 'The drums fall silent. A hymn to the Virgin is prayed.', 'Les tambours se taisent. On prie le Salve.'],
   ]),
-  escena('flores', ['Un ramo', 'A bouquet', 'Un bouquet'], [p(0, 'flores', { corte: true, g: 0.1, z: [1.0, 0.8], hora: h(46) })], [
+  escena('flores', ['Un ramo', 'A bouquet', 'Un bouquet'], [p(0, 'acera', { corte: true, g: 0.06, z: [1.0, 0.94], hora: h(42.6) }), p(1, 'flores', { corte: true, g: 0.1, z: [1.0, 0.85], hora: h(50) })], [
     ['Y alguien cruza con *flores* hasta la puerta. Son para la Patrona.', 'And someone crosses to the door with flowers. They are for the patron.', 'Et quelqu’un s’avance avec des fleurs jusqu’à la porte. Elles sont pour la patronne.'],
     ['Desde dentro de la iglesia se ve *así*. No es mal sitio.', 'This is what it looks like from inside the church. Not a bad place to stand.', 'Voilà ce qu’on voit de l’intérieur de l’église. Ce n’est pas une mauvaise place.'],
   ]),
