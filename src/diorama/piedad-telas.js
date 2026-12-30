@@ -1,6 +1,7 @@
-// Paños bordados de la procesión de la Piedad: cuatro banderines, el fajín y el sudario de la cruz. Se dibujan aquí, en un lienzo, y siguen
+// Paños bordados de la procesión de la Piedad: cuatro banderines, el fajín y el encaje de la cruz. Se dibujan aquí, en un lienzo, y siguen
 // la descripción de la agrupación (terciopelo azul bordado en plata, lemas en latín, corazón con siete llamas y puñales). El trazo de los roleos es propio.
 import * as T from '../../vendor/three.module.js';
+import { painted } from './pintura.js';
 const { sin, cos, PI, max, min, abs } = Math, TAU = 2 * PI, L = 2048;
 // casilla: x, y, ancho y alto en el lienzo
 export const CASILLAS = { sine: [0, 0, 1024, 640], labe: [1024, 0, 1024, 640], concepta: [0, 640, 1024, 640], originalis: [1024, 640, 1024, 640], cinta: [0, 1280, 1024, 290], emblema: [0, 1580, 460, 460], sudario: [1024, 1280, 1024, 768] };
@@ -50,8 +51,6 @@ export function telas() {
   en('cinta', (W, H) => { const O2 = '#c98f2c'; terciopelo(W, H, '#b9bcc3'); for (const y of [14, H - 14]) hilo([[0, y], [W, y]], () => 7, O2, OROL); for (const y of [32, H - 32]) hilo([[0, y], [W, y]], () => 3, O2, OROL); const x = W / 2, y = H / 2; for (const s of [-1, 1]) { roleo(x + s * 120, y - 14, s > 0 ? -0.8 : PI + 0.8, 230, s * 5.2, 6.5, O2, OROL); roleo(x + s * 120, y + 14, s > 0 ? 0.8 : PI - 0.8, 230, s * -5.2, 6.5, O2, OROL); roleo(x + s * 250, y, s > 0 ? -0.35 : PI + 0.35, 220, s * 5, 5, O2, OROL); flor(x + s * 212, y, 20, 8, O2, OROL); flor(x + s * 440, y, 18, 8, O2, OROL); } g.fillStyle = '#12256e'; g.beginPath(); g.ellipse(x, y, 92, H * 0.38, 0, 0, TAU); g.fill(); hilo(Array.from({ length: 61 }, (_, i) => [x + 96 * sin((i / 60) * TAU), y + H * 0.39 * cos((i / 60) * TAU)]), () => 9, O2, OROL); corazon(x, y + 16, H * 0.27); });
   // Emblema de la capa: el corazón con sus puñales y la corona, sin fondo
   en('emblema', (W, H) => { corazon(W / 2, H * 0.6, H * 0.4, 0.5); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) hoja(W / 2 + s * (18 + i * 34), H * 0.955 - i * i * 3, s > 0 ? -0.5 : PI + 0.5, 52, 11, ORO, OROL); });
-  // Sudario blanco: bordado en oro pálido y puntilla en el borde
-  en('sudario', (W, H) => { terciopelo(W, H, '#e9e4d6', () => { g.moveTo(0, 0); g.lineTo(0, H - 60); for (let i = 0; i < 16; i++) g.quadraticCurveTo(((i + 0.5) * W) / 16, H - 6, ((i + 1) * W) / 16, H - 60); g.lineTo(W, 0); }); g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 48; i++) for (let j = 0; j < 3; j++) { g.beginPath(); g.arc(((i + 0.5 + (j % 2) * 0.5) * W) / 48, H - 66 - j * 22, 6.5, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over'; hilo([[0, H - 136], [W, H - 136]], () => 5, ORO, OROL); for (let i = 0; i < 4; i++) { const x = ((i + 0.5) * W) / 4; flor(x, H - 210, 20, 8, ORO, OROL); for (const s of [-1, 1]) roleo(x + s * 22, H - 214, s > 0 ? -0.9 : PI + 0.9, 200, s * 5.4, 5, ORO, OROL); } });
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t;
 }
 // Tela que cuelga de una barra: ancho en metros, ondas suaves hacia el pie. dobla(u, v) la puede llevar a otra forma
@@ -59,4 +58,26 @@ export function pano(casilla, ancho, fino, dobla) {
   const [cx, cy, cw, ch] = CASILLAS[casilla], alto = (ancho * ch) / cw, n = fino ? 24 : 9, p = [], uv = [], cae = [], idx = [];
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const u = i / n, v = j / n; p.push(...(dobla ? dobla(u, v, alto) : [(u - 0.5) * ancho, -v * alto, 0.013 * v * sin(u * 19 + 1)])); uv.push((cx + 1 + u * (cw - 2)) / L, (cy + 1 + v * (ch - 2)) / L); cae.push(u * ancho * 2, v); if (i < n && j < n) { const a = j * (n + 1) + i; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aUv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('aCae', new T.Float32BufferAttribute(cae, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+// Encaje blanco de la cruz: tul que transparenta, ramos tupidos y borde de ondas. Dibujo propio
+export function encaje(ligera, soltar) {
+  const W = 1024, H = 2048, K = ligera ? 0.5 : 1, c = document.createElement('canvas'); c.width = W * K; c.height = H * K; const g = c.getContext('2d'); g.scale(K, K); g.lineCap = g.lineJoin = 'round'; let q = 5; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647, B = (a) => `rgba(250,249,245,${a})`;
+  const M = 34, onda = []; for (let y = 0; y < H - 60; y += 8) onda.push([W - M - 14 * abs(sin(y * 0.052)), y]); for (let x = W - M; x > M; x -= 8) onda.push([x, H - M - 22 * abs(sin(x * 0.0462))]); for (let y = H - 60; y > 0; y -= 8) onda.push([M + 14 * abs(sin(y * 0.052)), y]);
+  g.fillStyle = B(0.004); g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.moveTo(M, 0); g.lineTo(W - M, 0); onda.forEach((p) => g.lineTo(...p)); g.closePath(); g.clip(); g.fillStyle = B(0.2); g.fillRect(0, 0, W, H);
+  g.strokeStyle = B(0.34); g.lineWidth = 1.6; for (let i = -H; i < W; i += 14) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.moveTo(i + H, 0); g.lineTo(i, H); g.stroke(); }
+  const petalo = (x, y, a, l, w, o) => { g.fillStyle = B(o); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cos(a + 0.5) * l * 0.6 * w, y + sin(a + 0.5) * l * 0.6 * w, x + cos(a) * l, y + sin(a) * l); g.quadraticCurveTo(x + cos(a - 0.5) * l * 0.6 * w, y + sin(a - 0.5) * l * 0.6 * w, x, y); g.fill(); }, rosa = (x, y, r, n, o) => { const f = rnd() * TAU; for (let i = 0; i < n; i++) petalo(x, y, f + (i / n) * TAU, r, 1.5, o); g.fillStyle = B(0.95); g.beginPath(); g.arc(x, y, r * 0.2, 0, TAU); g.fill(); };
+  const ramo = (x, y, s) => { g.strokeStyle = B(0.85); g.lineWidth = 5 * s; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + d * 60 * s, y - 20 * s, x + d * 110 * s, y + 40 * s, x + d * 80 * s, y + 95 * s); g.stroke(); for (let i = 0; i < 7; i++) { const t = (i + 1) / 7; petalo(x + d * (22 + 88 * sin(t * 2.1)) * s, y + (t * t * 100 - 14) * s, d * (0.6 - t) + (d < 0 ? PI : 0) + (i % 2 ? 0.8 : -0.8), 36 * s, 1.1, 0.8); } } rosa(x, y, 44 * s, 7, 0.86); };
+  for (let j = 0; j < 9; j++) for (let i = 0; i < 4; i++) { const x = ((i + 0.5 + (j % 2) * 0.5) * W) / 4.2, y = 90 + j * 205; if (j % 2 ? i < 3 : 1) ramo(x + rnd() * 16, y, 0.72); }
+  for (let i = 0; i < 260; i++) rosa(rnd() * W, rnd() * H, 9 + 6 * rnd(), 5, 0.6);
+  // Cenefa tupida todo alrededor, más ancha al pie
+  for (let k = 0; k < 3; k++) for (let y = 30; y < H; y += 62) for (const s of [0, 1]) rosa(s ? W - 62 - k * 44 : 62 + k * 44, y + k * 24, 34 - 4 * k, 6, 0.8 - 0.14 * k); for (let k = 0; k < 5; k++) for (let x = 60; x < W - 50; x += 62) rosa(x + (k % 2) * 30, H - 74 - k * 50, 38 - 3 * k, 7, 0.88 - 0.09 * k);
+  g.restore(); g.strokeStyle = B(0.95); g.lineWidth = 9; g.beginPath(); onda.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke();
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 16;
+  const m = painted({ color: 0xffffff, strokes: 1, tone: 0.08, bump: 0.2, rough: 0.92, env: 0.9, side: T.DoubleSide, sombra2: true, key: 'encajePiedad', uniforms: { uMapa: { value: t } }, vertexHead: 'attribute vec2 aUv; varying vec2 vMapa;', vertexBody: 'vMapa=aUv;', fragmentHead: 'varying vec2 vMapa; uniform sampler2D uMapa;', fragmentColor: '{ vec4 t=texture2D(uMapa,vMapa); if(t.a<.03) discard; diffuseColor.a=min(1.,t.a*1.04); base=vec3(.36,.37,.385)*(.7+.4*t.a); gRug=.95; gAlt+=.002*t.a; antes=base; }' });
+  m.transparent = true; soltar.push(t, m); return m;
+}
+// Tela con su propio lienzo, de 0 a 1
+export function tejido(fino, dobla) {
+  const nu = fino ? 40 : 14, nv = fino ? 26 : 9, p = [], uv = [], idx = []; for (let j = 0; j <= nu; j++) for (let i = 0; i <= nv; i++) { p.push(...dobla(j / nu, i / nv)); uv.push(i / nv, j / nu); if (i < nv && j < nu) { const a = j * (nv + 1) + i; idx.push(a, a + nv + 1, a + 1, a + 1, a + nv + 1, a + nv + 2); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aUv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }

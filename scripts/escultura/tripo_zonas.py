@@ -25,13 +25,13 @@ def zonas(D, clases, fija=None, mira=(0, 0, 1), dureza=9.0, fe=0.05, isla=350):
     for _ in range(2):   # las islas pequeñas pasan a la zona que las rodea
         igual = z[e[:, 0]] == z[e[:, 1]]; _, g = connected_components(coo_matrix((np.ones(igual.sum()), e[igual].T), shape=(n, n)), directed=False); chica = np.bincount(g)[g] < isla; f = np.zeros((g.max() + 1, len(nombres))); x = e[~igual]; np.add.at(f, (g[x[:, 0]], z[x[:, 1]]), 1); np.add.at(f, (g[x[:, 1]], z[x[:, 0]]), 1); z = np.where(chica & (f[g].sum(1) > 0), f[g].argmax(1), z)
     cambia = z != X.argmax(1); X[cambia] = 0; X[cambia, z[cambia]] = 1; print({q: int((z == c).sum()) for c, q in enumerate(nombres)}); return nombres, z[w], X[w]
-def pinta(L, D, nombres, X, tono):
+def pinta(L, D, nombres, X, tono, vecinos=6, blando=5e-4):
     """Cada zona con su color; conserva la luz y el dibujo donde el color ya era de la zona. tono: {nombre: (color, fuerza del dibujo, cuánto se admite que se aparte, cuánto color propio conserva)}"""
-    P, Q, U, I = nivel(D, 0); K = cKDTree(np.hstack([P, Q * 0.004])); h = L.hay; e, j = K.query(np.hstack([L.p[h], L.n[h] * 0.004]), k=6); w = 1 / np.maximum(e, 5e-4) ** 2; w /= w.sum(1, keepdims=True); X = X / np.maximum(X.sum(1, keepdims=True), 1e-9); Z = np.full(h.shape, -1); Z[h] = (X[j] * w[..., None]).sum(1).argmax(1); g = L.C @ LUZ; C0 = L.C.copy()
+    P, Q, U, I = nivel(D, 0); K = cKDTree(np.hstack([P, Q * 0.004])); h = L.hay; e, j = K.query(np.hstack([L.p[h], L.n[h] * 0.004]), k=vecinos); w = 1 / np.maximum(e, blando) ** 2; w /= w.sum(1, keepdims=True); X = X / np.maximum(X.sum(1, keepdims=True), 1e-9); Z = np.full(h.shape, -1); Z[h] = (X[j] * w[..., None]).sum(1).argmax(1); g = L.C @ LUZ; C0 = L.C.copy()
     for c, q in enumerate(nombres):
         if q not in tono: continue
         col, fuerza, lejos, propio = tono[q]; col = np.array(col); k = Z == c; d = np.abs(C0 / np.maximum(g, 0.03)[..., None] - col / (col @ LUZ)).sum(-1); suyo = k & (d < lejos) & (g > 0.02); ref = np.quantile(g[suyo], 0.6); suyo &= (g > 0.55 * ref) | (propio == 0); r = np.where(suyo, g / ref, 1); w = difuso(suyo, 6); bajo = np.clip(difuso(r * suyo, 6) / np.maximum(w, 1e-3), 0.7, 1.05); s = difuso(suyo, 1.5) * suyo
-        r = np.where(w > 0.05, bajo, 0.9) * (1 - s) + r * s; r = np.clip(r, 0.35, 1.35) ** fuerza; nuevo = col * r[..., None]; v = (propio * s)[..., None]; nuevo = nuevo * (1 - v) + np.clip(C0 * (col @ LUZ) / ref, 0, 1.2 * col) * v; m = difuso(k, 0.9)[..., None]; L.C = L.C * (1 - m) + nuevo * m
+        r = np.where(w > 0.05, bajo, 0.9) * (1 - s) + r * s; r = np.clip(r, 0.35, 1.35) ** fuerza; nuevo = col * r[..., None]; v = (propio * s)[..., None]; nuevo = nuevo * (1 - v) + np.clip(C0 * (col @ LUZ) / ref, 0, 1.2 * col) * v; m = np.clip(difuso(k, 0.9) / np.maximum(difuso(h, 0.9), 1e-3), 0, 1)[..., None]; L.C = L.C * (1 - m) + nuevo * m   # el borde de cada retal no deja ver el color viejo
     return Z
 def encaja(A, NA, B, NB, inicio, vueltas=60, escala=True):
     """Lleva la cara suelta A sobre la cara B del cuerpo (giro, sitio y tamaño) por aproximaciones. inicio: (k, R, t). Devuelve k, R, t y el error medio."""

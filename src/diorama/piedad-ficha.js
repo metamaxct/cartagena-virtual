@@ -12,8 +12,8 @@ export const ficha = {
     'El trono. De caoba y plata, hecho por Raimundo Martínez Meca en 1987, a hombros y con velas de cera.',
   ],
   interpretado: [
-    'La composición del trono sigue fotografías de la salida: cuatro torres cónicas de flor blanca con tulipas, el campo de velas, la flor alrededor y la cruz alta con el sudario blanco. Las medidas y las molduras son estimadas.',
-    'La imagen. Se generó con inteligencia artificial (Tripo) a partir de imágenes también generadas, sin usar fotos de la talla, y se retocó después. Sigue la postura y los colores que se ven en público, pero los rostros y los pliegues son una interpretación, no una copia de la talla de Capuz. La corona y su ráfaga son piezas propias.',
+    'La composición del trono sigue fotografías de la salida: cuatro torres de flor blanca en forma de campana con tulipas de cristal, la escalinata de velas en vasos azules, la greca de plata, la flor alrededor y la cruz alta con el sudario de encaje. Las medidas y las molduras son estimadas.',
+    'La imagen. Se generó con inteligencia artificial (Tripo) a partir de imágenes también generadas, sin usar fotos de la talla, y se retocó después. Sigue la postura y los colores que se ven en público, pero los rostros y los pliegues son una interpretación, no una copia de la talla de Capuz. La corona, su ráfaga y el corazón con los siete puñales son piezas propias.',
     'El número de personas. Hay menos portapasos, penitentes y promesas que en la calle.',
     'Las varas y su reparto. No hemos encontrado las medidas.',
     'La orientación. No consta si el trono se vuelve hacia la puerta; aquí se para de costado, en el sentido de la marcha.',

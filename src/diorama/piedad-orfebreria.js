@@ -7,7 +7,7 @@ import { voluta } from './encuentro-tronos.js';
 import { bordadora } from './piedad-telas.js';
 const { sin, cos, PI, max, min, abs, hypot } = Math, TAU = 2 * PI, blanco = new T.Color(1, 1, 1);
 // Superficie por función: f(a, t) da el punto; la normal sale de sus vecinos
-function malla(O, mat, f, nu, nv, { doble = false, color = blanco, a0 = 0, a1 = TAU } = {}) {
+export function malla(O, mat, f, nu, nv, { doble = false, color = blanco, a0 = 0, a1 = TAU } = {}) {
   const l = O.lot(mat), e = 1e-3, F = [], G = [];
   for (let j = 0; j <= nv; j++) { const t = j / nv, r = [], s = []; for (let i = 0; i <= nu; i++) { const a = a0 + ((a1 - a0) * i) / nu, p = f(a, t), A = f(a + e, t), B = f(a - e, t), C = f(a, min(1, t + e)), D = f(a, max(0, t - e)), u = A.map((v, k) => v - B[k]), w = C.map((v, k) => v - D[k]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; if (hypot(...n) < 1e-12) n[1] = 1; r.push(O.vert(l, ...p, ...n, color, 1, i / nu, t)); if (doble) s.push(O.vert(l, ...p, -n[0], -n[1], -n[2], color, 0.7, i / nu, t)); } F.push(r); G.push(s); }
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { l.i.push(F[j][i], F[j][i + 1], F[j + 1][i + 1], F[j][i], F[j + 1][i + 1], F[j + 1][i]); if (doble) l.i.push(G[j][i], G[j + 1][i + 1], G[j][i + 1], G[j][i], G[j + 1][i], G[j + 1][i + 1]); }
@@ -127,4 +127,22 @@ export function cruzCierre(O, fino) {
   for (const [x, y, g] of [[0, y1, 0], [b, c, -PI / 2], [-b, c, PI / 2], [0, y0, PI]]) for (const [d, r] of [[0, 0.017], [-0.024, 0.0115], [0.024, 0.0115]]) { const u = d * cos(g) - 0.02 * sin(g) * (d ? 0.35 : 1), v = d * sin(g) + 0.02 * cos(g) * (d ? 0.35 : 1); O.lathe('oroT', x + u, y + v - r, z, [[0.0005, 0], [r, r], [0.0005, 2 * r]], fino ? 12 : 6); }
   // Asas de plata por detrás, donde van las manos
   for (const s of [-1, 1]) { tubo(O, 'plataT', curva([[s * (m - 0.01), asa[1] - 0.085, z - 0.01], [s * asa[0], asa[1] - 0.08, asa[2]], [s * asa[0], asa[1], asa[2]], [s * asa[0], asa[1] + 0.08, asa[2]], [s * asa[0] * 0.98, c - m, z - 0.012]], 6), 0.0075, fino ? 8 : 5); }
+}
+// Ráfaga de la Virgen: aro ancho calado, con roleos y rosetas entre dos cordones, y haces de rayos. Centro en el origen, mira a +Z
+export function rafagaCalada(O, fino) {
+  const m = 'oroT', n = fino ? 72 : 32, aro = (r, g) => tubo(O, m, Array.from({ length: n + 1 }, (_, i) => [r * sin((i / n) * TAU), r * cos((i / n) * TAU), 0]), g, fino ? 8 : 5), en = (a, r, z = 0) => [r * sin(a), r * cos(a), z], R0 = 0.148, R1 = 0.212, N = 16;
+  aro(R0, 0.0062); aro(R0 + 0.011, 0.0032); aro(R1, 0.0062); aro(R1 - 0.010, 0.0028);
+  for (let i = 0; i < N; i++) { const a = (i / N) * TAU, d = TAU / N;
+    for (const s of [-1, 1]) { const P = []; for (let j = 0; j <= (fino ? 16 : 8); j++) { const t = j / (fino ? 16 : 8), g = t * 4.6, r = 0.026 * (1 - 0.72 * t); P.push(en(a + d / 2 + (s * (0.015 + r * sin(g) * 0.75 - 0.012)) / 0.18, 0.180 + s * 0.010 + r * cos(g) * 0.9, 0.004 * t)); } tubo(O, m, P, 0.0036, fino ? 6 : 4); }
+    const c = en(a, 0.180, 0.003); if (fino) for (let k = 0; k < 6; k++) { const g = (k / 6) * TAU; malla(O, m, (u, t) => [c[0] + 0.0105 * cos(g) + 0.0062 * sin(PI * t) * sin(u), c[1] + 0.0105 * sin(g) + 0.0062 * sin(PI * t) * cos(u), c[2] - 0.004 * cos(PI * t)], 8, 5); } malla(O, m, (u, t) => [c[0] + 0.0075 * sin(PI * t) * sin(u), c[1] + 0.0075 * sin(PI * t) * cos(u), c[2] + 0.004 - 0.006 * cos(PI * t)], fino ? 10 : 6, fino ? 6 : 4);
+    // El haz: siete rayos, el del centro el más largo
+    for (let k = -3; k <= 3; k++) { const L = 0.098 - 0.0135 * abs(k) - (k % 2 ? 0.012 : 0), g = a + (k * d) / 7.4, w = 0.0062, u = [cos(g), -sin(g)]; malla(O, m, (q, t) => { const r = R1 + 0.002 + L * t, h = w * (1 - 0.94 * t), x = h * sin(q), o = en(g, r); return [o[0] + u[0] * x, o[1] + u[1] * x, 0.0032 * (1 - 0.8 * t) * cos(q)]; }, fino ? 6 : 4, 2); } }
+}
+// Corazón de plata con los siete puñales, sobre el pecho. Origen en el corazón, mira a +Z
+export function corazonPunales(O, fino) {
+  const n = fino ? 28 : 14, m = 'plataT'; malla(O, m, (a, t) => { const q = PI * t, k = sin(q), x = k * sin(a), y = k * cos(a), lob = y > 0 ? 1 - 0.34 * Math.exp(-((x / 0.22) ** 2)) * y : 1 + 0.32 * -y * (1 - abs(x)); return [0.031 * x * (1 + 0.12 * y), 0.031 * y * lob, -0.018 * cos(q) * 1]; }, n, n / 2);
+  for (let i = 0; i < 7; i++) { const g = ((i - 3) / 3) * 1.38, u = [sin(g), cos(g)], v = [cos(g), -sin(g)], z = 0.012 + 0.006 * cos(g), p = (r, x, h) => [u[0] * r + v[0] * x, u[1] * r + v[1] * x, z + 0.10 * r + h];
+    malla(O, m, (q, t) => p(0.012 + 0.085 * t, 0.0042 * (0.5 + 0.5 * t) * sin(q), 0.0016 * cos(q)), 6, 2); // hoja, clavada en el corazón
+    tubo(O, m, [p(0.097, -0.017, 0.002), p(0.095, -0.008, 0), p(0.097, 0, 0), p(0.095, 0.008, 0), p(0.097, 0.017, 0.002)], 0.0034, fino ? 7 : 5); // cruz
+    tubo(O, 'oroT', [p(0.099, 0, 0), p(0.128, 0, 0)], 0.0040, fino ? 7 : 5); malla(O, m, (q, t) => p(0.133 - 0.0065 * cos(PI * t), 0.0065 * sin(PI * t) * sin(q), 0.0065 * sin(PI * t) * cos(q)), fino ? 10 : 6, fino ? 6 : 4); }
 }

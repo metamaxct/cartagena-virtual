@@ -11,7 +11,7 @@ import { materialBordado } from './talla-textura.js';
 import { COLOR_SOCORRO } from './socorro-imagen-datos.js';
 import { imagen } from './piedad-imagen.js';
 import { construye, sudario, APOYO } from './piedad-trono.js';
-import { telas, pano, CASILLAS } from './piedad-telas.js';
+import { telas, pano, tejido, encaje, CASILLAS } from './piedad-telas.js';
 import { hachote, tulipaAzul, llamaHachote, cristalAzul, vidrio, lienzoEstandarte, panoEstandarte, astaEstandarte, cruzCierre, DELANTE } from './piedad-orfebreria.js';
 import { lejania } from './socorro-obra.js';
 import { X0, EJE, CICLO, PASO_T, trono as V, lugar, andando, velo, lleva, ENTRADA, LLEGA, OFRENDA, portan, tercio, promesas, ramos, gentio } from './piedad-datos.js';
@@ -19,7 +19,7 @@ import { patrona } from './caridad-patrona.js';
 import { NAVE, UMBRAL, farolas } from './socorro-datos.js';
 const { sin, cos, PI, max, min, atan2, abs, floor } = Math, TAU = 2 * PI, H = PI / 2, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4; // el sombreador multiplica la velocidad por 4,4
-const PIEDAD = { tela: 0x1c49c8, manto: 0xa9aeb9, orla: 0xc9a24a }, PORTA = { tela: 0x7388ad, manto: 0x15204f, orla: 0x15204f };
+const PIEDAD = { tela: 0x1c49c8, manto: 0xa9aeb9, orla: 0xc9a24a }, PORTA = { tela: 0x7f9cc2, manto: 0x173c9c, orla: 0x173c9c };
 const ABRIGOS = [0x15171c, 0x1b2130, 0x22252b, 0x15171c, 0x2c2f35, 0x1a2338, 0x3a3630, 0x4a4238, 0x24302c, 0x55565a, 0x2a2224, 0x6f6350, 0x1b2130, 0x35404e, 0x8a7d68, 0x5a1f22, 0x2f4a3a, 0xa7a196, 0x33383f], TELAS = [0x2a2d33, 0x5a5f66, 0xb9b4a8, 0x1d2536, 0x6a2a2a, 0x3d4a5a, 0x8a8274, 0xd2cec4, 0x4a3a30, 0x2c3a33], VIVOS = [0x8f2f2a, 0x2b5a8a, 0xb58a2e, 0x3a6b4a, 0x9a4f6e, 0x27324a];
 const MEZCLA = ['s_hombre', 's_senoraB', 's_brazos', 's_senora', 's_bolsillos', 's_senora_brazos', 's_joven', 's_movil', 's_abuela', 's_senora', 's_mochila', 's_viejo', 's_senora_movil', 's_hombre', 's_senora_brazos', 's_bolsillos', 's_abraza', 's_brazos', 's_joven', 's_senora', 's_viejo', 's_senoraB', 's_abuela', 's_hombre'], ella = /senora|abuela|joven_|ella/;
 const DEVOTAS = ['pi_vela_senora', 'pi_vela_abuela', 'pi_vela_hombre', 'pi_vela_joven', 'pi_vela_viejo', 'pi_vela_senora', 'pi_vela_abuela', 'pi_vela_joven'];
@@ -45,11 +45,11 @@ export async function construir(X) {
   obra((O) => { B.O = O; construye(B); }, alza); const limF = { alta: [4.2, 10], media: [2.6, 7], ligera: [4.5, 9] }[nivel];
   for (const [k, l] of Object.entries(flor)) ea.repetir('flor_' + k, l, mats.petalo, limF, { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], ligera ? [3.6, 10] : [6, 17], { radio: 0.6 });
   const im = new T.Group(); im.position.set(...APOYO); alza.add(im); await imagen({ im, tallas, nivel, ligera, soltar, obra, fino });
-  portan().forEach(([x, z], i) => ep.pon((x > 0 ? ['pi_portaD', 'pi_portaD3', 'pi_portaD2'] : ['pi_portaI', 'pi_portaI3', 'pi_portaI2'])[(i * 2 + floor(i / 8) + (z > 0)) % 3], x, 0, z, rnd(-0.02, 0.02), { ...marca(0.16), escala: 1, c: PORTA }));
+  portan().forEach(([x, z], i) => ep.pon((x > 0 ? 'pi_portaD' : 'pi_portaI') + (portan().some(([u, v]) => abs(u - x) < 0.01 && abs(v - z - V.fondo) < 0.01) && (i * 5 + floor(i / 8) * 3) % 7 < 3 ? '2' : (i * 3 + floor(i / 8)) % 7 < 2 ? '3' : ''), x, 0, z, rnd(-0.02, 0.02), { ...marca(0.16), escala: 1, c: PORTA }));
   ep.entra('y_cabo', { ...PORTA, piel: PIEL[1], pelo: PELO[5] }, (a, t) => { const k = andando(t); a.anda(t * COMPAS, 0.05 + 0.24 * k, 0.4); a.gira('antebrazoD', -0.12 * k * (0.5 + 0.5 * osc(t, COMPAS)), 0, 0); a.gira('cabeza', -0.08, 0.1 * osc(t, 0.5), 0); }, [tercio.cabo[0], 0, tercio.cabo[1], PI - 0.1]);
   // Emblema del fajín, delante. Todos los paños salen del mismo lienzo
   const mapa = telas(), azul = '.014,.022,.075', tela = { liso: materialBordado(mapa, { reverso: azul, key: 'PL' }), ondea: materialBordado(mapa, { reverso: '.010,.009,.014', uT, key: 'PO' }), blanca: materialBordado(mapa, { key: 'PB' }) }; soltar.push(mapa, ...Object.values(tela));
-  for (const s of [-1, 1]) { const g = pano('sudario', 1, fino, ((f) => (u, v, h) => f(v, u, h))(sudario(s))), m = new T.Mesh(g, tela.blanca); m.castShadow = m.receiveShadow = true; alza.add(m); }
+  { const tul = encaje(ligera, soltar); for (const s of [-1, 1]) { const m = new T.Mesh(tejido(fino, sudario(s)), tul); m.receiveShadow = true; m.renderOrder = 1; alza.add(m); } }
   // ---------- tercio ----------
   avisar('Forma el tercio de la Piedad…'); await respiro();
   const cirios = [], cera = [], C = { c: PIEDAD, escala: 1 };
