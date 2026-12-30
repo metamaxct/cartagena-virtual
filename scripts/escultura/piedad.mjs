@@ -59,8 +59,11 @@ const MANOS = {
 };
 function porta(s, dos, spec, capucha = 0) {
   const M = (v) => [s * v[0], v[1], v[2]], otra = dos ? MANOS.sostiene : MANOS.hombro, A = [M([0.292, 1.215, 0.115]), M(MANOS.abraza.W)], L = [M(dos ? [-0.11, 1.19, 0.215] : [-0.262, 1.285, 0.27]), M(otra.W)];
-  const B = cofrade({ cara: 1, smile: 0, armL: s > 0 ? A : L, armR: s > 0 ? L : A, ...spec, ...(capucha ? { hair: 'ninguno', beard: 0, mustache: 0 } : {}) }, { cin: null, faja: { caidas: 0 }, med: 0, tun: { hem: 0.075, w: 0.95 } });
-  for (const [i, m] of [[s > 0 ? 0 : 1, MANOS.abraza], [s > 0 ? 1 : 0, otra]]) { const q = B.pieces.find((k) => k.name === 'mano' + i), [a, b] = m.box; q.sdf = (p) => m.f([s * p[0], p[1], p[2]]); q.box = s > 0 ? [...a, ...b] : [-b[0], a[1], a[2], -a[0], b[1], b[2]]; q.cell = 0.003; q.tris = 1000; }
+  const B = cofrade({ cara: 1, smile: 0, manga: [0.066, 0.056, 0.044], armL: s > 0 ? A : L, armR: s > 0 ? L : A, ...spec, ...(capucha ? { hair: 'ninguno', beard: 0, mustache: 0 } : {}) }, { cin: null, faja: { caidas: 0 }, med: 0, tun: { hem: 0.075, w: 0.95 } });
+  // El antebrazo entra por el centro de la bocamanga, que va hueca: la muñeca sale de dentro de la tela
+  for (const [i, m, [E, W]] of [[s > 0 ? 0 : 1, MANOS.abraza, A], [s > 0 ? 1 : 0, otra, L]]) { const q = B.pieces.find((k) => k.name === 'mano' + i), [a, b] = m.box, en = (k) => E.map((v, j) => v + (W[j] - v) * k), [c, d, e, f] = [0.72, 0.985, 0.84, 1.15].map(en), J = s > 0 ? [...a, ...b] : [-b[0], a[1], a[2], -a[0], b[1], b[2]];
+    q.sdf = (p) => smin(m.f([s * p[0], p[1], p[2]]), capsule(p, c, d, 0.029, 0.0255), 0.02); q.box = J.map((v, j) => (j < 3 ? min(v, c[j] - 0.035) : max(v, c[j - 3] + 0.035))); q.cell = 0.0032; q.tris = 1150;
+    const t = B.pieces.find((k) => k.name === 'manga' + i), t0 = t.sdf; t.sdf = (p) => smax(t0(p), -capsule(p, e, f, 0.0345, 0.0375), 0.003); t.cell = min(t.cell ?? 1, 0.0048); }
   // Cuello: la túnica acaba en una tirilla redonda, los hombros caen y se ve el cuello bajo la barba
   const cu = B.pieces.find((q) => q.name === 'cuerpo'), sdf0 = cu.sdf; cu.sdf = (p) => { const q = [abs(p[0]), p[1], p[2]], r = hypot(p[0], p[2] + 0.01), baja = 0.022 * smooth(1.24, 1.4, p[1]); return smax(smin(sdf0([p[0], p[1] + baja, p[2]]), capsule(q, [0.035, 1.418, -0.018], [0.165, 1.375, -0.012], 0.05, 0.058), 0.03), p[1] - 1.458 + 0.26 * p[2], 0.008) - 0.004 * smooth(0.088, 0.072, r) * smooth(1.42, 1.44, p[1]); };
   const cara = B.pieces.find((q) => q.name === 'cara').sdf, pecho = (p) => min(...B.pieces.filter((q) => /cuerpo|tunica|torso|falda|pecho/.test(q.name)).map((q) => q.sdf(p)));
