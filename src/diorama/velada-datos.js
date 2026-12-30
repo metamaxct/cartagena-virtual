@@ -12,7 +12,7 @@ export const pisa = (x, z) => (z > CANTIL ? -11 + 0.3 * N(x, z) : x > MURALLA.x 
 // ---------- la mar ----------
 // Las tres olas largas del dibujo del agua (velada-agua.js); de ellas sale el balanceo, para que lo que flota siga a la mar que se ve
 export const OLAS = [[0.06, 0.636, 0.288, 1.42, 0], [0.044, 0.779, 0.674, 1.77, 0.9], [0.033, 1.451, 0.175, 2.15, 2.4]];
-export const ola = (x, z, t) => { const qx = x + 0.9 * sin(z * 0.31 + t * 0.13) + 0.35 * sin(z * 0.93 - x * 0.4), qz = z + 0.9 * sin(x * 0.27 - t * 0.11) + 0.35 * sin(x * 0.81 + z * 0.5); let h = 0; for (const [a, kx, kz, w, f] of OLAS) h += a * sin(qx * kx + qz * kz + t * w + f); return h; };
+export const ola = (x, z, t) => { const qx = x + 0.5 * sin(z * 0.19 + t * 0.13) + 0.12 * sin(z * 0.53 - x * 0.3), qz = z + 0.5 * sin(x * 0.17 - t * 0.11) + 0.12 * sin(x * 0.47 + z * 0.3); let h = 0; for (const [a, kx, kz, w, f] of OLAS) h += a * sin(qx * kx + qz * kz + t * w + f); return h; };
 // Un casco de eslora L y manga W: sube con la media de la mar que pisa y se inclina con la diferencia; lo grande, menos y más despacio
 export function flota(x, z, yaw, L, W, t, d, fase = 0) { const s = sin(yaw), c = cos(yaw), n = 3, m = 2; let h = 0, pr = 0, po = 0, ba = 0, es = 0; for (let i = -n; i <= n; i++) for (let j = -m; j <= m; j++) { const u = (i / n) * L * 0.46, v = (j / m) * W * 0.46, k = ola(x + u * s + v * c, z + u * c - v * s, t); h += k; if (i > 0) pr += k; if (i < 0) po += k; if (j > 0) ba += k; if (j < 0) es += k; } const N = (2 * n + 1) * (2 * m + 1), a = n * (2 * m + 1), b = m * (2 * n + 1), g = 1 / (1 + L * 0.03), T0 = 0.62 / (1 + L * 0.035) + 0.34; d.sube = 1.2 * h / N + 0.035 * g * sin(t * T0 * 1.3 + fase); d.cabecea = -(pr / a - po / a) / (L * 0.5) * 1.3 + 0.010 * g * sin(t * T0 + fase * 1.7); d.balancea = (ba / b - es / b) / (W * 0.5) * 0.8 + 0.020 * g * sin(t * T0 * 1.17 + fase * 2.3); return d; }
 // ---------- el tiempo ----------
@@ -47,7 +47,7 @@ export const focosDe = { alta: 26, media: 20, ligera: 12 };
 export const luz = { sol: [0xb4c8f4, 0.85], relleno: [0x3c4870, 0x2a2226, 0.42], rebote: [0xffffff, 0], entorno: 1, acabado: { exposicion: 3.1, halo: 0.085, bruma: [0.012, 0.015, 0.025], densidad: 0.0016, limite: 850 } };
 const m = (n, d = 20, seg = 0) => [HORA[n], CICLO, d + seg];
 export const vistas = {
-  conjunto: { texto: 'Veinticinco de julio de 1972', a: 0.42, b: 0.3, d: 168, t: [-2, 0, 44], momento: m('desfile', 110), vertical: { a: 0.5, b: 0.52, d: 330, t: [-2, 0, 34] } },
+  conjunto: { texto: 'Veinticinco de julio de 1972', a: 0.42, b: 0.3, d: 168, t: [-2, 0, 44], momento: m('desfile', 110), vertical: { a: 0.5, b: 0.62, d: 300, t: [-2, 0, 40] } },
   desfile: { texto: 'El desfile por la dársena', a: PI + 0.42, b: 0.16, d: 74, t: [-4, 3, 74], momento: m('desfile', 110), vertical: { a: PI + 0.3, b: 0.2, d: 92, t: [-8, 3, 72] } },
   rio: { texto: '«Río Tajo»', a: 1.0, b: 0.12, d: 33, ancho: 1.25, t: [0, 5.2, 0], ancla: 'rio', momento: m('desfile', 110), vertical: { a: 1.0, b: 0.14, d: 44, t: [0, 5.6, 0] } },
   galerias: { texto: 'Galerías de barco de río', a: 0.95, b: 0.09, d: 25, ancho: 1.2, t: [0, 4.6, 1.5], ancla: 'rio', momento: m('desfile', 110) },

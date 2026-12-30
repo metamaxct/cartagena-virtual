@@ -17,7 +17,7 @@ Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que se ha supuesto
 
-El dibujo de «Carnaval en Venecia» y «Aquarium», las medidas y el número de barcazas, sus lanchas, la distancia al muelle, el dibujo de los faldones, las casas del fondo y el sitio de la tribuna, las sillas y la gente.
+El dibujo de «Carnaval en Venecia» y «Aquarium», las medidas y el número de barcazas, sus lanchas, la distancia al muelle, el dibujo de los faldones, los colores y las ventanas de la ciudad y el sitio de la tribuna, las sillas y la gente.
 
 ## Cómo se cuenta
 
@@ -25,6 +25,8 @@ El dibujo de «Carnaval en Venecia» y «Aquarium», las medidas y el número de
 - El vuelco no se ve. No hay víctimas, nombres ni frases atribuidas a nadie.
 - El reflejo del agua es un segundo dibujo de lo que lleva la capa 2 (`velada-agua.js`).
 - Solo hay un agua. La de fuera del tablero (`velada-bahia.js`) usa la misma receta y la misma altura; la bruma llega al horizonte (`limite` en `luz.acabado`).
+- La ciudad de alrededor (`velada-ciudad.js`, que escribe `node scripts/velada-ciudad.mjs`) sale de los datos del juego: plantas de OpenStreetMap, alturas del Catastro y terreno. Es la de hoy, no la de 1972.
+- El brillo de la luna no puede depender de las olas regulares: dibujan anillos. Lo rompen cuatro capas irregulares que se desplazan.
 - El movimiento es una función pura del tiempo: ruta suavizada bajo el casco (`navega`) y las tres olas largas del agua (`flota`). Las estelas y el rizo junto a los cascos van en el sombreador.
 - Ninguna vista se acerca a las figuras (d ≥ 20, salvo las sillas vacías) y el recorrido corta en cada salto de reloj.
 - Para rehacer las figuras: `node scripts/escultura/hacer.mjs velada`.

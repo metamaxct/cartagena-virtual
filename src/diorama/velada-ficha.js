@@ -22,7 +22,7 @@ export const ficha = {
     'El aspecto de «Carnaval en Venecia» y de «Aquarium»: se conocen sus nombres y sus premios, no su dibujo.',
     'Las medidas de las barcazas, cuántas salieron, a qué distancia pasaban y qué lanchas tiraban de ellas.',
     'El sitio de la tribuna, de las sillas y de cada persona. Ninguna es un retrato.',
-    'Los colores y el dibujo de los faldones, las casas que se ven detrás del Ayuntamiento y las que siguen a los lados del muelle.',
+    'Los colores y el dibujo de los faldones. La ciudad de alrededor lleva la planta y la altura de los edificios de hoy, no los de 1972; sus colores y sus ventanas encendidas son imaginados.',
     'El vuelco no se representa: la escena se apaga antes. Tampoco se muestran víctimas.',
     'El vals de la megafonía, compuesto para esta maqueta, y los demás sonidos.',
   ],
