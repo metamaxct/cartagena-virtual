@@ -17,7 +17,7 @@ export const ficha = {
     'El número de personas. Hay menos portapasos, penitentes y promesas que en la calle.',
     'Las varas y su reparto. No hemos encontrado las medidas.',
     'La orientación. No consta si el trono se vuelve hacia la puerta; aquí se para de costado, en el sentido de la marcha.',
-    'La basílica, el interior y las casas son los de la maqueta del Socorro: fotografías, medidas estimadas y plantas de OpenStreetMap.',
+    'La basílica, el interior y las casas son los de la maqueta del Socorro: fotografías, medidas estimadas y plantas de OpenStreetMap. El interior está simplificado, y la Patrona es una figura propia, no una copia de la talla.',
   ],
   imaginado: [
     'Quién lleva las flores y cuántas personas son.',

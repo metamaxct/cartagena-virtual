@@ -9,7 +9,7 @@ import { ficha } from './piedad-ficha.js';
 import { vistas, luz as noche, contorno, macizo, focosDe, lugar, EJE, X0, X1, Z0, Z1 } from './piedad-datos.js';
 export const luz = { ...noche, foto: { cielo: cieloNoche, acabado: Revelado, reflejo: [0, 3.2, 3.6], entorno: 1 } };
 const paquete = (n) => `./assets/dioramas/${n}.bin.gz`;
-export const recursos = ['piedad', 'encuentro', 'palacio-adornos', 'imagenes-socorro', 'tripo-piedad', 'adornos-tallas'].map(paquete);
+export const recursos = ['piedad', 'encuentro', 'palacio-adornos', 'imagenes-socorro', 'tripo-piedad', 'adornos-tallas', 'tripo-patrona'].map(paquete);
 const blanco = (radio, lim = [10, 30]) => ({ mat: 'blancoS', lim, radio });
 export const crear = (op) => { const dato = {}; return maqueta(op, {
   semilla: 1925, metal: false, empieza: 34, recursos, finos: ['tripo-piedad-fino', 'adornos-tallas-fino'].map(paquete), sirve: (k) => !/^s_(porta|romano|hachote|estandarte|banderin|cordon|tambor|corneta|bombo|cabo|saeta)/.test(k), tallas: (m) => { for (const k of Object.keys(FLORES)) m.set('flor_' + k, talla(k)); }, levanta: 'Abriendo la puerta de la Caridad…', focos: (n) => focosDe[n], materiales,

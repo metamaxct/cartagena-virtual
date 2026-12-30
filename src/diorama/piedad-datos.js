@@ -25,7 +25,7 @@ export const portan = () => { const o = [], { l, fondo, hombro } = trono, fuera 
 // ---------- el cortejo: posiciones con el trono parado en x = 0. [x, z, giro] ----------
 const W = -H, N = EJE - 2.45, S = EJE + 2.45, fila = (x0, x1, n, z) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / (n - 1), z, W]);
 export const tercio = {
-  capirotes: [...fila(-9.0, -19.6, 9, N), ...fila(-9.0, -19.6, 9, S)], estandarte: [-12.9, EJE, W], banderines: [-20.6, -18.9, -17.2, -15.5].map((x) => [x, EJE, W]), cruz: [-8.2, EJE, W],
+  capirotes: [...fila(-9.0, -19.6, 9, N), ...fila(-9.0, -19.6, 9, S)], estandarte: [-12.9, EJE, W], borlas: [1, -1].map((s) => [-12.65, EJE + s * 1.1, W]), banderines: [-20.6, -18.9, -17.2, -15.5].map((x) => [x, EJE, W]), cruz: [-8.2, EJE, W],
   cabo: [-0.62, 6.72], // delante de las varas, en el sistema del trono
 };
 // Las promesas: gente de la calle, con su ropa y una vela, detrás del trono. Van sueltas, no en filas
@@ -55,7 +55,7 @@ const cerca = (p, x, z, m) => enPoligono(x, z, p) || distancia(x, z, p, true) < 
 export function macizo(x, z, techada = true, s = 0) {
   if (!techada && abs(x) < 1.15 && z > -6 && z < 1.4) return 0; // por el vano de la puerta se puede mirar desde dentro
   if (hypot(x - CUPULA.x, z - CUPULA.z) < CUPULA.r + 0.5) return Y.remate; if (cerca(caridad, x, z, 0.7)) return Y.timpano + 0.4; if (cerca(vecina, x, z, 0.8) && dentro(x, z)) return 11.4; if (cerca(serreta, x, z, 0.8) && dentro(x, z)) return 11.4;
-  const u = abs(z - EJE), v = abs(x - s); if (u < trono.w / 2 + 0.25 && v < trono.l / 2 + 0.2) return hypot(u, v) < 0.95 ? 4.9 : u > 0.45 && v > 0.95 ? 4.75 : 3.5; if (u < 2.25 && v < trono.vara / 2) return 1.85;
+  const u = abs(z - EJE), v = abs(x - s); if (u < trono.w / 2 + 0.25 && v < trono.l / 2 + 0.2) return hypot(u, v) < 0.95 ? 4.9 : u > 0.3 && v > 0.85 ? 4.6 : 3.5; if (u < 2.25 && v < trono.vara / 2) return 1.85;
   return 0;
 }
 export const luz = { sol: [0x6f82b8, 0.1], relleno: [0x3c4668, 0x3a3028, 0.4], rebote: [0x6f86c8, 0.04], entorno: 1, acabado: { exposicion: 2.75 } };
@@ -74,7 +74,7 @@ export const vistas = {
   portapasos: { ancla: P, texto: 'Los portapasos', a: -1.18, b: 0.2, d: 5.4, ancho: 1.4, t: [-4.7, 1.55, EJE] },
   hombro: { ancla: P, texto: 'El hombro', a: -1.0, b: 0.1, d: 1.9, ancho: 1.2, t: [-5.9, 1.55, EJE + 0.7] },
   tercio: { ancla: P, texto: 'El tercio', a: -1.0, b: 0.16, d: 10.5, ancho: 1.5, t: [-15.5, 1.7, EJE] },
-  capirote: { ancla: P, texto: 'El hábito', a: -0.92, b: 0.03, d: 2.7, ancho: 1.2, t: [-11.65, 1.45, N] },
+  capirote: { ancla: P, texto: 'El hábito', a: -0.8, b: 0.03, d: 2.7, ancho: 1.2, t: [-14.3, 1.45, N] },
   banderines: { ancla: P, texto: 'Los banderines', a: -1.05, b: 0.15, d: 4.1, ancho: 1.4, t: [-17.6, 1.1, EJE] },
   estandarte: { ancla: P, texto: 'El estandarte', a: -1.2, b: 0.06, d: 4.6, ancho: 1.2, t: [-12.9, 2.3, EJE] },
   promesas: { ancla: P, texto: 'Las promesas', a: -0.62, b: 0.3, d: 8.6, ancho: 1.5, t: [12.4, 1.1, EJE] },

@@ -10,6 +10,7 @@ import { materialTalla, mapaDe } from './talla-textura.js';
 import { COLOR_SOCORRO, CRUZ_SOCORRO as CR, OJOS_CRISTO, OJOS_SOLEDAD, ESPINAS_SOLEDAD } from './socorro-imagen-datos.js';
 import { construye, APOYO, VAIVEN, extremos, sogaColgada, amarres } from './socorro-tronos.js';
 import { lejania } from './socorro-obra.js';
+import { patrona } from './caridad-patrona.js';
 import { X0, CICLO, PASO_T, EJE, NAVE, UMBRAL, PUERTA, trono as V, tronos, falta, andando, portan, cortejo, gentio, farolas, brazos } from './socorro-datos.js';
 const { sin, cos, PI, max, min, hypot, atan2, abs, floor } = Math, TAU = 2 * PI, H = PI / 2, osc = (t, w, f = 0) => sin(t * w + f);
 export const COMPAS = TAU / PASO_T, PASO = COMPAS / 4.4; // el sombreador multiplica la velocidad por 4,4
@@ -70,8 +71,8 @@ export async function construir(X) {
   for (const [l, d] of [[pantallas, escena], [pantallasC, A.capa.g]]) lote(molde((O) => O.quad('movilE', [0.071, -0.033, 0], [-0.071, -0.033, 0], [-0.071, 0.033, 0], [0.071, 0.033, 0])), mats.movilE, l, d);
   const viste = (k, a) => { if (a.c) return a.c; if (/^s_/.test(k)) { const m = uno(/nino/.test(k) ? VIVOS : ABRIGOS), t = uno(TELAS); return { tela: t, manto: m, orla: t }; } return null; };
   for (const e of [E, Eq, Ef, Ep, Epf, naves.cristo.e, naves.soledad.e]) e.reparte(viste);
-  // La Patrona, al fondo: Virgen sentada con el Hijo en el regazo y ráfaga dorada. Figura propia y muy sencilla
-  { const g = new T.Group(), mat = materialImagen('soledad', { ...COLOR_SOCORRO.soledad, manto: 0x1d3f7a, tela: 0xb98a3c }), m = new T.Mesh(tallas.get('s_soledad').at(-1), mat); soltar.push(mat); m.scale.setScalar(1.15); g.add(m); obra((O) => { tubo(O, 'cera', [[-0.5, 0.86, 0.36], [-0.25, 0.82, 0.42], [0.1, 0.74, 0.46], [0.32, 0.72, 0.46], [0.42, 0.46, 0.5], [0.46, 0.2, 0.5]], (t) => 0.085 - 0.035 * t, 9); O.lathe('cera', -0.58, 0.82, 0.36, [[0, 0], [0.08, 0.06], [0.085, 0.12], [0, 0.2]], 10); tubo(O, 'cera', [[-0.3, 0.8, 0.5], [-0.2, 0.55, 0.58], [-0.16, 0.34, 0.6]], 0.03, 7); for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU, r = i % 2 ? 0.34 : 0.44; tubo(O, 'doradoS', [[0.17 * cos(a), 1.5 + 0.17 * sin(a), -0.06], [r * cos(a), 1.5 + r * sin(a), -0.08]], (t) => 0.018 * (1 - 0.7 * t), 5); } O.lathe('doradoS', 0, -0.12, 0, [[0.75, 0], [0.8, 0.05], [0.7, 0.1], [0, 0.1]], 20); }, g); g.position.set(0, 2.47 + UMBRAL, NAVE.altar - 0.55); g.scale.setScalar(1.12); escena.add(g); }
+  // La Patrona, al fondo, en su hornacina
+  await patrona({ escena, tallas, nivel, soltar, obra });
 
   // ---------- luz ----------
   const L = lamparas(escena, nivel), CAL = 0xffcf9c, uP = focos.uFocoP.value, sigue = [], movil = (n, hex, f, p, r) => { const i = focos.pon(hex, f, 0, -900, 0, r); if (i >= 0) sigue.push({ i, n, p: new T.Vector3(...p) }); };

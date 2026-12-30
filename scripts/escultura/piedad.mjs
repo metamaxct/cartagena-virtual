@@ -42,7 +42,9 @@ function piedad({ seed, libre, paso, giro, cae, punta, izq, dirI = null, palmI =
   const B = obra({ ...conHachote, armL: izq, seed, smile: 0, ...pose }); tunicaRaso(B, { libre, paso }); pies(B, negro); mangas(B, { t: TELA, r: [0.066, 0.062, 0.054] }); manos(B, { glove: blanco, curl: [curlI, 0.95], dir: [dirI, conHachote.dir[1]], palm: [palmI, conHachote.palm[1]], ...pose });
   capuzP(B); ladea(B, giro, cae, punta); botonadura(B); fajinP(B); capaP(B, { abre, vuelo }); lleva?.(B); hebillas(B); return B;
 }
+// Hachote: la mano de dentro lo lleva y la otra descansa en el fajín, siempre igual. Con espejo, el de la fila de enfrente
 const izq2 = { izq: [[0.25, 1.12, 0.03], [0.125, 1.075, 0.2]], dirI: [-0.75, -0.05, 0.5], palmI: [0, -0.3, -1], curlI: 0.55 };
+const espejo = { armL: conHachote.armR.map(([x, y, z]) => [-x, y, z]), armR: izq2.izq.map(([x, y, z]) => [-x, y, z]), dir: [[-0.05, 0.1, 1], [0.75, -0.05, 0.5]], palm: [[-1, 0, 0.1], [0, -0.3, -1]], curl: [0.95, 0.55] };
 // El banderín cuelga de una barra de plata que se lleva con las dos manos a la altura de la cadera
 export const BARRA = { y: 0.93, z: 0.325, w: 0.42 };
 const horizontal = (B) => { const { y, z, w } = BARRA; pz(B, 'asta', plata, (p) => { const x = abs(p[0]), q = [x, p[1], p[2]]; let d = max(hypot(p[1] - y, p[2] - z) - 0.0095 - 0.0016 * sin(x * 95), x - w); for (const [e, r] of [[w - 0.03, 0.015], [w, 0.021], [w + 0.03, 0.013]]) d = min(d, ellipsoid(q, [e, y, z], [0.011, r, r])); return min(d, capsule(q, [w + 0.03, y, z], [w + 0.075, y, z], 0.013, 0.0015)); }, [[-w - 0.09, y, z], [w + 0.09, y, z]], { tris: 520, m: 0.04, bone: 'hips', band: 0.3 }); };
@@ -50,6 +52,9 @@ const horizontal = (B) => { const { y, z, w } = BARRA; pz(B, 'asta', plata, (p) 
 function porta(s, dos, spec) {
   const alza = [[s * 0.292, 1.22, 0.12], [s * 0.236, 1.475, 0.215]], libre = dos ? [[-s * 0.13, 1.19, 0.2], [s * 0.072, 1.438, 0.325]] : s > 0 ? abajoR : abajoL, da = [-s * 0.16, 0.98, 0.08], pa = [-s * 0.98, -0.16, 0], dl = dos ? [s * 0.93, 0.3, 0.05] : null, pl = dos ? [-s * 0.3, 0.95, 0] : [s, 0, 0];
   const B = cofrade({ cara: 1, smile: 0, armL: s > 0 ? alza : libre, armR: s > 0 ? libre : alza, dir: s > 0 ? [da, dl] : [dl, da], palm: s > 0 ? [pa, pl] : [pl, pa], curl: s > 0 ? [0.82, 0.55] : [0.55, 0.82], ...spec }, { cin: null, faja: { caidas: 0 }, med: 0, tun: { hem: 0.075, w: 0.95 } });
+  // Cuello: la túnica acaba en una tirilla redonda, los hombros caen y se ve el cuello bajo la barba
+  const cu = B.pieces.find((q) => q.name === 'cuerpo'), sdf0 = cu.sdf; cu.sdf = (p) => { const q = [abs(p[0]), p[1], p[2]], r = hypot(p[0], p[2] + 0.01), baja = 0.022 * smooth(1.24, 1.4, p[1]); return smax(smin(sdf0([p[0], p[1] + baja, p[2]]), capsule(q, [0.035, 1.418, -0.018], [0.165, 1.375, -0.012], 0.05, 0.058), 0.03), p[1] - 1.458 + 0.26 * p[2], 0.008) - 0.004 * smooth(0.088, 0.072, r) * smooth(1.42, 1.44, p[1]); };
+  { const cara = B.pieces.find((q) => q.name === 'cara').sdf; B.put({ name: 'tirilla', t: TELA, c: [0.92, 0.92, 0.92], sdf: (p) => hypot(max(0, abs(cara([p[0], min(p[1], 1.462 - 0.26 * p[2]), p[2]]) - 0.009) - 0.003), max(0, abs(p[1] - 1.455 + 0.26 * p[2]) - 0.009)) - 0.004, box: [[-0.1, 1.41, -0.1], [0.1, 1.5, 0.1]], cell: 0.0034, tris: 420, bone: 'torso' }); }
   // Medalla: el cordón va posado en el pecho, sin hundirse
   const pecho = (p) => min(...B.pieces.filter((q) => /cuerpo|tunica|torso|falda|pecho/.test(q.name)).map((q) => q.sdf(p)));
   pz(B, 'medalla', plata, (p) => { const d = pecho(p), k = clamp((p[1] - 1.225) / 0.2), x = 0.004 + 0.066 * k; return min(hypot(d - 0.0075, (abs(p[0]) - x) * 0.95, max(0, 1.225 - p[1], p[1] - 1.435)) - 0.0036, max(hypot(p[0], (p[1] - 1.196) * 0.8) - 0.022, abs(d - 0.009) - 0.0045)); }, [[-0.085, 1.15, 0.05], [0.085, 1.45, 0.24]], { tris: 260, cell: 0.0038, bone: 'torso', far: 0 }); return B;
@@ -64,9 +69,11 @@ const ramo = (B) => pz(B, 'papel', [0.86, 0.85, 0.78], (p) => { const k = clamp(
 const conRamo = { armL: [[0.258, 1.115, 0.03], [0.1, 1.035, 0.235]], armR: [[-0.258, 1.115, 0.03], [-0.1, 1.06, 0.235]], dir: [[-0.62, 0.1, 0.75], [0.62, 0.1, 0.75]], palm: [[-0.7, 0.2, -0.5], [0.7, 0.2, -0.5]], curl: [0.5, 0.5] };
 const defs = {
   // El hachote, el asta y la cruz los pone la maqueta; aquí solo va el puño que los agarra
-  pi_capirote: () => piedad({ seed: 5, libre: 1, paso: 0.05, giro: 0.06, cae: 0.02, punta: [0.012, -0.03], izq: abajoL, abre: [0.8, 1.05], vuelo: 0.0 }),
-  pi_capirote2: () => piedad({ seed: 13, libre: -1, paso: 0.03, giro: -0.1, cae: -0.02, punta: [-0.014, -0.02], ...izq2, abre: [1.05, 1.0], vuelo: 0.03 }),
-  pi_asta: () => piedad({ seed: 9, libre: 1, paso: 0.02, giro: 0, cae: 0, punta: [0.005, -0.02], izq: abajoL, abre: [0.85, 1.05], vuelo: 0.01 }),
+  pi_capirote: () => piedad({ seed: 13, libre: -1, paso: 0.03, giro: 0, cae: 0, punta: [0.004, -0.02], ...izq2, abre: [1.0, 1.0], vuelo: 0.01 }),
+  pi_capirote2: () => piedad({ seed: 13, libre: -1, paso: 0.03, giro: 0, cae: 0, punta: [-0.004, -0.02], abre: [1.0, 1.0], vuelo: 0.01, pose: espejo }),
+  pi_asta: () => piedad({ seed: 9, libre: 1, paso: 0.02, giro: 0, cae: 0, punta: [0.005, -0.02], abre: [1.1, 1.1], vuelo: 0.01, pose: { armL: [[0.24, 1.09, 0.05], [0.022, 1.02, 0.2]], armR: [[-0.25, 1.12, 0.05], [-0.022, 1.2, 0.2]], dir: [[-0.05, 0.1, 1], [0.05, 0.1, 1]], palm: [[-1, 0, 0.1], [1, 0, 0.1]], curl: [0.95, 0.95] } }),
+  // A cada lado del estandarte, quien lleva la borla: el cordón le pasa por las dos manos, delante del fajín
+  pi_borla: () => piedad({ seed: 11, libre: 1, paso: 0.03, giro: 0, cae: 0, punta: [0, -0.02], abre: [1.1, 1.1], vuelo: 0.01, pose: { armL: [[0.28, 1.13, 0.05], [0.19, 1.06, 0.235]], armR: [[-0.28, 1.13, 0.05], [-0.19, 1.06, 0.235]], dir: [[-0.18, -0.05, 1], [0.18, -0.05, 1]], palm: [[0, 1, 0], [0, 1, 0]], curl: [0.95, 0.95] } }),
   pi_banderin: () => piedad({ seed: 6, libre: 1, paso: 0.03, giro: 0, cae: 0, punta: [0.005, -0.02], izq: [[0.285, 1.11, 0.05], [0.235, 0.945, 0.24]], abre: [1.15, 1.15], vuelo: 0.01, pose: { armR: [[-0.285, 1.11, 0.05], [-0.235, 0.945, 0.24]], dir: [[-0.1, -0.05, 1], [0.1, -0.05, 1]], palm: [[0, 1, 0], [0, 1, 0]], curl: [0.95, 0.95] }, lleva: horizontal }),
   // Quien cierra lleva la cruz delante, cogida por las dos asas
   pi_cruz: () => piedad({ seed: 17, libre: -1, paso: 0.02, giro: 0, cae: 0, punta: [0, -0.02], izq: [[0.275, 1.12, 0.07], [0.15, 0.93, 0.225]], abre: [1.1, 1.1], vuelo: 0.01, pose: { armR: [[-0.275, 1.12, 0.07], [-0.15, 0.93, 0.225]], dir: [[-0.25, -0.1, 1], [0.25, -0.1, 1]], palm: [[-1, 0, -0.2], [1, 0, -0.2]], curl: [0.95, 0.95] } }),
@@ -80,4 +87,4 @@ const defs = {
   pi_ramo_ella: () => persona({ woman: 1, ...conRamo, seed: 171, smile: 0.05 }, { ropa: { t: RAW, c: [0.07, 0.065, 0.08], hem: 0.6, bulto: 0.018, cremallera: null }, manga: [0.058, 0.048, 0.039], pant: [RAW, [0.07, 0.065, 0.08]], pelo: 'melena', zap: negro }, ramo),
   pi_ramo_el: () => persona({ ...conRamo, seed: 173, hair: 'gris', smile: 0 }, { ropa: { t: RAW, c: [0.07, 0.075, 0.1], hem: 0.82, bulto: 0.016, abierto: 1 }, interior: [0.85, 0.84, 0.8], manga: [0.068, 0.055, 0.045], pant: [RAW, [0.07, 0.075, 0.1]], zap: negro }, ramo),
 };
-export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), /porta/.test(n) ? 9000 : /capir|asta|banderin|cruz/.test(n) ? 15500 : 8600, /capir|asta|banderin|cruz/.test(n) ? [4200, 800, 160] : [2000, 400, 120])]));
+export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), /porta/.test(n) ? 9000 : /capir|asta|borla|banderin|cruz/.test(n) ? 15500 : 8600, /capir|asta|borla|banderin|cruz/.test(n) ? [4200, 800, 160] : [2000, 400, 120])]));

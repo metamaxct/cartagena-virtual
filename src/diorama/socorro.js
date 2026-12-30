@@ -9,7 +9,7 @@ import { ficha } from './socorro-ficha.js';
 import { vistas, luz as alba, contorno, macizo, focosDe, falta, tronos, CICLO, ALBA, X0, X1, Z0, Z1 } from './socorro-datos.js';
 export const luz = { ...alba, foto: { cielo: () => cieloAbierto({ alto: [0.006, 0.011, 0.034], medio: [0.018, 0.032, 0.078], bajo: [0.05, 0.062, 0.1], fuego: [0.34, 0.17, 0.1], hacia: ALBA, abre: 4, nube: [0.03, 0.035, 0.06], cuanta: 0.3, suelo: [0.02, 0.018, 0.018], disco: 0, linea: 0.5 }), acabado: Revelado, reflejo: [0, 3.2, 3.6], entorno: 1 } };
 const paquete = (n) => `./assets/dioramas/${n}.bin.gz`;
-export const recursos = ['socorro', 'encuentro', 'palacio-adornos', 'imagenes-socorro', 'tripo-cristo', 'tripo-soledad', 'adornos-tallas'].map(paquete);
+export const recursos = ['socorro', 'encuentro', 'palacio-adornos', 'imagenes-socorro', 'tripo-cristo', 'tripo-soledad', 'adornos-tallas', 'tripo-patrona'].map(paquete);
 const blanco = (radio, lim = [10, 30]) => ({ mat: 'blancoS', lim, radio });
 export const crear = (op) => { const dato = {}; return maqueta(op, {
   semilla: 1689, metal: false, empieza: 6, recursos, finos: ['imagenes-socorro-fino', 'tripo-cristo-fino', 'tripo-soledad-fino', 'adornos-tallas-fino'].map(paquete), tallas: (m) => { for (const k of Object.keys(FLORES)) m.set('flor_' + k, talla(k)); }, levanta: 'Abriendo la puerta de la Caridad…', focos: (n) => focosDe[n], materiales,

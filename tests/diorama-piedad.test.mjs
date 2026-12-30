@@ -14,7 +14,7 @@ test('el trono llega, se para ante la puerta y se va sin saltos, y la imagen cie
   for (const t of [D.LLEGA, 60, D.SALE]) { assert.ok(Math.abs(D.lugar(t)) < 1e-9 && D.andando(t) === 0); } assert.ok(D.velo(0.05) > 0.98 && D.velo(D.CICLO - 0.05) > 0.98 && D.velo(50) === 0); assert.equal(D.CICLO % D.COMPAS_T, 0);
 });
 test('la procesión cabe entre las aceras y en el tablero en todo el ciclo, y nadie se pisa', () => {
-  const T = D.tercio, fila = [...T.capirotes, T.estandarte, ...T.banderines, T.cruz], P = D.portan().map(([x, z]) => [-z, D.EJE + x]); let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, gente = D.promesas(rnd, 92); assert.equal(gente.length, 92);
+  const T = D.tercio, fila = [...T.capirotes, T.estandarte, ...T.borlas, ...T.banderines, T.cruz], P = D.portan().map(([x, z]) => [-z, D.EJE + x]); let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, gente = D.promesas(rnd, 92); assert.equal(gente.length, 92);
   for (const [x, z] of [...fila, ...P, ...gente]) { assert.ok(z > ACERA.n + 0.3 && z < ACERA.s - 0.3, `z ${z}`); for (const d of [D.ENTRADA, -D.SALIDA]) assert.ok(D.dentro(x + d, z), `${x + d} ${z}`); }
   const todos = [...fila, ...P, ...gente].map((p) => p.slice(0, 2)); for (let i = 0; i < todos.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(todos[i][0] - todos[j][0], todos[i][1] - todos[j][1]) > 0.5, `${todos[i]} ${todos[j]}`);
   void P;
