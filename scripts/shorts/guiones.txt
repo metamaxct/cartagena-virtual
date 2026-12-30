@@ -593,9 +593,9 @@
 12 | [softly] Murieron diez personas.
 13 | [softly] La Velada Marítima no se volvió a celebrar. ¿Quién te lo contó a ti?
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 59 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 62 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
-mayor:0 palacio:0^todas | Cincuenta y nueve maquetas. Y todas están *vivas*.
+mayor:0 palacio:0^todas | Sesenta y dos maquetas. Y todas están *vivas*.
 aviones:5 muralla:2^muralla | Una cueva de neandertales. Una muralla que son dos.
 termas:5 anfiteatro:8+2.5^Fieras salazones:7^salsa | [curious] Unas termas. ¡Fieras en la arena! Y una salsa hecha de tripas.
 minas:4 excavacion:0^teatro excavacion:11^debajo | Las minas de Roma y un teatro escondido debajo de un barrio.

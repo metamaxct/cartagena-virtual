@@ -37,6 +37,7 @@ function mata(A, eje, r0, r1, vasos, giro = 0) {
   for (let i = 0; i < vasos; i++) { if (ligera && i % 2) continue; const t = 0.06 + (0.9 * (i + 0.5)) / vasos, g = giro + i * 2.39996, c = C[min(C.length - 1, round(t * (C.length - 1)))], q = R(t) + 0.02; azul(A.O, [c[0] + q * sin(g), c[1] + 0.03, c[2] + q * cos(g)], 1.3, fino); }
 }
 
+export { tulipa, recorre, perlas };
 export const construye = {
   // Cuerpo bajo de caoba oscura con apliques dorados, peana dorada de lados cóncavos, grandes matas de flor blanca y vasos de cristal azul
   resucitado(A) {

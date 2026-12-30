@@ -1,0 +1,22 @@
+# Diorama de La procesión de las promesas
+
+[diorama.html#piedad](../diorama.html#piedad) es una maqueta animada de la parada de la Virgen de la Piedad ante la basílica de la Caridad, el Lunes Santo de 2026 (30 de marzo), hacia las 23:55. Se abre desde **Cartagena en miniatura → Hoy**. El manejo es el del [Teatro](diorama-teatro.md#manejo) y la basílica, la de [la maqueta del Socorro](diorama-socorro.md).
+
+El ciclo dura 126 segundos: el trono llega, se para ante la puerta abierta, alguien lleva flores a la Patrona y la procesión sigue. Un fundido a negro cierra la vuelta.
+
+## Qué está documentado
+
+| Elemento | Dato | Fuente |
+| --- | --- | --- |
+| Parada | Ante la Caridad, con la Salve y una ofrenda de flores | [Cartagena Actualidad](https://www.cartagenaactualidad.com/semana-santa/cientos-promesas-acompanan-virgen-piedad-lunes-santo-cartagena/20260331084031212017.html) |
+| Imagen | José Capuz, 1925. Se encargó porque la Patrona no puede salir en procesión | [Cartagena Actualidad](https://www.cartagenaactualidad.com/semana-santa/procesion-virgen-piedad-cartagena-2026-horario-recorrido-significado-lunes-santo/20260330102354211898.html) |
+| Tercio, insignias y trono | Raso azul eléctrico y gris perla; estandarte de 1953; cuatro banderines; trono de 1987 | [Cofradía Marraja](https://www.marrajos.org/agrupaciones/piedad) |
+
+El resto, con lo interpretado y lo inventado, está en `src/diorama/piedad-ficha.js`, que es lo que se lee en la maqueta.
+
+## Cómo está hecho
+
+- `piedad-datos.js` fija tiempos, formación, vistas y luces. `-trono.js`, `-telas.js` (bordados dibujados en un lienzo), `-imagen.js` y `-escena.js` construyen y animan; `-sonido.js` lleva una marcha y un coral propios.
+- La fila entera cuelga de un grupo que avanza hacia −X. Cada grupo dibuja su gente con la cámara pasada a su sistema.
+- Figuras: `node scripts/escultura/hacer.mjs piedad`.
+- Pruebas: `node --test tests/diorama-piedad.test.mjs`.

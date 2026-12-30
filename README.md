@@ -61,6 +61,10 @@ En la época púnica, **Diorama animado: Muralla púnica** abre un [tramo de la 
 
 **Siete maquetas más** completan la línea del tiempo: [la Torre Ciega](diorama.html#ciega) y su necrópolis ([datos](docs/diorama-ciega.md)), [el barrio bizantino](diorama.html#bizantina) sobre las gradas del Teatro ([datos](docs/diorama-bizantina.md)), [la Catedral Vieja](diorama.html#catedral) en 1910, en 1939 y hoy ([datos](docs/diorama-catedral.md)), [las galeras del rey](diorama.html#galeras) en 1601 ([datos](docs/diorama-galeras.md)), [el Hospital de Marina](diorama.html#marina) en 1785 ([datos](docs/diorama-marina.md)), [el barco fenicio Mazarrón II](diorama.html#pecio) y su laboratorio ([datos](docs/diorama-pecio.md)) y [Santa Lucía](diorama.html#lucia) hacia 1900, con la fábrica de vidrio y el barrio de pescadores ([datos](docs/diorama-lucia.md)).
 
+**Hoy · Domingo de Ramos** abre [La procesión de los niños](diorama.html#ramos): el trono de la Entrada en Jerusalén sale de Santa María de Gracia detrás de los niños, con palmas, ramas de olivo y personajes bíblicos. [Datos e interpretación](docs/diorama-ramos.md).
+
+**Hoy · Lunes Santo** abre [La procesión de las promesas](diorama.html#piedad): la Virgen de la Piedad se para casi a medianoche ante la Caridad, seguida por las velas de las promesas. [Datos e interpretación](docs/diorama-piedad.md).
+
 **Hoy · Semana Santa** abre [El Encuentro](diorama.html#encuentro), en la madrugada del Viernes Santo de 2026, con tres tronos a hombros ante el Palacio de Aguirre, más de dos mil personas en la plaza y luz de fotografía nocturna. [Datos e interpretación](docs/diorama-encuentro.md).
 
 **Hoy · Fiestas** abre el [campamento de Carthagineses y Romanos](diorama.html#campamento) en la última noche de 2026, con el Fuego Sagrado, dos desfiles, veinticuatro casetas y el castillo de fuegos. [Datos e interpretación](docs/diorama-campamento.md).

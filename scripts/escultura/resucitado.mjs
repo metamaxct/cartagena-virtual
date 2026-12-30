@@ -11,9 +11,9 @@ const crema = [0.8, 0.73, 0.6], laton = [0.9, 0.66, 0.25], plata = [0.78, 0.76, 
 
 // ---------- portapasos ---------- la vara pasa a VARA.x del cuello y descansa en el hombro s
 export const VARA = { x: 0.153, y: 1.53 };
-function porta(s, dos, spec) {
+function porta(s, dos, spec, med = 0) {
   const alza = [[s * 0.285, 1.23, 0.13], [s * 0.252, 1.47, 0.215]], libre = dos ? [[-s * 0.12, 1.2, 0.2], [s * 0.05, 1.395, 0.3]] : s > 0 ? abajoR : abajoL, da = [-s * 0.42, 0.85, 0.12], pa = [-s * 0.75, -0.45, 0], dl = dos ? [s * 0.62, 0.72, 0.1] : null, pl = dos ? [s * 0.3, 0.1, -0.9] : [s, 0, 0];
-  return cofrade({ cara: 1, smile: 0, armL: s > 0 ? alza : libre, armR: s > 0 ? libre : alza, dir: s > 0 ? [da, dl] : [dl, da], palm: s > 0 ? [pa, pl] : [pl, pa], curl: s > 0 ? [0.5, 0.45] : [0.45, 0.5], ...spec }, { cin: null, faja: { caidas: 0 }, med: 0, tun: { hem: 0.075, w: 0.95 } });
+  return cofrade({ cara: 1, smile: 0, armL: s > 0 ? alza : libre, armR: s > 0 ? libre : alza, dir: s > 0 ? [da, dl] : [dl, da], palm: s > 0 ? [pa, pl] : [pl, pa], curl: s > 0 ? [0.5, 0.45] : [0.45, 0.5], ...spec }, { cin: null, faja: { caidas: 0 }, med, tun: { hem: 0.075, w: 0.95 } });
 }
 
 // ---------- capirotes ----------
@@ -36,9 +36,9 @@ function ladea(B, giro, cae, punta) {
   const N = [0, 1.46, -0.005], cg = cos(giro), sg = sin(giro), cc = cos(cae), sc = sin(cae), inv = (p) => { let [x, y, z] = sub(p, N); const w = smooth(-0.24, 0.03, y); const g = giro * w, c = cae * w; [x, y] = [x * cos(c) + y * sin(c), -x * sin(c) + y * cos(c)]; [x, z] = [x * cos(g) - z * sin(g), x * sin(g) + z * cos(g)]; const k = clamp((y - 0.24) / 0.74); return [N[0] + x - punta[0] * k * k, N[1] + y, N[2] + z - punta[1] * k * k]; }; void cg; void sg; void cc; void sc;
   for (const q of B.pieces) if (/capuz|mirada/.test(q.name)) { const f = q.sdf, n = q.nsdf, c = q.c; q.sdf = (p) => f(inv(p)); if (n) q.nsdf = (p) => n(inv(p)); if (typeof c === 'function') q.c = (p) => c(inv(p)); q.box = q.box.map((v, i) => v + (i < 3 ? -1 : 1) * (q.name === 'capuz' ? 0.09 : 0.03)); }
 }
-function capirote({ seed, libre, paso, giro, cae, punta, izq, dirI = null, palmI = [-1, 0, 0], curlI = 0.4, abre, vuelo }) {
-  const B = obra({ ...conHachote, armL: izq, seed, smile: 0 }); tunica(B, { libre, paso }); pies(B, [0.86, 0.86, 0.85]); mangas(B, { t: TELA, r: [0.07, 0.068, 0.06] }); manos(B, { glove: blanco, curl: [curlI, 0.95], dir: [dirI, conHachote.dir[1]], palm: [palmI, conHachote.palm[1]] });
-  capuz(B, { t: TELA, ribete: null, alto: 0.74, pico: 0.07 }); ladea(B, giro, cae, punta); fajin(B, { caidas: 1 }); capaRaso(B, { abre, vuelo }); hachote(B);
+function capirote({ seed, libre, paso, giro, cae, punta, izq, dirI = null, palmI = [-1, 0, 0], curlI = 0.4, abre, vuelo, cap = TELA, lleva = hachote, zap = [0.86, 0.86, 0.85], pose }) {
+  const B = obra({ ...conHachote, armL: izq, seed, smile: 0, ...pose }); tunica(B, { libre, paso }); pies(B, zap); mangas(B, { t: TELA, r: [0.07, 0.068, 0.06] }); manos(B, { glove: blanco, curl: [curlI, 0.95], dir: [dirI, conHachote.dir[1]], palm: [palmI, conHachote.palm[1]], ...pose });
+  capuz(B, { t: cap, ribete: null, alto: 0.74, pico: 0.07 }); ladea(B, giro, cae, punta); fajin(B, { caidas: 1 }); capaRaso(B, { abre, vuelo }); lleva(B);
   for (const q of B.pieces) if (/^(vara|follaje|corona)$/.test(q.name)) q.bone = 'hips'; // el hachote apoya en el suelo: no se mece con el cuerpo
   return B;
 }
@@ -99,6 +99,7 @@ function romano(spec, { oficial } = {}) {
 }
 void TINTE; void sqrt; void TORSO; void hombro;
 
+export { porta, capirote, romano, tunica as tunicaRaso, capaRaso };
 const defs = {
   r_portaI: () => porta(1, 1, { seed: 121, hair: 'corto', beard: 1, mustache: 0.8 }), r_portaI2: () => porta(1, 0, { seed: 128, hair: 'gris', old: 1 }), r_portaI3: () => porta(1, 1, { seed: 134, hair: 'corto' }),
   r_portaD: () => porta(-1, 1, { seed: 125, hair: 'corto' }), r_portaD2: () => porta(-1, 0, { seed: 131, hair: 'corto', beard: 0.7, mustache: 0.7 }), r_portaD3: () => porta(-1, 1, { seed: 139, hair: 'gris', mustache: 1 }),

@@ -62,7 +62,7 @@ const cargar = {
   campo: () => import('./campo.js'),
   lucia: () => import('./lucia.js'),
   marmenor: () => import('./marmenor.js'),
-  socorro: () => import('./socorro.js'),
+  ramos: () => import('./ramos.js'), piedad: () => import('./piedad.js'), socorro: () => import('./socorro.js'),
   sanpedro: () => import('./sanpedro.js'),
   resucitado: () => import('./resucitado.js'),
   campamento: () => import('./campamento.js'),
