@@ -1,4 +1,4 @@
-# La Piedad: un solo grupo, con los cuellos y el pelo de la propia talla; de las dos cabezas generadas aparte solo se toma la máscara del rostro, fundida punto a punto con el grupo.
+# La Piedad: el grupo, con las dos cabezas generadas aparte enteras, cada una con su pelo. La toca se abre hasta la raya del pelo, como en la imagen de Capuz, y el cuello de la Virgen baja hasta el escote.
 #   python scripts/escultura/tripo-piedad.py .talla/tripo-piedad3 .talla/tripo-piedad      (después de tripo-blender.py con cuerpo; las cabezas, cara y cristo, están en la segunda carpeta)
 import sys, os
 from tripo_zonas import *
@@ -33,45 +33,101 @@ def fijas(p, n):
     j = KP.query(p)[1]; R, V, A = COL[j].T; lejos = (np.linalg.norm(p - np.array([.21, 1.37, -.13]), axis=1) > .13) & (np.linalg.norm(p - np.array([.35, 1.10, .13]), axis=1) > .17); M = np.maximum(np.maximum(R, V), A); f = { q: cKDTree(s).query(p)[0] < .008 for q, s in T0.items() }; dado = np.any(list(f.values()), 0)
     f['manto'] |= ~dado & lejos & (p[:, 2] < 0) & (p[:, 1] > .12) & (A > R * 1.08) & (A >= V * .97); f['forro'] |= ~dado & lejos & VE[j] & (p[:, 1] > .5) & (V > R * 1.03) & (V > A * 1.10) & (M > .2); f['tunica'] |= ~dado & lejos & VE[j] & (p[:, 1] > .18) & (R > V * 1.9) & (R > A * 1.6) & (M > .2); return f
 nom, z, peso = zonas(pieza('cuerpo'), clases, fijas, dureza=14, fe=.004, isla=160);
-# ---------- las máscaras: sitio y tamaño por los rasgos que pintó Tripo ----------
+# ---------- las cabezas: sitio y tamaño por los rasgos que pintó Tripo ----------
 FRENTE = (0, 0, 0, .22, 0, .42)
 def encara(c, pa, vista, pb, w): a = nivel(vieja(c), 0); k, R, t = lleva(marca(a[0], a[1], a[3], FRENTE, pa), marca(P, Q, I, vista, pb), w); print(c, 'tamaño', round(k, 3)); return k, R, t
 EV = encara('cara', [(420, 458), (353, 365), (488, 365), (420, 505), (420, 575), (420, 205)], (35, 0, .17, 1.38, 0, .36), [(659, 433), (611, 318), (743, 353), (668, 497), (659, 642), (686, 200)], [.6, 1, 1, 1, .6, .8])
 EC = encara('cristo', [(420, 398), (355, 325), (485, 325), (420, 455), (420, 575), (420, 290), (420, 200)], (45, 20, .33, 1.14, .14, .3), [(452, 482), (517, 402), (549, 552), (362, 536), (196, 605), (586, 445), (683, 413)], [.8, 1, 1, 1, .6, .8, .6])
+EC = (EC[0] * 1.05, EC[1], EC[2] - .05 * EC[0] * EC[1] @ np.array([0, .24, 0]))   # la cabeza llena el hueco de la mano
 suya = lambda X, E: (X - E[2]) @ E[1] / E[0]
-peso[np.linalg.norm(P - np.array([.35, 1.10, .13]), axis=1) > .19, nom.index('pelo')] = 0   # pelo, solo en su cabeza
-q = suya(P, EC); x, y, zz = q.T; pecho = (np.linalg.norm(q - np.array([0, .2, 0]), axis=1) < .24) & (((y < .165) & (zz > -.045) & (x > -.05) & (x < .10)) | ((y < .19) & (x > .04) & (x < .10) & (zz > -.03) & (zz < .04)) | ((y < .115) & (abs(x) < .13))); peso[pecho] *= np.array(nom) != 'pelo'; peso[pecho, nom.index('carne')] += peso[pecho].sum(1) < .3; regazo = (peso.argmax(1) == nom.index('carne')) & (P[:, 2] < -.105) & (P[:, 1] > .55) & (P[:, 1] < 1.08) & (abs(P[:, 0]) < .3); peso[regazo] = 0; peso[regazo, nom.index('tunica')] = 1; sien = (x < -.02) & (y > .19) & (y < .37) & (zz > -.09) & (np.linalg.norm(q - np.array([0, .23, 0]), axis=1) < .17) & ((np.hypot(x / .066, (y - .24) / .083) > .93) | (zz < .026)); peso[sien] = 0; peso[sien, nom.index('pelo')] = 1; barba = (y > .140) & (y < .205) & (zz > .022) & (abs(x) < .085); peso[barba] = 0; peso[barba, nom.index('pelo')] = 1   # el cuello y el hombro, despejados; bajo el mentón, barba
+# Abertura de la toca, vista de frente a la cabeza de la Virgen (lámina de 1100 puntos, 0,42 de lado): raya del pelo, sienes, cuello y escote
+def lazo(p, n=1200):
+    p = np.array(p, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([p, p[:1]]), axis=0), axis=1))]; t = np.linspace(0, d[-1], n, endpoint=False); c = np.column_stack([np.interp(t, d, np.r_[p[:, k], p[0, k]]) for k in (0, 1)]); c = gaussian_filter(c, (16, 0), mode='wrap'); return np.column_stack([(c[:, 0] / 1100 - .5) * .42, .2 - (c[:, 1] / 1100 - .5) * .42])
+BOCA = lazo([(560, 172), (450, 188), (362, 245), (308, 330), (285, 430), (282, 540), (288, 660), (290, 780), (292, 880), (314, 962), (385, 1000), (455, 1012), (540, 1000), (606, 972), (655, 922), (690, 838), (705, 730), (738, 610), (760, 500), (766, 400), (744, 300), (670, 206)]); KB = cKDTree(BOCA)
+def dentro(q):
+    d, j = KB.query(q[..., :2]); t = np.roll(BOCA, -3, 0) - np.roll(BOCA, 3, 0); v = q[..., :2] - BOCA[j]; return d * np.sign(t[j][..., 0] * v[..., 1] - t[j][..., 1] * v[..., 0]) * SENTIDO   # positivo dentro
+SENTIDO = 1; SENTIDO = np.sign(dentro(np.array([[0., .2, 0.]]))[0])
+nal = lambda q: nom.index(q)
+def limpia(p, w):
+    w = w.copy(); q = suya(p, EC); x, y, zz = q.T; w[np.linalg.norm(p - np.array([.35, 1.10, .13]), axis=1) > .19, nal('pelo')] = 0
+    pecho = (np.linalg.norm(q - np.array([0, .2, 0]), axis=1) < .24) & (((y < .165) & (zz > -.045) & (x > -.05) & (x < .10)) | ((y < .19) & (x > .04) & (x < .10) & (zz > -.03) & (zz < .04)) | ((y < .115) & (abs(x) < .13))); w[pecho] *= np.array(nom) != 'pelo'; w[pecho, nal('carne')] += w[pecho].sum(1) < .3
+    regazo = (w.argmax(1) == nal('carne')) & (p[:, 2] < -.105) & (p[:, 1] > .55) & (p[:, 1] < 1.08) & (abs(p[:, 0]) < .3); w[regazo] = 0; w[regazo, nal('tunica')] = 1
+    # La toca es verde por donde enmarca la cara; el azul empieza detrás de la corona y en los hombros
+    q = suya(p, EV); x, y, zz = q.T; toca = (np.linalg.norm(q - np.array([0, .22, 0]), axis=1) < .26) & (y > .095) & (zz > -.045) & (w[:, nal('tunica')] < .5) & (p[:, 2] < .12); w[toca] = 0; w[toca, nal('forro')] = 1; return w
+peso = limpia(P, peso); KD0 = cKDTree(P)
 _, vec = cKDTree(np.hstack([P, Q * .012])).query(np.hstack([P, Q * .012]), k=13)
 for _ in range(26): peso = peso[vec].mean(1)   # las lindes, sin dientes
+# ---------- las dos cabezas ----------
+LM = {c: Lamina(vieja(c)) for c in ('cara', 'cristo')}
+for c, n in (('cara', 'tripo-piedad-cara'), ('cristo', 'tripo-piedad-cristo')): LM[c].C = np.asarray(Image.open(os.path.join(O, n + '.png')).convert('RGB')).astype(np.float32) / 255 * (np.array([1.045, 1, .97]) if c == 'cristo' else 1)
+OJO = .0328, .2485   # centro de cada ojo; la mirada baja al rostro del Hijo
+M = LM['cara']; g = M.C @ LUZ; x, y, zz = np.moveaxis(M.p, -1, 0); frente = M.hay & (zz > .03); malo = frente & (((abs(x) < .034) & (y > .115) & (y < .172) & (M.ny < -.15) & (g < .43)) | ((abs(x) < .016) & (y > .235) & (y < .262) & (g < .30))); malo = difuso(malo, 3) > .08; M.tapa(malo & frente, frente & ~malo & (g > .43) & (abs(x) < .06) & (y > .10) & (y < .27))
+for s in (-1, 1):
+    e = np.hypot((x - s * OJO[0]) / .0195, (y - OJO[1]) / .0082); k = frente & (e < 1); w = 1 - suave(.35, 1, e[k]); B = frente & (e < 1.25); _, j = cKDTree(M.p[B][:, :2]).query(M.p[k][:, :2] - w[:, None] * np.array([.0036, -.0022])); M.C[k] = M.C[B][j]
+def gesto(p):
+    # Párpado bajo, entrecejo alzado y comisuras caídas
+    x, y, zz = p.T; f = zz > .02; dy = np.zeros(len(p))
+    for s in (-1, 1):
+        u = (x - s * OJO[0]) / .024; a = np.maximum(0, 1 - u * u); v = y - (OJO[1] + .0045); dy -= .0052 * a * np.where(v > 0, 1 - suave(0, .0125, v), 1 - suave(0, .0115, -v)); dy += .0042 * np.exp(-((x - s * .013) / .010) ** 2 - ((y - .2735) / .0085) ** 2); dy -= .0013 * np.exp(-((x - s * .017) / .006) ** 2 - ((y - .1765) / .005) ** 2)
+    r = p.copy(); r[:, 1] += dy * f; return r
+def oscuro_en(c, u): return color_en(LM[c], u) @ LUZ
+def normales(X, t):
+    _, v = np.unique(X.round(5), axis=0, return_inverse=True); v = v.ravel(); e = X[t]; n = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]); s = np.zeros((v.max() + 1, 3)); [np.add.at(s, v[t[:, k]], n) for k in range(3)]; s /= np.maximum(np.linalg.norm(s, axis=1), 1e-12)[:, None]; return s[v]
+def mayor(X, t):
+    # Se queda con la pieza grande: fuera las hilachas del corte
+    _, v = np.unique(X.round(5), axis=0, return_inverse=True); e = v.ravel()[t]; n = v.max() + 1; _, g = connected_components(coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), shape=(n, n)), directed=False); k = np.bincount(g[e[:, 0]]); return t[k[g[e[:, 0]]] > .2 * k.max()]
+def cabeza(c, i, S):
+    a, b, u, t = nivel(vieja(c), i); K, R, d = EV if c == 'cara' else EC
+    if c == 'cara':
+        a = gesto(a); X = K * a @ R.T + d; h, lejos, n = S.mide(X); y = a[:, 1]; w = suave(.085, .040, y) * (np.abs(h) < .08) * (a[:, 2] > -.06); f0 = dentro(a); X = X - n * ((h + .0035 - .004 * suave(-.004, .012, f0)) * w)[:, None]; fuera = (1 - suave(-.004, .006, f0)) * suave(.09, .12, y); h, lejos, n = S.mide(X); X = X - n * (np.maximum(0, h + .005) * fuera * (np.abs(h) < .05))[:, None]; N2 = normales(X, t)   # el pelo, por debajo de la toca
+        f = np.minimum(.007 + f0, y - .012); f = np.where((y < .115), f, .01); X, t = corta(X, t, f)
+    else:
+        X = K * a @ R.T + d; N2 = b @ R.T; y = a[:, 1]; _, v = cKDTree(a).query(a, k=16); g = oscuro_en(c, u)
+        for _ in range(3): g = g[v].mean(1)
+        w = suave(.17, .23, y) * suave(.045, -.005, a[:, 2] - .10 * suave(.30, .36, y)); h, t2, n = PELO.mide(X); X = X + n * (np.clip(.002 - h, 0, .045) * (1 - suave(.01, .03, t2)) * w)[:, None]   # la melena llena el cráneo de la talla
+        cuello = np.maximum(suave(.30, .38, g) * suave(.176, .168, y), suave(.27, .33, g) * suave(.150, .142, y)) + suave(.146, .138, y) * suave(.012, .022, a[:, 0]) + suave(.166, .158, y) * suave(.004, .012, a[:, 0]) * suave(.072, .064, a[:, 2]) + suave(.117, .108, y) + suave(.142, .132, y) * suave(-.03, -.045, a[:, 2]) + suave(.172, .164, y) * suave(.066, .058, abs(a[:, 0])) * suave(.066, .058, a[:, 2]) * suave(-.04, -.03, a[:, 2]); X, t = corta(X, t, .5 - cuello); t = mayor(X, t); N2 = normales(X, t)
+    N2 /= np.maximum(np.linalg.norm(N2, axis=1), 1e-9)[:, None]; return X, N2, u, t
 if len(sys.argv) > 3 and sys.argv[3] == 'zonas':
     L = Lamina(pieza('cuerpo')); h = L.hay; j = cKDTree(np.hstack([P, Q * .004])).query(np.hstack([L.p[h], L.n[h] * .004]))[1]; pal = np.array([[.95, .75, .6], [.1, .3, .9], [.2, .8, .2], [.8, .1, .1], [.95, .95, .2], [1, 1, 1], [.3, .15, .05], [.5, .5, .5], [1, .5, 0], [1, .5, .7]]); L.C[h] = pal[z[j]]; Image.fromarray((np.clip(L.C[tuple(distance_transform_edt(~h, return_distances=False, return_indices=True))], 0, 1) * 255).astype(np.uint8)).save(sys.argv[4]); sys.exit()
-# Borde de cada máscara en el sistema de su cabeza: positivo dentro, en metros. La de la Virgen acaba bajo la toca y la de Cristo, dentro del pelo y bajo la barba
-def ovalV(q): x, y, zz = np.moveaxis(q, -1, 0); arriba = y > .215; return np.minimum((1 - np.hypot(x / .066, (y - .215) / np.where(arriba, .082, .083))) * .07, zz + .01)
-def ovalC(q): x, y, zz = np.moveaxis(q, -1, 0); arriba = y > .24; return np.minimum((1 - np.hypot(x / .066, (y - .24) / np.where(arriba, .083, .118))) * .07, (zz - .022 - 1.5 * np.maximum(0, .195 - y)) * .7)   # continua: el corte sale limpio también en la sien y la mandíbula
-CARAS = (('cara', EV, ovalV, 'forro'), ('cristo', EC, ovalC, 'pelo'))
 # ---------- color ----------
+M = LM['cristo']; k = M.hay & (M.p[..., 1] > .13) & (M.p[..., 1] < .24) & (abs(M.p[..., 0]) > .07) & (M.C @ LUZ < .3); MELENA = np.median(M.C[k], 0) * 1.7; print('melena', MELENA)
 CARNE_C, CARNE_V = np.array([.625, .548, .478]), np.array([.71, .56, .465])
-L = Lamina(pieza('cuerpo')); T = pinta(L, pieza('cuerpo'), nom, peso, { 'carne': (CARNE_C, .15, .45, 0), 'carneV': (CARNE_V, .15, .45, 0), 'manto': ([.052, .150, .215], .9, .8, 0), 'forro': ([.250, .295, .225], .8, .7, 0), 'tunica': ([.235, .058, .066], .9, .7, 0), 'lino': ([.47, .41, .31], .35, 1.2, 0), 'pelo': ([.112, .066, .045], 0, .9, 0), 'roca': ([.20, .165, .135], .9, .5, 0) }, 20, .006)
-en = lambda q: T == nom.index(q); p = L.p.reshape(-1, 3); forma = L.p.shape[:2]; qv, qc = suya(L.p, EV), suya(L.p, EC)
+L = Lamina(pieza('cuerpo')); T = pinta(L, pieza('cuerpo'), nom, peso, { 'pelo': (MELENA, 0, .9, 0), 'carne': (CARNE_C, .15, .45, 0), 'carneV': (CARNE_V, .15, .45, 0), 'manto': ([.052, .150, .215], .9, .8, 0), 'forro': ([.205, .240, .170], .8, .7, 0), 'tunica': ([.175, .052, .068], .9, .7, 0), 'lino': ([.47, .41, .31], .35, 1.2, 0), 'roca': ([.20, .165, .135], .9, .5, 0) }, 20, .006)
+en = lambda q: T == nom.index(q); p = L.p.reshape(-1, 3); forma = L.p.shape[:2]
 # Vetas de la tela y de la piel, para que ninguna zona quede plana
 x, y, zz = np.moveaxis(L.p, -1, 0); nube = np.sin(x * 23 + 3 * np.sin(y * 17)) * np.sin(y * 29 + 2 * np.sin(zz * 19 + x * 7)); fina = np.sin(x * 71 + 4 * np.sin(zz * 37)) * np.sin(y * 83 + 3 * np.sin(x * 41)); piel = difuso(en('carne') | en('carneV'), 1)[..., None]
 L.C = L.C * (1 + piel * (nube[..., None] * np.array([.035, .015, .0]) + fina[..., None] * np.array([.018, .022, .026])) + (1 - piel) * (nube * .05 + fina * .035)[..., None])
-# Mechones: rayas que bajan de la coronilla
-a = np.arctan2(qc[..., 0], qc[..., 2] + .02); hebra = np.sin(a * 46 + 5 * np.sin(qc[..., 1] * 26 + 2 * a)) * .6 + np.sin(a * 121 + 7 * np.sin(qc[..., 1] * 31 + a)) * .4; L.C = L.C * (1 + difuso(en('pelo'), 1) * hebra * .42)[..., None]
-# Junto a cada máscara, la talla toma el color que la máscara tiene en su borde: no hay salto de tono en la costura
-LM = {c: Lamina(vieja(c)) for c, *_ in CARAS}
-for c, n in (('cara', 'tripo-piedad-cara'), ('cristo', 'tripo-piedad-cristo')): LM[c].C = np.asarray(Image.open(os.path.join(O, n + '.png')).convert('RGB')).astype(np.float32) / 255 * (np.array([1.045, 1, .97]) if c == 'cristo' else 1)
-for c, E, oval, borde in CARAS:
-    M = LM[c]; b = M.hay & (np.abs(oval(M.p)) < .006); b[::1, 1::2] = False; K = cKDTree(M.p[b]); col = M.C[b]; q = suya(L.p, E); f = oval(q); k = L.hay & (f > -.035) & (np.linalg.norm(q - np.array([0, .23, 0]), axis=-1) < .2) & (en('carne') | en('carneV') | en('pelo')); d, j = K.query(q[k], k=24); w = 1 / np.maximum(d, .004); w /= w.sum(1, keepdims=True); nuevo = (col[j] * w[..., None]).sum(1); oscuro = nuevo @ LUZ < .17; igual = np.where(en('pelo')[k], oscuro, ~oscuro); a = (suave(-.035, -.004, f[k]) * igual)[:, None]; L.C[k] = L.C[k] * (1 - a) + nuevo * a
+# Junto al cuello, la talla toma el color de cada cabeza: no hay salto de tono
+for c, E, r in (('cara', EV, .30), ('cristo', EC, .30)):
+    M = LM[c]; g = M.C @ LUZ; y = M.p[..., 1]; b = M.hay & (y < .135) & (y > (.02 if c == 'cara' else .10)) & (M.p[..., 2] > -.02) & (g > .40); col = np.median(M.C[b], 0); k = L.hay & en('carne'); q = suya(L.p, E); a = (suave(r, .12, np.linalg.norm(q - np.array([0, .16, 0]), axis=-1)) * k)[..., None]; m = np.median(L.C[k], 0); L.C = L.C * (1 - a + a * col / m)
+# Donde la melena toca el cuello, sombra de pelo: tapa la junta
+M = LM['cristo']; b = M.hay & (M.C @ LUZ < .3) & (M.p[..., 1] > .17) & (abs(M.p[..., 0]) > .06); b[::1, 1::3] = False; pelo = EC[0] * M.p[b] @ EC[1].T + EC[2]; k = L.hay & en('carne') & (np.linalg.norm(suya(L.p, EC) - np.array([0, .18, 0]), axis=-1) < .2); d, _ = cKDTree(pelo).query(L.p[k]); a = suave(.006, .002, d)[:, None]; L.C[k] = L.C[k] * (1 - a) + MELENA * .6 * a
+# Tres colores lisos para los ribetes, en un hueco de la lámina
+hueco = distance_transform_edt(~L.hay); hueco[:30] = hueco[-30:] = 0; hueco[:, :30] = hueco[:, -30:] = 0; TINTA = {}
+for q, c in (('ribete', (.42, .42, .28)), ('cenefa', (.60, .43, .17)), ('sombra', (.085, .105, .075))):
+    j = np.unravel_index(hueco.argmax(), hueco.shape); r = int(min(20, hueco[j] - 2)); print(q, 'hueco', r); L.C[j[0] - r:j[0] + r, j[1] - r:j[1] + r] = c; L.hay[j[0] - r:j[0] + r, j[1] - r:j[1] + r] = True; hueco[max(0, j[0] - 70):j[0] + 70, max(0, j[1] - 70):j[1] + 70] = 0; TINTA[q] = np.array([(j[1] + .5) / N, (j[0] + .5) / N])
 L.guarda(D, 'tripo-piedad')
 for c, n in (('cara', 'tripo-piedad-cara'), ('cristo', 'tripo-piedad-cristo')): LM[c].guarda(D, n)
-# ---------- montaje: cada máscara baja a la talla en su borde y la talla se hunde bajo ella ----------
-for i in range(4):
-    P, Q, U, I = G[i]; S = Suelo(P, Q, I); P2 = P.copy(); sobra = np.zeros(len(P), bool)
-    for c, E, oval, borde in CARAS:
-        # Bajo la máscara, lo que asome de la talla retrocede hasta quedar por detrás de ella
-        q = suya(P, E); a0 = nivel(vieja(c), 0)[0]; a0 = a0[(a0[:, 2] > -.02) & (oval(a0) > -.01)]; f = np.where((np.linalg.norm(q - np.array([0, .23, .03]), axis=1) < .16) & (q[:, 2] > -.03), oval(q), -1); d, m = cKDTree(a0[:, :2]).query(q[:, :2], k=4); fondo = a0[m, 2].min(1); h = suave(-.003, .003, f) * (d[:, 0] < .01); P2 -= (np.maximum(0, q[:, 2] - fondo + .012) * h * E[0])[:, None] * E[1][:, 2] + Q * (.004 * suave(-.001, .006, f))[:, None]
-        a, b, u, t = nivel(vieja(c), i); g = oval(a); a2, t2 = corta(a, t, g); X = E[0] * a2 @ E[1].T + E[2]; N2 = b @ E[1].T; h, lejos, n = S.mide(X); g = oval(a2); w = suave(0, .016, g)
-        # En el borde se posa sobre la talla (dos décimas por encima); hacia dentro recupera su relieve
-        Y = X - n * ((h - .0010) * (1 - w) * (np.abs(h) < .05))[:, None]; N2 = n * (1 - w)[:, None] + N2 * w[:, None]; N2 /= np.maximum(np.linalg.norm(N2, axis=1), 1e-9)[:, None]; escribe(pieza(c + '-puesto'), i, Y, N2, u, t2)
-    escribe(pieza('cuerpo-puesto'), i, P2, Q, U, I)
+# ---------- montaje ----------
+def encoge(P):
+    # El cráneo de Cristo venía largo de atrás y de arriba: se recoge con la mano que lo sostiene, y el antebrazo lo acompaña
+    q = suya(P, EC); x, y, zz = q.T; w = suave(.31, .15, np.linalg.norm(q - np.array([0, .25, 0]), axis=1)) * suave(.12, .20, y) * (P[:, 1] < 1.24); r = q.copy(); r[:, 1] -= np.maximum(0, y - .22) * .17 * w; r[:, 2] += np.maximum(0, .02 - zz) * .26 * w; return EC[0] * r @ EC[1].T + EC[2]
+def ribete(P, Q, I, desde, hasta, r, cuenta, tinta, gajos):
+    """Cordón de cuentas sobre el borde de la abertura, de un punto a otro del lazo."""
+    n = len(BOCA); m = np.arange(desde, hasta if hasta > desde else hasta + n) % n; B, M = puntos(P, Q, I, 900000); q = suya(B, EV); k = (q[:, 2] > -.05) & (KB.query(q[:, :2])[0] < .006) & (np.linalg.norm(B - np.array([.2, 1.32, -.08]), axis=1) < .26); B, M, q = B[k], M[k], q[k]; T2 = cKDTree(q[:, :2]); _, j = T2.query(BOCA[m], k=60); z = q[j, 2]; z = np.where(z > np.quantile(z, .9, axis=1, keepdims=True) - .012, z, np.nan); z = np.nanmedian(z, 1); z = gaussian_filter(z, 7, mode='nearest')
+    c = np.column_stack([BOCA[m], z]) * EV[0] @ EV[1].T + EV[2]; t = np.gradient(c, axis=0); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; o = np.linspace(0, s[-1], max(8, int(s[-1] / cuenta * (6 if gajos > 5 else 2)))); c = np.column_stack([np.interp(o, s, c[:, e]) for e in range(3)]); t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; f = EV[1][:, 2]; u = np.cross(t, f); u /= np.linalg.norm(u, axis=1)[:, None]; v = np.cross(u, t); punta = np.minimum(1, np.minimum(o, o[-1] - o) / .012); g = r * (.74 + .26 * np.abs(np.sin(o / cuenta * np.pi))) * punta ** .5; a = np.linspace(0, 2 * np.pi, gajos + 1); return (c + f * .0012)[:, None] + (u[:, None] * np.cos(a)[:, None] + v[:, None] * np.sin(a)[:, None]) * g[:, None, None], TINTA[tinta]
+def forro(P, Q, I, filas):
+    """Vuelta interior de la toca: del borde de la abertura hacia la nuca, por detrás del pelo."""
+    B, M = puntos(P, Q, I, 900000); q = suya(B, EV); k = (q[:, 2] > -.05) & (KB.query(q[:, :2])[0] < .006) & (np.linalg.norm(B - np.array([.2, 1.32, -.08]), axis=1) < .26); q = q[k]; m = np.arange(0, len(BOCA) + 1, 12) % len(BOCA); z = np.quantile(q[cKDTree(q[:, :2]).query(BOCA[m], k=60)[1], 2], .7, axis=1); z = gaussian_filter(z, 2, mode='wrap'); X = []
+    for a in np.linspace(0, 1, filas): b = BOCA[m] * 1; c = np.array([0, .24]); s = 1 + .05 * np.sin(a * np.pi) - .45 * a ** 3; X.append(np.column_stack([c + (b - c) * s, z * (1 - a) - .075 * a - .002]))
+    return np.array(X) @ (EV[0] * EV[1].T) + EV[2], TINTA['sombra']
+en_lazo = lambda x, y: int(np.abs(BOCA - np.array([(x / 1100 - .5) * .42, .2 - (y / 1100 - .5) * .42])).sum(1).argmin()); peso0 = peso; P0 = P
+for i in range(1 if 'rapido' in sys.argv else 4):
+    P, Q, U, I = G[i]; w = peso0[KD0.query(P)[1]] if i else peso0; P = encoge(P); S = Suelo(P, Q, I); PELO = Suelo(P, Q, I[(w[:, nal('carneV')][I] < .12).all(1)])
+    for c in ('cara', 'cristo'): CR = cabeza(c, i, S); escribe(pieza(c + '-puesto'), i, *CR)
+    q = suya(P, EV); f = -dentro(q); f = np.where((q[:, 2] > -.045) & (P[:, 2] < .1) & (np.linalg.norm(q - np.array([0, .18, 0]), axis=1) < .27), f, .02)   # abre la toca y el escote
+    q = suya(P, EC); x, y, zz = q.T; mano = suave(.15, .45, w[:, nal('carneV')] + w[:, nal('manto')] + w[:, nal('tunica')] + w[:, nal('forro')]); X, N2, u, t = cabeza('cristo', 0, S) if i else CR; H = Suelo(X, N2, t); h, t2, n = H.mide(P); cerca = np.linalg.norm(q - np.array([0, .24, 0]), axis=1) < .2; P = P - n * (np.maximum(0, h + .005 + .009 * (q[:, 2] > .02)) * (1 - suave(.020, .040, h)) * (1 - suave(.006, .03, t2)) * (1 - mano) * cerca)[:, None]; P2, I2 = corta(P, I, f)   # la cabeza de la talla se hunde bajo la suya; la mano, no
+    P3, Q3, U3, I3 = P2, Q, U, I2; fino = [9, 7, 5, 4][i]
+    for x in (ribete(P, Q, I, en_lazo(702, 740), en_lazo(292, 880), .0036, .0062, 'ribete', fino), ribete(P, Q, I, en_lazo(297, 915), en_lazo(668, 895), .0046, .0085, 'cenefa', fino)): P3, Q3, U3, I3 = anade(P3, Q3, U3, I3, *x)
+    x, tinta = forro(P, Q, I, 7); P3, Q3, U3, I3 = anade(P3, Q3, U3, I3, x[:, ::-1], tinta); P3, Q3, U3, I3 = anade(P3, Q3, U3, I3, x, tinta)
+    escribe(pieza('cuerpo-puesto'), i, P3, Q3, U3, I3)

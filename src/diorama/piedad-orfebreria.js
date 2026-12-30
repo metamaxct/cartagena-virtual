@@ -128,9 +128,10 @@ export function cruzCierre(O, fino) {
   // Asas de plata por detrás, donde van las manos
   for (const s of [-1, 1]) { tubo(O, 'plataT', curva([[s * (m - 0.01), asa[1] - 0.085, z - 0.01], [s * asa[0], asa[1] - 0.08, asa[2]], [s * asa[0], asa[1], asa[2]], [s * asa[0], asa[1] + 0.08, asa[2]], [s * asa[0] * 0.98, c - m, z - 0.012]], 6), 0.0075, fino ? 8 : 5); }
 }
-// Ráfaga de la Virgen: aro ancho calado, con roleos y rosetas entre dos cordones, y haces de rayos. Centro en el origen, mira a +Z
+// Ráfaga de la Virgen: aro ancho calado, con roleos y rosetas entre dos cordones, haces de rayos y doce estrellas en las puntas. Centro en el origen, mira a +Z
 export function rafagaCalada(O, fino) {
-  const m = 'oroT', n = fino ? 72 : 32, aro = (r, g) => tubo(O, m, Array.from({ length: n + 1 }, (_, i) => [r * sin((i / n) * TAU), r * cos((i / n) * TAU), 0]), g, fino ? 8 : 5), en = (a, r, z = 0) => [r * sin(a), r * cos(a), z], R0 = 0.148, R1 = 0.212, N = 16;
+  const m = 'oroT', n = fino ? 72 : 32, aro = (r, g) => tubo(O, m, Array.from({ length: n + 1 }, (_, i) => [r * sin((i / n) * TAU), r * cos((i / n) * TAU), 0]), g, fino ? 8 : 5), en = (a, r, z = 0) => [r * sin(a), r * cos(a), z], R0 = 0.148, R1 = 0.212, N = 24;
+  for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * TAU, c = en(a, 0.352), R = 0.027; tubo(O, m, [en(a, R1), en(a, 0.34)], 0.0022, 5); for (let k = 0; k < 8; k++) { const g = (k / 8) * TAU, L = k % 2 ? R * 0.62 : R; tubo(O, m, [[c[0], c[1], 0], [c[0] + L * sin(a + g), c[1] + L * cos(a + g), 0]], (t) => 0.0052 * (1 - 0.9 * t), fino ? 6 : 4); } }
   aro(R0, 0.0062); aro(R0 + 0.011, 0.0032); aro(R1, 0.0062); aro(R1 - 0.010, 0.0028);
   for (let i = 0; i < N; i++) { const a = (i / N) * TAU, d = TAU / N;
     for (const s of [-1, 1]) { const P = []; for (let j = 0; j <= (fino ? 16 : 8); j++) { const t = j / (fino ? 16 : 8), g = t * 4.6, r = 0.026 * (1 - 0.72 * t); P.push(en(a + d / 2 + (s * (0.015 + r * sin(g) * 0.75 - 0.012)) / 0.18, 0.180 + s * 0.010 + r * cos(g) * 0.9, 0.004 * t)); } tubo(O, m, P, 0.0036, fino ? 6 : 4); }
@@ -138,11 +139,14 @@ export function rafagaCalada(O, fino) {
     // El haz: siete rayos, el del centro el más largo
     for (let k = -3; k <= 3; k++) { const L = 0.098 - 0.0135 * abs(k) - (k % 2 ? 0.012 : 0), g = a + (k * d) / 7.4, w = 0.0062, u = [cos(g), -sin(g)]; malla(O, m, (q, t) => { const r = R1 + 0.002 + L * t, h = w * (1 - 0.94 * t), x = h * sin(q), o = en(g, r); return [o[0] + u[0] * x, o[1] + u[1] * x, 0.0032 * (1 - 0.8 * t) * cos(q)]; }, fino ? 6 : 4, 2); } }
 }
-// Corazón de plata con los siete puñales, sobre el pecho. Origen en el corazón, mira a +Z
+// Corazón rojo con cerco de llamas de oro y los siete puñales: cuatro entran por un lado y tres por el otro, con las empuñaduras en arco. Origen en el corazón, mira a +Z
 export function corazonPunales(O, fino) {
-  const n = fino ? 28 : 14, m = 'plataT'; malla(O, m, (a, t) => { const q = PI * t, k = sin(q), x = k * sin(a), y = k * cos(a), lob = y > 0 ? 1 - 0.34 * Math.exp(-((x / 0.22) ** 2)) * y : 1 + 0.32 * -y * (1 - abs(x)); return [0.031 * x * (1 + 0.12 * y), 0.031 * y * lob, -0.018 * cos(q) * 1]; }, n, n / 2);
-  for (let i = 0; i < 7; i++) { const g = ((i - 3) / 3) * 1.38, u = [sin(g), cos(g)], v = [cos(g), -sin(g)], z = 0.012 + 0.006 * cos(g), p = (r, x, h) => [u[0] * r + v[0] * x, u[1] * r + v[1] * x, z + 0.10 * r + h];
-    malla(O, m, (q, t) => p(0.012 + 0.085 * t, 0.0042 * (0.5 + 0.5 * t) * sin(q), 0.0016 * cos(q)), 6, 2); // hoja, clavada en el corazón
-    tubo(O, m, [p(0.097, -0.017, 0.002), p(0.095, -0.008, 0), p(0.097, 0, 0), p(0.095, 0.008, 0), p(0.097, 0.017, 0.002)], 0.0034, fino ? 7 : 5); // cruz
-    tubo(O, 'oroT', [p(0.099, 0, 0), p(0.128, 0, 0)], 0.0040, fino ? 7 : 5); malla(O, m, (q, t) => p(0.133 - 0.0065 * cos(PI * t), 0.0065 * sin(PI * t) * sin(q), 0.0065 * sin(PI * t) * cos(q)), fino ? 10 : 6, fino ? 6 : 4); }
+  const n = fino ? 36 : 16, borde = (a) => { const c = cos(a), q = abs(sin(a)); return 0.035 * (c > 0 ? 1 - 0.36 * Math.exp(-(((a > PI ? TAU - a : a) / 0.42) ** 2)) + 0.10 * q : 1 + 0.34 * (-c) ** 5); }, en = (a, r, z) => [r * sin(a), r * cos(a), z];
+  malla(O, 'corazonRojo', (a, t) => { const r = borde(a) * sin((t * PI) / 2); return en(a, r, 0.006 + 0.022 * cos((t * PI) / 2)); }, n, fino ? 12 : 6);
+  tubo(O, 'oroT', Array.from({ length: n + 1 }, (_, i) => en((i / n) * TAU, borde((i / n) * TAU) + 0.0012, 0.006)), 0.0024, fino ? 7 : 4);
+  for (let i = 0; i < 30; i++) { const a = ((i + 0.5) / 30) * TAU, r = borde(a), L = i % 2 ? 0.013 : 0.020; tubo(O, 'oroT', [en(a, r, 0.004), en(a + 0.05, r + L * 0.55, 0.005), en(a, r + L, 0.004)], (t) => 0.0031 * (1 - 0.88 * t), fino ? 6 : 4); }
+  for (const [s, l] of [[-1, [0.62, 0.21, -0.2, -0.6]], [1, [0.5, 0.02, -0.46]]]) for (const g of l) { const u = [s * cos(g), sin(g)], v = [-u[1], u[0]], p = (r, x, h = 0) => [u[0] * r + v[0] * x, u[1] * r + v[1] * x, 0.013 + 0.16 * r + h];
+    malla(O, 'plataT', (q, t) => p(0.018 + 0.066 * t, 0.0036 * (0.45 + 0.55 * t) * sin(q), 0.0015 * cos(q)), 6, 2); // hoja, clavada en el corazón
+    tubo(O, 'oroT', [p(0.087, -0.0165), p(0.0835, -0.009), p(0.086, 0), p(0.0835, 0.009), p(0.087, 0.0165)], 0.0033, fino ? 7 : 5); for (const e of [-1, 1]) malla(O, 'oroT', (q, t) => p(0.088 + 0.0042 * cos(PI * t), e * 0.0175 + 0.0042 * sin(PI * t) * sin(q), 0.0042 * sin(PI * t) * cos(q)), 8, 5);
+    tubo(O, 'oroT', [p(0.087, 0), p(0.098, 0), p(0.109, 0)], (t) => 0.0034 + 0.0016 * sin(PI * t), fino ? 8 : 5); malla(O, 'oroT', (q, t) => p(0.113 - 0.0058 * cos(PI * t), 0.0058 * sin(PI * t) * sin(q), 0.0058 * sin(PI * t) * cos(q)), fino ? 10 : 6, fino ? 6 : 4); }
 }
