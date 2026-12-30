@@ -14,10 +14,8 @@ const V0 = ENTRADA / (LLEGA - 1.2), V1 = SALIDA / (CICLO - SALE - 1.2); // veloc
 export const lugar = (t) => { const u = hora(t), T = 2.4; if (u < LLEGA) { const q = LLEGA - u; return V0 * (q < T ? (q * q) / (2 * T) : q - T / 2); } if (u < SALE) return 0; const q = u - SALE; return -V1 * (q < T ? (q * q) / (2 * T) : q - T / 2); };
 export const andando = (t) => { const u = hora(t); return u < LLEGA ? min(1, (LLEGA - u) / 2.4) : u < SALE ? 0 : min(1, (u - SALE) / 2.4); };
 export const velo = (t) => { const u = hora(t); return u > CICLO - 3 ? suave(CICLO - 2.8, CICLO - 0.4, u) : 1 - suave(0.1, 2.2, u); };
-// Las flores: cuatro personas salen de la acera con el trono ya parado, las dejan en la puerta y se quedan allí
-export const OFRENDA = { ini: 42, dura: 9.5, largo: 3.3 };
-export const ofrece = (t) => { const u = hora(t); return OFRENDA.largo * (1 - suave(OFRENDA.ini, OFRENDA.ini + OFRENDA.dura, u)); }; // cuánto les falta
-export const ofreciendo = (t) => { const u = (hora(t) - OFRENDA.ini) / OFRENDA.dura; return u > 0 && u < 1 ? 4 * u * (1 - u) : 0; };
+// Las flores: cuatro personas esperan en la acera, delante del público y a la derecha de la puerta. Con el trono ya parado van en fila hasta el umbral, se vuelven hacia dentro y se quedan
+export const OFRENDA = { ini: 42, dura: 10.5, paso: 0.62, carril: 2.62 };
 
 // ---------- el trono ----------
 export const trono = { base: 1.46, vara: 12.5, y: 1.53, sep: 0.52, hombro: 0.153, fondo: 0.665, w: 2.36, l: 4.1 };
@@ -27,19 +25,28 @@ export const portan = () => { const o = [], { l, fondo, hombro } = trono, fuera 
 // ---------- el cortejo: posiciones con el trono parado en x = 0. [x, z, giro] ----------
 const W = -H, N = EJE - 2.45, S = EJE + 2.45, fila = (x0, x1, n, z) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / (n - 1), z, W]);
 export const tercio = {
-  capirotes: [...fila(-9.0, -19.6, 9, N), ...fila(-9.0, -19.6, 9, S)], estandarte: [-20.6, EJE, W], banderines: [-18.3, -15.8, -13.3, -10.8].map((x) => [x, EJE, W]), cruz: [-8.2, EJE, W],
+  capirotes: [...fila(-9.0, -19.6, 9, N), ...fila(-9.0, -19.6, 9, S)], estandarte: [-12.9, EJE, W], banderines: [-20.6, -18.9, -17.2, -15.5].map((x) => [x, EJE, W]), cruz: [-8.2, EJE, W],
   cabo: [-0.62, 6.72], // delante de las varas, en el sistema del trono
 };
 // Las promesas: gente de la calle, con su ropa y una vela, detrás del trono. Van sueltas, no en filas
 export function promesas(rnd, tope) { const o = []; for (let i = 0; i < 9000 && o.length < tope; i++) { const x = 7.7 + 12.4 * rnd() ** 1.15, z = EJE + (rnd() - 0.5) * 5.3; if (o.every(([a, b]) => hypot(a - x, (b - z) * 1.12) > 0.74)) o.push([x, z, W + (rnd() - 0.5) * 0.22]); } return o; }
-export const ramos = [[0.55, 2.2, PI], [-0.55, 2.3, PI], [0.72, 3.05, PI], [-0.7, 3.15, PI]]; // [H] quién lleva las flores no consta; sitio final, ante el umbral
+// [H] quién lleva las flores no consta. sale: dónde espera; llega: sitio final, ante el umbral; t: cuándo echa a andar
+export const ramos = [[3.0, -0.6, 2.2, 0], [3.72, -0.68, 3.02, 1.0], [4.44, 0.56, 2.25, 2.1], [5.16, 0.7, 3.05, 3.1]].map(([sale, x, z, t]) => {
+  const c = OFRENDA.carril, B = [[sale, c], [x + 1.3, c], [x + 0.25, c + (z > c ? 0.1 : 0.06)], [x, z]], P = Array.from({ length: 41 }, (_, i) => { const u = i / 40, v = 1 - u; return [0, 1].map((e) => v ** 3 * B[0][e] + 3 * v * v * u * B[1][e] + 3 * v * u * u * B[2][e] + u ** 3 * B[3][e]); }), S = [0]; for (let i = 1; i < 41; i++) S.push(S[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  return { P, S, L: S[40], t0: OFRENDA.ini + t, llega: [x, z] };
+});
+// Dónde está cada cual en el segundo t: [x, z, giro, velocidad 0..1]. Se vuelve al salir y al llegar sin dejar de pisar
+export function lleva(i, t) {
+  const { P, S, L, t0 } = ramos[i], T = 0.9, V = OFRENDA.paso, q = max(0, hora(t) - t0), D = L / V + T, d = q >= D ? L : q < T ? (V * q * q) / (2 * T) : q > D - T ? L - (V * (D - q) ** 2) / (2 * T) : V * (q - T / 2), k = q <= 0 || q >= D ? 0 : min(1, q / T, (D - q) / T); let j = 0; while (j < 39 && S[j + 1] < d) j++;
+  const u = min(1, max(0, (d - S[j]) / (S[j + 1] - S[j] || 1))), A = P[j], B = P[j + 1], rumbo = Math.atan2(B[0] - A[0], B[1] - A[1]), r = rumbo > 0 ? rumbo - 2 * PI : rumbo, g0 = suave(0, 0.55, d), g1 = suave(L - 0.75, L - 0.02, d); return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, (r * (1 - g1) - PI * g1) * g0 + 0.12 * (1 - g0), k];
+}
 export const barrido = (x, z, m = 0) => z > EJE - 2.75 - m && z < EJE + 2.75 + m;
 export const zonas = [
   [[-27.7, 0.7], [-2.2, 0.7], [-2.2, 2.35], [-27.7, 2.35]], [[2.2, 0.7], [15, 0.7], [15, 2.35], [2.2, 2.35]], [[-27.7, 8.9], [26.6, 8.9], [26.6, 10.75], [-27.7, 10.75]],
   [[13.2, -11], [17.2, -11], [16.6, 0], [26.6, 0], [26.6, 2.4], [13, 2.4]],
 ];
 export function gentio(rnd, tope, junto = 1) {
-  const o = [], ok = (x, z) => dentro(x, z) && !barrido(x, z, 0.12) && !farolas.some(([a, b]) => hypot(a - x, b - z) < 0.5) && ![caridad, vecina, serreta].some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.5);
+  const o = [], ok = (x, z) => dentro(x, z) && !barrido(x, z, 0.12) && !(x > 1.9 && x < 6.1 && z > 1.95 && z < 3) && !farolas.some(([a, b]) => hypot(a - x, b - z) < 0.5) && ![caridad, vecina, serreta].some((p) => enPoligono(x, z, p) || distancia(x, z, p, true) < 0.5);
   for (const p of zonas) { const xs = p.map((v) => v[0]), zs = p.map((v) => v[1]), x0 = min(...xs), x1 = max(...xs), z0 = min(...zs), z1 = max(...zs), n = Math.round((x1 - x0) * (z1 - z0) * 110); for (let i = 0; i < n; i++) { const x = rnd(x0, x1), z = rnd(z0, z1); if (!enPoligono(x, z, p) || !ok(x, z)) continue; const r = min(0.8, 0.46 + 0.007 * max(0, hypot(x, z - 3) - 9)) * junto * rnd(1, 1.15); if (o.every(([a, b]) => hypot(a - x, b - z) > r)) o.push([x, z]); } }
   return o.sort((a, b) => hypot(...a) - hypot(...b)).slice(0, tope);
 }
@@ -58,7 +65,7 @@ export const vistas = {
   conjunto: { texto: 'Conjunto', a: -0.42, b: 0.36, d: 72, t: [-1, 9.5, -4], momento: [34, CICLO, 50], vertical: { a: -0.42, b: 0.46, d: 118, t: [0, 9, -5] } },
   parada: { texto: 'La parada', a: -0.46, b: 0.16, d: 19, ancho: 1.8, t: [-0.6, 3.7, 4.2], momento: Q, vertical: { a: -0.5, b: 0.2, d: 30, t: [-0.4, 4.2, 4] } },
   trono: { ancla: P, texto: 'El trono', a: -0.86, b: 0.13, d: 9.8, ancho: 1.4, t: [0, 3.3, EJE] },
-  piedad: { ancla: P, texto: 'La Virgen de la Piedad', a: -1.4, b: 0.03, d: 4.3, ancho: 1.25, t: [-0.1, 3.95, EJE] },
+  piedad: { ancla: P, texto: 'La Virgen de la Piedad', a: -1.57, b: 0.04, d: 4.3, ancho: 1.25, t: [-0.1, 3.95, EJE] },
   rostro: { ancla: P, texto: 'La Virgen, de cerca', a: -1.15, b: 0.02, d: 1.5, ancho: 1.3, t: [-0.12, 4.42, EJE], vertical: { a: -1.4, b: 0.08, d: 2.1, t: [-0.12, 4.3, EJE] } },
   hijo: { ancla: P, texto: 'El Hijo en el regazo', a: -1.38, b: 0.2, d: 2.3, ancho: 1.4, t: [-0.4, 3.75, EJE] },
   torres: { ancla: P, texto: 'Torres de flor', a: -0.52, b: 0.08, d: 4.3, ancho: 1.3, t: [-1.3, 3.5, EJE + 0.7] },
@@ -68,10 +75,10 @@ export const vistas = {
   hombro: { ancla: P, texto: 'El hombro', a: -1.0, b: 0.1, d: 1.9, ancho: 1.2, t: [-5.9, 1.55, EJE + 0.7] },
   tercio: { ancla: P, texto: 'El tercio', a: -1.0, b: 0.16, d: 10.5, ancho: 1.5, t: [-15.5, 1.7, EJE] },
   capirote: { ancla: P, texto: 'El hábito', a: -0.92, b: 0.03, d: 2.7, ancho: 1.2, t: [-11.65, 1.45, N] },
-  banderines: { ancla: P, texto: 'Los banderines', a: -1.28, b: 0.1, d: 3.2, ancho: 1.3, t: [-15.8, 1.05, EJE] },
-  estandarte: { ancla: P, texto: 'El estandarte', a: -1.2, b: 0.06, d: 4.4, ancho: 1.2, t: [-20.6, 2.1, EJE] },
+  banderines: { ancla: P, texto: 'Los banderines', a: -1.05, b: 0.15, d: 4.1, ancho: 1.4, t: [-17.6, 1.1, EJE] },
+  estandarte: { ancla: P, texto: 'El estandarte', a: -1.2, b: 0.06, d: 4.6, ancho: 1.2, t: [-12.9, 2.3, EJE] },
   promesas: { ancla: P, texto: 'Las promesas', a: -0.62, b: 0.3, d: 8.6, ancho: 1.5, t: [12.4, 1.1, EJE] },
-  vela: { ancla: P, texto: 'Una vela', a: -2.06, b: 0.04, d: 1.6, ancho: 1.2, t: [9.4, 1.45, 4.75] },
+  vela: { ancla: P, texto: 'Una vela', a: -1.57, b: 0.24, d: 3.7, ancho: 1.3, t: [9.6, 1.35, 5.6] },
   flores: { texto: 'Las flores', a: PI - 0.08, b: 0.03, d: 6.0, ancho: 1.3, t: [0, 2.2, 2.9], momento: [OFRENDA.ini + 6, CICLO, 9], abre: true },
   puerta: { texto: 'La Caridad abierta', a: -0.62, b: 0.03, d: 6.4, ancho: 1.4, t: [0, 3.1, 0], momento: Q },
   patrona: { texto: 'La Patrona, dentro', a: 0.0, b: 0.02, d: 4.2, ancho: 1.2, t: [0, 3.2, -1.2] },

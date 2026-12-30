@@ -8,7 +8,7 @@ export const ficha = {
     'Las promesas. Cientos de personas siguen al trono para pedir o agradecer algo. También hay portapasos que cargan por promesa desde 1944.',
     'Los portapasos. La crónica de 2026 habla de unos ciento cincuenta.',
     'El tercio. Túnica de raso azul eléctrico; capuz, capa y fajín bordado en gris perla; zapato negro con hebilla de plata y lazo azul.',
-    'Las insignias. El estandarte es de 1953. Los cuatro banderines de terciopelo azul llevan una palabra cada uno: «Sine», «Labe», «Concepta» y «Originalis». Cierra una cruz de filigrana de 1945.',
+    'Las insignias. Los hachotes, de 2004, llevan luz de vela. El estandarte es de 1953. Los cuatro banderines de terciopelo azul llevan una palabra cada uno: «Sine», «Labe», «Concepta» y «Originalis». Cierra una cruz de filigrana de 1945.',
     'El trono. De caoba y plata, hecho por Raimundo Martínez Meca en 1987, a hombros y con velas de cera.',
   ],
   interpretado: [
@@ -22,7 +22,7 @@ export const ficha = {
   imaginado: [
     'Quién lleva las flores y cuántas personas son.',
     'Los toques para parar y seguir.',
-    'El dibujo de los bordados y la pintura del estandarte. Se han vuelto a dibujar, no se han copiado.',
+    'El dibujo de los bordados, del estandarte, de los hachotes y de la cruz. Siguen las fotografías de la agrupación, pero se han vuelto a dibujar; no se han copiado.',
     'La marcha y el coral. Se han compuesto para esta maqueta. La banda se oye, pero no se ve.',
     'Lo que falta: delante van los granaderos, el Santo Cáliz y el trono de la Insignia, que no caben en este tramo de calle.',
     'El reparto del público y todas las personas. Ninguna es un retrato.',

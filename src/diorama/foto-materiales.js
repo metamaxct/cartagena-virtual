@@ -80,6 +80,9 @@ export const modo = {
         #endif
         #ifdef RASO // el manto es raso, con brillo de hilo tendido; el oro y la plata de varas y barras, metal
           { float ra=step(.5,vTint.w), cr=step(.5,max(0.,1.-dot(vTint,vec4(1.)))); gRug=mix(gRug,.37+.10*pin2.r,ra); gSeda*=1.-.8*ra; gOro=max(gOro,cr*max(smoothstep(.45,.6,(base.r-base.b)/max(base.r,.01))*smoothstep(.38,.5,base.r),step(base.r+.02,base.b)*step(.4,base.g))); }
+          #if RASO > 1 // túnica y manto de raso liso: sin pelusa ni grano, con el brillo tendido a lo largo de la caída
+            { float rs=smoothstep(.5,.9,vTint.z+vTint.w); float fil=texture2D(uTrama,vec2((vObj.x+vObj.z)*26.,vObj.y*1.3)).r; gRug=mix(gRug,mix(.34,.47,smoothstep(.5,.9,vTint.z))+.07*fil,rs); { vec3 w=vObj; float ar=sin(w.x*27.+w.z*19.+2.6*sin(w.y*6.+w.x*5.))*sin(w.y*17.+3.*sin(w.x*9.-w.z*11.)); gAlt+=rs*.0018*(ar+.5*sin(w.y*41.+4.*ar+w.x*30.)*ar); } gSeda*=1.-.92*rs; gGrano=max(gGrano,rs*1.12); base*=mix(1.,.94+.12*fil,rs); }
+          #endif
         #endif
       #else
         gAlt+=clamp(dot(base,vec3(.3,.59,.11))/max(dot(antes,vec3(.3,.59,.11)),.02),0.,1.6)*.0035;

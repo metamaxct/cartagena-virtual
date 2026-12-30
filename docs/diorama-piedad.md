@@ -20,4 +20,7 @@ El resto, con lo interpretado y lo inventado, está en `src/diorama/piedad-ficha
 - La fila entera cuelga de un grupo que avanza hacia −X. Cada grupo dibuja su gente con la cámara pasada a su sistema.
 - Figuras: `node scripts/escultura/hacer.mjs piedad`.
 - La Virgen y el Cristo: grupo y dos cabezas generados aparte con Tripo (H2.5) a partir de láminas también generadas, sin fotos de la talla. `tripo-piedad.py` pone las cabezas y limpia la textura (con `tripo_zonas.py`); `tripo-paquete.mjs` guarda los paquetes. La corona y la ráfaga salen de `adornos-tallas`.
+- `piedad-orfebreria.js`: hachotes, estandarte y cruz de cierre, con sus vidrios. Se dibujan aparte y se ponen en la mano de cada figura.
+- El paño de pureza es una malla propia, ceñida a la talla: `python scripts/escultura/piedad-pano.py` (después de `tripo-piedad.py`) escribe `piedad-pano.js`.
+- Las flores: `lleva(i, t)` en `piedad-datos.js` da el sitio de cada persona. Esperan en la acera, entre el público, y van hasta el umbral por delante del trono, sin pasar por debajo.
 - Pruebas: `node --test tests/diorama-piedad.test.mjs`.

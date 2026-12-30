@@ -54,14 +54,14 @@ Han venido a ver llegar a una madre. Y muchos, a darle las GRACIAS.
 Entra hacia 0:12. Guárdalo como `02.mp3`.
 
 ```text
-Abre paso el ESTANDARTE. Terciopelo oscuro, flores de plata y una pintura en el centro.
+Aquí viene el ESTANDARTE. Oro calado sobre malla, con la cruz y el corazón en el centro.
 
 Lo bordaron en mil novecientos CINCUENTA Y TRES. Detrás viene el tercio.
 ```
 
 ### 03 · Raso y silencio
 
-Entra hacia 0:25. Guárdalo como `03.mp3`.
+Entra hacia 0:24. Guárdalo como `03.mp3`.
 
 ```text
 Túnica AZUL eléctrico; capa y capuz gris perla. Son los marrajos, los del Nazareno.
@@ -71,7 +71,7 @@ El fajín va bordado en ORO. Los zapatos llevan hebilla de plata, aunque casi na
 
 ### 04 · Cuatro palabras
 
-Entra hacia 0:39. Guárdalo como `04.mp3`.
+Entra hacia 0:38. Guárdalo como `04.mp3`.
 
 ```text
 Cuatro banderines, cuatro palabras en LATÍN. Hay que leerlas en orden.
@@ -81,7 +81,7 @@ Cuatro banderines, cuatro palabras en LATÍN. Hay que leerlas en orden.
 
 ### 05 · A hombros
 
-Entra hacia 0:51. Guárdalo como `05.mp3`.
+Entra hacia 0:50. Guárdalo como `05.mp3`.
 
 ```text
 Y aquí está la fuerza. Unos ciento CINCUENTA portapasos, codo con codo.
@@ -103,7 +103,7 @@ Encima han levantado un JARDÍN: cuatro torres de flor blanca, una en cada esqui
 
 ### 07 · Luz de cera
 
-Entra hacia 1:20. Guárdalo como `07.mp3`.
+Entra hacia 1:19. Guárdalo como `07.mp3`.
 
 ```text
 Delante arde un campo de VELAS. Velas de verdad, de las que gotean.
@@ -113,7 +113,7 @@ Delante arde un campo de VELAS. Velas de verdad, de las que gotean.
 
 ### 08 · La Piedad
 
-Entra hacia 1:30. Guárdalo como `08.mp3`.
+Entra hacia 1:29. Guárdalo como `08.mp3`.
 
 ```text
 [softly] Y ella. La Virgen de la PIEDAD, con su hijo muerto en el regazo.
@@ -137,7 +137,7 @@ Por eso los marrajos encargaron OTRA, para que recorriera las calles.
 
 ### 10 · Frente a frente
 
-Entra hacia 2:03. Guárdalo como `10.mp3`.
+Entra hacia 2:02. Guárdalo como `10.mp3`.
 
 ```text
 Cada Lunes Santo, el trono se PARA aquí. Una madre ante la otra.
@@ -147,7 +147,7 @@ Callan los tambores. Se reza la SALVE.
 
 ### 11 · Un ramo
 
-Entra hacia 2:12. Guárdalo como `11.mp3`.
+Entra hacia 2:11. Guárdalo como `11.mp3`.
 
 ```text
 Y alguien cruza con FLORES hasta la puerta. Son para la Patrona.
@@ -157,7 +157,7 @@ Desde dentro de la iglesia se ve ASÍ. No es mal sitio.
 
 ### 12 · Detrás, la gente
 
-Entra hacia 2:21. Guárdalo como `12.mp3`.
+Entra hacia 2:20. Guárdalo como `12.mp3`.
 
 ```text
 Ahora mira DETRÁS. No llevan túnica ni ensayan. Van con su abrigo y una vela.
@@ -169,7 +169,7 @@ Son las PROMESAS. Cientos de personas que pidieron algo, o que vienen a agradece
 
 ### 13 · Arriba otra vez
 
-Entra hacia 2:39. Guárdalo como `13.mp3`.
+Entra hacia 2:38. Guárdalo como `13.mp3`.
 
 ```text
 Un toque. Todos los hombros a la VEZ. Y la Piedad echa a andar.
@@ -179,7 +179,7 @@ Le queda un rato hasta SANTA MARÍA, donde la espera otra Salve.
 
 ### 14 · Una vela más
 
-Entra hacia 2:49. Guárdalo como `14.mp3`.
+Entra hacia 2:48. Guárdalo como `14.mp3`.
 
 ```text
 La llaman la procesión de las PROMESAS. Ya sabes por qué.

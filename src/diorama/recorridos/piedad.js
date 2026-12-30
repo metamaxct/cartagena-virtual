@@ -8,7 +8,7 @@ export const recorrido = [
     ['Han venido a ver llegar a una madre. Y muchos, a darle las *gracias*.', 'They have come to watch a mother arrive. And many of them, to say thank you.', 'Ils sont venus voir arriver une mère. Et beaucoup, lui dire merci.'],
   ]),
   escena('estandarte', ['Azul en la noche', 'Blue in the night', 'Du bleu dans la nuit'], [p(0, 'estandarte', { g: 0.35, z: [1.12, 0.9], hora: h(20) })], [
-    ['Abre paso el *estandarte*. Terciopelo oscuro, flores de plata y una pintura en el centro.', 'The standard leads the way. Dark velvet, silver flowers and a painting in the middle.', 'L’étendard ouvre la marche. Velours sombre, fleurs d’argent et une peinture au centre.'],
+    ['Aquí viene el *estandarte*. Oro calado sobre malla, con la cruz y el corazón en el centro.', 'Here comes the standard. Gold openwork on mesh, with the cross and the heart in the middle.', 'Voici l’étendard. De l’or ajouré sur un filet, avec la croix et le cœur au centre.'],
     ['Lo bordaron en mil novecientos *cincuenta y tres*. Detrás viene el tercio.', 'It was embroidered in {1953|nineteen fifty-three}. Behind it come the penitents.', 'Il a été brodé en {1953|mille neuf cent cinquante-trois}. Derrière viennent les pénitents.'],
   ]),
   escena('tercio', ['Raso y silencio', 'Satin and silence', 'Satin et silence'], [p(0, 'tercio', { corte: true, g: 0.35, z: [1.05, 0.86], hora: h(38) }), p(1, 'capirote', { g: 0.35, z: [1.1, 0.92], hora: h(44) })], [

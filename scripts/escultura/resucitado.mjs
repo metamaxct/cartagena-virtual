@@ -99,7 +99,7 @@ function romano(spec, { oficial } = {}) {
 }
 void TINTE; void sqrt; void TORSO; void hombro;
 
-export { porta, capirote, romano, tunica as tunicaRaso, capaRaso };
+export { porta, capirote, romano, tunica as tunicaRaso, capaRaso, ladea };
 const defs = {
   r_portaI: () => porta(1, 1, { seed: 121, hair: 'corto', beard: 1, mustache: 0.8 }), r_portaI2: () => porta(1, 0, { seed: 128, hair: 'gris', old: 1 }), r_portaI3: () => porta(1, 1, { seed: 134, hair: 'corto' }),
   r_portaD: () => porta(-1, 1, { seed: 125, hair: 'corto' }), r_portaD2: () => porta(-1, 0, { seed: 131, hair: 'corto', beard: 0.7, mustache: 0.7 }), r_portaD3: () => porta(-1, 1, { seed: 139, hair: 'gris', mustache: 1 }),
