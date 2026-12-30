@@ -32,7 +32,7 @@ export const recorrido = [
     ['Delante arde un campo de *velas*. Velas de verdad, de las que gotean.', 'In front burns a field of candles. Real candles, the kind that drip.', 'Devant brûle un champ de bougies. De vraies bougies, de celles qui coulent.'],
     ['[playfully] Imagina llevarlas a hombros, a compás y con *viento*.', 'Imagine carrying them on your shoulders, in step and in the wind.', 'Imaginez les porter sur l’épaule, au pas et avec du vent.'],
   ]),
-  escena('piedad', ['La Piedad', 'The Pietà', 'La Piété'], [p(0, 'piedad', { corte: true, g: 0.35, z: [1.14, 0.86], hora: h(46) }), p(1, 'rostro', { g: 0.3, z: [1.15, 0.92], hora: h(56) }), p(2, 'hijo', { g: 0.35, z: [1.12, 0.92], hora: h(62) })], [
+  escena('piedad', ['La Piedad', 'The Pietà', 'La Piété'], [p(0, 'piedad', { corte: true, g: 0.1, z: [1.1, 0.8], hora: h(46) }), p(1, 'rostro', { g: 0.3, z: [1.15, 0.92], hora: h(56) }), p(2, 'hijo', { g: 0.35, z: [1.12, 0.92], hora: h(62) })], [
     ['[softly] Y ella. La Virgen de la *Piedad*, con su hijo muerto en el regazo.', 'And her. Our Lady of Pity, with her dead son across her lap.', 'Et elle. La Vierge de la Piété, son fils mort sur les genoux.'],
     ['La talló José Capuz en mil novecientos veinticinco. Tiene una mano *alzada*, como quien pregunta por qué.', 'José Capuz carved her in {1925|nineteen twenty-five}. One hand is raised, as if asking why.', 'José Capuz l’a sculptée en {1925|mille neuf cent vingt-cinq}. Une main se lève, comme pour demander pourquoi.'],
     ['[softly] Él ya no pesa. Pesa *todo* lo demás.', 'He no longer weighs anything. Everything else does.', 'Lui ne pèse plus. C’est tout le reste qui pèse.'],

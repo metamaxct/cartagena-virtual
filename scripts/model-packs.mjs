@@ -25,7 +25,8 @@ for(const {id,cargar} of Object.values(dioramas)){
   const assets=['src/diorama/'+id+'.js','src/diorama/recorridos/'+id+'.js','assets/dioramas/mini/'+id+'.jpg',...[recursos].flat()];
   for(const name of readdirSync('assets/dioramas')){
     if(name.endsWith('-fino.bin.gz')&&assets.some(f=>f.endsWith('/'+name.replace('-fino',''))))assets.push('assets/dioramas/'+name);
-    if(name.endsWith('.webp')&&['encuentro','sanpedro','socorro','resucitado','piedad','ramos'].includes(id))assets.push('assets/dioramas/'+name);
+    const nueva=/^tripo-(piedad|ramos)/.exec(name)?.[1]; // las láminas de estos dos tronos son sólo de su maqueta
+    if(name.endsWith('.webp')&&(nueva?nueva===id:['encuentro','sanpedro','socorro','resucitado'].includes(id)))assets.push('assets/dioramas/'+name);
   }
   packs[id]=dependencies(assets).filter(f=>!common.includes(f));
   for(const lang of ['es','en','fr'])dependencies(['mp3','json'].map(ext=>'assets/dioramas/voz/'+id+'-'+lang+'.'+ext));
