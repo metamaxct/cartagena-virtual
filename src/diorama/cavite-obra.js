@@ -63,8 +63,9 @@ export function toldo(A) {
 export function piedra(A) { const E = A.E.piedra; monumento(A, { ...E, fino: A.fino }); }
 
 // ---------- el Ayuntamiento, con las piezas de su propia maqueta y cortado por detrás ----------
-export function palacio(A, E, propias) {
-  const O = new Obra(), pz = {}, det = A.det * 0.8, k = kit(O, pz, det, 1907), mats = delPalacio(A.uT), REP = { ...REPETIDAS, ...TALLAS }, g = new T.Group(); mats.cristal = mats.cristalOscuro; g.name = 'palacio'; const gt = new T.Group(), reloj = [], ye = -caras.sur.yaw; { const x = -caras.sur.x, z = -caras.sur.z; gt.position.set(PALACIO.x + x * cos(ye) + z * sin(ye), 0.1, PALACIO.z - x * sin(ye) + z * cos(ye)); gt.rotation.y = ye; g.add(gt); } A.reloj = reloj; const tallas = propias;
+// luces: deja encendidas las ventanas (la Velada de 1972, de noche)
+export function palacio(A, E, propias, luces = false) {
+  const O = new Obra(), pz = {}, det = A.det * 0.8, k = kit(O, pz, det, 1907), mats = delPalacio(A.uT), REP = { ...REPETIDAS, ...TALLAS }, g = new T.Group(); if (!luces) mats.cristal = mats.cristalOscuro; g.name = 'palacio'; const gt = new T.Group(), reloj = [], ye = -caras.sur.yaw; { const x = -caras.sur.x, z = -caras.sur.z; gt.position.set(PALACIO.x + x * cos(ye) + z * sin(ye), 0.1, PALACIO.z - x * sin(ye) + z * cos(ye)); gt.rotation.y = ye; g.add(gt); } A.reloj = reloj; const tallas = propias;
   { const ctx = { T, O, k, techo: { O, k, grupo: gt }, mats, det, fino: A.fino, tallas, REPETIDAS: REP, uT: A.uT, reloj, soltar: [], grupo: gt, nivel: A.nivel, densidad: 0.6 }; for (const m of [envolvente, fachadaPlaza, costados, cupulas]) m.construir(ctx); }
   gt.updateMatrix(); const M = gt.matrix, v = new T.Vector3(); for (const [, l] of O.lots) for (let i = 0; i < l.p.length; i += 3) { v.fromArray(l.p, i).applyMatrix4(M); [l.p[i], l.p[i + 1], l.p[i + 2]] = [v.x, v.y, v.z]; v.fromArray(l.n, i).transformDirection(M); [l.n[i], l.n[i + 1], l.n[i + 2]] = [v.x, v.y, v.z]; } for (const l of Object.values(pz)) for (const m of l) m.premultiply(M);
   // Corte limpio por el borde del tablero

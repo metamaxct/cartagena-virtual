@@ -582,6 +582,17 @@
 1.1 | [mischievously] La forma real de la hélice no te la enseña nadie.
 13 | [softly] Mira el mar desde Cartagena. ¿No ves nada? Pues eso.
 
+## velada | LA ÚLTIMA FIESTA | SOBRE EL AGUA. | La noche que Cartagena perdió su Velada Marítima | 25 de julio de 1972. Miles de personas miran un desfile de carrozas que flotan. Diez no volvieron a casa. | VeladaMaritima FiestasDelCarmen Cartagena1972 MemoriaDeCartagena
+1 | [warmly] En Cartagena hubo un desfile de carrozas que flotaban.
+0 | Veinticinco de julio de mil novecientos setenta y dos. Fiestas del Carmen.
+2 4.1 | Venecia, una pagoda, un molino en medio del mar.
+5 | Y la «Río Tajo», un vapor del Misisipi con unas cien personas a bordo.
+8 8.1 | Pasa ante la tribuna por segunda vez.
+9 | [seriously] Y empieza a inclinarse hacia el muelle.
+10 10.1 | Todo lo que flota en el puerto acude a la vez.
+12 | [softly] Murieron diez personas.
+13 | [softly] La Velada Marítima no se volvió a celebrar. ¿Quién te lo contó a ti?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 59 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
 mayor:0 palacio:0^todas | Cincuenta y nueve maquetas. Y todas están *vivas*.
