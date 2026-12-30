@@ -7,7 +7,7 @@ import { malla } from './piedad-orfebreria.js';
 import { planta, tapa, voluta, loma, brazo, ligeroPaso } from './encuentro-tronos.js';
 import { trono as V, BARRAS } from './piedad-datos.js';
 const { sin, cos, PI, max, round, abs, atan2 } = Math, H = PI / 2, TAU = 2 * PI;
-export const APOYO = [0, 3.04, -0.12], CRUZ = { y0: 2.9, y1: 5.72, brazo: 5.16, medio: 0.8, z: -0.82, g: 0.07 };
+export const APOYO = [0, 2.905, -0.12], CRUZ = { y0: 2.9, y1: 5.72, brazo: 5.16, medio: 0.8, z: -0.82, g: 0.07 };
 export const TORRES = [[0.84, 1.42, 4.0], [-0.84, 1.42, 4.0], [0.84, -1.42, 3.96], [-0.84, -1.42, 3.96]]; // [V] cuatro campanas de flor en las esquinas, más anchas que la grada
 // Perfil de la campana: borde de abajo redondo, costado casi derecho y punta estrecha. El hueco de delante, entre dos bandas de rosas, lleva lirios, verde y tulipas
 const campana = (t) => (t < 0.1 ? 0.37 + 0.09 * sin((t / 0.1) * H) : 0.065 + 0.395 * (1 - ((t - 0.1) / 0.9) ** 1.35)), hueco = (t) => (t < 0.17 || t > 0.94 ? 0 : max(0, 1.28 - 0.15 / campana(t)));
@@ -44,7 +44,7 @@ export function construye(A) {
   for (const s of [-1, 1]) { loma(A, ['lirioB', 'hoja', 'nube', 'blanco', 'lirioB', 'hoja'], s * (a - 0.12), 2.24, 0, 0.13, b * 0.86, 0.17, 0.085); loma(A, ['lirioB', 'hoja', 'blanco', 'nube'], 0, 2.24, s * (b - 0.15), a * 0.84, 0.15, 0.14, 0.085); loma(A, ['blanco', 'blanco', 'nube', 'hoja', 'blanco'], s * 0.8, 2.56, 0, 0.17, 0.95, 0.3, 0.082); }
   loma(A, ['blanco', 'lirioB', 'blanco', 'nube'], 0, 2.56, -1.4, 0.42, 0.3, 0.36, 0.085);
   // Delante de la imagen, una escalinata apretada de vasos azules, de la grada a la peña
-  const G = 10, zj = (j) => b * 0.86 - 0.09 - j * 0.112, yj = (j) => 2.572 + 0.041 * j; for (let j = 0; j < G; j++) { const n = (ligera ? 6 : 8) + (j > 5 ? 2 : 0) - (j % 2), w = (j > 5 ? 0.52 : 0.4) - (j % 2) * 0.045; for (let i = 0; i < n; i++) vaso(O, -w + (2 * w * i) / (n - 1), yj(j), zj(j), fino); if (j) O.box(m, 0, 2.57, zj(j), j > 5 ? 1.12 : 0.88, yj(j) - 2.57, 0.111, { bevel: 0.006, skip: 'b' }); }
+  const G = 10, zj = (j) => b * 0.86 - 0.09 - j * 0.112, yj = (j) => (zj(j) < 0.93 ? 2.967 : 2.572 + 0.041 * j); for (let j = 0; j < G; j++) { const n = (ligera ? 6 : 8) + (j > 5 ? 2 : 0) - (j % 2), w = (j > 5 ? 0.52 : 0.4) - (j % 2) * 0.045; for (let i = 0; i < n; i++) vaso(O, -w + (2 * w * i) / (n - 1), yj(j), zj(j), fino); if (j) O.box(m, 0, 2.57, zj(j), j > 5 ? 1.12 : 0.88, yj(j) - 2.57, 0.111, { bevel: 0.006, skip: 'b' }); }
   // Escudo dorado en el frente, con corona real y rayos, entre dos guirnaldas de lirios
   { const y = 2.4, z = b * 0.86 + 0.09; A.pon2('oroT', 'p_cartela', 0, y, z, 0, 0.44, 0.44); O.at(0, y, z + 0.035, 0, () => { malla(O, 'oroT', (g, t) => [0.075 * sin(PI * t) * sin(g), -0.1 * cos(PI * t), 0.03 * sin(PI * t) * cos(g)], fino ? 22 : 12, fino ? 12 : 6); }); for (let i = -3; i <= 3; i++) { const g = i * 0.24; tubo(O, 'oroT', [[0.06 * sin(g), y + 0.17, z + 0.03], [0.13 * sin(g), y + 0.25 - 0.006 * i * i, z + 0.035]], 0.0075, 6); O.lathe('oroT', 0.13 * sin(g), y + 0.243 - 0.006 * i * i, z + 0.035, [[0.0005, 0], [0.011, 0.011], [0.0005, 0.022]], 8); } O.box('oroT', 0, y + 0.155, z + 0.03, 0.15, 0.026, 0.03, { bevel: 0.006, skip: '' }); }
   // Cruz alta detrás de la imagen
