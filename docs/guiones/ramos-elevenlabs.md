@@ -51,7 +51,7 @@ Hoy hay sol, hay música y hay madres nerviosas. Porque hoy salen los NIÑOS.
 
 ### 02 · Santa María
 
-Entra hacia 0:11. Guárdalo como `02.mp3`.
+Entra hacia 0:12. Guárdalo como `02.mp3`.
 
 ```text
 Esta es SANTA MARÍA DE GRACIA. De aquí sale hoy la procesión, a las cinco de la tarde.
@@ -61,7 +61,7 @@ Las puertas verdes se abren. Y el trono asoma, muy DESPACIO.
 
 ### 03 · De blanco
 
-Entra hacia 0:21. Guárdalo como `03.mp3`.
+Entra hacia 0:25. Guárdalo como `03.mp3`.
 
 ```text
 Delante van ellos. Son los de SAN JUAN, de blanco de la cabeza a los pies.
@@ -73,7 +73,7 @@ Pañuelo y manto de raso, fajín de oro y sandalias DORADAS.
 
 ### 04 · El águila
 
-Entra hacia 0:34. Guárdalo como `04.mp3`.
+Entra hacia 0:39. Guárdalo como `04.mp3`.
 
 ```text
 Fíjate en el paño bordado. El ÁGUILA es el símbolo de san Juan.
@@ -83,7 +83,7 @@ Encima lleva una cruz de MALTA. Los primeros niños de este grupo salieron en lo
 
 ### 05 · Palma u olivo
 
-Entra hacia 0:46. Guárdalo como `05.mp3`.
+Entra hacia 0:51. Guárdalo como `05.mp3`.
 
 ```text
 Otros llevan una rama de OLIVO. Cada agrupación viste a los suyos con sus colores.
@@ -93,7 +93,7 @@ Visten como los HEBREOS de los cuadros. Hoy nadie se tapa la cara.
 
 ### 06 · La Biblia, a pie
 
-Entra hacia 0:57. Guárdalo como `06.mp3`.
+Entra hacia 1:03. Guárdalo como `06.mp3`.
 
 ```text
 [playfully] ¿Reconoces a este señor de barba BLANCA? Moisés, con las tablas de la ley.
@@ -105,7 +105,7 @@ Salen en las procesiones de Cartagena desde el siglo DIECINUEVE. La barba, eso s
 
 ### 07 · Los más serios
 
-Entra hacia 1:13. Guárdalo como `07.mp3`.
+Entra hacia 1:20. Guárdalo como `07.mp3`.
 
 ```text
 Y los romanos. Casco, escudo y cara de POCOS amigos.
@@ -117,7 +117,7 @@ Se aprende de PEQUEÑO. Por eso esta tarde importa tanto.
 
 ### 08 · Los de rojo
 
-Entra hacia 1:27. Guárdalo como `08.mp3`.
+Entra hacia 1:35. Guárdalo como `08.mp3`.
 
 ```text
 De ellos cuidan los CALIFORNIOS. Terciopelo rojo, guantes blancos y una vara dorada.
@@ -127,7 +127,7 @@ La cofradía es de mil setecientos cuarenta y SIETE. Esta procesión, de los añ
 
 ### 09 · El trono
 
-Entra hacia 1:40. Guárdalo como `09.mp3`.
+Entra hacia 1:49. Guárdalo como `09.mp3`.
 
 ```text
 Este trono vino de GRANADA en los años setenta. Lo hizo Rafael Terón.
@@ -137,7 +137,7 @@ Es BARROCO hasta el último rincón: guirnaldas, conchas y hojas doradas.
 
 ### 10 · Brazos de luz
 
-Entra hacia 1:50. Guárdalo como `10.mp3`.
+Entra hacia 2:02. Guárdalo como `10.mp3`.
 
 ```text
 En cada esquina, un brazo que se retuerce como una PARRA. Y tulipas de cristal en la punta.
@@ -147,7 +147,7 @@ Ahora no hacen falta. Pero la tarde es larga, y la luz se va a IR.
 
 ### 11 · En una burra
 
-Entra hacia 2:02. Guárdalo como `11.mp3`.
+Entra hacia 2:14. Guárdalo como `11.mp3`.
 
 ```text
 [softly] Y arriba, él. Entra en JERUSALÉN sin caballo y sin ejército.
@@ -159,7 +159,7 @@ Al lado trota un POLLINO. Es el favorito de la primera fila.
 
 ### 12 · Los que salen a recibirlo
 
-Entra hacia 2:14. Guárdalo como `12.mp3`.
+Entra hacia 2:28. Guárdalo como `12.mp3`.
 
 ```text
 La gente sale a RECIBIRLO. Hay quien tiende su manto en el suelo para que pase.
@@ -169,7 +169,7 @@ La gente sale a RECIBIRLO. Hay quien tiende su manto en el suelo para que pase.
 
 ### 13 · La vuelta
 
-Entra hacia 2:25. Guárdalo como `13.mp3`.
+Entra hacia 2:40. Guárdalo como `13.mp3`.
 
 ```text
 Ahora viene lo difícil. El trono tiene que GIRAR y tomar la calle del Aire.
@@ -179,7 +179,7 @@ Sin prisa. Que los de delante tienen las piernas CORTAS.
 
 ### 14 · La primera vez
 
-Entra hacia 2:35. Guárdalo como `14.mp3`.
+Entra hacia 2:49. Guárdalo como `14.mp3`.
 
 ```text
 Los californios de mañana son ESTOS. Hoy empiezan con una palma en la mano.

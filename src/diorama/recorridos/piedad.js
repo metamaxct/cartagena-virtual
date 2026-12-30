@@ -50,7 +50,7 @@ export const recorrido = [
     ['Y alguien cruza con *flores* hasta la puerta. Son para la Patrona.', 'And someone crosses to the door with flowers. They are for the patron.', 'Et quelqu’un s’avance avec des fleurs jusqu’à la porte. Elles sont pour la patronne.'],
     ['Desde dentro de la iglesia se ve *así*. No es mal sitio.', 'This is what it looks like from inside the church. Not a bad place to stand.', 'Voilà ce qu’on voit de l’intérieur de l’église. Ce n’est pas une mauvaise place.'],
   ]),
-  escena('promesas', ['Detrás, la gente', 'Behind, the people', 'Derrière, les gens'], [p(0, 'promesas', { corte: true, g: 0.4, z: [1.08, 0.86], hora: h(64) }), p(1, 'vela', { g: 0.3, z: [1.12, 0.94], hora: h(72) })], [
+  escena('promesas', ['Detrás, la gente', 'Behind, the people', 'Derrière, les gens'], [p(0, 'promesas', { corte: true, g: 0.4, z: [1.08, 0.86], hora: h(64) }), p(1, 'vela', { g: 0.06, z: [1.0, 0.9], hora: h(72) })], [
     ['Ahora mira *detrás*. No llevan túnica ni ensayan. Van con su abrigo y una vela.', 'Now look behind. No tunics, no rehearsals. Just a coat and a candle.', 'Regardez maintenant derrière. Pas de tunique, pas de répétition. Un manteau et une bougie.'],
     ['Son las *promesas*. Cientos de personas que pidieron algo, o que vienen a agradecerlo.', 'These are the promesas, the promises. Hundreds of people who asked for something, or who come to give thanks.', 'Ce sont les promesas, les promesses. Des centaines de personnes qui ont demandé quelque chose, ou qui viennent remercier.'],
     ['[softly] Nadie te dirá *cuál* es la suya. Tampoco se pregunta.', 'No one will tell you what theirs is. And you do not ask.', 'Personne ne vous dira quelle est la sienne. Et on ne demande pas.'],

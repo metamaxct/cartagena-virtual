@@ -593,6 +593,26 @@
 12 | [softly] Murieron diez personas.
 13 | [softly] La Velada Marítima no se volvió a celebrar. ¿Quién te lo contó a ti?
 
+## piedad | UNA VELA | POR CADA PROMESA. | La procesión de las promesas: Lunes Santo en Cartagena | La Virgen de la Piedad se para ante la Caridad casi a medianoche. Detrás, cientos de personas con una vela y un motivo que no cuentan. | SemanaSantaCartagena LunesSanto VirgenDeLaPiedad Marrajos
+12 | [warmly] Esta gente no ensaya ni lleva túnica. Lleva una vela.
+5 4.1 | Es Lunes Santo en Cartagena. Unos ciento cincuenta portapasos cargan con un trono de caoba y plata.
+7 | [softly] Arriba, una madre con su hijo muerto. La talló José Capuz.
+8 | Al otro lado de la puerta hay otra: la Patrona, que no sale en procesión.
+9 | Cada año, el trono se para aquí. Una madre ante la otra.
+10 | Alguien cruza con flores. Se reza la Salve.
+11 11.1 | Y detrás van ellos, las promesas. Pidieron algo, o vienen a agradecerlo.
+13 | [softly] ¿Tú qué llevarías en esa vela?
+
+## ramos | HOY MANDAN | LOS NIÑOS. | Domingo de Ramos: la procesión de los niños en Cartagena | Cientos de niños, de día y a cara descubierta, con palmas, olivo y barbas prestadas. Así empieza la procesión de la Entrada en Jerusalén. | SemanaSantaCartagena DomingoDeRamos Californios Cartagena
+2.1 | [playfully] Esa palma mide más que quien la lleva.
+1.1 | Domingo de Ramos. Se abren las puertas de Santa María de Gracia, en Cartagena.
+2 | Hoy no hay capirotes. Hoy salen los niños.
+5 | Moisés, con las tablas. El rey David, con su lira. La barba es prestada.
+6 | Y los romanos, que no se ríen ni aunque los llame su madre.
+10 10.2 | [softly] Detrás viene él, en una burra, con un pollino al lado.
+12 | El trono tiene que girar y tomar la calle del Aire. Sin prisa: los de delante tienen las piernas cortas.
+13 | [warmly] ¿Tú también saliste de pequeño?
+
 ## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 62 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
 mayor:0 palacio:0^todas | Sesenta y dos maquetas. Y todas están *vivas*.
