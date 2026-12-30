@@ -14,7 +14,7 @@ export const ficha = {
   interpretado: [
     'El trono sigue fotografías: cuerpo rojo oscuro con talla dorada, cuatro brazos con tulipas y flor blanca y amarilla. Las medidas son estimadas.',
     'Las ruedas. En las fotografías no se ven portapasos a los lados, y el faldón llega casi al suelo. Lo hemos puesto sobre ruedas, que no se ven.',
-    'El grupo. Jesús en la burra, el pollino y los hebreos siguen lo que se ve en público, pero los rostros y los pliegues son una interpretación. Sobre el autor de la imagen de Jesús no coinciden las fuentes, así que no damos ninguno.',
+    'El grupo. Jesús en la burra y los hebreos se generaron con inteligencia artificial (Tripo) a partir de imágenes también generadas, sin usar fotos de las tallas, y se retocaron después. Siguen lo que se ve en público, pero los rostros y los pliegues son una interpretación. El pollino, la palma y las potencias son piezas propias. Sobre el autor de la imagen de Jesús no coinciden las fuentes, así que no damos ninguno.',
     'El orden de los grupos. Se ha acortado: en la calle van muchos más niños y hay más distancia entre unos y otros.',
     'La luz. El sol está donde le tocaba ese día a esa hora. Las casas de enfrente no se muestran, y por eso entra más sol que en la calle.',
     'La iglesia y la calle son las de la maqueta de la Resurrección: fotografías, medidas estimadas y plantas de OpenStreetMap.',

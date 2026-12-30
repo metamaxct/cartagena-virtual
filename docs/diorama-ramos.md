@@ -21,4 +21,5 @@ Las fuentes no coinciden en el autor de la imagen de Jesús, así que la maqueta
 - `ramos-trono.js` es el trono; `ramos-telas.js`, el sudario; `ramos-imagen.js`, el grupo; `ramos-escena.js`, los niños, las palmas, el olivo y el público; `ramos-sonido.js`, una marcha propia.
 - La iglesia y la calle salen de `resucitado-iglesia.js` y `resucitado-obra.js`.
 - Figuras: `node scripts/escultura/hacer.mjs ramos`.
+- Jesús en la burra, el hebreo con el niño y la hebrea: generados con Tripo (H2.5) a partir de láminas también generadas, sin fotos de las tallas; la cabeza de Jesús, aparte. `tripo-ramos.py` la coloca y limpia la textura (con `tripo_zonas.py`); `tripo-paquete.mjs` guarda los paquetes. El pollino, la palma y las potencias son propios.
 - Pruebas: `node --test tests/diorama-ramos.test.mjs`.

@@ -19,4 +19,5 @@ El resto, con lo interpretado y lo inventado, está en `src/diorama/piedad-ficha
 - `piedad-datos.js` fija tiempos, formación, vistas y luces. `-trono.js`, `-telas.js` (bordados dibujados en un lienzo), `-imagen.js` y `-escena.js` construyen y animan; `-sonido.js` lleva una marcha y un coral propios.
 - La fila entera cuelga de un grupo que avanza hacia −X. Cada grupo dibuja su gente con la cámara pasada a su sistema.
 - Figuras: `node scripts/escultura/hacer.mjs piedad`.
+- La Virgen y el Cristo: grupo y dos cabezas generados aparte con Tripo (H2.5) a partir de láminas también generadas, sin fotos de la talla. `tripo-piedad.py` pone las cabezas y limpia la textura (con `tripo_zonas.py`); `tripo-paquete.mjs` guarda los paquetes. La corona y la ráfaga salen de `adornos-tallas`.
 - Pruebas: `node --test tests/diorama-piedad.test.mjs`.

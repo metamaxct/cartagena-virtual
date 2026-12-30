@@ -53,5 +53,5 @@ const defs = {
 void plata; void agarre;
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), /asta|nazareno/.test(n) ? 9600 : 8800, [2000, 400, 120])]));
 // Pollino gris que va suelto junto a la burra del trono
-trabajos.ra_pollino = () => carveBeast('burro', { h: 0.86, w: 0.128, l: 0.74, neck: [0.24, 0.24], head: 0.088, thick: 1.12, muzzle: [-0.19, 0.19], snout: 0.6, ear: [0.95, 3.2, 0.5], bone: 0.03, mane: 1, maneColor: [0.2, 0.17, 0.16], coat: [0.5, 0.43, 0.37], pale: [0.84, 0.8, 0.75], nose: [0.86, 0.82, 0.76] }, 0.0095);
+trabajos.ra_pollino = () => carveBeast('burro', { h: 0.86, w: 0.128, l: 0.74, neck: [0.24, 0.24], head: 0.092, thick: 1.16, muzzle: [-0.19, 0.19], snout: 0.6, ear: [0.95, 3.2, 0.5], bone: 0.036, mane: 1, maneColor: [0.16, 0.14, 0.13], coat: [0.37, 0.34, 0.32], pale: [0.6, 0.57, 0.53], nose: [0.66, 0.62, 0.57] }, 0.0075);
 { const talla = trabajos.ra_pollino; trabajos.ra_pollino = () => { const r = talla(); for (const l of r.lods) for (let i = 0; i < l.band.length; i += 4) l.band[i] = 1; return r; }; } // sin esto el pelo gris brillaría como el metal

@@ -50,7 +50,7 @@ export async function construir(X) {
   const flor = {}, metal = {}, B = { fino, ligera, rnd, s: 1, flor: (k, p, d, e2 = 1) => { const m = ligera ? 1.35 : 1.04; Q.setFromUnitVectors(Y, eje.set(...d).normalize()).multiply(giro.setFromAxisAngle(Y, rnd(0, TAU))); (flor[k] ||= []).push(new T.Matrix4().compose(P.set(...p), Q, S.setScalar(e2 * m * rnd(0.88, 1.12)))); }, pon2: (m, k, x, y, z, yaw, w, h = w) => ((metal[m] ||= {})[k] ||= []).push(new T.Matrix4().compose(P.set(x, y, z), Q.setFromAxisAngle(Y, yaw), S.set(w, h, w))) };
   obra((O) => { B.O = O; construye(B); }, carro);
   for (const [k, l] of Object.entries(flor)) ea.repetir('flor_' + k, l, mats.petalo, { alta: [4.2, 10], media: [2.6, 7], ligera: [0.8, 4] }[nivel], { radio: 0.12, sombra: false }); for (const [m, o] of Object.entries(metal)) for (const [k, l] of Object.entries(o)) ea.repetir(k, l, mats[m], ligera ? [3.6, 10] : [6, 17], { radio: 0.6 });
-  await imagen({ donde: carro, ea, tallas, nivel, ligera, soltar, obra, fino });
+  await imagen({ donde: carro, ea, tallas, nivel, ligera, soltar, obra, fino, palma });
   escolta.forEach(([x, z], i) => ec.pon(i % 2 ? 'ra_nazareno2' : 'ra_nazareno', x, 0, z, 0, { ...marca(0.06), escala: rnd(0.985, 1.015), c: ROJO }));
   // ---------- niños ---------- las figuras ya vienen a tamaño de niño; la estatura varía un poco
   avisar('Forman los niños…'); await respiro();

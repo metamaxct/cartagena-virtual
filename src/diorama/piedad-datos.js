@@ -59,7 +59,7 @@ export const vistas = {
   parada: { texto: 'La parada', a: -0.46, b: 0.16, d: 19, ancho: 1.8, t: [-0.6, 3.7, 4.2], momento: Q, vertical: { a: -0.5, b: 0.2, d: 30, t: [-0.4, 4.2, 4] } },
   trono: { ancla: P, texto: 'El trono', a: -0.86, b: 0.13, d: 9.8, ancho: 1.4, t: [0, 3.3, EJE] },
   piedad: { ancla: P, texto: 'La Virgen de la Piedad', a: -1.4, b: 0.03, d: 4.3, ancho: 1.25, t: [-0.1, 3.95, EJE] },
-  rostro: { ancla: P, texto: 'La Virgen, de cerca', a: -1.15, b: 0.02, d: 1.5, ancho: 1.3, t: [-0.12, 4.42, EJE] },
+  rostro: { ancla: P, texto: 'La Virgen, de cerca', a: -1.15, b: 0.02, d: 1.5, ancho: 1.3, t: [-0.12, 4.42, EJE], vertical: { a: -1.4, b: 0.08, d: 2.1, t: [-0.12, 4.3, EJE] } },
   hijo: { ancla: P, texto: 'El Hijo en el regazo', a: -1.38, b: 0.2, d: 2.3, ancho: 1.4, t: [-0.4, 3.75, EJE] },
   torres: { ancla: P, texto: 'Torres de flor', a: -0.52, b: 0.08, d: 4.3, ancho: 1.3, t: [-1.3, 3.5, EJE + 0.7] },
   cera: { ancla: P, texto: 'El campo de velas', a: -1.35, b: 0.2, d: 3.2, ancho: 1.4, t: [-1.35, 2.95, EJE] },

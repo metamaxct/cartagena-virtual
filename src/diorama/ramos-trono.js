@@ -7,7 +7,7 @@ import { tulipa, recorre, perlas } from './resucitado-tronos.js';
 import { trono as V } from './ramos-datos.js';
 const { sin, cos, PI, abs, round, atan2 } = Math, H = PI / 2;
 export const ALTO = 2.13; // donde pisan las figuras
-export const SITIO = { jesus: [0, ALTO + 0.02, 0.32], pollino: [0.62, ALTO + 0.02, -0.1, 0.12], hombre: [-0.52, ALTO + 0.02, -1.05, 0.35], mujer: [-0.48, ALTO + 0.02, 1.42, 2.7] };
+export const SITIO = { jesus: [0, ALTO + 0.02, 0.32], pollino: [0.66, ALTO + 0.02, -0.3, 0.1], hombre: [-0.52, ALTO + 0.02, -1.05, 0.35], mujer: [-0.7, ALTO + 0.02, 1.5, 2.35] };
 export function construye(A) {
   const { O, fino, ligera } = A, a = V.w / 2, b = V.l / 2, G = 'oroT', M = 'vinoR', q = A.pon2, P0 = planta(a - 0.1, b - 0.1, { rc: 0.26, bow: 0.06 }), P1 = planta(a * 0.8, b * 0.86, { rc: 0.2, bow: 0.05 }), s0 = linePath(P0, true), s1 = linePath(P1, true);
   // Faldón hasta casi el suelo: tapa las ruedas

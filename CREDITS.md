@@ -45,6 +45,8 @@ aproximados. No hay audio. No se ha usado nada de Murcia Driver.
 
 La figura de San Pedro de la maqueta «San Pedro pide permiso» (`assets/dioramas/tripo-sanpedro*`) se generó con Tripo Studio (modelo H2.5, plan gratuito) el 24 de diciembre de 2026, a partir de textos propios: el cuerpo por un lado y la cabeza, con más detalle, por otro (de la cabeza se hizo antes una imagen con IA, también a partir de un texto propio). Después se unieron y se retocaron aquí. No se usaron fotos de la talla real. Se rige por las [condiciones de Tripo](https://www.tripo3d.ai/terms): su página de [precios](https://www.tripo3d.ai/pricing) describe los modelos del plan gratuito como públicos y de uso no comercial.
 
+Las figuras de los tronos de «La procesión de las promesas» (`assets/dioramas/tripo-piedad*`) y «La procesión de los niños» (`assets/dioramas/tripo-ramos*`) se generaron igual (modelo H2.5) el 30 de diciembre de 2026, a partir de imágenes hechas antes con Gemini con textos propios, sin fotos de las tallas reales. Después se unieron y se retocaron aquí. Rigen las mismas condiciones.
+
 ## Modelos 3D de terceros (`assets/models/`)
 
 Adaptaciones de los modelos de Sketchfab abajo acreditados. Se simplificó la geometría y se trasladó
