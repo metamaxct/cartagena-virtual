@@ -52,13 +52,13 @@ pasa((P[:, 0] > -.2) & (P[:, 0] < .16) & (P[:, 1] < 1.2), 'carneV', 'carne'); q 
 for c in ('manto', 'forro'): pasa(k, c, 'panuelo')
 # ---------- color ----------
 CARNE_C, CARNE_V = np.array([.64, .562, .478]), np.array([.71, .56, .465])
-L = Lamina(pieza('cuerpo')); T = pinta(L, pieza('cuerpo'), nom, peso, { 'carne': (CARNE_C, .5, .45, 0), 'carneV': (CARNE_V, .4, .45, 0), 'manto': ([.045, .115, .165], .9, .7, 0), 'forro': ([.085, .125, .055], .6, .7, 0), 'tunica': ([.245, .045, .060], .9, .7, 0), 'panuelo': ([.66, .60, .45], .8, .5, 0), 'lino': ([.63, .58, .48], .8, 1.2, 0), 'pelo': ([.150, .090, .062], .9, .9, 0), 'roca': ([.20, .165, .135], .9, .5, 0), 'cuero': ([.20, .12, .07], .7, .5, 0) })
+L = Lamina(pieza('cuerpo')); T = pinta(L, pieza('cuerpo'), nom, peso, { 'carne': (CARNE_C, .3, .45, 0), 'carneV': (CARNE_V, .22, .45, 0), 'manto': ([.045, .115, .165], .9, .7, 0), 'forro': ([.085, .125, .055], .6, .7, 0), 'tunica': ([.245, .045, .060], .9, .7, 0), 'panuelo': ([.66, .60, .45], .8, .5, 0), 'lino': ([.63, .58, .48], .8, 1.2, 0), 'pelo': ([.112, .066, .045], 0, .9, 0), 'roca': ([.20, .165, .135], .9, .5, 0), 'cuero': ([.20, .12, .07], .7, .5, 0) })
 en = lambda q: T == nom.index(q); p = L.p.reshape(-1, 3); forma = L.p.shape[:2]; qv, qc = suya(L.p, EV), suya(L.p, EC)
 # Vetas de la tela y de la piel, para que ninguna zona quede plana
 x, y, zz = np.moveaxis(L.p, -1, 0); nube = np.sin(x * 23 + 3 * np.sin(y * 17)) * np.sin(y * 29 + 2 * np.sin(zz * 19 + x * 7)); fina = np.sin(x * 71 + 4 * np.sin(zz * 37)) * np.sin(y * 83 + 3 * np.sin(x * 41)); piel = difuso(en('carne') | en('carneV'), 1)[..., None]
 L.C = L.C * (1 + piel * (nube[..., None] * np.array([.035, .015, .0]) + fina[..., None] * np.array([.018, .022, .026])) + (1 - piel) * (nube * .05 + fina * .035)[..., None])
 # Mechones: rayas que bajan de la coronilla
-a = np.arctan2(qc[..., 0], qc[..., 2] + .02); hebra = np.sin(a * 46 + 5 * np.sin(qc[..., 1] * 26 + 2 * a)) * .6 + np.sin(a * 121 + 7 * np.sin(qc[..., 1] * 31 + a)) * .4; L.C = L.C * (1 + difuso(en('pelo'), 1) * hebra * .26)[..., None]
+a = np.arctan2(qc[..., 0], qc[..., 2] + .02); hebra = np.sin(a * 46 + 5 * np.sin(qc[..., 1] * 26 + 2 * a)) * .6 + np.sin(a * 121 + 7 * np.sin(qc[..., 1] * 31 + a)) * .4; L.C = L.C * (1 + difuso(en('pelo'), 1) * hebra * .42)[..., None]
 # Junto a cada máscara, la talla toma el color que la máscara tiene en su borde: no hay salto de tono en la costura
 LM = {c: Lamina(vieja(c)) for c, *_ in CARAS}
 for c, n in (('cara', 'tripo-piedad-cara'), ('cristo', 'tripo-piedad-cristo')): LM[c].C = np.asarray(Image.open(os.path.join(O, n + '.png')).convert('RGB')).astype(np.float32) / 255 * (np.array([1.045, 1, .97]) if c == 'cristo' else 1)

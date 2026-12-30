@@ -108,8 +108,8 @@ export const modo = {
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness;
       #ifdef FIGURA
         metalnessFactor=max(metalnessFactor,gOro*.85);
-        #if defined(RASO) && RASO > 2 // raso de seda gris: refleja las luces casi como el metal
-          metalnessFactor=max(metalnessFactor,.62*smoothstep(.5,.9,vTint.w)+.12*smoothstep(.5,.9,vTint.z)); roughnessFactor-=.07*smoothstep(.5,.9,vTint.w);
+        #if defined(RASO) && RASO > 2 // raso de seda gris: brillo tendido, a medio camino del metal
+          metalnessFactor=max(metalnessFactor,.42*smoothstep(.5,.9,vTint.w)+.08*smoothstep(.5,.9,vTint.z)); roughnessFactor-=.02*smoothstep(.5,.9,vTint.w);
         #endif
       #else
         if(gMet>=0.) metalnessFactor=gMet;
