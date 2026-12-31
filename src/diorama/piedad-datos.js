@@ -80,7 +80,7 @@ export const vistas = {
   promesas: { ancla: P, texto: 'Las promesas', a: -0.62, b: 0.3, d: 8.6, ancho: 1.5, t: [12.4, 1.1, EJE] },
   vela: { ancla: P, texto: 'Una vela', a: -1.57, b: 0.24, d: 3.7, ancho: 1.3, t: [9.6, 1.35, 5.6] },
   acera: { texto: 'Llegan las flores', a: -1.73, b: 0.12, d: 5.0, ancho: 1.3, t: [2.5, 1.35, 2.6], momento: [OFRENDA.ini + 0.5, CICLO, 6], abre: true },
-  flores: { texto: 'Las flores', a: PI - 0.08, b: 0.03, d: 6.0, ancho: 1.3, t: [0, 2.2, 2.9], momento: [OFRENDA.ini + 6, CICLO, 9], abre: true },
+  flores: { texto: 'Las flores', a: PI - 0.08, b: -0.02, d: 6.0, ancho: 1.3, t: [0, 2.62, 2.9], momento: [OFRENDA.ini + 6, CICLO, 9], abre: true },
   puerta: { texto: 'La Caridad abierta', a: -0.62, b: 0.03, d: 6.4, ancho: 1.4, t: [0, 3.1, 0], momento: Q },
   patrona: { texto: 'La Patrona, dentro', a: 0.0, b: 0.02, d: 4.2, ancho: 1.2, t: [0, 3.2, -1.2] },
   fachada: { texto: 'La fachada', a: -0.2, b: 0.09, d: 29, ancho: 1.5, t: [0, 8.6, 0] },
