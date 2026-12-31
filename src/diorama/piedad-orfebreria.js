@@ -139,14 +139,3 @@ export function rafagaCalada(O, fino) {
     // El haz: siete rayos, el del centro el más largo
     for (let k = -3; k <= 3; k++) { const L = 0.098 - 0.0135 * abs(k) - (k % 2 ? 0.012 : 0), g = a + (k * d) / 7.4, w = 0.0062, u = [cos(g), -sin(g)]; malla(O, m, (q, t) => { const r = R1 + 0.002 + L * t, h = w * (1 - 0.94 * t), x = h * sin(q), o = en(g, r); return [o[0] + u[0] * x, o[1] + u[1] * x, 0.0032 * (1 - 0.8 * t) * cos(q)]; }, fino ? 6 : 4, 2); } }
 }
-// Corazón rojo con cerco de llamas de oro y los siete puñales: cuatro entran por un lado y tres por el otro, con las empuñaduras en arco. Origen en el corazón, mira a +Z
-export function corazonPunales(O, fino) {
-  const n = fino ? 36 : 16, borde = (a) => { const c = cos(a), q = abs(sin(a)); return 0.035 * (c > 0 ? 1 - 0.36 * Math.exp(-(((a > PI ? TAU - a : a) / 0.42) ** 2)) + 0.10 * q : 1 + 0.34 * (-c) ** 5); }, en = (a, r, z) => [r * sin(a), r * cos(a), z];
-  malla(O, 'corazonRojo', (a, t) => { const r = borde(a) * sin((t * PI) / 2); return en(a, r, 0.006 + 0.022 * cos((t * PI) / 2)); }, n, fino ? 12 : 6);
-  tubo(O, 'oroT', Array.from({ length: n + 1 }, (_, i) => en((i / n) * TAU, borde((i / n) * TAU) + 0.0012, 0.006)), 0.0024, fino ? 7 : 4);
-  for (let i = 0; i < 30; i++) { const a = ((i + 0.5) / 30) * TAU, r = borde(a), L = i % 2 ? 0.013 : 0.020; tubo(O, 'oroT', [en(a, r, 0.004), en(a + 0.05, r + L * 0.55, 0.005), en(a, r + L, 0.004)], (t) => 0.0031 * (1 - 0.88 * t), fino ? 6 : 4); }
-  for (const [s, l] of [[-1, [0.62, 0.21, -0.2, -0.6]], [1, [0.5, 0.02, -0.46]]]) for (const g of l) { const u = [s * cos(g), sin(g)], v = [-u[1], u[0]], p = (r, x, h = 0) => [u[0] * r + v[0] * x, u[1] * r + v[1] * x, 0.013 + 0.16 * r + h];
-    malla(O, 'plataT', (q, t) => p(0.018 + 0.066 * t, 0.0036 * (0.45 + 0.55 * t) * sin(q), 0.0015 * cos(q)), 6, 2); // hoja, clavada en el corazón
-    tubo(O, 'oroT', [p(0.087, -0.0165), p(0.0835, -0.009), p(0.086, 0), p(0.0835, 0.009), p(0.087, 0.0165)], 0.0033, fino ? 7 : 5); for (const e of [-1, 1]) malla(O, 'oroT', (q, t) => p(0.088 + 0.0042 * cos(PI * t), e * 0.0175 + 0.0042 * sin(PI * t) * sin(q), 0.0042 * sin(PI * t) * cos(q)), 8, 5);
-    tubo(O, 'oroT', [p(0.087, 0), p(0.098, 0), p(0.109, 0)], (t) => 0.0034 + 0.0016 * sin(PI * t), fino ? 8 : 5); malla(O, 'oroT', (q, t) => p(0.113 - 0.0058 * cos(PI * t), 0.0058 * sin(PI * t) * sin(q), 0.0058 * sin(PI * t) * cos(q)), fino ? 10 : 6, fino ? 6 : 4); }
-}

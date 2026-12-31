@@ -21,7 +21,7 @@ def sitio(d):
 class Lamina:
     # La textura de una pieza con su sitio: C color, hay dónde hay talla, p lugar, n normal
     def __init__(s, d):
-        pm = sitio(d); s.hay = ~np.isnan(pm[..., 0]); pm = np.nan_to_num(pm, nan=-9); s.p, s.n = pm[..., :3], pm[..., 3:]; s.x, s.y, s.z = s.p.transpose(2, 0, 1); s.nx, s.ny, s.nz = s.n.transpose(2, 0, 1); s.C = np.asarray(Image.open(os.path.join(d, 'color.png')).convert('RGB').resize((N, N), Image.LANCZOS)).astype(np.float32) / 255
+        pm = sitio(d); s.hay = ~np.isnan(pm[..., 0]); pm = np.nan_to_num(pm, nan=-9); s.p, s.n = pm[..., :3], pm[..., 3:]; s.x, s.y, s.z = s.p.transpose(2, 0, 1); s.nx, s.ny, s.nz = s.n.transpose(2, 0, 1); f = os.path.join(d, 'color.png'); s.C = np.asarray(Image.open(f).convert('RGB').resize((N, N), Image.LANCZOS)).astype(np.float32) / 255 if os.path.exists(f) else np.full((N, N, 3), 0.7, np.float32)
     def rasgos(s): M, m = s.C.max(-1), s.C.min(-1); return M, (M - m) / np.maximum(M, 0.01), (s.C[..., 1] - s.C[..., 2]) / np.maximum(M - m, 0.02)   # claro, saturación y tono (0 rojo, 1 amarillo)
     def tapa(s, malo, bueno, k=16, paso=4, peso=(1, 1, 1)):
         # Lo malo toma el color de lo bueno más cercano en la talla

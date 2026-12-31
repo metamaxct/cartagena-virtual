@@ -44,7 +44,7 @@ def giros(giro, alza, ladea): return np.stack([gira(np.eye(3)[i:i + 1], giro, al
 def marca(P, Q, I, vista, pix, lado=840):
     """Puntos de la talla que caen en unos píxeles de una vista recta (acimut, elevación, centro, ancho)."""
     az, el, cx, cy, cz, esc = vista; a, e = np.radians(az), np.radians(el); m = np.array([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)]); u = np.array([np.cos(a), 0, -np.sin(a)]); v = np.cross(m, u); S, _ = puntos(P, Q, I, 1500000); c = np.array([cx, cy, cz]); X, Y, Z = (S - c) @ u, (S - c) @ v, S @ m; r = []
-    for i, j in pix: d = np.hypot(X - (i / lado - 0.5) * esc, Y + (j / lado - 0.5) * esc); k = np.where(d < esc * 0.006)[0]; r.append(S[k[Z[k].argmax()]])
+    for i, j in pix: d = np.hypot(X - (i / lado - 0.5) * esc, Y + (j / lado - 0.5) * esc); k = np.where(d < esc * 0.006)[0]; len(k) and r.append(S[k[Z[k].argmax()]])
     return np.array(r)
 def lleva(A, B, w=None):
     """Giro, tamaño y sitio que llevan los puntos A a los B."""

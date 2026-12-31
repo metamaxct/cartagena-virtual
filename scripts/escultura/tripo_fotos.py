@@ -1,0 +1,17 @@
+# Pasa a una talla el color de unas láminas suyas (frente, lado, espalda). Cada lámina trae su cámara (R, t, f sobre el modelo de alto 1);
+# lo que no casa del todo se corrige punto a punto comparando la lámina con el modelo sombreado.
+import cv2
+from tripo_comun import *
+def norma(g): g = g.astype(np.float32); a = gaussian_filter(g, 14); s = np.sqrt(gaussian_filter((g - a) ** 2, 14)) + 6; return np.clip((g - a) / s * 42 + 128, 0, 255).astype(np.uint8)
+class Foto:
+    def __init__(s, base, B, M, tope=9):
+        """base: ruta sin extensión de la lámina y su cámara; B, M: puntos y normales del modelo (alto 1). tope: desvío máximo en píxeles."""
+        s.im = np.asarray(Image.open(base + '.webp').convert('RGB')); c = np.load(base + '.npz'); s.R, s.t, s.f = c['R'], c['t'], float(c['f']); s.H, s.W = s.im.shape[:2]; x, y, d, m = s.mira(B, M); k = (x >= 0) & (x < s.W) & (y >= 0) & (y < s.H) & (m[:, 2] < .15); o = np.where(k)[0]; o = o[np.argsort(-d[o])]; i, j = x[o].astype(int), y[o].astype(int)
+        q = np.full((s.H, s.W), -1, np.int64); q[j, i] = o; h = q >= 0; s.D = np.full((s.H, s.W), 99.); s.D[h] = d[q[h]]; s.D = cv2.erode(s.D.astype(np.float32), np.ones((3, 3))); som = np.full((s.H, s.W), 245.); som[h] = 40 + 190 * np.clip(m[q[h]] @ np.array([-.25, -.65, -.7]), 0, 1) ** .9; cerca = cv2.medianBlur(som.astype(np.uint8), 3); dentro = cv2.morphologyEx(h.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5))) > 0; som = np.where(h, som, np.where(dentro, cerca, 245))
+        a, b = norma(som), norma(cv2.cvtColor(s.im, cv2.COLOR_RGB2GRAY)); F = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); F.setFinestScale(1); u, v = F.calc(a, b, None), F.calc(b, a, None); yy, xx = np.mgrid[0:s.H, 0:s.W]; e = np.linalg.norm(u + cv2.remap(v, (xx + u[..., 0]).astype(np.float32), (yy + u[..., 1]).astype(np.float32), cv2.INTER_LINEAR), axis=-1)
+        w = (e < 1.5) * (np.linalg.norm(u, axis=-1) < tope * 3) * dentro * 1.; p = gaussian_filter(w, 7) + 1e-4; s.u = np.stack([gaussian_filter(u[..., k] * w, 7) / p for k in (0, 1)], -1).astype(np.float32); s.fe = np.clip(p * 1.6, 0, 1).astype(np.float32); s.borde = cv2.distanceTransform((s.D < 90).astype(np.uint8), cv2.DIST_L2, 5); s.salto = cv2.dilate((np.abs(cv2.Laplacian(s.D.astype(np.float32), cv2.CV_32F)) > .02).astype(np.uint8), np.ones((3, 3))); s.lejos = cv2.distanceTransform(1 - s.salto, cv2.DIST_L2, 5); print(os.path.basename(base), 'desvío', np.median(np.linalg.norm(s.u[dentro], axis=-1)).round(2), 'fiable', (s.fe[dentro] > .5).mean().round(2))
+    def mira(s, X, N): C = X @ s.R.T + s.t; d = C[:, 2]; return C[:, 0] / d * s.f + s.W / 2, C[:, 1] / d * s.f + s.H / 2, d, N @ s.R.T
+    def color(s, X, N):
+        """Color y confianza (0..1) de cada punto del modelo."""
+        x, y, d, m = s.mira(X, N); r = lambda A, a, b, k=cv2.INTER_LINEAR: np.concatenate([cv2.remap(A, a[i:i + 30000, None].astype(np.float32), b[i:i + 30000, None].astype(np.float32), k, borderMode=cv2.BORDER_REPLICATE).reshape(len(a[i:i + 30000]), -1) for i in range(0, len(a), 30000)])
+        D = r(s.D, x, y, cv2.INTER_NEAREST)[:, 0]; ve = d < D + .008; u = r(s.u, x, y); x2, y2 = x + u[:, 0], y + u[:, 1]; c = r(s.im.astype(np.float32), x2, y2, cv2.INTER_CUBIC) / 255; w = ve * suave(.06, .38, -m[:, 2]) * (.45 + .55 * r(s.fe, x, y)[:, 0]) * suave(.5, 4, r(s.borde, x, y)[:, 0]) * (.25 + .75 * suave(0, 3, r(s.lejos, x, y)[:, 0])); w = w * (c.min(1) < .93); return np.clip(c, 0, 1), w
