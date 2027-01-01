@@ -1,7 +1,8 @@
-// Ficha de la toma de Cartago Nova: qué cuentan los textos, qué se ha deducido y qué se ha imaginado.
+// Ficha de la toma de Qart Hadasht: qué cuentan los textos, qué se ha deducido y qué se ha imaginado.
 export const ficha = {
-  titulo: 'La toma de Cartago Nova', lugar: 'Istmo y laguna de Cartago Nova, junto al monte de San José · 209 a. C., al caer la tarde',
+  titulo: 'La toma de Qart Hadasht', lugar: 'Istmo y laguna de Qart Hadasht, junto al monte de San José · 209 a. C., al caer la tarde',
   documentado: [
+    'El nombre. Antes de la conquista la ciudad era Qart Hadasht, «ciudad nueva» en púnico. Carthago Nova es el nombre que le dieron los romanos.',
     'El asalto y su fecha. Lo cuentan Polibio, que conoció a gente cercana a Escipión, y Tito Livio, dos siglos después.',
     'Las fuerzas. Polibio da 25.000 infantes y 2.500 jinetes romanos. Dentro, Magón tenía mil soldados y armó a unos dos mil vecinos. La mayoría de los habitantes eran artesanos, trabajadores y pescadores.',
     'El campamento en el istmo, con foso doble y empalizada por detrás y sin defensas hacia la ciudad.',

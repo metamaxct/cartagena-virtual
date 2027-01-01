@@ -1,4 +1,4 @@
-// La toma de Cartago Nova por Publio Cornelio Escipión, 209 a. C. Metros; x hacia el este, z hacia el sur; y = 0 en la marca alta de la laguna.
+// La toma de Qart Hadasht por Publio Cornelio Escipión, 209 a. C. Metros; x hacia el este, z hacia el sur; y = 0 en la marca alta de la laguna.
 // [P] Polibio, X, 9-16; [L] Tito Livio, XXVI, 41-48; [M] muralla excavada entre San José y Despeñaperros (medidas en muralla-datos.js);
 // [F] D. Fernández Rodríguez, Polis 17 (2005); [H] hipótesis de la maqueta. Orientación de [F]: istmo y campamento al este, laguna al norte.
 // La esquina junta en ciento veinte metros lo que en el terreno distaba varios cientos: la puerta del istmo y el paso de la laguna.

@@ -1,4 +1,4 @@
-// La toma de Cartago Nova por Escipión: el istmo, la laguna y la muralla sin guardia. Año 209 a. C.
+// La toma de Qart Hadasht por Escipión: el istmo, la laguna y la muralla sin guardia. Año 209 a. C.
 import * as T from '../../vendor/three.module.js';
 import { maqueta } from './foto-maqueta.js';
 import { cieloAbierto, Revelado } from './foto.js';

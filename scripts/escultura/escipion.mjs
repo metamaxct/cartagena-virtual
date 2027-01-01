@@ -1,4 +1,4 @@
-// La toma de Cartago Nova, 209 a. C.: infantería romana de la República media, tropa de Magón y ciudadanos armados.
+// La toma de Qart Hadasht, 209 a. C.: infantería romana de la República media, tropa de Magón y ciudadanos armados.
 // Figuras inventadas; ninguna es un retrato, tampoco la de Escipión. Equipo romano según Polibio, VI, 22-23: escudo largo y curvo, pectoral de un palmo o cota de malla,
 // casco de bronce con tres plumas, jabalinas pesadas, y los vélites con escudo redondo y piel de lobo. Canales: tela = túnica; manto = capa; orla = plumas y dibujo del escudo.
 import { capsule, along, ellipsoid, sphere, roundBox, smin, smax, clamp, smooth, mix, noise } from './taller.mjs';

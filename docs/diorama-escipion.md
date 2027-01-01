@@ -1,6 +1,6 @@
-# Diorama de la toma de Cartago Nova
+# Diorama de la toma de Qart Hadasht
 
-[diorama.html#escipion](../diorama.html#escipion) es una maqueta animada del asalto de Escipión a Cartago Nova, en 209 a. C. Se abre desde **Cartagena en miniatura → Púnica**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
+[diorama.html#escipion](../diorama.html#escipion) es una maqueta animada del asalto de Escipión a Qart Hadasht, la ciudad que los romanos llamarían Carthago Nova, en 209 a. C. Se abre desde **Cartagena en miniatura → Púnica**. El manejo es el del [Teatro](diorama-teatro.md#manejo).
 
 - **Abrir la torre de la puerta** quita la parte alta y deja ver a quienes empujan por dentro.
 - **Vistas**: el asalto, el istmo, los escudos, las hachas, detrás de la puerta, las escalas, los defensores, Escipión, el campamento, el paso de la laguna, el vado, los pescadores, el pie del muro, la muralla vacía y la colina.

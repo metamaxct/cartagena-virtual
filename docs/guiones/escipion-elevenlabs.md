@@ -1,4 +1,4 @@
-# La toma de Cartago Nova: guion para ElevenLabs
+# La toma de Qart Hadasht: guion para ElevenLabs
 
 Voz: **Cora - Relaxed & Natural** (`Sp57wugtIMQc3lhms94f`). Modelo: **Eleven v4**. Idioma: español de España. Son 13 bloques, uno por escena.
 
@@ -46,14 +46,14 @@ Entra hacia 0:01. Guárdalo como `01.mp3`.
 ```text
 [dramatically] Año doscientos nueve antes de Cristo. Roma y Cartago están en guerra.
 
-Esto es Cartago Nova, la gran base cartaginesa en Hispania. Y está a punto de caer.
+Esto es Qart Hadasht, la gran base cartaginesa en Hispania. Y está a punto de caer.
 
 Hemos juntado en una esquina lo que estaba a cientos de metros. La gente es imaginada.
 ```
 
 ### 02 · Escipión
 
-Entra hacia 0:20. Guárdalo como `02.mp3`.
+Entra hacia 0:19. Guárdalo como `02.mp3`.
 
 ```text
 Manda el ataque Publio Cornelio Escipión. No ha cumplido los treinta años.
@@ -149,7 +149,7 @@ La ciudad entera mira hacia esta puerta. [pause] Y NADIE mira hacia la laguna.
 
 ### 11 · La muralla vacía
 
-Entra hacia 2:35. Guárdalo como `11.mp3`.
+Entra hacia 2:34. Guárdalo como `11.mp3`.
 
 ```text
 Los quinientos llegan al pie del muro y apoyan las escalas.

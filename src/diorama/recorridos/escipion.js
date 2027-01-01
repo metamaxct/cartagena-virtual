@@ -1,11 +1,11 @@
-// Recorrido guiado de la toma de Cartago Nova. Datos: Polibio, X, 8-17, y Livio, XXVI, 41-48; las dudas son las de la ficha.
+// Recorrido guiado de la toma de Qart Hadasht. Datos: Polibio, X, 8-17, y Livio, XXVI, 41-48; las dudas son las de la ficha.
 import { vistas } from '../escipion-datos.js';
 import { escena, planosDe } from '../tomas.js';
 const p = planosDe(vistas);
 export const recorrido = [
   escena('llegada', ['El asalto', 'The assault', 'L’assaut'], [p(0, 'conjunto', { g: 0.4, z: [1.02, 0.72] })], [
     ['[dramatically] Año {209|doscientos nueve} antes de Cristo. Roma y Cartago están en guerra.', '{209|Two hundred and nine} BC. Rome and Carthage are at war.', 'An {209|deux cent neuf} avant Jésus-Christ. Rome et Carthage sont en guerre.'],
-    ['Esto es Cartago Nova, la gran base cartaginesa en Hispania. Y está a punto de caer.', 'This is Carthago Nova, the great Carthaginian base in Hispania. And it is about to fall.', 'Voici Carthago Nova, la grande base carthaginoise en Hispanie. Et elle est sur le point de tomber.'],
+    ['Esto es Qart Hadasht, la gran base cartaginesa en Hispania. Y está a punto de caer.', '{This is Qart Hadasht,|This is Kart Hadasht,} the great Carthaginian base in Hispania. And it is about to fall.', '{Voici Qart Hadasht,|Voici Kart Hadacht,} la grande base carthaginoise en Hispanie. Et elle est sur le point de tomber.'],
     ['Hemos juntado en una esquina lo que estaba a cientos de metros. La gente es imaginada.', 'We have drawn together what lay hundreds of metres apart. The people are imagined.', 'Nous avons rapproché ce qui était à des centaines de mètres. Les gens sont imaginés.'],
   ]),
   escena('escipion', ['Escipión', 'Scipio', 'Scipion'], [p(0, 'escipion', { g: 0.5, z: [1.15, 0.86], corte: true })], [

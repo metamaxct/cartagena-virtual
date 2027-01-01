@@ -19,7 +19,7 @@ export const catalogo = [
   { id: 'aviones', epoca: 'prehistoria', nombre: 'Neandertales en la cueva', fecha: 'hace unos 115.000 años', texto: 'Un fuego junto al mar, conchas con agujero y polvo rojo que brilla.' },
   { id: 'muralla', epoca: 'punica', nombre: 'Muralla púnica', fecha: '210 a. C.', texto: 'Casamatas a la vista, la ronda, una grúa en marcha y un elefante.' },
   { id: 'puerto', epoca: 'punica', nombre: 'Puerto púnico', fecha: '215 a. C.', texto: 'Un mercante en descarga, una nave de guerra y tres almacenes abiertos.' },
-  { id: 'escipion', epoca: 'punica', nombre: 'La toma de Cartago Nova', fecha: '209 a. C.', texto: 'Escipión ataca por el istmo mientras quinientos hombres cruzan la laguna.' },
+  { id: 'escipion', epoca: 'punica', nombre: 'La toma de Qart Hadasht', fecha: '209 a. C.', texto: 'Escipión ataca por el istmo mientras quinientos hombres cruzan la laguna.' },
   { id: 'ciega', epoca: 'romana', nombre: 'La Torre Ciega', fecha: 'hacia el año 20', texto: 'Una torre sin puerta ni ventana, y a su alrededor la ciudad de los muertos junto al camino.' },
   { id: 'teatro', epoca: 'romana', nombre: 'Teatro Romano', fecha: '90 d. C.', texto: 'La función en marcha ante dos mil espectadores.' },
   { id: 'foro', epoca: 'romana', nombre: 'Foro y Augusteum', fecha: 'finales del siglo I', texto: 'Día de mercado, ceremonia en la plaza y la curia en sesión.' },

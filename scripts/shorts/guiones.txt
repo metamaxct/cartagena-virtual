@@ -191,9 +191,9 @@
 13 9 | Aquí se cruzaron la ciencia más nueva y el trabajo más duro.
 13.1 | [warmly] Conviene recordar las dos cosas.
 
-## escipion | TOMARON LA MURALLA | SIN UN SOLO GOLPE | El truco de Escipión para tomar Cartagena | 209 a. C. Quinientos hombres cruzan una laguna que nadie vigila. Y todavía se discute por qué bajó el agua. | Escipión CartagoNova GuerrasPúnicas
+## escipion | TOMARON LA MURALLA | SIN UN SOLO GOLPE | El truco de Escipión para tomar Cartagena | 209 a. C. Quinientos hombres cruzan una laguna que nadie vigila. Y todavía se discute por qué bajó el agua. | Escipión QartHadasht GuerrasPúnicas
 10 | [excited] Quinientos hombres suben a esta muralla. Y arriba… *no hay nadie*.
-0 | Año {209 a. C.|doscientos nueve antes de Cristo.} Escipión ataca Cartago Nova, la gran base cartaginesa en Hispania.
+0 | Año {209 a. C.|doscientos nueve antes de Cristo.} Escipión ataca Qart Hadasht, la gran base cartaginesa en Hispania.
 4 | El primer asalto fracasa. El muro es muy alto, y algunas escalas se parten.
 5 | [mysterious] Pero él ha preguntado a los pescadores. La laguna del norte se puede cruzar a pie, y por la tarde baja el agua.
 7 | A sus tropas les dice otra cosa: que Neptuno, en sueños, le ha prometido ayuda.
