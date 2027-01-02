@@ -47,6 +47,7 @@ export const catalogoFr = {
   sierra: { nombre: 'La montagne minière', fecha: 'vers 1880', texto: 'Manèges, enfants en file sous terre, fours à plomb et tramway à vapeur : la mine en coupe.' },
   asamblea: { nombre: 'La crise de 1992', fecha: '3 février 1992 et aujourd’hui', texto: 'Une ville qui perdait ses usines, l’après-midi où l’Assemblée a brûlé, et l’édifice d’aujourd’hui.' },
   bahia: { nombre: 'La baie de Portmán', fecha: 'De 1957 à aujourd’hui, à La Unión', texto: 'Un port de pêche qu’une mine a enseveli sous le sable, année après année et à l’échelle.' },
+  riada: { nombre: 'La crue de 1919', fecha: '29 septembre 1919', texto: 'La rue del Carmen changée en rivière, la ville dans le noir et une église qui appelle à l’aide à coups de cloche.' },
   sangines: { nombre: 'San Ginés de la Jara', fecha: 'Février 1612', texto: 'Un couvent fortifié face à la Mar Menor, une cour d’orangers nains et neuf ermitages sur la colline.' },
   victoria: { nombre: 'La Cueva Victoria', fecha: 'Il y a 900 000 ans, 1891 et aujourd’hui', texto: 'Une tanière d’hyènes géantes, vidée par des mineurs qui ignoraient ce qu’ils avaient sous les yeux.' },
   aviones: { nombre: 'Des Néandertaliens dans la grotte', fecha: 'il y a environ 115 000 ans', texto: 'Un feu près de la mer, des coquillages percés et une poudre rouge qui brille.' },
@@ -106,6 +107,7 @@ export const vistasFr = {
   sierra: { conjunto: 'La montagne en coupe', malacate: 'Le manège', cuba: 'Le cuffat', piso: 'Le premier étage', vapor: 'Le puits à vapeur', maquina: 'La machine', gavia: 'La file d’enfants', ninos: 'De main en main', manto: 'La couche de minerai', pico: 'Le front de taille', lavado: 'Les cribles', horno: 'La fonderie', galapagos: 'Les saumons de plomb', humos: 'La cheminée de la colline', tienda: 'La boutique des bons', tranvia: 'Le tramway à vapeur', recua: 'La file d’ânes' },
   asamblea: { conjunto: 'L’Assemblée et l’avenue', manana: 'Le rassemblement du matin', pancarta: 'La banderole', monos: 'Les ouvriers', fachada: 'La façade', mosaico: 'La mosaïque et l’allégorie', incendio: 'L’après-midi : l’incendie', ventana: 'La fenêtre brisée', bomberos: 'Les pompiers', cordon: 'Le cordon', barricada: 'La barricade', enfrente: 'Ceux qui regardent', salon: 'La salle des séances', hoy: 'L’Assemblée aujourd’hui', paseo: 'Un jour ordinaire' },
   bahia: { conjunto: 'La baie, 1957', pueblo: 'Le village', puerto: 'Le port de pêche', carbon: 'Le quai du milieu', lavadero: 'La laverie', vertido: 'Le rejet', setenta: '1972', franjas: 'Les bandes', brazo: '1978', ochenta: '1987', protesta: 'La protestation de 1986', llano: 'La baie comblée', seco: 'Le quai à sec', hoy: 'La baie aujourd’hui', laguna: 'La lagune et les bassins', lastre: 'Le port d’aujourd’hui', faro: 'Le phare' },
+  riada: { conjunto: 'Vue d’ensemble', calle: 'La rue, une rivière', tranvia: 'Le tramway renversé', iglesia: 'L’église du Carmen', campana: 'La cloche', barca: 'La barque', balcon: 'Depuis les balcons', miradores: 'Les voisins', corte: 'Jusqu’où l’eau est montée', tejados: 'Depuis les toits', barro: 'Quand l’eau a baissé' },
   sangines: { conjunto: 'San Ginés de la Jara, 1612', monasterio: 'Toute la maison', fachada: 'La nouvelle église', torre: 'La tour forte', esmeriles: 'Les pierriers', santisimo: 'Le Saint-Sacrement', explanada: 'La fête', nave: 'Dans l’église', altar: 'L’autel', patio: 'La cour des orangers', columna: 'Saint Siméon sur sa colonne', claustro: 'La nouvelle aile, en travaux', hospederia: 'Pour ceux qui viennent de loin', huerto: 'Le jardin et les mystères', capilla: 'Une chapelle du Rosaire', miral: 'Neuf ermitages', ermita: 'Un ermitage', mar: 'Face à la Mar Menor' },
   victoria: { conjunto: 'La tanière et la colline', cubil: 'Les hyènes', restos: 'Un sol d’os', monte: 'Le mammouth', monos: 'Les singes d’Afrique', charca: 'La mare', llena: 'La grotte se remplit', mina: 'La mine, 1891', frente: 'Le front de taille', pozo: 'Le puits', malacate: 'Le manège de mine', vacia: 'La grotte vide', hoy: 'La grotte aujourd’hui', andamio: 'L’échafaudage', repisa: 'Le sol ancien', entrada: 'L’entrée' },
   aviones: { conjunto: 'L’abri au bord de la mer', cueva: 'L’entrée de la grotte', dentro: 'Dans l’abri', lumbre: 'Autour du feu', comida: 'Patelles et bigorneaux', marisqueo: 'La récolte des coquillages', lapas: 'Des patelles sur le rocher', orilla: 'Chercher des coquillages dans le sable', agujero: 'La mer par un trou', colgantes: 'Les coquillages percés', pintura: 'Peindre la peau', mezcla: 'Un rouge qui brille', bolsa: 'Le sac jaune', taller: 'Tailler la pierre', playa: 'La plage fossile', caballos: 'Des chevaux sur la hauteur' },
@@ -135,6 +137,7 @@ export const vistasFr = {
   museo: { conjunto: 'Vue d’ensemble', teatro: 'Le Théâtre aujourd’hui', gradas: 'Les gradins', escena: 'Les colonnes', orchestra: 'L’orchestra', visitantes: 'Visiteurs dans les gradins', seccion: 'Le musée en coupe', palacio: 'Le palais Riquelme', vestibulo: 'Le hall', paso: 'Le passage sous la rue', sala1: 'La salle des sculptures', sala2: 'La salle des autels', corredor: 'Le couloir sous l’église', pasarela: 'La sortie vers le Théâtre', iglesia: 'Santa María la Vieja', fachada: 'Le bâtiment de Moneo', cerro: 'Depuis le parc' },
 };
 export const botonesFr = {
+  'Bajar el agua': 'Faire baisser l’eau',
   'Quitar los estériles': 'Retirer les stériles',
   'Quitar el relleno': 'Retirer le remplissage',
   'Quitar el toldo': 'Retirer le dais',
@@ -171,6 +174,7 @@ export const botonesFr = {
   'Levantar la cubierta': 'Soulever le toit', 'Abrir los almacenes': 'Ouvrir les entrepôts', Tornavoz: 'Auvent de scène', 'Abrir el museo': 'Ouvrir le musée', 'Abrir El Batel': 'Ouvrir El Batel', 'Quitar las carpas': 'Enlever les tentes', 'Quitar las casas de este lado': 'Retirer les maisons de ce côté', 'Ver el rescate': 'Voir le sauvetage',
 };
 export const avisosFr = {
+  'Subiendo el agua…': 'L’eau monte…', 'Los vecinos suben a los pisos altos…': 'Les voisins montent aux étages…', 'Entran las barcas…': 'Les barques arrivent…',
   'Encalando la iglesia nueva…': 'On blanchit la nouvelle église…', 'Salen los frailes de la torre…': 'Les frères sortent de la tour…',
   'Midiendo la bahía…': 'On mesure la baie…', 'Salen las barcas…': 'Les barques prennent la mer…',
   'Abriendo la cueva…': 'On ouvre la grotte…', 'Vuelven las hienas…': 'Les hyènes rentrent…',

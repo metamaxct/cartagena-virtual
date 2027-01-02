@@ -645,9 +645,20 @@
 12@1.1 | En el monte, *nueve* ermitas.
 13 | [softly] La torre y el monte siguen ahí. Frente al mismo *mar*.
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 65 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+## riada | LA CALLE | ERA UN RÍO | La noche en que la calle del Carmen se volvió un río | El 29 de septiembre de 1919 el agua entró en Cartagena, la ciudad se quedó a oscuras y más de doscientas personas pidieron ayuda con las campanas de una iglesia. | RiadaDe1919 CalleDelCarmen Inundación
+6@1.1 | [curious] ¿Por qué no para de sonar esta *campana*?
+0 | Cartagena, veintinueve de septiembre de mil novecientos diecinueve.
+1 | Llueve, las ramblas se desbordan y el agua entra en la *ciudad*.
+3@1.1 | La fábrica de la luz se avería. Todo queda a *oscuras*.
+2 | En la calle del Carmen *vuelca* un tranvía.
+5 | Y en la iglesia, más de doscientas personas están *encerradas*.
+6 | No tienen otra forma de pedir ayuda. Tocan, y *tocan*.
+7 | Las barcas entran por las *calles*.
+10@1.1 | [softly] En una esquina, el agua llegó a más de *tres* metros.
+
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 66 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
-mayor:0 palacio:0^todas | Sesenta y cinco maquetas. Y todas están *vivas*.
+mayor:0 palacio:0^todas | Sesenta y seis maquetas. Y todas están *vivas*.
 aviones:5 muralla:2^muralla | Una cueva de neandertales. Una muralla que son dos.
 termas:5 anfiteatro:8+2.5^Fieras salazones:7^salsa | [curious] Unas termas. ¡Fieras en la arena! Y una salsa hecha de tripas.
 minas:4 excavacion:0^teatro excavacion:11^debajo | Las minas de Roma y un teatro escondido debajo de un barrio.

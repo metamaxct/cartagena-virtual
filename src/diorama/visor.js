@@ -50,6 +50,7 @@ const cargar = {
   almarjal: () => import('./almarjal.js'),
   victoria: () => import('./victoria.js'),
   bahia: () => import('./bahia.js'),
+  riada: () => import('./riada.js'),
   sangines: () => import('./sangines.js'),
   darsena: () => import('./darsena.js'),
   baluarte: () => import('./baluarte.js'),

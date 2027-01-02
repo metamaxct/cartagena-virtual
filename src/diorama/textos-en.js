@@ -47,6 +47,7 @@ export const catalogoEn = {
   sierra: { nombre: 'The mining hills', fecha: 'about 1880', texto: 'Horse whims, boys in a line underground, lead furnaces and a steam tramway: the mine in section.' },
   asamblea: { nombre: 'The crisis of 1992', fecha: '3 February 1992 and today', texto: 'A city losing its factories, the afternoon the regional parliament burned, and the building today.' },
   bahia: { nombre: 'The bay of Portmán', fecha: 'from 1957 to today, in La Unión', texto: 'A fishing harbour that a mine buried under sand, year by year and at real scale.' },
+  riada: { nombre: 'The flood of 1919', fecha: '29 September 1919', texto: 'Calle del Carmen turned into a river, the city in darkness and a church calling for help with its bells.' },
   sangines: { nombre: 'San Ginés de la Jara', fecha: 'February 1612', texto: 'A fortified friary facing the Mar Menor, a courtyard of dwarf orange trees and nine hermitages on the hill.' },
   victoria: { nombre: 'Cueva Victoria', fecha: '900,000 years ago, 1891 and today', texto: 'A den of giant hyenas, emptied by miners who did not know what they had in front of them.' },
   aviones: { nombre: 'Neanderthals in the cave', fecha: 'about 115,000 years ago', texto: 'A fire by the sea, shells with holes and red powder that glitters.' },
@@ -106,6 +107,7 @@ export const vistasEn = {
   sierra: { conjunto: 'The hills in section', malacate: 'The horse whim', cuba: 'The bucket', piso: 'The first level', vapor: 'The steam shaft', maquina: 'The engine', gavia: 'The line of boys', ninos: 'Hand to hand', manto: 'The ore bed', pico: 'The face', lavado: 'The jigs', horno: 'The smelter', galapagos: 'The lead pigs', humos: 'The chimney on the hill', tienda: 'The voucher shop', tranvia: 'The steam tramway', recua: 'The donkey train' },
   asamblea: { conjunto: 'The Assembly and the avenue', manana: 'The morning gathering', pancarta: 'The banner', monos: 'The workers', fachada: 'The façade', mosaico: 'The mosaic and the allegory', incendio: 'The afternoon: the fire', ventana: 'The broken window', bomberos: 'The firefighters', cordon: 'The police line', barricada: 'The barricade', enfrente: 'The onlookers', salon: 'The debating chamber', hoy: 'The Assembly today', paseo: 'An ordinary day' },
   bahia: { conjunto: 'The bay, 1957', pueblo: 'The village', puerto: 'The fishing harbour', carbon: 'The middle pier', lavadero: 'The washing plant', vertido: 'The outfall', setenta: '1972', franjas: 'The stripes', brazo: '1978', ochenta: '1987', protesta: 'The 1986 protest', llano: 'The filled bay', seco: 'The dry pier', hoy: 'The bay today', laguna: 'The lagoon and the basins', lastre: 'Today’s harbour', faro: 'The lighthouse' },
+  riada: { conjunto: 'The whole scene', calle: 'The street, a river', tranvia: 'The overturned tram', iglesia: 'The church of El Carmen', campana: 'The bell', barca: 'The boat', balcon: 'From the balconies', miradores: 'The neighbours', corte: 'How high it reached', tejados: 'From the rooftops', barro: 'When the water went down' },
   sangines: { conjunto: 'San Ginés de la Jara, 1612', monasterio: 'The whole house', fachada: 'The new church', torre: 'The strong tower', esmeriles: 'The swivel guns', santisimo: 'The Blessed Sacrament', explanada: 'The celebration', nave: 'Inside the church', altar: 'The altar', patio: 'The orange-tree courtyard', columna: 'Saint Simeon on his column', claustro: 'The new wing, under construction', hospederia: 'For those who come from afar', huerto: 'The garden and the mysteries', capilla: 'A chapel of the Rosary', miral: 'Nine hermitages', ermita: 'A hermitage', mar: 'Facing the Mar Menor' },
   victoria: { conjunto: 'The den and the hill', cubil: 'The hyenas', restos: 'A floor of bones', monte: 'The mammoth', monos: 'The monkeys from Africa', charca: 'The pond', llena: 'The cave fills up', mina: 'The mine, 1891', frente: 'The working face', pozo: 'The shaft', malacate: 'The horse whim', vacia: 'The empty cave', hoy: 'The cave today', andamio: 'The scaffold', repisa: 'The old floor', entrada: 'The entrance' },
   aviones: { conjunto: 'The shelter by the sea', cueva: 'The mouth of the cave', dentro: 'Inside the shelter', lumbre: 'Around the fire', comida: 'Limpets and sea snails', marisqueo: 'Gathering shellfish', lapas: 'Limpets on the rock', orilla: 'Looking for shells in the sand', agujero: 'The sea through a hole', colgantes: 'The shells with holes', pintura: 'Painting the skin', mezcla: 'Red that glitters', bolsa: 'The yellow bag', taller: 'Working stone', playa: 'The fossil beach', caballos: 'Horses on the heights' },
@@ -135,6 +137,7 @@ export const vistasEn = {
   museo: { conjunto: 'Overview', teatro: 'The Theatre today', gradas: 'The seating', escena: 'The columns', orchestra: 'The orchestra', visitantes: 'Visitors in the seating', seccion: 'The museum in cross-section', palacio: 'The Riquelme Palace', vestibulo: 'The entrance hall', paso: 'The passage under the street', sala1: 'The sculpture room', sala2: 'The altar room', corredor: 'The corridor under the church', pasarela: 'The way out to the Theatre', iglesia: 'Santa María la Vieja', fachada: 'Moneo’s building', cerro: 'From the park' },
 };
 export const botonesEn = {
+  'Bajar el agua': 'Lower the water',
   'Quitar los estériles': 'Remove the tailings',
   'Quitar el relleno': 'Remove the fill',
   'Quitar el toldo': 'Remove the awning',
@@ -171,6 +174,7 @@ export const botonesEn = {
   'Levantar la cubierta': 'Lift the roof', 'Abrir los almacenes': 'Open the warehouses', Tornavoz: 'Stage canopy', 'Abrir el museo': 'Open the museum', 'Abrir El Batel': 'Open El Batel', 'Quitar las carpas': 'Remove the tents', 'Quitar las casas de este lado': 'Remove the houses on this side', 'Ver el rescate': 'See the rescue',
 };
 export const avisosEn = {
+  'Subiendo el agua…': 'The water is rising…', 'Los vecinos suben a los pisos altos…': 'The neighbours climb to the upper floors…', 'Entran las barcas…': 'The boats are coming in…',
   'Encalando la iglesia nueva…': 'Whitewashing the new church…', 'Salen los frailes de la torre…': 'The friars are leaving the tower…',
   'Midiendo la bahía…': 'Measuring the bay…', 'Salen las barcas…': 'The boats are setting out…',
   'Abriendo la cueva…': 'Opening the cave…', 'Vuelven las hienas…': 'The hyenas are coming home…',

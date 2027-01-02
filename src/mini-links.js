@@ -11,7 +11,7 @@ export const sites = {
   asamblea:'per03', sierra:'industria3', socorro:'teatro', sanpedro:'industria1', resucitado:'pasion1',
   encuentro:'pasion2', campamento:'punica', batel:'arqua', catedral:'teatro', sanfrancisco:'per01',
   icue:'per02', campo:'per03', pecio:'arqua', museo:'teatro', cabo:'baterias3',
-  baluarte:'memoria3', atalaya:'atalaya', espias:'memoria3', cavite:'cavite', velada:'cavite', piedad:'teatro', ramos:'teatro', victoria:'industria3', bahia:'industria3', sangines:'galeras', s80:'museonaval'
+  baluarte:'memoria3', atalaya:'atalaya', espias:'memoria3', cavite:'cavite', velada:'cavite', piedad:'teatro', ramos:'teatro', victoria:'industria3', bahia:'industria3', riada:'memoria3', sangines:'galeras', s80:'museonaval'
 };
 export const modelCount = Object.keys(sites).length;
 export function modelsAt(site) {
