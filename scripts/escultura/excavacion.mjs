@@ -44,3 +44,4 @@ const defs = {
   w_ex_chica: () => ella({ seed: 2416, nino: 1, s: 0.7, hs: 1.27, smile: 0.4 }, P([0.4, 0.14, 0.14]), jersey, 'coleta'),
 }; void MANTO; void cuero; void naranja;
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 9000, [2200, 430, 130])]));
+export { tablero, brocha, P as pantalon, larga, palo as varilla };

@@ -60,7 +60,7 @@ export const recorrido = [
     ['[whispers] Quieta… que ya casi está.', 'Keep still… it is nearly done.', 'Ne bouge pas… c’est presque fini.'],
   ]),
   escena('final', ['Alguien como tú', 'Someone like you', 'Quelqu’un comme toi'], [p(0, 'conjunto', { g: -0.35, z: [0.76, 1.0], hora: h(144) })], [
-    ['Con el tiempo, una costra de piedra lo tapó todo. Al medir su edad llegó la *sorpresa*.', 'In time, a crust of stone covered it all. When its age was measured, there came a great surprise.', 'Avec le temps, une croûte de pierre a tout recouvert. En mesurant son âge, ce fut la great surprise.'],
+    ['Con el tiempo, una costra de piedra lo tapó todo. Al medir su edad llegó la *sorpresa*.', 'In time, a crust of stone covered it all. When its age was measured, there came a great surprise.', 'Avec le temps, une croûte de pierre a tout recouvert. En mesurant son âge, ce fut la grande surprise.'],
     ['Estas conchas eran al menos veinte mil años más *antiguas* que otras parecidas, encontradas en África.', 'These shells were at least {20,000|twenty thousand} years older than similar ones found in Africa.', 'Ces coquillages avaient au moins {20 000|vingt mille} ans de plus que d’autres, semblables, trouvés en Afrique.'],
     ['[softly] La próxima vez que guardes una concha de la playa, acuérdate de *ellos*.', 'Next time you keep a shell from the beach, remember them.', 'La prochaine fois que tu garderas un coquillage de la plage, pense à eux.'],
   ]),

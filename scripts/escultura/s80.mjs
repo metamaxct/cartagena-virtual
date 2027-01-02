@@ -46,3 +46,4 @@ const defs = {
   w_s8_guia: () => fig({ seed: 2918, armL: [[0.4, 1.4, 0.06], [0.44, 1.64, 0.14]], armR: [[-0.4, 1.4, 0.06], [-0.44, 1.64, 0.14]], dir: [[0, 1, 0.1], [0, 1, 0.1]], palm: [[-1, 0, 0], [1, 0, 0]], curl: [0.92, 0.92] }, mono, casco(blanco), chaleco(naranja), paletas),
 }; void roundBox; void sphere;
 export const trabajos = Object.fromEntries(Object.entries(defs).map(([n, f]) => [n, () => carve(f(), 8600, [2000, 400, 120])]));
+export { casco };
