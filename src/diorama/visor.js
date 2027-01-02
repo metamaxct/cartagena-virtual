@@ -49,6 +49,7 @@ const cargar = {
   atalaya: () => import('./atalaya.js'),
   almarjal: () => import('./almarjal.js'),
   victoria: () => import('./victoria.js'),
+  bahia: () => import('./bahia.js'),
   darsena: () => import('./darsena.js'),
   baluarte: () => import('./baluarte.js'),
   felipe: () => import('./felipe.js'),

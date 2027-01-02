@@ -481,6 +481,16 @@
 12 | [softly] Los últimos vecinos se fueron en mil novecientos setenta y cuatro.
 0 | [warmly] ¿Alguien de tu familia nació en Escombreras?
 
+## bahia | AQUÍ HABÍA | UNA BAHÍA | La bahía de Portmán que una mina llenó de tierra | En 1957 los barcos llegaban hasta el pueblo de Portmán, en La Unión. Una mina fue echando sus restos al mar. Hoy el muelle está en medio de la tierra. | Portmán LaUnión SierraMinera
+10@1.1 | [curious] Este muelle se hizo para tocar el *agua*. ¿Dónde está el mar?
+0 1 | En mil novecientos cincuenta y siete estaba aquí. Esta es la bahía de *Portmán*, en La Unión.
+3 4 | Una mina lavaba piedra. Y lo que sobraba, lo echaba al *mar*.
+5 | La tierra entró por el oeste. Justo por donde estaban las *barcas*.
+6 7 | Y siguió, curva tras *curva*, más de treinta años.
+9 | Cerca de *sesenta* millones de toneladas.
+11 | La orilla quedó a más de quinientos metros de donde *estaba*.
+12 | [softly] Hoy, la bahía sigue *esperando*.
+
 ## victoria | LA CASA DE LAS HIENAS | GIGANTES. | La cueva de Cartagena donde vivían hienas gigantes | Hace unos 900.000 años, unas hienas gigantes llenaron de huesos una cueva de Cartagena. Mucho después, una mina la vació sin saber lo que había dentro. | CuevaVictoria Prehistoria Paleontología
 1@1.1 | [whispers] Esta cueva es su casa. Son hienas *gigantes*.
 0 | Cartagena, hace unos novecientos mil años.
@@ -625,9 +635,9 @@
 12 | El trono tiene que girar y tomar la calle del Aire. Sin prisa: los de delante tienen las piernas cortas.
 13 | [warmly] ¿Tú también saliste de pequeño?
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 63 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 64 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
-mayor:0 palacio:0^todas | Sesenta y tres maquetas. Y todas están *vivas*.
+mayor:0 palacio:0^todas | Sesenta y cuatro maquetas. Y todas están *vivas*.
 aviones:5 muralla:2^muralla | Una cueva de neandertales. Una muralla que son dos.
 termas:5 anfiteatro:8+2.5^Fieras salazones:7^salsa | [curious] Unas termas. ¡Fieras en la arena! Y una salsa hecha de tripas.
 minas:4 excavacion:0^teatro excavacion:11^debajo | Las minas de Roma y un teatro escondido debajo de un barrio.

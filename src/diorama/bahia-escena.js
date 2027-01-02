@@ -1,0 +1,36 @@
+// La vida de la bahía de Portmán en cada fecha: pescadores en 1957, la protesta de 1986 y la gente de hoy. Nadie es un retrato.
+import { suave, T, piel, grupo, lin, gentio, ronda, osc, H, tubo } from './aire.js';
+import { reparte, crece } from './plaza-kit.js';
+import { afueras } from './foto-maqueta.js';
+import { B, MOLE, fecha, dato, pisa } from './bahia-datos.js';
+import { uB, rellena, horizonte, PIEZAS_B } from './bahia-obra.js';
+import { botes } from './bahia-casas.js';
+const { sin, cos, max, PI } = Math;
+export async function construir(X) {
+  const { A, juego, mats, escena, uT, soltar, avisar, respiro } = X, E = A.E, t4 = (i, ...c) => c[i % c.length]; avisar('Salen las barcas…'); await respiro();
+  const lejos = afueras(escena, (O, M, Fo) => horizonte(O, M, Fo, mats), mats, { borde: B, alto: 300, dentro: [60, 420] }); soltar.push(lejos); reparte({ ...X, piezas: PIEZAS_B });
+  // El chorro: cae de la boca y se abre al llegar abajo
+  const [bx, by, bz] = A.boca, chorro = grupo(mats, escena, (O) => { for (const s of [-0.5, 0.5]) piel(O, 'lodo', Array.from({ length: 10 }, (_, j) => Array.from({ length: 8 }, (_, i) => { const t = j / 9, a = (i / 7) * PI * 2, r = 0.26 + 0.5 * t; return [bx + s + r * cos(a) * (1 + 1.2 * t), by - (by + 0.1) * t * t + r * sin(a) * (1 - 0.6 * t), bz + 6.5 * t]; })), lin(0xffffff)); });
+  // ---------- gente ----------
+  const corro = (viste, alt) => { const g = new T.Group(); escena.add(g); const e = juego(g); e.mira = () => g.visible; return { ...gentio({ ...X, E: e }, viste, alt), g }; };
+  const pobre = (k, i) => ({ tela: t4(i, 0xd8d0bc, 0x7a8894, 0xb9a88a, 0x8a6a54), manto: t4(i, 0x4c4a48, 0x3e4658, 0x6a5c48), orla: t4(i, 0x7a3228, 0x2e3238, 0x54452c) }), de86 = (k, i) => ({ tela: t4(i, 0xc2402e, 0xe0b03a, 0x3f7a9a, 0xe6e0d4, 0x5a8a4a, 0xd87a3a), manto: t4(i, 0x3a4a6a, 0x4a5a7a, 0x6a5c48), orla: 0x2a2a2e }), hoy = (k, i) => ({ tela: t4(i, 0x3f6a86, 0xe6e2da, 0xb8583a, 0x8a8f5a), manto: t4(i, 0x3a3f48, 0x6a6458), orla: 0x2a2a2e });
+  const P57 = corro(pobre, () => MOLE.y), playa = corro(pobre, (x, z) => pisa(x, z, 0)), P86 = corro(de86, (x, z) => pisa(x, z, 145)), P26 = corro(hoy, (x, z) => pisa(x, z, 215));
+  { const { pon, anda } = P57; for (const [k, x, z, g, f] of [['q_redero', -331.5, -75.5, 0.8], ['q_senora_teje', -328.6, -73, -2.2], ['q_redero', -338.4, -99.6, 1.2], ['q_redero', -346.4, -127.5, 0.4], ['q_senora_teje', -343.6, -124.6, -2.0], ['w_g_tiende', -323, -76, 1.3, 'tira'], ['w_g_pescador', -320.5, -70.5, 1.5, 'manos'], ['w_g_pescador', -325.3, -92, 1.3, 'quieto'], ['w_g_viejo', -333, -66, -0.4, 'habla'], ['w_g_pescador', -331.6, -64.6, 2.6, 'habla'], ['w_g_cubo', -335.5, -113, 1.1, 'carga'], ['w_g_senora', -350, -146, 0.9, 'quieto'], ['l_nina', -348.9, -144.6, 0.7, 'quieto'], ['w_g_viejo_banco', -352.6, -154, 1.1]]) pon(k, x, z, g, f); const r = ronda([[-355, -160], [-330, -76], [-322, -62], [-334, -58], [-346, -92], [-362, -150]], () => MOLE.y, 2); anda('w_g_cubo', r, 0.8, 4); anda('w_g_pescador', r, 1, 60); anda('l_nino', r, 1.3, 120); P57.fin(); }
+  { const { pon } = playa; for (const [k, x, z, g, f] of [['w_g_tiende', -232, -357, 0.3, 'tira'], ['w_g_pescador', -247, -350, 0.5, 'manos'], ['q_redero', -205, -372, 0.4], ['l_nino', -222, -354, 1, 'quieto'], ['l_nina', -220.5, -354.6, 0.3, 'quieto'], ['w_c_maquinista', 92, -446, 0.3, 'quieto'], ['w_g_mono', 205, -424, 0.5, 'habla'], ['w_g_mono', 207, -422.6, -2, 'quieto']]) pon(k, x, z, g, f); playa.fin(); }
+  { const { pon } = P86, l = [['w_camiseta', 4, 3.5, -0.8], ['w_polo', 6, 4.6, -1], ['w_mochila', 8.6, 3, -1.3], ['w_vestido', 9.8, 5.2, -1.4], ['w_camiseta', 11.6, 3.4, -1.2], ['w_guia', 13.4, 5.4, -1.4], ['w_polo', -5, 4, 0.9], ['w_camiseta', -7.2, 2.6, 1], ['w_mochila', -8.8, 4.8, 1.2], ['w_vestido', -11, 3.2, 1.3], ['w_abuela', 15.6, 3.8, -1.5]]; l.forEach(([k, x, z, g], i) => pon(k, bx + x, bz + z - 6, g, i % 3 ? 'quieto' : 'habla')); P86.fin(); }
+  { const { pon } = P26; for (const [k, x, z, g, f] of [['w_mochila', 596, 392, -2.4, 'quieto'], ['w_vestido', 597.4, 393, -2.6, 'habla'], ['w_camiseta', 610, 404, -2, 'quieto'], ['l_nina', 606, 399, 1, 'quieto'], ['w_guia', 118, 205, 0.2, 'habla'], ['w_camiseta', 120, 206.4, -0.6, 'quieto'], ['w_mochila', 116.4, 206.6, 0.9, 'quieto'], ['w_abuela', 628, 352, 1.4, 'quieto'], ['w_polo', 629, 340, 1.5, 'quieto']]) pon(k, x, z, g, f); P26.fin(); }
+  // Pancarta sin letra: el lema no consta en lo leído
+  const tela = grupo(mats, P86.g, (O) => { const x = bx - 3.2, z = bz - 0.6, y = max(0.6, pisa(x, z, 145)), y2 = max(0.6, pisa(x + 5.4, z, 145)); tubo(O, 'palo', [[x, y, z], [x, y + 2.9, z]], 0.035, 5, lin(0x8a6a48)); tubo(O, 'palo', [[x + 5.4, y2, z], [x + 5.4, y + 2.9, z]], 0.035, 5, lin(0x8a6a48)); O.quad('ondea', [x, y + 1.7, z], [x + 5.4, y + 1.7, z], [x + 5.4, y + 2.8, z], [x, y + 2.8, z], lin(0xece6d6), 1, [[0, 1], [5.4, 1], [5.4, 0], [0, 0]]); }); void tela;
+  // ---------- barcas que navegan ----------
+  const nave = (f) => grupo(mats, escena, (O) => { const x = { lot: O.lot.bind(O) }; void x; const antes = O.lot; O.lot = (n) => antes.call(O, n === 'x' ? 'libre' : n); f(O); O.lot = antes; }), mar0 = () => -0.28;
+  const viajes = [[botes.falucho, [[-250, -60], [60, 80], [260, 420], [180, 640], [-60, 560], [-200, 200]], 2.6, 0, 'p'], [botes.falucho, [[-240, -130], [-40, -200], [240, -60], [300, 180], [40, 260], [-180, 60]], 2.1, 700, 'p'], [botes[1], [[-280, -40], [-180, -180], [-60, -230], [-80, -90], [-220, 30]], 1, 90, 'p'], [botes.yate, [[420, 420], [200, 330], [-120, 360], [-160, 560], [200, 640], [440, 560]], 3.4, 60, 'h']].map(([f, pts, v, s0, q], i) => ({ g: nave(f), r: ronda(pts, mar0, 60), v, s0, q, i }));
+  const gomas = [[bx + 14, bz + 16, -2.2], [bx - 9, bz + 21, 2.6]].map(([x, z, a], i) => ({ g: nave(botes.neumatica), x, z, a, i }));
+  const pon = (t) => {
+    const f = fecha((dato.t = t)), v = dato.tapada, e = f.e, k = (a, b) => suave(a, b, e); rellena(e, v); uB.uVer.value.set(f.vierte * (v ? 1 : 0), 1 - k(0, 0.5), v ? k(4.6, 5) : 0, 0); uB.uE.value = e;
+    crece(E.puerto.g, 1 - k(0.03, 0.12)); crece(E.techos.g, 1 - k(4.5, 4.9)); E.tubo.g.visible = e > 0.005 && e < 4.6; crece(E.c72.g, k(0.3, 1)); crece(E.c87.g, k(1.4, 2.8)); crece(E.c26.g, k(3.2, 4.7)); crece(E.hoy.g, k(4, 4.9)); chorro.visible = f.vierte > 0.05;
+    P57.g.visible = playa.g.visible = e < 0.05; P86.g.visible = f.u > 139 && f.u < 169; P26.g.visible = e > 4.9;
+    for (const n of viajes) { const ve = n.q === 'p' ? 1 - k(0.02, 0.08) : k(4.85, 5), b = uB.uBar.value[n.i]; n.g.visible = ve > 0.01; if (!n.g.visible) { b.w = 0; continue; } const a = n.r.en(n.s0 + t * n.v, n.g.position); n.g.rotation.set(0.014 * osc(t, 0.9, n.i), a, 0.03 * osc(t, 1.1, n.i * 2)); n.g.position.y = -0.28 + 0.06 * osc(t, 0.8, n.i); n.g.scale.setScalar(ve); b.set(n.g.position.x, n.g.position.z, a, ve * Math.min(1, n.v / 2.6)); }
+    for (const n of gomas) { n.g.visible = P86.g.visible; n.g.position.set(n.x + 1.2 * osc(t, 0.21, n.i * 2), -0.08 + 0.05 * osc(t, 1.1, n.i), n.z + osc(t, 0.17, n.i)); n.g.rotation.y = n.a + 0.12 * osc(t, 0.13, n.i); }
+    return f; }; void sin; void H; pon(uT.value);
+  return { ponTecho(v) { dato.tapada = v; pon(uT.value); }, actualiza(t, c) { pon(t); lejos.ve(c.position); } };
+}

@@ -11,9 +11,10 @@ const respiro = () => new Promise((r) => setTimeout(r, 0));
 export const suave = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // ---------- montaje ----------
+// escala: la obra entera se levanta en metros y se reduce al final (el visor trabaja con la medida ya reducida)
 // receta: { semilla, recursos, focos(nivel), materiales(uT), brillo, fases: [fn(A)], construir(ctx), sonidos(dato), dato, luz, ficha, vistas, capa: { texto, quita }, ... lo demás pasa al visor }
 export async function maqueta(op, receta) {
-  const luces = receta.focos?.(op.nivel); painted.foto = luces ? { ...modo, focos: new Focos(luces) } : modo;
+  const luces = receta.focos?.(op.nivel); painted.foto = luces || receta.escala ? { ...modo, ...(luces ? { focos: new Focos(luces) } : {}), escala: receta.escala } : modo;
   try { return await montar(op, receta, painted.foto.focos); } finally { painted.foto = null; }
 }
 async function montar({ nivel, leer, avisar }, R, focos) {
@@ -32,12 +33,12 @@ async function montar({ nivel, leer, avisar }, R, focos) {
   const E = juego(), Ec = juego(capa.g), repite = (e, l) => { for (const [k, m] of Object.entries(l)) { if (!tallas.has(k)) { console.warn('sin talla', k); continue; } const o = R.piezas?.[k] || {}, d = o.lim || REPETIDAS[k]?.[1] || [9, 30]; e.repetir(k, m, mats[o.mat || 'libre'], ligera ? d.map((v) => v * 0.6) : d, { radio: o.radio || 1.2, sombra: o.sombra ?? true, alto: o.alto || 0 }); } };
   const dato = R.dato || {}, S = await R.construir({ dato, A, E, Ec, juego, tallas, mats, escena, uT, nivel, lod, rnd, soltar, avisar, respiro, focos, ligera, det });
   repite(E, piezas); repite(Ec, pc);
-  const frustum = new T.Frustum(), mv = new T.Matrix4();
+  const frustum = new T.Frustum(), mv = new T.Matrix4(), esc = R.escala || 1, reduce = new T.Matrix4().makeScale(esc, esc, esc), ojo = { position: new T.Vector3(), fov: 36 }; escena.scale.setScalar(esc);
   return {
     sonidos: R.sonidos(dato), get tiempo() { return uT.value; }, escena, vistas: R.vistas, ficha: R.ficha, capas: { cubierta: capa }, actores: todos.flatMap((e) => e.actores), bandadas: todos.flatMap((e) => e.bandadas), andantes: Object.assign({}, ...todos.map((e) => e.andantes)), quietos: Object.assign({}, ...todos.map((e) => e.quietos)), focos,
     macizo: (x, z) => R.macizo(x, z, techada), salas: {}, ponTecho(v) { techada = v; capa.g.visible = v; S.ponTecho?.(v); }, ...(R.capa ? { boton: R.capa } : {}), limites: R.limites, radio: R.radio, silueta: R.silueta, centro: new T.Vector3(...R.centro), ...(R.extra || {}), dato, partes: S,
     antesDeReflejar: S.antesDeReflejar,
-    actualiza(dt, c) { const t = (uT.value += dt); mv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); frustum.setFromProjectionMatrix(mv); S.actualiza?.(t, c, frustum, dt); for (const e of todos) if (e.mira ? e.mira(c) : e !== Ec || techada) e.actualiza(t, c, frustum); },
+    actualiza(dt, c) { const t = (uT.value += dt); mv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); if (esc !== 1) { mv.multiply(reduce); ojo.position.copy(c.position).divideScalar(esc); ojo.fov = c.fov; c = ojo; } frustum.setFromProjectionMatrix(mv); S.actualiza?.(t, c, frustum, dt); for (const e of todos) if (e.mira ? e.mira(c) : e !== Ec || techada) e.actualiza(t, c, frustum); },
     dispose() { for (const e of todos) e.dispose(); for (const m of new Set(Object.values(mats))) m.dispose?.(); for (const s of soltar) s.dispose?.(); escena.traverse((o) => { if (o.isMesh || o.isPoints) o.geometry.dispose(); }); },
   };
 }
