@@ -51,6 +51,13 @@ export const LAGUNA = redonda([[-360, 45], [-326, 20], [-190, -38], [-93, -69], 
 export const DLAG = distancias(LAGUNA, true), enLaguna = (x, z) => red(DLAG, malla, x, z), anillos = { balsa: obras.embankment?.map(pares), canal: obras.tailings_pond?.map(pares), dique: obras.dyke?.map(pares) };
 export const abre = (e) => suave(2.2, 3, e);
 export const superficie = (e, x, z) => { const c = e > 2.2 ? cava(x, z) : null; if (c !== null) return mix(alt(x, z) - 0.4, c - 0.3, abre(e)); let y = esteriles(e, x, z); const h = max(0, e - 4); if (h > 0 && orilla(0, x, z) > 0) { const g = enLaguna(x, z), d5 = orilla(5, x, z); if (g < 0) y = mix(y, max(-1.6, -0.1 + g * 0.1), h); else if (d5 < 0) y += h * (2.2 * exp(-(((g - 16) / 9) ** 2)) * suave(40, 130, z) + 0.9 * suave(20, 60, g)); } return y; };
+// Lo mismo, de una vez para toda la rejilla de las orillas: con lo fijo ya calculado cuesta muy poco y se puede mover en un móvil
+let fijo = null;
+export function superficies(e, pon) {
+  if (!fijo) { const k = [], x = [], z = []; for (let j = 0, n = 0; j < NZ; j++) for (let i = 0; i < NX; i++, n++) if (DIS[0][n] > -60) { k.push(n); x.push(X0 + i * P); z.push(Z0 + j * P); } const de = (f) => Float32Array.from(k, (_, i) => f(x[i], z[i], k[i])); fijo = { k: Int32Array.from(k), x, z, y0: de(alt), n: de((a, b) => 0.12 * N(a * 2, b * 2)), cava: k.map((_, i) => cava(x[i], z[i]) !== null), f: EPOCAS.map((_, q) => de((a, b) => fondoDe(q, a, b))) }; }
+  const { k, x, z, y0, n, f } = fijo, i = min(4, floor(e)), q = e - i, D0 = DIS[0], Da = DIS[i], Db = DIS[i + 1], D5 = DIS[5], Fa = f[i], Fb = f[i + 1], h = max(0, e - 4);
+  for (let m = 0; m < k.length; m++) { const c = k[m]; if (fijo.cava[m] && e > 2.2) { pon(c, superficie(e, x[m], z[m])); continue; } const d = mix(Da[c], Db[c], q), d0 = D0[c], a = y0[m]; let y = perfil(d, mix(Fa[m], Fb[m], q)) + (d < 0 ? n[m] : 0); if (d0 < 0) y = min(y, a - 0.1) + 0.12 * d0 - 0.1; else if (e <= 0 || y < a + 0.05) y = a - 0.5; if (h > 0 && d0 > 0) { const g = DLAG[c]; if (g < 0) y = mix(y, max(-1.6, -0.1 + g * 0.1), h); else if (D5[c] < 0) y += h * (2.2 * exp(-(((g - 16) / 9) ** 2)) * suave(40, 130, z[m]) + 0.9 * suave(20, 60, g)); } pon(c, y); }
+}
 export const pisa = (x, z, t) => max(cava(x, z) !== null && fecha(t).e > 2.6 ? -9 : alt(x, z), superficie(fecha(t).e, x, z));
 export const dato = { t: 0, tapada: true };
 export const muelleEn = (x, z) => x > CARBON.x0 && x < CARBON.x1 && z > CARBON.z0 && z < CARBON.z1;
@@ -62,12 +69,12 @@ export const vistas = {
   puerto: v('El puerto de pescadores', 0.75, 0.24, 190, [-334, 3, -112], 'antes', 42),
   carbon: v('El muelle del centro', -0.55, 0.2, 230, [96, 2, -380], 'antes', 42),
   lavadero: v('El lavadero', -0.3, 0.3, 340, [255, 20, -470], 'antes', 42),
-  vertido: v('El vertido', 0.3, 0.24, 170, [-436, 4, 446], 'vertido', 20),
+  vertido: v('El vertido', 0.3, 0.24, 170, [-436, 4, 452], 'vertido', 20),
   setenta: v('1972', -0.06, 0.66, 2250, [50, 0, -40], 'lleno72', 7),
   franjas: v('Las franjas', -0.15, 0.42, 620, [-210, 0, -40], 'lleno72', 7),
   brazo: v('1978', -0.06, 0.66, 2250, [50, 0, -40], 'brazo', 9),
   ochenta: v('1987', -0.06, 0.66, 2250, [50, 0, -40], 'cierre', 26),
-  protesta: v('La protesta de 1986', 0.5, 0.2, 75, [-430, 3, 452], 'cierre', 26),
+  protesta: v('La protesta de 1986', 0.5, 0.2, 80, [-432, 3, 456], 'cierre', 26),
   llano: v('La bahía cegada', -0.1, 0.42, 1900, [60, 0, -60], 'llano', 17),
   seco: v('El muelle en seco', -0.5, 0.17, 260, [96, 2, -350], 'llano', 17),
   hoy: v('La bahía hoy', -0.06, 0.62, 2250, [50, 0, -40], 'hoy', 23),

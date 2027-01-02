@@ -2,7 +2,7 @@
 import { linePath, siembra, campo, lin, T, tubo, viga, muro, faldon, H, TAU, Obra, piel } from './aire.js';
 import { epoca, cierra, materiales as comunes, moldes as deCalle } from './plaza-kit.js';
 import { painted } from './pintura.js';
-import { ESC, B, BASE, X0, X1, Z0, Z1, P, NX, NZ, DIS, orilla, alt, altLejos, esteriles, superficie, enLaguna, cava, abre, contorno, LAGUNA } from './bahia-datos.js';
+import { ESC, B, BASE, X0, X1, Z0, Z1, P, NX, NZ, DIS, orilla, alt, altLejos, esteriles, superficies, enLaguna, cava, abre, contorno, LAGUNA } from './bahia-datos.js';
 const { sin, cos, abs, min, max, hypot, floor, sqrt, exp } = Math, K = 1.634;
 import { PIEZAS_C, moldesC, plano, pueblo, lavadero, muelles, faro, tuberia, plantas, barcas } from './bahia-casas.js';
 export const PIEZAS_B = PIEZAS_C;
@@ -18,7 +18,7 @@ const AGUA = (fuera) => ({ color: new T.Color(0xffffff), strokes: 0.3, tone: 0.0
     vec3 so=vec3(.150,.300,.255), me=vec3(.030,.150,.165), ho=vec3(.010,.060,.088); base=mix(mix(so,me,smoothstep(0.,.22,hon)),ho,smoothstep(.15,.85,hon))*(.86+.28*m);
     float tu=1.-exp(-h*.34), al=.16+.80*tu;
     // Agua turbia: la que levanta el vertido junto al frente y las manchas de los desagües
-    ${fuera ? '' : `float pl=uVer.x*max(pluma(p,vec2(-478.,436.),vec2(.95,.31),260.,16.),.75*exp(-h*.30)*smoothstep(.15,.6,m)*step(-140.,p.y)), pc=uVer.y*max(pluma(p,vec2(196.,-384.),vec2(-.42,.91),150.,26.),pluma(p,vec2(420.,-292.),vec2(-.25,.97),80.,30.)); base=mix(base,vec3(.215,.190,.150),clamp(pl,0.,.9)); base=mix(base,vec3(.34,.37,.34),clamp(pc*.8,0.,.75)); al=max(al,clamp(1.2*max(pl,pc),0.,.96));
+    ${fuera ? '' : `float pl=uVer.x*max(pluma(p,vec2(-436.,456.),vec2(.88,.47),260.,16.),.75*exp(-h*.30)*smoothstep(.15,.6,m)*step(-140.,p.y)), pc=uVer.y*max(pluma(p,vec2(196.,-384.),vec2(-.42,.91),150.,26.),pluma(p,vec2(420.,-292.),vec2(-.25,.97),80.,30.)); base=mix(base,vec3(.215,.190,.150),clamp(pl,0.,.9)); base=mix(base,vec3(.34,.37,.34),clamp(pc*.8,0.,.75)); al=max(al,clamp(1.2*max(pl,pc),0.,.96));
     float la=uVer.z*step(p.y,300.)*smoothstep(-8.,2.,texture2D(uPro,(p-${CAJA}.xy)/${CAJA}.zw).g); base=mix(base,mix(vec3(.030,.050,.036),vec3(.060,.080,.040),smoothstep(.35,.7,mancha(p*2.2))),la); al=max(al,la*.9); gAlt*=1.-.85*la;
     // Rompiente: dos líneas de espuma que entran despacio
     float e=h+.25*(m-.5), ro=smoothstep(.10,.02,abs(e-.10-.05*sin(uT*.5+p.x*.02)))+.6*smoothstep(.12,.02,abs(e-.42-.12*sin(uT*.37+p.x*.013+1.))); ro*=smoothstep(.40,.60,texture2D(uTrama,p*.11+uT*vec2(.004,.002)).g)*(1.-la)*(1.-.5*uVer.x*0.)*clamp(1.6-px*.35,.25,1.); base=mix(base,vec3(.80,.83,.82),ro*.75); al=max(al,ro*.8);`}
@@ -42,7 +42,7 @@ export function materiales(uT) {
   return m;
 }
 export const moldes = (A) => { deCalle(A); moldesC(A); };
-export const epocas = (A) => ['puerto', 'techos', 'tubo', 'c72', 'c87', 'c26', 'hoy'].map((n, i) => [n, i + 1]).forEach(([n, s]) => epoca(A, n, s * 131));
+export const epocas = (A) => ['puerto', 'techos', 'tubo', 'tubo2', 'c72', 'c87', 'c26', 'hoy'].map((n, i) => [n, i + 1]).forEach(([n, s]) => epoca(A, n, s * 131));
 // Malla de rejilla con sus normales
 export function rejilla(nx, nz, px, pz, y, color, { salta, extra } = {}) {
   const n = nx * nz, p = new Float32Array(n * 3), N = new Int8Array(n * 3), D = new Uint8Array(n * 4), U = new Float32Array(n * 2), I = [], Y = new Float32Array(n); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { Y[k] = y(px(i), pz(j)); p[k * 3] = px(i); p[k * 3 + 1] = Y[k]; p[k * 3 + 2] = pz(j); U[k * 2] = px(i); U[k * 2 + 1] = pz(j); }
@@ -70,9 +70,10 @@ export function terreno(A) {
 }
 // Lleva los estériles y las profundidades a la época e (con decimales)
 let ultima = [];
-export function rellena(e, tapada) {
-  if (ultima[0] === e && ultima[1] === tapada && ultima[2] === mov.esteril) return; ultima = [e, tapada, mov.esteril]; const g = mov.esteril.geometry, p = g.attributes.position, N = g.attributes.normal, Y = p.array, M = N.array, S0 = mov.S0, D = mov.pro.image.data, CV = mov.CV, h = (uB.uH.value = abre(e)), f = T.DataUtils.toHalfFloat; mov.esteril.visible = tapada && e > 0;
-  for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++, k++) { const y = e > 0 && DIS[0][k] > -60 ? superficie(e, X0 + i * P, Z0 + j * P) : S0[k] - 1; Y[k * 3 + 1] = y; const s = h > 0 && CV[k] === CV[k] ? S0[k] + (CV[k] - S0[k]) * h : S0[k]; D[k * 2] = f(-(tapada ? max(s, y) : s)); }
+export function rellena(e0, tapada) {
+  const e = Math.round(e0 * 300) / 300; if (ultima[0] === e && ultima[1] === tapada && ultima[2] === mov.esteril) return; ultima = [e, tapada, mov.esteril]; const g = mov.esteril.geometry, p = g.attributes.position, N = g.attributes.normal, Y = p.array, M = N.array, S0 = mov.S0, D = mov.pro.image.data, CV = mov.CV, h = (uB.uH.value = abre(e)), f = T.DataUtils.toHalfFloat; mov.esteril.visible = tapada && e > 0;
+  for (let k = 0; k < S0.length; k++) Y[k * 3 + 1] = S0[k] - 1; if (e > 0) superficies(e, (k, y) => (Y[k * 3 + 1] = y));
+  for (let k = 0; k < S0.length; k++) { const y = Y[k * 3 + 1], s = h > 0 && CV[k] === CV[k] ? S0[k] + (CV[k] - S0[k]) * h : S0[k]; D[k * 2] = f(-(tapada ? max(s, y) : s)); }
   for (let j = 1; j < NZ - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i, a = (Y[k * 3 - 2] - Y[k * 3 + 4]) / (2 * P), b = (Y[(k - NX) * 3 + 1] - Y[(k + NX) * 3 + 1]) / (2 * P), l = 127 / hypot(a, 1, b); M[k * 3] = a * l; M[k * 3 + 1] = l; M[k * 3 + 2] = b * l; }
   p.needsUpdate = N.needsUpdate = mov.pro.needsUpdate = true;
 }

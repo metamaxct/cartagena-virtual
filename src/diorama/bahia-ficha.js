@@ -10,7 +10,7 @@ export const ficha = {
     'Las franjas. Las negras son de arena con mineral de hierro. Las amarillas, de arcillas y sulfatos.',
     'El muelle en seco. La toma de agua tuvo que alejarse más de 200 metros, con un muelle nuevo de 100 pegado al viejo del Carbón, que ya no tocaba el mar.',
     'El puerto perdido. La empresa pagó otro en Cabo de Palos. Los pescadores de Portmán apenas lo usaron.',
-    'El ritmo final. Desde 1983 se trataban unas 10.000 toneladas al día.',
+    'El ritmo final. Desde 1983 se trataban unas 10.000 toneladas al día. El vertido salía por dos tuberías de 250 mm y más de dos kilómetros, que atravesaban el monte de la Galera.',
     'La protesta. Greenpeace hizo un cierre simbólico el 31 de julio de 1986. El vertido acabó el 30 de marzo de 1990.',
     'El resultado. Cerca de 60 millones de toneladas, unas 75 hectáreas de tierra nueva y una orilla entre 500 y 600 metros más lejos.',
     'El faro. Se encendió el 31 de enero de 1865, sobre las ruinas de la torre de San Gil.',
@@ -27,7 +27,7 @@ export const ficha = {
   imaginado: [
     'El color de las casas, sus ventanas y tejados, y la forma de la iglesia. Del Catastro salen la planta, la altura en pisos y la fecha.',
     'Las casas que se hayan perdido desde 1957. No salen, porque el Catastro solo tiene las que quedan.',
-    'El grueso de los tubos. Se ha aumentado para que se vean.',
+    'La boca de la tubería. La concesión la pedía bajo el agua. Aquí está fuera, y los tubos son más gruesos, para que se vean.',
     'El número de barcas, y cómo eran. Tampoco constan la ropa, las redes ni los sonidos.',
     'El tiempo. Más de treinta años de vertido pasan en dos minutos.',
     'La pancarta de la protesta va sin letras, porque no se ha leído qué decía.',

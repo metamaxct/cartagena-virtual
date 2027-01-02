@@ -30,4 +30,4 @@ Tierra ganada que da la maqueta respecto a 1957: 53 ha en 1972, 58 en 1978, 71 e
 
 ## Lo que se ha supuesto
 
-Los colores y fachadas de las casas, la forma de la iglesia, el trazado exacto de la tubería y su grueso (aumentado), el número y el tipo de barcas, la ropa y los sonidos. Las casas desaparecidas desde 1957 faltan. La pancarta de 1986 no lleva letras. No se cuentan las denuncias de sobornos ni la muerte de un niño en las charcas del dragado. Ninguna figura es un retrato.
+Los colores y fachadas de las casas, la forma de la iglesia, el trazado exacto de la tubería, su grueso (aumentado) y su boca fuera del agua (la concesión la pedía sumergida; se ha sacado para que se vea), el número y el tipo de barcas, la ropa y los sonidos. Las casas desaparecidas desde 1957 faltan. La pancarta de 1986 no lleva letras. No se cuentan las denuncias de sobornos ni la muerte de un niño en las charcas del dragado. Ninguna figura es un retrato.

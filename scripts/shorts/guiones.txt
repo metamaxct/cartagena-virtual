@@ -488,8 +488,8 @@
 5 | La tierra entró por el oeste. Justo por donde estaban las *barcas*.
 6 7 | Y siguió, curva tras *curva*, más de treinta años.
 9 | Cerca de *sesenta* millones de toneladas.
-11 | La orilla quedó a más de quinientos metros de donde *estaba*.
-12 | [softly] Hoy, la bahía sigue *esperando*.
+9+6 | La orilla quedó a más de quinientos metros de donde *estaba*.
+11 | [softly] Hoy, la bahía sigue *esperando*.
 
 ## victoria | LA CASA DE LAS HIENAS | GIGANTES. | La cueva de Cartagena donde vivían hienas gigantes | Hace unos 900.000 años, unas hienas gigantes llenaron de huesos una cueva de Cartagena. Mucho después, una mina la vació sin saber lo que había dentro. | CuevaVictoria Prehistoria Paleontología
 1@1.1 | [whispers] Esta cueva es su casa. Son hienas *gigantes*.

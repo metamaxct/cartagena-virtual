@@ -12,7 +12,7 @@ export const sonidos = () => [
   { id: 'brisa', crea: son.brisa(1957), pos: P(0, 60, 0), cerca: 140, vol: 0.35 },
   { id: 'muelle', crea: son.voces(6, 1958, 0.024), pos: P(-332, 3, -90), cerca: 9, vol: 0.45, nivel: antes },
   { id: 'molinos', crea: molinos, pos: P(283, 8, -478), cerca: 14, vol: 0.45, nivel: () => max(0, 1 - max(0, ahora().e - 3) * 4) },
-  { id: 'vertido', crea: caida, pos: P(-436, 2, 440), cerca: 8, vol: 0.5, nivel: () => ahora().vierte },
-  { id: 'protesta', crea: son.voces(9, 1986, 0.026), pos: P(-428, 3, 436), cerca: 7, vol: 0.4, nivel: () => { const u = ahora().u; return u > 139 && u < 169 ? 1 : 0; } },
+  { id: 'vertido', crea: caida, pos: P(-436, 2, 454), cerca: 8, vol: 0.5, nivel: () => ahora().vierte },
+  { id: 'protesta', crea: son.voces(9, 1986, 0.026), pos: P(-430, 3, 444), cerca: 7, vol: 0.4, nivel: () => { const u = ahora().u; return u > 139 && u < 169 ? 1 : 0; } },
   { id: 'paseo', crea: son.voces(4, 2026, 0.02), pos: P(604, 4, 396), cerca: 8, vol: 0.35, nivel: hoy },
 ];
