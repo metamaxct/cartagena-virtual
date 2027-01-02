@@ -482,9 +482,9 @@
 0 | [warmly] ¿Alguien de tu familia nació en Escombreras?
 
 ## victoria | LA CASA DE LAS HIENAS | GIGANTES. | La cueva de Cartagena donde vivían hienas gigantes | Hace unos 900.000 años, unas hienas gigantes llenaron de huesos una cueva de Cartagena. Mucho después, una mina la vació sin saber lo que había dentro. | CuevaVictoria Prehistoria Paleontología
-1 | [whispers] Esta cueva es su casa. Son hienas *gigantes*.
+1@1.1 | [whispers] Esta cueva es su casa. Son hienas *gigantes*.
 0 | Cartagena, hace unos novecientos mil años.
-2 | Traían aquí la cena. Y dejaban los *huesos*.
+2@1.15 | Traían aquí la cena. Y dejaban los *huesos*.
 3 | [awe] Fuera paseaba el mamut.
 4 | Y unos monos africanos que, en toda Europa, solo han aparecido *aquí*.
 6+3@1.15 | La cueva se llenó de tierra, y se cerró.
