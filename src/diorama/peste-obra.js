@@ -18,7 +18,7 @@ export function terreno(A) {
   siembra(A, BP, suelo, (x, z) => libre(x, z), { matas: 620, piedras: 240, flores: 40, lentisco: 6 });
 }
 // Cubierta a dos aguas; el caballete sigue el lado largo
-function tejado(O, x, z, w, d, Y, pend = 0.42, color = C.teja, fondo = C.cal) {
+export function tejado(O, x, z, w, d, Y, pend = 0.42, color = C.teja, fondo = C.cal) {
   const largo = w >= d, l = largo ? w : d, a = (largo ? d : w) / 2 + 0.35; O.at(x, 0, z, largo ? 0 : H, () => { for (const s of [-1, 1]) { faldon(O, -l / 2 - 0.3, l / 2 + 0.3, Y, s * a, Y + a * pend, 0, { color }); O.quad('encalado', ...(s > 0 ? [[l / 2, Y, a - 0.35], [l / 2, Y, -a + 0.35]] : [[-l / 2, Y, -a + 0.35], [-l / 2, Y, a - 0.35]]), [s * l / 2, Y + a * pend - 0.14, 0], [s * l / 2, Y + a * pend - 0.14, 0], fondo); } });
 }
 function casa(O, [x, z, w, d, h, tipo], i) {

@@ -635,9 +635,19 @@
 12 | El trono tiene que girar y tomar la calle del Aire. Sin prisa: los de delante tienen las piernas cortas.
 13 | [warmly] ¿Tú también saliste de pequeño?
 
-## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 64 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
+## sangines | UN CONVENTO | CON CAÑONES | San Ginés de la Jara, el convento con cañones del Mar Menor | En 1612, San Ginés de la Jara tenía una torre con cañones, un patio de naranjos enanos y nueve ermitas repartidas por el monte. | SanGinésDeLaJara MarMenor CampoDeCartagena
+3.1@1.15 | [curious] ¿Para qué necesita *cañones* un convento?
+0 | San Ginés de la Jara, junto al Mar Menor. Mil seiscientos doce.
+4 3 | Por esta costa entran *corsarios*. Por eso la torre es tan fuerte.
+5@1.1 5.1 | Hoy, los frailes sacan de ella lo más sagrado que tienen. Van a estrenar *iglesia*.
+7 | Dentro, un patio lleno de naranjos *enanos*.
+8 | Y un santo que vive en lo alto de una *columna*.
+12@1.1 | En el monte, *nueve* ermitas.
+13 | [softly] La torre y el monte siguen ahí. Frente al mismo *mar*.
+
+## coleccion | TODA CARTAGENA | ENCIMA DE UNA MESA | De los neandertales a hoy: Cartagena en un minuto | 65 maquetas digitales animadas de Cartagena, de los neandertales a hoy. Se recorren gratis desde el navegador. | CartagenaEnMiniatura Diorama Maqueta
 teatro:0 puerto:0 | [excited] ¿Y si toda la historia de Cartagena cupiera encima de una mesa?
-mayor:0 palacio:0^todas | Sesenta y cuatro maquetas. Y todas están *vivas*.
+mayor:0 palacio:0^todas | Sesenta y cinco maquetas. Y todas están *vivas*.
 aviones:5 muralla:2^muralla | Una cueva de neandertales. Una muralla que son dos.
 termas:5 anfiteatro:8+2.5^Fieras salazones:7^salsa | [curious] Unas termas. ¡Fieras en la arena! Y una salsa hecha de tripas.
 minas:4 excavacion:0^teatro excavacion:11^debajo | Las minas de Roma y un teatro escondido debajo de un barrio.
