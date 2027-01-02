@@ -6,7 +6,7 @@ import { MAL, P1, T1 } from './sierra-datos.js';
 import { painted } from './pintura.js';
 import { piel } from './batel-barcos.js';
 import { redes, mallaRoca } from './roca-red.js';
-import { B, BASE, CHARCA, ESC, altoEsc, pisoCubil, onda, X0, X1, Z0, Z1, ZR, NIVEL, POZO, contorno, monte, cueva, boca, pozo, escalera, roca, pegada, banco } from './victoria-datos.js';
+import { talud, B, BASE, CHARCA, ESC, altoEsc, pisoCubil, onda, X0, X1, Z0, Z1, ZR, NIVEL, POZO, contorno, monte, cueva, boca, pozo, escalera, roca, pegada, banco } from './victoria-datos.js';
 const { sin, cos, abs, max, min, round, hypot, sqrt } = Math, K = 1.634;
 // Relleno: se descarta por encima del nivel y entre los dos frentes. Los tres se comparten con las mallas de la escena
 export const uF = { uNiv: { value: 0.45 }, uIzq: { value: 99 }, uDer: { value: 99 }, uTap: { value: 20 }, uPoz: { value: 20 }, uEsc: { value: 20 } };
@@ -48,6 +48,7 @@ export function terreno(A) {
   // Cara del corte del relleno, lámina de arriba y los dos frentes de trabajo
   const malla = (k, mat, nu, nv, f) => { const P = [], N = [], I = [], D = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const p = f(i / nu, j / nv); P.push(...p); D.push(205, 205, 205, 235); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i; I.push(a, a + 1, a + nu + 2, a, a + nu + 2, a + nu + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); g.setAttribute('aDet', new T.BufferAttribute(new Uint8Array(D), 4, true)); g.setAttribute('uv', new T.Float32BufferAttribute(P.filter((_, i) => i % 3 < 2), 2)); const m = new T.Mesh(g, mats[mat]); m.receiveShadow = true; m.frustumCulled = false; mov[k] = m; group.add(m); return m; }; void 0;
   malla('cara', 'relleno', 2, 2, (u, v) => [-31.6 + 71.6 * u, -0.6 + 9.4 * v, -0.05]);
+  malla('talud', 'manto', fino ? 60 : 30, fino ? 36 : 18, (u, v) => { const x = -32 + 10 * u, z = -0.5 - 7 * v; return [x, talud(x, z), z]; });
   malla('manto', 'manto', fino ? 150 : 70, fino ? 30 : 15, (u, v) => { const x = -31.6 + 71.6 * u, z = -0.05 - 13.4 * v; return [x, onda(x, z), z]; });
   for (const [k, s] of [['izq', -1], ['der', 1]]) malla(k, 'frente', fino ? 46 : 22, fino ? 44 : 20, (u, v) => { const z = -0.05 - 13 * (s < 0 ? 1 - u : u), y = -0.3 + 9 * v; return [s * (banco(y, z) + 0.13 * sin(y * 4.1 + z * 3.3) * sin(z * 2.2)), y, z]; });
   // Ladera de detrás y las otras caras del tablero

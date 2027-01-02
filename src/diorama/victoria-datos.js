@@ -39,7 +39,10 @@ export const roca = (x, y, z) => max(y - monte(x, z), -cueva(x, y, z), -boca(x, 
 // Suelo que se pisa dentro: baja desde y0 hasta dar con la roca
 export const bajo = (x, z, y0 = 3.7) => { if (x < X0 + 2.5) return monte(x, z); let y = y0; while (y > 0 && roca(x, y, z) > 0) y -= 0.05; return max(0, y); };
 export const onda = (x, z) => 0.12 * sin(x * 0.9 + z * 0.6) + 0.07 * sin(x * 2.3 - z * 1.9) * min(1, -z);
-export const pisoCubil = (x, z) => { const a = 0.45 + onda(x, z); return x > -25 ? a : max(a, bajo(x, z)); };
+export const talud = (x, z) => { const u = min(1, max(0, (x + 31.2) / 8.6)), h = 1.9 * (1 - u) ** 1.25; return 0.3 + h * (1 - suave(1.3, 3.1, abs(z + 3.9))) + 0.05 * sin(x * 1.3 + z * 2.1); }; // [H] tierra arrastrada por la boca
+export const pisoCubil = (x, z) => { const a = 0.45 + onda(x, z); return x > -22 ? a : x < -30 ? max(a, bajo(x, z)) : max(a, talud(x, z), x < -25 ? bajo(x, z) : 0); };
+// Camino de cuatro patas: el cuerpo se inclina con la cuesta y apoya delante y detrás
+export const cuesta = (c, pata = 0.5) => { const o = Object.create(c), q = { set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } }, alto = (s) => (c.en(s - 0.15, q), q.y) / 3 + (c.en(s, q), q.y) / 3 + (c.en(s + 0.15, q), q.y) / 3; o.en = (s, v) => { const g = c.en(s, v), d = alto(s + pata), e = alto(s - pata); v.y = (d + e) / 2; if (o.g) o.g.rotation.x = -Math.atan2(d - e, 2 * pata); return g; }; return o; };
 // Brecha que quedó pegada a techos y paredes [D]; en la Redonda, la repisa del suelo primitivo
 export function pegada(x, y, z) {
   const c = cueva(x, y, z); let t = 1.7 * sin(x * 0.31 + 0.9 * sin(z * 0.4) + 1.9) * sin(z * 0.27 + y * 0.42 + 0.2) + 0.5 * sin(x * 0.83 - y * 0.9 + z * 0.6) - 0.35;

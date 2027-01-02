@@ -32,6 +32,8 @@ export const ficha = {
     'Las personas. Ninguna es un retrato.',
   ],
   fuentes: [
+    ['Geología y Paleontología de Cueva Victoria, Gibert y Ferràndez-Cañadell (eds.), Mastia 11-13. Capítulo de Dialnet (PDF)', 'https://dialnet.unirioja.es/descarga/articulo/5093772.pdf'],
+    ['La misma monografía, otro de sus capítulos sobre la fauna (PDF)', 'https://dialnet.unirioja.es/descarga/articulo/5093484.pdf'],
     ['Historia de la minería de Cueva Victoria, Pérez de Perceval, Manteca y López-Morell, Mastia 11-13 (PDF)', 'https://dialnet.unirioja.es/descarga/articulo/5093316.pdf'],
     ['Edad del yacimiento de Cueva Victoria, Gibert y Scott, Mastia 11-13 (PDF)', 'https://dialnet.unirioja.es/descarga/articulo/5093356.pdf'],
     ['Modelización tridimensional mediante escáner 3D, Espín, Gil y Reyes, Mastia 11-13 (PDF)', 'https://dialnet.unirioja.es/descarga/articulo/5093429.pdf'],

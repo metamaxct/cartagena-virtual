@@ -11,7 +11,7 @@ Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 - [Espín, Gil y Reyes](https://dialnet.unirioja.es/descarga/articulo/5093429.pdf): escaleras estrechas abiertas en el relleno, unos 9 m de bajada.
 - [Ros y Llamusí](http://www.cuevashipogenicasdemurcia.es/BIBLI/047-C-6.pdf): 3.356 m de recorrido, medidas de Victoria I (unos 150 × 25 × 10 m), sala Redonda y suelo primitivo a más de 8 m.
 - [Grupos pendientes de estudio](https://dialnet.unirioja.es/descarga/articulo/5093775.pdf): foca monje y cetáceo, cubil de hienas.
-- Prólogo e introducción de la misma monografía: edad de 850.000 a 900.000 años, cerca de cien especies, *Theropithecus oswaldi*, pérdida del 80 % del sedimento y andamio desde 2008.
+- Gibert y Ferràndez-Cañadell (eds.), *Geología y Paleontología de Cueva Victoria*, *Mastia* 11-13 (capítulos en Dialnet: [1](https://dialnet.unirioja.es/descarga/articulo/5093772.pdf) y [2](https://dialnet.unirioja.es/descarga/articulo/5093484.pdf)): edad de 850.000 a 900.000 años, cerca de cien especies, *Theropithecus oswaldi*, pérdida del 80 % del sedimento y andamio desde 2008.
 - [Blain, Bailon y Agustí, *Geologica Acta* 6-4](https://doi.org/10.1344/105.000000262): bosque abierto con charcas, algo más fresco y más lluvioso.
 - [Murcia Today, 2025](https://murciatoday.com/amazingly-well_preserved-mammoth-rib-discovered-in-cartagena-cave_1000203083-a.html): costilla de mamut meridional de 2,2 m, encontrada por un minero.
 - [Murcia Today, 2021](https://murciatoday.com/archived-_-summer-palaeontological-excavation-concludes-in-the-cueva-victoria-in-cartagena_1635317-a.html): marcas de dientes, caballos y elefantes.
@@ -25,4 +25,4 @@ Voz: Cora (ElevenLabs) en español; sintética en inglés y francés.
 
 ## Lo que se ha supuesto
 
-Victoria I está muy acortada y la sala Redonda se ha puesto al lado. Son de la maqueta la boca por la que entran las hienas, el sitio del pozo, la máquina y la charca, el dibujo de las capas de mineral y el aspecto de los animales. Hipopótamo y rinoceronte se citan en otras fuentes, pero no se han puesto porque no se ha leído el estudio. Ninguna figura es un retrato.
+Victoria I está muy acortada y la sala Redonda se ha puesto al lado. Son de la maqueta la boca por la que entran las hienas y su talud de tierra, el sitio del pozo, la máquina y la charca, el dibujo de las capas de mineral y el aspecto de los animales. Hipopótamo y rinoceronte se citan en otras fuentes, pero no se han puesto porque no se ha leído el estudio. Ninguna figura es un retrato.
